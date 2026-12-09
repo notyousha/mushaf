@@ -101,8 +101,11 @@ describe('theme boot script', () => {
   it('never buys that admission with unsafe-inline', () => {
     // style-src keeps its own unsafe-inline for the styles React writes onto
     // elements; the point here is that script-src was not widened to match.
-    expect(scriptSrc).not.toContain('unsafe-inline')
-    expect(scriptSrc).not.toContain('unsafe-eval')
+    // Compared as whole keywords: 'wasm-unsafe-eval' (WebAssembly compilation, for on-device
+    // recitation) is allowed; it grants no JavaScript eval.
+    const tokens = scriptSrc.split(/\s+/)
+    expect(tokens).not.toContain("'unsafe-inline'")
+    expect(tokens).not.toContain("'unsafe-eval'")
     // The bundle is still same-origin and still has to be allowed.
     expect(scriptSrc).toContain("'self'")
   })
