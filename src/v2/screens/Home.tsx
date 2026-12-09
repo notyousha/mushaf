@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { HOME_RECITERS } from '../../catalog/home'
 import { PLACES, surahSeconds, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
@@ -102,7 +103,12 @@ export function Home({
         {PLACES.map((p) => {
           const ys = years(p.place)
           return (
-            <a key={p.place} className={`h-place h-${p.place} press`} href={`#/2/library/${p.place}`}>
+            <a
+              key={p.place}
+              className={`h-place h-${p.place} press`}
+              href={`#/2/library/${p.place}`}
+              style={{ '--photo': `url(${import.meta.env.BASE_URL}place-${p.place}.webp)` } as CSSProperties}
+            >
               <span className="h-place-ar" dir="rtl">
                 {PLACE_AR[p.place]}
               </span>

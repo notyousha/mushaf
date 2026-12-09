@@ -19,6 +19,7 @@ Every third-party asset the rebuilt app ships, or might ship, and its terms. Sta
 
 | Asset | Licence | Checked | Use |
 | --- | --- | --- | --- |
+| Home card photos `public/place-makkah.webp` (Kaaba at night through a marble arch, cropped on the Kaaba) and `public/place-madinah.webp` (Prophet's Mosque minarets and crescent) | **Unknown.** Supplied by the owner on 9 Dec; source and licence not yet confirmed. The Makkah photo may carry a photographer's credit near its foot | Not checked | Preview builds only until the owner confirms the source and licence (or swaps in licensed or own photos) |
 | Tilawa v3 lite model weights (self-hosted at `recite/v3/models/`, fetched at build from the `models-v3` release, sha256-checked) | CC BY 4.0; credit "Tilawa (tilawa.dev)" and its training sources (listed in the SDK README: tlog CC BY 4.0, several MIT, CC0 and Apache-2.0 sets). Credited on `#/lab/recite` | Model card and README, 9 Dec | Recitation test page now; Recite later |
 | Tilawa SDK `@tilawa/core` 2.3.0 | MIT (package.json) | npm, 9 Dec | Same; telemetry wrapper never imported |
 | Tilawa reference `ref-v3.json` (self-hosted) | MIT per its own `license` field; text "Tanzil Uthmani via quran-transcript 0.6.4", so Tanzil's terms apply too (verbatim, credited, app stays free). Used only for matching; never displayed | File header, 9 Dec | Same |

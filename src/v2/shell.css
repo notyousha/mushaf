@@ -179,13 +179,38 @@ a.h-count {
   flex-direction: column;
   justify-content: space-between;
 }
+/* The real places behind the glass: the Kaaba centred in Makkah, the Prophet's Mosque at night in Madinah.
+   A dark wash at the foot keeps the white text legible over the bright mataf. */
+.h-makkah,
+.h-madinah {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(to top, rgba(8, 9, 12, 0.94) 0%, rgba(8, 9, 12, 0.72) 30%, rgba(8, 9, 12, 0.08) 62%),
+    linear-gradient(to bottom, rgba(8, 9, 12, 0.5) 0%, transparent 34%),
+    var(--photo) center / cover no-repeat,
+    #16140f;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 12px 30px -12px rgba(0, 0, 0, 0.7);
+}
 .h-makkah {
-  background: radial-gradient(140% 100% at 80% 0%, #2e2819 0%, #16140f 60%);
-  border: 1px solid rgba(216, 197, 158, 0.14);
+  border: 1px solid rgba(216, 197, 158, 0.28);
 }
 .h-madinah {
-  background: radial-gradient(140% 100% at 80% 0%, #1b2622 0%, #0f1513 60%);
-  border: 1px solid rgba(158, 200, 180, 0.12);
+  border: 1px solid rgba(158, 200, 180, 0.24);
+}
+.h-makkah .h-place-ar,
+.h-madinah .h-place-ar,
+.h-makkah .h-place-text,
+.h-madinah .h-place-text {
+  position: relative;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75);
+}
+.h-makkah .h-place-text span,
+.h-madinah .h-place-text span {
+  color: rgba(244, 238, 226, 0.82);
 }
 .h-place-ar {
   font: 40px/1 var(--font-ar);
