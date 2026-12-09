@@ -49,7 +49,7 @@ let measureCtx: CanvasRenderingContext2D | null = null
 export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState<Record<number, number>>({})
-  const [bubble, setBubble] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
+  const [bubble, setBubble] = useState<{ x: number; y: number; w: number; h: number; jump: number } | null>(null)
   const [fontsReady, setFontsReady] = useState(false)
 
   useLayoutEffect(() => {
@@ -95,13 +95,17 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
     const h = Math.round(Math.max(up + down, fs * 1.25) + 10)
     const w = Math.round(Math.max((m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0), el.offsetWidth) + 16)
     const midY = el.offsetTop + baseline - (up - down) / 2
-    setBubble({ x: Math.round(el.offsetLeft + el.offsetWidth / 2 - w / 2), y: Math.round(midY - h / 2), w, h })
+    const x = Math.round(el.offsetLeft + el.offsetWidth / 2 - w / 2)
+    const y = Math.round(midY - h / 2)
+    // A different line means a jump: the bubble reappears there rather than sliding back across.
+    setBubble((b) => ({ x, y, w, h, jump: b && Math.abs(b.y - y) > LINE / 2 ? b.jump + 1 : (b?.jump ?? 0) }))
   }, [current, fontsReady, fit, page])
 
   return (
     <div className="rp" ref={root}>
       <div
-        className="bubble"
+        key={bubble?.jump ?? 0}
+        className={`bubble${bubble?.jump ? ' jump' : ''}`}
         aria-hidden="true"
         style={bubble ? { opacity: 1, width: bubble.w, height: bubble.h, transform: `translate(${bubble.x}px, ${bubble.y}px)` } : { opacity: 0 }}
       />

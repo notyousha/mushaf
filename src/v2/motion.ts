@@ -13,6 +13,8 @@ export const SPRINGS = {
   press: { stiffness: 900, damping: 60 }, // critically damped: 2 * sqrt(900)
   move: { stiffness: 320, damping: 24 },
   sheet: { stiffness: 230, damping: 27 },
+  // The reading bubble: no overshoot, so it never swings past the word it is heading for.
+  glide: { stiffness: 300, damping: 33 },
 } satisfies Record<string, Spring>
 
 const DT = 1 / 240

@@ -256,8 +256,8 @@
   background: rgba(255, 255, 255, 0.13);
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.28);
   transition:
-    transform var(--dur-move) var(--spring-move),
-    scale 300ms var(--spring-move),
+    transform var(--dur-glide) var(--spring-glide),
+    scale 300ms var(--spring-glide),
     background-color 300ms ease,
     box-shadow 300ms ease;
   z-index: 0;
