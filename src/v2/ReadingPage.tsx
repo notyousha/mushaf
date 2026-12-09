@@ -1,0 +1,154 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import surahMeta from '../../data/surahs.json'
+import type { Line } from '../mushaf/data'
+
+export type Mark = 'mistake' | 'tajweed' | 'unsure'
+
+type Props = {
+  page: Line[]
+  /** Words of 1:1, for the basmala lines. Taken from the layout, never typed. */
+  basmala: string[]
+  /** The word the bubble sits on, as "s:a:w". */
+  current?: string | null
+  marks?: Record<string, Mark>
+  /** Hidden mode: only these words are visible; the rest keep their place, invisible. */
+  shown?: Set<string> | null
+  onWord?: (key: string) => void
+}
+
+const META = surahMeta as { surah: number; name: string }[]
+const LINE = 42 // px, matches --quran-line
+const BASE = 20 // px, matches --t-quran
+const GAP = 6 // minimum px between words, so harakat never touch
+
+type Row =
+  | { n: number; kind: 'header'; surah: number }
+  | { n: number; kind: 'basmala' }
+  | { n: number; kind: 'text'; w: Line['w'] }
+
+/** A Madani page always has 15 lines; the ones the layout leaves out are surah headers and basmalas. */
+function rows(page: Line[]): Row[] {
+  const byN = new Map(page.map((l) => [l.n, l]))
+  const out: Row[] = []
+  for (let n = 1; n <= 15; n++) {
+    const l = byN.get(n)
+    if (l) {
+      out.push({ n, kind: 'text', w: l.w })
+      continue
+    }
+    const next = page.find((x) => x.n > n && x.w.some((w) => w[1]))
+    const surah = next ? Number(next.w.find((w) => w[1])![1]!.split(':')[0]) : 0
+    const prev = out[out.length - 1]
+    out.push(prev && prev.kind === 'header' ? { n, kind: 'basmala' } : { n, kind: 'header', surah })
+  }
+  return out
+}
+
+let measureCtx: CanvasRenderingContext2D | null = null
+
+export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord }: Props) {
+  const root = useRef<HTMLDivElement>(null)
+  const [fit, setFit] = useState<Record<number, number>>({})
+  const [bubble, setBubble] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
+  const [fontsReady, setFontsReady] = useState(false)
+
+  useLayoutEffect(() => {
+    let live = true
+    void (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => live && setFontsReady(true))
+    return () => {
+      live = false
+    }
+  }, [])
+
+  // Justified lines that cannot fit with the minimum gap step their size down, line by line.
+  useLayoutEffect(() => {
+    if (!fontsReady || !root.current) return
+    const next: Record<number, number> = {}
+    root.current.querySelectorAll<HTMLElement>('[data-line]').forEach((line) => {
+      const kids = [...line.querySelectorAll<HTMLElement>('[data-w]')]
+      if (kids.length < 2) return
+      const size = parseFloat(getComputedStyle(line).fontSize)
+      const need = kids.reduce((s, c) => s + c.offsetWidth, 0) + GAP * (kids.length - 1)
+      if (need > line.clientWidth) next[Number(line.dataset.line)] = Math.floor(((size * line.clientWidth) / need) * 10) / 10
+    })
+    if (Object.keys(next).length) setFit((f) => ({ ...f, ...next }))
+  }, [fontsReady, page])
+
+  // The bubble is sized from the word's ink (canvas text metrics) and centred on it.
+  useLayoutEffect(() => {
+    if (!fontsReady || !current || !root.current) {
+      setBubble(null)
+      return
+    }
+    const el = root.current.querySelector<HTMLElement>(`[data-k="${current}"]`)
+    if (!el) return setBubble(null)
+    const fs = parseFloat(getComputedStyle(el).fontSize)
+    measureCtx ??= document.createElement('canvas').getContext('2d')
+    const ctx = measureCtx!
+    ctx.font = `${fs}px "Amiri Quran"`
+    const m = ctx.measureText(el.textContent ?? '')
+    const fa = m.fontBoundingBoxAscent || fs * 1.1
+    const fd = m.fontBoundingBoxDescent || fs * 0.6
+    const baseline = (el.offsetHeight - (fa + fd)) / 2 + fa
+    const up = m.actualBoundingBoxAscent
+    const down = m.actualBoundingBoxDescent
+    const h = Math.round(Math.max(up + down, fs * 1.25) + 10)
+    const w = Math.round(Math.max((m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0), el.offsetWidth) + 16)
+    const midY = el.offsetTop + baseline - (up - down) / 2
+    setBubble({ x: Math.round(el.offsetLeft + el.offsetWidth / 2 - w / 2), y: Math.round(midY - h / 2), w, h })
+  }, [current, fontsReady, fit, page])
+
+  return (
+    <div className="rp" ref={root}>
+      <div
+        className="bubble"
+        aria-hidden="true"
+        style={bubble ? { opacity: 1, width: bubble.w, height: bubble.h, transform: `translate(${bubble.x}px, ${bubble.y}px)` } : { opacity: 0 }}
+      />
+      {rows(page).map((r) => {
+        const size = fit[r.n] ?? BASE
+        if (r.kind === 'header')
+          return (
+            <div key={r.n} className="rp-line rp-header" data-line={r.n} style={{ height: LINE }} dir="rtl">
+              <span>سورة {META.find((s) => s.surah === r.surah)?.name ?? ''}</span>
+            </div>
+          )
+        const words = r.kind === 'basmala' ? basmala.map((t) => [t] as [string]) : r.w
+        const short = r.kind === 'basmala' || words.length < 5
+        return (
+          <div
+            key={r.n}
+            className={`rp-line${short ? ' rp-short' : ''}${shown && r.kind === 'text' ? ' rp-ruled' : ''}`}
+            data-line={r.n}
+            style={{ height: LINE, lineHeight: `${LINE}px`, fontSize: size }}
+            dir="rtl"
+          >
+            {words.map(([t, k], i) => {
+              if (!k) {
+                const marker = /^[٠-٩]+$/.test(t)
+                return (
+                  <span key={i} data-w className={marker ? 'rp-marker' : 'rp-plain'}>
+                    {t}
+                  </span>
+                )
+              }
+              const hidden = shown ? !shown.has(k) : false
+              const mark = marks[k]
+              return (
+                <span
+                  key={k}
+                  data-w
+                  data-k={k}
+                  className={`rp-word${mark ? ` rp-${mark}` : ''}${shown ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}`}
+                  onClick={onWord ? () => onWord(k) : undefined}
+                >
+                  {t}
+                </span>
+              )
+            })}
+          </div>
+        )
+      })}
+    </div>
+  )
+}

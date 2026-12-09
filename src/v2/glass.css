@@ -1,0 +1,166 @@
+/*
+ * The glass material, in three tiers (chosen in glass.tsx):
+ *   A  refraction at the rim (Chromium only) + blur + directional rim
+ *   B  blur + saturation + directional rim (Safari, iPhone, Firefox)
+ *   C  solid, for Reduce transparency or no backdrop-filter support
+ * Rule from the reference video: rest solid, move liquid. Never glass on glass.
+ */
+.g {
+  position: relative;
+  isolation: isolate;
+  box-shadow: var(--e-3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+/* Directional rim: strong at the upper left, as if lit from above. */
+.g::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08) 30%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, 0.16));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+.g-A,
+.g-B {
+  background: rgba(30, 34, 43, 0.42);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(175%);
+}
+.g-C {
+  background: #1d2028;
+}
+.g-light.g-A,
+.g-light.g-B {
+  background: rgba(252, 248, 240, 0.62);
+  box-shadow: 0 14px 34px rgba(60, 44, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.g-light.g-C {
+  background: #fbf7ef;
+}
+.g-light::before {
+  background: linear-gradient(140deg, #fff, rgba(255, 255, 255, 0.3) 35%, rgba(120, 100, 70, 0.1) 70%, rgba(120, 100, 70, 0.22));
+}
+
+.press {
+  transition: transform var(--dur-press) var(--spring-press);
+}
+.press:active {
+  transform: scale(0.95);
+}
+
+/* Reading bubble: sits behind the word, sized to its ink (see ReadingPage). */
+.bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: var(--r-pill);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform var(--dur-move) var(--spring-move),
+    width var(--dur-move) var(--spring-move),
+    height var(--dur-move) var(--spring-move),
+    opacity 300ms ease;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.52) 60%, rgba(255, 255, 255, 0.7));
+  box-shadow:
+    inset 1px 1.5px 0 #fff,
+    inset -1px -1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 0 0 0.5px rgba(90, 70, 40, 0.16),
+    0 6px 16px rgba(40, 30, 15, 0.13),
+    0 1px 2px rgba(40, 30, 15, 0.14);
+}
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: 16%;
+  right: 36%;
+  top: 2px;
+  height: 28%;
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+}
+
+/* Listening pill: round stop control, colours drifting inside while listening. */
+.listen-pill {
+  position: relative;
+  width: 150px;
+  height: 56px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: 0 14px 32px rgba(30, 22, 10, 0.2), inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+.listen-pill .flow {
+  position: absolute;
+  left: 44px;
+  right: 4px;
+  top: 4px;
+  bottom: 4px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  filter: blur(7px) saturate(130%);
+  transition: opacity 400ms ease;
+}
+.listen-pill .flow i {
+  position: absolute;
+  width: 70%;
+  height: 150%;
+  top: -25%;
+  border-radius: 50%;
+}
+.listen-pill .flow i:nth-child(1) {
+  left: -10%;
+  background: radial-gradient(closest-side, #9fd0f6, transparent);
+  animation: lp1 2.6s ease-in-out infinite alternate;
+}
+.listen-pill .flow i:nth-child(2) {
+  left: 25%;
+  background: radial-gradient(closest-side, #f2a2e2, transparent);
+  animation: lp2 3.1s ease-in-out infinite alternate;
+}
+.listen-pill .flow i:nth-child(3) {
+  left: 55%;
+  background: radial-gradient(closest-side, #c2b2f7, transparent);
+  animation: lp3 2.2s ease-in-out infinite alternate;
+}
+@keyframes lp1 {
+  to { transform: translate(55%, 6%) scale(1.2); }
+}
+@keyframes lp2 {
+  to { transform: translate(-40%, -8%) scale(0.85); }
+}
+@keyframes lp3 {
+  to { transform: translate(-55%, 10%) scale(1.25); }
+}
+.listen-pill.off .flow {
+  opacity: 0.35;
+}
+.listen-pill.off .flow i {
+  animation-play-state: paused;
+}
+.listen-pill .stop {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-pill);
+  background: rgba(228, 228, 232, 0.85);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 6px rgba(0, 0, 0, 0.14);
+  display: grid;
+  place-items: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .listen-pill .flow i {
+    animation: none;
+  }
+}
