@@ -1239,3 +1239,186 @@ a.h-count {
 }
 
 /* Mini player above the dock; expands in place. */
+/* Finding reciters: Library tabs, Ramadan pages, people, search */
+.fd-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fd-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 23px;
+  background: var(--bg-raised);
+  border: 1px solid var(--rule);
+  color: var(--ink-sub);
+  font-size: 15px;
+}
+.fd-seg {
+  grid-template-columns: repeat(3, 1fr);
+}
+.fd-seg .tm-seg-pill {
+  width: calc((100% - 8px) / 3);
+}
+.fd-av {
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background-repeat: no-repeat;
+  background-color: #1e2430;
+  color: #e9dfc9;
+  font-family: var(--font-ar);
+  line-height: 1.25;
+  text-align: center;
+  box-sizing: border-box;
+  padding: 6%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.fd-strip {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  margin: 0 -20px;
+  padding: 0 20px 4px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.fd-strip::-webkit-scrollbar {
+  display: none;
+}
+.fd-face {
+  flex: none;
+  width: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  scroll-snap-align: start;
+}
+.fd-face-name {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fd-face-sub {
+  font-size: 11px;
+  color: var(--ink-sub);
+}
+.fd-years {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+.fd-year {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 12px 11px;
+  border-radius: 16px;
+  background: var(--bg-raised);
+  border: 1px solid var(--rule);
+  min-height: 44px;
+}
+.fd-year b {
+  font: 400 26px/1 var(--font-serif);
+}
+.fd-year span {
+  font-size: 12px;
+  color: var(--ink-sub);
+}
+.fd-year .fd-year-who {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 18px 14px;
+  margin-top: 24px;
+}
+.fd-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.fd-card .fd-av {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  margin-bottom: 6px;
+}
+.fd-card b {
+  font-size: 14px;
+  font-weight: 500;
+}
+.fd-card span:last-child {
+  font-size: 12px;
+  color: var(--ink-sub);
+}
+.fd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.fd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 14px 4px 4px;
+  border-radius: 18px;
+  border: 1px solid var(--rule);
+  background: var(--bg-raised);
+  color: var(--ink);
+  font: 500 13px var(--font-ui);
+  cursor: pointer;
+}
+.fd-chip:not(:has(.fd-av)) {
+  padding-left: 14px;
+}
+.fd-chip.on {
+  background: #e9dfc9;
+  color: #14110c;
+  border-color: transparent;
+}
+.fd-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 8px 0 4px;
+}
+.fd-hero .sh-h1 {
+  font-size: 32px;
+  margin: 0;
+}
+.fd-hero-ar {
+  margin: 4px 0;
+  font: 22px/1.4 var(--font-ar);
+  color: var(--ink-2);
+  text-align: left;
+}
+.fd-person {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+.fd-surahs {
+  padding: 0 20px;
+}
+.fd-focus {
+  box-shadow: inset 0 0 0 1px #e9dfc9;
+}

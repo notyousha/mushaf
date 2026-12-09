@@ -2,6 +2,8 @@ import { HOME_RECITERS } from '../../catalog/home'
 import { PLACES, surahSeconds, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
+import type { Person } from '../people'
+import { Avatar } from './Find'
 import { eyebrowOf, fmt, meta, PLACE_NAME, placeOf, SearchIcon, yearOf } from './common'
 
 // The prototype's studio tiles: one quiet tint each, in turn.
@@ -18,12 +20,14 @@ function secondsOf(r: Reciter, surah: number): number | null {
 export function Home({
   reciters,
   byId,
+  people,
   resume,
   onResume,
   onSettings,
 }: {
   reciters: Reciter[]
   byId: Map<string, Reciter>
+  people: Person[]
   resume: Position | null
   onResume: (r: Reciter, surah: number, seconds: number) => void
   onSettings: () => void
@@ -98,7 +102,7 @@ export function Home({
         {PLACES.map((p) => {
           const ys = years(p.place)
           return (
-            <a key={p.place} className={`h-place h-${p.place} press`} href={`#/2/library/${resume?.surah ?? 67}/${p.place}`}>
+            <a key={p.place} className={`h-place h-${p.place} press`} href={`#/2/library/${p.place}`}>
               <span className="h-place-ar" dir="rtl">
                 {PLACE_AR[p.place]}
               </span>
@@ -115,7 +119,7 @@ export function Home({
 
       <div className="h-h2row">
         <h2 className="h-h2">Studio recordings</h2>
-        <a className="h-count" href="#/2/reciters">
+        <a className="h-count" href="#/2/library/studio">
           See all
         </a>
       </div>
@@ -124,10 +128,8 @@ export function Home({
           const n = r.surahs.filter((s) => s.url).length
           const count = n >= 114 ? '114' : `${n} of 114 surahs so far`
           return (
-            <a key={r.id} className="h-studio press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
-              <span className="h-studio-tile" style={{ background: TINTS[i % TINTS.length] }} dir="rtl">
-                {r.name}
-              </span>
+            <a key={r.id} className="h-studio press" href={`#/2/person/${encodeURIComponent(people.find((p) => p.studio.some((x) => x.id === r.id))?.id ?? r.id)}`}>
+              <Avatar person={{ id: r.id, name: r.name, photo: r.photo ?? null, frame: r.frames?.card ?? null }} size={136} round={false} tint={TINTS[i % TINTS.length]} />
               <span className="h-studio-text">
                 <b>{r.nameEn}</b>
                 <span>{r.tagEn ? `${r.tagEn} · ${count}` : n >= 114 ? 'Complete · 114' : count}</span>

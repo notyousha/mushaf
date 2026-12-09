@@ -54,7 +54,7 @@ const NEEDS_PROXY = new Set(['nabawi-1446'])
 
 export type Place = 'makkah' | 'madinah'
 
-type YearRow = { year: number; ce: number | null; imams: string[]; bytes: number[]; secs: number[] }
+export type YearRow = { year: number; ce: number | null; imams: string[]; bytes: number[]; secs: number[] }
 type Doc = { mosques: Record<Place, YearRow[]>; excluded: Record<Place, Record<string, string>> }
 
 const doc = data as unknown as Doc
@@ -151,6 +151,9 @@ export function surahSeconds(place: Place, year: number, surah: number): number 
   const secs = rowsOf(place).find((r) => r.year === year)?.secs?.[surah - 1]
   return typeof secs === 'number' && secs > 0 ? secs : null
 }
+
+/** Every Ramadan on record for a mosque, newest first as the data keeps them. */
+export const yearRows = (place: Place): YearRow[] => rowsOf(place)
 
 /** The Gregorian year a Ramadan fell in, where the data records it. */
 export const ceOf = (place: Place, year: number): number | null => rowsOf(place).find((r) => r.year === year)?.ce ?? null

@@ -1,0 +1,83 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "createdAt": "2026-12-09T22:36:33.821Z",
+        "reason": "Same prototype font, lowercase form in the reference copies"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-12-09T22:36:34.172Z",
+        "reason": "User asked for the app to match the approved prototype 100% (9 Dec), which uses Instrument Serif"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/rebuild/prototype/TimeMachine.dc.html"
+        ],
+        "createdAt": "2026-12-09T22:36:35.065Z",
+        "reason": "Verbatim reference copy of the approved prototype the app is matched against; not shipped"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/rebuild/prototype/Recite.dc.html"
+        ],
+        "createdAt": "2026-12-09T22:36:35.450Z",
+        "reason": "Verbatim reference copy of the approved prototype the app is matched against; not shipped"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/rebuild/prototype/Player.dc.html"
+        ],
+        "createdAt": "2026-12-09T22:36:35.849Z",
+        "reason": "Verbatim reference copy of the approved prototype the app is matched against; not shipped"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/rebuild/prototype/Mushaf.dc.html"
+        ],
+        "createdAt": "2026-12-09T22:36:36.246Z",
+        "reason": "Verbatim reference copy of the approved prototype the app is matched against; not shipped"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/rebuild/prototype/Hifz.dc.html"
+        ],
+        "createdAt": "2026-12-09T22:36:36.658Z",
+        "reason": "Verbatim reference copy of the approved prototype the app is matched against; not shipped"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/rebuild/prototype/GlassLab.dc.html"
+        ],
+        "createdAt": "2026-12-09T22:36:37.041Z",
+        "reason": "Verbatim reference copy of the approved prototype the app is matched against; not shipped"
+      },
+      {
+        "rule": "*",
+        "value": "*",
+        "files": [
+          "docs/rebuild/prototype/Challenge.dc.html"
+        ],
+        "createdAt": "2026-12-09T22:36:37.434Z",
+        "reason": "Verbatim reference copy of the approved prototype the app is matched against; not shipped"
+      }
+    ]
+  }
+}

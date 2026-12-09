@@ -1,0 +1,404 @@
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { buildView, surahMeta } from '../../catalog/load'
+import { surahSeconds, yearRows, type Place } from '../../catalog/mosques'
+import { searchSurahs } from '../../catalog/search'
+import type { Reciter } from '../../catalog/types'
+import { lsKey } from '../../storage/ns'
+import { Glass } from '../glass'
+import { PLACES2, imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
+import { Chevron, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, type Player } from './common'
+
+// ——— Photos: on unless the reader turns them off (Settings) ———
+
+const PHOTOS = lsKey('v2-photos')
+const photoListeners = new Set<() => void>()
+export const photosOn = () => localStorage.getItem(PHOTOS) !== 'off'
+export function setPhotos(on: boolean) {
+  localStorage.setItem(PHOTOS, on ? 'on' : 'off')
+  photoListeners.forEach((f) => f())
+}
+export const usePhotos = () =>
+  useSyncExternalStore(
+    (f) => {
+      photoListeners.add(f)
+      return () => photoListeners.delete(f)
+    },
+    photosOn,
+  )
+
+const TINTS = ['#1E2430', '#2A231B', '#1C2824', '#2A1E24']
+const tintOf = (id: string) => TINTS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % TINTS.length]
+
+/** A reciter's face with its saved crop, or the Arabic name on a quiet tint when there is no photo (or photos are off). */
+export function Avatar({ person, size, round = true, tint }: { person: Pick<Person, 'id' | 'name' | 'photo' | 'frame'>; size: number; round?: boolean; tint?: string }) {
+  const on = usePhotos()
+  const style: React.CSSProperties = { width: size, height: size, borderRadius: round ? '50%' : Math.round(size * 0.15) }
+  if (on && person.photo) {
+    const f = person.frame
+    return (
+      <span
+        className="fd-av"
+        aria-hidden="true"
+        style={{
+          ...style,
+          backgroundImage: `url(${import.meta.env.BASE_URL}${person.photo})`,
+          backgroundSize: f ? `${f.zoom}% auto` : 'cover',
+          backgroundPosition: f ? `${f.x}% ${f.y}%` : '50% 20%',
+        }}
+      />
+    )
+  }
+  return (
+    <span className="fd-av fd-av-ar" aria-hidden="true" dir="rtl" style={{ ...style, background: tint ?? tintOf(person.id), fontSize: Math.max(11, size * 0.19) }}>
+      {person.name}
+    </span>
+  )
+}
+
+const personHref = (id: string) => `#/2/person/${encodeURIComponent(id)}`
+const ramadanHref = (place: Place, year: number, q: { imam?: string; s?: number } = {}) => {
+  const qs = new URLSearchParams()
+  if (q.imam) qs.set('imam', q.imam)
+  if (q.s) qs.set('s', String(q.s))
+  const tail = qs.toString()
+  return `#/2/ramadan/${place}/${year}${tail ? '?' + tail : ''}`
+}
+
+const TABS = ['makkah', 'madinah', 'studio'] as const
+export type LibTab = (typeof TABS)[number]
+const TAB_KEY = lsKey('v2-lib-tab')
+export const lastLibTab = (): LibTab => {
+  const t = localStorage.getItem(TAB_KEY)
+  return (TABS as readonly string[]).includes(t ?? '') ? (t as LibTab) : 'makkah'
+}
+
+// ——— Library: Makkah | Madinah | Studio ———
+
+export function LibraryHub({ tab, people, byId }: { tab: LibTab; people: Person[]; byId: Map<string, Reciter> }) {
+  useEffect(() => localStorage.setItem(TAB_KEY, tab), [tab])
+  const idx = TABS.indexOf(tab)
+  return (
+    <div className="sh-pad fd">
+      <div className="fd-top">
+        <h1 className="sh-h1">Library</h1>
+        <a className="fd-search press" href="#/2/search">
+          <SearchIcon />
+          Reciter, year or surah
+        </a>
+      </div>
+      <Glass radius={23} className="tm-seg fd-seg" role="tablist" aria-label="Where">
+        <span className="tm-seg-pill" style={{ transform: `translateX(${idx * 100}%)` }} aria-hidden="true" />
+        {TABS.map((t) => (
+          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => location.replace(`#/2/library/${t}`)}>
+            {t === 'studio' ? 'Studio' : PLACE_SHORT[t]}
+          </button>
+        ))}
+      </Glass>
+      {tab === 'studio' ? <Studio people={people} /> : <Mosque place={tab} people={people} byId={byId} />}
+    </div>
+  )
+}
+
+function Mosque({ place, people, byId }: { place: Place; people: Person[]; byId: Map<string, Reciter> }) {
+  const rows = yearRows(place).filter((r) => byId.has(`${placeRoute(place)}-${r.year}`))
+  const here = (p: Person) => p.seasons.filter((s) => s.place === place).length
+  const imams = people.filter((p) => here(p) > 0).sort((a, b) => here(b) - here(a))
+  return (
+    <>
+      <h2 className="sh-h2">The imams</h2>
+      <div className="fd-strip">
+        {imams.map((p) => (
+          <a key={p.id} className="fd-face press" href={personHref(p.id)}>
+            <Avatar person={p} size={68} />
+            <span className="fd-face-name">{p.nameEn}</span>
+            <span className="fd-face-sub">
+              {here(p)} {here(p) === 1 ? 'Ramadan' : 'Ramadans'}
+            </span>
+          </a>
+        ))}
+      </div>
+      <h2 className="sh-h2">Every Ramadan · {rows.length}</h2>
+      <div className="fd-years">
+        {rows.map((r) => (
+          <a key={r.year} className="fd-year press" href={ramadanHref(place, r.year)}>
+            <b>{r.ce ?? r.year}</b>
+            <span>{r.year} AH</span>
+            <span className="fd-year-who">{r.imams.length === 1 ? (imamName(r.imams[0]) ?? '') : r.imams.length ? `${r.imams.length} imams` : ''}</span>
+          </a>
+        ))}
+      </div>
+    </>
+  )
+}
+
+function Studio({ people }: { people: Person[] }) {
+  const list = people.filter((p) => p.studio.length).sort((a, b) => a.nameEn.localeCompare(b.nameEn))
+  return (
+    <div className="fd-grid">
+      {list.map((p) => {
+        const n = Math.max(...p.studio.map((r) => r.surahs.filter((s) => s.url).length))
+        return (
+          <a key={p.id} className="fd-card press" href={personHref(p.id)}>
+            <Avatar person={p} size={148} round={false} />
+            <b>{p.nameEn}</b>
+            <span>{p.studio.length > 1 ? `${p.studio.length} recordings` : n >= 114 ? 'Complete · 114' : `${n} of 114`}</span>
+          </a>
+        )
+      })}
+    </div>
+  )
+}
+
+// ——— One Ramadan: its imams, then every surah with who read it ———
+
+export function RamadanPage({ place, year, imam, focus, people, byId, player }: { place: Place; year: number; imam?: string; focus?: number; people: Person[]; byId: Map<string, Reciter>; player: Player }) {
+  const reciter = byId.get(`${placeRoute(place)}-${year}`)
+  const row = yearRows(place).find((r) => r.year === year)
+  const [q, setQ] = useState('')
+  const views = useMemo(() => (reciter ? buildView(reciter, surahMeta).filter((v) => v.released) : []), [reciter])
+  useEffect(() => {
+    if (focus) document.getElementById(`fd-s${focus}`)?.scrollIntoView({ block: 'center' })
+  }, [focus])
+  if (!reciter || !row) return <p className="sh-pad">This Ramadan is not in the archive.</p>
+
+  const imamIds = [...new Set([...row.imams, ...views.flatMap((v) => voicesOf(place, year, v.surah))])]
+  const imams = imamIds.map((id) => people.find((p) => p.id === id)).filter((p): p is Person => !!p)
+  const setImam = (id?: string) => location.replace(ramadanHref(place, year, { imam: id }))
+  // Filtering by imam needs per-surah voices; a year without them names its imams only on the header.
+  const perSurah = views.some((v) => voicesOf(place, year, v.surah).length)
+  let list = imam && perSurah ? views.filter((v) => voicesOf(place, year, v.surah).includes(imam)) : views
+  if (q.trim()) {
+    const hit = new Set(searchSurahs(list, q).map((v) => v.surah))
+    list = list.filter((v) => hit.has(v.surah))
+  }
+
+  return (
+    <div className="fd">
+      <div className="tm-head">
+        <a className="tm-back" href={`#/2/library/${place}`}>
+          <Chevron />
+          {PLACE_SHORT[place]}
+        </a>
+        <span className="h-eyebrow">{PLACE_NAME[place].toUpperCase()}</span>
+        <h1 className="sh-h1">Ramadan {row.ce ?? year}</h1>
+        <p className="sh-sub">
+          {year} AH · {views.length} of 114 surahs{imams.length ? ` · ${imams.length} ${imams.length === 1 ? 'imam' : 'imams'}` : ''}
+        </p>
+        {imams.length > 0 && (
+          <div className="fd-chips" role="group" aria-label="Imams this Ramadan">
+            {perSurah && imams.length > 1 && (
+              <button className={`fd-chip press${!imam ? ' on' : ''}`} onClick={() => setImam()}>
+                All
+              </button>
+            )}
+            {imams.map((p) =>
+              perSurah && imams.length > 1 ? (
+                <button key={p.id} className={`fd-chip press${imam === p.id ? ' on' : ''}`} onClick={() => setImam(imam === p.id ? undefined : p.id)}>
+                  <Avatar person={p} size={26} />
+                  {p.nameEn}
+                </button>
+              ) : (
+                <a key={p.id} className="fd-chip press" href={personHref(p.id)}>
+                  <Avatar person={p} size={26} />
+                  {p.nameEn}
+                </a>
+              ),
+            )}
+          </div>
+        )}
+        <input className="sh-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a surah: name or number" aria-label="Find a surah in this Ramadan" />
+      </div>
+      <ul className="sh-list fd-surahs">
+        {list.map((v) => {
+          const on = player.now?.reciter.id === reciter.id && player.now.view.surah === v.surah
+          const who = voicesOf(place, year, v.surah)
+            .map((id) => imamName(id))
+            .filter(Boolean)
+            .join(' and ')
+          const secs = surahSeconds(place, year, v.surah)
+          return (
+            <li key={v.surah} id={`fd-s${v.surah}`}>
+              <button className={`sh-item sh-surah press${on ? ' on' : ''}${focus === v.surah ? ' fd-focus' : ''}`} onClick={() => (on ? player.toggle() : void player.play(reciter, v.surah))}>
+                <span className="sh-num">{v.surah}</span>
+                <span className="sh-surah-text">
+                  <b>{v.nameEn}</b>
+                  <span className="sh-sub">{[who, secs ? fmt(secs) : ''].filter(Boolean).join(' · ')}</span>
+                </span>
+                <span className="sh-item-ar" dir="rtl">
+                  {v.name}
+                </span>
+                {on && <span className="sh-eq" aria-label={player.playing ? 'Playing' : 'Paused'} data-on={player.playing} />}
+              </button>
+            </li>
+          )
+        })}
+        {list.length === 0 && <p className="tm-empty">No surah here matches.</p>}
+      </ul>
+    </div>
+  )
+}
+
+// ——— A person: studio recordings and every Ramadan they led ———
+
+export function PersonPage({ person }: { person: Person }) {
+  const at = (p: Place) => person.seasons.filter((s) => s.place === p)
+  return (
+    <div className="sh-pad fd">
+      <a className="tm-back" href="#/2/library">
+        <Chevron />
+        Library
+      </a>
+      <div className="fd-hero">
+        <Avatar person={person} size={112} />
+        <div>
+          <h1 className="sh-h1">{person.nameEn}</h1>
+          <p className="fd-hero-ar" dir="rtl">
+            {person.name}
+          </p>
+          <p className="sh-sub">
+            {[
+              person.studio.length ? `${person.studio.length} studio ${person.studio.length === 1 ? 'recording' : 'recordings'}` : '',
+              person.seasons.length ? `${person.seasons.length} ${person.seasons.length === 1 ? 'Ramadan' : 'Ramadans'} in the Haramain` : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        </div>
+      </div>
+      {person.studio.length > 0 && (
+        <>
+          <h2 className="sh-h2">Studio</h2>
+          <ul className="sh-list">
+            {person.studio.map((r) => {
+              const n = r.surahs.filter((s) => s.url).length
+              return (
+                <li key={r.id}>
+                  <a className="sh-item press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
+                    <b>{r.tagEn ?? r.mushafEn ?? 'Full mushaf'}</b>
+                    <span className="sh-sub">{n >= 114 ? 'All 114 surahs' : `${n} of 114 surahs`}</span>
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
+      {PLACES2.map((p) =>
+        at(p).length ? (
+          <div key={p}>
+            <h2 className="sh-h2">
+              {PLACE_NAME[p]} · {at(p).length}
+            </h2>
+            <div className="fd-years">
+              {at(p).map((s) => (
+                <a key={s.year} className="fd-year press" href={ramadanHref(p, s.year, { imam: person.id })}>
+                  <b>{s.ce ?? s.year}</b>
+                  <span>{s.year} AH</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : null,
+      )}
+    </div>
+  )
+}
+
+// ——— Search everything ———
+
+const TRY = ['sudais', 'السديس', '2019', 'ramadan 1440 madinah', 'sudais 2019', 'mulk makkah']
+
+export function SearchAll({ people }: { people: Person[] }) {
+  const [q, setQ] = useState('')
+  const r = useMemo(() => searchAll(q, people), [q, people])
+  const s = r.surahs[0]?.surah
+  const empty = q.trim() && !r.people.length && !r.ramadans.length && !r.surahs.length
+  return (
+    <div className="sh-pad fd">
+      <h1 className="sh-h1">Search</h1>
+      <input className="sh-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Reciter, year or surah" aria-label="Search reciters, Ramadans and surahs" autoFocus />
+      {!q.trim() && (
+        <>
+          <p className="sh-sub">Names in English or Arabic, a year (2019 or 1440), a mosque, a surah, in any order.</p>
+          <div className="fd-chips">
+            {TRY.map((t) => (
+              <button key={t} className="fd-chip press" onClick={() => setQ(t)} dir="auto">
+                {t}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {empty && <p className="tm-empty">Nothing matches “{q.trim()}”.</p>}
+      {r.people.length > 0 && (
+        <>
+          <h2 className="sh-h2">Reciters</h2>
+          <ul className="sh-list">
+            {r.people.slice(0, 12).map((p) => (
+              <li key={p.id}>
+                <a className="sh-item fd-person press" href={personHref(p.id)}>
+                  <Avatar person={p} size={48} />
+                  <span className="sh-surah-text">
+                    <b>{p.nameEn}</b>
+                    <span className="sh-sub">
+                      {[p.seasons.length ? `${p.seasons.length} Ramadans` : '', p.studio.length ? 'Studio' : ''].filter(Boolean).join(' · ')}
+                    </span>
+                  </span>
+                  <span className="sh-item-ar" dir="rtl">
+                    {p.name}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {r.timeMachine && (
+        <a className="sh-link" href={`#/2/library/${r.timeMachine.surah}/${r.timeMachine.place}`}>
+          {meta(r.timeMachine.surah).nameEn} in every Ramadan at {PLACE_NAME[r.timeMachine.place]}
+        </a>
+      )}
+      {r.ramadans.length > 0 && (
+        <>
+          <h2 className="sh-h2">Ramadans</h2>
+          <ul className="sh-list">
+            {r.ramadans.slice(0, 40).map((x) => (
+              <li key={`${x.place}-${x.year}`}>
+                <a className="sh-item press" href={ramadanHref(x.place, x.year, { imam: r.people[0]?.id, s })}>
+                  <b>
+                    {PLACE_NAME[x.place]} · Ramadan {x.ce ?? x.year}
+                  </b>
+                  <span className="sh-sub">
+                    {x.year} AH
+                    {s ? ` · ${meta(s).nameEn}` : x.imams.length ? ` · ${x.imams.length === 1 ? imamName(x.imams[0]) : `${x.imams.length} imams`}` : ''}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {r.surahs.length > 0 && (
+        <>
+          <h2 className="sh-h2">Surahs</h2>
+          <ul className="sh-list">
+            {r.surahs.map((m) => (
+              <li key={m.surah}>
+                <a className="sh-item sh-surah press" href={`#/2/surah/${m.surah}`}>
+                  <span className="sh-num">{m.surah}</span>
+                  <span className="sh-surah-text">
+                    <b>{m.nameEn}</b>
+                    <span className="sh-sub">{m.translation}</span>
+                  </span>
+                  <span className="sh-item-ar" dir="rtl">
+                    {m.name}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  )
+}

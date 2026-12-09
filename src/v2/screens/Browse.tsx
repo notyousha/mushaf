@@ -1,36 +1,12 @@
-import { useMemo, useState } from 'react'
 import { buildView, surahMeta } from '../../catalog/load'
 import { PLACES } from '../../catalog/mosques'
-import { searchSurahs } from '../../catalog/search'
-import type { Reciter, SurahView } from '../../catalog/types'
+import type { Reciter } from '../../catalog/types'
 import { placeOf, yearOf, type Now } from './common'
 
 function subtitle(r: Reciter): string {
   const place = placeOf(r.id)
   if (place) return `${PLACES.find((p) => p.place === place)!.en} · Ramadan ${yearOf(r.id)}`
   return r.nameEn
-}
-
-export function AllReciters({ reciters }: { reciters: Reciter[] }) {
-  const studio = reciters.filter((r) => !placeOf(r.id))
-  return (
-    <>
-      <h1 className="sh-h1">Reciters</h1>
-      <ul className="sh-list">
-        {studio.map((r) => (
-          <li key={r.id}>
-            <a className="sh-item press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
-              <span className="sh-item-ar" dir="rtl">
-                {r.name}
-              </span>
-              <b>{r.nameEn}</b>
-              <span className="sh-sub">{r.tagEn ?? r.mushafEn ?? ''}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </>
-  )
 }
 
 export function ReciterPage({ reciter, now, playing, onPlay }: { reciter: Reciter; now: Now | null; playing: boolean; onPlay: (s: number) => void }) {
@@ -114,37 +90,6 @@ export function SurahPage({ n, reciters, now, onPlay }: { n: number; reciters: R
       <ul className="sh-list">
         {studio.map((r) => (
           <Row key={r.id} r={r} />
-        ))}
-      </ul>
-    </>
-  )
-}
-
-export function Search() {
-  const [q, setQ] = useState('')
-  const all = useMemo(
-    () => surahMeta.map((m) => ({ ...m, released: true, verified: true, url: null, fallbackUrl: null, bytes: 0, voice: null, voiceEn: null, voicePhoto: null, voiceId: null }) as SurahView),
-    [],
-  )
-  const hits = q.trim() ? searchSurahs(all, q) : all
-  return (
-    <>
-      <h1 className="sh-h1">Search</h1>
-      <input className="sh-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Surah name or number" aria-label="Search surahs" autoFocus />
-      <ul className="sh-list">
-        {hits.map((v) => (
-          <li key={v.surah}>
-            <a className="sh-item sh-surah press" href={`#/2/surah/${v.surah}`}>
-              <span className="sh-num">{v.surah}</span>
-              <span className="sh-surah-text">
-                <b>{v.nameEn}</b>
-                <span className="sh-sub">{v.translation}</span>
-              </span>
-              <span className="sh-item-ar" dir="rtl">
-                {v.name}
-              </span>
-            </a>
-          </li>
         ))}
       </ul>
     </>

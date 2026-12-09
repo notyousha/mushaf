@@ -7,7 +7,9 @@ import { PlayerEngine } from '../player/engine'
 import { setNavAvailability, updateMetadata } from '../player/mediaSession'
 import { Dock, type DockTab } from './Dock'
 import { Glass, GlassProvider, useGlass } from './glass'
-import { AllReciters, ReciterPage, Search, SurahPage } from './screens/Browse'
+import { ReciterPage, SurahPage } from './screens/Browse'
+import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, setPhotos, usePhotos, type LibTab } from './screens/Find'
+import { buildPeople } from './people'
 import { Challenge } from './screens/Challenge'
 import { ICONS, PauseIcon, PlayIcon, whoOf, type Now, type Player } from './screens/common'
 import { Home } from './screens/Home'
@@ -28,10 +30,12 @@ import './shell.css'
 type Route =
   | { name: 'home' }
   | { name: 'library'; surah: number; place?: Place }
+  | { name: 'hub'; tab: LibTab }
+  | { name: 'ramadan'; place: Place; year: number; imam?: string; s?: number }
+  | { name: 'person'; id: string }
   | { name: 'player' }
   | { name: 'page'; mode: Mode; page: number }
   | { name: 'challenge' }
-  | { name: 'reciters' }
   | { name: 'reciter'; id: string }
   | { name: 'surah'; n: number }
   | { name: 'search' }
@@ -40,15 +44,24 @@ const surahOk = (n: number) => n >= 1 && n <= 114
 const pageOk = (n: number) => n >= 1 && n <= 604
 
 function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route {
-  const p = hash.replace(/^#\/2\/?/, '').split('/')
+  const [path, query = ''] = hash.replace(/^#\/2\/?/, '').split('?')
+  const p = path.split('/')
   const n = Number(p[1])
+  const isPlace = (x?: string): x is Place => x === 'makkah' || x === 'madinah'
+  if (p[0] === 'library' && (isPlace(p[1]) || p[1] === 'studio')) return { name: 'hub', tab: p[1] as LibTab }
+  if (p[0] === 'library' && !p[1]) return { name: 'hub', tab: lastLibTab() }
+  if (p[0] === 'ramadan' && isPlace(p[1]) && Number(p[2])) {
+    const q = new URLSearchParams(query)
+    return { name: 'ramadan', place: p[1], year: Number(p[2]), imam: q.get('imam') ?? undefined, s: Number(q.get('s')) || undefined }
+  }
+  if (p[0] === 'person' && p[1]) return { name: 'person', id: decodeURIComponent(p[1]) }
   if (p[0] === 'library')
     return { name: 'library', surah: surahOk(n) ? n : fallbackSurah, place: p[2] === 'makkah' || p[2] === 'madinah' ? p[2] : undefined }
   if (p[0] === 'player') return { name: 'player' }
   if (p[0] === 'mushaf' || p[0] === 'recite' || p[0] === 'hifz')
     return { name: 'page', mode: p[0] === 'mushaf' ? 'read' : (p[0] as Mode), page: pageOk(n) ? n : fallbackPage }
   if (p[0] === 'challenge') return { name: 'challenge' }
-  if (p[0] === 'reciters') return { name: 'reciters' }
+  if (p[0] === 'reciters') return { name: 'hub', tab: 'studio' }
   if (p[0] === 'reciter' && p[1]) return { name: 'reciter', id: decodeURIComponent(p[1]) }
   if (p[0] === 'surah' && surahOk(n)) return { name: 'surah', n }
   if (p[0] === 'search') return { name: 'search' }
@@ -111,6 +124,7 @@ function ShellInner() {
   }, [])
 
   const byId = useMemo(() => new Map(reciters.map((r) => [r.id, r])), [reciters])
+  const people = useMemo(() => buildPeople(reciters), [reciters])
   const lastSurah = now?.view.surah ?? resume?.surah ?? 67
   const lastPage = firstPage.get(lastSurah) ?? 1
   const route = parse(hash, lastSurah, lastPage)
@@ -207,27 +221,27 @@ function ShellInner() {
     { label: 'Mushaf', href: `#/2/mushaf/${lastPage}`, d: ICONS.Mushaf },
     { label: 'Recite', href: `#/2/recite/${lastPage}`, d: ICONS.Recite },
     { label: 'Hifz', href: `#/2/hifz/${lastPage}`, d: ICONS.Hifz },
-    { label: 'Library', href: `#/2/library/${lastSurah}`, d: ICONS.Library },
+    { label: 'Library', href: '#/2/library', d: ICONS.Library },
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
   const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge')
-  const active = route.name === 'library' || route.name === 'reciters' || route.name === 'reciter' || route.name === 'surah' ? 4 : 0
+  const active = ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah'].includes(route.name) ? 4 : 0
 
   return (
     <div className={`v2 shell${docked ? ' docked' : ''}${now && docked ? ' has-mini' : ''}`}>
       <main className="sh-main">
         {route.name === 'home' && (
-          <Home reciters={reciters} byId={byId} resume={resume} onResume={(r, s, sec) => void play(r, s, sec)} onSettings={() => setSettings(true)} />
+          <Home reciters={reciters} byId={byId} people={people} resume={resume} onResume={(r, s, sec) => void play(r, s, sec)} onSettings={() => setSettings(true)} />
         )}
         {route.name === 'library' && <Library key={route.surah + (route.place ?? '')} reciters={reciters} surah={route.surah} place={route.place} player={player} />}
+        {route.name === 'hub' && <LibraryHub tab={route.tab} people={people} byId={byId} />}
+        {route.name === 'ramadan' && (
+          <RamadanPage key={`${route.place}-${route.year}`} place={route.place} year={route.year} imam={route.imam} focus={route.s} people={people} byId={byId} player={player} />
+        )}
+        {route.name === 'person' && people.find((x) => x.id === route.id) && <PersonPage person={people.find((x) => x.id === route.id)!} />}
         {route.name === 'player' && <PlayerScreen player={player} pageOf={(s) => firstPage.get(s) ?? null} />}
         {route.name === 'page' && <PageScreen mode={route.mode} page={route.page} player={player} />}
         {route.name === 'challenge' && <Challenge surah={lastSurah} />}
-        {route.name === 'reciters' && (
-          <div className="sh-pad">
-            <AllReciters reciters={reciters} />
-          </div>
-        )}
         {route.name === 'reciter' && byId.get(route.id) && (
           <div className="sh-pad">
             <ReciterPage reciter={byId.get(route.id)!} now={now} playing={playing} onPlay={(s) => void play(byId.get(route.id)!, s)} />
@@ -238,11 +252,7 @@ function ShellInner() {
             <SurahPage n={route.n} reciters={reciters} now={now} onPlay={(r) => void play(r, route.n)} />
           </div>
         )}
-        {route.name === 'search' && (
-          <div className="sh-pad">
-            <Search />
-          </div>
-        )}
+        {route.name === 'search' && <SearchAll people={people} />}
       </main>
 
       {now && docked && (
@@ -273,6 +283,7 @@ function ShellInner() {
 
 function Settings({ onClose }: { onClose: () => void }) {
   const { mode, setMode } = useGlass()
+  const photos = usePhotos()
   return (
     <div className="sh-scrim" onClick={onClose}>
       <Glass radius={34} className="sh-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Settings">
@@ -287,6 +298,19 @@ function Settings({ onClose }: { onClose: () => void }) {
             ] as const
           ).map(([m, label]) => (
             <button key={m} className={`press${(m === 'auto' ? mode === 'auto' : mode !== 'auto') ? ' on' : ''}`} onClick={() => setMode(m)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="h-sub">Reciter photos</p>
+        <div className="sh-seg2">
+          {(
+            [
+              [true, 'Show'],
+              [false, 'Hide'],
+            ] as const
+          ).map(([on, label]) => (
+            <button key={label} className={`press${photos === on ? ' on' : ''}`} onClick={() => setPhotos(on)}>
               {label}
             </button>
           ))}
