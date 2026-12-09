@@ -144,7 +144,7 @@ type GlassProps = HTMLAttributes<HTMLDivElement> & {
 /** The one glass surface. Size changes rebuild the refraction map (rounded to 4 px, cached). */
 export function Glass({ radius = 999, light = false, className = '', style, children, elRef, ...rest }: GlassProps) {
   const { tier } = useGlass()
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLDivElement | null>(null)
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
 
   useLayoutEffect(() => {
