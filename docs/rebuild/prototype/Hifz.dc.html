@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Al Mauiza: Hidden mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;family=Amiri+Quran&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Instrument+Serif&amp;display=swap">
+<style>
+:root{--spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 15.5%,.938 20.6%,1.017 24.7%,1.051 28.6%,1.059 32.4%,1.048 37.4%,1.012 48.6%,.998 58.4%,1)}
+body{margin:0;background:#101114}
+a{color:inherit;text-decoration:none}
+.glass{position:relative;background:rgba(36,38,44,.55);-webkit-backdrop-filter:blur(20px) saturate(175%);backdrop-filter:blur(20px) saturate(175%);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 30%,rgba(255,255,255,0) 55%,rgba(255,255,255,.16));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.press{transition:transform 380ms var(--spring)}
+.press:active{transform:scale(.94)}
+.hw{display:inline-block;color:transparent;filter:blur(6px);transform:translateY(3px);transition:color 450ms ease,filter 450ms ease,transform 520ms var(--spring)}
+.hw.on{color:#EEE8DD;filter:none;transform:none}
+.wd,.hw,.mk{position:relative;z-index:1}
+.wd{display:inline-block;transition:color 300ms ease}
+.lensG{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;z-index:0;opacity:0;transition:transform 420ms linear(0, 0.045, 0.16, 0.2694, 0.379, 0.4814, 0.5939, 0.6702, 0.7345, 0.788, 0.8415, 0.8751, 0.9022, 0.9237, 0.9444, 0.957, 0.9669, 0.9746, 0.9818, 0.9861, 0.9895, 0.992, 0.9944, 0.9957, 0.9968, 0.9976, 0.9983, 0.9987, 0.9991, 0.9993, 0.9995, 0.9996, 1),width 420ms linear(0, 0.045, 0.16, 0.2694, 0.379, 0.4814, 0.5939, 0.6702, 0.7345, 0.788, 0.8415, 0.8751, 0.9022, 0.9237, 0.9444, 0.957, 0.9669, 0.9746, 0.9818, 0.9861, 0.9895, 0.992, 0.9944, 0.9957, 0.9968, 0.9976, 0.9983, 0.9987, 0.9991, 0.9993, 0.9995, 0.9996, 1),height 420ms linear(0, 0.045, 0.16, 0.2694, 0.379, 0.4814, 0.5939, 0.6702, 0.7345, 0.788, 0.8415, 0.8751, 0.9022, 0.9237, 0.9444, 0.957, 0.9669, 0.9746, 0.9818, 0.9861, 0.9895, 0.992, 0.9944, 0.9957, 0.9968, 0.9976, 0.9983, 0.9987, 0.9991, 0.9993, 0.9995, 0.9996, 1),opacity 200ms ease;background:linear-gradient(180deg,rgba(255,255,255,.80),rgba(255,255,255,.52) 60%,rgba(255,255,255,.70));box-shadow:inset 1px 1.5px 0 #fff,inset -1px -1px 0 rgba(255,255,255,.6),inset 0 0 0 .5px rgba(90,70,40,.16),0 6px 16px rgba(40,30,15,.13),0 1px 2px rgba(40,30,15,.14)}
+.lensG::after{content:"";position:absolute;left:16%;right:36%;top:2px;height:28%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0))}
+.pill{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);width:150px;height:56px;border-radius:999px;overflow:hidden;border:0;padding:0;cursor:pointer;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:0 14px 32px rgba(30,22,10,.20),inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.65)}
+.pill .flow{position:absolute;left:44px;right:4px;top:4px;bottom:4px;border-radius:999px;overflow:hidden;filter:blur(7px) saturate(130%);transition:opacity 400ms ease}
+.pill .flow i{position:absolute;width:70%;height:150%;top:-25%;border-radius:50%}
+.pill .flow i:nth-child(1){left:-10%;background:radial-gradient(closest-side,#9FD0F6,transparent);animation:f1 2.6s ease-in-out infinite alternate}
+.pill .flow i:nth-child(2){left:25%;background:radial-gradient(closest-side,#F2A2E2,transparent);animation:f2 3.1s ease-in-out infinite alternate}
+.pill .flow i:nth-child(3){left:55%;background:radial-gradient(closest-side,#C2B2F7,transparent);animation:f3 2.2s ease-in-out infinite alternate}
+@keyframes f1{to{transform:translate(55%,6%) scale(1.2)}}
+@keyframes f2{to{transform:translate(-40%,-8%) scale(.85)}}
+@keyframes f3{to{transform:translate(-55%,10%) scale(1.25)}}
+.pill.off .flow{opacity:.35}
+.pill.off .flow i{animation-play-state:paused}
+.pill .stop{position:absolute;left:5px;top:5px;width:46px;height:46px;border-radius:999px;background:rgba(228,228,232,.85);box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(0,0,0,.14);display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){.pill .flow i{animation:none}.lensG,.wd{transition:none}}
+.lensG.jA,.lensG.jB{transition:none}
+.lensG.jA{animation:lensInA 220ms ease-out both}
+.lensG.jB{animation:lensInB 220ms ease-out both}
+@keyframes lensInA{from{opacity:0;scale:.88}}
+@keyframes lensInB{from{opacity:0;scale:.88}}
+
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#101114;color:#EEE8DD;font-family:'Instrument Sans',system-ui,sans-serif">
+
+<div style="position:absolute;top:122px;left:18px;right:18px;display:flex;flex-direction:column">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="15">
+<div data-line="{{l.n}}" style="{{l.style}}" dir="rtl">
+<sc-if value="{{l.isHeader}}" hint-placeholder-val="{{ false }}">
+<div style="flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(216,197,158,.5))"></div>
+<span style="font-family:'Amiri',serif;font-size:19px;color:#D8C59E;padding:0 14px">سورة {{l.name}}</span>
+<div style="flex:1;height:1px;background:linear-gradient(270deg,transparent,rgba(216,197,158,.5))"></div>
+</sc-if>
+<sc-for list="{{l.words}}" as="w" hint-placeholder-count="8">
+<span class="{{w.cls}}" style="{{w.style}}">{{w.t}}</span>
+</sc-for>
+</div>
+</sc-for>
+</div>
+
+<div class="glass" style="position:absolute;top:54px;left:14px;right:14px;height:50px;border-radius:25px;display:flex;align-items:center;justify-content:space-between;padding:0 4px">
+<a href="Recite.dc.html" aria-label="Show the text" class="press" style="width:44px;height:44px;display:grid;place-items:center;border-radius:22px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E6E0D6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></a>
+<div style="display:flex;flex-direction:column;align-items:center;line-height:1.15"><span style="font-size:15px;font-weight:600">Hidden · from memory</span><span style="font-size:12px;color:#A39E96">Page 604 · {{shownCount}} of {{total}} words recited</span></div>
+<a href="Challenge.dc.html" aria-label="Middle-ayah challenge" class="press" style="width:44px;height:44px;display:grid;place-items:center;border-radius:22px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#E6E0D6" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h4l8 10h4M4 17h4l2-2.5M14 9.5 16 7h4M17 4l3 3-3 3M17 14l3 3-3 3"></path></svg></a>
+</div>
+
+<button onClick="{{restart}}" class="press" style="position:absolute;right:20px;bottom:46px;height:40px;border-radius:20px;border:0;padding:0 14px;background:rgba(255,255,255,.08);color:#CFC8BD;font:500 14px 'Instrument Sans',sans-serif;cursor:pointer">Start over</button>
+<button class="pill {{pillCls}}" onClick="{{toggle}}" aria-label="{{pillLabel}}">
+<span class="flow" aria-hidden="true"><i></i><i></i><i></i></span>
+<span class="stop"><sc-if value="{{listening}}" hint-placeholder-val="{{ true }}"><span style="width:16px;height:16px;border-radius:3px;background:#16130F"></span></sc-if><sc-if value="{{idle}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16130F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg></sc-if></span>
+</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  _ctx() { return this._c || (this._c = document.createElement('canvas').getContext('2d')) }
+  // Lines are justified edge to edge like a printed Mushaf. If a line's words plus a
+  // 6 px minimum gap do not fit, that line's size steps down so no two words, or
+  // their harakat, ever touch.
+  _fit() {
+    if (this._fitting) return
+    this._fitting = true
+    const run = () => requestAnimationFrame(() => {
+      const root = document.getElementById('pg')
+      if (!root) { this._fitting = false; return }
+      const fit = {}
+      root.querySelectorAll('[data-line]').forEach((line) => {
+        const kids = [...line.querySelectorAll('.wd,.hw,.mk')]
+        if (kids.length < 2) return
+        const need = kids.reduce((s, c) => s + c.offsetWidth, 0) + 6 * (kids.length - 1)
+        const size = parseFloat(getComputedStyle(line).fontSize)
+        if (need > line.clientWidth) fit[line.dataset.line] = Math.floor((size * line.clientWidth / need) * 10) / 10
+      })
+      this.setState({ fit })
+    })
+    ;(document.fonts ? document.fonts.ready : Promise.resolve()).then(run)
+  }
+  // The lens is sized from the word's own ink (canvas text metrics), centred on it,
+  // so the word sits fully inside with even padding and nothing pokes out.
+  _lens(k) {
+    requestAnimationFrame(() => {
+      const root = document.getElementById('pg')
+      const el = root && root.querySelector('[data-k="' + k + '"]')
+      if (!el) return
+      const fs = parseFloat(getComputedStyle(el).fontSize)
+      const ctx = this._ctx()
+      ctx.font = fs + 'px "Amiri Quran"'
+      const m = ctx.measureText(el.textContent)
+      const fa = m.fontBoundingBoxAscent || fs * 1.1
+      const fd = m.fontBoundingBoxDescent || fs * 0.6
+      const baseline = (el.offsetHeight - (fa + fd)) / 2 + fa
+      const up = m.actualBoundingBoxAscent, down = m.actualBoundingBoxDescent
+      const padX = 8, padY = 5
+      const h = Math.round(Math.max(up + down, fs * 1.25) + padY * 2)
+      const midY = el.offsetTop + baseline - (up - down) / 2
+      const ink = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0)
+      const w = Math.round(Math.max(ink, el.offsetWidth) + padX * 2)
+      const x = Math.round(el.offsetLeft + el.offsetWidth / 2 - w / 2)
+      const y = Math.round(midY - h / 2)
+      const L = this.state.lens
+      if (L && L.x === x && L.y === y && L.w === w && L.h === h) return
+      // A new line: reappear there instead of sweeping back across the page.
+      const jumped = !!L && Math.abs(L.y - y) > 20
+      this.setState({ lens: { x, y, w, h, jumped, n: (L ? L.n : 0) + (jumped ? 1 : 0) } })
+    })
+  }
+  _tick(ms) {
+    if (this._iv) return
+    this._iv = setInterval(() => { if (!this.state.paused) this.setState({ i: (this.state.i || 0) + 1 }) }, ms)
+  }
+
+  renderVals() {
+    const PAGE = [{"n": 1, "kind": "header", "s": 112, "name": "الإِخۡلَاصِ", "nameEn": "Al-Ikhlaas"}, {"n": 2, "kind": "basmala", "s": 112, "name": "الإِخۡلَاصِ", "nameEn": "Al-Ikhlaas", "w": [{"t": "بِسْمِ", "k": null}, {"t": "ٱللَّهِ", "k": null}, {"t": "ٱلرَّحْمَـٰنِ", "k": null}, {"t": "ٱلرَّحِيمِ", "k": null}]}, {"n": 3, "kind": "text", "w": [{"t": "قُلْ", "k": "112:1:1"}, {"t": "هُوَ", "k": "112:1:2"}, {"t": "ٱللَّهُ", "k": "112:1:3"}, {"t": "أَحَدٌ", "k": "112:1:4"}, {"t": "١", "k": null}, {"t": "ٱللَّهُ", "k": "112:2:1"}, {"t": "ٱلصَّمَدُ", "k": "112:2:2"}, {"t": "٢", "k": null}, {"t": "لَمْ", "k": "112:3:1"}, {"t": "يَلِدْ", "k": "112:3:2"}]}, {"n": 4, "kind": "text", "w": [{"t": "وَلَمْ", "k": "112:3:3"}, {"t": "يُولَدْ", "k": "112:3:4"}, {"t": "٣", "k": null}, {"t": "وَلَمْ", "k": "112:4:1"}, {"t": "يَكُن", "k": "112:4:2"}, {"t": "لَّهُۥ", "k": "112:4:3"}, {"t": "كُفُوًا", "k": "112:4:4"}, {"t": "أَحَدٌۢ", "k": "112:4:5"}, {"t": "٤", "k": null}]}, {"n": 5, "kind": "header", "s": 113, "name": "الفَلَقِ", "nameEn": "Al-Falaq"}, {"n": 6, "kind": "basmala", "s": 113, "name": "الفَلَقِ", "nameEn": "Al-Falaq", "w": [{"t": "بِسْمِ", "k": null}, {"t": "ٱللَّهِ", "k": null}, {"t": "ٱلرَّحْمَـٰنِ", "k": null}, {"t": "ٱلرَّحِيمِ", "k": null}]}, {"n": 7, "kind": "text", "w": [{"t": "قُلْ", "k": "113:1:1"}, {"t": "أَعُوذُ", "k": "113:1:2"}, {"t": "بِرَبِّ", "k": "113:1:3"}, {"t": "ٱلْفَلَقِ", "k": "113:1:4"}, {"t": "١", "k": null}, {"t": "مِن", "k": "113:2:1"}, {"t": "شَرِّ", "k": "113:2:2"}, {"t": "مَا", "k": "113:2:3"}, {"t": "خَلَقَ", "k": "113:2:4"}, {"t": "٢", "k": null}, {"t": "وَمِن", "k": "113:3:1"}]}, {"n": 8, "kind": "text", "w": [{"t": "شَرِّ", "k": "113:3:2"}, {"t": "غَاسِقٍ", "k": "113:3:3"}, {"t": "إِذَا", "k": "113:3:4"}, {"t": "وَقَبَ", "k": "113:3:5"}, {"t": "٣", "k": null}, {"t": "وَمِن", "k": "113:4:1"}, {"t": "شَرِّ", "k": "113:4:2"}, {"t": "ٱلنَّفَّـٰثَـٰتِ", "k": "113:4:3"}, {"t": "فِى", "k": "113:4:4"}]}, {"n": 9, "kind": "text", "w": [{"t": "ٱلْعُقَدِ", "k": "113:4:5"}, {"t": "٤", "k": null}, {"t": "وَمِن", "k": "113:5:1"}, {"t": "شَرِّ", "k": "113:5:2"}, {"t": "حَاسِدٍ", "k": "113:5:3"}, {"t": "إِذَا", "k": "113:5:4"}, {"t": "حَسَدَ", "k": "113:5:5"}, {"t": "٥", "k": null}]}, {"n": 10, "kind": "header", "s": 114, "name": "النَّاسِ", "nameEn": "An-Naas"}, {"n": 11, "kind": "basmala", "s": 114, "name": "النَّاسِ", "nameEn": "An-Naas", "w": [{"t": "بِسْمِ", "k": null}, {"t": "ٱللَّهِ", "k": null}, {"t": "ٱلرَّحْمَـٰنِ", "k": null}, {"t": "ٱلرَّحِيمِ", "k": null}]}, {"n": 12, "kind": "text", "w": [{"t": "قُلْ", "k": "114:1:1"}, {"t": "أَعُوذُ", "k": "114:1:2"}, {"t": "بِرَبِّ", "k": "114:1:3"}, {"t": "ٱلنَّاسِ", "k": "114:1:4"}, {"t": "١", "k": null}, {"t": "مَلِكِ", "k": "114:2:1"}, {"t": "ٱلنَّاسِ", "k": "114:2:2"}, {"t": "٢", "k": null}, {"t": "إِلَـٰهِ", "k": "114:3:1"}]}, {"n": 13, "kind": "text", "w": [{"t": "ٱلنَّاسِ", "k": "114:3:2"}, {"t": "٣", "k": null}, {"t": "مِن", "k": "114:4:1"}, {"t": "شَرِّ", "k": "114:4:2"}, {"t": "ٱلْوَسْوَاسِ", "k": "114:4:3"}, {"t": "ٱلْخَنَّاسِ", "k": "114:4:4"}, {"t": "٤", "k": null}, {"t": "ٱلَّذِى", "k": "114:5:1"}]}, {"n": 14, "kind": "text", "w": [{"t": "يُوَسْوِسُ", "k": "114:5:2"}, {"t": "فِى", "k": "114:5:3"}, {"t": "صُدُورِ", "k": "114:5:4"}, {"t": "ٱلنَّاسِ", "k": "114:5:5"}, {"t": "٥", "k": null}]}, {"n": 15, "kind": "text", "w": [{"t": "مِنَ", "k": "114:6:1"}, {"t": "ٱلْجِنَّةِ", "k": "114:6:2"}, {"t": "وَٱلنَّاسِ", "k": "114:6:3"}, {"t": "٦", "k": null}]}];
+    const order = [];
+    PAGE.forEach((l) => (l.w || []).forEach((w) => { if (w.k) order.push(w.k); }));
+    // Demo of what recitation would do: one word appears per tick, nothing is judged here.
+    this._tick(480);
+    this._fit();
+    const n = Math.min(this.state.i || 0, order.length);
+    const shown = new Set(order.slice(0, n));
+    const lines = PAGE.map((l) => {
+      const base = 'height:42px;line-height:42px;display:flex;align-items:center;font-family:"Amiri Quran",serif;font-size:' + ((this.state.fit || {})[l.n] || 20) + 'px;white-space:nowrap;';
+      if (l.kind === 'header') return { n: l.n, isHeader: true, name: l.name, words: [], style: base };
+      if (l.kind === 'basmala') return { n: l.n, isHeader: false, name: '', style: base + 'justify-content:center;gap:12px;color:#A39E96', words: l.w.map((w) => ({ t: w.t, cls: '', style: '' })) };
+      const short = l.w.length < 5;
+      return {
+        n: l.n, isHeader: false, name: '',
+        style: base + 'border-bottom:1px solid rgba(255,255,255,.10);' + (short ? 'justify-content:center;gap:12px' : 'justify-content:space-between'),
+        words: l.w.map((w) => {
+          if (!w.k) return { t: w.t, cls: 'mk', style: 'display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;border:1px solid rgba(216,197,158,.55);font-family:Amiri,serif;font-size:13px;color:#D8C59E;line-height:1' };
+          return { t: w.t, cls: shown.has(w.k) ? 'hw on' : 'hw', style: '' };
+        })
+      };
+    });
+    const listening = !this.state.paused && n < order.length;
+    return {
+      lines, shownCount: n, total: order.length,
+      listening, idle: !listening, pillCls: listening ? '' : 'off', pillLabel: listening ? 'Stop listening' : 'Start reciting',
+      toggle: () => (n >= order.length ? this.setState({ i: 0, paused: false }) : this.setState({ paused: listening })),
+      restart: () => this.setState({ i: 0, paused: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Al Mauiza: Glass Lab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Instrument+Serif&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C10}
+.bar{position:relative;background:rgba(30,34,43,.42);-webkit-backdrop-filter:blur(16px) saturate(175%);backdrop-filter:blur(16px) saturate(175%);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.bar::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 30%,rgba(255,255,255,0) 55%,rgba(255,255,255,.16));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.lensT{position:absolute;top:5px;height:56px;border-radius:28px;transition:left 460ms linear(0,.009,.035 2.1%,.141 4.4%,.723 15.5%,.938 20.6%,1.017 24.7%,1.051 28.6%,1.059 32.4%,1.048 37.4%,1.012 48.6%,.998 58.4%,1),transform 300ms linear(0,.009,.035 2.1%,.141 4.4%,.723 15.5%,.938 20.6%,1.017 24.7%,1.051 28.6%,1.059 32.4%,1.048 37.4%,1.012 48.6%,.998 58.4%,1),background-color 300ms ease;pointer-events:none}
+.rest{background-color:rgba(255,255,255,.13);box-shadow:inset 1px 1px 0 rgba(255,255,255,.28)}
+.move{transform:scale(1.22,1.16);background-color:rgba(255,255,255,.04);-webkit-backdrop-filter:blur(.6px) saturate(200%) brightness(1.12);backdrop-filter:url(#refract) saturate(200%) brightness(1.12);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.85),inset -1px -1px 0 rgba(255,255,255,.3),inset 0 -8px 14px rgba(255,255,255,.12),0 10px 24px rgba(0,0,0,.35)}
+.lab::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#0A0C10;color:#F3EEE6;font-family:'Instrument Sans',system-ui,sans-serif">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' preserveAspectRatio='none'%3E%3ClinearGradient id='r' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23f00'/%3E%3Cstop offset='.25' stop-color='%23800'/%3E%3Cstop offset='.75' stop-color='%23800'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' y1='0' y2='1' x1='0' x2='0'%3E%3Cstop offset='0' stop-color='%230f0'/%3E%3Cstop offset='.3' stop-color='%23080'/%3E%3Cstop offset='.7' stop-color='%23080'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3Crect width='100' height='100' fill='url(%23r)'/%3E%3Crect width='100' height='100' fill='url(%23g)' style='mix-blend-mode:screen'/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"></feImage><feDisplacementMap in="SourceGraphic" in2="map" scale="26" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter></svg>
+
+<div class="lab" style="position:absolute;inset:0;overflow:hidden;padding:60px 22px 0">
+<span style="font-size:11.5px;letter-spacing:.14em;color:#D8C59E">GLASS LAB</span>
+<h1 style="margin:4px 0 6px;font-family:'Instrument Serif',serif;font-weight:400;font-size:34px">Rest solid, move liquid</h1>
+<p style="margin:0 0 18px;font-size:14px;line-height:1.5;color:#A39E96">Tap a tab. While it travels, the lens lifts, grows past the bar and bends what is under it; at rest it settles back to a quiet pill. Real refraction shows in Chrome; Safari gets blur and rim.</p>
+<div style="display:flex;flex-direction:column;gap:6px;font-family:'Amiri Quran',serif;font-size:26px;line-height:1.9;color:#E9E2D6" dir="rtl">
+<sc-for list="{{text}}" as="t" hint-placeholder-count="8"><div style="display:flex;justify-content:space-between">{{t}}</div></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);height:40px;margin-top:10px;border-radius:10px;overflow:hidden">
+<div style="background:#C24A3A"></div><div style="background:#D8A23F"></div><div style="background:#3F8F6E"></div><div style="background:#3C6FB0"></div><div style="background:#7A54B0"></div>
+</div>
+</div>
+
+<nav class="bar" style="position:absolute;left:12px;right:12px;bottom:28px;height:66px;border-radius:33px">
+<div class="lensT {{lensCls}}" style="left:{{lensLeft}}px;width:{{tabW}}px"></div>
+<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 6px;align-items:center">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+<button onClick="{{t.go}}" aria-label="{{t.label}}" style="height:56px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:{{t.fg}};cursor:pointer;font:inherit">
+<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.d}}"></path></svg>
+<span style="font-size:11.5px;font-weight:500">{{t.label}}</span>
+</button>
+</sc-for>
+</div>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const PAGE = [{"n": 1, "kind": "header", "s": 112, "name": "الإِخۡلَاصِ", "nameEn": "Al-Ikhlaas"}, {"n": 2, "kind": "basmala", "s": 112, "name": "الإِخۡلَاصِ", "nameEn": "Al-Ikhlaas", "w": [{"t": "بِسْمِ", "k": null}, {"t": "ٱللَّهِ", "k": null}, {"t": "ٱلرَّحْمَـٰنِ", "k": null}, {"t": "ٱلرَّحِيمِ", "k": null}]}, {"n": 3, "kind": "text", "w": [{"t": "قُلْ", "k": "112:1:1"}, {"t": "هُوَ", "k": "112:1:2"}, {"t": "ٱللَّهُ", "k": "112:1:3"}, {"t": "أَحَدٌ", "k": "112:1:4"}, {"t": "١", "k": null}, {"t": "ٱللَّهُ", "k": "112:2:1"}, {"t": "ٱلصَّمَدُ", "k": "112:2:2"}, {"t": "٢", "k": null}, {"t": "لَمْ", "k": "112:3:1"}, {"t": "يَلِدْ", "k": "112:3:2"}]}, {"n": 4, "kind": "text", "w": [{"t": "وَلَمْ", "k": "112:3:3"}, {"t": "يُولَدْ", "k": "112:3:4"}, {"t": "٣", "k": null}, {"t": "وَلَمْ", "k": "112:4:1"}, {"t": "يَكُن", "k": "112:4:2"}, {"t": "لَّهُۥ", "k": "112:4:3"}, {"t": "كُفُوًا", "k": "112:4:4"}, {"t": "أَحَدٌۢ", "k": "112:4:5"}, {"t": "٤", "k": null}]}, {"n": 5, "kind": "header", "s": 113, "name": "الفَلَقِ", "nameEn": "Al-Falaq"}, {"n": 6, "kind": "basmala", "s": 113, "name": "الفَلَقِ", "nameEn": "Al-Falaq", "w": [{"t": "بِسْمِ", "k": null}, {"t": "ٱللَّهِ", "k": null}, {"t": "ٱلرَّحْمَـٰنِ", "k": null}, {"t": "ٱلرَّحِيمِ", "k": null}]}, {"n": 7, "kind": "text", "w": [{"t": "قُلْ", "k": "113:1:1"}, {"t": "أَعُوذُ", "k": "113:1:2"}, {"t": "بِرَبِّ", "k": "113:1:3"}, {"t": "ٱلْفَلَقِ", "k": "113:1:4"}, {"t": "١", "k": null}, {"t": "مِن", "k": "113:2:1"}, {"t": "شَرِّ", "k": "113:2:2"}, {"t": "مَا", "k": "113:2:3"}, {"t": "خَلَقَ", "k": "113:2:4"}, {"t": "٢", "k": null}, {"t": "وَمِن", "k": "113:3:1"}]}, {"n": 8, "kind": "text", "w": [{"t": "شَرِّ", "k": "113:3:2"}, {"t": "غَاسِقٍ", "k": "113:3:3"}, {"t": "إِذَا", "k": "113:3:4"}, {"t": "وَقَبَ", "k": "113:3:5"}, {"t": "٣", "k": null}, {"t": "وَمِن", "k": "113:4:1"}, {"t": "شَرِّ", "k": "113:4:2"}, {"t": "ٱلنَّفَّـٰثَـٰتِ", "k": "113:4:3"}, {"t": "فِى", "k": "113:4:4"}]}, {"n": 9, "kind": "text", "w": [{"t": "ٱلْعُقَدِ", "k": "113:4:5"}, {"t": "٤", "k": null}, {"t": "وَمِن", "k": "113:5:1"}, {"t": "شَرِّ", "k": "113:5:2"}, {"t": "حَاسِدٍ", "k": "113:5:3"}, {"t": "إِذَا", "k": "113:5:4"}, {"t": "حَسَدَ", "k": "113:5:5"}, {"t": "٥", "k": null}]}, {"n": 10, "kind": "header", "s": 114, "name": "النَّاسِ", "nameEn": "An-Naas"}, {"n": 11, "kind": "basmala", "s": 114, "name": "النَّاسِ", "nameEn": "An-Naas", "w": [{"t": "بِسْمِ", "k": null}, {"t": "ٱللَّهِ", "k": null}, {"t": "ٱلرَّحْمَـٰنِ", "k": null}, {"t": "ٱلرَّحِيمِ", "k": null}]}, {"n": 12, "kind": "text", "w": [{"t": "قُلْ", "k": "114:1:1"}, {"t": "أَعُوذُ", "k": "114:1:2"}, {"t": "بِرَبِّ", "k": "114:1:3"}, {"t": "ٱلنَّاسِ", "k": "114:1:4"}, {"t": "١", "k": null}, {"t": "مَلِكِ", "k": "114:2:1"}, {"t": "ٱلنَّاسِ", "k": "114:2:2"}, {"t": "٢", "k": null}, {"t": "إِلَـٰهِ", "k": "114:3:1"}]}, {"n": 13, "kind": "text", "w": [{"t": "ٱلنَّاسِ", "k": "114:3:2"}, {"t": "٣", "k": null}, {"t": "مِن", "k": "114:4:1"}, {"t": "شَرِّ", "k": "114:4:2"}, {"t": "ٱلْوَسْوَاسِ", "k": "114:4:3"}, {"t": "ٱلْخَنَّاسِ", "k": "114:4:4"}, {"t": "٤", "k": null}, {"t": "ٱلَّذِى", "k": "114:5:1"}]}, {"n": 14, "kind": "text", "w": [{"t": "يُوَسْوِسُ", "k": "114:5:2"}, {"t": "فِى", "k": "114:5:3"}, {"t": "صُدُورِ", "k": "114:5:4"}, {"t": "ٱلنَّاسِ", "k": "114:5:5"}, {"t": "٥", "k": null}]}, {"n": 15, "kind": "text", "w": [{"t": "مِنَ", "k": "114:6:1"}, {"t": "ٱلْجِنَّةِ", "k": "114:6:2"}, {"t": "وَٱلنَّاسِ", "k": "114:6:3"}, {"t": "٦", "k": null}]}];
+    const text = PAGE.filter((l) => l.kind === 'text').slice(-6).map((l) => l.w.map((w) => w.t).join(' '));
+    const icons = [['Home', 'M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z'], ['Mushaf', 'M4 5.5c2.5-1.2 5.3-1.2 8 .5 2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5zM12 6v13.5'], ['Recite', 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21'], ['Hifz', 'M12 3 3 8l9 5 9-5zM3 13l9 5 9-5'], ['Library', 'M5 4v16M10 4v16M15 4.5l4 15']];
+    const tab = this.state.tab || 0;
+    const tabW = (366 - 12) / 5;
+    const go = (i) => () => {
+      if (i === tab) return;
+      this.setState({ tab: i, moving: true });
+      clearTimeout(this._t);
+      this._t = setTimeout(() => this.setState({ moving: false }), 520);
+    };
+    const tabs = icons.map(([label, d], i) => ({ label, d, go: go(i), fg: i === tab ? '#F3EEE6' : '#B3ADA3' }));
+    return { text, tabs, tabW, lensLeft: 6 + tab * tabW, lensCls: this.state.moving ? 'move' : 'rest' };
+  }
+}
+</script>
+</body>
+</html>

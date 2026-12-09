@@ -17,6 +17,19 @@ export const SPRINGS = {
   glide: { stiffness: 300, damping: 33 },
 } satisfies Record<string, Spring>
 
+/**
+ * Apple's two designer parameters (WWDC 2018, Designing Fluid Interfaces) as a
+ * spring: `response` is roughly the seconds to arrive, `dampingRatio` 1 means
+ * no overshoot. Unit mass: stiffness = (2 pi / response)^2, damping = 4 pi zeta / response.
+ */
+export const apple = (response: number, dampingRatio = 1): Spring => ({
+  stiffness: (2 * Math.PI / response) ** 2,
+  damping: (4 * Math.PI * dampingRatio) / response,
+})
+
+/** The tab-bar lens: Apple's reposition spring, critically damped, so it never passes the tab it is heading for. */
+export const LENS = apple(0.4, 1)
+
 const DT = 1 / 240
 
 /** Advance a spring toward `target` by `dt` seconds (semi-implicit Euler, stable at 240 Hz substeps). */

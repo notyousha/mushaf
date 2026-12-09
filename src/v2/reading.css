@@ -1,0 +1,91 @@
+/* The printed page, shared by the lab and the shell's Mushaf, Recite and Hifz screens. */
+/* Reading page */
+.rp {
+  position: relative;
+  isolation: isolate;
+  font-family: var(--font-quran);
+}
+.rp-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+.rp-short {
+  justify-content: center;
+  gap: 12px;
+}
+.rp-header {
+  justify-content: center;
+  font-family: var(--font-ar);
+  font-size: 19px;
+  color: var(--paper-mark);
+}
+.rp-night .rp-header {
+  color: var(--accent);
+}
+.rp-word,
+.rp-marker,
+.rp-plain {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+}
+.rp-word {
+  cursor: pointer;
+  transition: color 300ms ease;
+}
+.rp-marker {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  border: 1px solid var(--paper-rule);
+  font-family: var(--font-ar);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--paper-mark);
+}
+.rp-night .rp-marker {
+  border-color: rgba(216, 197, 158, 0.55);
+  color: var(--accent);
+}
+.rp-night .rp-plain {
+  color: var(--ink-2);
+}
+.rp-mistake {
+  color: var(--mistake);
+}
+.rp-tajweed {
+  color: var(--tajweed);
+}
+.rp-unsure {
+  color: var(--unsure);
+}
+.rp-ruled {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.rp-hidden,
+.rp-shown {
+  transition:
+    color 450ms ease,
+    filter 450ms ease,
+    transform var(--dur-move) var(--spring-move);
+}
+.rp-hidden {
+  color: transparent;
+  filter: blur(6px);
+  transform: translateY(3px);
+  cursor: default;
+}
+.rp-shown {
+  color: #eee8dd;
+}
+.rp-night .rp-ruled {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+.rp:not(.rp-night) .rp-ruled {
+  border-bottom-color: var(--paper-rule);
+}
+

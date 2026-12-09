@@ -1,0 +1,236 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { lsKey } from '../../storage/ns'
+import { loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
+import { ListenPill } from '../ListenPill'
+import { ReadingPage } from '../ReadingPage'
+import { EyeOffIcon, MicIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
+
+export type Mode = 'read' | 'recite' | 'hifz'
+
+const SIZE_KEY = lsKey('v2-quran-size')
+const SIZES = [20, 22, 24]
+const BOOKMARK_KEY = lsKey('v2-bookmark')
+
+/**
+ * One printed page, three ways: reading (the bubble follows a word-timed
+ * recitation), reciting with the text visible, and hidden for hifz.
+ */
+export function PageScreen({ mode, page, player }: { mode: Mode; page: number; player: Player }) {
+  const [layout, setLayout] = useState<Layout | null>(null)
+  const [timings, setTimings] = useState<Timings | null>(null)
+  const [size, setSize] = useState(() => Number(localStorage.getItem(SIZE_KEY)) || 20)
+  const [mark, setMark] = useState(() => Number(localStorage.getItem(BOOKMARK_KEY)) || 0)
+  const [shown, setShown] = useState<Set<string>>(() => new Set())
+
+  useEffect(() => {
+    void loadLayout().then(setLayout)
+  }, [])
+  const rid = player.now?.reciter.id
+  useEffect(() => {
+    setTimings(null)
+    if (rid) void loadTimings(rid).then(setTimings, () => setTimings(null))
+  }, [rid])
+  useEffect(() => setShown(new Set()), [page, mode])
+
+  const lines = layout?.pages[page - 1] ?? null
+  const basmala = useMemo(() => (layout ? layout.pages[0].flatMap((l) => l.w).filter((w) => w[1]?.startsWith('1:1:')).map((w) => w[0]) : []), [layout])
+  const keys = useMemo(() => (lines ? lines.flatMap((l) => l.w.map((w) => w[1]).filter((k): k is string => !!k)) : []), [lines])
+  const firstSurah = keys.length ? Number(keys[0].split(':')[0]) : null
+  const lastSurah = keys.length ? Number(keys[keys.length - 1].split(':')[0]) : null
+
+  // Following: only a word-timed recitation moves the bubble, and only within the surah it times.
+  const surah = player.now?.view.surah ?? null
+  const follows = mode === 'read' && !!rid && !!timings && timingGranularity(rid, surah) === 'word'
+  const schedule = useMemo(() => (follows ? wordSchedule(timings, surah) : []), [follows, timings, surah])
+  const ms = player.time.t * 1000
+  let current: string | null = null
+  if (schedule.length && (player.playing || ms > 0)) {
+    let lo = 0
+    let hi = schedule.length - 1
+    let at = -1
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1
+      if (schedule[mid].at <= ms) {
+        at = mid
+        lo = mid + 1
+      } else hi = mid - 1
+    }
+    current = at >= 0 ? schedule[at].key : null
+  }
+  // Turn the page when the recitation moves past it.
+  const turning = useRef('')
+  useEffect(() => {
+    if (!current || !player.playing || keys.includes(current) || turning.current === current) return
+    turning.current = current
+    void pageForKey(current).then((p) => {
+      if (p && p !== page) location.replace(`#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`)
+    })
+  }, [current, keys, page, mode, player.playing])
+
+  // Page turning: swipe as in a printed mushaf (the next page lies to the left), or arrow keys.
+  const turn = (d: number) => {
+    const p = Math.min(604, Math.max(1, page + d))
+    if (p !== page) location.hash = `#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`
+  }
+  const swipe = useRef<{ x: number; y: number } | null>(null)
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') turn(1)
+      if (e.key === 'ArrowRight') turn(-1)
+    }
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  })
+
+  const nextWord = () => {
+    const k = keys.find((x) => !shown.has(x))
+    if (k) setShown(new Set(shown).add(k))
+  }
+
+  const name = firstSurah ? meta(lastSurah ?? firstSurah).nameEn : ''
+  const night = mode === 'hifz'
+  const bookmarkOn = mark === page
+
+  return (
+    <div className={`pg pg-${mode}${night ? ' pg-night' : ''}`}>
+      <div
+        className="pg-page"
+        onPointerDown={(e) => (swipe.current = { x: e.clientX, y: e.clientY })}
+        onPointerUp={(e) => {
+          const s = swipe.current
+          swipe.current = null
+          if (!s) return
+          const dx = e.clientX - s.x
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - s.y) * 1.5) turn(dx > 0 ? 1 : -1)
+          else if (mode === 'hifz') nextWord()
+        }}
+      >
+        {lines && (
+          <ReadingPage
+            key={`${page}-${size}`}
+            page={lines}
+            basmala={basmala}
+            current={current}
+            shown={mode === 'hifz' ? shown : null}
+            night={night}
+            base={size}
+          />
+        )}
+      </div>
+
+      <div className={`pg-bar ${night ? 'g g-B' : 'pglass'}`}>
+        <a className="pg-ico press" href={mode === 'read' ? '#/2' : mode === 'recite' ? `#/2/mushaf/${page}` : `#/2/recite/${page}`} aria-label={mode === 'read' ? 'Back to Home' : mode === 'recite' ? 'Back to the Mushaf' : 'Show the text'}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M14.5 5.5 8 12l6.5 6.5" />
+          </svg>
+        </a>
+        <div className="pg-title">
+          {mode === 'read' && (
+            <>
+              <b>{name}</b>
+              <span>
+                {follows && <i className="pg-live" />}
+                Page {page}
+                {follows ? ` · following ${player.now!.reciter.nameEn}` : ''}
+              </span>
+            </>
+          )}
+          {mode === 'recite' && (
+            <>
+              <b>Reading with the Mushaf</b>
+              <span>
+                <em className="k-mistake">Mistake</em> · <em className="k-tajweed">Tajweed</em> · <em className="k-unsure">Unsure</em>
+              </span>
+            </>
+          )}
+          {mode === 'hifz' && (
+            <>
+              <b>Hidden · from memory</b>
+              <span>
+                Page {page} · {shown.size} of {keys.length} words shown
+              </span>
+            </>
+          )}
+        </div>
+        {mode === 'read' && (
+          <button
+            className={`pg-ico press${bookmarkOn ? ' on' : ''}`}
+            aria-label={bookmarkOn ? 'Remove bookmark' : 'Bookmark this page'}
+            aria-pressed={bookmarkOn}
+            onClick={() => {
+              const v = bookmarkOn ? 0 : page
+              localStorage.setItem(BOOKMARK_KEY, String(v))
+              setMark(v)
+            }}
+          >
+            <svg width="21" height="21" viewBox="0 0 24 24" fill={bookmarkOn ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6.5 4h11v16l-5.5-4-5.5 4z" />
+            </svg>
+          </button>
+        )}
+        {mode === 'recite' && (
+          <a className="pg-ico press" href={`#/2/hifz/${page}`} aria-label="Switch to hidden mode">
+            <EyeOffIcon />
+          </a>
+        )}
+        {mode === 'hifz' && (
+          <a className="pg-ico press" href="#/2/challenge" aria-label="Middle-ayah challenge">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 7h4l8 10h4M4 17h4l2-2.5M14 9.5 16 7h4M17 4l3 3-3 3M17 14l3 3-3 3" />
+            </svg>
+          </a>
+        )}
+      </div>
+
+      {mode === 'read' && (
+        <div className="pg-tools pglass">
+          <a className="pg-tool press" href="#/2/search" aria-label="Search">
+            <SearchIcon />
+          </a>
+          <button
+            className="pg-tool pg-aa press"
+            aria-label={`Text size ${SIZES.indexOf(size) + 1} of ${SIZES.length}`}
+            onClick={() => {
+              const n = SIZES[(SIZES.indexOf(size) + 1) % SIZES.length]
+              localStorage.setItem(SIZE_KEY, String(n))
+              setSize(n)
+            }}
+          >
+            Aa
+          </button>
+          {player.now && (
+            <button className="pg-tool press" onClick={player.toggle} aria-label={player.playing ? 'Pause recitation' : 'Play recitation'}>
+              {player.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
+            </button>
+          )}
+          <a className="pg-tool press" href={`#/2/hifz/${page}`} aria-label="Hide verses for hifz">
+            <EyeOffIcon />
+          </a>
+          <a className="pg-recite press" href={`#/2/recite/${page}`}>
+            <MicIcon size={18} />
+            Recite
+          </a>
+        </div>
+      )}
+
+      {mode === 'recite' && (
+        <div className="pg-pill">
+          <p className="pg-note">The microphone shows your level only. Following your words comes with the recognition model.</p>
+          <ListenPill />
+        </div>
+      )}
+
+      {mode === 'hifz' && (
+        <>
+          <button className="pg-restart press" onClick={() => setShown(new Set())} disabled={!shown.size}>
+            Start over
+          </button>
+          <div className="pg-pill">
+            <p className="pg-note">Tap the page to show the next word. Showing words as you recite comes with the recognition model.</p>
+            <ListenPill />
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

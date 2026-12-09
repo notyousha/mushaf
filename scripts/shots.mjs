@@ -25,9 +25,14 @@ const origin = 'http://localhost:4173' + BASE
 const PAGES = [
   ['app', ''],
   ['v2-home', '#/2'],
-  ['v2-haramain', '#/2/haramain/makkah'],
-  ['v2-surah67', '#/2/surah/67'],
+  ['v2-library', '#/2/library/67/makkah'],
+  ['v2-player', '#/2/player'],
+  ['v2-mushaf', '#/2/mushaf/604'],
+  ['v2-recite', '#/2/recite/604'],
+  ['v2-hifz', '#/2/hifz/604'],
+  ['v2-challenge', '#/2/challenge'],
   ['v2-search', '#/2/search'],
+  ['v2-surah67', '#/2/surah/67'],
   ['lab', '#/lab'],
   ['mic', '#/lab/mic'],
 ]

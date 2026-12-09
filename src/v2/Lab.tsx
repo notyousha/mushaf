@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { loadLayout, type Line } from '../mushaf/data'
 import { Glass, GlassProvider, supportedTier, useGlass, type TierMode } from './glass'
+import { Dock } from './Dock'
 import { MicProbe } from './MicProbe'
 import { ReadingPage, type Mark } from './ReadingPage'
 import { useFrameMeter } from './useFrameMeter'
@@ -140,7 +141,7 @@ function Lab({ reduce, setReduce }: { reduce: boolean; setReduce: (b: boolean) =
             Start over
           </button>
         </div>
-        <div className="lab-night">{data && <ReadingPage page={data.page} basmala={data.basmala} shown={shown} />}</div>
+        <div className="lab-night">{data && <ReadingPage page={data.page} basmala={data.basmala} shown={shown} night />}</div>
       </section>
 
       <section className="lab-card">
@@ -176,7 +177,7 @@ function Lab({ reduce, setReduce }: { reduce: boolean; setReduce: (b: boolean) =
         <i style={{ background: '#7A54B0' }} />
       </div>
 
-      <Dock />
+      <DemoDock />
 
       <div className={`lab-scrim${sheet ? ' on' : ''}`} onClick={() => setSheet(false)} />
       <Glass radius={34} className={`lab-sheet${sheet ? ' on' : ''}`} aria-hidden={!sheet}>
@@ -191,35 +192,8 @@ function Lab({ reduce, setReduce }: { reduce: boolean; setReduce: (b: boolean) =
   )
 }
 
-function Dock() {
+function DemoDock() {
   const [tab, setTab] = useState(0)
-  const [moving, setMoving] = useState(false)
-  useEffect(() => {
-    if (!moving) return
-    const id = setTimeout(() => setMoving(false), 450)
-    return () => clearTimeout(id)
-  }, [moving, tab])
-  return (
-    <Glass radius={33} className="lab-dock" role="tablist" aria-label="Dock demo">
-      <div className={`dock-lens${moving ? ' moving' : ''}`} style={{ transform: `translateX(${tab * 100}%)` }} />
-      {TABS.map((t, i) => (
-        <button
-          key={t}
-          role="tab"
-          aria-selected={tab === i}
-          className={`dock-tab${tab === i ? ' on' : ''}`}
-          onClick={() => {
-            if (i === tab) return
-            setTab(i)
-            setMoving(true)
-          }}
-        >
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d={ICONS[t]} />
-          </svg>
-          <span>{t}</span>
-        </button>
-      ))}
-    </Glass>
-  )
+  const tabs = useMemo(() => TABS.map((t) => ({ label: t, href: '#/lab', d: ICONS[t] })), [])
+  return <Dock tabs={tabs} active={tab} onPick={setTab} className="lab-dock" />
 }

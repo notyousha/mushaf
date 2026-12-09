@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import surahMeta from '../../data/surahs.json'
 import type { Line } from '../mushaf/data'
+import './reading.css'
 
 export type Mark = 'mistake' | 'tajweed' | 'unsure'
 
@@ -14,10 +15,13 @@ type Props = {
   /** Hidden mode: only these words are visible; the rest keep their place, invisible. */
   shown?: Set<string> | null
   onWord?: (key: string) => void
+  /** Light ink on a dark page, for hidden mode. */
+  night?: boolean
+  /** Text size in px; lines are 2.1 times it, so harakat above and below never meet. */
+  base?: number
 }
 
 const META = surahMeta as { surah: number; name: string }[]
-const LINE = 42 // px, matches --quran-line
 const BASE = 20 // px, matches --t-quran
 const GAP = 6 // minimum px between words, so harakat never touch
 
@@ -46,8 +50,9 @@ function rows(page: Line[]): Row[] {
 
 let measureCtx: CanvasRenderingContext2D | null = null
 
-export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord }: Props) {
+export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord, night = false, base = BASE }: Props) {
   const root = useRef<HTMLDivElement>(null)
+  const LINE = Math.round(base * 2.1)
   const [fit, setFit] = useState<Record<number, number>>({})
   const [bubble, setBubble] = useState<{ x: number; y: number; w: number; h: number; jump: number } | null>(null)
   const [fontsReady, setFontsReady] = useState(false)
@@ -72,7 +77,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
       if (need > line.clientWidth) next[Number(line.dataset.line)] = Math.floor(((size * line.clientWidth) / need) * 10) / 10
     })
     if (Object.keys(next).length) setFit((f) => ({ ...f, ...next }))
-  }, [fontsReady, page])
+  }, [fontsReady, page, base])
 
   // The bubble is sized from the word's ink (canvas text metrics) and centred on it.
   useLayoutEffect(() => {
@@ -99,10 +104,10 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
     const y = Math.round(midY - h / 2)
     // A different line means a jump: the bubble reappears there rather than sliding back across.
     setBubble((b) => ({ x, y, w, h, jump: b && Math.abs(b.y - y) > LINE / 2 ? b.jump + 1 : (b?.jump ?? 0) }))
-  }, [current, fontsReady, fit, page])
+  }, [current, fontsReady, fit, page, base])
 
   return (
-    <div className="rp" ref={root}>
+    <div className={`rp${night ? ' rp-night' : ''}`} ref={root}>
       <div
         key={bubble?.jump ?? 0}
         className={`bubble${bubble?.jump ? ' jump' : ''}`}
@@ -110,7 +115,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
         style={bubble ? { opacity: 1, width: bubble.w, height: bubble.h, transform: `translate(${bubble.x}px, ${bubble.y}px)` } : { opacity: 0 }}
       />
       {rows(page).map((r) => {
-        const size = fit[r.n] ?? BASE
+        const size = Math.min(fit[r.n] ?? base, base)
         if (r.kind === 'header')
           return (
             <div key={r.n} className="rp-line rp-header" data-line={r.n} style={{ height: LINE }} dir="rtl">

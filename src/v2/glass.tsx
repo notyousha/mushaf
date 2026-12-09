@@ -137,10 +137,12 @@ type GlassProps = HTMLAttributes<HTMLDivElement> & {
   radius?: number
   light?: boolean
   children?: ReactNode
+  /** The surface's element, for callers that measure it or take pointer capture. */
+  elRef?: { current: HTMLDivElement | null }
 }
 
 /** The one glass surface. Size changes rebuild the refraction map (rounded to 4 px, cached). */
-export function Glass({ radius = 999, light = false, className = '', style, children, ...rest }: GlassProps) {
+export function Glass({ radius = 999, light = false, className = '', style, children, elRef, ...rest }: GlassProps) {
   const { tier } = useGlass()
   const ref = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
@@ -163,7 +165,12 @@ export function Glass({ radius = 999, light = false, className = '', style, chil
     s.backdropFilter = `url(#${id}) blur(14px) saturate(175%)`
   }
   return (
-    <div ref={ref} className={`g g-${tier}${light ? ' g-light' : ''} ${className}`} style={s} {...rest}>
+    <div
+      ref={(el) => {
+        ref.current = el
+        if (elRef) elRef.current = el
+      }}
+      className={`g g-${tier}${light ? ' g-light' : ''} ${className}`} style={s} {...rest}>
       {children}
     </div>
   )

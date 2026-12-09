@@ -1,0 +1,98 @@
+import { PLACES, ceOf, type Place } from '../../catalog/mosques'
+import { surahMeta } from '../../catalog/load'
+import type { Reciter, SurahView } from '../../catalog/types'
+
+export type Now = { reciter: Reciter; view: SurahView }
+
+export type Player = {
+  now: Now | null
+  playing: boolean
+  time: { t: number; d: number }
+  error: string
+  play: (r: Reciter, surah: number, startAt?: number) => Promise<void>
+  toggle: () => void
+  seek: (s: number) => void
+  rate: number
+  setRate: (r: number) => void
+  loop: boolean
+  setLoop: (on: boolean) => void
+}
+
+export const go = (path: string) => {
+  location.hash = '#/2' + (path ? '/' + path : '')
+}
+
+export const placeOf = (id: string): Place | null => {
+  const route = id.split('-')[0]
+  return PLACES.find((p) => p.route === route)?.place ?? null
+}
+export const yearOf = (id: string) => Number(id.split('-')[1]) || null
+
+/** "Masjid al-Haram" and "An-Nabawi", as the prototype names them. */
+export const PLACE_NAME: Record<Place, string> = { makkah: 'Masjid al-Haram', madinah: 'An-Nabawi' }
+export const PLACE_SHORT: Record<Place, string> = { makkah: 'Makkah', madinah: 'Madinah' }
+
+export const fmt = (s: number) => (isFinite(s) && s >= 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '–:––')
+
+export const meta = (n: number) => surahMeta.find((m) => m.surah === n)!
+
+/** "Badr Al-Turki · Makkah 1447" for the mini player; the imam of that surah where the year names one. */
+export function whoOf(now: Now): string {
+  const place = placeOf(now.reciter.id)
+  if (!place) return now.reciter.nameEn
+  return `${now.view.voiceEn ?? PLACE_NAME[place]} · ${PLACE_SHORT[place]} ${yearOf(now.reciter.id)}`
+}
+
+/** "MASJID AL-HARAM · 1447", or the studio recording's own label. */
+export function eyebrowOf(r: Reciter): string {
+  const place = placeOf(r.id)
+  if (place) return `${PLACE_NAME[place]} · ${yearOf(r.id)}`.toUpperCase()
+  return (r.tagEn ?? 'Studio recording').toUpperCase()
+}
+
+export const ceYear = (r: Reciter) => {
+  const place = placeOf(r.id)
+  const y = yearOf(r.id)
+  return place && y ? ceOf(place, y) : null
+}
+
+export const Chevron = ({ dir = 'left' }: { dir?: 'left' | 'down' }) => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={dir === 'left' ? 'M14.5 5.5 8 12l6.5 6.5' : 'M6 9.5 12 15.5 18 9.5'} />
+  </svg>
+)
+export const PlayIcon = ({ size = 22 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.6A1 1 0 0 0 8 5.5z" />
+  </svg>
+)
+export const PauseIcon = ({ size = 22, w = 4 }: { size?: number; w?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <rect x={10.5 - w} y="5" width={w} height="14" rx="1.4" />
+    <rect x="13.5" y="5" width={w} height="14" rx="1.4" />
+  </svg>
+)
+export const MicIcon = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+    <path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+  </svg>
+)
+export const EyeOffIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <path d="M3 12s3.5-6 9-6c1.6 0 3 .5 4.2 1.2M21 12s-3.5 6-9 6c-1.6 0-3-.5-4.2-1.2M4 20 20 4" />
+  </svg>
+)
+export const SearchIcon = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5" />
+  </svg>
+)
+
+export const ICONS = {
+  Home: 'M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z',
+  Mushaf: 'M4 5.5c2.5-1.2 5.3-1.2 8 .5 2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5zM12 6v13.5',
+  Recite: 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21',
+  Hifz: 'M12 3 3 8l9 5 9-5zM3 13l9 5 9-5',
+  Library: 'M5 4v16M10 4v16M15 4.5l4 15',
+}

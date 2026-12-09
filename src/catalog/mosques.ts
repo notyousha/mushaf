@@ -152,6 +152,9 @@ export function surahSeconds(place: Place, year: number, surah: number): number 
   return typeof secs === 'number' && secs > 0 ? secs : null
 }
 
+/** The Gregorian year a Ramadan fell in, where the data records it. */
+export const ceOf = (place: Place, year: number): number | null => rowsOf(place).find((r) => r.year === year)?.ce ?? null
+
 export const excludedYears = (place: Place) => doc.excluded?.[place] ?? {}
 
 export type Imam = {

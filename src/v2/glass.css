@@ -175,6 +175,24 @@
   display: grid;
   place-items: center;
 }
+.listen-pill .stop-square {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  background: #16130f;
+}
+/* The colours swell with the voice: --lvl is the measured mic level, 0 to 1. */
+.listen-pill:not(.off) .flow {
+  --lvl: 0;
+  scale: calc(0.86 + 0.22 * var(--lvl)) calc(0.8 + 0.35 * var(--lvl));
+  opacity: calc(0.7 + 0.3 * var(--lvl));
+}
+.pill-err {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--mistake);
+  text-align: center;
+}
 @media (prefers-reduced-motion: reduce) {
   .listen-pill .flow i {
     animation: none;
@@ -183,28 +201,29 @@
 
 /* Dock lens: rests as a quiet pill, swells into glass while it travels. */
 .dock-lens {
+  /* Moved by Dock.tsx's spring; --lift is 0 at rest and 1 while held or travelling. */
+  --lift: 0;
   position: absolute;
   left: 6px;
   top: 5px;
   bottom: 5px;
-  width: calc((100% - 12px) / 5);
+  width: calc((100% - 12px) / var(--tabs, 5));
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.13);
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.28);
-  transition:
-    transform var(--dur-glide) var(--spring-glide),
-    scale 300ms var(--spring-glide),
-    background-color 300ms ease,
-    box-shadow 300ms ease;
-  z-index: 0;
-}
-.dock-lens.moving {
-  scale: 1.22 1.16;
-  background-color: rgba(255, 255, 255, 0.05);
+  /* At rest a soft solid fill; lifted it clears to glass with a bright rim and a shadow beneath. */
+  background: rgba(255, 255, 255, calc(0.13 - 0.09 * var(--lift)));
   box-shadow:
-    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.85),
-    inset -1px -1px 0 rgba(255, 255, 255, 0.3),
-    0 10px 24px rgba(0, 0, 0, 0.35);
+    inset 1px 1px 0 rgba(255, 255, 255, calc(0.28 + 0.6 * var(--lift))),
+    inset -1px -1px 0 rgba(255, 255, 255, calc(0.3 * var(--lift))),
+    0 calc(10px * var(--lift)) calc(24px * var(--lift)) rgba(0, 0, 0, calc(0.35 * var(--lift)));
+  will-change: transform;
+  z-index: 0;
+  pointer-events: none;
+}
+.sh-dock,
+.lab-dock {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .dock-tab {
   position: relative;

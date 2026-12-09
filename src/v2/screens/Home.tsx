@@ -1,0 +1,141 @@
+import { HOME_RECITERS } from '../../catalog/home'
+import { PLACES, surahSeconds, type Place } from '../../catalog/mosques'
+import type { Reciter } from '../../catalog/types'
+import type { Position } from '../../db/prefs'
+import { eyebrowOf, fmt, meta, PLACE_NAME, placeOf, SearchIcon, yearOf } from './common'
+
+// The prototype's studio tiles: one quiet tint each, in turn.
+const TINTS = ['#1E2430', '#2A231B', '#1C2824', '#2A1E24']
+const PLACE_AR: Record<Place, string> = { makkah: 'مكة', madinah: 'المدينة' }
+
+/** The duration of a surah where the catalogue knows it (the Haramain years publish theirs). */
+function secondsOf(r: Reciter, surah: number): number | null {
+  const place = placeOf(r.id)
+  const y = yearOf(r.id)
+  return place && y ? surahSeconds(place, y, surah) : null
+}
+
+export function Home({
+  reciters,
+  byId,
+  resume,
+  onResume,
+  onSettings,
+}: {
+  reciters: Reciter[]
+  byId: Map<string, Reciter>
+  resume: Position | null
+  onResume: (r: Reciter, surah: number, seconds: number) => void
+  onSettings: () => void
+}) {
+  const years = (p: Place) =>
+    reciters
+      .filter((r) => placeOf(r.id) === p)
+      .map((r) => yearOf(r.id) ?? 0)
+      .filter(Boolean)
+  const total = PLACES.reduce((n, p) => n + years(p.place).length, 0)
+  const studio = HOME_RECITERS.map((id) => byId.get(id)).filter((r): r is Reciter => !!r)
+  const rr = resume ? byId.get(resume.reciterId) : undefined
+  const m = resume && rr ? meta(resume.surah) : null
+  const dur = resume && rr ? secondsOf(rr, resume.surah) : null
+
+  return (
+    <div className="h-wrap">
+      <header className="h-top">
+        <div className="h-brand">
+          <img className="h-mark" src={`${import.meta.env.BASE_URL}mark-512.png`} alt="Al Mauiza" />
+          <div className="h-word">
+            <b>Al Mauiza</b>
+            <span>AL QURAN</span>
+          </div>
+        </div>
+        <div className="h-actions">
+          <a className="h-icon press" href="#/2/search" aria-label="Search">
+            <SearchIcon />
+          </a>
+          <button className="h-icon press" onClick={onSettings} aria-label="Settings">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+              <circle cx="15" cy="7" r="2" />
+              <circle cx="9" cy="17" r="2" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <p className="h-greet">As-salāmu ʿalaykum.{m ? ' Pick up where you left off.' : ''}</p>
+
+      {resume && rr && m && (
+        <button className="h-resume press" onClick={() => onResume(rr, resume.surah, resume.seconds)}>
+          <span className="h-resume-tile" dir="rtl" aria-hidden="true">
+            {m.name}
+          </span>
+          <span className="h-resume-text">
+            <span className="h-eyebrow">{eyebrowOf(rr)}</span>
+            <span className="h-resume-title">{m.nameEn}</span>
+            <span className="h-sub">{placeOf(rr.id) ? (rr.surahs.find((s) => s.surah === resume.surah)?.voiceEn ?? PLACE_NAME[placeOf(rr.id)!]) : rr.nameEn}</span>
+            <span className="h-resume-bar">
+              {dur ? (
+                <>
+                  <span className="h-track">
+                    <i style={{ width: `${Math.min(100, (resume.seconds / dur) * 100)}%` }} />
+                  </span>
+                  <span className="h-left">{fmt(dur - resume.seconds)} left</span>
+                </>
+              ) : (
+                <span className="h-left">From {fmt(resume.seconds)}</span>
+              )}
+            </span>
+          </span>
+        </button>
+      )}
+
+      <div className="h-h2row">
+        <h2 className="h-h2">The Haramain</h2>
+        <span className="h-count">{total} Ramadans</span>
+      </div>
+      <div className="h-places">
+        {PLACES.map((p) => {
+          const ys = years(p.place)
+          return (
+            <a key={p.place} className={`h-place h-${p.place} press`} href={`#/2/library/${resume?.surah ?? 67}/${p.place}`}>
+              <span className="h-place-ar" dir="rtl">
+                {PLACE_AR[p.place]}
+              </span>
+              <span className="h-place-text">
+                <b>{PLACE_NAME[p.place]}</b>
+                <span>
+                  {ys.length} Ramadans{ys.length ? ` · ${Math.min(...ys)} to ${Math.max(...ys)}` : ''}
+                </span>
+              </span>
+            </a>
+          )
+        })}
+      </div>
+
+      <div className="h-h2row">
+        <h2 className="h-h2">Studio recordings</h2>
+        <a className="h-count" href="#/2/reciters">
+          See all
+        </a>
+      </div>
+      <div className="h-row">
+        {studio.map((r, i) => {
+          const n = r.surahs.filter((s) => s.url).length
+          const count = n >= 114 ? '114' : `${n} of 114 surahs so far`
+          return (
+            <a key={r.id} className="h-studio press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
+              <span className="h-studio-tile" style={{ background: TINTS[i % TINTS.length] }} dir="rtl">
+                {r.name}
+              </span>
+              <span className="h-studio-text">
+                <b>{r.nameEn}</b>
+                <span>{r.tagEn ? `${r.tagEn} · ${count}` : n >= 114 ? 'Complete · 114' : count}</span>
+              </span>
+            </a>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

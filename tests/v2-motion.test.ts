@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SPRINGS, springCss, springPoints, stepSpring } from '../src/v2/motion'
+import { LENS, SPRINGS, apple, springCss, springPoints, stepSpring } from '../src/v2/motion'
 
 describe('spring motion', () => {
   it('settles at the target', () => {
@@ -19,5 +19,12 @@ describe('spring motion', () => {
     expect(easing.endsWith(', 1)')).toBe(true)
     expect(duration).toBeGreaterThan(200)
     expect(duration).toBeLessThan(1500)
+  })
+
+  it('the lens spring never passes its target and arrives in about half a second', () => {
+    const { points, duration } = springPoints(LENS)
+    expect(Math.max(...points)).toBeLessThanOrEqual(1.0001)
+    expect(duration).toBeLessThan(0.9) // seconds
+    expect(apple(0.4, 0.8).damping).toBeLessThan(LENS.damping)
   })
 })

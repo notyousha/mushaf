@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Al Mauiza: Player</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Instrument+Serif&amp;display=swap">
+<style>
+body{margin:0;background:#0A0C10}
+a{color:inherit;text-decoration:none}
+.glass{position:relative;background:rgba(40,38,32,.42);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.6),rgba(255,255,255,.08) 30%,rgba(255,255,255,0) 55%,rgba(255,255,255,.18));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.press{transition:transform 380ms linear(0,.009,.035 2.1%,.141 4.4%,.723 15.5%,.938 20.6%,1.017 24.7%,1.051 28.6%,1.059 32.4%,1.048 37.4%,1.012 48.6%,.998 58.4%,1)}
+.press:active{transform:scale(.92)}
+.art{transition:transform 600ms linear(0,.009,.035 2.1%,.141 4.4%,.723 15.5%,.938 20.6%,1.017 24.7%,1.051 28.6%,1.059 32.4%,1.048 37.4%,1.012 48.6%,.998 58.4%,1)}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:radial-gradient(120% 70% at 50% 18%,#3A3122 0%,#16130E 55%,#0A0C10 100%);color:#F3EEE6;font-family:'Instrument Sans',system-ui,sans-serif">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:54px 14px 0">
+<a href="Main.dc.html" aria-label="Close player" class="press" style="width:44px;height:44px;display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E6E0D6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5"></path></svg></a>
+<span style="font-size:12px;letter-spacing:.14em;color:#BDB6AB">MASJID AL-HARAM</span>
+<span style="width:44px"></span>
+</div>
+<div class="art" style="margin:26px auto 0;width:310px;height:310px;border-radius:36px;background:radial-gradient(120% 100% at 30% 15%,#4A3D27,#1C1810 70%);display:grid;place-items:center;box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12);transform:scale({{artScale}})">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span style="font-family:'Amiri',serif;font-size:86px;color:#E5D3AC;line-height:1.1" dir="rtl">الملك</span><span style="font-size:12px;letter-spacing:.2em;color:#BFAE8A">SURAH 67 · RAMADAN 1447</span></div>
+</div>
+<div style="padding:30px 28px 0">
+<h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:34px">Al-Mulk</h1>
+<p style="margin:2px 0 0;font-size:16px;color:#BDB6AB">Badr Al-Turki · Ramadan 2026</p>
+<div style="margin-top:22px;height:5px;border-radius:3px;background:rgba(255,255,255,.14)"><div style="width:38%;height:5px;border-radius:3px;background:#F3EEE6;position:relative"><span style="position:absolute;right:-6px;top:-4.5px;width:14px;height:14px;border-radius:7px;background:#fff"></span></div></div>
+<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;color:#A39E96;font-variant-numeric:tabular-nums"><span>1:54</span><span>−3:07</span></div>
+<div style="display:flex;justify-content:center;align-items:center;gap:30px;margin-top:18px">
+<span aria-label="Back 10 seconds" class="press" style="width:52px;height:52px;display:grid;place-items:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F3EEE6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"></path></svg></span>
+<button onClick="{{toggle}}" aria-label="{{playLabel}}" class="press" style="width:80px;height:80px;border-radius:40px;border:0;background:#F3EEE6;display:grid;place-items:center;cursor:pointer">
+<sc-if value="{{playing}}" hint-placeholder-val="{{ true }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="#15120C" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4"></rect><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"></rect></svg></sc-if>
+<sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="#15120C" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.6A1 1 0 0 0 8 5.5z"></path></svg></sc-if>
+</button>
+<span aria-label="Forward 10 seconds" class="press" style="width:52px;height:52px;display:grid;place-items:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F3EEE6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"></path></svg></span>
+</div>
+</div>
+<div class="glass" style="position:absolute;left:16px;right:16px;bottom:30px;height:60px;border-radius:30px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;padding:0 6px">
+<span style="text-align:center;font-size:14px;font-weight:500">1×</span>
+<a href="TimeMachine.dc.html" class="press" style="text-align:center;font-size:14px;font-weight:500">Other years</a>
+<a href="Mushaf.dc.html" class="press" style="text-align:center;font-size:14px;font-weight:500">Read</a>
+<span style="text-align:center;font-size:14px;font-weight:500">Repeat</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const playing = this.state.paused !== true;
+    return { playing, paused: !playing, artScale: playing ? 1 : 0.9, playLabel: playing ? 'Pause' : 'Play', toggle: () => this.setState({ paused: playing }) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,76 +1,109 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { buildView, getReciters, loadCatalog, surahMeta } from '../catalog/load'
-import { HOME_RECITERS } from '../catalog/home'
-import { PLACES, type Place } from '../catalog/mosques'
-import { searchSurahs } from '../catalog/search'
-import type { Reciter, SurahView } from '../catalog/types'
+import type { Reciter } from '../catalog/types'
 import { loadPosition, type Position } from '../db/prefs'
+import { loadLayout } from '../mushaf/data'
 import { PlayerEngine } from '../player/engine'
-import { Glass } from './glass'
+import { Dock, type DockTab } from './Dock'
+import { Glass, GlassProvider, useGlass } from './glass'
+import { AllReciters, ReciterPage, Search, SurahPage } from './screens/Browse'
+import { Challenge } from './screens/Challenge'
+import { ICONS, PauseIcon, PlayIcon, whoOf, type Now, type Player } from './screens/common'
+import { Home } from './screens/Home'
+import { Library } from './screens/Library'
+import { PageScreen, type Mode } from './screens/PageScreen'
+import { PlayerScreen } from './screens/PlayerScreen'
+import type { Place } from '../catalog/mosques'
 import './tokens.css'
 import './glass.css'
 import './shell.css'
 
 /**
  * The Al Mauiza 2.0 shell, at #/2 while it grows beside the current app.
- * Everything on it is real: the catalogue, saved position and playback are
- * the app's own. Tabs appear only once the screen behind them works.
+ * Laid out from the prototype (docs/rebuild/prototype). Everything on it is
+ * real: the catalogue, saved position, playback and the printed pages.
  */
 
 type Route =
   | { name: 'home' }
-  | { name: 'haramain'; place?: Place }
+  | { name: 'library'; surah: number; place?: Place }
+  | { name: 'player' }
+  | { name: 'page'; mode: Mode; page: number }
+  | { name: 'challenge' }
   | { name: 'reciters' }
   | { name: 'reciter'; id: string }
   | { name: 'surah'; n: number }
   | { name: 'search' }
 
-function parse(hash: string): Route {
+const surahOk = (n: number) => n >= 1 && n <= 114
+const pageOk = (n: number) => n >= 1 && n <= 604
+
+function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route {
   const p = hash.replace(/^#\/2\/?/, '').split('/')
-  if (p[0] === 'haramain') return { name: 'haramain', place: p[1] === 'makkah' || p[1] === 'madinah' ? p[1] : undefined }
+  const n = Number(p[1])
+  if (p[0] === 'library')
+    return { name: 'library', surah: surahOk(n) ? n : fallbackSurah, place: p[2] === 'makkah' || p[2] === 'madinah' ? p[2] : undefined }
+  if (p[0] === 'player') return { name: 'player' }
+  if (p[0] === 'mushaf' || p[0] === 'recite' || p[0] === 'hifz')
+    return { name: 'page', mode: p[0] === 'mushaf' ? 'read' : (p[0] as Mode), page: pageOk(n) ? n : fallbackPage }
+  if (p[0] === 'challenge') return { name: 'challenge' }
   if (p[0] === 'reciters') return { name: 'reciters' }
   if (p[0] === 'reciter' && p[1]) return { name: 'reciter', id: decodeURIComponent(p[1]) }
-  if (p[0] === 'surah' && Number(p[1]) >= 1 && Number(p[1]) <= 114) return { name: 'surah', n: Number(p[1]) }
+  if (p[0] === 'surah' && surahOk(n)) return { name: 'surah', n }
   if (p[0] === 'search') return { name: 'search' }
   return { name: 'home' }
 }
-const go = (path: string) => {
-  location.hash = '#/2' + (path ? '/' + path : '')
-}
-
-const placeOf = (id: string): Place | null => {
-  const route = id.split('-')[0]
-  return PLACES.find((p) => p.route === route)?.place ?? null
-}
-const yearOf = (id: string) => Number(id.split('-')[1]) || null
-const fmt = (s: number) => (isFinite(s) && s >= 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '–:––')
-
-type Now = { reciter: Reciter; view: SurahView }
 
 export default function Shell() {
-  const [route, setRoute] = useState<Route>(() => parse(location.hash))
+  return (
+    <GlassProvider>
+      <ShellInner />
+    </GlassProvider>
+  )
+}
+
+function ShellInner() {
+  const [hash, setHash] = useState(location.hash)
   const [reciters, setReciters] = useState<Reciter[]>(() => getReciters())
   const [resume, setResume] = useState<Position | null>(null)
+  const [firstPage, setFirstPage] = useState<Map<number, number>>(new Map())
   const engine = useRef<PlayerEngine | null>(null)
   const [now, setNow] = useState<Now | null>(null)
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState({ t: 0, d: 0 })
   const [error, setError] = useState('')
-  const [expanded, setExpanded] = useState(false)
+  const [rate, setRateState] = useState(1)
+  const [loop, setLoopState] = useState(false)
+  const [settings, setSettings] = useState(false)
 
   useEffect(() => {
     const on = () => {
-      setRoute(parse(location.hash))
-      setExpanded(false)
+      setHash(location.hash)
+      setSettings(false)
       scrollTo({ top: 0 })
     }
     addEventListener('hashchange', on)
     void loadCatalog().then(setReciters)
     void loadPosition().then(setResume)
+    // The page each surah starts on, for "Read" and the Mushaf tab.
+    void loadLayout().then((l) => {
+      const m = new Map<number, number>()
+      l.pages.forEach((lines, i) => {
+        for (const line of lines)
+          for (const w of line.w) {
+            const s = w[1] ? Number(w[1].split(':')[0]) : 0
+            if (s && !m.has(s)) m.set(s, i + 1)
+          }
+      })
+      setFirstPage(m)
+    })
     return () => removeEventListener('hashchange', on)
   }, [])
 
   const byId = useMemo(() => new Map(reciters.map((r) => [r.id, r])), [reciters])
+  const lastSurah = now?.view.surah ?? resume?.surah ?? 67
+  const lastPage = firstPage.get(lastSurah) ?? 1
+  const route = parse(hash, lastSurah, lastPage)
 
   const getEngine = () => {
     if (engine.current) return engine.current
@@ -96,383 +129,131 @@ export default function Shell() {
       if (!r.superseded) setError(r.reason)
       return
     }
+    e.el.loop = loop
     await e.play()
-  }, [])
+  }, [loop])
 
-  const toggle = () => {
-    const e = engine.current
-    if (!e) return
-    if (e.el.paused) void e.play()
-    else e.pause()
+  const player: Player = {
+    now,
+    playing,
+    time,
+    error,
+    play,
+    toggle: () => {
+      const e = engine.current
+      if (!e) return
+      if (e.el.paused) void e.play()
+      else e.pause()
+    },
+    seek: (s) => engine.current?.seek(s),
+    rate,
+    setRate: (r) => {
+      engine.current?.setRate(r)
+      setRateState(r)
+    },
+    loop,
+    setLoop: (on) => {
+      if (engine.current) engine.current.el.loop = on
+      setLoopState(on)
+    },
   }
 
-  const resumeTarget = resume ? byId.get(resume.reciterId) : undefined
+  const tabs: DockTab[] = [
+    { label: 'Home', href: '#/2', d: ICONS.Home },
+    { label: 'Mushaf', href: `#/2/mushaf/${lastPage}`, d: ICONS.Mushaf },
+    { label: 'Recite', href: `#/2/recite/${lastPage}`, d: ICONS.Recite },
+    { label: 'Hifz', href: `#/2/hifz/${lastPage}`, d: ICONS.Hifz },
+    { label: 'Library', href: `#/2/library/${lastSurah}`, d: ICONS.Library },
+  ]
+  // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
+  const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge')
+  const active = route.name === 'library' || route.name === 'reciters' || route.name === 'reciter' || route.name === 'surah' ? 4 : 0
 
   return (
-    <div className="v2 shell">
+    <div className={`v2 shell${docked ? ' docked' : ''}${now && docked ? ' has-mini' : ''}`}>
       <main className="sh-main">
         {route.name === 'home' && (
-          <Home
-            reciters={reciters}
-            byId={byId}
-            resume={resume && resumeTarget ? { reciter: resumeTarget, surah: resume.surah, seconds: resume.seconds } : null}
-            onResume={(r, s, sec) => void play(r, s, sec)}
-          />
+          <Home reciters={reciters} byId={byId} resume={resume} onResume={(r, s, sec) => void play(r, s, sec)} onSettings={() => setSettings(true)} />
         )}
-        {route.name === 'haramain' && <Haramain reciters={reciters} place={route.place} />}
-        {route.name === 'reciters' && <AllReciters reciters={reciters} />}
+        {route.name === 'library' && <Library key={route.surah + (route.place ?? '')} reciters={reciters} surah={route.surah} place={route.place} player={player} />}
+        {route.name === 'player' && <PlayerScreen player={player} pageOf={(s) => firstPage.get(s) ?? null} />}
+        {route.name === 'page' && <PageScreen mode={route.mode} page={route.page} player={player} />}
+        {route.name === 'challenge' && <Challenge surah={lastSurah} />}
+        {route.name === 'reciters' && (
+          <div className="sh-pad">
+            <AllReciters reciters={reciters} />
+          </div>
+        )}
         {route.name === 'reciter' && byId.get(route.id) && (
-          <ReciterPage reciter={byId.get(route.id)!} now={now} playing={playing} onPlay={(s) => void play(byId.get(route.id)!, s)} />
+          <div className="sh-pad">
+            <ReciterPage reciter={byId.get(route.id)!} now={now} playing={playing} onPlay={(s) => void play(byId.get(route.id)!, s)} />
+          </div>
         )}
-        {route.name === 'surah' && <SurahPage n={route.n} reciters={reciters} now={now} onPlay={(r) => void play(r, route.n)} />}
-        {route.name === 'search' && <Search />}
+        {route.name === 'surah' && (
+          <div className="sh-pad">
+            <SurahPage n={route.n} reciters={reciters} now={now} onPlay={(r) => void play(r, route.n)} />
+          </div>
+        )}
+        {route.name === 'search' && (
+          <div className="sh-pad">
+            <Search />
+          </div>
+        )}
       </main>
 
-      {now && (
-        <Glass radius={30} className={`sh-mini${expanded ? ' open' : ''}`}>
-          <button className="sh-mini-info" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
-            <span className="sh-mono" dir="rtl" aria-hidden="true">
+      {now && docked && (
+        <Glass radius={30} className="sh-mini press">
+          <a className="sh-mini-info" href="#/2/player" aria-label={`Open the player: ${now.view.nameEn}`}>
+            <span className="sh-mini-tile" dir="rtl" aria-hidden="true">
               {now.view.name}
             </span>
             <span className="sh-mini-text">
               <b>{now.view.nameEn}</b>
-              <span>{error || subtitle(now.reciter)}</span>
+              <span>{error || whoOf(now)}</span>
             </span>
-          </button>
-          <button className="sh-icon press" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
+          </a>
+          <button className="sh-mini-btn" onClick={player.toggle} aria-label={playing ? 'Pause' : 'Play'}>
             {playing ? <PauseIcon /> : <PlayIcon />}
           </button>
-          <div className="sh-progress" aria-hidden="true">
-            <i style={{ transform: `scaleX(${time.d ? time.t / time.d : 0})` }} />
-          </div>
-          {expanded && (
-            <div className="sh-expanded">
-              <input
-                className="sh-scrub"
-                type="range"
-                min={0}
-                max={time.d || 0}
-                step={1}
-                value={Math.min(time.t, time.d || 0)}
-                onChange={(e) => engine.current?.seek(Number(e.target.value))}
-                aria-label="Position"
-              />
-              <div className="sh-times">
-                <span>{fmt(time.t)}</span>
-                <span>−{fmt(time.d - time.t)}</span>
-              </div>
-              <div className="sh-row">
-                <button className="sh-chip press" onClick={() => engine.current?.seek(Math.max(0, time.t - 10))}>
-                  Back 10 s
-                </button>
-                <button className="sh-chip press" onClick={() => engine.current?.seek(Math.min(time.d, time.t + 10))}>
-                  Forward 10 s
-                </button>
-                <button className="sh-chip press" onClick={() => go(`surah/${now.view.surah}`)}>
-                  Other recordings
-                </button>
-              </div>
-            </div>
-          )}
+          <span className="sh-mini-track" aria-hidden="true">
+            <i style={{ width: `${time.d ? (time.t / time.d) * 100 : 0}%` }} />
+          </span>
         </Glass>
       )}
 
-      <Dock route={route} />
+      {docked && <Dock tabs={tabs} active={active} />}
+      {settings && <Settings onClose={() => setSettings(false)} />}
     </div>
   )
 }
 
-function subtitle(r: Reciter): string {
-  const place = placeOf(r.id)
-  if (place) return `${PLACES.find((p) => p.place === place)!.en} · Ramadan ${yearOf(r.id)}`
-  return r.nameEn
-}
-
-function Home({
-  reciters,
-  byId,
-  resume,
-  onResume,
-}: {
-  reciters: Reciter[]
-  byId: Map<string, Reciter>
-  resume: { reciter: Reciter; surah: number; seconds: number } | null
-  onResume: (r: Reciter, s: number, sec: number) => void
-}) {
-  const count = (place: Place) => reciters.filter((r) => placeOf(r.id) === place).length
-  const studio = HOME_RECITERS.map((id) => byId.get(id)).filter((r): r is Reciter => !!r)
-  const meta = resume ? surahMeta.find((m) => m.surah === resume.surah) : null
+function Settings({ onClose }: { onClose: () => void }) {
+  const { mode, setMode } = useGlass()
   return (
-    <>
-      <header className="sh-top">
-        <img className="sh-mark" src={`${import.meta.env.BASE_URL}mark-512.png`} alt="" />
-        <div className="sh-word">
-          <b>Al Mauiza</b>
-          <span>Al Quran</span>
+    <div className="sh-scrim" onClick={onClose}>
+      <Glass radius={34} className="sh-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Settings">
+        <span className="sh-grab" aria-hidden="true" />
+        <h2 className="h-h2">Settings</h2>
+        <p className="h-sub">Glass</p>
+        <div className="sh-seg2">
+          {(
+            [
+              ['auto', 'Automatic'],
+              ['C', 'Solid'],
+            ] as const
+          ).map(([m, label]) => (
+            <button key={m} className={`press${(m === 'auto' ? mode === 'auto' : mode !== 'auto') ? ' on' : ''}`} onClick={() => setMode(m)}>
+              {label}
+            </button>
+          ))}
         </div>
-      </header>
-
-      {resume && meta && (
-        <button className="sh-card sh-resume press" onClick={() => onResume(resume.reciter, resume.surah, resume.seconds)}>
-          <span className="sh-tile" dir="rtl" aria-hidden="true">
-            {meta.name}
-          </span>
-          <span className="sh-resume-text">
-            <span className="sh-eyebrow">CONTINUE</span>
-            <b className="sh-title">{meta.nameEn}</b>
-            <span className="sh-sub">
-              {subtitle(resume.reciter)} · from {fmt(resume.seconds)}
-            </span>
-          </span>
-        </button>
-      )}
-
-      <h2 className="sh-h2">The Haramain</h2>
-      <div className="sh-grid2">
-        {PLACES.map((p) => (
-          <a key={p.place} className={`sh-place sh-${p.place} press`} href={`#/2/haramain/${p.place}`}>
-            <span className="sh-place-ar" dir="rtl">
-              {p.ar}
-            </span>
-            <span>
-              <b>{p.en}</b>
-              <span className="sh-sub">{count(p.place)} Ramadans</span>
-            </span>
-          </a>
-        ))}
-      </div>
-
-      <div className="sh-h2row">
-        <h2 className="sh-h2">Studio recordings</h2>
-        <a className="sh-link" href="#/2/reciters">
-          See all
+        <a className="sh-sheet-link press" href={import.meta.env.BASE_URL}>
+          Open the current app
         </a>
-      </div>
-      <div className="sh-scroller">
-        {studio.map((r) => (
-          <a key={r.id} className="sh-reciter press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
-            <span className="sh-tile" dir="rtl" aria-hidden="true">
-              {r.name}
-            </span>
-            <b>{r.nameEn}</b>
-            <span className="sh-sub">{r.tagEn ?? r.mushafEn ?? ''}</span>
-          </a>
-        ))}
-      </div>
-    </>
-  )
-}
-
-function Haramain({ reciters, place }: { reciters: Reciter[]; place?: Place }) {
-  const [p, setP] = useState<Place>(place ?? 'makkah')
-  const years = reciters.filter((r) => placeOf(r.id) === p).sort((a, b) => (yearOf(b.id) ?? 0) - (yearOf(a.id) ?? 0))
-  return (
-    <>
-      <h1 className="sh-h1">The Haramain</h1>
-      <p className="sh-sub">Taraweeh from both mosques, Ramadan by Ramadan.</p>
-      <div className="sh-seg" role="tablist">
-        {PLACES.map((x) => (
-          <button key={x.place} role="tab" aria-selected={p === x.place} className={p === x.place ? 'on' : ''} onClick={() => setP(x.place)}>
-            {x.en}
-          </button>
-        ))}
-      </div>
-      <ul className="sh-list">
-        {years.map((r) => {
-          const released = r.surahs.filter((s) => s.url).length
-          return (
-            <li key={r.id}>
-              <a className="sh-item press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
-                <b>Ramadan {yearOf(r.id)}</b>
-                <span className="sh-sub">{released} surahs</span>
-              </a>
-            </li>
-          )
-        })}
-      </ul>
-    </>
-  )
-}
-
-function AllReciters({ reciters }: { reciters: Reciter[] }) {
-  const studio = reciters.filter((r) => !placeOf(r.id))
-  return (
-    <>
-      <h1 className="sh-h1">Reciters</h1>
-      <ul className="sh-list">
-        {studio.map((r) => (
-          <li key={r.id}>
-            <a className="sh-item press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
-              <span className="sh-item-ar" dir="rtl">
-                {r.name}
-              </span>
-              <b>{r.nameEn}</b>
-              <span className="sh-sub">{r.tagEn ?? r.mushafEn ?? ''}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-}
-
-function ReciterPage({ reciter, now, playing, onPlay }: { reciter: Reciter; now: Now | null; playing: boolean; onPlay: (s: number) => void }) {
-  const views = buildView(reciter, surahMeta)
-  const released = views.filter((v) => v.released)
-  return (
-    <>
-      <h1 className="sh-h1">{placeOf(reciter.id) ? `Ramadan ${yearOf(reciter.id)}` : reciter.nameEn}</h1>
-      <p className="sh-sub">
-        {subtitle(reciter)} · {released.length} of 114 surahs
-      </p>
-      <ul className="sh-list">
-        {views.map((v) => {
-          const on = now?.reciter.id === reciter.id && now.view.surah === v.surah
-          return (
-            <li key={v.surah}>
-              <button className={`sh-item sh-surah press${on ? ' on' : ''}`} disabled={!v.released} onClick={() => onPlay(v.surah)}>
-                <span className="sh-num">{v.surah}</span>
-                <span className="sh-surah-text">
-                  <b>{v.nameEn}</b>
-                  <span className="sh-sub">{v.released ? (v.voiceEn ?? v.translation) : 'Not recorded yet'}</span>
-                </span>
-                <span className="sh-item-ar" dir="rtl">
-                  {v.name}
-                </span>
-                {on && <span className="sh-eq" aria-label={playing ? 'Playing' : 'Paused'} data-on={playing} />}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-    </>
-  )
-}
-
-/** One surah, every recording of it: the Haramain years first, newest first, then the studio. */
-function SurahPage({ n, reciters, now, onPlay }: { n: number; reciters: Reciter[]; now: Now | null; onPlay: (r: Reciter) => void }) {
-  const meta = surahMeta.find((m) => m.surah === n)!
-  const has = (r: Reciter) => r.surahs.some((s) => s.surah === n && s.url)
-  const mosque = reciters.filter((r) => placeOf(r.id) && has(r)).sort((a, b) => (yearOf(b.id) ?? 0) - (yearOf(a.id) ?? 0))
-  const studio = reciters.filter((r) => !placeOf(r.id) && has(r))
-  const Row = ({ r }: { r: Reciter }) => {
-    const on = now?.reciter.id === r.id && now.view.surah === n
-    return (
-      <li>
-        <button className={`sh-item press${on ? ' on' : ''}`} onClick={() => onPlay(r)}>
-          <b>{placeOf(r.id) ? `${PLACES.find((p) => p.place === placeOf(r.id))!.en} · ${yearOf(r.id)}` : r.nameEn}</b>
-          <span className="sh-sub">{placeOf(r.id) ? 'Taraweeh' : (r.tagEn ?? r.mushafEn ?? '')}</span>
+        <button className="sh-sheet-close press" onClick={onClose}>
+          Done
         </button>
-      </li>
-    )
-  }
-  return (
-    <>
-      <div className="sh-surah-head">
-        <div>
-          <span className="sh-eyebrow">SURAH {n}</span>
-          <h1 className="sh-h1">{meta.nameEn}</h1>
-          <p className="sh-sub">
-            {meta.translation} · {meta.ayahs} ayahs
-          </p>
-        </div>
-        <span className="sh-surah-ar" dir="rtl">
-          {meta.name}
-        </span>
-      </div>
-      {mosque.length > 0 && (
-        <>
-          <h2 className="sh-h2">In the Haramain · {mosque.length}</h2>
-          <ul className="sh-list">
-            {mosque.map((r) => (
-              <Row key={r.id} r={r} />
-            ))}
-          </ul>
-        </>
-      )}
-      <h2 className="sh-h2">Studio · {studio.length}</h2>
-      <ul className="sh-list">
-        {studio.map((r) => (
-          <Row key={r.id} r={r} />
-        ))}
-      </ul>
-    </>
+      </Glass>
+    </div>
   )
 }
-
-function Search() {
-  const [q, setQ] = useState('')
-  const all = useMemo(
-    () => surahMeta.map((m) => ({ ...m, released: true, verified: true, url: null, fallbackUrl: null, bytes: 0, voice: null, voiceEn: null, voicePhoto: null, voiceId: null }) as SurahView),
-    [],
-  )
-  const hits = q.trim() ? searchSurahs(all, q) : all
-  return (
-    <>
-      <h1 className="sh-h1">Search</h1>
-      <input className="sh-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Surah name or number" aria-label="Search surahs" autoFocus />
-      <ul className="sh-list">
-        {hits.map((v) => (
-          <li key={v.surah}>
-            <a className="sh-item sh-surah press" href={`#/2/surah/${v.surah}`}>
-              <span className="sh-num">{v.surah}</span>
-              <span className="sh-surah-text">
-                <b>{v.nameEn}</b>
-                <span className="sh-sub">{v.translation}</span>
-              </span>
-              <span className="sh-item-ar" dir="rtl">
-                {v.name}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-}
-
-const TABS = [
-  { label: 'Home', path: '', match: ['home'], d: 'M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z' },
-  { label: 'Haramain', path: 'haramain', match: ['haramain'], d: 'M4 20V10l8-6 8 6v10M9 20v-5h6v5M12 4V2' },
-  { label: 'Reciters', path: 'reciters', match: ['reciters', 'reciter'], d: 'M5 4v16M10 4v16M15 4.5l4 15' },
-  { label: 'Search', path: 'search', match: ['search', 'surah'], d: 'M11 4.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM16 16l4.5 4.5' },
-]
-
-function Dock({ route }: { route: Route }) {
-  const i = Math.max(0, TABS.findIndex((t) => t.match.includes(route.name)))
-  const [moving, setMoving] = useState(false)
-  const last = useRef(i)
-  useEffect(() => {
-    if (last.current === i) return
-    last.current = i
-    setMoving(true)
-    const id = setTimeout(() => setMoving(false), 450)
-    return () => clearTimeout(id)
-  }, [i])
-  return (
-    <Glass radius={33} className="sh-dock" role="tablist" aria-label="Sections">
-      <div className={`dock-lens${moving ? ' moving' : ''}`} style={{ width: `calc((100% - 12px) / ${TABS.length})`, transform: `translateX(${i * 100}%)` }} />
-      {TABS.map((t, k) => (
-        <a key={t.label} role="tab" aria-selected={k === i} className={`dock-tab${k === i ? ' on' : ''}`} href={`#/2${t.path ? '/' + t.path : ''}`}>
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d={t.d} />
-          </svg>
-          <span>{t.label}</span>
-        </a>
-      ))}
-    </Glass>
-  )
-}
-
-const PlayIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.6A1 1 0 0 0 8 5.5z" />
-  </svg>
-)
-const PauseIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <rect x="6.5" y="5" width="4" height="14" rx="1.4" />
-    <rect x="13.5" y="5" width="4" height="14" rx="1.4" />
-  </svg>
-)
-
