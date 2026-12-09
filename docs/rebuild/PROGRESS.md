@@ -2,7 +2,25 @@
 
 ## Now
 
-**Phase 0 complete, waiting for your answers and go-ahead** (9 December 2026). No app code changed.
+Phase 1 (foundations), started 9 December 2026 on the owner's go-ahead. The owner answered questions 1, 2, 3 and 6 (see DECISIONS.md); the rest follow my recommendations.
+
+### Done in Phase 1 so far
+
+- Preview storage isolation (`src/storage/ns.ts`); production names unchanged and tested.
+- Quran text integrity test (`tests/quran-integrity.test.ts`): SHA-256 pins on every Quran and translation file, ayah-by-ayah cross-check against Tanzil (4 known alef variants listed exactly).
+- CI on every `rebuild` push (`check.yml`). Preview auto-built from `rebuild` by `notyousha/mushaf-preview` `.github/workflows/build.yml`.
+- Design tokens, spring motion, Glass in tiers A/B/C, reading page with ink-fitted bubble and hidden mode, listening pill: all on the hidden Glass Lab, `https://notyousha.github.io/mushaf-preview/#/lab`.
+- Microphone test, `#/lab/mic`.
+
+### Still to do in Phase 1
+
+- Fresh screenshots and the baseline performance trace (this laptop cannot run Chrome; do it in CI with a headless browser).
+- App shell: routes, Dock with the sliding lens, mini player, search everywhere.
+- Owner review of the Glass Lab and the mic test on the iPhone.
+
+### Incident, 9 December
+
+The GitHub account was renamed (NotYousha to theequationexpert) at about 21:26 UTC, which took `notyousha.github.io/mushaf/` (the Play app) offline. The owner renamed it back (now `notyousha`) and the site returned the same build (`e056540`). Lesson: the account name is part of the Play app's URL.
 
 ## Done in Phase 0
 
