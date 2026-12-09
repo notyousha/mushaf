@@ -21,6 +21,19 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   const [size, setSize] = useState(() => Number(localStorage.getItem(SIZE_KEY)) || 20)
   const [mark, setMark] = useState(() => Number(localStorage.getItem(BOOKMARK_KEY)) || 0)
   const [shown, setShown] = useState<Set<string>>(() => new Set())
+  // The honest caveat appears briefly (on opening hidden mode, or when the mic starts), then gets out of the way.
+  const [note, setNote] = useState(mode === 'hifz')
+  const noteTimer = useRef(0)
+  const flash = () => {
+    setNote(true)
+    clearTimeout(noteTimer.current)
+    noteTimer.current = window.setTimeout(() => setNote(false), 4500)
+  }
+  useEffect(() => {
+    if (mode === 'hifz') flash()
+    else setNote(false)
+    return () => clearTimeout(noteTimer.current)
+  }, [mode])
 
   useEffect(() => {
     void loadLayout().then(setLayout)
@@ -215,8 +228,8 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
 
       {mode === 'recite' && (
         <div className="pg-pill">
-          <p className="pg-note">The microphone shows your level only. Following your words comes with the recognition model.</p>
-          <ListenPill />
+          {note && <p className="pg-note">The microphone shows your level only. Following your words comes with the recognition model.</p>}
+          <ListenPill onChange={(on) => on && flash()} />
         </div>
       )}
 
@@ -226,8 +239,8 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             Start over
           </button>
           <div className="pg-pill">
-            <p className="pg-note">Tap the page to show the next word. Showing words as you recite comes with the recognition model.</p>
-            <ListenPill />
+            {note && <p className="pg-note">Tap the page to show the next word. Showing words as you recite comes with the recognition model.</p>}
+            <ListenPill onChange={(on) => on && flash()} />
           </div>
         </>
       )}
