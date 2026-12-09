@@ -1,0 +1,114 @@
+// Screenshots, bubble-fit checks and a frame-time baseline, run in CI (the
+// owner's laptop cannot run a browser). Serves dist/ at /mushaf-preview/ and
+// writes everything to shots/. WebKit stands in for the iPhone.
+import { chromium, devices, webkit } from 'playwright'
+import { createServer } from 'node:http'
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { extname, join } from 'node:path'
+
+const BASE = '/mushaf-preview/'
+const OUT = 'shots'
+mkdirSync(OUT, { recursive: true })
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' }
+const server = createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  if (!p.startsWith(BASE)) return res.writeHead(404).end()
+  p = join('dist', p.slice(BASE.length) || 'index.html')
+  if (!existsSync(p) || p.endsWith('/')) p = join(p, 'index.html')
+  if (!existsSync(p)) return res.writeHead(404).end()
+  res.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'application/octet-stream' }).end(readFileSync(p))
+})
+await new Promise((r) => server.listen(4173, r))
+const origin = 'http://localhost:4173' + BASE
+
+const PAGES = [
+  ['app', ''],
+  ['v2-home', '#/2'],
+  ['v2-haramain', '#/2/haramain/makkah'],
+  ['v2-surah67', '#/2/surah/67'],
+  ['v2-search', '#/2/search'],
+  ['lab', '#/lab'],
+  ['mic', '#/lab/mic'],
+]
+
+const report = { bubble: {}, frames: {}, errors: {} }
+
+async function run(name, browserType, device) {
+  const browser = await browserType.launch()
+  const ctx = await browser.newContext({ ...device, serviceWorkers: 'block' })
+  const page = await ctx.newPage()
+  const errs = []
+  page.on('pageerror', (e) => errs.push(String(e)))
+  page.on('console', (m) => m.type() === 'error' && errs.push(m.text()))
+  for (const [id, hash] of PAGES) {
+    await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
+    if (hash) await page.evaluate((h) => (location.hash !== h ? (location.hash = h) : null), hash)
+    await page.waitForTimeout(1500)
+    await page.screenshot({ path: `${OUT}/${name}-${id}.png` })
+    if (id === 'lab') {
+      await page.screenshot({ path: `${OUT}/${name}-lab-full.png`, fullPage: true })
+      // Bubble fit: for several words, how far the bubble's centre sits from the word's ink box centre.
+      const keys = ['114:1:1', '114:1:4', '114:4:4', '113:2:2', '112:1:3', '114:6:2']
+      const fits = []
+      for (const k of keys) {
+        const word = page.locator(`.lab-paper [data-k="${k}"]`)
+        if (!(await word.count())) continue
+        await word.click()
+        await page.waitForTimeout(700)
+        fits.push(
+          await page.evaluate((k) => {
+            const w = document.querySelector(`.lab-paper [data-k="${k}"]`).getBoundingClientRect()
+            const b = document.querySelector('.lab-paper .bubble').getBoundingClientRect()
+            return {
+              k,
+              dx: +(b.left + b.width / 2 - (w.left + w.width / 2)).toFixed(1),
+              wordW: +w.width.toFixed(1),
+              bubbleW: +b.width.toFixed(1),
+              bubbleH: +b.height.toFixed(1),
+              inside: b.left <= w.left + 1 && b.right >= w.right - 1,
+            }
+          }, k),
+        )
+        if (k === '114:4:4') await page.locator('.lab-paper').screenshot({ path: `${OUT}/${name}-lab-bubble.png` })
+      }
+      report.bubble[name] = fits
+    }
+  }
+  report.errors[name] = errs
+  // Frame times while scrolling, with Chromium's CPU throttled 4x as on a mid-range phone.
+  if (browserType === chromium) {
+    const cdp = await ctx.newCDPSession(page)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+    for (const [id, hash] of [['app', ''], ['v2-reciter', '#/2/reciter/dosari'], ['lab', '#/lab']]) {
+      await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
+      await page.waitForTimeout(1500)
+      report.frames[id] = await page.evaluate(async () => {
+        const d = []
+        let last = performance.now()
+        let run = true
+        const loop = (t) => {
+          d.push(t - last)
+          last = t
+          if (run) requestAnimationFrame(loop)
+        }
+        requestAnimationFrame(loop)
+        const scroller = [...document.querySelectorAll('*')].find((e) => e.scrollHeight > e.clientHeight + 200 && /auto|scroll/.test(getComputedStyle(e).overflowY)) || document.scrollingElement
+        for (let i = 0; i < 60; i++) {
+          scroller.scrollBy(0, i < 30 ? 40 : -40)
+          await new Promise((r) => setTimeout(r, 33))
+        }
+        run = false
+        const s = d.slice(2).sort((a, b) => a - b)
+        return { frames: s.length, p50: +s[Math.floor(s.length / 2)].toFixed(1), p95: +s[Math.floor(s.length * 0.95)].toFixed(1) }
+      })
+    }
+  }
+  await browser.close()
+}
+
+await run('iphone', webkit, devices['iPhone 14'])
+await run('android', chromium, devices['Pixel 7'])
+writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2))
+console.log(JSON.stringify(report, null, 2))
+server.close()
