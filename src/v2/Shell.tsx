@@ -4,6 +4,7 @@ import type { Reciter } from '../catalog/types'
 import { loadPosition, type Position } from '../db/prefs'
 import { loadLayout } from '../mushaf/data'
 import { PlayerEngine } from '../player/engine'
+import { setNavAvailability, updateMetadata } from '../player/mediaSession'
 import { Dock, type DockTab } from './Dock'
 import { Glass, GlassProvider, useGlass } from './glass'
 import { AllReciters, ReciterPage, Search, SurahPage } from './screens/Browse'
@@ -52,6 +53,15 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   if (p[0] === 'surah' && surahOk(n)) return { name: 'surah', n }
   if (p[0] === 'search') return { name: 'search' }
   return { name: 'home' }
+}
+
+/** The reciter's next (or previous) surah that has a recording, or null. */
+function neighbour(r: Reciter, surah: number, dir: 1 | -1): number | null {
+  const released = buildView(r, surahMeta)
+    .filter((v) => v.released)
+    .map((v) => v.surah)
+  const i = released.indexOf(surah)
+  return i < 0 ? null : (released[i + dir] ?? null)
 }
 
 export default function Shell() {
@@ -113,6 +123,34 @@ function ShellInner() {
     el.addEventListener('pause', () => setPlaying(false))
     el.addEventListener('timeupdate', () => setTime({ t: el.currentTime, d: el.duration }))
     el.addEventListener('loadedmetadata', () => setTime({ t: el.currentTime, d: el.duration }))
+    // Follow on to the reciter's next released surah, as the current app does.
+    el.addEventListener('ended', () => {
+      const c = current.current
+      if (!c || el.loop) return
+      const n = neighbour(c.reciter, c.view.surah, 1)
+      if (n) void playRef.current(c.reciter, n)
+    })
+    // The lock screen, headphones and car: the engine registered these actions once; this fills them in.
+    e.handlers.current = {
+      next: () => {
+        const c = current.current
+        const n = c && neighbour(c.reciter, c.view.surah, 1)
+        if (c && n) void playRef.current(c.reciter, n)
+      },
+      prev: () => {
+        const c = current.current
+        if (!c) return
+        // First press restarts the surah; a press near its start goes back one.
+        const p = neighbour(c.reciter, c.view.surah, -1)
+        if (el.currentTime > 3 || !p) e.seek(0)
+        else void playRef.current(c.reciter, p)
+      },
+      step: (d) => e.seek(Math.max(0, el.currentTime + d * 10)),
+      play: () => void e.play(),
+      pause: () => e.pause(),
+      stop: () => e.pause(),
+      seek: (sec, fast) => e.seek(sec, fast),
+    }
     e.onError = setError
     engine.current = e
     return e
@@ -131,7 +169,13 @@ function ShellInner() {
     }
     e.el.loop = loop
     await e.play()
+    updateMetadata(view, view.voiceEn ?? reciter.nameEn, import.meta.env.BASE_URL)
+    setNavAvailability(neighbour(reciter, surah, 1) !== null, e.handlers)
   }, [loop])
+  const playRef = useRef(play)
+  playRef.current = play
+  const current = useRef(now)
+  current.current = now
 
   const player: Player = {
     now,
