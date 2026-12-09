@@ -60,8 +60,24 @@ async function run(name, browserType, device) {
   }
   await fresh()
   for (const [id, hash] of PAGES) {
+   const t0 = Date.now()
+   console.log(`${name} ${id} start`)
    try {
     if (page.isClosed()) await fresh()
+    // One page must not hold up the rest: past 45 s it is recorded as hung and closed.
+    let timer
+    await Promise.race([
+      shoot(id, hash),
+      new Promise((_, no) => (timer = setTimeout(() => no(new Error('hung for 45 s')), 45000))),
+    ]).finally(() => clearTimeout(timer))
+    console.log(`${name} ${id} done in ${Date.now() - t0} ms`)
+   } catch (e) {
+    console.log(`${name} ${id} FAILED: ${String(e).split('\n')[0]}`)
+    errs.push(`${id}: ${String(e).split('\n')[0]}`)
+    await page.close().catch(() => {})
+   }
+  }
+  async function shoot(id, hash) {
     // A fresh document each time: the app reloads itself when a hash change switches surface.
     await page.goto('about:blank')
     // Paper colour for the themed Mushaf shots; every other page gets the default.
@@ -107,10 +123,6 @@ async function run(name, browserType, device) {
       }
       report.bubble[name] = fits
     }
-   } catch (e) {
-    errs.push(`${id}: ${String(e).split('\n')[0]}`)
-    await page.close().catch(() => {})
-   }
   }
   report.errors[name] = errs
   // Frame times while scrolling, with Chromium's CPU throttled 4x as on a mid-range phone.
