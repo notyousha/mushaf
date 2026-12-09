@@ -92,7 +92,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   const bookmarkOn = mark === page
 
   return (
-    <div className={`pg pg-${mode}${night ? ' pg-night' : ''}`}>
+    <div className={`pg pg-mode-${mode}${night ? ' pg-night' : ''}`}>
       <div
         className="pg-page"
         onPointerDown={(e) => (swipe.current = { x: e.clientX, y: e.clientY })}

@@ -50,7 +50,9 @@ export function Library({ reciters, surah, place, player }: { reciters: Reciter[
           const entry = r.surahs.find((s) => s.surah === surah)!
           const on = player.now?.reciter.id === r.id && player.now.view.surah === surah
           const secs = surahSeconds(p, y, surah)
-          const who = entry.voiceEn ?? imamsOf(p, y).map((i) => i.nameEn).join(', ')
+          const imams = imamsOf(p, y)
+          // A named voice for this surah where the year records one; otherwise the year's imams, counted past two.
+          const who = entry.voiceEn ?? (imams.length > 2 ? `${imams.length} imams led this Ramadan` : imams.map((i) => i.nameEn).join(' and '))
           return (
             <button key={r.id} className={`tm-year press${on ? ' on' : ''}`} onClick={() => (on ? player.toggle() : void player.play(r, surah))}>
               <span className="tm-dot" aria-hidden="true" />
