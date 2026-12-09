@@ -11,12 +11,20 @@ Phase 1 (foundations), started 9 December 2026 on the owner's go-ahead. The owne
 - CI on every `rebuild` push (`check.yml`). Preview auto-built from `rebuild` by `notyousha/mushaf-preview` `.github/workflows/build.yml`.
 - Design tokens, spring motion, Glass in tiers A/B/C, reading page with ink-fitted bubble and hidden mode, listening pill: all on the hidden Glass Lab, `https://notyousha.github.io/mushaf-preview/#/lab`.
 - Microphone test, `#/lab/mic`.
+- The 2.0 shell at `#/2`, rebuilt screen for screen from the prototype (`docs/rebuild/prototype/`, the owner asked for "same to same"): Home, Library (time machine), full Player, Mushaf, Recite, Hifz, Middle-ayah challenge, plus Reciters, Search and surah pages. Real catalogue, playback, saved position and printed pages throughout. Instrument Sans and Serif self-hosted (OFL).
+- Dock lens moves on Apple's reposition spring (damping ratio 1, response 0.4 s; WWDC 2018 *Designing Fluid Interfaces*): lifts evenly, stretches only along its travel, never overshoots, and can be dragged with momentum. The owner said the old one went "too much to the right": it grew to 1.22 times its width while moving.
+- CI screenshots on WebKit (iPhone 14) and Chromium (Pixel 7) on every push (`.github/workflows/shots.yml`, artifact `shots`). 9 Dec baseline: bubble centred on its word within 1 px (2.8 px worst) and inside it on both engines; scrolling at 16.7 ms p50 and p95 with the CPU throttled 4x on the old app, a reciter page and the lab; no page errors.
 
 ### Still to do in Phase 1
 
-- Fresh screenshots and the baseline performance trace (this laptop cannot run Chrome; do it in CI with a headless browser).
-- App shell: routes, Dock with the sliding lens, mini player, search everywhere.
-- Owner review of the Glass Lab and the mic test on the iPhone.
+- Lock-screen controls for the 2.0 shell (the engine's media session is not wired to it yet).
+- Owner review of `#/2` on the iPhone.
+
+### Honest limits on `#/2` today
+
+- Recite and Hifz open the microphone for a level only. Word following and voice reveal wait for the recognition model (Phase 5); a short notice says so when the mic starts. Hifz reveals the next word on a tap.
+- The Mushaf bubble follows a recitation only where word timings exist: today Muhammad Burhaji (An-Nabawi). Other reciters are verse-timed or untimed, so the page shows no bubble rather than a wrong one.
+- A Mushaf page is 15 lines of 42 px; in Safari with its toolbars the last lines sit under the floating tools and the page scrolls a little. Installed (full screen) it fits.
 
 ### Incident, 9 December
 
