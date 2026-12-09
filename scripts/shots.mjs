@@ -37,11 +37,18 @@ const report = { bubble: {}, frames: {}, errors: {} }
 async function run(name, browserType, device) {
   const browser = await browserType.launch()
   const ctx = await browser.newContext({ ...device, serviceWorkers: 'block' })
-  const page = await ctx.newPage()
   const errs = []
-  page.on('pageerror', (e) => errs.push(String(e)))
-  page.on('console', (m) => m.type() === 'error' && errs.push(m.text()))
+  let page
+  const fresh = async () => {
+    page = await ctx.newPage()
+    page.on('pageerror', (e) => errs.push(String(e)))
+    page.on('console', (m) => m.type() === 'error' && errs.push(m.text()))
+    page.on('crash', () => errs.push('PAGE CRASHED'))
+  }
+  await fresh()
   for (const [id, hash] of PAGES) {
+   try {
+    if (page.isClosed()) await fresh()
     // A fresh document each time: the app reloads itself when a hash change switches surface.
     await page.goto('about:blank')
     await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
@@ -55,7 +62,9 @@ async function run(name, browserType, device) {
       for (const k of keys) {
         const word = page.locator(`.lab-paper [data-k="${k}"]`)
         if (!(await word.count())) continue
-        await word.click()
+        // A tap without scrolling, as a finger would; logs which word a crash follows.
+        errs.push(`tap ${k}`)
+        await word.dispatchEvent('click')
         await page.waitForTimeout(700)
         fits.push(
           await page.evaluate((k) => {
@@ -75,10 +84,15 @@ async function run(name, browserType, device) {
       }
       report.bubble[name] = fits
     }
+   } catch (e) {
+    errs.push(`${id}: ${String(e).split('\n')[0]}`)
+    await page.close().catch(() => {})
+   }
   }
   report.errors[name] = errs
   // Frame times while scrolling, with Chromium's CPU throttled 4x as on a mid-range phone.
   if (browserType === chromium) {
+    if (page.isClosed()) await fresh()
     const cdp = await ctx.newCDPSession(page)
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
     for (const [id, hash] of [['app', ''], ['v2-reciter', '#/2/reciter/dosari'], ['lab', '#/lab']]) {
