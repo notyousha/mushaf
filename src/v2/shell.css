@@ -643,12 +643,14 @@ a.h-count {
   transform: scale(0.9);
 }
 .pl-art-ar {
-  font: 72px/1.1 var(--font-ar);
+  /* Arabic needs a tall line box: at 1.1 the kasra under the name ran into "Surah 3". */
+  font: 72px/1.6 var(--font-ar);
   color: #e5d3ac;
   text-align: center;
   padding: 0 12px;
 }
 .pl-art-sub {
+  margin-top: 6px;
   font-size: 12px;
   letter-spacing: 0.2em;
   color: #bfae8a;
