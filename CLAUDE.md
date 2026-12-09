@@ -20,6 +20,6 @@ A static React + Vite web app on GitHub Pages (`notyousha.github.io/mushaf/`), s
 The laptop has about 6 GB of RAM. Do not run `tsc`, the full test suite or `npm run build` locally; CI does (`.github/workflows/check.yml`). No Chrome or Playwright under 1.5 GB free.
 
 - Dev server: `npm run dev -- --port 5177` (base `/mushaf/`; the audio Worker's CORS allows only port 5177 locally)
-- One test file: `npx vitest run tests/<file>.test.ts --pool=forks --maxWorkers=1`
+- One test file: `npx vitest run tests/<file>.test.ts --pool=forks --poolOptions.forks.singleFork`
 - Preview build: in CI, not locally (`build` runs `tsc -b`). The equivalent command is `MSYS_NO_PATHCONV=1 BASE_PATH=/mushaf-preview/ npm run build`; its `dist` goes to the `gh-pages` branch of the separate `NotYousha/mushaf-preview` repo. Preview publishing is pending the owner's decision (`docs/rebuild/PROGRESS.md`, question 3).
 - Editing the inline boot script in `index.html` changes its CSP hash; `tests/themeboot.test.ts` checks it. Keep `index.html` LF-only (`.gitattributes`).

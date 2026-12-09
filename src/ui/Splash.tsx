@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { brandSecondary } from '../brand'
 import { isLatinText } from '../i18n/script'
 import type { Lang } from '../i18n'
+import { lsKey } from '../storage/ns'
 
 /**
  * The opening.
@@ -17,7 +18,7 @@ import type { Lang } from '../i18n'
  * of the travel.
  */
 
-const SEEN = 'mushaf:launched'
+const SEEN = lsKey('launched')
 const BASE = import.meta.env?.BASE_URL ?? '/'
 
 export function Splash({ lang }: { lang: Lang }) {

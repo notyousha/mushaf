@@ -23,10 +23,11 @@ import {
   type TranslationText,
 } from '../mushaf/translations'
 import surahMeta from '../../data/surahs.json'
+import { lsKey } from '../storage/ns'
 
 /** Text size steps for the Arabic and the translation, separately. */
 const SCALES = [0.85, 1, 1.15, 1.3, 1.5, 1.75]
-const SIZE_KEY = 'mushaf:tview-size'
+const SIZE_KEY = lsKey('tview-size')
 /**
  * Read synchronously, from localStorage, so the chosen size is there on the
  * first paint rather than arriving a moment later from IndexedDB.

@@ -3,6 +3,7 @@ import { ar } from './ar'
 import { ur } from './ur'
 import { hi } from './hi'
 import { fr } from './fr'
+import { lsKey } from '../storage/ns'
 
 export type { Strings }
 
@@ -26,7 +27,7 @@ export const DEFAULT_LANG: Lang = 'ar'
  * Mirrored into localStorage so the boot script can read it before the page
  * paints. IndexedDB is the source of truth; this is only a copy.
  */
-export const LANG_KEY = 'mushaf:lang'
+export const LANG_KEY = lsKey('lang')
 
 export const LANGS: { code: Lang; label: string; dir: 'rtl' | 'ltr' }[] = [
   { code: 'ar', label: 'العربية', dir: 'rtl' },

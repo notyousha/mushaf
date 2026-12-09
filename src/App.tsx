@@ -91,6 +91,7 @@ import {
   NextVoice,
   Home as HomeIcon,
 } from './ui/Icons'
+import { ownsCache } from './storage/ns'
 import { stringsFor, type Lang, bootLang, LANG_KEY } from './i18n'
 import { brandName, brandSecondary } from './brand'
 import { LangPicker } from './ui/LangPicker'
@@ -2717,11 +2718,12 @@ export default function App() {
                       try {
                         if ('serviceWorker' in navigator) {
                           const regs = await navigator.serviceWorker.getRegistrations()
-                          await Promise.all(regs.map((r) => r.unregister()))
+                          // Only this build's own worker: the preview and the real app share an origin.
+                          await Promise.all(regs.filter((r) => r.scope.endsWith(import.meta.env.BASE_URL)).map((r) => r.unregister()))
                         }
                         if ('caches' in window) {
                           const keys = await caches.keys()
-                          await Promise.all(keys.map((k) => caches.delete(k)))
+                          await Promise.all(keys.filter(ownsCache).map((k) => caches.delete(k)))
                         }
                       } finally {
                         window.location.reload()

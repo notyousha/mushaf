@@ -6,6 +6,10 @@ import { VitePWA } from 'vite-plugin-pwa'
 // GitHub Pages serves a project site from /<repo>/, so every asset URL needs
 // that prefix. Overridable for local dev and other hosts.
 const base = process.env.BASE_PATH ?? '/mushaf/'
+// Preview builds set VITE_STORAGE_NS (see src/storage/ns.ts); their runtime
+// caches get the same prefix so they never evict the real app's entries.
+const ns = process.env.VITE_STORAGE_NS || 'mushaf'
+const cn = (name: string) => (ns === 'mushaf' ? name : `${ns}-${name}`)
 
 /**
  * A visible build stamp.
@@ -158,7 +162,7 @@ export default defineConfig({
             urlPattern: /\/assets\/(mushaf-layout|layout|timings|forks)-[\w-]+\.js$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'mushaf-data',
+              cacheName: cn('mushaf-data'),
               expiration: { maxEntries: 8 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -177,7 +181,7 @@ export default defineConfig({
               /\/[^/]+\.(webp|jpg|jpeg)$/.test(url.pathname) && !url.pathname.includes('/duri/'),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'reciter-photos',
+              cacheName: cn('reciter-photos'),
               /*
                * 120, against 34 root-level images today.
                *
@@ -207,7 +211,7 @@ export default defineConfig({
             urlPattern: /\/(trans\/[\w-]+|tajweed)\.json$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'translations',
+              cacheName: cn('translations'),
               expiration: { maxEntries: 12, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -221,7 +225,7 @@ export default defineConfig({
             urlPattern: /\/duri\/\d{3}\.webp$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'duri-pages',
+              cacheName: cn('duri-pages'),
               expiration: { maxEntries: 320, maxAgeSeconds: 60 * 60 * 24 * 180 },
               cacheableResponse: { statuses: [0, 200] },
             },

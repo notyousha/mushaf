@@ -1,3 +1,4 @@
+import { lsKey } from '../storage/ns'
 /**
  * Applying a theme.
  *
@@ -138,8 +139,8 @@ export const DEFAULT_MODE: Mode = 'system'
  * keys hold a copy of it that can be read without awaiting anything, which is
  * the only reason they exist.
  */
-export const THEME_KEY = 'mushaf:theme'
-export const MODE_KEY = 'mushaf:mode'
+export const THEME_KEY = lsKey('theme')
+export const MODE_KEY = lsKey('mode')
 
 const isTheme = (v: unknown): v is ThemeId => THEMES.some((t) => t.id === v)
 

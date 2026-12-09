@@ -1,4 +1,5 @@
 import type { SurahView } from '../catalog/types'
+import { lsKey } from '../storage/ns'
 
 export type MediaHandlers = {
   next: () => void
@@ -43,7 +44,7 @@ const LOG_MAX = 40
  * answer is gone. Written through to storage on arrival instead, where it
  * survives suspension, a reload, and the app being closed.
  */
-const LOG_KEY = 'mushaf.remotelog'
+const LOG_KEY = lsKey('remotelog', '.')
 
 function load(): RemoteEvent[] {
   try {

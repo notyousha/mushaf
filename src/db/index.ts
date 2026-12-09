@@ -1,10 +1,11 @@
 import { openDB, type IDBPDatabase } from 'idb'
+import { NS } from '../storage/ns'
 
 let dbPromise: Promise<IDBPDatabase> | null = null
 
 export function getDB(): Promise<IDBPDatabase> {
   if (!dbPromise) {
-    dbPromise = openDB('mushaf', 4, {
+    dbPromise = openDB(NS, 4, {
       upgrade(db) {
         // 'audio' predates chunked downloads. It is kept so surahs saved by
         // an earlier build keep playing rather than needing a re-download.

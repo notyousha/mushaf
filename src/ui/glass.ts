@@ -1,3 +1,4 @@
+import { lsKey } from '../storage/ns'
 /**
  * The two things the Liquid Glass material in glass.css cannot do on its
  * own: move its specular highlight, and be turned off.
@@ -59,7 +60,7 @@
  * synchronously, and a glass surface that turns itself off a second after
  * launch is worse than one that was never on.
  */
-const OFF_KEY = 'mushaf:glass'
+const OFF_KEY = lsKey('glass')
 
 /** The class glass.css watches for on the root element. */
 const OFF_CLASS = 'lg-off'

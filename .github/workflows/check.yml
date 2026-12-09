@@ -5,7 +5,7 @@ name: Check branch
 # a working branch is typechecked, tested and built here instead. No deploy.
 on:
   push:
-    branches: [reading-surfaces]
+    branches: [reading-surfaces, rebuild]
   workflow_dispatch:
 
 jobs:
