@@ -1,0 +1,439 @@
+.shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.sh-main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 20px) var(--s-5) calc(env(safe-area-inset-bottom) + 190px);
+}
+.sh-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-6);
+}
+.sh-mark {
+  width: 96px;
+  height: 44px;
+  object-fit: cover;
+  mix-blend-mode: lighten;
+}
+.sh-word {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: var(--s-3);
+  border-left: 1px solid var(--rule);
+}
+.sh-word b {
+  font-size: 17px;
+  font-weight: 600;
+}
+.sh-word span {
+  font-size: var(--t-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.sh-h1 {
+  margin: var(--s-2) 0 var(--s-1);
+  font-size: var(--t-2xl);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.sh-h2 {
+  margin: var(--s-7) 0 var(--s-3);
+  font-size: var(--t-lg);
+  font-weight: 650;
+}
+.sh-h2row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.sh-link {
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.sh-sub {
+  display: block;
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}
+.sh-eyebrow {
+  font-size: var(--t-xs);
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+.sh-title {
+  font-size: var(--t-xl);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.sh-card {
+  width: 100%;
+  border: 1px solid var(--rule);
+  background: var(--bg-raised);
+  color: inherit;
+  border-radius: var(--r-lg);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.sh-resume {
+  display: flex;
+  gap: var(--s-4);
+  align-items: center;
+  padding: var(--s-3);
+}
+.sh-resume-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.sh-tile {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  padding: var(--s-2);
+  box-sizing: border-box;
+  text-align: center;
+  background: #22201a;
+  color: var(--accent);
+  font-family: var(--font-ar);
+  font-size: 22px;
+  line-height: 1.35;
+}
+.sh-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+.sh-place {
+  height: 160px;
+  border-radius: var(--r-lg);
+  padding: var(--s-4);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--rule);
+}
+.sh-makkah {
+  background: #1d1a13;
+}
+.sh-madinah {
+  background: #131a17;
+}
+.sh-place-ar {
+  align-self: flex-end;
+  font-family: var(--font-ar);
+  font-size: 24px;
+  line-height: 1.3;
+  color: var(--accent);
+}
+.sh-madinah .sh-place-ar {
+  color: #b9d3c4;
+}
+.sh-place b {
+  display: block;
+  font-size: var(--t-md);
+}
+.sh-scroller {
+  display: flex;
+  gap: var(--s-3);
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--s-5));
+  padding: 0 var(--s-5);
+  scrollbar-width: none;
+}
+.sh-scroller::-webkit-scrollbar {
+  display: none;
+}
+.sh-reciter {
+  flex: none;
+  width: 136px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.sh-reciter .sh-tile {
+  width: 136px;
+  height: 136px;
+  border-radius: 22px;
+  font-size: 24px;
+}
+.sh-reciter b {
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+.sh-reciter .sh-sub {
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+}
+.sh-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: var(--s-4) 0;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.06);
+}
+.sh-seg button {
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink-2);
+  font: 500 var(--t-sm) var(--font-ui);
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.sh-seg button.on {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--ink);
+}
+.sh-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sh-item {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--s-2) var(--s-3);
+  margin: 0 calc(-1 * var(--s-3));
+  box-sizing: content-box;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sh-item b {
+  font-size: var(--t-md);
+  font-weight: 550;
+}
+.sh-item.on {
+  background: rgba(255, 255, 255, 0.07);
+}
+.sh-item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.sh-item-ar {
+  font-family: var(--font-ar);
+  font-size: 19px;
+  color: var(--ink-2);
+}
+.sh-surah {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--s-3);
+}
+.sh-num {
+  width: 28px;
+  flex: none;
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.sh-surah-text {
+  flex: 1;
+  min-width: 0;
+}
+.sh-eq {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+.sh-eq[data-on='true'] {
+  animation: sh-pulse 1.2s ease-in-out infinite;
+}
+@keyframes sh-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+.sh-surah-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--s-4);
+}
+.sh-surah-ar {
+  font-family: var(--font-ar);
+  font-size: 40px;
+  line-height: 1.2;
+  color: var(--accent);
+}
+.sh-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 48px;
+  margin: var(--s-3) 0 var(--s-4);
+  padding: 0 var(--s-4);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--rule);
+  background: var(--bg-raised);
+  color: var(--ink);
+  font: var(--t-md) var(--font-ui);
+}
+
+/* Mini player above the dock; expands in place. */
+.sh-mini {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 92px);
+  max-width: 536px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 8px 8px 8px 8px;
+  z-index: 9;
+  overflow: hidden;
+  transition: border-radius var(--dur-sheet) var(--spring-sheet);
+}
+.sh-mini.open {
+  border-radius: 28px !important;
+}
+.sh-mini-info {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.sh-mono {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: #2b2a25;
+  color: var(--accent);
+  font-family: var(--font-ar);
+  font-size: 13px;
+  overflow: hidden;
+}
+.sh-mini-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sh-mini-text b {
+  font-size: var(--t-md);
+}
+.sh-mini-text span {
+  font-size: 13px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sh-icon {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.sh-progress {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.sh-progress i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: var(--accent);
+}
+.sh-expanded {
+  grid-column: 1 / -1;
+  padding: var(--s-3) var(--s-1) var(--s-2);
+}
+.sh-scrub {
+  width: 100%;
+  accent-color: var(--ink);
+}
+.sh-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.sh-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.sh-chip {
+  min-height: 40px;
+  padding: 0 var(--s-4);
+  border-radius: var(--r-pill);
+  border: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+  font: 500 var(--t-sm) var(--font-ui);
+  cursor: pointer;
+}
+.sh-dock {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  max-width: 536px;
+  margin: 0 auto;
+  height: 66px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  padding: 0 6px;
+  z-index: 10;
+}
+.sh-dock .dock-tab {
+  text-decoration: none;
+}

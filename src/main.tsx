@@ -6,23 +6,22 @@ import { keepFresh } from './pwa'
 
 keepFresh()
 
-// Hidden rebuild pages (#/lab, #/lab/mic) load on their own and never touch the app.
-const isLab = () => location.hash.startsWith('#/lab')
-const lab = isLab()
+// The rebuild (#/2) and its hidden test pages (#/lab) load on their own and never touch the app.
+const surface = () => (location.hash.startsWith('#/lab') ? 'lab' : location.hash.startsWith('#/2') ? 'v2' : 'app')
+const start = surface()
 const Lab = lazy(() => import('./v2/Lab'))
+const Shell = lazy(() => import('./v2/Shell'))
 addEventListener('hashchange', () => {
-  if (isLab() !== lab) location.reload()
+  if (surface() !== start) location.reload()
 })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      {lab ? (
-        <Suspense fallback={null}>
-          <Lab />
-        </Suspense>
-      ) : (
+      {start === 'app' ? (
         <App />
+      ) : (
+        <Suspense fallback={null}>{start === 'lab' ? <Lab /> : <Shell />}</Suspense>
       )}
     </ErrorBoundary>
   </StrictMode>,

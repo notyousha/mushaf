@@ -246,49 +246,6 @@
   padding: 0 6px;
   z-index: 10;
 }
-.dock-lens {
-  position: absolute;
-  left: 6px;
-  top: 5px;
-  bottom: 5px;
-  width: calc((100% - 12px) / 5);
-  border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.13);
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.28);
-  transition:
-    transform var(--dur-glide) var(--spring-glide),
-    scale 300ms var(--spring-glide),
-    background-color 300ms ease,
-    box-shadow 300ms ease;
-  z-index: 0;
-}
-.dock-lens.moving {
-  scale: 1.22 1.16;
-  background-color: rgba(255, 255, 255, 0.05);
-  box-shadow:
-    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.85),
-    inset -1px -1px 0 rgba(255, 255, 255, 0.3),
-    0 10px 24px rgba(0, 0, 0, 0.35);
-}
-.dock-tab {
-  position: relative;
-  z-index: 2;
-  height: 56px;
-  border: 0;
-  background: none;
-  color: var(--ink-3);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  font: 500 12px var(--font-ui);
-  cursor: pointer;
-}
-.dock-tab.on {
-  color: var(--ink);
-}
-
 /* Sheet */
 .lab-scrim {
   position: fixed;
