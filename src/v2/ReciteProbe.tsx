@@ -147,7 +147,7 @@ export function ReciteProbe() {
         )}
         {phase === 'error' && (
           <>
-            <p className="lab-p">Something failed. {error}</p>
+            <p className="lab-p" role="alert">Something failed. {error}</p>
             <button className="lab-btn press" onClick={() => (rec.current ? void listen() : prepare())}>
               Try again
             </button>

@@ -120,3 +120,19 @@
     --dur-glide: 1ms;
   }
 }
+
+/* Keyboard focus: one ring, in the app's own cream, on every control; never on a tap. */
+:where(.v2) :focus {
+  outline: none;
+}
+:where(.v2) :focus-visible {
+  outline: 2px solid #e9dfc9;
+  outline-offset: 3px;
+}
+:where(.v2) input:focus-visible {
+  outline-offset: 0;
+  border-color: transparent;
+}
+:where(.v2 .pg:not(.pg-dim):not(.pg-night)) :focus-visible {
+  outline-color: var(--paper-mark);
+}

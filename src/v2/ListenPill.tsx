@@ -60,7 +60,7 @@ export function ListenPill({ onChange, className = '' }: { onChange?: (on: boole
 
   return (
     <>
-      {err && <p className="pill-err">{err}</p>}
+      {err && <p className="pill-err" role="alert">{err}</p>}
       <button className={`listen-pill${on ? '' : ' off'} ${className}`} onClick={toggle} aria-label={on ? 'Stop listening' : 'Start listening'} aria-pressed={on}>
         <span className="flow" ref={flow} aria-hidden="true">
           <i />
