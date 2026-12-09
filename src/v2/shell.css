@@ -1611,3 +1611,71 @@ a.h-count {
     animation-duration: 1ms;
   }
 }
+
+/* Scroll edge effect (HIG liquid-glass.md): content blurs and fades where it meets the dock instead of colliding with it. */
+.shell.docked::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom) + 132px);
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--bg) 22%, color-mix(in srgb, var(--bg) 70%, transparent) 55%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask: linear-gradient(to top, #000 45%, transparent);
+  mask: linear-gradient(to top, #000 45%, transparent);
+}
+.shell.docked.has-mini::after {
+  height: calc(env(safe-area-inset-bottom) + 200px);
+}
+/* And under the Mushaf's floating bars, in the page's own colour. */
+.pg-mode-read::after,
+.pg-mode-recite::after {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(env(safe-area-inset-bottom) + 110px);
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--paper) 30%, transparent);
+}
+.pg-mode-read::before,
+.pg-mode-recite::before {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(env(safe-area-inset-top) + 84px);
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--paper) 40%, transparent);
+}
+/* The page panel holds text and controls: the thicker material, so the page never reads through it. */
+.pg-pop.pglass {
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+  backdrop-filter: blur(30px) saturate(170%);
+}
+.pg-papers {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.pg-paper {
+  padding: 0;
+  min-width: 0;
+}
+.pg-swatch {
+  width: 40px;
+  height: 40px;
+}
+.fd-strip {
+  scroll-padding-inline: 20px;
+}
+.fd-face {
+  width: 84px;
+}

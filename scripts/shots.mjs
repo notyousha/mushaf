@@ -49,7 +49,7 @@ const report = { bubble: {}, frames: {}, errors: {} }
 
 async function run(name, browserType, device) {
   const browser = await browserType.launch()
-  const ctx = await browser.newContext({ ...device, serviceWorkers: 'block' })
+  let ctx = await browser.newContext({ ...device, serviceWorkers: 'block' })
   const errs = []
   let page
   const fresh = async () => {
@@ -74,7 +74,11 @@ async function run(name, browserType, device) {
    } catch (e) {
     console.log(`${name} ${id} FAILED: ${String(e).split('\n')[0]}`)
     errs.push(`${id}: ${String(e).split('\n')[0]}`)
-    await page.close().catch(() => {})
+    // A crashed WebKit page can leave its context unable to close or open pages: start a new one.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+    await Promise.race([ctx.close().catch(() => {}), wait(5000)])
+    ctx = await browser.newContext({ ...device, serviceWorkers: 'block' })
+    await fresh()
    }
   }
   async function shoot(id, hash) {

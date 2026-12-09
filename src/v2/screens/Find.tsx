@@ -49,8 +49,9 @@ export function Avatar({ person, size, round = true, tint }: { person: Pick<Pers
     )
   }
   return (
-    <span className="fd-av fd-av-ar" aria-hidden="true" dir="rtl" style={{ ...style, background: tint ?? tintOf(person.id), fontSize: Math.max(11, size * 0.19) }}>
-      {person.name}
+    <span className="fd-av fd-av-ar" aria-hidden="true" dir="rtl" style={{ ...style, background: tint ?? tintOf(person.id), fontSize: size < 80 ? Math.max(11, size * 0.3) : size * 0.19 }}>
+      {/* Small tiles show the name's last word (the family name), as a contact shows initials; large ones the whole name. */}
+      {size < 80 ? person.name.trim().split(/\s+/).pop() : person.name}
     </span>
   )
 }
