@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { buildView, getReciters, loadCatalog, surahMeta } from '../catalog/load'
 import type { Reciter } from '../catalog/types'
 import { loadPosition, type Position } from '../db/prefs'
@@ -7,6 +8,7 @@ import { PlayerEngine } from '../player/engine'
 import { setNavAvailability, updateMetadata } from '../player/mediaSession'
 import { Dock, type DockTab } from './Dock'
 import { Glass, GlassProvider, useGlass } from './glass'
+import { Sheet } from './Sheet'
 import { ReciterPage, SurahPage } from './screens/Browse'
 import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, setPhotos, usePhotos, type LibTab } from './screens/Find'
 import { buildPeople } from './people'
@@ -20,6 +22,7 @@ import type { Place } from '../catalog/mosques'
 import './tokens.css'
 import './glass.css'
 import './shell.css'
+import './transitions.css'
 
 /**
  * The Al Mauiza 2.0 shell, at #/2 while it grows beside the current app.
@@ -68,6 +71,19 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   return { name: 'home' }
 }
 
+const DEPTH: Record<string, number> = { home: 0, hub: 0, page: 0, person: 1, ramadan: 1, surah: 1, search: 1, challenge: 1, library: 1, reciter: 2 }
+
+/** How one screen relates to the next, for the transition between them. */
+export function navDirection(from: string, to: string): 'push' | 'pop' | 'up' | 'down' | 'next' | 'prev' | 'fade' {
+  const a = parse(from, 1, 1)
+  const b = parse(to, 1, 1)
+  if (b.name === 'player') return 'up'
+  if (a.name === 'player') return 'down'
+  if (a.name === 'page' && b.name === 'page' && a.mode === b.mode) return b.page > a.page ? 'next' : 'prev'
+  const d = DEPTH[b.name] - DEPTH[a.name]
+  return d > 0 ? 'push' : d < 0 ? 'pop' : 'fade'
+}
+
 /** The reciter's next (or previous) surah that has a recording, or null. */
 function neighbour(r: Reciter, surah: number, dir: 1 | -1): number | null {
   const released = buildView(r, surahMeta)
@@ -100,10 +116,27 @@ function ShellInner() {
   const [settings, setSettings] = useState(false)
 
   useEffect(() => {
+    let prev = location.hash
     const on = () => {
-      setHash(location.hash)
-      setSettings(false)
-      scrollTo({ top: 0 })
+      const next = location.hash
+      const dir = navDirection(prev, next)
+      prev = next
+      const apply = () => {
+        flushSync(() => {
+          setHash(next)
+          setSettings(false)
+        })
+        scrollTo({ top: 0 })
+      }
+      // Screens move the way they relate: deeper slides in from the trailing edge, back returns it,
+      // the player rises, pages turn right to left as a mushaf does. Old browsers just switch.
+      const doc = document as Document & { startViewTransition?: (f: () => void) => { finished: Promise<void> } }
+      if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
+      document.documentElement.dataset.nav = dir
+      void doc
+        .startViewTransition(apply)
+        .finished.catch(() => {})
+        .finally(() => delete document.documentElement.dataset.nav)
     }
     addEventListener('hashchange', on)
     void loadCatalog().then(setReciters)
@@ -285,43 +318,37 @@ function Settings({ onClose }: { onClose: () => void }) {
   const { mode, setMode } = useGlass()
   const photos = usePhotos()
   return (
-    <div className="sh-scrim" onClick={onClose}>
-      <Glass radius={34} className="sh-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Settings">
-        <span className="sh-grab" aria-hidden="true" />
-        <h2 className="h-h2">Settings</h2>
-        <p className="h-sub">Glass</p>
-        <div className="sh-seg2">
-          {(
-            [
-              ['auto', 'Automatic'],
-              ['C', 'Solid'],
-            ] as const
-          ).map(([m, label]) => (
-            <button key={m} className={`press${(m === 'auto' ? mode === 'auto' : mode !== 'auto') ? ' on' : ''}`} onClick={() => setMode(m)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <p className="h-sub">Reciter photos</p>
-        <div className="sh-seg2">
-          {(
-            [
-              [true, 'Show'],
-              [false, 'Hide'],
-            ] as const
-          ).map(([on, label]) => (
-            <button key={label} className={`press${photos === on ? ' on' : ''}`} onClick={() => setPhotos(on)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <a className="sh-sheet-link press" href={import.meta.env.BASE_URL}>
-          Open the current app
-        </a>
-        <button className="sh-sheet-close press" onClick={onClose}>
-          Done
-        </button>
-      </Glass>
-    </div>
+    <Sheet label="Settings" onClose={onClose}>
+      <h2 className="h-h2">Settings</h2>
+      <p className="h-sub">Glass</p>
+      <div className="sh-seg2">
+        {(
+          [
+            ['auto', 'Automatic'],
+            ['C', 'Solid'],
+          ] as const
+        ).map(([m, label]) => (
+          <button key={m} className={`press${(m === 'auto' ? mode === 'auto' : mode !== 'auto') ? ' on' : ''}`} onClick={() => setMode(m)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="h-sub">Reciter photos</p>
+      <div className="sh-seg2">
+        {(
+          [
+            [true, 'Show'],
+            [false, 'Hide'],
+          ] as const
+        ).map(([on, label]) => (
+          <button key={label} className={`press${photos === on ? ' on' : ''}`} onClick={() => setPhotos(on)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <a className="sh-sheet-link press" href={import.meta.env.BASE_URL}>
+        Open the current app
+      </a>
+    </Sheet>
   )
 }

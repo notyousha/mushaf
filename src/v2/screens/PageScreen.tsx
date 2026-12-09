@@ -10,6 +10,17 @@ export type Mode = 'read' | 'recite' | 'hifz'
 const SIZE_KEY = lsKey('v2-quran-size')
 const SIZES = [20, 22, 24]
 const BOOKMARK_KEY = lsKey('v2-bookmark')
+const PAPER_KEY = lsKey('v2-paper')
+/** Page colours, light to dark. The swatch shows each paper with its own ink. */
+const PAPERS = [
+  { id: 'white', label: 'White', bg: '#ffffff', ink: '#141210', dim: false },
+  { id: 'cream', label: 'Cream', bg: '#f5efe4', ink: '#1e1912', dim: false },
+  { id: 'gold', label: 'Gold', bg: '#eedfbb', ink: '#2b2012', dim: false },
+  { id: 'grey', label: 'Grey', bg: '#2c2d31', ink: '#e8e4dc', dim: true },
+  { id: 'dark', label: 'Dark', bg: '#17181b', ink: '#ece6db', dim: true },
+  { id: 'black', label: 'Black', bg: '#000000', ink: '#e3ded4', dim: true },
+] as const
+type PaperId = (typeof PAPERS)[number]['id']
 
 /**
  * One printed page, three ways: reading (the bubble follows a word-timed
@@ -20,6 +31,13 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   const [timings, setTimings] = useState<Timings | null>(null)
   const [size, setSize] = useState(() => Number(localStorage.getItem(SIZE_KEY)) || 20)
   const [mark, setMark] = useState(() => Number(localStorage.getItem(BOOKMARK_KEY)) || 0)
+  const [paper, setPaper] = useState<PaperId>(() => PAPERS.find((x) => x.id === localStorage.getItem(PAPER_KEY))?.id ?? 'cream')
+  const [panel, setPanel] = useState<'closed' | 'open' | 'closing'>('closed')
+  const closePanel = () => setPanel((p) => (p === 'open' ? 'closing' : p))
+  const pickSize = (n: number) => {
+    localStorage.setItem(SIZE_KEY, String(n))
+    setSize(n)
+  }
   const [shown, setShown] = useState<Set<string>>(() => new Set())
   // The honest caveat appears briefly (on opening hidden mode, or when the mic starts), then gets out of the way.
   const [note, setNote] = useState(mode === 'hifz')
@@ -102,13 +120,17 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
 
   const name = firstSurah ? meta(lastSurah ?? firstSurah).nameEn : ''
   const night = mode === 'hifz'
+  const dim = !night && PAPERS.find((x) => x.id === paper)!.dim
   const bookmarkOn = mark === page
 
   return (
-    <div className={`pg pg-mode-${mode}${night ? ' pg-night' : ''}`}>
+    <div className={`pg pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}`} data-paper={night ? undefined : paper}>
       <div
         className="pg-page"
-        onPointerDown={(e) => (swipe.current = { x: e.clientX, y: e.clientY })}
+        onPointerDown={(e) => {
+          swipe.current = { x: e.clientX, y: e.clientY }
+          closePanel()
+        }}
         onPointerUp={(e) => {
           const s = swipe.current
           swipe.current = null
@@ -202,12 +224,9 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
           </a>
           <button
             className="pg-tool pg-aa press"
-            aria-label={`Text size ${SIZES.indexOf(size) + 1} of ${SIZES.length}`}
-            onClick={() => {
-              const n = SIZES[(SIZES.indexOf(size) + 1) % SIZES.length]
-              localStorage.setItem(SIZE_KEY, String(n))
-              setSize(n)
-            }}
+            aria-label="Page colour and text size"
+            aria-expanded={panel === 'open'}
+            onClick={() => setPanel((p) => (p === 'open' ? 'closing' : 'open'))}
           >
             Aa
           </button>
@@ -223,6 +242,47 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             <MicIcon size={18} />
             Recite
           </a>
+        </div>
+      )}
+
+      {mode === 'read' && panel !== 'closed' && (
+        <div
+          className={`pg-pop pglass${panel === 'closing' ? ' closing' : ''}`}
+          role="dialog"
+          aria-label="Page colour and text size"
+          onAnimationEnd={() => panel === 'closing' && setPanel('closed')}
+        >
+          <div className="pg-pop-size">
+            <button className="press" style={{ fontSize: 16 }} disabled={size === SIZES[0]} onClick={() => pickSize(SIZES[SIZES.indexOf(size) - 1])} aria-label="Smaller text">
+              A
+            </button>
+            <span className="pg-pop-dots" aria-label={`Text size ${SIZES.indexOf(size) + 1} of ${SIZES.length}`}>
+              {SIZES.map((n) => (
+                <i key={n} className={n === size ? 'on' : ''} />
+              ))}
+            </span>
+            <button className="press" style={{ fontSize: 24 }} disabled={size === SIZES[SIZES.length - 1]} onClick={() => pickSize(SIZES[SIZES.indexOf(size) + 1])} aria-label="Larger text">
+              A
+            </button>
+          </div>
+          <div className="pg-papers" role="group" aria-label="Page colour">
+            {PAPERS.map((x) => (
+              <button
+                key={x.id}
+                className="pg-paper"
+                aria-pressed={paper === x.id}
+                onClick={() => {
+                  localStorage.setItem(PAPER_KEY, x.id)
+                  setPaper(x.id)
+                }}
+              >
+                <span className="pg-swatch press" style={{ background: x.bg, color: x.ink }} aria-hidden="true">
+                  ب
+                </span>
+                {x.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

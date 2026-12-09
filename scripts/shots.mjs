@@ -34,6 +34,8 @@ const PAGES = [
   ['v2-player', '#/2/player'],
   ['v2-mushaf', '#/2/mushaf/604'],
   ['v2-recite', '#/2/recite/604'],
+  ['v2-mushaf-dark', '#/2/mushaf/604'],
+  ['v2-mushaf-gold', '#/2/mushaf/604'],
   ['v2-hifz', '#/2/hifz/604'],
   ['v2-challenge', '#/2/challenge'],
   ['v2-search', '#/2/search'],
@@ -62,9 +64,14 @@ async function run(name, browserType, device) {
     if (page.isClosed()) await fresh()
     // A fresh document each time: the app reloads itself when a hash change switches surface.
     await page.goto('about:blank')
+    // Paper colour for the themed Mushaf shots; every other page gets the default.
+    const paper = id.startsWith('v2-mushaf-') ? id.slice(10) : 'cream'
+    await page.goto(origin, { waitUntil: 'domcontentloaded' }).catch(() => {})
+    await page.evaluate((p) => Object.keys({ mushaf: 1, 'mushaf-preview': 1 }).forEach((ns) => localStorage.setItem(ns + ':v2-paper', p)), paper).catch(() => {})
     await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
     await page.waitForTimeout(1500)
     // Search is shot with a query typed, the way a reader uses it.
+    if (id === 'v2-mushaf-gold') await page.click('.pg-aa').then(() => page.waitForTimeout(700)).catch(() => {})
     if (id.startsWith('v2-search')) {
       await page.fill('.sh-input', id === 'v2-search' ? 'sudais 2019' : 'mulk 2019')
       await page.waitForTimeout(400)
@@ -113,7 +120,11 @@ async function run(name, browserType, device) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
     for (const [id, hash] of [['app', ''], ['v2-reciter', '#/2/reciter/dosari'], ['lab', '#/lab']]) {
       await page.goto('about:blank')
-      await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
+      // Paper colour for the themed Mushaf shots; every other page gets the default.
+    const paper = id.startsWith('v2-mushaf-') ? id.slice(10) : 'cream'
+    await page.goto(origin, { waitUntil: 'domcontentloaded' }).catch(() => {})
+    await page.evaluate((p) => Object.keys({ mushaf: 1, 'mushaf-preview': 1 }).forEach((ns) => localStorage.setItem(ns + ':v2-paper', p)), paper).catch(() => {})
+    await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
       await page.waitForTimeout(1500)
       report.frames[id] = await page.evaluate(async () => {
         const d = []

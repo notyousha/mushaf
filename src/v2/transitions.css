@@ -1,0 +1,117 @@
+/*
+ * Screen transitions (View Transitions API, Safari 18+, Chrome 111+).
+ * Shell sets html[data-nav] for the length of one transition only, so the
+ * current app never sees these rules. Tokens are scoped to .v2 and the
+ * transition layers hang off <html>, so the curve is written out here: Apple's
+ * reposition spring (damping 1, response 0.4 s), baked as --spring-glide.
+ */
+html[data-nav]::view-transition-group(*),
+html[data-nav]::view-transition-old(*),
+html[data-nav]::view-transition-new(*) {
+  animation-duration: 420ms;
+  animation-timing-function: linear(0, 0.045, 0.16, 0.2694, 0.379, 0.4814, 0.5939, 0.6702, 0.7345, 0.788, 0.8415, 0.8751, 0.9022, 0.9237, 0.9444, 0.957, 0.9669, 0.9746, 0.9818, 0.9861, 0.9895, 0.992, 0.9944, 0.9957, 0.9968, 0.9976, 0.9983, 0.9987, 0.9991, 0.9993, 0.9995, 0.9996, 1);
+}
+
+/* Deeper: the new screen comes in from the right over the old, which drifts a third and dims. Back reverses it exactly. */
+html[data-nav='push']::view-transition-old(root) {
+  animation-name: vt-under-left;
+}
+html[data-nav='push']::view-transition-new(root) {
+  animation-name: vt-from-right;
+}
+html[data-nav='pop']::view-transition-old(root) {
+  animation-name: vt-from-right;
+  animation-direction: reverse;
+  z-index: 1;
+}
+html[data-nav='pop']::view-transition-new(root) {
+  animation-name: vt-under-left;
+  animation-direction: reverse;
+}
+
+/* The player rises from the mini player and goes back down to it. */
+html[data-nav='up']::view-transition-old(root) {
+  animation-name: vt-recede;
+}
+html[data-nav='up']::view-transition-new(root) {
+  animation-name: vt-from-below;
+}
+html[data-nav='down']::view-transition-old(root) {
+  animation-name: vt-from-below;
+  animation-direction: reverse;
+  z-index: 1;
+}
+html[data-nav='down']::view-transition-new(root) {
+  animation-name: vt-recede;
+  animation-direction: reverse;
+}
+
+/* A mushaf turns right to left: the next page comes in from the left, the previous from the right. */
+html[data-nav='next']::view-transition-old(root) {
+  animation-name: vt-to-right;
+}
+html[data-nav='next']::view-transition-new(root) {
+  animation-name: vt-from-left;
+}
+html[data-nav='prev']::view-transition-old(root) {
+  animation-name: vt-to-left;
+}
+html[data-nav='prev']::view-transition-new(root) {
+  animation-name: vt-from-right;
+}
+
+/* Tabs: a short cross-fade, no travel. */
+html[data-nav='fade']::view-transition-old(root),
+html[data-nav='fade']::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: ease;
+}
+
+/* The dock and mini player stay put while screens move beneath them. */
+html[data-nav]::view-transition-group(dock),
+html[data-nav]::view-transition-group(mini) {
+  animation-duration: 220ms;
+}
+
+@keyframes vt-from-right {
+  from {
+    transform: translateX(100%);
+    box-shadow: -20px 0 40px rgba(0, 0, 0, 0.35);
+  }
+  to {
+    box-shadow: -20px 0 40px rgba(0, 0, 0, 0);
+  }
+}
+@keyframes vt-under-left {
+  to {
+    transform: translateX(-30%);
+    filter: brightness(0.7);
+  }
+}
+@keyframes vt-from-below {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes vt-recede {
+  to {
+    transform: scale(0.94);
+    filter: brightness(0.6);
+    border-radius: 28px;
+  }
+}
+@keyframes vt-from-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes vt-to-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes vt-to-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
