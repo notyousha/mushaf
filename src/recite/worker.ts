@@ -27,7 +27,7 @@ function cacheStorage(name: string): ModelStorage {
       return r ? new Uint8Array(await r.arrayBuffer()) : null
     },
     async put(k, bytes) {
-      await (await caches.open(name)).put(url(k), new Response(bytes))
+      await (await caches.open(name)).put(url(k), new Response(bytes as Uint8Array<ArrayBuffer>))
     },
     async delete(k) {
       await (await caches.open(name)).delete(url(k))
@@ -39,7 +39,7 @@ function cacheStorage(name: string): ModelStorage {
 }
 
 async function sha256(bytes: Uint8Array): Promise<string> {
-  const d = await crypto.subtle.digest('SHA-256', bytes)
+  const d = await crypto.subtle.digest("SHA-256", bytes as Uint8Array<ArrayBuffer>)
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
