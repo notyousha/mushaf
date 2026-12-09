@@ -42,8 +42,9 @@ async function run(name, browserType, device) {
   page.on('pageerror', (e) => errs.push(String(e)))
   page.on('console', (m) => m.type() === 'error' && errs.push(m.text()))
   for (const [id, hash] of PAGES) {
+    // A fresh document each time: the app reloads itself when a hash change switches surface.
+    await page.goto('about:blank')
     await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
-    if (hash) await page.evaluate((h) => (location.hash !== h ? (location.hash = h) : null), hash)
     await page.waitForTimeout(1500)
     await page.screenshot({ path: `${OUT}/${name}-${id}.png` })
     if (id === 'lab') {
@@ -81,6 +82,7 @@ async function run(name, browserType, device) {
     const cdp = await ctx.newCDPSession(page)
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
     for (const [id, hash] of [['app', ''], ['v2-reciter', '#/2/reciter/dosari'], ['lab', '#/lab']]) {
+      await page.goto('about:blank')
       await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
       await page.waitForTimeout(1500)
       report.frames[id] = await page.evaluate(async () => {
