@@ -1,0 +1,17 @@
+# Decisions
+
+Newest last. "Default" means I chose it without asking because it is cheap to undo; anything expensive to undo is in the open questions at the end of Phase 0 instead.
+
+| Date | Decision | Why | Undo cost |
+| --- | --- | --- | --- |
+| 2026-12-09 | `rebuild` branch created from deployed `origin/master` (`e056540`), not from `reading-surfaces` | The brief says the live site is the truth about today. `reading-surfaces` is already merged into it. | None |
+| 2026-12-09 | The brief is kept verbatim as `docs/rebuild/BRIEF.md` | It is the source of truth and must survive context compaction | None |
+| 2026-12-09 | Reference frames from the nextayah video and the Tarteel screenshots are kept in `docs/rebuild/glass-frames/` but excluded from git | They are screenshots of other companies' apps and the repo is public | None |
+| 2026-12-09 | Phase 0 screenshots and trace deferred to the start of Phase 1 | Free memory stayed under 500 MB all session; the standing rule is no Chrome under 1.5 GB (it crashed the laptop on 15 Nov) | None |
+| 2026-12-09 | Proposed, **not decided** (URLs are yours to decide, brief section 4): hash routes (`#/mushaf/604`) for the new app shell. See PROGRESS.md question 5 | Keeps `start_url` and `scope` byte-identical, so the Play app and its asset links are untouched; GitHub Pages needs no 404 trick | Low now, higher once people share links |
+| 2026-12-09 | Default: **no animation or router library**; a small spring solver plus CSS `linear()` springs | The brief asks for no heavy dependencies; `linear()` is supported in current Chrome, Safari and Firefox | Low |
+| 2026-12-09 | Default: preview builds use their own storage namespace | Preview and live app share IndexedDB on `notyousha.github.io`; a schema upgrade on preview would break the live app on the same phone | None |
+| 2026-12-09 | Default: real waveforms only for downloaded recordings (decoded on the device); a refined scrubber when streaming | Precomputing peaks for 10,419 files means tens of GB of transfer; live analysis needs `crossOrigin` on the audio element, which the engine avoids for archive.org redirects (to be re-tested) | Low |
+| 2026-12-09 | Default: Haramain archive is browsed by year and surah; "by night" is out until a per-night source exists | There is no night data; inventing it breaks the brief's no-fakes rule | None |
+| 2026-12-09 | Recommendation (not yet decided): prototype on-device recognition with Tilawa v3 | Streaming, word events with an uncertain state, 25 MB, CC BY 4.0 weights, MIT code; telemetry must be switched off | Decided by you in Phase 5 |
+| 2026-12-09 | Recommendation (not yet decided): HisnLabs tajweed-v2 for tajweed Tiers 2 and 3 | Apache-2.0, 23 MB, evaluated on real learners; per ayah, not live | Decided in Phase 6 |
