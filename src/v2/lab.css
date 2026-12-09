@@ -233,3 +233,11 @@
 .mic-info dd {
   margin: 0;
 }
+.lab-pre {
+  margin: 8px 0 0;
+  font: 12px/1.45 ui-monospace, Menlo, monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+  -webkit-user-select: text;
+}

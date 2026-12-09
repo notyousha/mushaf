@@ -19,10 +19,11 @@ Every third-party asset the rebuilt app ships, or might ship, and its terms. Sta
 
 | Asset | Licence | Checked | Use |
 | --- | --- | --- | --- |
-| Tilawa v3 model weights | CC BY 4.0; credit "Tilawa (tilawa.dev)" and its sources | Model card, 9 Dec | Recite prototype (Phase 5) |
-| Tilawa SDK | MIT | Repo, 9 Dec | Same |
+| Tilawa v3 lite model weights (self-hosted at `recite/v3/models/`, fetched at build from the `models-v3` release, sha256-checked) | CC BY 4.0; credit "Tilawa (tilawa.dev)" and its training sources (listed in the SDK README: tlog CC BY 4.0, several MIT, CC0 and Apache-2.0 sets). Credited on `#/lab/recite` | Model card and README, 9 Dec | Recitation test page now; Recite later |
+| Tilawa SDK `@tilawa/core` 2.3.0 | MIT (package.json) | npm, 9 Dec | Same; telemetry wrapper never imported |
+| Tilawa reference `ref-v3.json` (self-hosted) | MIT per its own `license` field; text "Tanzil Uthmani via quran-transcript 0.6.4", so Tanzil's terms apply too (verbatim, credited, app stays free). Used only for matching; never displayed | File header, 9 Dec | Same |
 | HisnLabs tajweed-v2 | Apache-2.0 | Model card, 9 Dec | Tajweed Tiers 2 and 3 (Phase 6) |
-| onnxruntime-web | MIT | Not yet | Model runtime |
+| onnxruntime-web 1.30.0 (plain WASM build, self-hosted) | MIT | package.json, 9 Dec | Model runtime |
 | QPC V2 per-page glyph fonts (KFGQPC) | All rights reserved; free distribution, no modification (per `NOTICES.md`) | Not yet for V2 specifically | Phase 3 typography spike |
 | QUL datasets (mutashabihat, word-by-word, segments, tajweed script) | Varies per author; QUL code is MIT | FAQ says check each author | Per dataset, before use |
 | Instrument Sans, Instrument Serif (UI type, `src/v2/fonts/`) | SIL OFL 1.1, The Instrument Sans / Serif Project Authors; licence texts beside the files | Google Fonts, 9 Dec | 2.0 UI type, self-hosted, latin + latin-ext subsets |

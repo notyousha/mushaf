@@ -2,6 +2,46 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+
+/**
+ * On-device recitation files, served from our own origin (docs/rebuild/RECOGNITION_SPIKE.md).
+ * The reference and the WASM runtime come from node_modules; the 25 MB model is
+ * downloaded once from the engine's GitHub release, checked against its
+ * published sha256, and cached under node_modules/.cache so it is never committed.
+ * None of these are precached by the service worker; the recogniser keeps its own copy.
+ */
+const RECITE_MODEL = {
+  url: 'https://github.com/yazinsai/tilawa/releases/download/models-v3/tilawa-v3-lite-c16-l256-int8-1.onnx',
+  sha256: '532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a',
+  path: 'recite/v3/models/tilawa-v3-lite-c16-l256-int8/1/model.onnx',
+}
+function reciteAssets() {
+  return {
+    name: 'recite-assets',
+    apply: 'build' as const,
+    async generateBundle(this: { emitFile: (f: { type: 'asset'; fileName: string; source: Uint8Array }) => void }) {
+      const cache = 'node_modules/.cache/recite/model.onnx'
+      let model = existsSync(cache) ? readFileSync(cache) : null
+      if (!model || createHash('sha256').update(model).digest('hex') !== RECITE_MODEL.sha256) {
+        const r = await fetch(RECITE_MODEL.url)
+        if (!r.ok) throw new Error(`recite model: HTTP ${r.status}`)
+        model = Buffer.from(await r.arrayBuffer())
+        if (createHash('sha256').update(model).digest('hex') !== RECITE_MODEL.sha256) throw new Error('recite model: sha256 mismatch')
+        mkdirSync('node_modules/.cache/recite', { recursive: true })
+        writeFileSync(cache, model)
+      }
+      const files: [string, string][] = [
+        ['recite/v3/reference/ref-v3.json', 'node_modules/@tilawa/core/assets/ref-v3.json'],
+        ['recite/v3/runtime/ort-wasm-simd-threaded.wasm', 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm'],
+        ['recite/v3/runtime/ort-wasm-simd-threaded.mjs', 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs'],
+      ]
+      this.emitFile({ type: 'asset', fileName: RECITE_MODEL.path, source: model })
+      for (const [fileName, from] of files) this.emitFile({ type: 'asset', fileName, source: readFileSync(from) })
+    },
+  }
+}
 
 // GitHub Pages serves a project site from /<repo>/, so every asset URL needs
 // that prefix. Overridable for local dev and other hosts.
@@ -25,8 +65,10 @@ const BUILD = JSON.stringify(
 export default defineConfig({
   base,
   define: { __BUILD__: BUILD },
+  worker: { format: 'es' },
   plugins: [
     react(),
+    reciteAssets(),
     VitePWA({
       /*
        * 'prompt', not 'autoUpdate' — and the app is the thing prompted.

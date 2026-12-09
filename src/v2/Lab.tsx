@@ -3,6 +3,7 @@ import { loadLayout, type Line } from '../mushaf/data'
 import { Glass, GlassProvider, supportedTier, useGlass, type TierMode } from './glass'
 import { Dock } from './Dock'
 import { MicProbe } from './MicProbe'
+import { ReciteProbe } from './ReciteProbe'
 import { ReadingPage, type Mark } from './ReadingPage'
 import { useFrameMeter } from './useFrameMeter'
 import './tokens.css'
@@ -24,7 +25,7 @@ export default function LabRoot() {
   }, [])
   return (
     <GlassProvider reduceTransparency={reduce}>
-      <div className="v2 lab">{route.startsWith('#/lab/mic') ? <MicProbe /> : <Lab reduce={reduce} setReduce={setReduce} />}</div>
+      <div className="v2 lab">{route.startsWith('#/lab/mic') ? <MicProbe /> : route.startsWith('#/lab/recite') ? <ReciteProbe /> : <Lab reduce={reduce} setReduce={setReduce} />}</div>
     </GlassProvider>
   )
 }
@@ -166,6 +167,9 @@ function Lab({ reduce, setReduce }: { reduce: boolean; setReduce: (b: boolean) =
         </button>
         <a className="lab-btn lab-btn-2 press" href="#/lab/mic">
           Microphone test
+        </a>
+        <a className="lab-btn lab-btn-2 press" href="#/lab/recite">
+          Recitation test
         </a>
       </section>
 

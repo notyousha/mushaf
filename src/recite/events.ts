@@ -1,0 +1,15 @@
+/** What the recitation worker tells the page. Our own shape, so the UI never depends on the engine's types. */
+export type ReciteEvent =
+  | { type: 'progress'; stage: 'model' | 'reference' | 'warmup'; loaded: number; total: number; fromCache: boolean }
+  | { type: 'ready'; loadMs: number; backend: string }
+  | { type: 'position'; key: string | null; expectedKey: string | null; state: 'acquiring' | 'locked' | 'ambiguous' | 'lost'; confidence: number; timeMs: number; withdrawn: string[] }
+  | { type: 'mistake'; id: string; status: 'due' | 'confirmed' | 'resolved' | 'uncertain'; kind: 'wrong' | 'omitted' | 'added' | 'skipped'; key: string; confidence: number; timeMs: number }
+  | { type: 'level'; db: number }
+  | { type: 'stats'; audioMs: number; computeMs: number }
+  | { type: 'ended' }
+  | { type: 'error'; stage: 'load' | 'inference'; message: string }
+
+export type ReciteCommand =
+  | { type: 'load'; base: string; cache: string }
+  | { type: 'start'; surah: number; fromAyah: number; toAyah: number; port: MessagePort }
+  | { type: 'stop' }
