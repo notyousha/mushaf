@@ -73,6 +73,18 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Hifz words rise into place; finished page vibrates (Android) and counts a no-mistake streak (`v2-streak`); page turns lift like a leaf; Haramain cards follow the tilt (Settings, off by default, `v2-tilt`).
 - Not yet tried on the owner's iPhone.
 
+### The 21 ideas, 10 December
+
+- Hifz: hold the eye to peek at the hidden text. Hifz smudges on Safari fixed (hiding is instant, no colour transition).
+- Home: Continue reciting; today's practice (daily goal ring, weakest ayahs, Test me from a random ayah of a page already recited); seasonal greeting (Umm al-Qura; Ramadan, Eid, Dhul Hijjah, Friday Al-Kahf).
+- Recite/Hifz: a session summary when the microphone stops; slips counted per ayah on the device (`src/v2/practice.ts`).
+- Mushaf: long press an ayah to copy or share it, and for a playing surah with timings, Play from here and Repeat x3. Tap the title for Go to (page, surah, juz, bookmarks). Bookmarks are a list with notes (`src/v2/bookmarks.ts`; the old single `v2-bookmark` key is read, never deleted). Automatic paper follows the phone's light/dark. Fifteen-line skeleton while a page loads.
+- Follow along by ayah: any recitation with ayah timings colours the ayah being recited and turns the page. Every `data/timings-<id>.json` is registered automatically at ayah granularity (`src/mushaf/data.ts`), so each file the alignment campaign commits works with no code change. Word level stays hand-registered.
+- Player: sleep timer (end of surah, 15, 30, 60 min). Find: recent searches.
+- Foldables: two-page spread on Galaxy Z Fold / iPhone Duo inner screens (viewport segments or a near-square wide viewport), bar and controls kept off the fold; page-turn view transition. CI shoots a 673x841 fold viewport.
+- Not done, with reasons: share as an image card; a waveform from real loudness (needs every MP3 decoded); app icon variants (a PWA/TWA cannot switch icons); a dedicated compare-years control (the surah page already lists every year).
+- Unverified on a real device: peek, vibration, tilt, Automatic paper switching at sunset, the fold spread on real hardware.
+
 ### Alignment on Actions, 10 December
 
 - `.github/workflows/align.yml` runs `scripts/align/build.py` on up to 8 runners and commits `data/timings-<id>.json` to `rebuild`. Launch: `gh workflow run align.yml --ref rebuild -f reciter=<id> -f surahs=all` (ids from `data/catalog.json`, or `haram-YYYY` / `nabawi-YYYY`). Nothing is registered in `src/`.
