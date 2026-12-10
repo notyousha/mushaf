@@ -65,9 +65,10 @@ final class WebModel: NSObject, ObservableObject {
 }
 
 extension WebModel: WKScriptMessageHandler {
-    nonisolated func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+    // WebKit's delegates are main-actor in the iOS 26 SDK, so no hop is needed.
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? String else { return }
-        Task { @MainActor in self.handle(body) }
+        handle(body)
     }
 
     private func handle(_ body: String) {
@@ -106,12 +107,12 @@ extension WebModel: WKNavigationDelegate {
 extension WebModel: WKUIDelegate {
     /// Grant the microphone to Recite without a second system prompt beyond the
     /// one the OS shows once. Info.plist must carry NSMicrophoneUsageDescription.
-    nonisolated func webView(
+    func webView(
         _ webView: WKWebView,
         requestMediaCapturePermissionFor origin: WKSecurityOrigin,
         initiatedByFrame frame: WKFrameInfo,
         type: WKMediaCaptureType,
-        decisionHandler: @escaping (WKPermissionDecision) -> Void
+        decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void
     ) {
         decisionHandler(.grant)
     }
