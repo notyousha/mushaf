@@ -67,6 +67,9 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Read words in one solid colour (Safari left some gradient-filled words grey on dark pages).
 - Type sizes on Apple's Dynamic Type scale; Home resume tile concentric with its card.
 - Motion: mistake card exits the way it came; underlines draw in; counts pop; finished-page note; playing year shows moving bars; empty player has a button.
+- Recognition model: the cache is checked directly, storage asked to persist; the download note shows only when the model is absent.
+- Tapping a reciter opens his studio recordings (one recording: its surahs); Taraweeh only from the Makkah and Madinah cards.
+- New type: Figtree (interface) and Newsreader (titles); screens open with sections rising in turn.
 - Not yet tried on the owner's iPhone.
 
 ### Incident, 9 December
