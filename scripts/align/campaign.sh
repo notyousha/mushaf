@@ -6,7 +6,10 @@
 # Re-runnable: a recitation whose committed file already covers everything
 # alignable plans no shards and is skipped, as is a published (QUL) set.
 #
-#   start:  bash scripts/align/campaign.sh        (detached: see PROGRESS.md)
+#   start:  bash -o igncr scripts/align/campaign.sh   (igncr: a Windows checkout
+#           gives this file CRLF). Detached, from PowerShell:
+#           Start-Process 'C:\Program Files\Git\bin\bash.exe' -WindowStyle Hidden
+#             -ArgumentList '-o','igncr','C:/Users/yoush/mushaf/scripts/align/campaign.sh'
 #   watch:  tail -f "$CLAUDE_JOB_DIR/tmp/align-campaign.log"
 #   stop:   touch "$CLAUDE_JOB_DIR/tmp/align-campaign.stop"   (after the current run)
 #           or kill "$(cat "$CLAUDE_JOB_DIR/tmp/align-campaign.pid")"   (now; the

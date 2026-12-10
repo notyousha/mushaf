@@ -93,6 +93,20 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Limit: torchaudio's forced_align needs T x (2L+1) bytes. `ctc.py` refuses a surah above 9 GB, which is most of surahs 2-7 (about 22 GB of studio audio, 12 GB of Taraweeh). These need segmented alignment.
 - QUL: Fares Abbad (QUL 14) is the same file on all 114 surahs (same URL, 0.000 s) with word segments on all 114. Al-Ajmy (QUL 19) the same on all 112 we carry, verse-only on most, surahs 67 and 74 overrun. Not registered.
 
+### Segmented alignment for surahs 2-7 (not built)
+
+What it would take to align the surahs `ctc.py` refuses today (most of 2-7; about 22 GB of studio audio and 12 GB of Taraweeh).
+
+- The limit is not the model. Emissions for a two-hour Al-Baqarah are about 360,000 frames x 61 tokens, under 100 MB, and cost the same real-time factor as everything else (about 12 min on a runner). The limit is torchaudio's `forced_align`, which keeps an int8 back-pointer for every frame and trellis state: 360,000 x 51,000 is about 18 GB.
+- Recommended: our own Viterbi over the same emissions, with checkpointing. Keep the forward scores only every ~600 frames (about 600 checkpoints x 51,000 states x 4 bytes, roughly 120 MB), then re-run each stretch between checkpoints to recover its back-pointers on the way back. Memory drops from T x S to about 2 x sqrt(T) x S; compute roughly doubles the trellis pass, which is vectorised numpy over states, a few minutes per long surah. The result is the same path as `forced_align` apart from ties, so it can be proved on juz 30 by running both and comparing word starts exactly.
+- Rejected: cutting the audio into windows and aligning chunks of ayahs into each. It needs a guess of where each chunk ends, and a long pause or an imam repeating a passage (common in Taraweeh) pushes a chunk out of its window and shifts everything after it. The checkpointed Viterbi has no such guess.
+- Size: about 150 lines in `ctc.py` plus the equivalence test; `ctc.py` would use it only above the 9 GB trellis limit. Then empty the relevant entries in `scripts/align/refused.json` (and drop the mosque-year pre-filter in `build.py`) and re-run `campaign.sh`, which picks up only the missing surahs.
+- One caution carries over unchanged: forced alignment assumes the text is recited once, in order. A Taraweeh surah in which an imam repeats verses will align worst exactly there, long or short.
+
+### Alignment campaign, started 10 December
+
+`scripts/align/campaign.sh` runs `align.yml` for every Taraweeh year (Makkah, then Madinah), then every studio reciter, one run (8 runners) at a time; each run commits its own `data/timings-<id>.json`. Started detached on the laptop on 10 Dec. Log: `C:\Users\yoush\.claude\jobs\d547b99a\tmp\align-campaign.log`. Stop after the current run: create `align-campaign.stop` beside the log. It is safe to restart: covered recitations and published QUL sets are skipped. Fares Abbad (`fares`, word) and Al-Ajmy (`ajmy`, verse, 110 surahs) were imported from QUL instead; their licence is unconfirmed (LICENCES.md).
+
 ### Incident, 9 December
 
 The GitHub account was renamed (NotYousha to theequationexpert) at about 21:26 UTC, which took `notyousha.github.io/mushaf/` (the Play app) offline. The owner renamed it back (now `notyousha`) and the site returned the same build (`e056540`). Lesson: the account name is part of the Play app's URL.
