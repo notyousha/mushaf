@@ -36,6 +36,8 @@ const PAGES = [
   ['v2-recite', '#/2/recite/604'],
   ['v2-mushaf-dark', '#/2/mushaf/604'],
   ['v2-mushaf-gold', '#/2/mushaf/604'],
+  // An-Nisa 176 (three-digit marker) and the Al-Ma'idah band on one page.
+  ['v2-page106', '#/2/mushaf/106'],
   ['v2-hifz', '#/2/hifz/604'],
   ['v2-challenge', '#/2/challenge'],
   ['v2-search', '#/2/search'],

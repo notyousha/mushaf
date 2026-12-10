@@ -19,7 +19,7 @@
   position: relative;
   justify-content: center;
   font-family: var(--font-quran);
-  font-size: 18px;
+  font-size: 16px;
   color: var(--paper-mark);
 }
 /* The printed mushaf's surah band: a double frame, a central cartouche for the name, two medallions and arabesque panels. */
@@ -35,6 +35,8 @@
 .rp-header span {
   position: relative;
   line-height: 1;
+  /* Amiri Quran's tall ascent sits its letters ~0.25em below the box centre; lift them into the cartouche. */
+  transform: translateY(-0.24em);
 }
 .rp-night .rp-header {
   color: var(--accent);
@@ -77,14 +79,12 @@
 .rp-night .rp-marker {
   color: var(--accent);
 }
+/* Three digits are 1.77em wide in Amiri: a round ring a little larger, and smaller digits, keep ~2.5px clear of the inner ring. */
 .rp-marker.rp-m3 {
-  min-width: 38px;
-  font-size: 10.5px;
-  letter-spacing: -0.4px;
-}
-.rp-marker.rp-m3::before {
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
+  min-width: 36px;
+  height: 41px;
+  font-size: 8.8px;
+  letter-spacing: -0.5px;
 }
 .rp-night .rp-plain {
   color: var(--ink-2);
