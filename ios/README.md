@@ -5,11 +5,6 @@ Liquid Glass** dock and now-playing bar. The whole Quran app still runs in the
 web view; this shell exists only for the glass and animations that no web view
 can draw, using the bridge already in `src/native/shell.ts`.
 
-> **Status: written, not yet built or tested.** It was written on a Windows
-> laptop that cannot build it (no macOS, no WSL, and too little free RAM). The
-> web side it depends on is wired and type-checked in CI. The Swift below has
-> not been compiled. Expect to fix small things on the first real build.
-
 ## What it does
 
 - Loads the v2 app (`#/2`) in one `WKWebView`.
@@ -22,7 +17,27 @@ can draw, using the bridge already in `src/native/shell.ts`.
 `WebModel.startURL` points at the **preview** build for now. Change it to
 `https://notyousha.github.io/mushaf/#/2` once v2 ships to production.
 
-## Build and install with xtool (no Mac)
+## Recommended: GitHub builds the .ipa, SideStore installs it (free, no Mac)
+
+This is the cheapest path and keeps Apple credentials off every server.
+
+1. **Build on GitHub.** The `iOS build` workflow (`.github/workflows/ios.yml`)
+   runs on a macOS runner with Xcode 26, compiles the app, and uploads an
+   **unsigned** `AlMauiza.ipa` as an artifact. It runs on any push that touches
+   `ios/`. Download the artifact from the run's page.
+2. **Install with SideStore** on the iPhone. SideStore signs the `.ipa` on the
+   phone with a **free Apple ID** and re-signs it over WiFi before the 7-day
+   limit, so you do not reinstall by hand each week.
+   - One-time setup: follow https://sidestore.io — it needs a pairing file made
+     once from a computer (its guide walks through it), then a free Apple ID.
+   - After that: open the `.ipa` in SideStore and install. No Mac, no cable each
+     time.
+
+Because SideStore does the signing, the GitHub build carries no Apple ID and no
+secrets. The free-account 7-day limit is handled by SideStore's background
+refresh; a paid account ($99/yr) removes it and allows TestFlight instead.
+
+## Alternative: build and install with xtool (no Mac)
 
 xtool (https://xtool.sh) builds and signs iOS apps from Linux or Windows (WSL).
 This laptop can't run it (see status above); use a machine with WSL or Linux and

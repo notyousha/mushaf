@@ -107,7 +107,7 @@ private struct NowPlayingBar: View {
                 GeometryReader { geo in
                     Capsule()
                         .fill(Color.mauizaGold)
-                        .frame(width: max(0, geo.size.width * now.progress), height: 2)
+                        .frame(width: max(0, geo.size.width * CGFloat(now.progress)), height: 2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(height: 2)
