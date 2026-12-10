@@ -16,7 +16,11 @@ export type Player = {
   setRate: (r: number) => void
   loop: boolean
   setLoop: (on: boolean) => void
+  /** Stop at the end of this surah, or at a time (ms since epoch), with the minutes chosen. */
+  sleep: Sleep
+  setSleep: (s: Sleep) => void
 }
+export type Sleep = { kind: 'surah' } | { kind: 'time'; min: number; until: number } | null
 
 export const go = (path: string) => {
   location.hash = '#/2' + (path ? '/' + path : '')

@@ -14,7 +14,7 @@ import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, setPhotos, 
 import { buildPeople } from './people'
 import { setTilt, useTiltSetting } from './tilt'
 import { Challenge } from './screens/Challenge'
-import { ICONS, PLACE_NAME, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player } from './screens/common'
+import { ICONS, PLACE_NAME, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { surahArtwork } from './nowPlayingArt'
 import { Home } from './screens/Home'
 import { Library } from './screens/Library'
@@ -116,6 +116,12 @@ function ShellInner() {
   const [error, setError] = useState('')
   const [rate, setRateState] = useState(1)
   const [loop, setLoopState] = useState(false)
+  const [sleep, setSleepState] = useState<Sleep>(null)
+  const sleepRef = useRef<Sleep>(null)
+  const setSleep = (s: Sleep) => {
+    sleepRef.current = s
+    setSleepState(s)
+  }
   const [settings, setSettings] = useState(false)
 
   useEffect(() => {
@@ -171,12 +177,26 @@ function ShellInner() {
     const el = e.el
     el.addEventListener('play', () => setPlaying(true))
     el.addEventListener('pause', () => setPlaying(false))
-    el.addEventListener('timeupdate', () => setTime({ t: el.currentTime, d: el.duration }))
+    el.addEventListener('timeupdate', () => {
+      setTime({ t: el.currentTime, d: el.duration })
+      // The sleep timer is checked against the clock on every tick, so a throttled background timer cannot miss it.
+      const s = sleepRef.current
+      if (s?.kind === 'time' && Date.now() >= s.until) {
+        sleepRef.current = null
+        setSleepState(null)
+        e.pause()
+      }
+    })
     el.addEventListener('loadedmetadata', () => setTime({ t: el.currentTime, d: el.duration }))
     // Follow on to the reciter's next released surah, as the current app does.
     el.addEventListener('ended', () => {
       const c = current.current
       if (!c || el.loop) return
+      if (sleepRef.current?.kind === 'surah') {
+        sleepRef.current = null
+        setSleepState(null)
+        return
+      }
       const n = neighbour(c.reciter, c.view.surah, 1)
       if (n) void playRef.current(c.reciter, n)
     })
@@ -271,6 +291,8 @@ function ShellInner() {
       if (engine.current) engine.current.el.loop = on
       setLoopState(on)
     },
+    sleep,
+    setSleep,
   }
 
   const tabs: DockTab[] = [

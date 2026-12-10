@@ -1,10 +1,16 @@
 import { PLACES } from '../../catalog/mosques'
 import { Glass } from '../glass'
-import { Chevron, ceYear, fmt, go, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
+import { Chevron, ceYear, fmt, go, PauseIcon, PlayIcon, placeOf, yearOf, type Player, type Sleep } from './common'
 
 const RATES = [1, 1.25, 1.5, 0.75]
 
 /** The full player, opened from the mini player. */
+/** Off, end of this surah, then 15, 30 and 60 minutes, and round again. */
+const nextSleep = (s: Sleep): Sleep =>
+  !s ? { kind: 'surah' } : s.kind === 'surah' ? at(15) : s.min === 15 ? at(30) : s.min === 30 ? at(60) : null
+const at = (min: number): Sleep => ({ kind: 'time', min, until: Date.now() + min * 60_000 })
+const sleepLabel = (s: Sleep) => (!s ? 'Sleep' : s.kind === 'surah' ? 'Surah end' : `${Math.max(1, Math.ceil((s.until - Date.now()) / 60_000))} min`)
+
 export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (surah: number) => number | null }) {
   const { now, playing, time } = player
   if (!now) {
@@ -93,6 +99,9 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
         )}
         <button className={`press${player.loop ? ' on' : ''}`} onClick={() => player.setLoop(!player.loop)} aria-pressed={player.loop}>
           Repeat
+        </button>
+        <button className={`press${player.sleep ? ' on' : ''}`} onClick={() => player.setSleep(nextSleep(player.sleep))} aria-label={`Sleep timer: ${sleepLabel(player.sleep)}`}>
+          {sleepLabel(player.sleep)}
         </button>
       </Glass>
     </div>
