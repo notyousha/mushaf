@@ -3,6 +3,7 @@ import { lsKey } from '../../storage/ns'
 import { ayahsOfSurah, loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
 import { ReadingPage } from '../ReadingPage'
+import { TEST_KEY, recordFinished, recordSlip } from '../practice'
 import { useRecitation } from '../useRecitation'
 import { awayFrom, voiceMarks } from '../voiceMarks'
 import { EyeOffIcon, MicIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
@@ -20,6 +21,8 @@ export const LAST_PRACTICE_KEY = lsKey('v2-last-practice')
 const SESSION = new Map<number, { words: number; mistakes: number }>()
 /** Pages finished this session, so a finished page is counted (and buzzes) once. */
 const FINISHED = new Set<number>()
+/** Ayahs already counted as slipped this session, so one bad recitation counts once, not once per word. */
+const SLIPPED = new Set<string>()
 /** Pages finished in a row without a mistake, and the best run: kept on this device. */
 const STREAK_KEY = lsKey('v2-streak')
 type Streak = { now: number; best: number }
@@ -269,6 +272,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   useEffect(() => {
     if (!done || FINISHED.has(page)) return
     FINISHED.add(page)
+    recordFinished(page)
     // A short double tap for a clean page, one tap otherwise. Android only: iOS gives web pages no vibration.
     navigator.vibrate?.(slipped.length ? 18 : [14, 70, 22])
     const s = readStreak()
@@ -277,6 +281,40 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
     localStorage.setItem(STREAK_KEY, JSON.stringify(next))
     setStreak(next)
   }, [done, page, slipped.length])
+  useEffect(() => {
+    for (const k of slipped) {
+      const ref = k.split(':').slice(0, 2).join(':')
+      if (SLIPPED.has(ref)) continue
+      SLIPPED.add(ref)
+      recordSlip(ref, page)
+    }
+  }, [slipped.join(), page])
+  // "Test me" from Home: the text shows down to a random ayah on this page, and the reader carries on from it.
+  const [testFrom, setTestFrom] = useState<string | null>(null)
+  useEffect(() => {
+    if (mode !== 'hifz' || !keys.length || localStorage.getItem(TEST_KEY) !== String(page)) return
+    localStorage.removeItem(TEST_KEY)
+    const ayahs = [...new Set(keys.map((k) => k.split(':').slice(0, 2).join(':')))]
+    const pick = ayahs[Math.floor(Math.random() * ayahs.length)]
+    const at = keys.findIndex((k) => k.startsWith(`${pick}:`))
+    setShown(new Set(keys.slice(0, at)))
+    setTestFrom(pick)
+  }, [mode, keys, page])
+  // When the microphone stops after some recitation: a short summary of the session.
+  const [summary, setSummary] = useState(false)
+  const lastPhase = useRef(voice.phase)
+  useEffect(() => {
+    if (lastPhase.current === 'listening' && voice.phase === 'ready' && totalWords > 0) setSummary(true)
+    lastPhase.current = voice.phase
+  }, [voice.phase, totalWords])
+  const worst = (() => {
+    const by = new Map<string, number>()
+    for (const k of slipped) {
+      const ref = k.split(':').slice(0, 2).join(':')
+      by.set(ref, (by.get(ref) ?? 0) + 1)
+    }
+    return [...by].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
+  })()
   const startOver = () => {
     setShown(new Set())
     setUndone(new Set())
@@ -284,6 +322,8 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
     voice.resetHeard()
     SESSION.delete(page)
     FINISHED.delete(page)
+    setTestFrom(null)
+    setSummary(false)
   }
 
   // What went wrong with a marked word: the engine's own finding, or what the page worked out from what it heard.
@@ -634,7 +674,21 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
               {status}
             </p>
           ) : (
-            done ? (
+            summary ? (
+              <span className="pg-note pg-done pg-summary" role="status">
+                <b>
+                  {pages} {pages === 1 ? 'page' : 'pages'} · {totalWords} words · {accuracy}% right
+                </b>
+                {worst ? <span>Most slips in {worst}. Start the page over to try it again.</span> : <span>No slips this session.</span>}
+                <button className="press" onClick={() => setSummary(false)}>
+                  Done
+                </button>
+              </span>
+            ) : testFrom && !recited ? (
+              <p className="pg-note" role="status">
+                Test: the text stops at {testFrom}. Recite on from there.
+              </p>
+            ) : done ? (
               <p className="pg-note pg-done" role="status">
                 {slipped.length
                   ? `Page ${page} done, ${accuracy}% right. Tap a red word to see what slipped.`

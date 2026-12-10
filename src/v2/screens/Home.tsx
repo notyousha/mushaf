@@ -5,6 +5,7 @@ import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import type { Person } from '../people'
 import { surahOfPage } from '../../mushaf/divisions'
+import { TEST_KEY, finishedPages, usePractice } from '../practice'
 import { useTilt } from '../tilt'
 import { LAST_PRACTICE_KEY } from './PageScreen'
 import { Avatar } from './Find'
@@ -38,6 +39,13 @@ export function Home({
 }) {
   const places = useRef<HTMLDivElement>(null)
   useTilt(places)
+  const prac = usePractice()
+  const testMe = () => {
+    const all = finishedPages()
+    const p = all[Math.floor(Math.random() * all.length)]
+    localStorage.setItem(TEST_KEY, String(p))
+    location.hash = `#/2/hifz/${p}`
+  }
   const practice = (() => {
     try {
       const v = JSON.parse(localStorage.getItem(LAST_PRACTICE_KEY) ?? '') as { mode: string; page: number }
@@ -129,6 +137,48 @@ export function Home({
             ›
           </span>
         </a>
+      )}
+
+      {(prac.goal > 0 || prac.finished > 0) && (
+        <div className="h-today">
+          {prac.goal > 0 && (
+            <span className="h-ring" role="img" aria-label={`${prac.today} of ${prac.goal} pages today`}>
+              <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+                <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="4" />
+                <circle
+                  cx="22"
+                  cy="22"
+                  r="18"
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeDasharray={`${Math.min(1, prac.today / prac.goal) * 113.1} 113.1`}
+                  transform="rotate(-90 22 22)"
+                />
+              </svg>
+            </span>
+          )}
+          <span className="h-today-text">
+            <b>{prac.goal > 0 ? (prac.today >= prac.goal ? 'Today’s pages are done' : `${prac.today} of ${prac.goal} pages today`) : `${prac.finished} ${prac.finished === 1 ? 'page' : 'pages'} recited`}</b>
+            {prac.weak.length > 0 && (
+              <span>
+                Weakest:{' '}
+                {prac.weak.map((w, i) => (
+                  <a key={w.ref} href={`#/2/hifz/${w.page}`}>
+                    {i ? ', ' : ''}
+                    {w.ref}
+                  </a>
+                ))}
+              </span>
+            )}
+          </span>
+          {prac.finished > 0 && (
+            <button className="h-test press" onClick={testMe}>
+              Test me
+            </button>
+          )}
+        </div>
       )}
 
       <div className="h-h2row">

@@ -2317,3 +2317,76 @@ button.fd-clear {
     left: calc((env(viewport-segment-left 1 0, 50vw) + 100vw) / 2);
   }
 }
+
+/* The session summary, in the note's place above the bar. */
+.pg-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 320px;
+}
+.pg-summary b {
+  font-weight: 600;
+}
+.pg-summary button {
+  margin-top: 6px;
+  height: 36px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--paper-ink);
+  color: var(--paper);
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Home: today's practice. A ring toward the daily goal, the weakest ayahs, and a test from a finished page. */
+.h-today {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 12px 14px 12px 12px;
+  border-radius: 22px;
+  background: #12151b;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.h-ring {
+  flex: none;
+  display: grid;
+}
+.h-ring circle + circle {
+  transition: stroke-dasharray 700ms var(--spring-glide);
+}
+.h-today-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.h-today-text b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.h-today-text span {
+  font-size: 13px;
+  color: var(--ink-sub);
+}
+.h-today-text a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.h-test {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--ink);
+  color: #15120c;
+  font: 600 15px var(--font-ui);
+  cursor: pointer;
+}

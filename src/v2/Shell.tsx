@@ -13,6 +13,7 @@ import { ReciterPage, SurahPage } from './screens/Browse'
 import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, setPhotos, usePhotos, type LibTab } from './screens/Find'
 import { buildPeople } from './people'
 import { setTilt, useTiltSetting } from './tilt'
+import { setDailyGoal, usePractice } from './practice'
 import { Challenge } from './screens/Challenge'
 import { ICONS, PLACE_NAME, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { surahArtwork } from './nowPlayingArt'
@@ -366,6 +367,7 @@ function Settings({ onClose }: { onClose: () => void }) {
   const { mode, setMode } = useGlass()
   const photos = usePhotos()
   const tilt = useTiltSetting()
+  const { goal } = usePractice()
   return (
     <Sheet label="Settings" onClose={onClose}>
       <h2 className="h-h2">Settings</h2>
@@ -392,6 +394,14 @@ function Settings({ onClose }: { onClose: () => void }) {
         ).map(([on, label]) => (
           <button key={label} className={`press${photos === on ? ' on' : ''}`} onClick={() => setPhotos(on)}>
             {label}
+          </button>
+        ))}
+      </div>
+      <p className="h-sub">Daily goal, pages recited</p>
+      <div className="sh-seg2" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
+        {[0, 1, 2, 5].map((n) => (
+          <button key={n} className={`press${goal === n ? ' on' : ''}`} onClick={() => setDailyGoal(n)}>
+            {n || 'Off'}
           </button>
         ))}
       </div>
