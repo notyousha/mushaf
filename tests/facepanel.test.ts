@@ -130,28 +130,9 @@ describe('the photo settings', () => {
      * deleted because the next reciter added without a portrait needs
      * somewhere to be named, and an empty set still fails him loudly.
      */
-    // Added November 2026 from quranicaudio / mp3quran, no verified portrait yet.
-    const FACELESS = new Set<string>([
-      'husary',
-      'husary-muallim',
-      'abdulbasit',
-      'abdulbasit-mujawwad',
-      'shatri',
-      'ajmy',
-      'qatami',
-      'jileel',
-      'fares',
-      // Added 10 December 2026; Al-Minshawi's Mujawwad reuses his verified portrait.
-      'salimi',
-      'raad-kurdi',
-      'qurashi',
-      'hani-rifai',
-      'bukhatir',
-      'matroud',
-      'zahrani',
-      'idrees-abkar',
-      'banna-mujawwad',
-    ])
+    // 10 December 2026: no usable portrait found. Al-Zahrani's on Commons is a TV presenter of the same name,
+    // Al-Salimi's only photo has a microphone across his face, Al-Banna's is a small grainy press photo.
+    const FACELESS = new Set<string>(['salimi', 'zahrani', 'hani-rifai', 'banna-mujawwad'])
     for (const r of individual) {
       expect(Boolean(r.photo), `${r.id} has no portrait and is not listed as faceless`)
         .toBe(!FACELESS.has(r.id))

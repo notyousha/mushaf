@@ -21540,7 +21540,7 @@
      "verified": true
     }
    ],
-   "photo": null
+   "photo": "husary.webp"
   },
   {
    "id": "husary-muallim",
@@ -21550,7 +21550,7 @@
    "mushaf": "المصحف المعلّم — للتعليم والترديد",
    "mushafEn": "Al-Mushaf Al-Mu'allim — the teaching recitation",
    "source": "https://download.quranicaudio.com/quran/husary_muallim/{surah}.mp3",
-   "photo": null,
+   "photo": "husary.webp",
    "released": 114,
    "total": 114,
    "surahs": [
@@ -23164,7 +23164,7 @@
      "verified": true
     }
    ],
-   "photo": null
+   "photo": "abdulbasit.webp"
   },
   {
    "id": "abdulbasit-mujawwad",
@@ -23174,7 +23174,7 @@
    "mushaf": "المصحف المجوّد",
    "mushafEn": "Mujawwad mushaf",
    "source": "https://download.quranicaudio.com/quran/abdulbaset_mujawwad/{surah}.mp3",
-   "photo": null,
+   "photo": "abdulbasit.webp",
    "released": 114,
    "total": 114,
    "surahs": [
@@ -24788,7 +24788,7 @@
      "verified": true
     }
    ],
-   "photo": null
+   "photo": "shatri.webp"
   },
   {
    "id": "ajmy",
@@ -24798,7 +24798,7 @@
    "mushaf": "المصحف المرتل",
    "mushafEn": "Murattal mushaf",
    "source": "https://download.quranicaudio.com/quran/ahmed_ibn_3ali_al-3ajamy/{surah}.mp3",
-   "photo": null,
+   "photo": "ajmy.webp",
    "released": 112,
    "total": 114,
    "surahs": [
@@ -25596,7 +25596,7 @@
    "mushaf": "المصحف المرتل",
    "mushafEn": "Murattal mushaf",
    "source": "https://cdn.mp3quran.net/audio/nasser-qatami/r1/{surah}.mp3",
-   "photo": null,
+   "photo": "qatami.webp",
    "released": 111,
    "total": 114,
    "surahs": [
@@ -26387,7 +26387,7 @@
    "mushaf": "المصحف المرتل",
    "mushafEn": "Murattal mushaf",
    "source": "https://cdn.mp3quran.net/audio/khalid-jalil/r1/{surah}.mp3",
-   "photo": null,
+   "photo": "jileel.webp",
    "released": 114,
    "total": 114,
    "surahs": [
@@ -28001,7 +28001,7 @@
      "verified": true
     }
    ],
-   "photo": null
+   "photo": "fares.webp"
   },
   {
    "id": "minshawi-mujawwad",
@@ -29637,7 +29637,7 @@
    "mushaf": "المصحف المرتل",
    "mushafEn": "Murattal mushaf",
    "source": "https://download.quranicaudio.com/quran/raad_mohammad_al_kurdi/mp3/{surah}.mp3",
-   "photo": null,
+   "photo": "raad-kurdi.webp",
    "released": 113,
    "total": 114,
    "surahs": [
@@ -30442,7 +30442,7 @@
    "mushaf": "المصحف المرتل",
    "mushafEn": "Murattal mushaf",
    "source": "https://cdn.mp3quran.net/audio/yasser-qurashi/r1/{surah}.mp3",
-   "photo": null,
+   "photo": "qurashi.webp",
    "released": 114,
    "total": 114,
    "surahs": [
@@ -32066,7 +32066,7 @@
    "mushaf": "المصحف المرتل",
    "mushafEn": "Murattal mushaf",
    "source": "https://cdn.mp3quran.net/audio/salah-bukhatir/r1/{surah}.mp3",
-   "photo": null,
+   "photo": "bukhatir.webp",
    "released": 114,
    "total": 114,
    "surahs": [
@@ -32878,7 +32878,7 @@
    "mushaf": "المصحف المرتل",
    "mushafEn": "Murattal mushaf",
    "source": "https://cdn.mp3quran.net/audio/abdullah-matrood/r1/{surah}.mp3",
-   "photo": null,
+   "photo": "matroud.webp",
    "released": 114,
    "total": 114,
    "surahs": [
@@ -34488,7 +34488,7 @@
    "mushaf": "المصحف المرتل",
    "mushafEn": "Murattal mushaf",
    "source": "https://cdn.mp3quran.net/audio/idrees-abkar/r1/{surah}.mp3",
-   "photo": null,
+   "photo": "idrees-abkar.webp",
    "released": 113,
    "total": 114,
    "surahs": [

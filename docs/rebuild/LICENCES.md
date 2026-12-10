@@ -58,3 +58,10 @@ Cut out with rembg (`birefnet-portrait`, MIT) by `.github/workflows/photos.yml` 
 | Abdullah Al-Qarafi | APP news article (app.com.pk, June 2026), itself a screenshot of another photo | None stated (all rights reserved) | Owner's call; the only licensed photo (Commons, CC BY 4.0) has a microphone across his beard |
 | Mishary Al-Afasy, Salih Al-Maghamsi, Abdul Rahman Al-Ossi | Their own verified YouTube channel avatars | None stated | Owner's call |
 | Salah Al-Budair, Muhammad Al-Luhaidan, Ali Jaber | Deezer artist images | None stated | Owner's call |
+| Mahmoud Khalil Al-Husary | Commons `File:Hussary.jpg` | Public domain (as tagged) | None required |
+| Abdul Basit Abdus-Samad | Commons `File:Abdel_Basit_Abdel_Samad_1955.png` (1955 radio magazine) | Public domain | None required |
+| Ahmad Al-Ajmy | Commons `File:Ahmad_bin_Ali_Al-Ajmi.png` | CC BY-SA 3.0 | Uploader أحمد زين |
+| Nasser Al-Qatami | Commons `File:صورة_شخصية_الشيخ_ناصر_القطامي.jpg` | CC BY-SA 4.0 | Ayman dhū alghiná |
+| Raad Al-Kurdi | Commons `File:Raad_Mohammad_al_Kurdi.jpg` | CC BY-SA 4.0 | Uploader Raadalkurdy |
+| Abdullah Al-Matroud | Commons `File:Abdullah_Al_Matroud.jpg` | Tagged CC BY-SA 4.0, but the file credits tvquran.com | Owner's call |
+| Salah Bukhatir, Idrees Abkar, Khalid Al-Jileel, Abu Bakr Al-Shatri, Yasser Al-Qurashi, Fares Abbad | Deezer artist images (10 Dec), album-cover text cropped or painted out | None stated | Owner's call |
