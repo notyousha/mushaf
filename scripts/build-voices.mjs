@@ -18,6 +18,11 @@
  * Mosque collections are uploaded by someone else and their descriptions carry
  * nothing but generic tags, so those years stay unattributed.
  *
+ * Madinah 1441 is the exception: its audio comes from the trtel.vip archive
+ * (see build-mosque-years.mjs), whose files carry the imams in their artist
+ * tag. Those names are mapped through a fixed table, and a name not in it
+ * stops the build rather than being dropped.
+ *
  * A surah spanning several nights genuinely has several reciters — Al-Baqarah
  * always does — and its description lists them all. That is recorded as it is
  * rather than flattened to one name.
@@ -33,7 +38,45 @@ const SOURCES = [
   { place: 'makkah', year: 1446, collection: 49 },
 ]
 
+/** archive.org items whose files name their imams in the artist tag. */
+const TAGGED = [{ place: 'madinah', year: 1441, item: 'trtel-alquran-tarawih-1441' }]
+
+/** The tag spellings in those items, checked by hand against data/imams.json. */
+const TAG_IDS = {
+  'صلاح بن محمد البدير': 'budair',
+  'عبدالمحسن بن محمد القاسم': 'qasim',
+  'أحمد بن علي الحذيفي': 'hudhaify-ahmad',
+  'علي بن عبدالرحمن الحذيفي': 'hudhaify',
+  'خالد بن سليمان المهنا': 'muhanna',
+  'عبدالله بن عبدالرحمن البعيجان': 'buayjan',
+  'أحمد بن طالب حميد': 'humaid',
+}
+
+async function taggedVoices({ item }) {
+  const r = await fetch(`https://archive.org/metadata/${item}`, { signal: AbortSignal.timeout(90_000) })
+  if (!r.ok) throw new Error(`${item}: metadata HTTP ${r.status}`)
+  const map = {}
+  for (const f of (await r.json()).files ?? []) {
+    if (f.source !== 'original') continue
+    const m = /^(\d{3})[^/]*\.mp3$/i.exec(f.name)
+    if (!m || map[Number(m[1])]) continue
+    const ids = String(f.artist ?? '')
+      .split(/[،,]/)
+      .map((n) => n.replace(/^\s*د\.\s*/, '').trim())
+      .filter(Boolean)
+      .map((n) => {
+        if (!TAG_IDS[n]) throw new Error(`${item}: no roster id for tag "${n}"`)
+        return TAG_IDS[n]
+      })
+    if (ids.length) map[Number(m[1])] = [...new Set(ids)]
+  }
+  if (Object.keys(map).length !== 114) throw new Error(`${item}: ${Object.keys(map).length} surahs tagged, not 114`)
+  return map
+}
+
 const imams = JSON.parse(readFileSync('data/imams.json', 'utf8'))
+// A source that cannot be reached this run keeps what was published before.
+const previous = JSON.parse(readFileSync('data/voices.json', 'utf8'))
 const MATCHERS = Object.entries(imams)
   .map(([id, who]) => ({ id, place: who.serves ?? [], keys: [who.match, who.name].filter(Boolean) }))
   .sort((a, b) => Math.max(...b.keys.map((k) => k.length)) - Math.max(...a.keys.map((k) => k.length)))
@@ -102,7 +145,8 @@ for (const src of SOURCES) {
   const key = `${src.place}-${src.year}`
   const vids = await videoIds(src.collection)
   if (vids.length !== 114) {
-    console.error(`${key}: collection lists ${vids.length} videos, not 114 — skipping`)
+    console.error(`${key}: collection lists ${vids.length} videos, not 114 — keeping the previous data`)
+    if (previous[key]) out[key] = previous[key]
     continue
   }
 
@@ -132,10 +176,20 @@ for (const src of SOURCES) {
   // Below this there is not enough to be worth showing, and a half-filled
   // column reads as though the blanks mean something.
   if (found.size < 80) {
-    console.error(`${key}: too few attributed to publish`)
+    console.error(`${key}: too few attributed to publish — keeping the previous data`)
+    if (previous[key]) out[key] = previous[key]
     continue
   }
   out[key] = Object.fromEntries([...found.entries()].sort((a, b) => a[0] - b[0]))
+}
+
+for (const src of TAGGED) {
+  const key = `${src.place}-${src.year}`
+  out[key] = await taggedVoices(src)
+  for (const ids of Object.values(out[key])) {
+    for (const id of ids) if (!(imams[id]?.serves ?? []).includes(src.place)) throw new Error(`${key}: ${id} does not serve ${src.place}`)
+  }
+  console.log(`${key}: attributed 114/114 from file tags`)
 }
 
 writeFileSync('data/voices.json', JSON.stringify(out, null, 1) + '\n')
