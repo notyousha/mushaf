@@ -577,6 +577,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             bg={PAPERS.find((x) => x.id === paper)!.bg}
             current={current}
             ayahNow={ayahNow}
+            trail={trail}
             onFail={onQfFail}
           />
         )}

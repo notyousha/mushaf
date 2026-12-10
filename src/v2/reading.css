@@ -294,6 +294,8 @@
 
 /* The King Fahd page (QfPage.tsx): the whole page on one screen, fifteen equal rows between the bar and the dock. */
 .qf {
+  position: relative;
+  isolation: isolate;
   --qf-h: calc(100dvh - env(safe-area-inset-top) - 86px - env(safe-area-inset-bottom) - 120px);
   height: var(--qf-h);
   display: grid;
@@ -323,15 +325,14 @@
   justify-content: center;
   gap: 0.3em;
 }
-.qf-line > span {
-  border-radius: 0.2em;
-  transition: background-color 160ms ease;
+.qf-row {
+  position: relative;
+  z-index: 1;
 }
-.qf-line > .qf-ayah {
-  background: color-mix(in srgb, currentColor 8%, transparent);
-}
-.qf-line > .qf-now {
-  background: color-mix(in srgb, currentColor 18%, transparent);
+/* Following a recitation, as on the Classic page: words still to come grey (opacity, as the letters are colour glyphs). */
+.qf-line > .qf-ahead {
+  opacity: 0.46;
+  transition: opacity 300ms ease;
 }
 .qf .qf-name {
   display: flex;
@@ -349,7 +350,7 @@
   flex: 1 1 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .qf-line > span {
+  .qf-line > .qf-ahead {
     transition: none;
   }
 }
