@@ -24,7 +24,7 @@ const project = (v: number, rate = 0.99) => ((v / 1000) * rate) / (1 - rate)
 export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: DockTab[]; active: number; onPick?: (i: number) => void; className?: string }) {
   const bar = useRef<HTMLDivElement>(null)
   const lens = useRef<HTMLDivElement>(null)
-  const st = useRef({ x: 0, v: 0, target: 0, w: 0, lift: 0, held: false, raf: 0, ready: false, rtl: false })
+  const st = useRef({ x: 0, v: 0, target: 0, w: 0, lift: 0, held: false, raf: 0, ready: false, rtl: false, vertical: false })
   const drag = useRef<{ id: number; x0: number; lens0: number; moved: boolean; hist: { x: number; t: number }[] } | null>(null)
   const swallowClick = useRef(false)
 
@@ -37,7 +37,8 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
     // Swell evenly, then stretch along the travel only: wider, a touch shorter.
     const sx = 1 + 0.1 * lift + 0.12 * speed
     const sy = 1 + 0.1 * lift - 0.06 * speed
-    el.style.transform = `translateX(${s.x}px) scale(${sx}, ${sy})`
+    // On iPhone Duo's side bar the lens travels down the bar: the stretch follows the travel there too.
+    el.style.transform = s.vertical ? `translateY(${s.x}px) scale(${sy}, ${sx})` : `translateX(${s.x}px) scale(${sx}, ${sy})`
     el.style.setProperty('--lift', lift.toFixed(3))
   }
 
@@ -74,8 +75,11 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
   const measure = () => {
     const b = bar.current
     if (!b) return
-    st.current.w = (b.clientWidth - 12) / tabs.length
-    st.current.rtl = getComputedStyle(b).direction === 'rtl'
+    // A bar taller than it is wide is the side bar (iPhone Duo, phones on their side): it stays on the
+    // same side in right-to-left languages, aligned with the hardware (HIG, designing-for-iphone-duo).
+    st.current.vertical = b.clientHeight > b.clientWidth
+    st.current.w = ((st.current.vertical ? b.clientHeight : b.clientWidth) - 12) / tabs.length
+    st.current.rtl = !st.current.vertical && getComputedStyle(b).direction === 'rtl'
   }
   // The lens moves in left-to-right pixels; in Arabic and Urdu the first tab sits at the right end.
   const slot = (i: number) => (st.current.rtl ? tabs.length - 1 - i : i)
@@ -112,13 +116,14 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
   }, [active])
 
   const indexAt = (x: number) => Math.max(0, Math.min(tabs.length - 1, Math.round(x / (st.current.w || 1))))
-  const localX = (e: React.PointerEvent) => e.clientX - bar.current!.getBoundingClientRect().left - 6
+  const along = (e: { clientX: number; clientY: number }) => (st.current.vertical ? e.clientY : e.clientX)
+  const localX = (e: React.PointerEvent) => along(e) - (st.current.vertical ? bar.current!.getBoundingClientRect().top : bar.current!.getBoundingClientRect().left) - 6
 
   const onDown = (e: React.PointerEvent) => {
     if (e.button !== 0 || reduced()) return
     const s = st.current
     const onLens = Math.abs(localX(e) - (s.x + s.w / 2)) < s.w / 2
-    drag.current = { id: e.pointerId, x0: e.clientX, lens0: s.x, moved: false, hist: [{ x: e.clientX, t: e.timeStamp }] }
+    drag.current = { id: e.pointerId, x0: along(e), lens0: s.x, moved: false, hist: [{ x: along(e), t: e.timeStamp }] }
     // Feedback on touch-down, not on release: the lens lifts under a finger that lands on it.
     if (onLens) {
       s.held = true
@@ -128,7 +133,7 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current
     if (!d || d.id !== e.pointerId) return
-    const dx = e.clientX - d.x0
+    const dx = along(e) - d.x0
     if (!d.moved && Math.abs(dx) < 10) return
     if (!d.moved) {
       d.moved = true
@@ -142,7 +147,7 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
     if (x < 0) x = -rubber(-x, s.w)
     if (x > max) x = max + rubber(x - max, s.w)
     s.x = x
-    d.hist.push({ x: e.clientX, t: e.timeStamp })
+    d.hist.push({ x: along(e), t: e.timeStamp })
     if (d.hist.length > 5) d.hist.shift()
     run()
   }

@@ -48,6 +48,7 @@ const PERSONAS = [
     ['duo-outer', 'iPhone Duo, closed (outer display)', { ...devices['iPhone 15'], viewport: { width: 466, height: 678 } }],
     ['duo-inner', 'iPhone Duo, open (inner display)', { ...devices['iPhone 15'], viewport: { width: 669, height: 951 } }],
     ['duo-inner-landscape', 'iPhone Duo, open, turned sideways', { ...devices['iPhone 15'], viewport: { width: 951, height: 669 } }],
+    ['iphone-17-pro-landscape', 'iPhone 17 Pro on its side', { ...devices['iPhone 15'], viewport: { width: 874, height: 402 } }],
   ].map(([id, who, device]) => ({ id, who, engine: webkit, device })),
 ]
 

@@ -3426,3 +3426,86 @@ html.is-native .shell .sh-main {
 .sh-sheet.g-B {
   background: rgba(22, 25, 32, 0.86);
 }
+
+/*
+ * iPhone Duo (HIG, designing-for-iphone-duo: "Follow the system's vertical layout for toolbars, tab bars"):
+ * where the screen is short and wide, the closed Duo, the open Duo on its side, any phone on its side,
+ * the tab bar moves to the side to give the height to the content. It stays on the left in Arabic too,
+ * aligned with the hardware. The open Duo upright and ordinary phones keep the bar at the bottom.
+ */
+@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
+  .v2.shell {
+    --rail: calc(env(safe-area-inset-left) + 88px);
+    padding-left: var(--rail);
+  }
+  .sh-dock {
+    left: calc(env(safe-area-inset-left) + 12px);
+    right: auto;
+    top: 0;
+    bottom: 0;
+    margin: auto 0;
+    width: 66px;
+    max-width: none;
+    height: fit-content;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(var(--tabs, 5), 56px);
+    padding: 6px 0;
+    touch-action: pan-x;
+  }
+  .sh-dock .dock-lens {
+    top: 6px;
+    bottom: auto;
+    left: 5px;
+    right: 5px;
+    width: auto;
+    height: calc((100% - 12px) / var(--tabs, 5));
+  }
+  .sh-dock.away {
+    transform: translateX(calc(-100% - 28px - env(safe-area-inset-left)));
+  }
+  .is-bare .shell.on-page .sh-dock {
+    translate: calc(-100% - 28px - env(safe-area-inset-left)) 0;
+  }
+  /* Nothing sits under the content at the bottom any more. */
+  .shell.docked .sh-main {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 24px);
+  }
+  .shell.has-mini .sh-main {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 90px);
+  }
+  .sh-mini {
+    left: calc(var(--rail) + 4px);
+    bottom: calc(env(safe-area-inset-bottom) + 14px);
+  }
+  /* The Mushaf: the paper runs under the bar's column; its own bars centre on what is left. */
+  /* Full-screen surfaces (the player, the challenge) send the bar away and take the width back. */
+  .shell:not(.docked) {
+    padding-left: 0;
+  }
+  .shell.on-page .pg {
+    padding-left: var(--rail);
+  }
+  .shell.on-page .pg-bar {
+    left: calc(var(--rail) + 14px);
+  }
+  .shell.on-page .pg-tools,
+  .shell.on-page .pg-pop {
+    left: calc(50% + var(--rail) / 2);
+  }
+  .shell.on-page .pg-tools {
+    bottom: calc(env(safe-area-inset-bottom) + 24px);
+  }
+  .shell.on-page .pg-ctl {
+    left: var(--rail);
+    bottom: calc(env(safe-area-inset-bottom) + 16px);
+  }
+  .shell.on-page .pg-page {
+    --pg-bottom: 110px;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 110px);
+  }
+  .shell.on-page .pg-mode-recite .pg-page,
+  .shell.on-page .pg-mode-hifz .pg-page {
+    --pg-bottom: 140px;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 140px);
+  }
+}
