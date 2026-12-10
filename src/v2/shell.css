@@ -1772,3 +1772,8 @@ a.h-count {
 .fd-note {
   margin: calc(var(--s-3) * -1) 0 var(--s-3);
 }
+
+/* Recognition status (downloading, ready, errors): stays until the state changes, unlike the passing hint. */
+.pg-note.pg-status {
+  animation: none;
+}

@@ -19,13 +19,15 @@ import numpy as np
 from PIL import Image, ImageDraw
 from rembg import new_session, remove
 from scipy import ndimage
+import cv2
 
 SIZE = 1024
 BACKGROUNDS = {'white': (255, 255, 255), 'warm': (244, 239, 230)}
 HEADROOM = 0.07  # gap above the head, as a share of the square's side
 SHOULDERS = 1.08  # square side relative to the widest part of the figure
-# Source crops (left, top, right, bottom as shares) for photos with someone else at the edge.
-CROPS = json.loads((Path(__file__).parent / 'crops.json').read_text())
+# Per photo, as shares of the source (left, top, right, bottom): `crop` keeps a box (someone else at the edge),
+# `inpaint` paints boxes out from their surroundings (a microphone in front of the face).
+FIXES = json.loads((Path(__file__).parent / 'crops.json').read_text())
 
 
 def frame(cut: Image.Image) -> Image.Image:
@@ -65,8 +67,13 @@ def main(src: Path, dst: Path) -> None:
     for p in files:
         try:
             im = Image.open(p).convert('RGB')
-            if p.stem in CROPS:
-                l, t, r, b = CROPS[p.stem]
+            for l, t, r, b in FIXES['inpaint'].get(p.stem, []):
+                px = np.asarray(im).copy()
+                mask = np.zeros(px.shape[:2], np.uint8)
+                mask[round(t * im.height) : round(b * im.height), round(l * im.width) : round(r * im.width)] = 255
+                im = Image.fromarray(cv2.inpaint(px, mask, 5, cv2.INPAINT_TELEA))
+            if p.stem in FIXES['crop']:
+                l, t, r, b = FIXES['crop'][p.stem]
                 im = im.crop((round(l * im.width), round(t * im.height), round(r * im.width), round(b * im.height)))
             cut = remove(im, session=session, post_process_mask=True)
             sq = frame(cut)

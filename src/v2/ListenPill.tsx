@@ -5,10 +5,22 @@ import { useEffect, useRef, useState } from 'react'
  * Turning it on opens the microphone and the colours swell with your voice.
  * The level is measured on the device and nothing is recorded or sent.
  */
-export function ListenPill({ onChange, className = '' }: { onChange?: (on: boolean) => void; className?: string }) {
+type Controlled = {
+  /** Driven from outside (the recognizer owns the microphone): the pill only shows and toggles. */
+  on: boolean
+  onToggle: () => void
+  busy?: boolean
+  flowRef?: (el: HTMLElement | null) => void
+}
+
+export function ListenPill(props: { onChange?: (on: boolean) => void; className?: string } | (Controlled & { className?: string })) {
+  return 'onToggle' in props ? <Pill {...props} /> : <LevelPill {...props} />
+}
+
+function LevelPill({ onChange, className = '' }: { onChange?: (on: boolean) => void; className?: string }) {
   const [on, setOn] = useState(false)
   const [err, setErr] = useState('')
-  const flow = useRef<HTMLSpanElement>(null)
+  const flow = useRef<HTMLElement | null>(null)
   const stop = useRef<() => void>(() => {})
 
   useEffect(() => () => stop.current(), [])
@@ -61,8 +73,22 @@ export function ListenPill({ onChange, className = '' }: { onChange?: (on: boole
   return (
     <>
       {err && <p className="pill-err" role="alert">{err}</p>}
-      <button className={`listen-pill${on ? '' : ' off'} ${className}`} onClick={toggle} aria-label={on ? 'Stop listening' : 'Start listening'} aria-pressed={on}>
-        <span className="flow" ref={flow} aria-hidden="true">
+      <Pill on={on} onToggle={toggle} className={className} flowRef={(el) => (flow.current = el)} />
+    </>
+  )
+}
+
+function Pill({ on, onToggle, busy = false, flowRef, className = '' }: Controlled & { className?: string }) {
+  return (
+    <>
+      <button
+        className={`listen-pill${on ? '' : ' off'}${busy ? ' busy' : ''} ${className}`}
+        onClick={onToggle}
+        aria-label={busy ? 'Loading the recognition model' : on ? 'Stop listening' : 'Start listening'}
+        aria-pressed={on}
+        aria-busy={busy || undefined}
+      >
+        <span className="flow" ref={flowRef} aria-hidden="true">
           <i />
           <i />
           <i />

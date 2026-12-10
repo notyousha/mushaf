@@ -22,12 +22,20 @@ Phase 1 (foundations), started 9 December 2026 on the owner's go-ahead. The owne
 - Apple review fixes: scroll edge fades under the dock and the Mushaf bars, focus rings in the app's cream, errors announced, Reduce Transparency and Increase Contrast honoured, names never break at the hyphen.
 - Home Haramain cards carry real photos (Kaaba centred; the Prophet's Mosque at night). Licence unconfirmed: see LICENCES.md.
 - Madinah 1441 (2020) restored from a second archive, with who recited each surah; Worker deployed 9 Dec (version bfe5854b). Makkah 1443 still withheld (mixed item). See DECISIONS.md.
-- Recognition test page `#/lab/recite`: Tilawa v3 lite, on device, al-Fatihah. Files verified on the preview. Not wired into Recite.
+- Recognition test page `#/lab/recite`: Tilawa v3 lite, on device, al-Fatihah. Owner's iPhone (iOS 18.7, Safari) on 9 and 10 Dec: followed all of al-Fatihah to 1:7:9, no false mistakes, 0.25-0.27 real-time factor, 1.6 s load from the phone. He found each word slightly late: the bubble now glides in 170 ms (was 420) and the mic sends every 40 ms (was 100); the model's own step is 320 ms. Fixed: the bubble stopped gliding after its first line change (also in the player).
+- Recite and Hifz follow the voice (10 Dec), on the owner's go-ahead from that test: `src/v2/useRecitation.ts`. Recite moves the bubble, marks confirmed mistakes red and unsure words amber, a faint line under the word expected next, and turns the page. Hifz reveals each word as it is recited. Passage = the page's first surah from its first ayah to the surah's end. First tap downloads the model (48 MB, once), second listens; later it preloads from the phone. Not yet tried on the iPhone.
+- Reciter pages show studio recordings only; the Ramadans an imam led are under his mosque tab (`#/2/library/makkah?imam=...`), because a Taraweeh night is shared with other imams.
+- Lock screen shows the surah's own artwork (drawn on a canvas, offline) and the mosque and Ramadan for Taraweeh.
+- Dock lens glides to Mushaf, Recite and Hifz too (the dock stays mounted and slides away). Search lights the Library tab.
+- New logo (owner's pick, 10 Dec): الموعظة in Cairo ExtraBold, cream on night with a gold rule. App icons under new names (`app-cairo-*`), header wordmark, splash, lock-screen fallback. Board: https://claude.ai/artifact/8vgxnnv5VhCdYKEkjUDVb4. `store/twa-manifest.json` (Play icon) still points at the old `mark-512`: owner's call with the next Play release.
+- Quran app teardown, public sources only: `COMPETITORS.md` (Tarteel, Next Ayah, Nextayah, Recite Quran, Khushu and more; latency, features, gaps).
+- Reciter photos: HD sources found for 16 of 32 (`hd-photos/sources.json` in the session; 9 with a Commons licence), cut out and framed alike by `.github/workflows/photos.yml` on the `photo-sources` branch. Warm white chosen by default; not yet in `public/`.
 - Design research with sources per screen: `DESIGN_RESEARCH.md`.
 
 ### Still to do in Phase 1
 
-- Owner test of `#/lab/recite` on the iPhone (paste the results JSON). Decides whether recognition goes into Recite and Hifz.
+- Owner test of Recite and Hifz with the voice on the iPhone.
+- Owner pick: warm or pure white behind the reciter photos.
 - Owner review of `#/2` on the iPhone.
 - Owner decisions: the source and licence of the two Home photos; whether to re-check Makkah 1421 and 1422 (they match the Madinah archive to the second); whether to fill Madinah 1415, 1423, 1437 and 1443 from the same archive.
 
@@ -37,7 +45,7 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 
 ### Honest limits on `#/2` today
 
-- Recite and Hifz open the microphone for a level only. Word following and voice reveal wait for the recognition test (`#/lab/recite`) to pass on the owner's iPhone; a short notice says so when the mic starts. Hifz reveals the next word on a tap.
+- Recite and Hifz declare one surah per page (the page's first). On a page holding two or three surahs (e.g. 604), reciting the second one will not be followed until the page is turned past the first.
 - The Mushaf bubble follows a recitation only where word timings exist: today Muhammad Burhaji (An-Nabawi). Other reciters are verse-timed or untimed, so the page shows no bubble rather than a wrong one.
 - A Mushaf page is 15 lines of 42 px; in Safari with its toolbars the last lines sit under the floating tools and the page scrolls a little. Installed (full screen) it fits.
 

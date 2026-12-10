@@ -267,7 +267,7 @@ function ShellInner() {
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
   const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge')
   const active =
-    route.name === 'page' ? { read: 1, recite: 2, hifz: 3 }[route.mode] : ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah'].includes(route.name) ? 4 : 0
+    route.name === 'page' ? { read: 1, recite: 2, hifz: 3 }[route.mode] : ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah', 'search'].includes(route.name) ? 4 : 0
 
   return (
     <div className={`v2 shell${docked ? ' docked' : ''}${now && docked ? ' has-mini' : ''}`}>
