@@ -5,7 +5,7 @@ import { ayahsOfSurah, loadLayout, loadTimings, pageForKey, timingGranularity, w
 import { ListenPill } from '../ListenPill'
 import { ReadingPage } from '../ReadingPage'
 import { toggleBookmark, useBookmarks } from '../bookmarks'
-import { TEST_KEY, recordFinished, recordSlip } from '../practice'
+import { TEST_KEY, readInOrder, recordFinished, recordSlip } from '../practice'
 import { GoTo } from './GoTo'
 import { useRecitation } from '../useRecitation'
 import { awayFrom, voiceMarks } from '../voiceMarks'
@@ -120,6 +120,11 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   const wide = useSyncExternalStore(subscribeWide, isWide, () => false)
   const spread = wide && mode === 'read'
   const partner = spread ? (page % 2 ? page + 1 : page - 1) : 0
+  useEffect(() => {
+    if (mode !== 'read') return
+    readInOrder(page)
+    if (partner) readInOrder(Math.max(page, partner))
+  }, [mode, page, partner])
   const partnerLines = partner >= 1 && partner <= 604 ? (layout?.pages[partner - 1] ?? null) : null
   const basmala = useMemo(() => (layout ? layout.pages[0].flatMap((l) => l.w).filter((w) => w[1]?.startsWith('1:1:')).map((w) => w[0]) : []), [layout])
   const keys = useMemo(() => (lines ? lines.flatMap((l) => l.w.map((w) => w[1]).filter((k): k is string => !!k)) : []), [lines])

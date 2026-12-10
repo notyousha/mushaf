@@ -82,6 +82,23 @@ export function forgetWeak(ref: string) {
   changed()
 }
 
+/**
+ * The khatm: how far the reader has come reading in order. A page counts only when it follows on from the last
+ * (one or two pages on, for a spread), so jumping to a surah does not move it.
+ */
+const KHATM_KEY = lsKey('v2-khatm')
+export const khatm = (): number => Number(localStorage.getItem(KHATM_KEY)) || 0
+export function readInOrder(page: number) {
+  const k = khatm()
+  if (k === 0 ? page !== 1 : page <= k || page > k + 2) return
+  localStorage.setItem(KHATM_KEY, String(page))
+  changed()
+}
+export function resetKhatm() {
+  localStorage.removeItem(KHATM_KEY)
+  changed()
+}
+
 export const dailyGoal = (): number => Number(localStorage.getItem(GOAL_KEY)) || 0
 export function setDailyGoal(n: number) {
   localStorage.setItem(GOAL_KEY, String(n))
@@ -91,8 +108,8 @@ export function setDailyGoal(n: number) {
 /** Re-render on any change to the record. The snapshot is a string so React can compare it. */
 export const usePractice = () => {
   const snap = useSyncExternalStore(subscribe, () =>
-    JSON.stringify([dailyGoal(), todayPages().length, finishedPages().length, weakAyahs().slice(0, 3), duePages()]),
+    JSON.stringify([dailyGoal(), todayPages().length, finishedPages().length, weakAyahs().slice(0, 3), duePages(), khatm()]),
   )
-  const [goal, today, finished, weak, due] = JSON.parse(snap) as [number, number, number, Weak[], number[]]
-  return { goal, today, finished, weak, due }
+  const [goal, today, finished, weak, due, kh] = JSON.parse(snap) as [number, number, number, Weak[], number[], number]
+  return { goal, today, finished, weak, due, khatm: kh }
 }

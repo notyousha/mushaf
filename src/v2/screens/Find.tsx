@@ -3,6 +3,8 @@ import { buildView, surahMeta } from '../../catalog/load'
 import { surahSeconds, yearRows, type Place } from '../../catalog/mosques'
 import { searchSurahs } from '../../catalog/search'
 import type { Reciter } from '../../catalog/types'
+import { pageForKey } from '../../mushaf/data'
+import { loadTranslation } from '../../mushaf/translations'
 import { lsKey } from '../../storage/ns'
 import { Glass } from '../glass'
 import { imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
@@ -333,10 +335,50 @@ const readRecent = (): string[] => {
 }
 const TRY = ['sudais', 'السديس', '2019', 'ramadan 1440 madinah', 'sudais 2019', 'mulk makkah']
 
+const STOP = new Set(['the', 'and', 'for', 'who', 'you', 'are', 'his', 'was', 'with', 'that', 'this', 'from', 'they', 'them', 'not', 'but', 'have', 'has'])
+/** Words of an English search worth matching on: three letters or more, common ones dropped. */
+export const meaningWords = (q: string) =>
+  /[a-z]{3}/i.test(q) && !/[\u0600-\u06ff]/.test(q)
+    ? q
+        .toLowerCase()
+        .split(/[^a-z']+/)
+        .filter((w) => w.length >= 3 && !STOP.has(w))
+    : []
+
+/** Ayahs whose Saheeh International rendering holds every word searched for. */
+function useMeaning(q: string) {
+  const [hits, setHits] = useState<{ ref: string; text: string; page: number }[]>([])
+  useEffect(() => {
+    const words = meaningWords(q)
+    if (!words.length) return setHits([])
+    let live = true
+    const t = setTimeout(async () => {
+      const tr = await loadTranslation('en-sahih')
+      if (!tr || !live) return
+      const found: { ref: string; text: string }[] = []
+      for (const [s, ayahs] of Object.entries(tr)) {
+        ayahs.forEach((text, i) => {
+          const low = text.toLowerCase()
+          if (found.length < 20 && words.every((w) => low.includes(w))) found.push({ ref: `${s}:${i + 1}`, text })
+        })
+        if (found.length >= 20) break
+      }
+      const pages = await Promise.all(found.map((f) => pageForKey(`${f.ref}:1`)))
+      if (live) setHits(found.map((f, i) => ({ ...f, page: pages[i] ?? 1 })))
+    }, 250)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
+  }, [q])
+  return hits
+}
+
 export function SearchAll({ people }: { people: Person[] }) {
   const [q, setQ] = useState('')
   const [recent, setRecent] = useState(readRecent)
   const r = useMemo(() => searchAll(q, people), [q, people])
+  const meaning = useMeaning(q)
   const remember = () => {
     const t = q.trim()
     if (!t) return
@@ -344,11 +386,11 @@ export function SearchAll({ people }: { people: Person[] }) {
     localStorage.setItem(RECENT_KEY, JSON.stringify(next))
   }
   const s = r.surahs[0]?.surah
-  const empty = q.trim() && !r.people.length && !r.ramadans.length && !r.surahs.length
+  const empty = q.trim() && !r.people.length && !r.ramadans.length && !r.surahs.length && !meaning.length
   return (
     <div className="sh-pad fd" onClickCapture={(e) => (e.target as Element).closest('a') && remember()}>
       <h1 className="sh-h1">Search</h1>
-      <input className="sh-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Reciter, year or surah" aria-label="Search reciters, Ramadans and surahs" autoFocus />
+      <input className="sh-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Reciter, year, surah or a word" aria-label="Search reciters, Ramadans, surahs and the meaning" autoFocus />
       {!q.trim() && recent.length > 0 && (
         <>
           <div className="fd-led">
@@ -402,6 +444,24 @@ export function SearchAll({ people }: { people: Person[] }) {
                   <span className="sh-item-ar" dir="rtl">
                     {p.name}
                   </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {meaning.length > 0 && (
+        <>
+          <h2 className="sh-h2">In the meaning</h2>
+          <p className="sh-sub">Saheeh International, via Tanzil. A translation of the meaning, not the Quran itself.</p>
+          <ul className="sh-list">
+            {meaning.map((m) => (
+              <li key={m.ref}>
+                <a className="sh-item fd-meaning press" href={`#/2/mushaf/${m.page}`}>
+                  <b>
+                    {meta(Number(m.ref.split(':')[0])).nameEn} {m.ref}
+                  </b>
+                  <span className="sh-sub">{m.text}</span>
                 </a>
               </li>
             ))}

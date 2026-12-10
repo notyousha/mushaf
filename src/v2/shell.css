@@ -2755,3 +2755,90 @@ button.fd-clear {
 .rc-photo {
   margin: 4px 0 14px;
 }
+
+.fd-meaning {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.fd-meaning .sh-sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Home: the khatm, read in order. */
+.h-khatm {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: #12151b;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.h-khatm-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.h-khatm-text b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.h-khatm-text span {
+  font-size: 13px;
+  color: var(--ink-sub);
+}
+.h-khatm-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.h-khatm-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 700ms var(--spring-glide);
+}
+.h-khatm-actions {
+  display: flex;
+  gap: 18px;
+  font-size: 14px;
+}
+.h-khatm-actions a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.h-khatm-actions button {
+  all: unset;
+  color: var(--ink-sub);
+  cursor: pointer;
+}
+.h-khatm-actions button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Home: reciter of the day. */
+.h-day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  color: inherit;
+  text-decoration: none;
+}
+.h-day-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.h-day-text b {
+  font-size: 17px;
+  font-weight: 600;
+}

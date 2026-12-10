@@ -4,8 +4,8 @@ import { PLACES, surahSeconds, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import type { Person } from '../people'
-import { surahOfPage, surahPage } from '../../mushaf/divisions'
-import { TEST_KEY, finishedPages, usePractice } from '../practice'
+import { juzOfPage, surahOfPage, surahPage } from '../../mushaf/divisions'
+import { TEST_KEY, finishedPages, resetKhatm, usePractice } from '../practice'
 import { useTilt } from '../tilt'
 import { MemoryMap } from './MemoryMap'
 import { LAST_PRACTICE_KEY } from './PageScreen'
@@ -86,6 +86,10 @@ export function Home({
       .filter(Boolean)
   const total = PLACES.reduce((n, p) => n + years(p.place).length, 0)
   const studio = HOME_RECITERS.map((id) => byId.get(id)).filter((r): r is Reciter => !!r)
+  // Reciter of the day: every complete studio recording in turn, the same one for everyone on a given date.
+  const complete = reciters.filter((r) => !placeOf(r.id) && r.surahs.filter((s) => s.url).length >= 114).sort((a, b) => a.id.localeCompare(b.id))
+  const d = new Date()
+  const ofDay = complete.length ? complete[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000) % complete.length] : null
   const rr = resume ? byId.get(resume.reciterId) : undefined
   const m = resume && rr ? meta(resume.surah) : null
   const dur = resume && rr ? secondsOf(rr, resume.surah) : null
@@ -234,6 +238,21 @@ export function Home({
       )}
 
       {map && <MemoryMap onClose={() => setMap(false)} />}
+      {prac.khatm > 0 && (
+        <div className="h-khatm">
+          <span className="h-khatm-text">
+            <b>{prac.khatm >= 604 ? 'Khatm complete' : `Khatm · juz ${juzOfPage(prac.khatm)} of 30`}</b>
+            <span>Page {prac.khatm} of 604, read in order</span>
+          </span>
+          <span className="h-khatm-bar" aria-hidden="true">
+            <i style={{ width: `${(prac.khatm / 604) * 100}%` }} />
+          </span>
+          <span className="h-khatm-actions">
+            {prac.khatm < 604 && <a href={`#/2/mushaf/${prac.khatm + 1}`}>Continue</a>}
+            <button onClick={resetKhatm}>Start a new khatm</button>
+          </span>
+        </div>
+      )}
       <div className="h-h2row">
         <h2 className="h-h2">The Haramain</h2>
         <span className="h-count">{ramadans(total)}</span>
@@ -262,6 +281,17 @@ export function Home({
         })}
       </div>
 
+      {ofDay && (
+        <a className="h-day press" href={`#/2/reciter/${encodeURIComponent(ofDay.id)}`}>
+          <Avatar person={{ id: ofDay.id, name: ofDay.name, photo: ofDay.photo ?? null, frame: ofDay.frames?.card ?? null }} size={52} />
+          <span className="h-day-text">
+            <span className="h-eyebrow">RECITER OF THE DAY</span>
+            <b>
+              <Name text={ofDay.nameEn} />
+            </b>
+          </span>
+        </a>
+      )}
       <div className="h-h2row">
         <h2 className="h-h2">Studio recordings</h2>
         <a className="h-count" href="#/2/library/studio">

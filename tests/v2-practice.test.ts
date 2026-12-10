@@ -25,3 +25,28 @@ describe('page memory', () => {
     expect(duePages()).toEqual([7, 8])
   })
 })
+
+describe('khatm', () => {
+  beforeEach(() => localStorage.clear())
+  it('starts at page 1 and moves only one or two pages on', async () => {
+    const { khatm, readInOrder } = await import('../src/v2/practice')
+    readInOrder(5)
+    expect(khatm()).toBe(0)
+    readInOrder(1)
+    readInOrder(2)
+    readInOrder(4)
+    expect(khatm()).toBe(4)
+    readInOrder(300)
+    readInOrder(3)
+    expect(khatm()).toBe(4)
+  })
+})
+
+describe('meaning search words', () => {
+  it('keeps English words of three letters or more, drops common ones and Arabic', async () => {
+    const { meaningWords } = await import('../src/v2/screens/Find')
+    expect(meaningWords('the patient and the Mercy')).toEqual(['patient', 'mercy'])
+    expect(meaningWords('سديس')).toEqual([])
+    expect(meaningWords('1440')).toEqual([])
+  })
+})

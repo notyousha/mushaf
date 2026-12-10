@@ -85,6 +85,16 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Not done, with reasons: share as an image card; a waveform from real loudness (needs every MP3 decoded); app icon variants (a PWA/TWA cannot switch icons); a dedicated compare-years control (the surah page already lists every year).
 - Unverified on a real device: peek, vibration, tilt, Automatic paper switching at sunset, the fold spread on real hardware.
 
+### The next 20 ideas, 10 December
+
+- Hifz: memorisation map of 604 pages (gold fades over ~3 weeks), revision queue ('N pages due'), 'Hear it recited' for the session's worst ayah, swipe down at the top of the page to uncover a line. `src/v2/practice.ts` keeps page memory and the khatm.
+- Mushaf: ۞ quarter-hizb and ۩ sajdah marks in the margin (sajdah ayahs underlined), paper edges thicker on the side read, a ribbon on bookmarked pages, double-tap a word to enlarge it.
+- Listening: the ayah being recited, large, in the full player (timed recordings only); 'Back to <reciter>' after turning away while following; the next surah's first 256 KB fetched 20 s before the end (a warm start, not true gapless). Speed was already there.
+- Motion: reciter photo flies from Home card to his page (view transitions); mistake shake; a gold light crosses a finished page. The dock lens already followed the finger.
+- Home: khatm read in order (starts at page 1, moves only one or two pages on), reciter of the day (complete studio recordings in turn, by date).
+- Search: English meaning (Saheeh International via Tanzil, licensed for this free app), 20 results, each opening its page.
+- Not done: the surah name flying into the page title (only the photo transition is built).
+
 ### Alignment on Actions, 10 December
 
 - `.github/workflows/align.yml` runs `scripts/align/build.py` on up to 8 runners and commits `data/timings-<id>.json` to `rebuild`. Launch: `gh workflow run align.yml --ref rebuild -f reciter=<id> -f surahs=all` (ids from `data/catalog.json`, or `haram-YYYY` / `nabawi-YYYY`). Nothing is registered in `src/`.
