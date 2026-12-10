@@ -13,7 +13,10 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
         <a className="pl-close press" href="#/2" aria-label="Close player">
           <Chevron dir="down" />
         </a>
-        <p>Nothing is playing. Choose a recording from Home or the Library.</p>
+        <p>Nothing is playing yet.</p>
+        <a className="pl-empty-go press" href="#/2/library/makkah">
+          Choose a recording
+        </a>
       </div>
     )
   }
