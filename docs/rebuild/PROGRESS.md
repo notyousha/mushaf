@@ -73,6 +73,13 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Hifz words rise into place; finished page vibrates (Android) and counts a no-mistake streak (`v2-streak`); page turns lift like a leaf; Haramain cards follow the tilt (Settings, off by default, `v2-tilt`).
 - Not yet tried on the owner's iPhone.
 
+### Several surahs on one page, on the real engine, 10 December
+
+- `src/recite/follow.ts` (moved out of the worker) runs one microphone through one surah at a time. Audio that arrives while one surah's session closes is now held (up to 20 s) and given to the next, instead of dropped. Commands run in order, so a stop or new start during a switch can no longer open a second, leaked session, and of two quick taps the last wins. `tests/recite-follow.test.ts`.
+- New CI job "Recite on real audio" (`recite.yml`, runs when `src/recite/` changes): the real Tilawa v3 lite model on page 604 (112, 113, 114 back to back) for Al-Afasy, Al-Husary and Al-Sudais, paced at twice real time, through the same follower and a copy of PageScreen's moving-on rule. Run 48674647558: all three moved on to 113 and then 114; every word heard except Al-Afasy's first two of al-Falaq (قل أعوذ). Holding the audio made no difference on these recordings (results identical with it off): the old session closes in the pause before the next surah.
+- Found: false tashkeel (yellow) marks on all three professional reciters: 112:1:3 and 114:1:4 (Al-Afasy, Al-Sudais; 114:1:4 twice), 114:3:2 (Al-Husary). Owner decision: keep Pronunciation Mode or turn it off until it is tuned. Not changed.
+- Not tried on the iPhone with a voice. The run is recordings from files, not a microphone in a room.
+
 ### The 21 ideas, 10 December
 
 - Hifz: hold the eye to peek at the hidden text. Hifz smudges on Safari fixed (hiding is instant, no colour transition).
