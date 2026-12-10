@@ -37,10 +37,9 @@
   gap: 12px;
 }
 .h-mark {
-  width: 96px;
-  height: 44px;
-  object-fit: cover;
-  mix-blend-mode: lighten;
+  /* The Cairo wordmark on transparency (326 x 126 at 3x), so no tile edge shows on the page. */
+  width: auto;
+  height: 46px;
 }
 .h-word {
   display: flex;

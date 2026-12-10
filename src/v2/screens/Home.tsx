@@ -48,7 +48,7 @@ export function Home({
     <div className="h-wrap">
       <header className="h-top">
         <div className="h-brand">
-          <img className="h-mark" src={`${import.meta.env.BASE_URL}logo-cairo.png`} alt="Al Mauiza" />
+          <img className="h-mark" src={`${import.meta.env.BASE_URL}wordmark-cairo.png`} alt="Al Mauiza" />
           <div className="h-word">
             <b>Al Mauiza</b>
             <span>AL QURAN</span>
