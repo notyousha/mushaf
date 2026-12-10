@@ -169,13 +169,11 @@
 .rp-now {
   color: var(--paper-ink, #1c1a17);
 }
+/* A solid colour, not gradient text: Safari left some words unrepainted when a whole run of them switched to a
+   clipped gradient at once (17:78, 10 Dec), so a read word stayed grey among lit ones. */
 .rp-read {
   transition: none;
-  background: linear-gradient(100deg, #22379c 0%, #3740b6 45%, #6556cf 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+  color: #3140b0;
 }
 .pg-dim .rp-now,
 .pg-night .rp-now,
@@ -185,10 +183,7 @@
 .pg-dim .rp-read,
 .pg-night .rp-read,
 .rp-night .rp-read {
-  /* Static: an animated clip-to-text gradient repaints every frame, and Safari flickers the harakat with it. */
-  background: linear-gradient(100deg, #9db0f6 0%, #b6b0f0 35%, #d6c28f 50%, #a9b9f4 65%, #c6b4f1 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
+  color: #b7b8f4;
 }
 .rp-hidden::after {
   display: none;
