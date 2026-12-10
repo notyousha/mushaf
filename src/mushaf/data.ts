@@ -194,6 +194,46 @@ for (const [path, load] of Object.entries(FOUND)) {
   if (!TIMED[id]) TIMED[id] = { granularity: 'ayah', load: () => load().then((m) => m.default) }
 }
 
+/**
+ * Ayah timings published by mp3quran.net for its own files, which these reciters stream from unchanged.
+ * Fetched a surah at a time while listening, never stored in the repository (mp3quran states no licence).
+ * `ok` lists only the surahs whose timings were checked against our file on 10 Dec 2026: every ayah present,
+ * starts rising, the last ayah ending inside the file and no more than 15 s before its end
+ * (`scripts/check-mp3quran-timings.py`). A surah that failed shows no following rather than a wrong one.
+ */
+const MP3QURAN: Record<string, { read: number; ok: string }> = {
+  'muhanna': { read: 159, ok: '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114' },
+  'qatami': { read: 86, ok: '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,76,77,79,81,82,84,85,86,87,88,90,91,92,93,94,95,96,97,98,100,103,104,105,106,108,109,110,111,112,113,114' },
+  'jileel': { read: 20, ok: '1,2,5,6,8,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,28,29,30,31,32,34,35,37,38,39,40,41,42,43,44,45,46,47,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114' },
+  'salimi': { read: 245, ok: '1,2,3,4,6,7,8,9,10,11,13,15,19,23,26,27,28,29,30,31,32,34,36,38,41,42,43,44,51,52,53,54,55,56,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114' },
+  'bukhatir': { read: 46, ok: '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114' },
+  'matroud': { read: 59, ok: '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,111,112,114' },
+  'zahrani': { read: 56, ok: '1,2,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,70,71,72,73,74,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,107,108,109,110,111,112,113,114' },
+  'idrees-abkar': { read: 12, ok: '1,2,3,4,5,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,26,27,29,30,31,32,33,34,35,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,104,107,108,109,110,111,112,114' },
+  'banna-mujawwad': { read: 122, ok: '1,2,3,4,5,9,10,11,13,15,16,17,18,19,20,21,22,23,24,25,26,27,29,30,31,32,33,34,35,36,37,38,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,58,59,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,79,80,81,82,83,84,85,86,87,88,89,90,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113' },
+}
+for (const id of Object.keys(MP3QURAN))
+  if (!TIMED[id]) TIMED[id] = { granularity: 'ayah', load: async () => ({ unit: 'ms', source: 'mp3quran.net', granularity: 'ayah', surahs: {} }) }
+
+/**
+ * A reciter's timings with this surah in them if it can be had: loadTimings, then for an mp3quran-timed
+ * reciter the one surah fetched and merged in. Resolves to the same Timings shape every consumer reads.
+ */
+export async function loadSurahTimings(reciterId: string, surah: number | null): Promise<Timings | null> {
+  const t = await loadTimings(reciterId)
+  const src = MP3QURAN[reciterId]
+  if (!t || !surah || t.surahs[String(surah)] || !src || !src.ok.split(',').includes(String(surah))) return t
+  const r = await fetch(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${surah}&read=${src.read}`)
+  if (!r.ok) return t
+  const rows = ((await r.json()) as { ayah: number; start_time: number }[]).filter((x) => x.ayah >= 1).map((x) => [x.ayah, [x.start_time]] as [number, number[]])
+  // Re-read: another caller may have merged a different surah meanwhile.
+  const now = (await loadTimings(reciterId)) ?? t
+  const next: Timings = { ...now, surahs: { ...now.surahs, [String(surah)]: rows } }
+  timingCache.set(reciterId, Promise.resolve(next))
+  loadedTimings.set(reciterId, next)
+  return next
+}
+
 export const loadTimings = (reciterId: string) => {
   if (!timingCache.has(reciterId)) {
     const entry = TIMED[reciterId]

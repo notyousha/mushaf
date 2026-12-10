@@ -95,6 +95,13 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Search: English meaning (Saheeh International via Tanzil, licensed for this free app), 20 results, each opening its page.
 - Not done: the surah name flying into the page title (only the photo transition is built).
 
+### Following lands with the word; more reciters timed, 10 December
+
+- The follow bubble read the audio clock from `timeupdate` (about four times a second) and then glided for 420 ms, so it trailed the voice by up to two thirds of a second. It now reads `audio.currentTime` every frame while playing (`useBoundaryClock` in PageScreen, snapped to word and ayah starts so React renders only on a change) and uses the 170 ms glide on both pages.
+- The Mushaf's play button shows only when the page can follow the playing recitation (word or ayah timings for that surah).
+- Nine studio reciters now follow ayah by ayah from mp3quran.net's own published timings, fetched a surah at a time at runtime (`loadSurahTimings` in `src/mushaf/data.ts`): Muhanna, Bukhatir, Qatami, Al-Jileel, Salimi, Matroud, Az-Zahrani, Idrees Abkar, Al-Banna (mujawwad). Each surah was checked against our file's real duration (`scripts/check-mp3quran-timings.py`); 952 of 1,020 passed and only those are used. CSP and privacy page updated. **Owner:** mp3quran states no licence (LICENCES.md).
+- Researched other sources: Quran Foundation publishes word timings for its own 14 reciters' files (not the files we stream, so they would mean new catalogue entries); no one publishes Taraweeh timings, so our alignment stays the route there; YouTube captions are translations timed to other uploads, not usable.
+
 ### King Fahd page, 10 December
 
 - Mushaf reading has a Script choice (page panel): King Fahd (default), Tajweed, IndoPak, Classic (the Amiri page). The first three load online from the Quran Foundation: page words from `api.qurancdn.com/api/qdc` (mushaf 19 = QCF V4 1441 Madani, 6 = IndoPak 15-line, 610 pages) and fonts from `verses.quran.foundation`. Code: `src/v2/qf.ts`, `src/v2/QfPage.tsx`.

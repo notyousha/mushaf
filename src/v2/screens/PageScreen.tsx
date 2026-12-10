@@ -1,7 +1,7 @@
 import { cloneElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey } from '../../storage/ns'
 import type { Reciter } from '../../catalog/types'
-import { ayahsOfSurah, loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
+import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
 import { ReadingPage } from '../ReadingPage'
 import { QfPage } from '../QfPage'
@@ -146,10 +146,11 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
     void loadLayout().then(setLayout)
   }, [])
   const rid = player.now?.reciter.id
+  const playingSurah = player.now?.view.surah ?? null
   useEffect(() => {
     setTimings(null)
-    if (rid) void loadTimings(rid).then(setTimings, () => setTimings(null))
-  }, [rid])
+    if (rid) void loadSurahTimings(rid, playingSurah).then(setTimings, () => setTimings(null))
+  }, [rid, playingSurah])
   useEffect(() => setShown(new Set()), [page, mode])
 
   const lines = layout?.pages[page - 1] ?? null
@@ -244,10 +245,10 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   // Mistake replay: the ayah slipped on, in the playing reciter's voice where it is timed, else Budair's.
   const hear = async (ref: string) => {
     const [s, a] = ref.split(':').map(Number)
-    const own = player.now && (await loadTimings(player.now.reciter.id).catch(() => null))?.surahs[String(s)]
+    const own = player.now && (await loadSurahTimings(player.now.reciter.id, s).catch(() => null))?.surahs[String(s)]
     const r = own ? player.now!.reciter : model
     if (!r) return
-    const verses = (await loadTimings(r.id).catch(() => null))?.surahs[String(s)]
+    const verses = (await loadSurahTimings(r.id, s).catch(() => null))?.surahs[String(s)]
     const i = verses?.findIndex(([n]) => n === a) ?? -1
     if (!verses || i < 0) return
     const from = verses[i][1][0]

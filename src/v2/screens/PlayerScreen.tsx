@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { PLACES } from '../../catalog/mosques'
-import { ayahsOfSurah, loadLayout, loadTimings, type Layout, type Timings } from '../../mushaf/data'
+import { ayahsOfSurah, loadLayout, loadSurahTimings, type Layout, type Timings } from '../../mushaf/data'
 import { Glass } from '../glass'
 import { Chevron, ceYear, fmt, go, PauseIcon, PlayIcon, placeOf, yearOf, type Player, type Sleep } from './common'
 
@@ -15,8 +15,8 @@ function NowAyah({ reciterId, surah, t }: { reciterId: string; surah: number; t:
   const [layout, setLayout] = useState<Layout | null>(null)
   useEffect(() => {
     setTimings(null)
-    void loadTimings(reciterId).then(setTimings, () => setTimings(null))
-  }, [reciterId])
+    void loadSurahTimings(reciterId, surah).then(setTimings, () => setTimings(null))
+  }, [reciterId, surah])
   useEffect(() => {
     void loadLayout().then(setLayout, () => setLayout(null))
   }, [])
