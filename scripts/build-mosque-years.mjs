@@ -49,7 +49,6 @@ const MOSQUES = {
     first: 1415,
     last: 1447,
     exclude: {
-      1441: 'holds the Makkah recording — proven against an independent copy',
       // The same duplication, unarbitrable because the independent source
       // publishes neither mosque for these years. 1441 shows the uploader's
       // error runs this way round, so the Makkah side is kept and this is not.
@@ -81,6 +80,12 @@ const MOSQUES = {
  */
 const OVERRIDES = {
   'madinah-1446': 'v202506bbbbbb',
+  // Nabawi1441 holds the Makkah recording (proven against tilawatalharamain).
+  // This item is the Prophet's Mosque 1441 from a Madinah-only archive
+  // (trtel.vip): every file is tagged with Madinah imams, only one long surah
+  // matches Mecca1441 to the second against 79 for a true duplicate, and 002
+  // is the largest file. 64 kbps, below the 128 of the rest.
+  'madinah-1441': 'trtel-alquran-tarawih-1441',
 }
 
 const imams = JSON.parse(readFileSync('data/imams.json', 'utf8'))

@@ -9,6 +9,7 @@ import {
   mosqueId,
   excludedYears,
   PLACES,
+  surahSeconds,
   type Place,
 } from '../src/catalog/mosques'
 
@@ -186,7 +187,7 @@ describe('years withheld for cause', () => {
 
   it('withholds the Madinah years that failed a check', () => {
     const gone = excludedYears('madinah')
-    for (const y of [1415, 1421, 1422, 1423, 1437, 1441, 1443]) {
+    for (const y of [1415, 1421, 1422, 1423, 1437, 1443]) {
       expect(gone[y], `madinah ${y}`).toBeTruthy()
       expect(of('madinah').some((r) => r.year === y), `madinah ${y} must not ship`).toBe(false)
     }
@@ -200,14 +201,25 @@ describe('years withheld for cause', () => {
     }
   })
 
-  // The four years where the Madinah item holds the Makkah recording. An
+  // The years where the Madinah item holds the Makkah recording. An
   // independent copy settled 1441 — the shared audio is the Makkah one — so
   // the Makkah side is kept and the Madinah side withheld, not the reverse.
   it('keeps the Makkah side of the duplicated pairs', () => {
-    for (const y of [1421, 1422, 1423, 1441]) {
+    for (const y of [1421, 1422, 1423]) {
       expect(of('makkah').some((r) => r.year === y), `makkah ${y}`).toBe(true)
       expect(of('madinah').some((r) => r.year === y), `madinah ${y}`).toBe(false)
     }
+  })
+
+  // Madinah 1441 ships from a different item (the real Prophet's Mosque
+  // recording), so both mosques have 1441 and they must not be the same audio.
+  it('serves Madinah 1441 from its own recording, not the Makkah one', () => {
+    expect(of('makkah').some((r) => r.year === 1441)).toBe(true)
+    expect(of('madinah').some((r) => r.year === 1441)).toBe(true)
+    const baqarah = (p: Place) => surahSeconds(p, 1441, 2)
+    expect(baqarah('madinah')).toBeGreaterThan(0)
+    expect(baqarah('madinah')).not.toBe(baqarah('makkah'))
+    expect(excludedYears('madinah')[1441]).toBeUndefined()
   })
 })
 

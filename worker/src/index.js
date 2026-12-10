@@ -612,7 +612,7 @@ const resolveMp3Quran = (site, surah) =>
  * The skip lists are not arbitrary. Every entry is an item that was checked
  * and found not to be what it claims: one missing a surah outright, two whose
  * file numbering is shifted so Al-Baqarah is not the largest file, two running
- * at half the pace of every other year, four where the Madinah item holds the
+ * at half the pace of every other year, three where the Madinah item holds the
  * Makkah recording, and one a listener reported as the wrong recitation.
  * scripts/build-mosque-years.mjs carries the reason for each, and the app's
  * data is generated from the same lists — they must not drift apart.
@@ -623,7 +623,7 @@ const MOSQUES = {
     item: 'Nabawi',
     first: 1416,
     last: 1447,
-    skip: new Set([1421, 1422, 1423, 1437, 1441, 1443]),
+    skip: new Set([1421, 1422, 1423, 1437, 1443]),
   },
 }
 
@@ -646,6 +646,9 @@ const mosqueYearOk = (m, year) =>
  */
 const ITEM_OVERRIDES = {
   'nabawi-1446': 'v202506bbbbbb',
+  // Nabawi1441 holds the Makkah recording; this is the real one, from a
+  // Madinah-only archive. See scripts/build-mosque-years.mjs.
+  'nabawi-1441': 'trtel-alquran-tarawih-1441',
 }
 
 /**
