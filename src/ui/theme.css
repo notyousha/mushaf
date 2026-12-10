@@ -1539,17 +1539,6 @@ body {
   --face-y: 50%;
 }
 
-/*
- * Al-Dosari's is the one photograph still shipping as an uncropped original,
- * with his head high in a 555x764 frame. Centred, `cover` takes a band from
- * the middle and cuts the top of the ghutra off.
- */
-.medallion[data-reciter='dosari'] {
-  --face-zoom: 160%;
-  --face-x: 63%;
-  --face-y: 13%;
-}
-
 /* ============ verify + import panels ============ */
 .panel .count {
   font-size: var(--text-xs);
