@@ -131,7 +131,9 @@ for (const p of PERSONAS) {
     await page.goto(origin + '#/2/mushaf/604', { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {})
     await page.waitForSelector('.pg-page', { timeout: 15000 })
     const box = await page.locator('.pg-page').boundingBox()
-    const tap = () => page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6)
+    // Tap open paper above the tools and the tab bar, which stay on the Mushaf and cover the page's lower part on small screens.
+    const vh = page.viewportSize().height
+    const tap = () => page.mouse.click(box.x + box.width / 2, Math.min(box.y + box.height * 0.6, vh * 0.38))
     const bare = () => page.evaluate(() => document.documentElement.classList.contains('is-bare'))
     await tap()
     await page.waitForTimeout(800)
