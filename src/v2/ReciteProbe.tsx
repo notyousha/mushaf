@@ -157,7 +157,7 @@ export function ReciteProbe() {
 
       {page && (
         <div className="lab-paper" style={{ marginTop: 20 }}>
-          <ReadingPage page={page} basmala={basmala} current={current} marks={marks} />
+          <ReadingPage page={page} basmala={basmala} current={current} marks={marks} quick />
         </div>
       )}
 

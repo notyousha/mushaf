@@ -244,3 +244,13 @@
   color: var(--ink);
 }
 
+
+/* Live recitation: the same critically damped glide, short enough to land before the next word is heard. */
+.rp-quick {
+  --dur-glide: 170ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-quick {
+    --dur-glide: 1ms;
+  }
+}

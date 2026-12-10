@@ -19,6 +19,8 @@ type Props = {
   night?: boolean
   /** Text size in px; lines are 2.1 times it, so harakat above and below never meet. */
   base?: number
+  /** Following a live voice: the bubble keeps up with speech instead of gliding at reading pace. */
+  quick?: boolean
 }
 
 const META = surahMeta as { surah: number; name: string }[]
@@ -50,7 +52,7 @@ function rows(page: Line[]): Row[] {
 
 let measureCtx: CanvasRenderingContext2D | null = null
 
-export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord, night = false, base = BASE }: Props) {
+export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord, night = false, base = BASE, quick = false }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const LINE = Math.round(base * 2.1)
   const [fit, setFit] = useState<Record<number, number>>({})
@@ -107,7 +109,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
   }, [current, fontsReady, fit, page, base])
 
   return (
-    <div className={`rp${night ? ' rp-night' : ''}`} ref={root}>
+    <div className={`rp${night ? ' rp-night' : ''}${quick ? ' rp-quick' : ''}`} ref={root}>
       <div
         key={bubble?.jump ?? 0}
         className={`bubble${bubble?.jump ? ' jump' : ''}`}

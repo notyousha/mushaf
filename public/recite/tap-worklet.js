@@ -1,4 +1,4 @@
-// Microphone tap for on-device recitation. Gathers about 100 ms of mono audio
+// Microphone tap for on-device recitation. Gathers about 40 ms of mono audio
 // and hands it to the recognition worker over a MessagePort. Nothing is stored
 // or sent anywhere; the worker discards each chunk once the model has seen it.
 registerProcessor(
@@ -7,7 +7,7 @@ registerProcessor(
     constructor() {
       super()
       this.out = null
-      this.size = Math.round(sampleRate / 10)
+      this.size = Math.round(sampleRate / 25)
       this.buf = new Float32Array(this.size)
       this.n = 0
       this.port.onmessage = (e) => {
