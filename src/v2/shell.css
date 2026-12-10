@@ -2040,8 +2040,11 @@ a.h-count {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--paper-ink) 55%, transparent), 0 0 14px color-mix(in srgb, var(--paper-ink) 25%, transparent);
 }
 .pg-round:disabled {
-  opacity: 0.4;
   cursor: default;
+}
+/* Dimmed by its icon only: the button itself stays solid, so the page never shows through it. */
+.pg-round:disabled svg {
+  opacity: 0.35;
 }
 .pg-ctl .listen-pill {
   flex: none;
@@ -2053,6 +2056,15 @@ a.h-count {
 .pg-mode-hifz .pg-page {
   padding-bottom: calc(env(safe-area-inset-bottom) + 140px);
 }
-.pg-mode-recite::after {
-  height: calc(env(safe-area-inset-bottom) + 130px);
+.pg-mode-recite::after,
+.pg-mode-hifz::after {
+  content: '';
+  position: fixed;
+  left: -40px;
+  right: -40px;
+  bottom: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--paper) 55%, transparent);
+  height: calc(env(safe-area-inset-bottom) + 150px);
 }
