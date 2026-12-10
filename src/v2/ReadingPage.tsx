@@ -56,7 +56,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
   const root = useRef<HTMLDivElement>(null)
   const LINE = Math.round(base * 2.1)
   const [fit, setFit] = useState<Record<number, number>>({})
-  const [bubble, setBubble] = useState<{ x: number; y: number; w: number; h: number; jump: number } | null>(null)
+  const [bubble, setBubble] = useState<{ x: number; y: number; w: number; h: number; jump: number; jumped: boolean } | null>(null)
   const [fontsReady, setFontsReady] = useState(false)
 
   useLayoutEffect(() => {
@@ -105,14 +105,18 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
     const x = Math.round(el.offsetLeft + el.offsetWidth / 2 - w / 2)
     const y = Math.round(midY - h / 2)
     // A different line means a jump: the bubble reappears there rather than sliding back across.
-    setBubble((b) => ({ x, y, w, h, jump: b && Math.abs(b.y - y) > LINE / 2 ? b.jump + 1 : (b?.jump ?? 0) }))
+    // Only the move that changes line skips the glide; the next word on the new line glides again.
+    setBubble((b) => {
+      const jumped = !!b && Math.abs(b.y - y) > LINE / 2
+      return { x, y, w, h, jump: jumped ? b!.jump + 1 : (b?.jump ?? 0), jumped }
+    })
   }, [current, fontsReady, fit, page, base])
 
   return (
     <div className={`rp${night ? ' rp-night' : ''}${quick ? ' rp-quick' : ''}`} ref={root}>
       <div
         key={bubble?.jump ?? 0}
-        className={`bubble${bubble?.jump ? ' jump' : ''}`}
+        className={`bubble${bubble?.jumped ? ' jump' : ''}`}
         aria-hidden="true"
         style={bubble ? { opacity: 1, width: bubble.w, height: bubble.h, transform: `translate(${bubble.x}px, ${bubble.y}px)` } : { opacity: 0 }}
       />
