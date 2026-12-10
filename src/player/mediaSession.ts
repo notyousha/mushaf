@@ -365,7 +365,8 @@ const ARTWORK = [1024, 512]
  * visually wrong places on an English phone — and head units truncate hard
  * enough that a combined string loses one language entirely.
  */
-export function updateMetadata(s: SurahView, reciter: string, base: string) {
+/** `artwork` replaces the app mark on the lock screen (v2 draws the surah's own); `album` replaces the English name. */
+export function updateMetadata(s: SurahView, reciter: string, base: string, artwork?: MediaImage[], album?: string) {
   const session = ms()
   if (!session) return
   const MM = (globalThis as unknown as { MediaMetadata?: typeof MediaMetadata }).MediaMetadata
@@ -374,8 +375,8 @@ export function updateMetadata(s: SurahView, reciter: string, base: string) {
     session.metadata = new MM({
       title: s.name,
       artist: reciter,
-      album: s.nameEn,
-      artwork: ARTWORK.map((size) => ({
+      album: album ?? s.nameEn,
+      artwork: artwork ?? ARTWORK.map((size) => ({
         src: `${base}nowplaying-${size}.png`,
         sizes: `${size}x${size}`,
         type: 'image/png',
