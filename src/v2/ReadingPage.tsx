@@ -34,6 +34,13 @@ const META = surahMeta as { surah: number; name: string }[]
 const BASE = 20 // px, matches --t-quran
 const GAP = 6 // minimum px between words, so harakat never touch
 /*
+ * A zero-width non-joiner after each word. In 5,842 words (ٱللَّهُ, عَلَىٰ, وَلَهُۥٓ...) the first glyph WebKit
+ * draws is a mark with a large vertical offset, and WebKit carried that offset to the whole word, which
+ * dropped below the line. With the ZWNJ the first glyph has no offset. It joins nothing at a word's end,
+ * Chromium draws the same either way (public/lab-offsets.html), and copying strips it (onCopy below).
+ */
+const END = '\u200c'
+/*
  * Rows sit 2.5em apart: Amiri Quran draws its marks high and low, and at the old 2.1em one row pair in
  * five touched (shaped and measured over all 604 pages, scripts/line-gaps.py). The 2.4% that would
  * still touch at 2.5em get their own extra room from data/line-gaps.json, keyed by the page's first word.
@@ -170,7 +177,16 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
   }, [fontsReady, page, base])
 
   return (
-    <div className={`rp${night ? ' rp-night' : ''}${quick ? ' rp-quick' : ''}`} ref={root}>
+    <div
+      className={`rp${night ? ' rp-night' : ''}${quick ? ' rp-quick' : ''}`}
+      ref={root}
+      onCopy={(e) => {
+        const text = window.getSelection()?.toString() ?? ''
+        if (!text.includes(END)) return
+        e.preventDefault()
+        e.clipboardData.setData('text/plain', text.replaceAll(END, ''))
+      }}
+    >
       <div
         key={bubble?.jump ?? 0}
         className={`bubble${bubble?.jumped ? ' jump' : ''}`}
@@ -200,7 +216,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
                 const marker = /^[٠-٩]+$/.test(t)
                 return (
                   <span key={i} data-w className={marker ? `rp-marker${t.length > 2 ? ' rp-m3' : ''}` : 'rp-plain'}>
-                    {t}
+                    {marker ? t : t + END}
                   </span>
                 )
               }
@@ -214,7 +230,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
                   className={`rp-word${mark && mark !== 'next' ? ` rp-${mark}` : stage(k)}${mark === 'next' ? ' rp-next' : ''}${shown ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}`}
                   onClick={onWord ? () => onWord(k) : undefined}
                 >
-                  {t}
+                  {t + END}
                 </span>
               )
             })}
