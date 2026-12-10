@@ -61,6 +61,14 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - 10 Dec: words passed over unheard (two heard words behind) now mark red and fill in on Hifz. Tilawa 2.4.0. Note: the engine's capability list reports the tashkeel classes as "unsupported" on both v3 tiers; that list is informational and Pronunciation Mode still runs, but yellow marks are unproven until a real slip is recited.
 - 10 Dec: preview opens #/2 by default and installs as "Mau'iza 2.0". 12 new portraits; Al-Salimi, Al-Zahrani, Hani Al-Rifai, Al-Banna still without one.
 
+### Recite bar and motion, 10 December
+
+- Recite and Hifz bar after the owner's sample: session mistake count, mistakes a page with accuracy, Mushaf, hide/show text, mistake colours (pen, red when on), start over, microphone.
+- Read words in one solid colour (Safari left some gradient-filled words grey on dark pages).
+- Type sizes on Apple's Dynamic Type scale; Home resume tile concentric with its card.
+- Motion: mistake card exits the way it came; underlines draw in; counts pop; finished-page note; playing year shows moving bars; empty player has a button.
+- Not yet tried on the owner's iPhone.
+
 ### Incident, 9 December
 
 The GitHub account was renamed (NotYousha to theequationexpert) at about 21:26 UTC, which took `notyousha.github.io/mushaf/` (the Play app) offline. The owner renamed it back (now `notyousha`) and the site returned the same build (`e056540`). Lesson: the account name is part of the Play app's URL.
