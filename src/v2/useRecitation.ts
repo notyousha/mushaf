@@ -130,7 +130,13 @@ export function useRecitation(enabled: boolean) {
         await rec.current.start(passage)
         setPhase('listening')
       } catch (err) {
-        setError(err instanceof DOMException && err.name === 'NotAllowedError' ? 'Microphone permission was declined.' : 'The microphone could not be opened.')
+        setError(
+          err instanceof DOMException && err.name === 'NotAllowedError'
+            ? 'Microphone access is off for this app. Allow it in your browser or phone settings, then tap the microphone again.'
+            : err instanceof DOMException && err.name === 'NotFoundError'
+              ? 'No microphone was found. Connect one, or use a phone, then tap the microphone again.'
+              : 'The microphone could not be opened. Close other apps using it, then tap the microphone again.',
+        )
       }
     },
     [phase, load],

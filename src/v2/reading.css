@@ -296,7 +296,8 @@
 .qf {
   position: relative;
   isolation: isolate;
-  --qf-h: calc(100dvh - env(safe-area-inset-top) - 86px - env(safe-area-inset-bottom) - 120px);
+  /* --pg-bottom: the room the page's controls (and the tab bar) take at the bottom, set with the page's padding. */
+  --qf-h: calc(100dvh - env(safe-area-inset-top) - 86px - env(safe-area-inset-bottom) - var(--pg-bottom, 120px));
   height: var(--qf-h);
   display: grid;
   grid-auto-rows: calc(var(--qf-h) / 15);

@@ -2067,6 +2067,7 @@ a.h-count {
 /* Room under the last line for the taller recite and hifz bar, with the page's colour fading in beneath it. */
 .pg-mode-recite .pg-page,
 .pg-mode-hifz .pg-page {
+  --pg-bottom: 140px;
   padding-bottom: calc(env(safe-area-inset-bottom) + 140px);
 }
 .pg-mode-recite::after,
@@ -3312,11 +3313,21 @@ html.is-native .shell .sh-main {
   bottom: calc(env(safe-area-inset-bottom) + 90px);
 }
 .shell.on-page .pg-page {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 186px);
+  --pg-bottom: 160px;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 160px);
 }
 .shell.on-page .pg-mode-recite .pg-page,
 .shell.on-page .pg-mode-hifz .pg-page {
+  --pg-bottom: 214px;
   padding-bottom: calc(env(safe-area-inset-bottom) + 214px);
+}
+/* Narrow phones put the microphone on its own line above the tools. */
+@media (max-width: 359px) {
+  .shell.on-page .pg-mode-recite .pg-page,
+  .shell.on-page .pg-mode-hifz .pg-page {
+    --pg-bottom: 280px;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 280px);
+  }
 }
 /* Tap to read: the tab bar goes down with the page's tools and comes back with them. */
 .shell.on-page .sh-dock {
@@ -3407,4 +3418,11 @@ html.is-native .shell .sh-main {
     filter: none !important;
     scale: none !important;
   }
+}
+
+/* A sheet of settings is read, not glanced at: the thick material, so photos behind never cross its labels
+   (an AI tester found the labels unreadable over Home's photos where the blur was not drawn). */
+.sh-sheet.g-A,
+.sh-sheet.g-B {
+  background: rgba(22, 25, 32, 0.86);
 }
