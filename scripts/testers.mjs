@@ -33,6 +33,22 @@ const PERSONAS = [
   { id: 'aisha', who: 'iPhone 15 Pro Max, light mode, Urdu (Pakistan) locale', engine: webkit, device: devices['iPhone 15 Pro Max'], colorScheme: 'light', locale: 'ur-PK' },
   { id: 'yusuf', who: 'a folded Galaxy Z Fold: 280 px wide, the narrowest phone', engine: chromium, device: { ...devices['Pixel 7'], viewport: { width: 280, height: 653 } } },
   { id: 'maryam', who: 'iPad mini in landscape', engine: webkit, device: devices['iPad Mini landscape'] },
+  // Every iPhone screen in use (owner, 10 Dec). Models newer than Playwright's list reuse the iPhone 15's
+  // Safari profile at their own size in points; iPhone Duo sizes are Apple's pixel specs divided by 3, and
+  // the inner display's is a third-party estimate (669 x 951) until Apple publishes points.
+  ...[
+    ['iphone-se', 'iPhone SE (3rd gen)', devices['iPhone 8']],
+    ['iphone-13-mini', 'iPhone 13 mini', devices['iPhone 13 Mini']],
+    ['iphone-15', 'iPhone 15 / 16', devices['iPhone 15']],
+    ['iphone-15-plus', 'iPhone 15 Plus / 16 Plus', devices['iPhone 15 Plus']],
+    ['iphone-16e', 'iPhone 16e', { ...devices['iPhone 15'], viewport: { width: 390, height: 844 } }],
+    ['iphone-17-pro', 'iPhone 16 Pro / 17 Pro', { ...devices['iPhone 15'], viewport: { width: 402, height: 874 } }],
+    ['iphone-air', 'iPhone Air', { ...devices['iPhone 15'], viewport: { width: 420, height: 912 } }],
+    ['iphone-17-pro-max', 'iPhone 16 Pro Max / 17 Pro Max', { ...devices['iPhone 15'], viewport: { width: 440, height: 956 } }],
+    ['duo-outer', 'iPhone Duo, closed (outer display)', { ...devices['iPhone 15'], viewport: { width: 466, height: 678 } }],
+    ['duo-inner', 'iPhone Duo, open (inner display)', { ...devices['iPhone 15'], viewport: { width: 669, height: 951 } }],
+    ['duo-inner-landscape', 'iPhone Duo, open, turned sideways', { ...devices['iPhone 15'], viewport: { width: 951, height: 669 } }],
+  ].map(([id, who, device]) => ({ id, who, engine: webkit, device })),
 ]
 
 const PAGES = [

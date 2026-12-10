@@ -1102,7 +1102,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
               </p>
             ) : note && <p className="pg-note">{mode === 'recite' ? (pageSurahs.length > 1 ? `Following ${meta(followed).nameEn}, then the next surah. Tap a word to recite another surah on this page.` : 'Recite from any ayah on this page. The words follow your voice.') : 'Recite from memory and each word appears as you say it. Or tap the page for the next word.'}</p>
           )}
-          <div className="pg-ctl-row">
+          <div className={`pg-ctl-row${listening ? ' listening' : ''}`}>
             <div className="pg-ctl-tools">
               <div className="pg-ctl-stats">
                 <span className="pg-chip" aria-label={`${totalMistakes} ${totalMistakes === 1 ? 'mistake' : 'mistakes'} this session`}>

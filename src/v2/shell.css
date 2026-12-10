@@ -3341,3 +3341,70 @@ html.is-native .shell .sh-main {
     translate: none;
   }
 }
+
+/* On light paper the tab bar is light glass, as iOS draws it over a white page, with dark labels. */
+.shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock.g-A,
+.shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock.g-B {
+  background: rgba(252, 248, 240, 0.62);
+  box-shadow: 0 14px 34px rgba(60, 44, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock.g-C {
+  background: #fbf7ef;
+}
+.shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock::before {
+  background: linear-gradient(140deg, #fff, rgba(255, 255, 255, 0.3) 35%, rgba(120, 100, 70, 0.1) 70%, rgba(120, 100, 70, 0.22));
+}
+.shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock .dock-tab {
+  color: #1a1611;
+}
+.shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock .dock-tab.on {
+  color: #000;
+  font-weight: 600;
+}
+.shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock .dock-lens {
+  background: rgba(60, 44, 20, calc(0.1 - 0.07 * var(--lift)));
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, calc(0.7 + 0.3 * var(--lift))),
+    0 calc(10px * var(--lift)) calc(24px * var(--lift)) rgba(60, 44, 20, calc(0.25 * var(--lift)));
+}
+
+/* Listening (the owner's reference video): the tools blur away and the pill glides to the middle of the
+   bar, a little wider; stopping brings the tools back and the pill home. cqw is the row's own width. */
+.pg-ctl-row {
+  container-type: inline-size;
+}
+.pg-ctl-tools {
+  transition:
+    opacity 260ms ease,
+    filter 320ms ease,
+    scale var(--dur-sheet) var(--spring-sheet);
+}
+.pg-ctl-row.listening .pg-ctl-tools {
+  opacity: 0;
+  filter: blur(8px);
+  scale: 0.9;
+  pointer-events: none;
+}
+.pg-ctl .listen-pill {
+  transition:
+    translate var(--dur-sheet) var(--spring-sheet),
+    width var(--dur-sheet) var(--spring-sheet),
+    scale var(--dur-press) var(--spring-press);
+}
+.pg-ctl-row.listening .listen-pill {
+  width: 170px;
+  translate: calc(85px - 50cqw) 0;
+}
+[dir='rtl'] .pg-ctl-row.listening .listen-pill {
+  translate: calc(50cqw - 85px) 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-ctl-tools,
+  .pg-ctl .listen-pill {
+    transition: opacity 200ms ease;
+  }
+  .pg-ctl-tools {
+    filter: none !important;
+    scale: none !important;
+  }
+}

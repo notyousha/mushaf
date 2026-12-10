@@ -24,7 +24,7 @@ const project = (v: number, rate = 0.99) => ((v / 1000) * rate) / (1 - rate)
 export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: DockTab[]; active: number; onPick?: (i: number) => void; className?: string }) {
   const bar = useRef<HTMLDivElement>(null)
   const lens = useRef<HTMLDivElement>(null)
-  const st = useRef({ x: 0, v: 0, target: 0, w: 0, lift: 0, held: false, raf: 0, ready: false })
+  const st = useRef({ x: 0, v: 0, target: 0, w: 0, lift: 0, held: false, raf: 0, ready: false, rtl: false })
   const drag = useRef<{ id: number; x0: number; lens0: number; moved: boolean; hist: { x: number; t: number }[] } | null>(null)
   const swallowClick = useRef(false)
 
@@ -75,12 +75,15 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
     const b = bar.current
     if (!b) return
     st.current.w = (b.clientWidth - 12) / tabs.length
+    st.current.rtl = getComputedStyle(b).direction === 'rtl'
   }
+  // The lens moves in left-to-right pixels; in Arabic and Urdu the first tab sits at the right end.
+  const slot = (i: number) => (st.current.rtl ? tabs.length - 1 - i : i)
 
   useLayoutEffect(() => {
     measure()
     const s = st.current
-    s.target = active * s.w
+    s.target = slot(active) * s.w
     if (!s.ready || reduced()) {
       s.x = s.target
       s.ready = true
@@ -94,7 +97,7 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
     const ro = new ResizeObserver(() => {
       measure()
       const s = st.current
-      s.target = active * s.w
+      s.target = slot(active) * s.w
       if (!s.raf) {
         s.x = s.target
         paint()
@@ -156,8 +159,9 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
     const b = d.hist[d.hist.length - 1]
     const v = b.t > a.t ? ((b.x - a.x) / (b.t - a.t)) * 1000 : 0
     s.v = v
-    const i = indexAt(s.x + project(v))
-    s.target = i * s.w
+    const at = indexAt(s.x + project(v))
+    const i = slot(at)
+    s.target = at * s.w
     swallowClick.current = true
     run()
     if (i !== active) (onPick ? onPick(i) : (location.hash = tabs[i].href))
