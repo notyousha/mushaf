@@ -36,11 +36,6 @@ const MOSQUES = {
       // Twelve surahs sit far from this item's own median, which is what a
       // shifted or mixed item looks like rather than a fast reciter.
       1430: 'twelve surahs disagree with the item\'s own pace',
-      // Reported by a listener as a different reciter. The audio is a normal
-      // length and duplicates nothing, so nothing here could have caught it,
-      // and top4top — where the independent copy lives — is unreachable from
-      // some networks, this one included. An ear beats an unverifiable claim.
-      1443: 'a listener reports this is not the Grand Mosque recitation',
     },
   },
   madinah: {
@@ -86,6 +81,13 @@ const OVERRIDES = {
   // matches Mecca1441 to the second against 79 for a true duplicate, and 002
   // is the largest file. 64 kbps, below the 128 of the rest.
   'madinah-1441': 'trtel-alquran-tarawih-1441',
+  // Mecca1443 is not the Grand Mosque (a listener's report; it matches the
+  // Madinah 1443 recording to the second on four surahs). This item is from
+  // haramain.com's own archive of Haramain prayers, added 13 May 2022: 114
+  // surahs, 002 the largest, no surah within 1 s of Nabawi1443 and none of any
+  // published year; three short surahs only match Mecca1443. Roster still from
+  // Mecca1443's description, the usual shape (see yearData).
+  'makkah-1443': 'MakkahTaraweeh1443',
 }
 
 const imams = JSON.parse(readFileSync('data/imams.json', 'utf8'))

@@ -76,7 +76,7 @@ describe('the mosque years', () => {
         // The item prefix is the archive's capitalisation, the year is
         // appended, and the file is zero-padded to three digits.
         expect(s.url, `${r.id}:${s.surah}`).toMatch(
-          /^https:\/\/archive\.org\/download\/(Mecca|Nabawi)\d{4}\/\d{3}\.mp3$/,
+          /^https:\/\/archive\.org\/download\/((Mecca|Nabawi)\d{4}|MakkahTaraweeh1443)\/\d{3}\.mp3$/,
         )
       }
     }
@@ -179,10 +179,19 @@ describe('the mosque years', () => {
 describe('years withheld for cause', () => {
   it('withholds the Makkah years that failed a check', () => {
     const gone = excludedYears('makkah')
-    for (const y of [1416, 1430, 1443]) {
+    for (const y of [1416, 1430]) {
       expect(gone[y], `makkah ${y}`).toBeTruthy()
       expect(of('makkah').some((r) => r.year === y), `makkah ${y} must not ship`).toBe(false)
     }
+  })
+
+  // Mecca1443 was withheld as the wrong recitation; the year ships from haramain.com's item instead.
+  it('serves Makkah 1443 from its own item, and Madinah 1441 through the Worker', () => {
+    const haram = of('makkah').find((r) => r.year === 1443)
+    expect(haram?.surahs[1].url).toBe('https://archive.org/download/MakkahTaraweeh1443/002.mp3')
+    expect(excludedYears('makkah')[1443]).toBeUndefined()
+    const nabawi = of('madinah').find((r) => r.year === 1441)
+    expect(nabawi?.surahs[1].url).toBe('https://mushaf-audio.mushaftarteel.workers.dev/nabawi/1441/2.mp3')
   })
 
   it('withholds the Madinah years that failed a check', () => {

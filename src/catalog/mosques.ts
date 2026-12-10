@@ -50,7 +50,17 @@ const ARCHIVE = 'https://archive.org/download'
  * metadata rather than built from the surah number. That is a lookup, which is
  * what the Worker is for. One year of thirty-three.
  */
-const NEEDS_PROXY = new Set(['nabawi-1446'])
+const NEEDS_PROXY = new Set([
+  'nabawi-1446',
+  // Nabawi1441 holds the Makkah recording; the Worker serves the real Madinah 1441 (its ITEM_OVERRIDES).
+  'nabawi-1441',
+])
+
+/**
+ * Years whose audio is in an item named otherwise, with files still named 001..114, so no lookup is needed.
+ * Makkah 1443: Mecca1443 is not the Grand Mosque; scripts/build-mosque-years.mjs gives the evidence.
+ */
+const ITEMS: Record<string, string> = { 'haram-1443': 'MakkahTaraweeh1443' }
 
 export type Place = 'makkah' | 'madinah'
 
@@ -259,7 +269,7 @@ function toReciter(place: Place, row: YearRow): Reciter {
       surah: i + 1,
       url: NEEDS_PROXY.has(`${m.route}-${row.year}`)
         ? `${WORKER}/${m.route}/${row.year}/${i + 1}.mp3`
-        : `${ARCHIVE}/${m.item}${row.year}/${String(i + 1).padStart(3, '0')}.mp3`,
+        : `${ARCHIVE}/${ITEMS[`${m.route}-${row.year}`] ?? m.item + row.year}/${String(i + 1).padStart(3, '0')}.mp3`,
       fallbackUrl: null,
       bytes,
       ...voiceFields(place, row.year, i + 1),
