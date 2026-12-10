@@ -1,5 +1,6 @@
 import { getAudio } from '../db/audio'
 import { savePosition } from '../db/prefs'
+import { directUrl, learnNode } from './directHost'
 import {
   clearPosition,
   noteFact,
@@ -285,7 +286,12 @@ export class PlayerEngine {
       this.objectUrl = URL.createObjectURL(saved)
       candidates.push({ src: this.objectUrl, mode: 'offline' })
     }
-    if (streamUrl) candidates.push({ src: streamUrl, mode: 'streaming' })
+    if (streamUrl) {
+      const direct = directUrl(streamUrl)
+      if (direct) candidates.push({ src: direct, mode: 'streaming' })
+      else learnNode(streamUrl)
+      candidates.push({ src: streamUrl, mode: 'streaming' })
+    }
     if (fallbackUrl && fallbackUrl !== streamUrl) {
       candidates.push({ src: fallbackUrl, mode: 'streaming' })
     }
