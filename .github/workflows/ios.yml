@@ -1,0 +1,58 @@
+# Builds the iOS wrapper (ios/) into an UNSIGNED .ipa on a Mac runner and
+# uploads it as an artifact. SideStore signs and installs it on the phone with a
+# free Apple ID (see ios/README.md), so no Apple credentials live here.
+#
+# Manual only: it is not part of the rebuild gate and costs Mac-runner minutes.
+name: iOS build
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Xcode 26
+        run: |
+          ls /Applications | grep -i Xcode || true
+          sudo xcode-select -s /Applications/Xcode_26.6.app 2>/dev/null \
+            || sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | tail -1)" 2>/dev/null || true
+          xcodebuild -version
+          xcrun -sdk iphoneos --show-sdk-version
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build unsigned
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project AlMauiza.xcodeproj \
+            -scheme AlMauiza \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package the .ipa
+        working-directory: ios
+        run: |
+          APP=$(find build/Build/Products -maxdepth 2 -name "*.app" -type d | head -1)
+          echo "app: $APP"
+          rm -rf Payload && mkdir Payload
+          cp -R "$APP" Payload/
+          ipa="AlMauiza.ipa"
+          (cd . && zip -r -q "$ipa" Payload)
+          ls -lh "$ipa"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlMauiza-ipa
+          path: ios/AlMauiza.ipa
+          if-no-files-found: error

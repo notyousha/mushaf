@@ -1,0 +1,33 @@
+# XcodeGen spec for the Mac/CI build path (.github/workflows/ios.yml). Generates
+# AlMauiza.xcodeproj from the shared Swift sources, so GitHub's Mac runners can
+# compile it and emit an unsigned .ipa for SideStore. The xtool files
+# (Package.swift, xtool.yml) are the alternative no-Mac path; both share Sources/.
+name: AlMauiza
+options:
+  bundleIdPrefix: com.almauiza
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+targets:
+  AlMauiza:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/AlMauiza
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: Al Mauiza
+        CFBundleName: Al Mauiza
+        UILaunchScreen: {}
+        NSMicrophoneUsageDescription: Al Mauiza listens while you recite, on your device only. Nothing is recorded or sent anywhere.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.almauiza.quran
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "6.0"
