@@ -1,0 +1,73 @@
+name: Recite on real audio
+
+# The real recognition model (the one the phone downloads) on real recitations
+# of page 604 (al-Ikhlas, al-Falaq, an-Nas back to back), through the worker's
+# own follower: tests/recite-real.test.ts. Shows whether Recite and Hifz move
+# from one surah to the next and hear each one. Report in the job summary.
+on:
+  push:
+    branches: [rebuild]
+    paths:
+      - 'src/recite/**'
+      - 'tests/recite-real.test.ts'
+      - '.github/workflows/recite.yml'
+  workflow_dispatch:
+
+jobs:
+  page-604:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Model (checked against its published sha256)
+        run: |
+          mkdir -p node_modules/.cache/recite
+          curl -sSfL --retry 3 -o node_modules/.cache/recite/model.onnx \
+            https://github.com/yazinsai/tilawa/releases/download/models-v3/tilawa-v3-lite-c16-l256-int8-1.onnx
+          echo "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a  node_modules/.cache/recite/model.onnx" | sha256sum -c
+      - name: Audio of surahs 112 to 114, from the app's own catalogue
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          mkdir -p "$RUNNER_TEMP/audio"
+          for id in afasy husary sudais; do
+            for s in 112 113 114; do
+              url=$(jq -r --arg id "$id" --argjson s "$s" '.reciters[] | select(.id == $id) | .surahs[] | select(.surah == $s) | .url' data/catalog.json)
+              curl -sSfL --retry 3 -o "$RUNNER_TEMP/audio/$id-$s.mp3" "$url"
+            done
+            ffmpeg -loglevel error -y -i "concat:$RUNNER_TEMP/audio/$id-112.mp3|$RUNNER_TEMP/audio/$id-113.mp3|$RUNNER_TEMP/audio/$id-114.mp3" \
+              -ac 1 -ar 16000 -f f32le "$RUNNER_TEMP/audio/$id-604.f32"
+          done
+      - name: Listen
+        env:
+          RECITE_AUDIO: ${{ runner.temp }}/audio
+          RECITE_REPORT: ${{ runner.temp }}/recite-report.json
+        run: npx vitest run tests/recite-real.test.ts
+      - name: Report
+        if: always()
+        run: |
+          f="$RUNNER_TEMP/recite-report.json"
+          [ -f "$f" ] || { echo "No report." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          {
+            echo "### Page 604 on the real engine"
+            echo
+            echo "Hold = seconds of audio kept while one surah's session closes (0 = dropped, as before)."
+            echo
+            echo "| Reciter | Hold | Audio | Moved on (surah at s) | Heard 112 | Heard 113 | Heard 114 | Mistakes shown | Errors |"
+            echo "|---|---|---|---|---|---|---|---|---|"
+            jq -r '.[] | "| \(.id) | \(.holdMaxS) | \(.seconds) s | \([.moved[] | "\(.surah) at \(.atS)"] | join(", ")) | \(.heard["112"].heard)/\(.heard["112"].of) | \(.heard["113"].heard)/\(.heard["113"].of) | \(.heard["114"].heard)/\(.heard["114"].of) | \([.mistakes[] | "\(.kind) \(.key)"] | join(", ")) | \(.errors | length) |"' "$f"
+            echo
+            echo "Words not heard:"
+            echo
+            jq -r '.[] | "- \(.id), hold \(.holdMaxS): \([.heard[] | .missed[]] | join(" "))"' "$f"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recite-report
+          path: ${{ runner.temp }}/recite-report.json
+          if-no-files-found: ignore

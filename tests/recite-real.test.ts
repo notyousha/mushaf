@@ -1,0 +1,139 @@
+// @vitest-environment node
+/**
+ * The real recognition engine (Tilawa v3 lite, the model the phone downloads) on real recitations of page 604,
+ * al-Ikhlas, al-Falaq and an-Nas played back to back, through the worker's own follower and the page's own rule
+ * for moving on. The mocked tests (v2-recitation) cannot show what the engine does at the end of a surah or while
+ * one session closes and the next opens; this does.
+ *
+ * Runs only where the model and the audio are present: `.github/workflows/recite.yml` fetches both. Audio is
+ * `<id>-604.f32` (16 kHz mono float32) in $RECITE_AUDIO. It is paced at RECITE_SPEED times real time (default 2),
+ * so a switch happens while audio is still arriving, as it does from a microphone.
+ */
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { MODEL_REGISTRY, createEngine, loadReferenceIndex, ortBackend, type Engine } from '@tilawa/core'
+import phrases from '@tilawa/core/assets/phrases-v1.json'
+import { createFollower, type Passage } from '../src/recite/follow'
+import type { ReciteEvent } from '../src/recite/events'
+
+const MODEL = 'node_modules/.cache/recite/model.onnx'
+const AUDIO = process.env.RECITE_AUDIO ?? ''
+const SPEED = Number(process.env.RECITE_SPEED ?? 2)
+const runs = AUDIO && existsSync(MODEL) && existsSync(AUDIO) ? readdirSync(AUDIO).filter((f) => f.endsWith('-604.f32')) : []
+
+/**
+ * PageScreen's rule for moving on (src/v2/screens/PageScreen.tsx, the effect after `follow`), copied: the next
+ * surah on the page once the last word of the followed one on this page has been heard. Keep the two alike.
+ */
+function nextSurah(keys: readonly string[], followed: number, heard: ReadonlySet<string>): number | null {
+  const surahs = [...new Set(keys.map((k) => Number(k.split(':')[0])))]
+  const next = surahs[surahs.indexOf(followed) + 1]
+  const last = [...keys].reverse().find((k) => k.startsWith(`${followed}:`))
+  return next !== undefined && last && heard.has(last) ? next : null
+}
+
+/** Page 604's word keys in order, from the printed layout, as PageScreen gets them. */
+function pageKeys(page: number): string[] {
+  const layout = JSON.parse(readFileSync('data/mushaf-layout.json', 'utf8')) as { pages: { w: string[][] }[][] }
+  return layout.pages[page - 1].flatMap((l) => l.w.map((w) => w[1]).filter(Boolean))
+}
+
+async function loadEngine(): Promise<Engine> {
+  const ort = await import('onnxruntime-web/wasm')
+  ort.env.wasm.wasmPaths = resolve('node_modules/onnxruntime-web/dist') + '/'
+  ort.env.wasm.numThreads = 1
+  const tier = MODEL_REGISTRY.tiers.find((t) => t.tier === 'lite')!
+  const backend = await ortBackend(ort as never, new Uint8Array(readFileSync(MODEL)), 'onnxruntime-web/wasm', { executionProviders: ['wasm'] })
+  const reference = JSON.parse(readFileSync('node_modules/@tilawa/core/assets/ref-v3.json', 'utf8'))
+  return createEngine({ reference: loadReferenceIndex(reference), phrases: phrases as never, model: { manifest: tier.manifest as never, backend, supported: tier.supported as never } })
+}
+
+type Report = {
+  id: string
+  holdMaxS: number
+  seconds: number
+  /** Audio time at which the page moved on to each surah. */
+  moved: { surah: number; atS: number }[]
+  /** Share of each surah's words on the page heard (locked) by the end. */
+  heard: Record<number, { of: number; heard: number; missed: string[] }>
+  mistakes: { key: string; kind: string }[]
+  errors: string[]
+}
+
+/** One listening run, as the page drives it: start on the first surah, move on when its last word is heard. */
+async function listen(engine: Engine, id: string, pcm: Float32Array, holdMaxS: number): Promise<Report> {
+  const keys = pageKeys(604)
+  const passageOf = (s: number): Passage => {
+    const first = keys.find((k) => k.startsWith(`${s}:`))!
+    return { surah: s, fromAyah: Number(first.split(':')[1]), toAyah: Math.max(...keys.filter((k) => k.startsWith(`${s}:`)).map((k) => Number(k.split(':')[1]))) }
+  }
+  const heard = new Set<string>()
+  const mistakes = new Map<string, { key: string; kind: string }>()
+  const errors: string[] = []
+  const moved: Report['moved'] = []
+  let followed = Number(keys[0].split(':')[0])
+  let audioS = 0
+  // useRecitation's handling of the same events.
+  const f = createFollower(
+    engine,
+    (e: ReciteEvent) => {
+      if (e.type === 'position' && e.state === 'locked' && e.key) {
+        heard.add(e.key)
+        for (const w of e.withdrawn) heard.delete(w)
+        const next = nextSurah(keys, followed, heard)
+        if (next !== null) {
+          followed = next
+          moved.push({ surah: next, atS: +audioS.toFixed(2) })
+          void f.retarget(passageOf(next))
+        }
+      } else if (e.type === 'mistake') {
+        if (e.status === 'confirmed') mistakes.set(e.id, { key: e.key, kind: e.kind })
+        else if (e.status === 'resolved' || e.status === 'uncertain') mistakes.delete(e.id)
+      } else if (e.type === 'error') errors.push(e.message)
+    },
+    holdMaxS,
+  )
+  await f.start(passageOf(followed))
+  const chunk = 640 // 40 ms at 16 kHz, as the microphone tap sends
+  const t0 = performance.now()
+  for (let i = 0; i < pcm.length; i += chunk) {
+    f.push(pcm.slice(i, i + chunk), 16000)
+    audioS = (i + chunk) / 16000
+    const due = (audioS * 1000) / SPEED - (performance.now() - t0)
+    if (due > 0) await new Promise((r) => setTimeout(r, due))
+  }
+  await f.idle()
+  await f.stop()
+  const bySurah: Report['heard'] = {}
+  for (const k of keys) {
+    const s = Number(k.split(':')[0])
+    bySurah[s] ??= { of: 0, heard: 0, missed: [] }
+    bySurah[s].of++
+    if (heard.has(k)) bySurah[s].heard++
+    else bySurah[s].missed.push(k)
+  }
+  return { id, holdMaxS, seconds: +(pcm.length / 16000).toFixed(1), moved, heard: bySurah, mistakes: [...mistakes.values()], errors }
+}
+
+describe.skipIf(!runs.length)('real engine on page 604, three surahs back to back', () => {
+  it('moves on to each surah and hears its words', { timeout: 30 * 60_000 }, async () => {
+    const engine = await loadEngine()
+    const reports: Report[] = []
+    for (const file of runs) {
+      const id = file.replace('-604.f32', '')
+      const b = readFileSync(join(AUDIO, file))
+      const pcm = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4)
+      // As shipped, and with audio during a switch dropped (as before 11 December), for comparison.
+      reports.push(await listen(engine, id, pcm, 20))
+      reports.push(await listen(engine, id, pcm, 0))
+    }
+    writeFileSync(process.env.RECITE_REPORT ?? 'recite-report.json', JSON.stringify(reports, null, 2))
+    for (const r of reports) console.log(JSON.stringify(r))
+    for (const r of reports.filter((r) => r.holdMaxS > 0)) {
+      expect(r.errors, r.id).toEqual([])
+      expect(r.moved.map((m) => m.surah), r.id).toEqual([113, 114])
+      for (const [s, h] of Object.entries(r.heard)) expect(h.heard / h.of, `${r.id} surah ${s}`).toBeGreaterThanOrEqual(0.9)
+    }
+  })
+})

@@ -6,19 +6,17 @@
  * createTilawa wrapper, which this file never imports.
  */
 import * as ort from 'onnxruntime-web/wasm'
-import { MODEL_REGISTRY, REFERENCE, createEngine, fetchModel, loadReferenceIndex, ortBackend, withBase, type Engine, type EngineEvent, type ModelStorage, type TilawaSession } from '@tilawa/core'
+import { MODEL_REGISTRY, REFERENCE, createEngine, fetchModel, loadReferenceIndex, ortBackend, withBase, type Engine, type ModelStorage } from '@tilawa/core'
 import phrases from '@tilawa/core/assets/phrases-v1.json'
-import { toKey } from './keys'
+import { createFollower, type Follower } from './follow'
 import type { ReciteCommand, ReciteEvent } from './events'
 
 declare const self: DedicatedWorkerGlobalScope
 const post = (e: ReciteEvent) => self.postMessage(e)
 
 let engine: Engine | null = null
-let session: TilawaSession | null = null
+let follower: Follower | null = null
 let port: MessagePort | null = null
-/** Counts sessions, so a mistake's id stays unique when one listening run follows several surahs. */
-let gen = 0
 
 /** Model and reference bytes in the Cache API, so the second visit loads offline. */
 function cacheStorage(name: string): ModelStorage {
@@ -114,53 +112,14 @@ async function load(base: string, cache: string) {
   post({ type: 'ready', loadMs: Math.round(performance.now() - t0), backend: backend.name })
 }
 
-const KIND = { wrong_word: 'wrong', omitted_word: 'omitted', added_word: 'added', skipped_passage: 'skipped', short_vowel: 'harakat', missing_shadda: 'harakat' } as const
-/*
- * Tashkeel: the engine's Pronunciation Mode, limited to a changed short vowel and a dropped shadda. Off by
- * default in the engine; on a clean Al-Husary Al-Mulk 1-5 it raised nothing (checked 10 Dec 2026), and a
- * judgment on unclear audio ends `uncertain`, which is never shown.
- */
-const POLICY = { pronunciation: { classes: ['short_vowel', 'missing_shadda'] } } as const
-
-function relay(e: EngineEvent, g: number) {
-  if (e.type === 'position') {
-    const top = e.observed[e.observed.length - 1]
-    post({
-      type: 'position',
-      key: toKey(top?.word),
-      expectedKey: toKey(e.expected),
-      state: e.state,
-      confidence: top?.confidence ?? 0,
-      timeMs: e.timeMs,
-      withdrawn: (e.withdrawn ?? []).map((w) => toKey(w)!),
-    })
-  } else if (e.type === 'checker') {
-    const kind = KIND[e.errorClass as keyof typeof KIND]
-    // "suspected" is the engine's working state, not for display; it becomes "due" when a word is still owed.
-    if (!kind || (e.state === 'suspected' && !e.due)) return
-    post({ type: 'mistake', id: `${g}-${e.id}`, status: e.state === 'suspected' ? 'due' : (e.state as 'confirmed' | 'resolved' | 'uncertain'), kind, key: toKey(e.location)!, confidence: e.confidence, timeMs: e.timeMs, expected: e.expected, observed: e.observed })
-  }
-}
-
-function begin(p: { surah: number; fromAyah: number; toAyah: number }) {
-  const s = engine!.startMemorization({ surah: p.surah, fromAyah: p.fromAyah, toAyah: p.toAyah }, POLICY)
-  const g = ++gen
-  // A session being closed may still settle mistakes, which are worth keeping; its positions would pull the bubble back.
-  s.subscribe((e) => (e.type !== 'position' || session === s) && relay(e, g))
-  session = s
-}
-
 function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
   if (!engine) throw new Error('The model is not loaded')
-  begin(cmd)
+  port?.close()
+  follower ??= createFollower(engine, post)
+  follower.start(cmd).catch((err: unknown) => post({ type: 'error', stage: 'inference', message: String(err) }))
   port = cmd.port
-  let audioMs = 0
-  let computeMs = 0
-  let lastStats = 0
   let lastLevel = 0
   port.onmessage = (m: MessageEvent<{ pcm: Float32Array; rate: number }>) => {
-    const s = session
-    if (!s) return
     const { pcm, rate } = m.data
     const now = performance.now()
     if (now - lastLevel > 90) {
@@ -169,44 +128,14 @@ function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
       for (let i = 0; i < pcm.length; i++) sum += pcm[i] * pcm[i]
       post({ type: 'level', db: 10 * Math.log10(sum / pcm.length || 1e-10) })
     }
-    audioMs += (pcm.length / rate) * 1000
-    s.pushAudio(pcm, rate).then(
-      () => {
-        computeMs += performance.now() - now
-        if (performance.now() - lastStats > 1000) {
-          lastStats = performance.now()
-          post({ type: 'stats', audioMs, computeMs })
-        }
-      },
-      (err: unknown) => {
-        if (session === s) post({ type: 'error', stage: 'inference', message: String(err) })
-      },
-    )
+    follower?.push(pcm, rate)
   }
 }
 
-/** Switches run one after another, so a quick second tap is not lost while the first session closes. */
-let switching = Promise.resolve()
-
-/** The same microphone, another surah: the old session ends first, and audio in that moment is dropped. */
-async function retarget(cmd: Extract<ReciteCommand, { type: 'retarget' }>) {
-  const old = session
-  if (!engine || !old) return
-  session = null
-  await old.end().catch(() => {})
-  old.dispose()
-  if (port) begin(cmd)
-}
-
 async function stop() {
-  const s = session
-  session = null
   port?.close()
   port = null
-  if (!s) return
-  await s.end().catch(() => {})
-  s.dispose()
-  post({ type: 'ended' })
+  await follower?.stop()
 }
 
 self.onmessage = async (m: MessageEvent<ReciteCommand>) => {
@@ -215,7 +144,7 @@ self.onmessage = async (m: MessageEvent<ReciteCommand>) => {
     if (cmd.type === 'load') await load(cmd.base, cmd.cache)
     else if (cmd.type === 'start') start(cmd)
     else if (cmd.type === 'stop') await stop()
-    else if (cmd.type === 'retarget') await (switching = switching.then(() => retarget(cmd)))
+    else if (cmd.type === 'retarget') await follower?.retarget(cmd)
   } catch (err) {
     post({ type: 'error', stage: cmd.type === 'load' ? 'load' : 'inference', message: err instanceof Error ? err.message : String(err) })
   }
