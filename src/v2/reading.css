@@ -7,7 +7,9 @@
 }
 .rp-line {
   display: flex;
-  align-items: center;
+  /* Baseline, not centre: WebKit gives some words (and a lone waqf sign) a taller box than their
+     neighbours, and centring each box moved those words up or down off the line. */
+  align-items: baseline;
   justify-content: space-between;
   white-space: nowrap;
 }
@@ -17,6 +19,7 @@
 }
 .rp-header {
   position: relative;
+  align-items: center;
   justify-content: center;
   font-family: var(--font-quran);
   font-size: 16px;
@@ -59,6 +62,7 @@
   transition: color 300ms ease;
 }
 .rp-marker {
+  align-self: center;
   display: inline-grid;
   place-items: center;
   min-width: 30px;
