@@ -42,7 +42,10 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   const [timings, setTimings] = useState<Timings | null>(null)
   const [size, setSize] = useState(() => Number(localStorage.getItem(SIZE_KEY)) || 20)
   const [mark, setMark] = useState(() => Number(localStorage.getItem(BOOKMARK_KEY)) || 0)
-  const [paper, setPaper] = useState<PaperId>(() => PAPERS.find((x) => x.id === localStorage.getItem(PAPER_KEY))?.id ?? 'cream')
+  // Never chosen: follow the phone's light or dark setting. Reading, Recite and Hifz all share the one paper.
+  const [paper, setPaper] = useState<PaperId>(
+    () => PAPERS.find((x) => x.id === localStorage.getItem(PAPER_KEY))?.id ?? (typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'cream'),
+  )
   const [panel, setPanel] = useState<'closed' | 'open' | 'closing'>('closed')
   const closePanel = () => setPanel((p) => (p === 'open' ? 'closing' : p))
   const pickSize = (n: number) => {
@@ -185,12 +188,13 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
           ? 'Loading the recognition model…'
           : `Downloading the recognition model: ${Math.round(voice.progress * 100)}%`
         : '')
-  const night = mode === 'hifz'
-  const dim = !night && PAPERS.find((x) => x.id === paper)!.dim
+  const dim = PAPERS.find((x) => x.id === paper)!.dim
+  // Hifz used to be always dark; it now takes the reader's paper, and its night styling only on a dark one.
+  const night = mode === 'hifz' && dim
   const bookmarkOn = mark === page
 
   return (
-    <div className={`pg pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}`} data-paper={night ? undefined : paper}>
+    <div className={`pg pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}`} data-paper={paper}>
       <div
         className={`pg-page${partnerLines ? ' pg-spread' : ''}`}
         dir={partnerLines ? 'rtl' : undefined}
