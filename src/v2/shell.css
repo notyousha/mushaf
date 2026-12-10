@@ -8,6 +8,14 @@
   max-width: 560px;
   margin: 0 auto;
 }
+/* Full-screen surfaces (the Mushaf, the player, the challenge) own the whole window; their content centres itself. */
+.shell:not(.docked) .sh-main {
+  max-width: none;
+}
+/* Under everything: a backdrop blur that reaches the window's edge samples this, and it was the default white. */
+html:has(.v2.shell) {
+  background: #0a0c10;
+}
 .shell.docked .sh-main {
   padding-bottom: calc(env(safe-area-inset-bottom) + 110px);
 }

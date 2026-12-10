@@ -32,6 +32,8 @@ type Props = {
 const META = surahMeta as { surah: number; name: string }[]
 const BASE = 20 // px, matches --t-quran
 const GAP = 6 // minimum px between words, so harakat never touch
+// The surah band's cartouche: the name's room, as a share of the band's width (its straight inner run, 0.41).
+const CARTOUCHE = 0.4
 
 type Row =
   | { n: number; kind: 'header'; surah: number }
@@ -125,6 +127,17 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
       return { x, y, w, h, jump: jumped ? b!.jump + 1 : (b?.jump ?? 0), jumped }
     })
   }, [current, fontsReady, fit, page, base])
+
+  // A long surah name (al-Mutaffifin is ~7.8em) would run past the cartouche on a phone: scale it down to fit.
+  useLayoutEffect(() => {
+    if (!fontsReady || !root.current) return
+    for (const span of root.current.querySelectorAll<HTMLElement>('.rp-header span')) {
+      span.style.fontSize = ''
+      const room = span.parentElement!.clientWidth * CARTOUCHE
+      const fs = parseFloat(getComputedStyle(span).fontSize)
+      if (span.offsetWidth > room) span.style.fontSize = `${Math.floor(((fs * room) / span.offsetWidth) * 10) / 10}px`
+    }
+  }, [fontsReady, page, base])
 
   return (
     <div className={`rp${night ? ' rp-night' : ''}${quick ? ' rp-quick' : ''}`} ref={root}>
