@@ -156,6 +156,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898208+github-actions[bot]@users.noreply.github.com'
           git add "data/timings-$RECITER.json"
+          if [ -f scripts/align/refused.json ]; then git add scripts/align/refused.json; fi
           if git diff --cached --quiet; then echo 'nothing new'; exit 0; fi
           git commit -m "Timings: $RECITER, forced alignment on Actions (run $GITHUB_RUN_ID)"
           # Another session commits to rebuild too: rebase and retry, never force.

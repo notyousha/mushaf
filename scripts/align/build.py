@@ -34,6 +34,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 PART_DIR = os.path.join('.cache', 'timings')
 MOSQUE = re.compile(r'^(haram|nabawi)-(\d{4})$')
+# Surahs ctc.py refused as too large for forced_align, learned from real runs
+# and committed by the workflow, so no run downloads them again.
+REFUSED = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'refused.json')
+# Roughly the model's vocabulary: letters, harakat, small marks, waqf signs.
+# Tatweel (U+0640) is dropped by ctc.normalise, so it is excluded here too.
+TOKEN = re.compile('[\u0621-\u063A\u0641-\u0653\u0670\u0671\u06D6-\u06DC\u06E9]')
 
 
 def align_surah(path, surah, words):
@@ -164,6 +170,54 @@ def seed(reciter, part_dir):
             json.dump({str(a): v for a, v in verses}, io.open(part, 'w', encoding='utf-8'))
 
 
+def refused(reciter):
+    if not os.path.exists(REFUSED):
+        return {}
+    return json.load(io.open(REFUSED, encoding='utf-8')).get(reciter, {})
+
+
+def too_large(reciter):
+    """
+    Surahs of a mosque year whose trellis would exceed ctc.py's limit, from
+    the durations data/mosque-years.json already holds. Studio durations are
+    not known before download, so those are learned instead (REFUSED).
+    """
+    m = MOSQUE.match(reciter)
+    if not m:
+        return set()
+    from words import load_words
+
+    doc = json.load(io.open('data/mosque-years.json', encoding='utf-8'))
+    row = next(r for r in doc['mosques']['makkah' if m[1] == 'haram' else 'madinah'] if r['year'] == int(m[2]))
+    words = load_words()
+    limit = float(os.environ.get('ALIGN_TRELLIS_GB', '9')) * 1e9
+    out = set()
+    for i, secs in enumerate(row['secs']):
+        if not secs or i + 1 not in words:
+            continue
+        tokens = sum(len(TOKEN.findall(w)) for ws in words[i + 1].values() for w in ws)
+        if secs * 50 * (2 * tokens + 1) > limit:
+            out.add(i + 1)
+    return out
+
+
+def remember_refusals(reciter, part_dir):
+    """Record trellis refusals from this run's stats in REFUSED."""
+    found = {}
+    for name in os.listdir(part_dir):
+        if name.startswith('stats-') and name.endswith('.jsonl'):
+            for line in io.open(os.path.join(part_dir, name), encoding='utf-8'):
+                row = json.loads(line) if line.strip() else {}
+                if str(row.get('error', '')).startswith('trellis'):
+                    found[str(row['surah'])] = row['error']
+    if not found:
+        return
+    doc = json.load(io.open(REFUSED, encoding='utf-8')) if os.path.exists(REFUSED) else {}
+    doc.setdefault(reciter, {}).update(found)
+    json.dump(doc, io.open(REFUSED, 'w', encoding='utf-8'), indent=1, sort_keys=True)
+    print(f'recorded {len(found)} refused surahs in scripts/align/refused.json')
+
+
 def plan(todo, size, n):
     """
     Longest surah onto the lightest shard, so shards finish together; each
@@ -228,7 +282,8 @@ def main():
         return os.path.join(part_dir, f'{surah:03d}.json')
 
     if shards:
-        todo = [s for s in wanted if s in size and not os.path.exists(part_of(s))]
+        skip = {int(k) for k in refused(reciter)} | too_large(reciter)
+        todo = [s for s in wanted if s in size and s not in skip and not os.path.exists(part_of(s))]
         print(json.dumps(plan(todo, size, shards)))
         return
 
@@ -279,6 +334,8 @@ def main():
         surahs[str(n)] = [[int(a), v] for a, v in sorted(data.items(), key=lambda kv: int(kv[0]))]
 
     summarise(part_dir)
+    if merge:
+        remember_refusals(reciter, part_dir)
     # An empty file is worse than no file: the app reads it, finds a timings
     # source for the reciter, and then highlights nothing. That is exactly the
     # bug this project already shipped once, from a run that failed on every
