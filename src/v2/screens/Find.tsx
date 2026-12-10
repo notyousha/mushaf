@@ -6,7 +6,7 @@ import type { Reciter } from '../../catalog/types'
 import { lsKey } from '../../storage/ns'
 import { Glass } from '../glass'
 import { PLACES2, imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
-import { Chevron, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, type Player } from './common'
+import { Chevron, Name, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
 
 // ——— Photos: on unless the reader turns them off (Settings) ———
 
@@ -49,7 +49,7 @@ export function Avatar({ person, size, round = true, tint }: { person: Pick<Pers
     )
   }
   return (
-    <span className="fd-av fd-av-ar" aria-hidden="true" dir="rtl" style={{ ...style, background: tint ?? tintOf(person.id), fontSize: size < 80 ? Math.max(11, size * 0.3) : size * 0.19 }}>
+    <span className="fd-av fd-av-ar" aria-hidden="true" dir="rtl" style={{ ...style, background: tint ?? tintOf(person.id), fontSize: size < 80 ? Math.max(10, size * (round ? 0.22 : 0.3)) : size * 0.19 }}>
       {/* Small tiles show the name's last word (the family name), as a contact shows initials; large ones the whole name. */}
       {size < 80 ? person.name.trim().split(/\s+/).pop() : person.name}
     </span>
@@ -111,9 +111,9 @@ function Mosque({ place, people, byId }: { place: Place; people: Person[]; byId:
         {imams.map((p) => (
           <a key={p.id} className="fd-face press" href={personHref(p.id)}>
             <Avatar person={p} size={68} />
-            <span className="fd-face-name">{p.nameEn}</span>
+            <span className="fd-face-name"><Name text={p.nameEn} /></span>
             <span className="fd-face-sub">
-              {here(p)} {here(p) === 1 ? 'Ramadan' : 'Ramadans'}
+              {ramadans(here(p))}
             </span>
           </a>
         ))}
@@ -141,7 +141,7 @@ function Studio({ people }: { people: Person[] }) {
         return (
           <a key={p.id} className="fd-card press" href={personHref(p.id)}>
             <Avatar person={p} size={148} round={false} />
-            <b>{p.nameEn}</b>
+            <b><Name text={p.nameEn} /></b>
             <span>{p.studio.length > 1 ? `${p.studio.length} recordings` : n >= 114 ? 'Complete · 114' : `${n} of 114`}</span>
           </a>
         )
@@ -252,14 +252,14 @@ export function PersonPage({ person }: { person: Person }) {
       <div className="fd-hero">
         <Avatar person={person} size={112} />
         <div>
-          <h1 className="sh-h1">{person.nameEn}</h1>
+          <h1 className="sh-h1"><Name text={person.nameEn} /></h1>
           <p className="fd-hero-ar" dir="rtl">
             {person.name}
           </p>
           <p className="sh-sub">
             {[
               person.studio.length ? `${person.studio.length} studio ${person.studio.length === 1 ? 'recording' : 'recordings'}` : '',
-              person.seasons.length ? `${person.seasons.length} ${person.seasons.length === 1 ? 'Ramadan' : 'Ramadans'} in the Haramain` : '',
+              person.seasons.length ? `${ramadans(person.seasons.length)} in the Haramain` : '',
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -340,9 +340,9 @@ export function SearchAll({ people }: { people: Person[] }) {
                 <a className="sh-item fd-person press" href={personHref(p.id)}>
                   <Avatar person={p} size={48} />
                   <span className="sh-surah-text">
-                    <b>{p.nameEn}</b>
+                    <b><Name text={p.nameEn} /></b>
                     <span className="sh-sub">
-                      {[p.seasons.length ? `${p.seasons.length} Ramadans` : '', p.studio.length ? 'Studio' : ''].filter(Boolean).join(' · ')}
+                      {[p.seasons.length ? ramadans(p.seasons.length) : '', p.studio.length ? 'Studio' : ''].filter(Boolean).join(' · ')}
                     </span>
                   </span>
                   <span className="sh-item-ar" dir="rtl">

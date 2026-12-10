@@ -5,7 +5,7 @@ import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import type { Person } from '../people'
 import { Avatar } from './Find'
-import { eyebrowOf, fmt, meta, PLACE_NAME, placeOf, SearchIcon, yearOf } from './common'
+import { eyebrowOf, fmt, meta, Name, PLACE_NAME, placeOf, ramadans, SearchIcon, yearOf } from './common'
 
 // The prototype's studio tiles: one quiet tint each, in turn.
 const TINTS = ['#1E2430', '#2A231B', '#1C2824', '#2A1E24']
@@ -97,7 +97,7 @@ export function Home({
 
       <div className="h-h2row">
         <h2 className="h-h2">The Haramain</h2>
-        <span className="h-count">{total} Ramadans</span>
+        <span className="h-count">{ramadans(total)}</span>
       </div>
       <div className="h-places">
         {PLACES.map((p) => {
@@ -115,7 +115,7 @@ export function Home({
               <span className="h-place-text">
                 <b>{PLACE_NAME[p.place]}</b>
                 <span>
-                  {ys.length} Ramadans{ys.length ? ` · ${Math.min(...ys)} to ${Math.max(...ys)}` : ''}
+                  {ramadans(ys.length)}{ys.length ? ` · ${Math.min(...ys)} to ${Math.max(...ys)}` : ''}
                 </span>
               </span>
             </a>
@@ -137,7 +137,7 @@ export function Home({
             <a key={r.id} className="h-studio press" href={`#/2/person/${encodeURIComponent(people.find((p) => p.studio.some((x) => x.id === r.id))?.id ?? r.id)}`}>
               <Avatar person={{ id: r.id, name: r.name, photo: r.photo ?? null, frame: r.frames?.card ?? null }} size={136} round={false} tint={TINTS[i % TINTS.length]} />
               <span className="h-studio-text">
-                <b>{r.nameEn}</b>
+                <b><Name text={r.nameEn} /></b>
                 <span>{r.tagEn ? `${r.tagEn} · ${count}` : n >= 114 ? 'Complete · 114' : count}</span>
               </span>
             </a>

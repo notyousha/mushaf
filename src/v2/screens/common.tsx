@@ -96,3 +96,21 @@ export const ICONS = {
   Hifz: 'M12 3 3 8l9 5 9-5zM3 13l9 5 9-5',
   Library: 'M5 4v16M10 4v16M15 4.5l4 15',
 }
+
+/**
+ * A name that wraps only between words: "Saud Ash-Shuraim" may break before
+ * "Ash-Shuraim", never inside it at the hyphen.
+ */
+export const Name = ({ text }: { text: string }) => (
+  <>
+    {text.split(' ').map((w, i) => (
+      <span key={i}>
+        {i ? ' ' : ''}
+        {w.includes('-') ? <span style={{ whiteSpace: 'nowrap' }}>{w}</span> : w}
+      </span>
+    ))}
+  </>
+)
+
+/** "1 Ramadan", "2 Ramadans". */
+export const ramadans = (n: number) => `${n} ${n === 1 ? 'Ramadan' : 'Ramadans'}`
