@@ -139,7 +139,8 @@
   -webkit-text-fill-color: transparent !important;
   background: none !important;
   filter: blur(6px);
-  transform: translateY(3px);
+  /* Lower and a little smaller, so a recited word rises softly into place on the spring. */
+  transform: translateY(0.32em) scale(0.94);
   cursor: default;
 }
 .rp-shown {

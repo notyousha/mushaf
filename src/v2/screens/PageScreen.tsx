@@ -16,6 +16,19 @@ const PAPER_KEY = lsKey('v2-paper')
 const COLOURS_KEY = lsKey('v2-mistake-colours')
 /** This session's recitation, page by page: words recited and mistakes, for the counts under the page. In memory only. */
 const SESSION = new Map<number, { words: number; mistakes: number }>()
+/** Pages finished this session, so a finished page is counted (and buzzes) once. */
+const FINISHED = new Set<number>()
+/** Pages finished in a row without a mistake, and the best run: kept on this device. */
+const STREAK_KEY = lsKey('v2-streak')
+type Streak = { now: number; best: number }
+const readStreak = (): Streak => {
+  try {
+    const v = JSON.parse(localStorage.getItem(STREAK_KEY) ?? '') as Streak
+    return typeof v.now === 'number' && typeof v.best === 'number' ? v : { now: 0, best: 0 }
+  } catch {
+    return { now: 0, best: 0 }
+  }
+}
 /** Page colours, light to dark. The swatch shows each paper with its own ink. */
 const PAPERS = [
   { id: 'white', label: 'White', bg: '#ffffff', ink: '#141210', dim: false },
@@ -233,12 +246,26 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   const totalWords = others.reduce((a, v) => a + v.words, 0) + recited
   const perPage = pages ? Math.round((totalMistakes / pages) * 10) / 10 : 0
   const accuracy = totalWords ? Math.round(100 * (1 - totalMistakes / totalWords)) : 100
+  const done = mode !== 'read' && keys.length > 0 && recited === keys.length
+  const [streak, setStreak] = useState(readStreak)
+  useEffect(() => {
+    if (!done || FINISHED.has(page)) return
+    FINISHED.add(page)
+    // A short double tap for a clean page, one tap otherwise. Android only: iOS gives web pages no vibration.
+    navigator.vibrate?.(slipped.length ? 18 : [14, 70, 22])
+    const s = readStreak()
+    const now = slipped.length ? 0 : s.now + 1
+    const next = { now, best: Math.max(s.best, now) }
+    localStorage.setItem(STREAK_KEY, JSON.stringify(next))
+    setStreak(next)
+  }, [done, page, slipped.length])
   const startOver = () => {
     setShown(new Set())
     setUndone(new Set())
     setWhy(null)
     voice.resetHeard()
     SESSION.delete(page)
+    FINISHED.delete(page)
   }
 
   // What went wrong with a marked word: the engine's own finding, or what the page worked out from what it heard.
@@ -529,9 +556,11 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
               {status}
             </p>
           ) : (
-            keys.length > 0 && recited === keys.length ? (
+            done ? (
               <p className="pg-note pg-done" role="status">
-                {slipped.length ? `Page ${page} done, ${accuracy}% right. Tap a red word to see what slipped.` : `Page ${page} done without a mistake.`}
+                {slipped.length
+                  ? `Page ${page} done, ${accuracy}% right. Tap a red word to see what slipped.`
+                  : `Page ${page} done without a mistake.${streak.now > 1 ? ` ${streak.now} pages in a row${streak.best > streak.now ? `, best ${streak.best}` : ', your best'}.` : ''}`}
               </p>
             ) : !colours && slipped.length ? (
               <p className="pg-note">

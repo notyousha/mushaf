@@ -12,6 +12,7 @@ import { Sheet } from './Sheet'
 import { ReciterPage, SurahPage } from './screens/Browse'
 import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, setPhotos, usePhotos, type LibTab } from './screens/Find'
 import { buildPeople } from './people'
+import { setTilt, useTiltSetting } from './tilt'
 import { Challenge } from './screens/Challenge'
 import { ICONS, PLACE_NAME, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player } from './screens/common'
 import { surahArtwork } from './nowPlayingArt'
@@ -342,6 +343,7 @@ function ShellInner() {
 function Settings({ onClose }: { onClose: () => void }) {
   const { mode, setMode } = useGlass()
   const photos = usePhotos()
+  const tilt = useTiltSetting()
   return (
     <Sheet label="Settings" onClose={onClose}>
       <h2 className="h-h2">Settings</h2>
@@ -367,6 +369,19 @@ function Settings({ onClose }: { onClose: () => void }) {
           ] as const
         ).map(([on, label]) => (
           <button key={label} className={`press${photos === on ? ' on' : ''}`} onClick={() => setPhotos(on)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="h-sub">Haramain cards move with the phone</p>
+      <div className="sh-seg2">
+        {(
+          [
+            [true, 'On'],
+            [false, 'Off'],
+          ] as const
+        ).map(([on, label]) => (
+          <button key={label} className={`press${tilt === on ? ' on' : ''}`} onClick={() => void setTilt(on)}>
             {label}
           </button>
         ))}

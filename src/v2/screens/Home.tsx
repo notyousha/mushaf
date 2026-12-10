@@ -1,9 +1,10 @@
-import type { CSSProperties } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { HOME_RECITERS } from '../../catalog/home'
 import { PLACES, surahSeconds, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import type { Person } from '../people'
+import { useTilt } from '../tilt'
 import { Avatar } from './Find'
 import { eyebrowOf, fmt, meta, Name, PLACE_NAME, placeOf, ramadans, SearchIcon, yearOf } from './common'
 
@@ -33,6 +34,8 @@ export function Home({
   onResume: (r: Reciter, surah: number, seconds: number) => void
   onSettings: () => void
 }) {
+  const places = useRef<HTMLDivElement>(null)
+  useTilt(places)
   const years = (p: Place) =>
     reciters
       .filter((r) => placeOf(r.id) === p)
@@ -99,7 +102,7 @@ export function Home({
         <h2 className="h-h2">The Haramain</h2>
         <span className="h-count">{ramadans(total)}</span>
       </div>
-      <div className="h-places">
+      <div className="h-places" ref={places}>
         {PLACES.map((p) => {
           const ys = years(p.place)
           return (

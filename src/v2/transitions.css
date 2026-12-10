@@ -48,16 +48,31 @@ html[data-nav='down']::view-transition-new(root) {
 
 /* A mushaf turns right to left: the next page comes in from the left, the previous from the right. */
 html[data-nav='next']::view-transition-old(root) {
-  animation-name: vt-to-right;
+  animation-name: vt-page-to-right;
+  transform-origin: left center;
 }
 html[data-nav='next']::view-transition-new(root) {
   animation-name: vt-from-left;
 }
 html[data-nav='prev']::view-transition-old(root) {
-  animation-name: vt-to-left;
+  animation-name: vt-page-to-left;
+  transform-origin: right center;
 }
 html[data-nav='prev']::view-transition-new(root) {
   animation-name: vt-from-right;
+}
+/* The leaving page lifts away on its far edge and darkens a little as it turns, like a leaf, not a slide. */
+@keyframes vt-page-to-right {
+  to {
+    transform: perspective(1600px) translateX(100%) rotateY(-16deg);
+    filter: brightness(0.82);
+  }
+}
+@keyframes vt-page-to-left {
+  to {
+    transform: perspective(1600px) translateX(-100%) rotateY(16deg);
+    filter: brightness(0.82);
+  }
 }
 
 /* Tabs: a short cross-fade, no travel. */
