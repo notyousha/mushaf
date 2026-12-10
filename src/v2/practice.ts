@@ -10,6 +10,7 @@ const FINISHED_KEY = lsKey('v2-finished-pages')
 const TODAY_KEY = lsKey('v2-today')
 const WEAK_KEY = lsKey('v2-weak-ayahs')
 const GOAL_KEY = lsKey('v2-daily-goal')
+const MEMORY_KEY = lsKey('v2-page-memory')
 /** Hands a "test me" request from Home to the Hifz page it opens. */
 export const TEST_KEY = lsKey('v2-test-me')
 
@@ -35,8 +36,25 @@ export const todayPages = (): number[] => {
   return t.date === today() ? t.pages : []
 }
 
+/** The last time each page was recited to its end, and whether that time was without a slip. */
+export type PageMemory = Record<string, { at: number; clean: boolean }>
+export const pageMemory = (): PageMemory => read<PageMemory>(MEMORY_KEY, {})
+const DAY = 86_400_000
+/** How well a page is held, 0 to 1: a clean recitation counts fully and fades over about three weeks. */
+export const strengthOf = (m: PageMemory[string] | undefined, now = Date.now()) =>
+  !m ? 0 : m.clean ? Math.max(0.15, Math.exp(-(now - m.at) / (21 * DAY))) : 0.1
+/** Pages held cleanly but not recited for three days or more, longest-waiting first. */
+export const duePages = (now = Date.now()): number[] =>
+  Object.entries(pageMemory())
+    .filter(([, m]) => m.clean && now - m.at >= 3 * DAY)
+    .sort((a, b) => a[1].at - b[1].at)
+    .map(([p]) => Number(p))
+
 /** A page recited to its last word. */
-export function recordFinished(page: number) {
+export function recordFinished(page: number, clean = false) {
+  const mem = pageMemory()
+  mem[page] = { at: Date.now(), clean }
+  localStorage.setItem(MEMORY_KEY, JSON.stringify(mem))
   const all = finishedPages()
   if (!all.includes(page)) localStorage.setItem(FINISHED_KEY, JSON.stringify([...all, page]))
   const t = todayPages()
@@ -73,8 +91,8 @@ export function setDailyGoal(n: number) {
 /** Re-render on any change to the record. The snapshot is a string so React can compare it. */
 export const usePractice = () => {
   const snap = useSyncExternalStore(subscribe, () =>
-    JSON.stringify([dailyGoal(), todayPages().length, finishedPages().length, weakAyahs().slice(0, 3)]),
+    JSON.stringify([dailyGoal(), todayPages().length, finishedPages().length, weakAyahs().slice(0, 3), duePages()]),
   )
-  const [goal, today, finished, weak] = JSON.parse(snap) as [number, number, number, Weak[]]
-  return { goal, today, finished, weak }
+  const [goal, today, finished, weak, due] = JSON.parse(snap) as [number, number, number, Weak[], number[]]
+  return { goal, today, finished, weak, due }
 }

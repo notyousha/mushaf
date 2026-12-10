@@ -1,5 +1,6 @@
 import { cloneElement, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey } from '../../storage/ns'
+import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
 import { ReadingPage } from '../ReadingPage'
@@ -68,7 +69,7 @@ const isDark = () => typeof matchMedia !== 'undefined' && matchMedia(DARK).match
  * One printed page, three ways: reading (the bubble follows a word-timed
  * recitation), reciting with the text visible, and hidden for hifz.
  */
-export function PageScreen({ mode, page, player }: { mode: Mode; page: number; player: Player }) {
+export function PageScreen({ mode, page, player, model }: { mode: Mode; page: number; player: Player; model?: Reciter }) {
   const [layout, setLayout] = useState<Layout | null>(null)
   const [timings, setTimings] = useState<Timings | null>(null)
   const [size, setSize] = useState(() => Number(localStorage.getItem(SIZE_KEY)) || 20)
@@ -157,14 +158,31 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
     if (ayahIdx >= 0) ayahNow = `${surah}:${ayahStarts[ayahIdx].a}`
   }
   // Repeat an ayah: back to its start each time the next one begins, so many times, then on as normal.
-  const [repeat, setRepeat] = useState<{ ayah: string; from: number; to: number; left: number } | null>(null)
+  const [repeat, setRepeat] = useState<{ ayah: string; from: number; to: number; left: number; stop?: boolean } | null>(null)
   useEffect(() => {
-    if (!repeat || ms < repeat.to) return
+    if (!repeat || ms < repeat.to || surah !== Number(repeat.ayah.split(':')[0])) return
     if (repeat.left > 1) {
       player.seek(repeat.from / 1000)
       setRepeat({ ...repeat, left: repeat.left - 1 })
-    } else setRepeat(null)
-  }, [ms, repeat, player])
+    } else {
+      if (repeat.stop && player.playing) player.toggle()
+      setRepeat(null)
+    }
+  }, [ms, repeat, player, surah])
+  // Mistake replay: the ayah slipped on, in the playing reciter's voice where it is timed, else Budair's.
+  const hear = async (ref: string) => {
+    const [s, a] = ref.split(':').map(Number)
+    const own = player.now && (await loadTimings(player.now.reciter.id).catch(() => null))?.surahs[String(s)]
+    const r = own ? player.now!.reciter : model
+    if (!r) return
+    const verses = (await loadTimings(r.id).catch(() => null))?.surahs[String(s)]
+    const i = verses?.findIndex(([n]) => n === a) ?? -1
+    if (!verses || i < 0) return
+    const from = verses[i][1][0]
+    const to = verses[i + 1]?.[1][0] ?? Infinity
+    await player.play(r, s, from / 1000)
+    setRepeat({ ayah: ref, from, to, left: 1, stop: true })
+  }
   // Reciting and hifz: the voice moves the bubble, inside the passage declared from this page.
   const voice = useRecitation(mode !== 'read')
   const passage = useMemo(() => {
@@ -271,6 +289,11 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
     return () => removeEventListener('keydown', k)
   })
 
+  // Hide by line: a swipe down uncovers the next line, as a card slid down a printed page.
+  const nextLine = () => {
+    const line = lines?.find((l) => l.w.some((w) => w[1] && !shownAll?.has(w[1])))
+    if (line) setShown((s) => new Set([...s, ...line.w.map((w) => w[1]).filter((k): k is string => !!k)]))
+  }
   const nextWord = () => {
     const k = keys.find((x) => !shownAll?.has(x))
     if (k) setShown(new Set(shown).add(k))
@@ -309,7 +332,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   useEffect(() => {
     if (!done || FINISHED.has(page)) return
     FINISHED.add(page)
-    recordFinished(page)
+    recordFinished(page, slipped.length === 0)
     // A short double tap for a clean page, one tap otherwise. Android only: iOS gives web pages no vibration.
     navigator.vibrate?.(slipped.length ? 18 : [14, 70, 22])
     const s = readStreak()
@@ -435,7 +458,10 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
           swipe.current = null
           if (!s) return
           const dx = e.clientX - s.x
-          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - s.y) * 1.5) turn(dx > 0 ? 1 : -1)
+          const dy = e.clientY - s.y
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx > 0 ? 1 : -1)
+          // Only at the top of the page, so a drag that scrolls up never uncovers a line.
+          else if (mode === 'hifz' && dy > 60 && dy > Math.abs(dx) * 1.5 && (document.scrollingElement?.scrollTop ?? 0) < 4) nextLine()
           // A tap on a marked word opens what went wrong, and does not reveal the next word.
           else if (mode === 'hifz' && !(e.target as Element).closest('.rp-mistake, .rp-harakat')) nextWord()
         }}
@@ -765,7 +791,16 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
                 <b>
                   {pages} {pages === 1 ? 'page' : 'pages'} · {totalWords} words · {accuracy}% right
                 </b>
-                {worst ? <span>Most slips in {worst}. Start the page over to try it again.</span> : <span>No slips this session.</span>}
+                {worst ? (
+                  <span>
+                    Most slips in {worst}.{' '}
+                    <button className="pg-hear" onClick={() => void hear(worst)}>
+                      Hear it recited
+                    </button>
+                  </span>
+                ) : (
+                  <span>No slips this session.</span>
+                )}
                 <button className="press" onClick={() => setSummary(false)}>
                   Done
                 </button>

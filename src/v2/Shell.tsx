@@ -321,7 +321,7 @@ function ShellInner() {
         )}
         {route.name === 'person' && people.find((x) => x.id === route.id) && <PersonPage person={people.find((x) => x.id === route.id)!} />}
         {route.name === 'player' && <PlayerScreen player={player} pageOf={(s) => firstPage.get(s) ?? null} />}
-        {route.name === 'page' && <PageScreen mode={route.mode} page={route.page} player={player} />}
+        {route.name === 'page' && <PageScreen mode={route.mode} page={route.page} player={player} model={byId.get('budair')} />}
         {route.name === 'challenge' && <Challenge surah={lastSurah} />}
         {route.name === 'reciter' && byId.get(route.id) && (
           <div className="sh-pad">

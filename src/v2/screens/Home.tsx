@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { HOME_RECITERS } from '../../catalog/home'
 import { PLACES, surahSeconds, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
@@ -7,6 +7,7 @@ import type { Person } from '../people'
 import { surahOfPage, surahPage } from '../../mushaf/divisions'
 import { TEST_KEY, finishedPages, usePractice } from '../practice'
 import { useTilt } from '../tilt'
+import { MemoryMap } from './MemoryMap'
 import { LAST_PRACTICE_KEY } from './PageScreen'
 import { Avatar } from './Find'
 import { eyebrowOf, fmt, meta, Name, PLACE_NAME, placeOf, ramadans, SearchIcon, yearOf } from './common'
@@ -63,6 +64,7 @@ export function Home({
   useTilt(places)
   const prac = usePractice()
   const season = seasonOf(new Date())
+  const [map, setMap] = useState(false)
   const testMe = () => {
     const all = finishedPages()
     const p = all[Math.floor(Math.random() * all.length)]
@@ -197,6 +199,20 @@ export function Home({
           )}
           <span className="h-today-text">
             <b>{prac.goal > 0 ? (prac.today >= prac.goal ? 'Today’s pages are done' : `${prac.today} of ${prac.goal} pages today`) : `${prac.finished} ${prac.finished === 1 ? 'page' : 'pages'} recited`}</b>
+            {prac.due.length > 0 && (
+              <span>
+                <a href={`#/2/hifz/${prac.due[0]}`}>
+                  {prac.due.length} {prac.due.length === 1 ? 'page' : 'pages'} due for revision
+                </a>
+              </span>
+            )}
+            {prac.finished > 0 && (
+              <span>
+                <button className="h-maplink" onClick={() => setMap(true)}>
+                  Memorisation map
+                </button>
+              </span>
+            )}
             {prac.weak.length > 0 && (
               <span>
                 Weakest:{' '}
@@ -217,6 +233,7 @@ export function Home({
         </div>
       )}
 
+      {map && <MemoryMap onClose={() => setMap(false)} />}
       <div className="h-h2row">
         <h2 className="h-h2">The Haramain</h2>
         <span className="h-count">{ramadans(total)}</span>
