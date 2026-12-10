@@ -424,9 +424,26 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   // Hifz used to be always dark; it now takes the reader's paper, and its night styling only on a dark one.
   const night = mode === 'hifz' && dim
   const bookmarkOn = marked.some((b) => b.page === page)
+  // Double-tap a word to see it large: the word's own text from the layout, never retyped.
+  const lastTap = useRef<{ k: string; t: number } | null>(null)
+  const [zoom, setZoom] = useState<{ text: string; x: number; y: number } | null>(null)
+  useEffect(() => setZoom(null), [page, mode])
 
   return (
     <div className={`pg pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}`} data-paper={paper}>
+      {mode === 'read' && (
+        <div className="pg-edges" aria-hidden="true">
+          {/* The book's thickness: pages already read gather on the right, as in a mushaf opened from the right. */}
+          <i style={{ width: Math.max(1, Math.round((page / 604) * 7)) }} />
+          <i style={{ width: Math.max(1, Math.round(((604 - page) / 604) * 7)) }} />
+        </div>
+      )}
+      {mode === 'read' && bookmarkOn && <span key={page} className="pg-ribbon" aria-hidden="true" />}
+      {zoom && (
+        <button className="pg-zoom pglass" style={{ left: zoom.x, top: zoom.y }} onClick={() => setZoom(null)} aria-label="Close">
+          <span dir="rtl">{zoom.text}</span>
+        </button>
+      )}
       <div
         className={`pg-page${partnerLines ? ' pg-spread' : ''}`}
         dir={partnerLines ? 'rtl' : undefined}
@@ -462,6 +479,19 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
           if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx > 0 ? 1 : -1)
           // Only at the top of the page, so a drag that scrolls up never uncovers a line.
           else if (mode === 'hifz' && dy > 60 && dy > Math.abs(dx) * 1.5 && (document.scrollingElement?.scrollTop ?? 0) < 4) nextLine()
+          else if (mode === 'read') {
+            const el = (e.target as Element).closest<HTMLElement>('[data-k]')
+            const k = el?.dataset.k
+            const t = performance.now()
+            if (el && k && lastTap.current?.k === k && t - lastTap.current.t < 320) {
+              const r = el.getBoundingClientRect()
+              setZoom({ text: (el.textContent ?? '').replaceAll('\u200c', ''), x: Math.min(Math.max(r.left + r.width / 2, 110), innerWidth - 110), y: Math.max(r.top - 12, 140) })
+              lastTap.current = null
+            } else {
+              lastTap.current = k ? { k, t } : null
+              setZoom(null)
+            }
+          }
           // A tap on a marked word opens what went wrong, and does not reveal the next word.
           else if (mode === 'hifz' && !(e.target as Element).closest('.rp-mistake, .rp-harakat')) nextWord()
         }}

@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import lineGaps from '../../data/line-gaps.json'
 import surahMeta from '../../data/surahs.json'
 import type { Line } from '../mushaf/data'
+import { rubs, sajdas } from '../mushaf/divisions'
 import './reading.css'
 
 /** `next`: the word the engine expects next, a faint cue, never a claim that it was said. */
@@ -42,6 +43,11 @@ const GAP = 6 // minimum px between words, so harakat never touch
  * Chromium draws the same either way (public/lab-offsets.html), and copying strips it (onCopy below).
  */
 const END = '\u200c'
+/** Where each quarter-hizb begins, by its first word, and the ayahs of prostration. */
+const RUB_AT = new Map(rubs.map((r) => [`${r.start}:1`, r]))
+const SAJDAH = new Set(sajdas.map((s) => s.key))
+const arabicNum = (n: number) => n.toLocaleString('ar-EG')
+const QUARTER = ['', '¼', '½', '¾']
 /*
  * Rows sit 2.5em apart: Amiri Quran draws its marks high and low, and at the old 2.1em one row pair in
  * five touched (shaped and measured over all 604 pages, scripts/line-gaps.py). The 2.4% that would
@@ -213,6 +219,23 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
             style={{ height: LINE, lineHeight: `${LINE}px`, fontSize: size, marginTop: above(r.n) }}
             dir="rtl"
           >
+            {(() => {
+              // The margin, as in a printed mushaf: ۞ where a quarter of a hizb begins, ۩ beside an ayah of prostration.
+              const rub = r.kind === 'text' ? r.w.map((w) => w[1] && RUB_AT.get(w[1])).find(Boolean) : undefined
+              const sajdah = r.kind === 'text' && r.w.some((w) => w[1] && SAJDAH.has(w[1].slice(0, w[1].lastIndexOf(':'))))
+              if (!rub && !sajdah) return null
+              const q = rub ? (rub.n - 1) % 4 : 0
+              return (
+                <span className="rp-margin" aria-label={rub ? (q ? `${QUARTER[q]} of hizb ${rub.hizb}` : `Hizb ${rub.hizb}`) : 'Sajdah'}>
+                  {rub && (
+                    <>
+                      ۞<small>{q ? QUARTER[q] : arabicNum(rub.hizb)}</small>
+                    </>
+                  )}
+                  {sajdah && <span className="rp-sajdah-mark">۩</span>}
+                </span>
+              )
+            })()}
             {words.map(([t, k], i) => {
               if (!k) {
                 const marker = /^[٠-٩]+$/.test(t)
@@ -229,7 +252,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
                   key={k}
                   data-w
                   data-k={k}
-                  className={`rp-word${mark && mark !== 'next' ? ` rp-${mark}` : stage(k)}${mark === 'next' ? ' rp-next' : ''}${ayahNow && k.startsWith(`${ayahNow}:`) ? ' rp-ayah-now' : ''}${shown ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}`}
+                  className={`rp-word${mark && mark !== 'next' ? ` rp-${mark}` : stage(k)}${mark === 'next' ? ' rp-next' : ''}${ayahNow && k.startsWith(`${ayahNow}:`) ? ' rp-ayah-now' : ''}${SAJDAH.has(k.slice(0, k.lastIndexOf(':'))) ? ' rp-sajdah' : ''}${shown ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}`}
                   onClick={onWord ? () => onWord(k) : undefined}
                 >
                   {t + END}

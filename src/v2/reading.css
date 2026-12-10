@@ -6,6 +6,7 @@
   font-family: var(--font-quran);
 }
 .rp-line {
+  position: relative;
   display: flex;
   /* Baseline, not centre: WebKit gives some words (and a lone waqf sign) a taller box than their
      neighbours, and centring each box moved those words up or down off the line. */
@@ -233,4 +234,37 @@
 .pg-night .rp-ayah-now,
 .rp-night .rp-ayah-now {
   color: #b7b8f4;
+}
+
+/* The margin marks: small, in the page's ink, just outside the text block on the right (where a line begins). */
+.rp-margin {
+  position: absolute;
+  inset-inline-start: -15px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1.1;
+  color: #8a6a2c;
+  pointer-events: none;
+}
+.rp-margin small {
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.rp-night .rp-margin,
+.pg-dim .rp-margin {
+  color: #c9a96a;
+}
+.rp-sajdah-mark {
+  font-size: 13px;
+}
+.rp-sajdah {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.42em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
