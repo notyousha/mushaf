@@ -13,6 +13,9 @@ const SIZE_KEY = lsKey('v2-quran-size')
 const SIZES = [20, 22, 24]
 const BOOKMARK_KEY = lsKey('v2-bookmark')
 const PAPER_KEY = lsKey('v2-paper')
+const COLOURS_KEY = lsKey('v2-mistake-colours')
+/** This session's recitation, page by page: words recited and mistakes, for the counts under the page. In memory only. */
+const SESSION = new Map<number, { words: number; mistakes: number }>()
 /** Page colours, light to dark. The swatch shows each paper with its own ink. */
 const PAPERS = [
   { id: 'white', label: 'White', bg: '#ffffff', ink: '#141210', dim: false },
@@ -119,6 +122,8 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   const away = listening ? awayFrom(passage, voice.pos) : null
   if (mode !== 'read') current = voiceKey
   const isAway = !!away
+  // The highlighter: mistake colours on the page, on by default. Off, they are still counted and still tappable nowhere.
+  const [colours, setColours] = useState(() => localStorage.getItem(COLOURS_KEY) !== '0')
   // Mistakes the reader has undone on this page (tapped, read, and cleared).
   const [undone, setUndone] = useState<Set<string>>(() => new Set())
   const [why, setWhy] = useState<string | null>(null)
@@ -201,6 +206,27 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
         : '')
   const dim = PAPERS.find((x) => x.id === paper)!.dim
 
+  // The counts under the page: this page live, the session's other pages as they were left.
+  const slipped = keys.filter((k) => marks[k] === 'mistake' || marks[k] === 'harakat')
+  const recited = keys.filter((k) => voice.heard.has(k) || marks[k] === 'mistake' || marks[k] === 'harakat').length
+  useEffect(() => {
+    if (mode === 'read') return
+    if (recited) SESSION.set(page, { words: recited, mistakes: slipped.length })
+  }, [mode, page, recited, slipped.length])
+  const others = [...SESSION].filter(([p]) => p !== page).map(([, v]) => v)
+  const pages = others.length + (recited ? 1 : 0)
+  const totalMistakes = others.reduce((a, v) => a + v.mistakes, 0) + slipped.length
+  const totalWords = others.reduce((a, v) => a + v.words, 0) + recited
+  const perPage = pages ? Math.round((totalMistakes / pages) * 10) / 10 : 0
+  const accuracy = totalWords ? Math.round(100 * (1 - totalMistakes / totalWords)) : 100
+  const startOver = () => {
+    setShown(new Set())
+    setUndone(new Set())
+    setWhy(null)
+    voice.resetHeard()
+    SESSION.delete(page)
+  }
+
   // What went wrong with a marked word: the engine's own finding, or what the page worked out from what it heard.
   const whyOf = (k: string) => {
     const all = Object.values(voice.mistakes)
@@ -267,7 +293,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             page={lines}
             basmala={basmala}
             current={current}
-            marks={marks}
+            marks={colours ? marks : Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== 'mistake' && v !== 'harakat'))}
             shown={shownAll}
             night={night}
             base={size}
@@ -481,30 +507,77 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
         </div>
       )}
 
-      {mode === 'recite' && (
-        <div className="pg-pill">
-          {status ? <p className="pg-note pg-status" role="status">{status}</p> : note && <p className="pg-note">Recite from any ayah on this page. The words follow your voice.</p>}
-          <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={() => passage && void voice.toggle(passage)} flowRef={(el) => (voice.levelEl.current = el)} />
-        </div>
-      )}
-
-      {mode === 'hifz' && (
-        <>
-          <button
-            className="pg-restart press"
-            onClick={() => {
-              setShown(new Set())
-              voice.resetHeard()
-            }}
-            disabled={!keys.some((k) => shownAll?.has(k))}
-          >
-            Start over
-          </button>
-          <div className="pg-pill">
-            {status ? <p className="pg-note pg-status" role="status">{status}</p> : note && <p className="pg-note">Recite from memory and each word appears as you say it. Or tap the page for the next word.</p>}
+      {mode !== 'read' && (
+        <div className="pg-ctl">
+          {status ? (
+            <p className="pg-note pg-status" role="status">
+              {status}
+            </p>
+          ) : (
+            note && <p className="pg-note">{mode === 'recite' ? 'Recite from any ayah on this page. The words follow your voice.' : 'Recite from memory and each word appears as you say it. Or tap the page for the next word.'}</p>
+          )}
+          <div className="pg-ctl-row">
+            <div className="pg-ctl-tools">
+              <div className="pg-ctl-stats">
+                <span className="pg-chip" aria-label={`${totalMistakes} ${totalMistakes === 1 ? 'mistake' : 'mistakes'} this session`}>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 3a8 8 0 0 0-8 8c0 2.4 1 4.2 2.6 5.6V21h7v-2.5h2.2a2 2 0 0 0 2-2V14l2-.6-1.6-3.2A8 8 0 0 0 12 3z" />
+                    <path d="m8.8 10.6 2 2 3.6-3.8" />
+                  </svg>
+                  {totalMistakes}
+                </span>
+                <span className="pg-chip" aria-label={`${perPage} mistakes a page, ${accuracy}% accurate`}>
+                  {perPage} /pg
+                  <i aria-hidden="true" />
+                  {accuracy}%
+                </span>
+              </div>
+              <div className="pg-ctl-btns">
+                <a className="pg-round press" href={`#/2/mushaf/${page}`} aria-label="Read in the Mushaf" title="Read in the Mushaf">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" />
+                  </svg>
+                </a>
+                <a
+                  className="pg-round press"
+                  href={mode === 'recite' ? `#/2/hifz/${page}` : `#/2/recite/${page}`}
+                  aria-label={mode === 'recite' ? 'Hide the text' : 'Show the text'}
+                  title={mode === 'recite' ? 'Hide the text' : 'Show the text'}
+                >
+                  {mode === 'recite' ? (
+                    <EyeOffIcon />
+                  ) : (
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </a>
+                <button
+                  className={`pg-round press${colours ? ' on' : ''}`}
+                  aria-pressed={colours}
+                  aria-label="Mistake colours"
+                  title={colours ? 'Hide mistake colours' : 'Show mistake colours'}
+                  onClick={() => {
+                    localStorage.setItem(COLOURS_KEY, colours ? '0' : '1')
+                    setColours(!colours)
+                  }}
+                >
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m14.5 4.5 5 5-7.5 7.5H7v-5zM7 17l-2.5 2.5H9" />
+                  </svg>
+                </button>
+                <button className="pg-round press" onClick={startOver} disabled={!recited && !keys.some((k) => shown.has(k))} aria-label="Start this page over" title="Start this page over">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6" />
+                    <path d="M4 4v4.6h4.6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
             <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={() => passage && void voice.toggle(passage)} flowRef={(el) => (voice.levelEl.current = el)} />
           </div>
-        </>
+        </div>
       )}
     </div>
   )

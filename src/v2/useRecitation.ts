@@ -115,7 +115,11 @@ export function useRecitation(enabled: boolean) {
     [phase, load],
   )
 
-  const resetHeard = useCallback(() => setHeard(new Set()), [])
+  /** Start the page over: nothing heard, no mistakes. */
+  const resetHeard = useCallback(() => {
+    setHeard(new Set())
+    setMistakes({})
+  }, [])
 
   return { phase, progress, cached, pos, mistakes, heard, error, levelEl, toggle, resetHeard }
 }

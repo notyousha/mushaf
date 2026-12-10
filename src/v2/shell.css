@@ -1895,7 +1895,7 @@ a.h-count {
   position: fixed;
   z-index: 8;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 100px);
+  bottom: calc(env(safe-area-inset-bottom) + 126px);
   width: min(532px, calc(100% - 28px));
   transform: translateX(-50%);
   box-sizing: border-box;
@@ -1969,5 +1969,90 @@ a.h-count {
 /* Page turns move the page only: the bars and buttons over it hold still. */
 .pg-bar { view-transition-name: pg-bar; }
 .pg-tools { view-transition-name: pg-tools; }
-.pg-pill { view-transition-name: pg-pill; }
-.pg-restart { view-transition-name: pg-restart; }
+.pg-ctl { view-transition-name: pg-pill; }
+
+/* Recite and hifz: the session's counts and the page's tools at the left, the microphone at the right. */
+.pg-ctl {
+  position: fixed;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 18px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 14px;
+  pointer-events: none;
+}
+.pg-ctl > *,
+.pg-ctl-row > * {
+  pointer-events: auto;
+}
+.pg-ctl-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 532px;
+  pointer-events: none;
+}
+.pg-ctl-tools {
+  display: grid;
+  gap: 10px;
+}
+.pg-ctl-stats,
+.pg-ctl-btns {
+  display: flex;
+  gap: 8px;
+}
+.pg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  font: 500 14px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-ink);
+  background: color-mix(in srgb, var(--paper) 80%, var(--paper-ink) 10%);
+}
+.pg-chip i {
+  align-self: stretch;
+  width: 1px;
+  margin: 7px 2px;
+  background: currentColor;
+  opacity: 0.3;
+}
+.pg-round {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--paper-ink);
+  background: color-mix(in srgb, var(--paper) 80%, var(--paper-ink) 10%);
+  cursor: pointer;
+}
+.pg-round.on {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--paper-ink) 55%, transparent), 0 0 14px color-mix(in srgb, var(--paper-ink) 25%, transparent);
+}
+.pg-round:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pg-ctl .listen-pill {
+  flex: none;
+  width: 124px;
+}
+
+/* Room under the last line for the taller recite and hifz bar, with the page's colour fading in beneath it. */
+.pg-mode-recite .pg-page,
+.pg-mode-hifz .pg-page {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 140px);
+}
+.pg-mode-recite::after {
+  height: calc(env(safe-area-inset-bottom) + 130px);
+}
