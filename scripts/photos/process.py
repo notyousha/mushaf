@@ -72,11 +72,18 @@ def main(src: Path, dst: Path) -> None:
                 mask = np.zeros(px.shape[:2], np.uint8)
                 mask[round(t * im.height) : round(b * im.height), round(l * im.width) : round(r * im.width)] = 255
                 im = Image.fromarray(cv2.inpaint(px, mask, 5, cv2.INPAINT_TELEA))
+            for l, t, r, b in FIXES['erase'].get(p.stem, []):
+                # Someone else behind him, touching his outline: a flat green the cut-out reads as background.
+                im.paste((0, 177, 64), (round(l * im.width), round(t * im.height), round(r * im.width), round(b * im.height)))
             if p.stem in FIXES['crop']:
                 l, t, r, b = FIXES['crop'][p.stem]
                 im = im.crop((round(l * im.width), round(t * im.height), round(r * im.width), round(b * im.height)))
             cut = remove(im, session=session, post_process_mask=True)
             sq = frame(cut)
+            if p.stem in FIXES['zoom']:
+                # Push a straight edge (where the source photo ends) out of the square.
+                l, t, r, b = FIXES['zoom'][p.stem]
+                sq = sq.crop((round(l * SIZE), round(t * SIZE), round(r * SIZE), round(b * SIZE))).resize((SIZE, SIZE), Image.LANCZOS)
         except Exception as e:  # one bad photo must not lose the rest
             print(f'FAILED {p.name}: {e}')
             continue
