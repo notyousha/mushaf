@@ -16,6 +16,10 @@
 html:has(.v2.shell) {
   background: #0a0c10;
 }
+/* The browser's default 8px body margin framed every screen (dark round the Mushaf's paper on a desktop). */
+body:has(.v2.shell) {
+  margin: 0;
+}
 .shell.docked .sh-main {
   padding-bottom: calc(env(safe-area-inset-bottom) + 110px);
 }
