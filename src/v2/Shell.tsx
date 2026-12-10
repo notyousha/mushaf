@@ -172,6 +172,7 @@ function ShellInner() {
   const lastPage = firstPage.get(lastSurah) ?? 1
   const route = parse(hash, lastSurah, lastPage)
 
+  const warmedNext = useRef<unknown>(null)
   const getEngine = () => {
     if (engine.current) return engine.current
     const e = new PlayerEngine()
@@ -180,6 +181,15 @@ function ShellInner() {
     el.addEventListener('pause', () => setPlaying(false))
     el.addEventListener('timeupdate', () => {
       setTime({ t: el.currentTime, d: el.duration })
+      // Twenty seconds before the end, open the connection to the next surah and fetch its first bytes,
+      // so the follow-on starts without waiting on a cold request.
+      const c = current.current
+      if (c && el.duration - el.currentTime < 20 && warmedNext.current !== c.view && !el.loop) {
+        warmedNext.current = c.view
+        const n = neighbour(c.reciter, c.view.surah, 1)
+        const v = n ? buildView(c.reciter, surahMeta).find((x) => x.surah === n) : null
+        if (v?.url) void fetch(v.url, { headers: { Range: 'bytes=0-262143' } }).catch(() => {})
+      }
       // The sleep timer is checked against the clock on every tick, so a throttled background timer cannot miss it.
       const s = sleepRef.current
       if (s?.kind === 'time' && Date.now() >= s.until) {

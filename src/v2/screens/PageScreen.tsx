@@ -264,13 +264,19 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   // Turn the page when the recitation moves past it.
   const turning = useRef('')
   const followKey = current ?? (ayahNow ? `${ayahNow}:1` : null)
+  // Turning a page by hand while following lets the reader browse: the recitation stops pulling them back
+  // until they tap "Back to …" or return to its page themselves.
+  const [detached, setDetached] = useState(false)
   useEffect(() => {
-    if (!followKey || !player.playing || keys.includes(followKey) || turning.current === followKey) return
+    if (detached && followKey && keys.includes(followKey)) setDetached(false)
+  }, [detached, followKey, keys])
+  useEffect(() => {
+    if (!followKey || !player.playing || detached || keys.includes(followKey) || turning.current === followKey) return
     turning.current = followKey
     void pageForKey(followKey).then((p) => {
       if (p && p !== page) location.replace(`#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`)
     })
-  }, [followKey, keys, page, mode, player.playing])
+  }, [followKey, keys, page, mode, player.playing, detached])
 
   // Page turning: swipe as in a printed mushaf (the next page lies to the left), or arrow keys.
   const turn = (d: number) => {
@@ -278,6 +284,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
     const from = spread && page % 2 === 0 ? page - 1 : page
     const p = Math.min(604, Math.max(1, from + d * (spread ? 2 : 1)))
     if (p !== page) location.hash = `#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`
+    if (mode === 'read' && followKey && player.playing) setDetached(true)
   }
   const swipe = useRef<{ x: number; y: number } | null>(null)
   useEffect(() => {
@@ -729,6 +736,17 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
         )}
       </div>
 
+      {mode === 'read' && detached && followKey && player.now && !keys.includes(followKey) && (
+        <button
+          className="pg-back pglass press"
+          onClick={() => {
+            setDetached(false)
+            turning.current = ''
+          }}
+        >
+          Back to {player.now.reciter.nameEn}
+        </button>
+      )}
       {mode === 'read' && (
         <div className="pg-tools pglass">
           <a className="pg-tool press" href="#/2/search" aria-label="Search">

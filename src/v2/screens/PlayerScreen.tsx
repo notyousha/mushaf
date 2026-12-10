@@ -1,8 +1,41 @@
+import { useEffect, useState } from 'react'
 import { PLACES } from '../../catalog/mosques'
+import { ayahsOfSurah, loadLayout, loadTimings, type Layout, type Timings } from '../../mushaf/data'
 import { Glass } from '../glass'
 import { Chevron, ceYear, fmt, go, PauseIcon, PlayIcon, placeOf, yearOf, type Player, type Sleep } from './common'
 
 const RATES = [1, 1.25, 1.5, 0.75]
+
+/**
+ * The ayah being recited, large, where this recording is timed for this surah; nothing otherwise.
+ * The text is rebuilt from the page layout, never typed.
+ */
+function NowAyah({ reciterId, surah, t }: { reciterId: string; surah: number; t: number }) {
+  const [timings, setTimings] = useState<Timings | null>(null)
+  const [layout, setLayout] = useState<Layout | null>(null)
+  useEffect(() => {
+    setTimings(null)
+    void loadTimings(reciterId).then(setTimings, () => setTimings(null))
+  }, [reciterId])
+  useEffect(() => {
+    void loadLayout().then(setLayout, () => setLayout(null))
+  }, [])
+  const verses = timings?.surahs[String(surah)]
+  if (!verses || !layout) return null
+  const ms = t * 1000
+  let a = 0
+  for (const [n, starts] of verses) if (starts[0] <= ms && n > a) a = n
+  const text = a ? ayahsOfSurah(layout, surah).find((x) => x.ayah === a)?.text : null
+  if (!text) return null
+  return (
+    <div className="pl-ayah" aria-live="off">
+      <span key={a} className="pl-ayah-text" dir="rtl">
+        {text}
+      </span>
+      <span className="pl-ayah-n">Ayah {a}</span>
+    </div>
+  )
+}
 
 /** The full player, opened from the mini player. */
 /** Off, end of this surah, then 15, 30 and 60 minutes, and round again. */
@@ -49,6 +82,7 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
           {place ? ` · RAMADAN ${year}` : ''}
         </span>
       </div>
+      <NowAyah reciterId={now.reciter.id} surah={now.view.surah} t={time.t} />
       <div className="pl-body">
         <h1>{now.view.nameEn}</h1>
         <p>

@@ -2663,3 +2663,67 @@ button.fd-clear {
     animation: none;
   }
 }
+
+/* Full player: the ayah being recited, crossfading as the reciter moves on. */
+.pl-ayah {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 18px auto 0;
+  max-width: 520px;
+  padding: 0 24px;
+  text-align: center;
+}
+.pl-ayah-text {
+  font: 26px/1.9 var(--font-quran);
+  color: #f3ecdf;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  animation: pl-ayah 500ms ease both;
+}
+.pl-ayah-n {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-sub);
+}
+@keyframes pl-ayah {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-ayah-text {
+    animation: none;
+  }
+}
+
+/* Back to the reciter: above the tools, when the reader has turned away from the page being recited. */
+.pg-back {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 92px);
+  transform: translateX(-50%);
+  z-index: 6;
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 20px;
+  color: var(--paper-ink);
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+  white-space: nowrap;
+  animation: pg-back 380ms var(--spring-move) both;
+}
+.pg-back:active {
+  transform: translateX(-50%) scale(0.96);
+}
+@keyframes pg-back {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(14px);
+  }
+}
