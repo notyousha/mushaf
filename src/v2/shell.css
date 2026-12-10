@@ -1684,10 +1684,15 @@ a.h-count {
   background: linear-gradient(to bottom, var(--paper) 40%, transparent);
 }
 /* The page panel holds text and controls: the thicker material, so the page never reads through it. */
-.pg-pop.pglass {
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
-  -webkit-backdrop-filter: blur(30px) saturate(170%);
-  backdrop-filter: blur(30px) saturate(170%);
+/* Solid, as in Apple Books' theme panel: a see-through panel let the Quran text read through its controls.
+   Lifted a touch off the page so it still reads as a layer above it. */
+.pg .pg-pop.pglass {
+  background: color-mix(in srgb, var(--paper) 94%, #fff);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.pg.pg-dim .pg-pop.pglass {
+  background: color-mix(in srgb, var(--paper) 90%, #fff);
 }
 .pg-papers {
   grid-template-columns: repeat(6, minmax(0, 1fr));
