@@ -336,10 +336,13 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   const accuracy = totalWords ? Math.round(100 * (1 - totalMistakes / totalWords)) : 100
   const done = mode !== 'read' && keys.length > 0 && recited === keys.length
   const [streak, setStreak] = useState(readStreak)
+  // A page finished: one soft gold light across the lines, at the same moment as the vibration.
+  const [glow, setGlow] = useState(0)
   useEffect(() => {
     if (!done || FINISHED.has(page)) return
     FINISHED.add(page)
     recordFinished(page, slipped.length === 0)
+    setGlow(Date.now())
     // A short double tap for a clean page, one tap otherwise. Android only: iOS gives web pages no vibration.
     navigator.vibrate?.(slipped.length ? 18 : [14, 70, 22])
     const s = readStreak()
@@ -446,6 +449,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
         </div>
       )}
       {mode === 'read' && bookmarkOn && <span key={page} className="pg-ribbon" aria-hidden="true" />}
+      {glow > 0 && <i key={glow} className="pg-glow" aria-hidden="true" onAnimationEnd={() => setGlow(0)} />}
       {zoom && (
         <button className="pg-zoom pglass" style={{ left: zoom.x, top: zoom.y }} onClick={() => setZoom(null)} aria-label="Close">
           <span dir="rtl">{zoom.text}</span>

@@ -30,9 +30,12 @@ const TINTS = ['#1E2430', '#2A231B', '#1C2824', '#2A1E24']
 const tintOf = (id: string) => TINTS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % TINTS.length]
 
 /** A reciter's face with its saved crop, or the Arabic name on a quiet tint when there is no photo (or photos are off). */
-export function Avatar({ person, size, round = true, tint }: { person: Pick<Person, 'id' | 'name' | 'photo' | 'frame'>; size: number; round?: boolean; tint?: string }) {
+/** The view-transition name that carries a reciter's photo from a card to his page. */
+export const photoVt = (id: string) => `rc-${id.replace(/[^a-zA-Z0-9-]/g, '-')}`
+
+export function Avatar({ person, size, round = true, tint, vt }: { person: Pick<Person, 'id' | 'name' | 'photo' | 'frame'>; size: number; round?: boolean; tint?: string; vt?: string }) {
   const on = usePhotos()
-  const style: React.CSSProperties = { width: size, height: size, borderRadius: round ? '50%' : Math.round(size * 0.15) }
+  const style = { width: size, height: size, borderRadius: round ? '50%' : Math.round(size * 0.15), viewTransitionName: vt } as React.CSSProperties
   if (on && person.photo) {
     const f = person.frame
     return (

@@ -268,3 +268,26 @@
   text-underline-offset: 0.42em;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
+
+/* A word turning red gives one small shake, so the eye catches it without hunting. */
+.rp-mistake,
+.rp-harakat {
+  animation: rp-shake 360ms ease-out;
+}
+@keyframes rp-shake {
+  20% {
+    transform: translateX(2.5px);
+  }
+  45% {
+    transform: translateX(-2px);
+  }
+  70% {
+    transform: translateX(1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-mistake,
+  .rp-harakat {
+    animation: none;
+  }
+}

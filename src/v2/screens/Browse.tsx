@@ -2,6 +2,7 @@ import { buildView, surahMeta } from '../../catalog/load'
 import { PLACES } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import { placeOf, yearOf, type Now } from './common'
+import { Avatar, photoVt } from './Find'
 
 function subtitle(r: Reciter): string {
   const place = placeOf(r.id)
@@ -14,6 +15,11 @@ export function ReciterPage({ reciter, now, playing, onPlay }: { reciter: Recite
   const released = views.filter((v) => v.released)
   return (
     <>
+      {!placeOf(reciter.id) && (
+        <div className="rc-photo">
+          <Avatar person={{ id: reciter.id, name: reciter.name, photo: reciter.photo ?? null, frame: reciter.frames?.card ?? null }} size={112} round={false} vt={photoVt(reciter.id)} />
+        </div>
+      )}
       <h1 className="sh-h1">{placeOf(reciter.id) ? `Ramadan ${yearOf(reciter.id)}` : reciter.nameEn}</h1>
       <p className="sh-sub">
         {subtitle(reciter)} · {released.length} of 114 surahs

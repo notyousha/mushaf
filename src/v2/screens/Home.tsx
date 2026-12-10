@@ -9,7 +9,7 @@ import { TEST_KEY, finishedPages, usePractice } from '../practice'
 import { useTilt } from '../tilt'
 import { MemoryMap } from './MemoryMap'
 import { LAST_PRACTICE_KEY } from './PageScreen'
-import { Avatar } from './Find'
+import { Avatar, photoVt } from './Find'
 import { eyebrowOf, fmt, meta, Name, PLACE_NAME, placeOf, ramadans, SearchIcon, yearOf } from './common'
 
 // The prototype's studio tiles: one quiet tint each, in turn.
@@ -274,7 +274,7 @@ export function Home({
           const count = n >= 114 ? '114' : `${n} of 114 surahs so far`
           return (
             <a key={r.id} className="h-studio press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
-              <Avatar person={{ id: r.id, name: r.name, photo: r.photo ?? null, frame: r.frames?.card ?? null }} size={136} round={false} tint={TINTS[i % TINTS.length]} />
+              <Avatar person={{ id: r.id, name: r.name, photo: r.photo ?? null, frame: r.frames?.card ?? null }} size={136} round={false} tint={TINTS[i % TINTS.length]} vt={photoVt(r.id)} />
               <span className="h-studio-text">
                 <b><Name text={r.nameEn} /></b>
                 <span>{r.tagEn ? `${r.tagEn} · ${count}` : n >= 114 ? 'Complete · 114' : count}</span>
