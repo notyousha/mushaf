@@ -145,7 +145,7 @@ describe('the mosque years', () => {
    */
   it('attributes exactly the years that publish a reciter', () => {
     const attributed = all.filter((r) => r.surahs.some((s) => (s as { voice?: string }).voice))
-    expect(attributed.map((r) => r.id).sort()).toEqual(['haram-1446', 'haram-1447'])
+    expect(attributed.map((r) => r.id).sort()).toEqual(['haram-1446', 'haram-1447', 'nabawi-1441'])
     for (const r of attributed) {
       for (const s of r.surahs) {
         expect((s as { voice?: string }).voice, `${r.id}:${s.surah}`).toBeTruthy()
