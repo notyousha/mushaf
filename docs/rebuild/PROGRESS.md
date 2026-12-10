@@ -95,6 +95,14 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Search: English meaning (Saheeh International via Tanzil, licensed for this free app), 20 results, each opening its page.
 - Not done: the surah name flying into the page title (only the photo transition is built).
 
+### Native iPhone app for real Liquid Glass, 10 December
+
+- `ios/`: a thin SwiftUI app that shows the v2 app in one WKWebView under a **native** Apple Liquid Glass dock and now-playing bar (what the owner asked for after the reels on xtool). It uses the bridge already in `src/native/shell.ts`.
+- Web side wired (`src/v2/Shell.tsx`, `Dock.tsx`, `shell.css`): the v2 shell now publishes its active tab and now-playing state and hides its own web dock and mini-player when a native wrapper is present. Type-checked in CI.
+- Native side (`ios/Sources/AlMauiza/`): full-screen web view, a custom glass tab bar + now-playing strip (`GlassEffectContainer`, `.glassEffect`), taps drive `location.hash`, microphone granted for Recite. Points at the preview URL; change to production once v2 ships to master.
+- Set up as an **xtool** project (`xtool.yml`, `Package.swift`): xtool builds and signs iOS apps from Windows/WSL or Linux, no Mac. **Not yet built or tested** — this laptop can't (no WSL, Application Control blocking programs, ~0.6 GB free RAM). Steps and the cloud-Mac/TestFlight alternative in `ios/README.md`.
+- Owner decisions: a throwaway Apple ID for free signing (app expires after 7 days) vs a paid account ($99/yr, lasts a year, TestFlight); add `NSMicrophoneUsageDescription`; set the display name and icon.
+
 ### The Haramain's daily prayers, 10 December
 
 - New screen `#/2/salah` (Home card "Daily prayers"; `#/2/salah/YYYY-MM-DD` for any day, with day before and day after). It lists Fajr, Maghrib and Isha from Makkah and Madinah, each with the imam and the passage recited, and plays it in the normal player, named by the first surah recited.
