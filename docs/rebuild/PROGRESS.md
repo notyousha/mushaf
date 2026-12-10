@@ -73,6 +73,14 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Hifz words rise into place; finished page vibrates (Android) and counts a no-mistake streak (`v2-streak`); page turns lift like a leaf; Haramain cards follow the tilt (Settings, off by default, `v2-tilt`).
 - Not yet tried on the owner's iPhone.
 
+### Alignment on Actions, 10 December
+
+- `.github/workflows/align.yml` runs `scripts/align/build.py` on up to 8 runners and commits `data/timings-<id>.json` to `rebuild`. Launch: `gh workflow run align.yml --ref rebuild -f reciter=<id> -f surahs=all` (ids from `data/catalog.json`, or `haram-YYYY` / `nabawi-YYYY`). Nothing is registered in `src/`.
+- Pilot (juz 30, 8 shards each): 5.4-7.1 s of compute per MB on a runner (0.09-0.17x real time), about 10x the laptop; 2.5-6.5 min wall clock per run; no failed surahs. Committed: `timings-husary.json`, `timings-haram-1447.json` (37 surahs each).
+- Accuracy, measured: Fares Abbad's juz 30 against QUL 14's word segments for the same file: word median 0.08 s, p90 0.26 s; verse start median 0.18 s, p90 0.48 s. One reciter, short surahs only. `review.py` flags 5.9% of Husary's verses and 22.7% of Makkah 1447's (mosque echo; no ground truth for Taraweeh).
+- Limit: torchaudio's forced_align needs T x (2L+1) bytes. `ctc.py` refuses a surah above 9 GB, which is most of surahs 2-7 (about 22 GB of studio audio, 12 GB of Taraweeh). These need segmented alignment.
+- QUL: Fares Abbad (QUL 14) is the same file on all 114 surahs (same URL, 0.000 s) with word segments on all 114. Al-Ajmy (QUL 19) the same on all 112 we carry, verse-only on most, surahs 67 and 74 overrun. Not registered.
+
 ### Incident, 9 December
 
 The GitHub account was renamed (NotYousha to theequationexpert) at about 21:26 UTC, which took `notyousha.github.io/mushaf/` (the Play app) offline. The owner renamed it back (now `notyousha`) and the site returned the same build (`e056540`). Lesson: the account name is part of the Play app's URL.

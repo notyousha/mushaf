@@ -27,8 +27,29 @@ publishes **partial coverage**, and that coverage is useful the moment it
 exists — `timingGranularity` answers per surah, so a reciter timed for juz 30
 follows the words there and simply says nothing elsewhere.
 
-A CUDA GPU would cut this by roughly an order of magnitude, and is the only
-thing that makes the full catalogue a realistic goal.
+## On GitHub Actions
+
+`.github/workflows/align.yml` runs the same script on standard runners (4
+vCPU, 16 GB), where it is about ten times faster than the laptop: measured on
+juz 30 of Makkah 1447, Al-Husary and Fares Abbad, **5.4-7.1 s of compute per
+MB** (0.09-0.17x real time). It plans shards (longest surah to the lightest
+shard, shortest-first inside each), runs up to 8 at once, reviews each shard
+with `review.py`, reassembles with this script's `--merge` and commits the
+file to `rebuild`. Surahs already in the committed file are skipped.
+
+```
+gh workflow run align.yml --ref rebuild -f reciter=haram-1446 -f surahs=all
+gh workflow run align.yml --ref rebuild -f reciter=fares -f surahs=78-114 -f commit=false
+```
+
+`commit=false` leaves the result as the run's `timings` artifact, which is how
+a run is scored against published timings without landing.
+
+**Long surahs are refused.** torchaudio's `forced_align` keeps an int8
+back-pointer per frame per trellis state, T x (2L+1) bytes, where L counts
+letters and marks. Al-Baqarah needs 18-40 GB. `ctc.py` refuses anything over
+`ALIGN_TRELLIS_GB` (9) before computing emissions, which today is most of
+surahs 2-7. Those need segmented alignment.
 
 ## Running it
 
