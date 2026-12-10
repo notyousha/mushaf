@@ -88,7 +88,8 @@ function inspect() {
 const report = {}
 for (const p of PERSONAS) {
   const browser = await p.engine.launch()
-  const ctx = await browser.newContext({ ...p.device, serviceWorkers: 'block', colorScheme: p.colorScheme, reducedMotion: p.reducedMotion, locale: p.locale })
+  // bypassCSP: the app's CSP (rightly) refuses the injected axe script; only the test browser waives it.
+  const ctx = await browser.newContext({ ...p.device, bypassCSP: true, serviceWorkers: 'block', colorScheme: p.colorScheme, reducedMotion: p.reducedMotion, locale: p.locale })
   // The largest text setting, as far as a web page can feel it: everything sized in rem grows.
   if (p.big) await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => document.documentElement.style.setProperty('font-size', '200%', 'important')))
   const page = await ctx.newPage()
@@ -106,11 +107,16 @@ for (const p of PERSONAS) {
       if (id === 'search') await page.fill('.sh-input', 'mulk 2019').then(() => page.waitForTimeout(500)).catch(() => {})
       await page.screenshot({ path: `${OUT}/${p.id}-${id}.png` })
       const found = await page.evaluate(inspect)
-      await page.addScriptTag({ path: AXE })
-      const axe = await page.evaluate(async () => {
-        const res = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'], resultTypes: ['violations'] })
-        return res.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help }))
-      })
+      // A scanner that fails is a note on the report, never a page that "did not load".
+      const axe = await page
+        .addScriptTag({ path: AXE })
+        .then(() =>
+          page.evaluate(async () => {
+            const res = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'], resultTypes: ['violations'] })
+            return res.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help }))
+          }),
+        )
+        .catch((e) => [{ id: 'scanner', impact: 'serious', n: 0, help: `axe could not run: ${String(e).split('\n')[0].slice(0, 120)}` }])
       r.pages[id] = { ...found, axe, errors: [...new Set(errs)].slice(0, 5), ms: Date.now() - t0 }
     } catch (e) {
       r.pages[id] = { failed: String(e).split('\n')[0] }
