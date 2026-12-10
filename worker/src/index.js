@@ -1,4 +1,4 @@
-import { dateOk, latestDate, prayersOn } from './salah.js'
+import { dateOk, latestDate, monthOf, monthOk, prayersOn } from './salah.js'
 /**
  * CORS proxy for two mushafs the browser cannot fetch directly.
  *
@@ -727,6 +727,7 @@ const ALLOWED_ORIGINS = [
   'https://notyousha.github.io',
   'http://localhost:5177',
   'http://127.0.0.1:5177',
+  'http://localhost:4173', // the CI screenshot server (scripts/shots.mjs)
 ]
 
 function corsHeaders(origin) {
@@ -1127,6 +1128,23 @@ export default {
      */
     if (url.pathname === '/salah') {
       try {
+        // ?month=YYYY-MM: which days have prayers, for the calendar. A past month is kept for a month.
+        const ym = url.searchParams.get('month')
+        if (ym !== null) {
+          if (!monthOk(ym)) {
+            return new Response(JSON.stringify({ error: 'month must be YYYY-MM, 2006-09 to this month' }), {
+              status: 400,
+              headers: { ...cors, 'Content-Type': 'application/json' },
+            })
+          }
+          const current = ym >= new Date(Date.now() - 3 * 86400e3).toISOString().slice(0, 7)
+          const body = await memo(`salah/v3/month/${ym}`, current ? 900 : 30 * 86400, ctx, async () =>
+            JSON.stringify({ month: ym, days: await monthOf(ym) }),
+          )
+          return new Response(body, {
+            headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': `max-age=${current ? 300 : 86400}` },
+          })
+        }
         const date = url.searchParams.get('date') || (await memo('salah/v3/latest', 600, ctx, latestDate))
         if (!dateOk(date)) {
           return new Response(JSON.stringify({ error: 'date must be YYYY-MM-DD, 2006 to today' }), {

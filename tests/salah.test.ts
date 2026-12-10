@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import names from './fixtures/salah-surah-names.json'
 // @ts-expect-error plain JS module of the Worker
-import { parsePost, surahOf } from '../worker/src/salah.js'
+import { monthOk, parsePost, surahOf } from '../worker/src/salah.js'
 
 describe('Haramain daily prayers (worker/src/salah.js)', () => {
   // Every spelling of a surah name in 3,000 haramain.info posts, with the surah it means (checked by hand).
@@ -49,6 +49,11 @@ describe('Haramain daily prayers (worker/src/salah.js)', () => {
     )
     expect(p).toMatchObject({ date: '2008-03-16', place: 'madinah', prayer: 'isha', surahs: [39], imam: 'Sheikh Hudhaify' })
     expect(p?.url).toBe('https://archive.org/download/March162008Madeenahisha/SheikhHudhaify_Isha_3-16-08.mp3')
+  })
+
+  it('allows calendar months from September 2006 to this month only', () => {
+    expect(['2006-09', '2020-04'].map(monthOk)).toEqual([true, true])
+    expect(['2006-08', '2020-13', '2020-4', '9999-01'].map(monthOk)).toEqual([false, false, false, false])
   })
 
   it('leaves out what it cannot label or play from the Quran.com CDN', () => {

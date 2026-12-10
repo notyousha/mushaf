@@ -1,8 +1,118 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { surahMeta } from '../../catalog/load'
 import { PLACES } from '../../catalog/mosques'
-import { PRAYER_NAME, loadPrayers, makkahToday, prayerReciter, shiftDay, type Prayer } from '../salah'
-import { Chevron, PLACE_NAME, type Player } from './common'
+import { FIRST_MONTH, PRAYER_NAME, loadMonth, loadPrayers, makkahToday, prayerReciter, shiftDay, type Prayer } from '../salah'
+import { Chevron, PLACE_NAME, go, type Player } from './common'
+
+const hijri = (d: string, opts: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura', { ...opts, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`))
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const pad = (n: number) => String(n).padStart(2, '0')
+
+/** Find a day: years to scroll, months, and a month's days with the ones that have prayers marked; or type a date. */
+function Calendar({ selected }: { selected: string }) {
+  const today = makkahToday()
+  const last = today.slice(0, 7)
+  const [ym, setYm] = useState(selected.slice(0, 7))
+  const [marks, setMarks] = useState<Record<string, number> | null>(null)
+  const [error, setError] = useState('')
+  const [typed, setTyped] = useState(selected)
+  const yearOn = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    let live = true
+    setMarks(null)
+    setError('')
+    loadMonth(ym).then(
+      (m) => live && setMarks(m),
+      (e: Error) => live && setError(e.message),
+    )
+    return () => {
+      live = false
+    }
+  }, [ym])
+  useEffect(() => yearOn.current?.scrollIntoView({ inline: 'center', block: 'nearest' }), [])
+
+  const y = Number(ym.slice(0, 4))
+  const m = Number(ym.slice(5, 7))
+  const clamp = (k: string) => (k < FIRST_MONTH ? FIRST_MONTH : k > last ? last : k)
+  const years = Array.from({ length: Number(last.slice(0, 4)) - 2005 }, (_, i) => Number(last.slice(0, 4)) - i)
+  const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7 // Monday first
+  const count = new Date(Date.UTC(y, m, 0)).getUTCDate()
+  const first = `${ym}-01`
+  const end = `${ym}-${pad(count)}`
+  const hFrom = hijri(first, { month: 'long', year: 'numeric' })
+  const hTo = hijri(end, { month: 'long', year: 'numeric' })
+
+  return (
+    <div className="sl-cal">
+      <div className="sl-years" role="group" aria-label="Year">
+        {years.map((yr) => (
+          <button key={yr} ref={yr === y ? yearOn : undefined} className={`fd-chip press${yr === y ? ' on' : ''}`} aria-pressed={yr === y} onClick={() => setYm(clamp(`${yr}-${pad(m)}`))}>
+            {yr}
+          </button>
+        ))}
+      </div>
+      <div className="sl-months" role="group" aria-label="Month">
+        {MONTH_SHORT.map((name, i) => {
+          const k = `${y}-${pad(i + 1)}`
+          return (
+            <button key={k} className={`fd-chip press${k === ym ? ' on' : ''}`} aria-pressed={k === ym} disabled={k < FIRST_MONTH || k > last} onClick={() => setYm(k)}>
+              {name}
+            </button>
+          )
+        })}
+      </div>
+      <div className="sl-month-head">
+        <b>{new Date(`${first}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</b>
+        <span>{hFrom === hTo ? hFrom : `${hFrom.replace(/ \d+ AH$/, (x) => (hTo.endsWith(x) ? '' : x))} to ${hTo}`}</span>
+      </div>
+      <div className="sl-week" aria-hidden="true">
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
+          <span key={i}>{d}</span>
+        ))}
+      </div>
+      <div className="sl-days" aria-busy={!marks && !error}>
+        {Array.from({ length: lead }, (_, i) => (
+          <span key={`x${i}`} />
+        ))}
+        {Array.from({ length: count }, (_, i) => {
+          const d = `${ym}-${pad(i + 1)}`
+          const n = marks?.[d] ?? 0
+          return (
+            <button
+              key={d}
+              className={`sl-day press${d === selected ? ' on' : ''}${d === today ? ' today' : ''}`}
+              disabled={!n}
+              aria-current={d === selected ? 'date' : undefined}
+              aria-label={`${longDate(d)}: ${marks ? (n ? `${n} ${n === 1 ? 'prayer' : 'prayers'}` : 'none recorded') : 'loading'}`}
+              onClick={() => go(`salah/${d}`)}
+            >
+              {i + 1}
+            </button>
+          )
+        })}
+      </div>
+      <p className="sh-sub sl-note" role={error ? 'alert' : 'status'}>
+        {error || (marks ? 'Marked days have prayers you can play.' : 'Finding the days with prayers…')}
+      </p>
+      <form
+        className="sl-go"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (typed) go(`salah/${typed}`)
+        }}
+      >
+        <label className="sh-sub" htmlFor="sl-date">
+          Go to a date
+        </label>
+        <input id="sl-date" className="sh-input" type="date" min={`${FIRST_MONTH}-01`} max={today} value={typed} onChange={(e) => setTyped(e.target.value)} />
+        <button className="fd-chip press on" type="submit" disabled={!typed}>
+          Go
+        </button>
+      </form>
+    </div>
+  )
+}
 
 const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
@@ -10,6 +120,7 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
 export function SalahPage({ date, player }: { date?: string; player: Player }) {
   const [day, setDay] = useState<{ date: string; prayers: Prayer[] } | null>(null)
   const [error, setError] = useState('')
+  const [picking, setPicking] = useState(false)
   useEffect(() => {
     let live = true
     setDay(null)
@@ -34,7 +145,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
         </a>
         <span className="h-eyebrow">THE HARAMAIN · DAILY PRAYERS</span>
         <h1 className="sh-h1">{shown ? longDate(shown) : 'Today'}</h1>
-        <p className="sh-sub">Fajr, Maghrib and Isha as prayed in Makkah and Madinah.</p>
+        <p className="sh-sub">{shown ? `${hijri(shown, { day: 'numeric', month: 'long', year: 'numeric' })} · ` : ''}Fajr, Maghrib and Isha as prayed in Makkah and Madinah.</p>
         {shown && (
           <div className="fd-chips" role="group" aria-label="Choose the day">
             <a className="fd-chip press" href={`#/2/salah/${shiftDay(shown, -1)}`}>
@@ -45,8 +156,12 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
                 Day after
               </a>
             )}
+            <button className={`fd-chip press${picking ? ' on' : ''}`} aria-expanded={picking} onClick={() => setPicking(!picking)}>
+              Find a date
+            </button>
           </div>
         )}
+        {shown && picking && <Calendar selected={shown} />}
       </div>
 
       {error && (

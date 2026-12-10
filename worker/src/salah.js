@@ -94,12 +94,13 @@ export function parsePost(title, html) {
 const day = (d) => new Date(`${d}T00:00:00Z`).getTime()
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10)
 
-async function feed(params) {
+async function entries(params) {
   const res = await fetch(`${FEED}?alt=json&${params}`, { headers: { Accept: 'application/json' } })
   if (!res.ok) throw new Error(`feed ${res.status}`)
-  const data = await res.json()
-  return (data.feed?.entry ?? []).map((e) => parsePost(e.title?.$t ?? '', e.content?.$t ?? '')).filter(Boolean)
+  return (await res.json()).feed?.entry ?? []
 }
+const parse = (es) => es.map((e) => parsePost(e.title?.$t ?? '', e.content?.$t ?? '')).filter(Boolean)
+const feed = async (params) => parse(await entries(params))
 
 /** One day's prayers, Makkah then Madinah, in the order they are prayed. */
 export async function prayersOn(date) {
@@ -112,6 +113,24 @@ export async function prayersOn(date) {
     .filter((p) => p.date === date && !seen.has(p.place + p.prayer) && seen.add(p.place + p.prayer))
     .sort((a, b) => (a.place === b.place ? PRAYERS.indexOf(a.prayer) - PRAYERS.indexOf(b.prayer) : a.place === 'makkah' ? -1 : 1))
 }
+
+/** How many prayers each day of a month ("YYYY-MM") has that the app can play: the calendar's marks. */
+export async function monthOf(ym) {
+  const [y, m] = ym.split('-').map(Number)
+  const from = `${ym}-01T00:00:00%2B03:00`
+  const to = `${iso(Date.UTC(y, m, 1) + 3 * 86400e3)}T00:00:00%2B03:00` // Date.UTC's month is 0-based, so this is the 1st of next month
+  const seen = {}
+  // The feed gives at most 150 posts a request; a month holds about 190, a Ramadan more.
+  for (let start = 1; start <= 901; start += 150) {
+    const es = await entries(`max-results=150&start-index=${start}&published-min=${from}&published-max=${to}`)
+    for (const p of parse(es)) if (p.date.startsWith(ym)) (seen[p.date] ??= new Set()).add(p.place + p.prayer)
+    if (es.length < 150) break
+  }
+  return Object.fromEntries(Object.entries(seen).sort().map(([d, set]) => [d, set.size]))
+}
+
+/** A month the archive could hold: September 2006 to this one. */
+export const monthOk = (ym) => /^\d{4}-(0[1-9]|1[0-2])$/.test(ym) && ym >= '2006-09' && ym <= iso(Date.now() + 3 * 3600e3).slice(0, 7)
 
 /** The newest day with a prayer posted. */
 export async function latestDate() {

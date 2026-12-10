@@ -34,6 +34,24 @@ export function loadPrayers(date = ''): Promise<{ date: string; prayers: Prayer[
   return p
 }
 
+const months = new Map<string, Promise<Record<string, number>>>()
+/** How many playable prayers each day of a month ("YYYY-MM") has, for the calendar. */
+export function loadMonth(ym: string): Promise<Record<string, number>> {
+  let p = months.get(ym)
+  if (!p) {
+    p = fetch(`${WORKER}/salah?month=${ym}`).then(async (r) => {
+      if (!r.ok) throw new Error(`The calendar could not be loaded (${r.status}).`)
+      return (await r.json()).days
+    })
+    p.catch(() => months.delete(ym))
+    months.set(ym, p)
+  }
+  return p
+}
+
+/** The archive's first month: Haramain Recordings began posting in September 2006. */
+export const FIRST_MONTH = '2006-09'
+
 export const isPrayer = (id: string) => id.startsWith('salah-')
 
 /** A prayer as the player knows a recording: one surah, the first recited, so the player and lock screen can name it. */

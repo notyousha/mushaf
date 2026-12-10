@@ -32,6 +32,8 @@ const PAGES = [
   ['v2-person', '#/2/person/sudais'],
   ['v2-timemachine', '#/2/library/67/makkah'],
   ['v2-player', '#/2/player'],
+  ['v2-salah', '#/2/salah/2020-04-26'],
+  ['v2-salah-cal', '#/2/salah/2020-04-26'],
   ['v2-mushaf', '#/2/mushaf/604'],
   ['v2-recite', '#/2/recite/604'],
   ['v2-mushaf-dark', '#/2/mushaf/604'],
@@ -95,6 +97,8 @@ async function run(name, browserType, device, pages = PAGES) {
     await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
     await page.waitForTimeout(1500)
     // Search is shot with a query typed, the way a reader uses it.
+    if (id.startsWith('v2-salah')) await page.waitForSelector('.sh-surah', { timeout: 15000 }).catch(() => {})
+    if (id === 'v2-salah-cal') await page.click('text=Find a date').then(() => page.waitForSelector('.sl-day:not([disabled])', { timeout: 15000 })).catch(() => {})
     if (id === 'v2-mushaf-gold') await page.click('.pg-aa').then(() => page.waitForTimeout(700)).catch(() => {})
     if (id.startsWith('v2-search')) {
       await page.fill('.sh-input', id === 'v2-search' ? 'sudais 2019' : 'mulk 2019')

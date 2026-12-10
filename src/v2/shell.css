@@ -3003,3 +3003,135 @@ a.sh-item:not(:has(.sh-item-ar))::after {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+
+/* Daily prayers: find a day (Salah.tsx) */
+.sl-cal {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 22px;
+  border: 1px solid var(--rule);
+  background: var(--bg-raised);
+}
+.sl-years {
+  display: flex;
+  gap: 8px;
+  margin: 0 -14px;
+  padding: 0 14px 2px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.sl-years::-webkit-scrollbar {
+  display: none;
+}
+.sl-years .fd-chip {
+  flex: none;
+  scroll-snap-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.sl-months {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.sl-months .fd-chip {
+  justify-content: center;
+  padding: 4px 0;
+}
+.sl-cal .fd-chip:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.sl-month-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 16px 2px 8px;
+}
+.sl-month-head b {
+  font: 600 17px var(--font-ui);
+  color: var(--ink);
+}
+.sl-month-head span {
+  font: 13px var(--font-ui);
+  color: var(--ink-sub);
+}
+.sl-week,
+.sl-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.sl-week span {
+  padding: 4px 0;
+  font: 600 11px var(--font-ui);
+  color: var(--ink-sub);
+}
+.sl-day {
+  position: relative;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 15px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.sl-day::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.sl-day:disabled {
+  color: var(--ink-sub);
+  opacity: 0.4;
+  cursor: default;
+}
+.sl-day:disabled::after {
+  display: none;
+}
+.sl-day.today {
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.sl-day.on {
+  background: #e9dfc9;
+  color: #14110c;
+}
+.sl-day.on::after {
+  background: #14110c;
+}
+.sl-note {
+  margin: 10px 2px 0;
+}
+.sl-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sl-go label {
+  flex-basis: 100%;
+}
+.sl-go .sh-input {
+  flex: 1;
+  min-width: 0;
+}
+.sl-go .sh-input {
+  margin: 0;
+}
+.sl-go .fd-chip {
+  min-height: 48px;
+  padding: 0 20px;
+}
