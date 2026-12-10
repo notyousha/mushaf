@@ -95,6 +95,11 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Search: English meaning (Saheeh International via Tanzil, licensed for this free app), 20 results, each opening its page.
 - Not done: the surah name flying into the page title (only the photo transition is built).
 
+### Free phone testers, 10 December
+
+- `scripts/testers.mjs` + `.github/workflows/testers.yml` (runs on pushes touching `src/`): the mobile-agent-testers idea without a paid model. Five persona phones in real WebKit and Chromium (iPhone SE with Safari text at 150%, Pixel 7 dark + reduced motion + Arabic locale, iPhone 15 Pro Max Urdu locale, a 280 px folded Fold, iPad mini landscape) visit nine screens; each is checked for sideways scroll, elements off the screen, tap targets under 28 px, cut-off text, axe WCAG A/AA and console errors, plus a tap-to-hide walk-through. `REPORT.md` is the job summary; screenshots are the `testers` artifact. axe-core logged in LICENCES.md.
+- First findings, fixed: the reciter page's name ran off a 375 px iPhone SE (now scales with the screen; under 360 px the photo stacks above it); the Ramadan header's back link collided with the place label (the label now takes its own line after any back link); the Home header pushed Settings off a 280 px screen (the Latin name gives way under 340 px); Hifz/Recite controls pushed the microphone pill 30 px off a narrow screen (it wraps onto its own line). Tap-to-hide works on all five. No serious or critical axe violations. Still to check: a 70 px pill overflow reported on iPad landscape that the screenshot does not show.
+
 ### Apple feel: tap to read bare, haptics, press motion, scroll thumb, 10 December
 
 - **Tap the page to hide the bars** (read mode), as Apple Books does: the top bar and the glass toolbar glide off on the sheet spring and back on the next tap. A tap on a word waits out the 320 ms double-tap window so zoom still works; a tap that only closes a card or panel does not toggle; any key brings them back. Reduced motion: fade only.

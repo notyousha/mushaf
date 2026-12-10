@@ -1481,9 +1481,14 @@ a.h-count {
   gap: 18px;
   margin: 8px 0 4px;
 }
+.fd-hero > div {
+  min-width: 0;
+}
+/* Long names ("Abdurrahman As-Sudais") ran off a 375 px iPhone SE: scale with the screen, and break only as a last resort. */
 .fd-hero .sh-h1 {
-  font-size: 32px;
+  font-size: clamp(22px, 7.2vw, 32px);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 .fd-hero-ar {
   margin: 4px 0;
@@ -3136,7 +3141,8 @@ a.sh-item:not(:has(.sh-item-ar))::after {
   min-height: 48px;
   padding: 0 20px;
 }
-.sl-head .h-eyebrow {
+.sl-head .h-eyebrow,
+.tm-back + .h-eyebrow {
   display: block;
   margin-top: 6px;
 }
@@ -3236,5 +3242,35 @@ html.is-native .shell .sh-main {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: var(--ink-sub);
+  }
+}
+
+/* A folded phone (about 280 px) cannot fit the photo beside a long name: stack them, as iOS contact cards do. */
+@media (max-width: 359px) {
+  .fd-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
+/* Under 340 px the wordmark, the Latin name and two buttons do not fit one row: the buttons
+   never shrink, and the Latin name (the wordmark's alt text says it) gives way first. */
+.h-actions {
+  flex-shrink: 0;
+}
+@media (max-width: 339px) {
+  .h-word {
+    display: none;
+  }
+}
+
+/* Hifz and Recite under 360 px: four round tools and the microphone pill do not fit one row (the
+   pill ran 30 px off a zoomed iPhone SE). The pill wraps onto a line of its own above, still on the right. */
+@media (max-width: 359px) {
+  .pg-ctl-row {
+    flex-wrap: wrap-reverse;
+    justify-content: flex-end;
+    row-gap: 10px;
   }
 }

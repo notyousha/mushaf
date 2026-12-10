@@ -27,7 +27,8 @@ const origin = 'http://localhost:4173' + BASE
 
 // Who uses the app, on what. Locales change dates and digits; v2's own words are English only.
 const PERSONAS = [
-  { id: 'sara', who: 'iPhone SE (the smallest iPhone), text at 200%', engine: webkit, device: devices['iPhone SE'], big: true },
+  // Safari's text size control zooms the whole page, so 150% lays out like a screen two-thirds as wide.
+  { id: 'sara', who: 'iPhone SE (the smallest iPhone) with Safari text zoomed to 150%', engine: webkit, device: { ...devices['iPhone SE'], viewport: { width: 250, height: 445 }, deviceScaleFactor: 3 } },
   { id: 'omar', who: 'Pixel 7, dark mode, reduced motion, Arabic (Saudi) locale', engine: chromium, device: devices['Pixel 7'], colorScheme: 'dark', reducedMotion: 'reduce', locale: 'ar-SA' },
   { id: 'aisha', who: 'iPhone 15 Pro Max, light mode, Urdu (Pakistan) locale', engine: webkit, device: devices['iPhone 15 Pro Max'], colorScheme: 'light', locale: 'ur-PK' },
   { id: 'yusuf', who: 'a folded Galaxy Z Fold: 280 px wide, the narrowest phone', engine: chromium, device: { ...devices['Pixel 7'], viewport: { width: 280, height: 653 } } },
@@ -77,7 +78,9 @@ function inspect() {
       if (s < 28) small.push({ what: name(el), px: s })
     }
     const cs = getComputedStyle(el)
-    if (cs.overflow === 'hidden' && cs.textOverflow !== 'ellipsis' && el.children.length === 0 && (el.textContent || '').trim() && el.scrollWidth > el.clientWidth + 2)
+    // The Mushaf page keeps an invisible, clipped text layer under the glyph font for copying and
+    // screen readers; its lines are checked by the bubble-fit run in shots.mjs, not here.
+    if (!el.closest('.pg-page') && cs.overflow === 'hidden' && cs.textOverflow !== 'ellipsis' && el.children.length === 0 && (el.textContent || '').trim() && el.scrollWidth > el.clientWidth + 2)
       cut.push({ what: name(el), px: el.scrollWidth - el.clientWidth })
   }
   // Report the outermost offenders, not every child of one wide box.
@@ -90,12 +93,11 @@ for (const p of PERSONAS) {
   const browser = await p.engine.launch()
   // bypassCSP: the app's CSP (rightly) refuses the injected axe script; only the test browser waives it.
   const ctx = await browser.newContext({ ...p.device, bypassCSP: true, serviceWorkers: 'block', colorScheme: p.colorScheme, reducedMotion: p.reducedMotion, locale: p.locale })
-  // The largest text setting, as far as a web page can feel it: everything sized in rem grows.
-  if (p.big) await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => document.documentElement.style.setProperty('font-size', '200%', 'important')))
   const page = await ctx.newPage()
   const errs = []
   page.on('pageerror', (e) => errs.push(String(e).split('\n')[0]))
-  page.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 200)))
+  // WebKit logs Chromium's interactive-widget viewport key as an error; it is ignored, not broken.
+  page.on('console', (m) => m.type() === 'error' && !m.text().includes('interactive-widget') && errs.push(m.text().slice(0, 200)))
   const r = (report[p.id] = { who: p.who, pages: {}, flow: null })
   for (const [id, hash] of PAGES) {
     errs.length = 0
