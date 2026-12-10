@@ -131,13 +131,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # evaluate.py (the Worker URL for the provenance line) imports these.
+      - run: pip install numpy soundfile
       - uses: actions/download-artifact@v4
         with:
           pattern: parts-*
           path: .cache/timings
           merge-multiple: true
       - name: Reassemble
-        run: python scripts/align/build.py "$RECITER" "$ROUTE" --merge | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -o pipefail
+          python scripts/align/build.py "$RECITER" "$ROUTE" --merge | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: timings
