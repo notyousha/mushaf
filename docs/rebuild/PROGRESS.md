@@ -100,8 +100,9 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - `ios/`: a thin SwiftUI app that shows the v2 app in one WKWebView under a **native** Apple Liquid Glass dock and now-playing bar (what the owner asked for after the reels on xtool). It uses the bridge already in `src/native/shell.ts`.
 - Web side wired (`src/v2/Shell.tsx`, `Dock.tsx`, `shell.css`): the v2 shell now publishes its active tab and now-playing state and hides its own web dock and mini-player when a native wrapper is present. Type-checked in CI.
 - Native side (`ios/Sources/AlMauiza/`): full-screen web view, a custom glass tab bar + now-playing strip (`GlassEffectContainer`, `.glassEffect`), taps drive `location.hash`, microphone granted for Recite. Points at the preview URL; change to production once v2 ships to master.
-- Set up as an **xtool** project (`xtool.yml`, `Package.swift`): xtool builds and signs iOS apps from Windows/WSL or Linux, no Mac. **Not yet built or tested** — this laptop can't (no WSL, Application Control blocking programs, ~0.6 GB free RAM). Steps and the cloud-Mac/TestFlight alternative in `ios/README.md`.
-- Owner decisions: a throwaway Apple ID for free signing (app expires after 7 days) vs a paid account ($99/yr, lasts a year, TestFlight); add `NSMicrophoneUsageDescription`; set the display name and icon.
+- **Builds in CI (10 Dec).** `.github/workflows/ios.yml` runs on GitHub's `macos-26` runner (Xcode 26.6) on any push touching `ios/`: XcodeGen (`ios/project.yml`) makes the project, `xcodebuild` compiles it unsigned, and the run uploads `AlMauiza.ipa` (about 58 KB; bundle `com.almauiza.quran`, name "Al Mauiza", iOS 26, microphone text set). It compiled first time; the first build's warnings showed the mic-permission delegate would never be called, fixed in 22a727c. The xtool files stay as the no-Mac alternative.
+- Install route chosen: **SideStore** with a free Apple ID (LocalDevVPN + iloader once from a computer; SideStore re-signs every 7 days over WiFi). No Apple credentials in CI. Steps in `ios/README.md`.
+- **Not yet run on a phone.** Waiting on the owner's one-time SideStore setup. Still to do: an app icon (none yet), and point `startURL` at production when v2 ships.
 
 ### The Haramain's daily prayers, 10 December
 
