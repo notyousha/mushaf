@@ -1,0 +1,26 @@
+name: Reciter photos
+# Runs when source portraits are pushed to the photo-sources branch (a
+# workflow_dispatch would have to live on master). Cuts out the background,
+# frames everyone alike and uploads the results for review; nothing is
+# committed. rembg is MIT; the BiRefNet portrait weights are MIT.
+on:
+  push:
+    branches: [photo-sources]
+permissions:
+  contents: read
+jobs:
+  photos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install "rembg[cpu]==2.0.91" numpy pillow
+      - run: python scripts/photos/process.py photos out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: photos
+          path: out
