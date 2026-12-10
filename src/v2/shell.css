@@ -2203,3 +2203,90 @@ a.h-count {
     linear-gradient(to top, rgba(8, 9, 12, 0.94) 0%, rgba(8, 9, 12, 0.72) 30%, rgba(8, 9, 12, 0.08) 62%),
     linear-gradient(to bottom, rgba(8, 9, 12, 0.5) 0%, transparent 34%);
 }
+
+/* Reading: a long press on a word opens its ayah; the phone's own text selection would fight it. */
+@media (pointer: coarse) {
+  .pg-mode-read .rp {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+.pg-round {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pg-ayah-text {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.pg-ayah-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pg-ayah-actions button {
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--paper-ink);
+  color: var(--paper);
+  font: 600 15px var(--font-ui);
+  cursor: pointer;
+}
+.pg-ayah-actions button + button {
+  background: color-mix(in srgb, var(--paper) 80%, var(--paper-ink) 12%);
+  color: var(--paper-ink);
+}
+
+/* Home: back into Recite or Hifz where the reader stopped. */
+.h-practice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 12px 16px 12px 12px;
+  border-radius: 22px;
+  background: #12151b;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: inherit;
+  text-decoration: none;
+}
+.h-practice-icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(216, 197, 158, 0.12);
+  color: var(--accent);
+}
+.h-practice-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.h-practice-text b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.h-practice-text span {
+  font-size: 13px;
+  color: var(--ink-sub);
+}
+.h-practice-go {
+  font-size: 24px;
+  color: var(--ink-sub);
+}
+button.fd-clear {
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  cursor: pointer;
+}

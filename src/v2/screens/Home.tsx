@@ -4,7 +4,9 @@ import { PLACES, surahSeconds, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import type { Person } from '../people'
+import { surahOfPage } from '../../mushaf/divisions'
 import { useTilt } from '../tilt'
+import { LAST_PRACTICE_KEY } from './PageScreen'
 import { Avatar } from './Find'
 import { eyebrowOf, fmt, meta, Name, PLACE_NAME, placeOf, ramadans, SearchIcon, yearOf } from './common'
 
@@ -36,6 +38,14 @@ export function Home({
 }) {
   const places = useRef<HTMLDivElement>(null)
   useTilt(places)
+  const practice = (() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(LAST_PRACTICE_KEY) ?? '') as { mode: string; page: number }
+      return (v.mode === 'recite' || v.mode === 'hifz') && v.page >= 1 && v.page <= 604 ? v : null
+    } catch {
+      return null
+    }
+  })()
   const years = (p: Place) =>
     reciters
       .filter((r) => placeOf(r.id) === p)
@@ -96,6 +106,29 @@ export function Home({
             </span>
           </span>
         </button>
+      )}
+
+      {practice && (
+        <a className="h-practice press" href={`#/2/${practice.mode}/${practice.page}`}>
+          <span className="h-practice-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              {practice.mode === 'hifz' ? (
+                <path d="M12 3 3 8l9 5 9-5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5" />
+              ) : (
+                <path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+              )}
+            </svg>
+          </span>
+          <span className="h-practice-text">
+            <b>{practice.mode === 'hifz' ? 'Continue Hifz' : 'Continue reciting'}</b>
+            <span>
+              {meta(surahOfPage(practice.page)).nameEn} · page {practice.page}
+            </span>
+          </span>
+          <span className="h-practice-go" aria-hidden="true">
+            ›
+          </span>
+        </a>
       )}
 
       <div className="h-h2row">

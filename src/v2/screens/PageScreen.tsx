@@ -1,6 +1,6 @@
 import { cloneElement, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey } from '../../storage/ns'
-import { loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
+import { ayahsOfSurah, loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
 import { ReadingPage } from '../ReadingPage'
 import { useRecitation } from '../useRecitation'
@@ -14,6 +14,8 @@ const SIZES = [20, 22, 24]
 const BOOKMARK_KEY = lsKey('v2-bookmark')
 const PAPER_KEY = lsKey('v2-paper')
 const COLOURS_KEY = lsKey('v2-mistake-colours')
+/** Where the reader last recited or practised, for Home's "Continue reciting". */
+export const LAST_PRACTICE_KEY = lsKey('v2-last-practice')
 /** This session's recitation, page by page: words recited and mistakes, for the counts under the page. In memory only. */
 const SESSION = new Map<number, { words: number; mistakes: number }>()
 /** Pages finished this session, so a finished page is counted (and buzzes) once. */
@@ -140,6 +142,21 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   // Mistakes the reader has undone on this page (tapped, read, and cleared).
   const [undone, setUndone] = useState<Set<string>>(() => new Set())
   const [why, setWhy] = useState<string | null>(null)
+  // Hifz: holding the eye button shows the page for as long as it is held.
+  const [peek, setPeek] = useState(false)
+  const peekTimer = useRef(0)
+  const peeked = useRef(false)
+  const endPeek = () => {
+    clearTimeout(peekTimer.current)
+    setPeek(false)
+  }
+  // Reading: a long press on a word opens its ayah, to copy or share.
+  const [ayah, setAyah] = useState<{ s: number; a: number } | null>(null)
+  const [copied, setCopied] = useState(false)
+  const holdTimer = useRef(0)
+  useEffect(() => {
+    if (mode !== 'read') localStorage.setItem(LAST_PRACTICE_KEY, JSON.stringify({ mode, page }))
+  }, [mode, page])
   // The card leaves the way it came: the last one stays a moment, frozen, while it slides down.
   const lastCard = useRef<ReactElement | null>(null)
   const [leaving, setLeaving] = useState(false)
@@ -317,8 +334,25 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
           swipe.current = { x: e.clientX, y: e.clientY }
           closePanel()
           setWhy(null)
+          setAyah(null)
+          const k = mode === 'read' ? (e.target as Element).closest('[data-k]')?.getAttribute('data-k') : null
+          if (k) {
+            holdTimer.current = window.setTimeout(() => {
+              const [s, a] = k.split(':').map(Number)
+              swipe.current = null
+              setCopied(false)
+              setAyah({ s, a })
+              navigator.vibrate?.(10)
+            }, 480)
+          }
         }}
+        onPointerMove={(e) => {
+          const s = swipe.current
+          if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) clearTimeout(holdTimer.current)
+        }}
+        onPointerCancel={() => clearTimeout(holdTimer.current)}
         onPointerUp={(e) => {
+          clearTimeout(holdTimer.current)
           const s = swipe.current
           swipe.current = null
           if (!s) return
@@ -335,7 +369,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             basmala={basmala}
             current={current}
             marks={colours ? marks : Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== 'mistake' && v !== 'harakat'))}
-            shown={shownAll}
+            shown={peek ? null : shownAll}
             night={night}
             base={size}
             quick={mode !== 'read'}
@@ -414,6 +448,49 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
           )
         })())
         : leaving && lastCard.current && cloneElement(lastCard.current, { className: 'pg-why pglass out', 'aria-hidden': true })}
+
+      {ayah &&
+        (() => {
+          const text = ayahsOfSurah(layout, ayah.s).find((x) => x.ayah === ayah.a)?.text ?? ''
+          const ref = `${meta(ayah.s).nameEn} ${ayah.s}:${ayah.a}`
+          const full = `${text}\n(${ref})`
+          return (
+            <div className="pg-why pglass pg-ayah" role="dialog" aria-label={ref} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+              <div className="pg-why-head">
+                <span className="pg-why-ref">
+                  {ayah.s}:{ayah.a}
+                </span>
+                <b>{meta(ayah.s).nameEn}</b>
+                <button className="pg-why-btn press" onClick={() => setAyah(null)} aria-label="Close">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </div>
+              <p className="pg-why-ayah pg-ayah-text" dir="rtl" lang="ar">
+                {text}
+              </p>
+              <div className="pg-ayah-actions">
+                <button
+                  className="press"
+                  onClick={() =>
+                    void navigator.clipboard?.writeText(full).then(
+                      () => setCopied(true),
+                      () => setCopied(false),
+                    )
+                  }
+                >
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
+                {'share' in navigator && (
+                  <button className="press" onClick={() => void navigator.share({ text: full }).catch(() => {})}>
+                    Share
+                  </button>
+                )}
+              </div>
+            </div>
+          )
+        })()}
 
       <div className={`pg-bar ${night ? 'g g-B' : 'pglass'}`}>
         <a className="pg-ico press" href={mode === 'read' ? '#/2' : mode === 'recite' ? `#/2/mushaf/${page}` : `#/2/recite/${page}`} aria-label={mode === 'read' ? 'Back to Home' : mode === 'recite' ? 'Back to the Mushaf' : 'Show the text'}>
@@ -595,10 +672,27 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
                   </svg>
                 </a>
                 <a
-                  className="pg-round press"
+                  className={`pg-round press${peek ? ' on' : ''}`}
                   href={mode === 'recite' ? `#/2/hifz/${page}` : `#/2/recite/${page}`}
-                  aria-label={mode === 'recite' ? 'Hide the text' : 'Show the text'}
-                  title={mode === 'recite' ? 'Hide the text' : 'Show the text'}
+                  aria-label={mode === 'recite' ? 'Hide the text' : 'Show the text. Hold to peek.'}
+                  title={mode === 'recite' ? 'Hide the text' : 'Tap to show the text, hold to peek'}
+                  onPointerDown={() => {
+                    if (mode !== 'hifz') return
+                    peeked.current = false
+                    peekTimer.current = window.setTimeout(() => {
+                      peeked.current = true
+                      setPeek(true)
+                    }, 280)
+                  }}
+                  onPointerUp={endPeek}
+                  onPointerLeave={endPeek}
+                  onPointerCancel={endPeek}
+                  onContextMenu={(e) => e.preventDefault()}
+                  onClick={(e) => {
+                    // A hold was a peek, not a tap: stay in Hifz.
+                    if (peeked.current) e.preventDefault()
+                    peeked.current = false
+                  }}
                 >
                   {mode === 'recite' ? (
                     <EyeOffIcon />

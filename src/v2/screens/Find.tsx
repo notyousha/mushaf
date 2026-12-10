@@ -318,17 +318,57 @@ export function PersonPage({ person }: { person: Person }) {
 
 // ——— Search everything ———
 
+/** The last searches that led somewhere (a result was opened), newest first, on this device only. */
+const RECENT_KEY = lsKey('v2-recent-searches')
+const readRecent = (): string[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]')
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 6) : []
+  } catch {
+    return []
+  }
+}
 const TRY = ['sudais', 'السديس', '2019', 'ramadan 1440 madinah', 'sudais 2019', 'mulk makkah']
 
 export function SearchAll({ people }: { people: Person[] }) {
   const [q, setQ] = useState('')
+  const [recent, setRecent] = useState(readRecent)
   const r = useMemo(() => searchAll(q, people), [q, people])
+  const remember = () => {
+    const t = q.trim()
+    if (!t) return
+    const next = [t, ...readRecent().filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 6)
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next))
+  }
   const s = r.surahs[0]?.surah
   const empty = q.trim() && !r.people.length && !r.ramadans.length && !r.surahs.length
   return (
-    <div className="sh-pad fd">
+    <div className="sh-pad fd" onClickCapture={(e) => (e.target as Element).closest('a') && remember()}>
       <h1 className="sh-h1">Search</h1>
       <input className="sh-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Reciter, year or surah" aria-label="Search reciters, Ramadans and surahs" autoFocus />
+      {!q.trim() && recent.length > 0 && (
+        <>
+          <div className="fd-led">
+            <h2 className="sh-h2">Recent</h2>
+            <button
+              className="fd-clear press"
+              onClick={() => {
+                localStorage.removeItem(RECENT_KEY)
+                setRecent([])
+              }}
+            >
+              Clear
+            </button>
+          </div>
+          <div className="fd-chips">
+            {recent.map((t) => (
+              <button key={t} className="fd-chip press" onClick={() => setQ(t)} dir="auto">
+                {t}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       {!q.trim() && (
         <>
           <p className="sh-sub">Names in English or Arabic, a year (2019 or 1440), a mosque, a surah, in any order.</p>
