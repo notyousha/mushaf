@@ -145,8 +145,15 @@ export const ReadingPage = memo(function ReadingPage({ page, basmala, current, m
     const down = m.actualBoundingBoxDescent
     const h = Math.round(Math.max(up + down, fs * 1.25) + 10)
     const w = Math.round(Math.max((m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0), el.offsetWidth) + 16)
-    const midY = el.offsetTop + baseline - (up - down) / 2
-    const x = Math.round(el.offsetLeft + el.offsetWidth / 2 - w / 2)
+    // Offsets summed up to the page: each line is itself positioned (for its margin marks), so a word's own offsetTop is within its line.
+    let left = 0
+    let top = 0
+    for (let n: HTMLElement | null = el; n && n !== root.current; n = n.offsetParent as HTMLElement | null) {
+      left += n.offsetLeft
+      top += n.offsetTop
+    }
+    const midY = top + baseline - (up - down) / 2
+    const x = Math.round(left + el.offsetWidth / 2 - w / 2)
     const y = Math.round(midY - h / 2)
     // A different line means a jump: the bubble reappears there rather than sliding back across.
     // Only the move that changes line skips the glide; the next word on the new line glides again.
