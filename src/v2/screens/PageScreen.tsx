@@ -514,7 +514,11 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
               {status}
             </p>
           ) : (
-            note && <p className="pg-note">{mode === 'recite' ? 'Recite from any ayah on this page. The words follow your voice.' : 'Recite from memory and each word appears as you say it. Or tap the page for the next word.'}</p>
+            !colours && slipped.length ? (
+              <p className="pg-note">
+                {slipped.length} {slipped.length === 1 ? 'mistake is' : 'mistakes are'} not coloured. Tap the pen to show them on the page.
+              </p>
+            ) : note && <p className="pg-note">{mode === 'recite' ? 'Recite from any ayah on this page. The words follow your voice.' : 'Recite from memory and each word appears as you say it. Or tap the page for the next word.'}</p>
           )}
           <div className="pg-ctl-row">
             <div className="pg-ctl-tools">
@@ -556,15 +560,16 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
                 <button
                   className={`pg-round press${colours ? ' on' : ''}`}
                   aria-pressed={colours}
-                  aria-label="Mistake colours"
-                  title={colours ? 'Hide mistake colours' : 'Show mistake colours'}
+                  aria-label="Colour mistakes on the page"
+                  title={colours ? 'Mistakes are coloured. Tap to stop colouring them.' : 'Mistakes are not coloured. Tap to colour them.'}
                   onClick={() => {
                     localStorage.setItem(COLOURS_KEY, colours ? '0' : '1')
                     setColours(!colours)
                   }}
                 >
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="m14.5 4.5 5 5-7.5 7.5H7v-5zM7 17l-2.5 2.5H9" />
+                    {!colours && <path d="M3.5 3.5l17 17" />}
                   </svg>
                 </button>
                 <button className="pg-round press" onClick={startOver} disabled={!recited && !keys.some((k) => shown.has(k))} aria-label="Start this page over" title="Start this page over">

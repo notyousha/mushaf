@@ -2036,8 +2036,11 @@ a.h-count {
   background: color-mix(in srgb, var(--paper) 80%, var(--paper-ink) 10%);
   cursor: pointer;
 }
+/* On is filled in the mistake colour: a thin ring was too easy to miss, and with it off nothing on the page turns red. */
 .pg-round.on {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--paper-ink) 55%, transparent), 0 0 14px color-mix(in srgb, var(--paper-ink) 25%, transparent);
+  color: #fff;
+  background: var(--mistake);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--mistake) 45%, transparent);
 }
 .pg-round:disabled {
   cursor: default;
