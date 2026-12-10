@@ -432,6 +432,11 @@ export class PlayerEngine {
     )
   }
 
+  /** Whether this surah is already on the element, loaded far enough to start at once. */
+  isReady(reciterId: string, surah: number): boolean {
+    return this.currentReciter === reciterId && this.currentSurah === surah && this.el.readyState >= HTMLMediaElement.HAVE_METADATA
+  }
+
   async play() {
     try {
       if (this.silentlyHeld()) {

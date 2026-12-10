@@ -211,7 +211,9 @@ function ShellInner() {
     setError('')
     setNow({ reciter, view })
     const e = getEngine()
-    const r = await e.load(reciter.id, surah, view.url, view.fallbackUrl, startAt)
+    e.onError = setError
+    // Already warmed (the Continue card): play what is on the element instead of loading it again.
+    const r = e.isReady(reciter.id, surah) && e.el.paused ? ({ ok: true } as const) : await e.load(reciter.id, surah, view.url, view.fallbackUrl, startAt)
     if (!r.ok) {
       if (!r.superseded) setError(r.reason)
       return
@@ -229,6 +231,19 @@ function ShellInner() {
   }, [loop])
   const playRef = useRef(play)
   playRef.current = play
+  // Warm the Continue card's surah: its metadata and first bytes arrive before the tap, so the tap only has to play.
+  const warmed = useRef(false)
+  useEffect(() => {
+    if (warmed.current || !resume || now) return
+    const r = byId.get(resume.reciterId)
+    const view = r && buildView(r, surahMeta).find((v) => v.surah === resume.surah)
+    if (!r || !view?.released) return
+    warmed.current = true
+    // Quietly: a warm-up that fails (offline, a slow host) is not an error the listener asked about.
+    const e = getEngine()
+    e.onError = null
+    void e.load(r.id, resume.surah, view.url, view.fallbackUrl, resume.seconds).finally(() => (e.onError = setError))
+  }, [resume, now, byId])
   const current = useRef(now)
   current.current = now
 
