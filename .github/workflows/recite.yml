@@ -32,7 +32,7 @@ jobs:
           echo "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a  node_modules/.cache/recite/model.onnx" | sha256sum -c
       - name: Audio of surahs 112 to 114, from the app's own catalogue
         run: |
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
           mkdir -p "$RUNNER_TEMP/audio"
           for id in afasy husary sudais; do
             for s in 112 113 114; do
