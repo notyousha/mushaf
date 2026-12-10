@@ -118,11 +118,21 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   const voiceKey = listening && voice.pos && voice.pos.state !== 'lost' ? voice.pos.key : null
   const away = listening ? awayFrom(passage, voice.pos) : null
   if (mode !== 'read') current = voiceKey
-  const marks = useMemo(
+  const isAway = !!away
+  // Mistakes the reader has undone on this page (tapped, read, and cleared).
+  const [undone, setUndone] = useState<Set<string>>(() => new Set())
+  const [why, setWhy] = useState<{ key: string; x: number; top: number; bottom: number } | null>(null)
+  useEffect(() => {
+    setUndone(new Set())
+    setWhy(null)
+  }, [page])
+  const marks = useMemo(() => {
     // Mistakes stay after the microphone stops, so the reading can be gone over; the live cues do not.
-    () => (mode === 'read' ? {} : voiceMarks(mode, voice.mistakes, listening ? voice.pos : null, voice.heard, keys, !!away)),
-    [mode, voice.mistakes, voice.pos, voice.heard, listening, keys, !!away],
-  )
+    if (mode === 'read') return {}
+    const m = voiceMarks(mode, voice.mistakes, listening ? voice.pos : null, voice.heard, keys, isAway)
+    for (const k of undone) if (m[k] === 'mistake' || m[k] === 'harakat') delete m[k]
+    return m
+  }, [mode, voice.mistakes, voice.pos, voice.heard, listening, keys, isAway, undone])
   // Where this page's reading began: the first word heard here, or the playing surah's first word on the page.
   const trail =
     !current || mode === 'hifz'
@@ -190,6 +200,41 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
           : `Downloading the recognition model: ${Math.round(voice.progress * 100)}%`
         : '')
   const dim = PAPERS.find((x) => x.id === paper)!.dim
+
+  // What went wrong with a marked word: the engine's own finding, or what the page worked out from what it heard.
+  const whyOf = (k: string) => {
+    const all = Object.values(voice.mistakes)
+    const e = all.find((x) => x.key === k)
+    if (e) return { kind: e.kind, heard: e.observed && /[\u0600-\u06ff]/.test(e.observed) ? e.observed : '' }
+    const i = keys.indexOf(k)
+    if (all.some((x) => x.kind === 'skipped' && keys.indexOf(x.key) >= 0 && keys.indexOf(x.key) < i)) return { kind: 'skipped' as const, heard: '' }
+    return { kind: away ? ('away' as const) : ('missed' as const), heard: '' }
+  }
+  const WHY = {
+    wrong: ['Wrong word', 'A different word was heard here.'],
+    omitted: ['Missed word', 'This word was left out.'],
+    added: ['Added word', 'Something was said here that is not in the text.'],
+    skipped: ['Skipped', 'This part was skipped. Go back and recite it.'],
+    harakat: ['Tashkeel', 'A vowel or a shadda in this word was read differently.'],
+    missed: ['Not heard', 'The reading went past this word without it.'],
+    away: ['Left here', 'The reading moved to another place from this word.'],
+  } as const
+  const undo = (k: string) => {
+    setUndone((u) => new Set(u).add(k))
+    // In hifz the word stays in view: it was recited, or the reader has now seen it.
+    setShown((s) => new Set(s).add(k))
+    setWhy(null)
+  }
+  useEffect(() => {
+    if (!why) return
+    const close = () => setWhy(null)
+    addEventListener('scroll', close, { passive: true, capture: true })
+    addEventListener('resize', close)
+    return () => {
+      removeEventListener('scroll', close, { capture: true })
+      removeEventListener('resize', close)
+    }
+  }, [why])
   // Hifz used to be always dark; it now takes the reader's paper, and its night styling only on a dark one.
   const night = mode === 'hifz' && dim
   const bookmarkOn = mark === page
@@ -203,6 +248,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
         onPointerDown={(e) => {
           swipe.current = { x: e.clientX, y: e.clientY }
           closePanel()
+          setWhy(null)
         }}
         onPointerUp={(e) => {
           const s = swipe.current
@@ -210,7 +256,8 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
           if (!s) return
           const dx = e.clientX - s.x
           if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - s.y) * 1.5) turn(dx > 0 ? 1 : -1)
-          else if (mode === 'hifz') nextWord()
+          // A tap on a marked word opens what went wrong, and does not reveal the next word.
+          else if (mode === 'hifz' && !(e.target as Element).closest('.rp-mistake, .rp-harakat')) nextWord()
         }}
       >
         {lines && (
@@ -225,6 +272,15 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             base={size}
             quick={mode !== 'read'}
             trail={trail}
+            onWord={
+              mode === 'read'
+                ? undefined
+                : (k) => {
+                    if (marks[k] !== 'mistake' && marks[k] !== 'harakat') return
+                    const r = document.querySelector(`.pg-page [data-k="${k}"]`)?.getBoundingClientRect()
+                    if (r) setWhy({ key: k, x: r.left + r.width / 2, top: r.top, bottom: r.bottom })
+                  }
+            }
           />
         )}
         {lines && partnerLines && (
@@ -243,6 +299,44 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
           />
         )}
       </div>
+
+      {why &&
+        (() => {
+          const w = whyOf(why.key)
+          const [title, text] = WHY[w.kind]
+          const word = lines?.flatMap((l) => l.w).find((x) => x[1] === why.key)?.[0] ?? ''
+          const up = why.top > 220
+          const half = Math.min(130, (innerWidth - 24) / 2)
+          return (
+            <div
+              className={`pg-why pglass${up ? ' up' : ''}`}
+              role="dialog"
+              aria-label={title}
+              style={{ left: Math.min(innerWidth - 12 - half, Math.max(12 + half, why.x)) - half, width: half * 2, top: up ? why.top - 8 : why.bottom + 8 }}
+              onPointerDown={(e) => e.stopPropagation()}
+              onPointerUp={(e) => e.stopPropagation()}
+            >
+              <em className={`pg-why-tag k-${marks[why.key] === 'harakat' ? 'harakat' : 'mistake'}`}>{title}</em>
+              <b className="pg-why-word" dir="rtl" lang="ar">
+                {word}
+              </b>
+              <p>{text}</p>
+              {w.heard && (
+                <p className="pg-why-heard">
+                  Heard: <span dir="rtl" lang="ar">{w.heard}</span>
+                </p>
+              )}
+              <div className="pg-why-acts">
+                <button className="press" onClick={() => setWhy(null)}>
+                  Close
+                </button>
+                <button className="press pg-why-undo" onClick={() => undo(why.key)} autoFocus>
+                  Undo mistake
+                </button>
+              </div>
+            </div>
+          )
+        })()}
 
       <div className={`pg-bar ${night ? 'g g-B' : 'pglass'}`}>
         <a className="pg-ico press" href={mode === 'read' ? '#/2' : mode === 'recite' ? `#/2/mushaf/${page}` : `#/2/recite/${page}`} aria-label={mode === 'read' ? 'Back to Home' : mode === 'recite' ? 'Back to the Mushaf' : 'Show the text'}>

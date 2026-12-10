@@ -136,7 +136,7 @@ function relay(e: EngineEvent) {
     const kind = KIND[e.errorClass as keyof typeof KIND]
     // "suspected" is the engine's working state, not for display; it becomes "due" when a word is still owed.
     if (!kind || (e.state === 'suspected' && !e.due)) return
-    post({ type: 'mistake', id: e.id, status: e.state === 'suspected' ? 'due' : (e.state as 'confirmed' | 'resolved' | 'uncertain'), kind, key: toKey(e.location)!, confidence: e.confidence, timeMs: e.timeMs })
+    post({ type: 'mistake', id: e.id, status: e.state === 'suspected' ? 'due' : (e.state as 'confirmed' | 'resolved' | 'uncertain'), kind, key: toKey(e.location)!, confidence: e.confidence, timeMs: e.timeMs, expected: e.expected, observed: e.observed })
   }
 }
 

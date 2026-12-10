@@ -1889,3 +1889,71 @@ a.h-count {
     background: rgba(255, 255, 255, 0.05);
   }
 }
+
+/* What went wrong with a marked word: a small solid card at the word, with Undo. */
+.pg-why {
+  position: fixed;
+  z-index: 8;
+  box-sizing: border-box;
+  padding: 12px 14px 12px;
+  border-radius: 20px;
+  color: var(--paper-ink);
+  font: 14px/1.4 var(--font-ui);
+  text-align: center;
+  animation: pg-why-in 260ms var(--spring-glide) both;
+}
+.pg-why.up {
+  transform: translateY(-100%);
+  animation-name: pg-why-in-up;
+}
+@keyframes pg-why-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+}
+@keyframes pg-why-in-up {
+  from { opacity: 0; transform: translateY(calc(-100% + 6px)) scale(0.96); }
+}
+.pg .pg-why.pglass {
+  background: color-mix(in srgb, var(--paper) 94%, #fff);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.pg.pg-dim .pg-why.pglass {
+  background: color-mix(in srgb, var(--paper) 88%, #fff);
+}
+.pg-why-tag {
+  display: block;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+}
+.pg-why-word {
+  display: block;
+  font: 400 28px/1.7 var(--font-quran);
+}
+.pg-why p {
+  margin: 0 0 4px;
+  opacity: 0.8;
+}
+.pg-why-acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pg-why-acts button {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  font: 600 14px var(--font-ui);
+  color: inherit;
+  background: color-mix(in srgb, var(--paper-ink) 8%, transparent);
+  cursor: pointer;
+}
+.pg-why-acts .pg-why-undo {
+  background: var(--paper-ink);
+  color: var(--paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-why, .pg-why.up { animation: none; }
+}
