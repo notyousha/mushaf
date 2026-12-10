@@ -905,6 +905,9 @@ a.h-count {
 .k-tajweed {
   color: #965600;
 }
+.k-harakat {
+  color: var(--harakat);
+}
 .k-unsure {
   color: #6b655c;
 }
@@ -1528,9 +1531,12 @@ a.h-count {
   --paper-rule: #322d25;
   --paper-mark: #b89c68;
 }
-.pg-dim {
+/* Hifz is always on the night page: without these its slips were the light paper's dark red on near-black. */
+.pg-dim,
+.pg-night {
   --mistake: #ff6f61;
   --tajweed: #f2a43a;
+  --harakat: #ffd23f;
   --unsure: #8f8b84;
 }
 .pg-dim .pglass {

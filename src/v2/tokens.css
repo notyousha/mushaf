@@ -61,6 +61,8 @@
   /* Recitation feedback: colour of the word itself, never a box around it */
   --mistake: #c62828;
   --tajweed: #b86a00;
+  /* A tashkeel slip: yellow, readable on cream paper (4.6:1 on #f6f1e7). */
+  --harakat: #8a6400;
   --unsure: #9a938a;
 
   /* Type. UI Latin is the system face (SF on Apple, Roboto on Android): no download, no licence. */

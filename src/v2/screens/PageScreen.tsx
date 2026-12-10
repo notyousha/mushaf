@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { lsKey } from '../../storage/ns'
 import { loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
-import { ReadingPage, type Mark } from '../ReadingPage'
+import { ReadingPage } from '../ReadingPage'
 import { useRecitation } from '../useRecitation'
+import { awayFrom, voiceMarks } from '../voiceMarks'
 import { EyeOffIcon, MicIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
 
 export type Mode = 'read' | 'recite' | 'hifz'
@@ -98,17 +99,13 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   }, [keys])
   const listening = voice.phase === 'listening'
   const voiceKey = listening && voice.pos && voice.pos.state !== 'lost' ? voice.pos.key : null
+  const away = listening ? awayFrom(passage, voice.pos) : null
   if (mode !== 'read') current = voiceKey
-  const marks = useMemo(() => {
-    const m: Record<string, Mark> = {}
-    if (mode === 'read') return m
-    for (const x of Object.values(voice.mistakes)) m[x.key] = 'mistake'
-    const p = voice.pos
-    if (listening && p?.key && (p.state === 'ambiguous' || p.state === 'lost') && !m[p.key]) m[p.key] = 'unsure'
-    // The faint next-word cue, only with the text visible: in hifz it would give the hidden word away.
-    if (mode === 'recite' && listening && p?.state === 'locked' && p.expectedKey && p.expectedKey !== p.key && !m[p.expectedKey]) m[p.expectedKey] = 'next'
-    return m
-  }, [mode, voice.mistakes, voice.pos, listening])
+  const marks = useMemo(
+    // Mistakes stay after the microphone stops, so the reading can be gone over; the live cues do not.
+    () => (mode === 'read' ? {} : voiceMarks(mode, voice.mistakes, listening ? voice.pos : null, voice.heard, keys, !!away)),
+    [mode, voice.mistakes, voice.pos, voice.heard, listening, keys, !!away],
+  )
   // Where this page's reading began: the first word heard here, or the playing surah's first word on the page.
   const trail =
     !current || mode === 'hifz'
@@ -164,6 +161,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   const name = firstSurah ? meta(lastSurah ?? firstSurah).nameEn : ''
   const status =
     voice.error ||
+    (away && `You are reciting ${meta(away.s).nameEn} ${away.s}:${away.a}, not this page. Go back to the marked word, or turn to that page.`) ||
     (voice.phase === 'idle' && mode !== 'read'
       ? 'Tap the microphone to download the recognition model, about 48 MB, once. It runs on this phone; your voice is never recorded or sent.'
       : voice.phase === 'loading'
@@ -230,7 +228,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
               <b>Reading with the Mushaf</b>
               <span>
                 {/* Tajweed joins the key when something marks it; listing it now would promise a colour that never appears. */}
-                <em className="k-mistake">Mistake</em> · <em className="k-unsure">Unsure</em> · Page {page}
+                <em className="k-mistake">Mistake</em> · <em className="k-harakat">Tashkeel</em> · <em className="k-unsure">Unsure</em> · Page {page}
               </span>
             </>
           )}

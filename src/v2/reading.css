@@ -92,6 +92,9 @@
 .rp-mistake {
   color: var(--mistake);
 }
+.rp-harakat {
+  color: var(--harakat);
+}
 .rp-tajweed {
   color: var(--tajweed);
 }
@@ -187,4 +190,7 @@
 /* A hifz slip shows the word it should have been, in the mistake colour. */
 .rp-shown.rp-mistake {
   color: var(--mistake);
+}
+.rp-shown.rp-harakat {
+  color: var(--harakat);
 }

@@ -3,7 +3,7 @@ export type ReciteEvent =
   | { type: 'progress'; stage: 'model' | 'reference' | 'warmup'; loaded: number; total: number; fromCache: boolean }
   | { type: 'ready'; loadMs: number; backend: string }
   | { type: 'position'; key: string | null; expectedKey: string | null; state: 'acquiring' | 'locked' | 'ambiguous' | 'lost'; confidence: number; timeMs: number; withdrawn: string[] }
-  | { type: 'mistake'; id: string; status: 'due' | 'confirmed' | 'resolved' | 'uncertain'; kind: 'wrong' | 'omitted' | 'added' | 'skipped'; key: string; confidence: number; timeMs: number }
+  | { type: 'mistake'; id: string; status: 'due' | 'confirmed' | 'resolved' | 'uncertain'; kind: 'wrong' | 'omitted' | 'added' | 'skipped' | 'harakat'; key: string; confidence: number; timeMs: number }
   | { type: 'level'; db: number }
   | { type: 'stats'; audioMs: number; computeMs: number }
   | { type: 'ended' }

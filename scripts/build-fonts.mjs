@@ -96,6 +96,24 @@ const out = [
     '}',
     '',
   ]),
+  /*
+   * The space before a waqf sign ("ٱلْكَلَـٰلَةِ ۚ") must come from the same file as the sign. Spaces belong to
+   * the latin subset, so the sign began a run of its own with nothing to sit on, and WebKit drew boxes for the
+   * dotted circle neither file has. Declared last, this face is tried first for spaces in Quran text.
+   */
+  ...keep
+    .filter((f) => f.fam === 'Amiri Quran' && f.kind !== 'latin')
+    .flatMap((f) => [
+      '@font-face {',
+      `  font-family: '${f.fam}';`,
+      '  font-style: normal;',
+      `  font-weight: ${f.weight};`,
+      '  font-display: swap;',
+      `  src: url('./${f.file}') format('woff2');`,
+      '  unicode-range: U+0020, U+00A0;',
+      '}',
+      '',
+    ]),
 ]
 writeFileSync(`${OUT}/fonts.css`, out.join('\n'))
 
