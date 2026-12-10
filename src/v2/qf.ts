@@ -1,0 +1,169 @@
+import { useSyncExternalStore } from 'react'
+import { lsKey } from '../storage/ns'
+
+/**
+ * The King Fahd Complex's printed page, drawn with the Quran Foundation's page fonts.
+ *
+ * Online only, for now: the word data and fonts load from the Quran Foundation's API and CDN each time
+ * (their Developer Terms allow it; caching or bundling the fonts needs a Developer Console account,
+ * which the owner will set up). Nothing here is stored by the app; the browser keeps what the CDN's own
+ * headers allow. When a page cannot load, the reader falls back to the app's own Amiri page.
+ */
+
+export type Script = 'amiri' | 'kfgqpc' | 'tajweed' | 'indopak'
+export const SCRIPTS: { id: Script; label: string }[] = [
+  { id: 'kfgqpc', label: 'King Fahd' },
+  { id: 'tajweed', label: 'Tajweed' },
+  { id: 'indopak', label: 'IndoPak' },
+  { id: 'amiri', label: 'Classic' },
+]
+const SCRIPT_KEY = lsKey('v2-script')
+const listeners = new Set<() => void>()
+export const scriptNow = (): Script => (SCRIPTS.find((s) => s.id === localStorage.getItem(SCRIPT_KEY))?.id ?? 'kfgqpc')
+export function setScript(s: Script) {
+  localStorage.setItem(SCRIPT_KEY, s)
+  listeners.forEach((f) => f())
+}
+export const useScript = () =>
+  useSyncExternalStore(
+    (f) => (listeners.add(f), () => void listeners.delete(f)),
+    scriptNow,
+    () => 'kfgqpc' as Script,
+  )
+
+const API = 'https://api.qurancdn.com/api/qdc'
+const FONTS = 'https://verses.quran.foundation/fonts/quran'
+export type Edition = 'v4' | 'indopak'
+/** QCF V4 (the 1441 AH Madani print, 15 lines, 604 pages) and the IndoPak 15-line hafiz print (610 pages). */
+export const PAGES: Record<Edition, number> = { v4: 604, indopak: 610 }
+const MUSHAF: Record<Edition, number> = { v4: 19, indopak: 6 }
+const FIELD: Record<Edition, string> = { v4: 'code_v2', indopak: 'text_indopak_nastaleeq' }
+
+/** k: "s:a:w" (absent on an ayah-end marker); g: what the font draws; t: the word in Unicode, for screen readers and the zoom. */
+export type QfWord = { k?: string; g: string; t: string }
+export type QfRow = { kind: 'words'; words: QfWord[] } | { kind: 'name'; surah: number } | { kind: 'bismillah' } | { kind: 'blank' }
+export type QfPage = { ed: Edition; n: number; rows: QfRow[]; first: string; last: string }
+
+type ApiWord = { position: number; char_type_name: string; line_number: number; text_uthmani?: string; code_v2?: string; text_indopak_nastaleeq?: string }
+type ApiVerse = { verse_key: string; words: ApiWord[] }
+
+/** Lines with no words are heading slots: a surah's name, then its bismillah (not for 1 and 9). From the Quran Foundation's page-layout guide. */
+export function rowsOf(lines: Map<number, QfWord[]>, count: number, start = 1): QfRow[] {
+  const surahOf = (w: QfWord[]) => Number((w.find((x) => x.k) ?? w[0]).k?.split(':')[0] ?? 0)
+  const rows: QfRow[] = []
+  for (let line = start; line <= count; line++) {
+    const words = lines.get(line)
+    if (words) {
+      rows.push({ kind: 'words', words })
+      continue
+    }
+    let next = line + 1
+    while (next <= count && !lines.has(next)) next++
+    if (next > count) {
+      // Bottom of the page: the name of the surah that starts overleaf, if there is one.
+      const last = [...rows].reverse().find((r) => r.kind === 'words')
+      const s = last && last.kind === 'words' ? surahOf(last.words) + 1 : 0
+      rows.push(s >= 1 && s <= 114 ? { kind: 'name', surah: s } : { kind: 'blank' })
+      continue
+    }
+    const s = surahOf(lines.get(next)!)
+    rows.push(next === line + 1 && s !== 1 && s !== 9 ? { kind: 'bismillah' } : { kind: 'name', surah: s })
+  }
+  return rows
+}
+
+const pages = new Map<string, Promise<QfPage>>()
+export function loadQf(ed: Edition, n: number): Promise<QfPage> {
+  const id = `${ed}/${n}`
+  let p = pages.get(id)
+  if (!p) {
+    p = (async () => {
+      const verses: ApiVerse[] = []
+      for (let at = 1; at; ) {
+        const r = await fetch(`${API}/verses/by_page/${n}?words=true&word_fields=${FIELD[ed]},line_number,text_uthmani&per_page=50&page=${at}&mushaf=${MUSHAF[ed]}`)
+        if (!r.ok) throw new Error(`page ${n}: ${r.status}`)
+        const d = (await r.json()) as { verses: ApiVerse[]; pagination: { next_page: number | null } }
+        verses.push(...d.verses)
+        at = d.pagination.next_page ?? 0
+      }
+      if (!verses.length) throw new Error(`page ${n}: empty`)
+      const lines = new Map<number, QfWord[]>()
+      for (const v of verses)
+        for (const w of v.words) {
+          const g = (ed === 'v4' ? w.code_v2 : w.text_indopak_nastaleeq) ?? ''
+          const word: QfWord = w.char_type_name === 'word' ? { k: `${v.verse_key}:${w.position}`, g, t: w.text_uthmani ?? '' } : { g, t: '' }
+          lines.set(w.line_number, [...(lines.get(w.line_number) ?? []), word])
+        }
+      const most = Math.max(...lines.keys())
+      // Pages 1 and 2 are the decorated opening: the API puts their ayat on lines 9-15, under a name (and on page 2 a bismillah).
+      const start = n <= 2 ? Math.min(...lines.keys()) - n : 1
+      return { ed, n, rows: rowsOf(lines, Math.max(15, most), start), first: verses[0].verse_key, last: verses[verses.length - 1].verse_key }
+    })()
+    p.catch(() => pages.delete(id))
+    pages.set(id, p)
+  }
+  return p
+}
+
+/** The words of 1:1, to draw every bismillah in the page's own hand. */
+export async function bismillahOf(ed: Edition): Promise<QfWord[]> {
+  const p = await loadQf(ed, 1)
+  for (const r of p.rows) if (r.kind === 'words' && r.words.some((w) => w.k?.startsWith('1:1:'))) return r.words.filter((w) => w.k?.startsWith('1:1:'))
+  return []
+}
+
+// Fonts: one face per page for V4 (each page's glyphs are its own), one for IndoPak, one for surah names.
+const injected = new Set<string>()
+function css(id: string, text: string) {
+  if (injected.has(id)) return
+  injected.add(id)
+  const s = document.createElement('style')
+  s.textContent = text
+  document.head.append(s)
+}
+export function familyOf(ed: Edition, n: number) {
+  if (ed === 'indopak') {
+    css('qf-indopak', `@font-face{font-family:'qf-indopak';src:url('${FONTS}/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2') format('woff2');font-display:block}`)
+    return 'qf-indopak'
+  }
+  css(`qf4-${n}`, `@font-face{font-family:'qf4-${n}';src:url('${FONTS}/hafs/v4/colrv1/woff2/p${n}.woff2') format('woff2');font-display:block}`)
+  return `qf4-${n}`
+}
+export const NAMES = 'qf-names'
+export function namesFont() {
+  css(NAMES, `@font-face{font-family:'${NAMES}';src:url('${FONTS}/surah-names/v1/sura_names.woff2') format('woff2');font-display:block}`)
+  return NAMES
+}
+
+/**
+ * The V4 fonts carry six palettes: tajweed light, dark, sepia (0-2) and plain light, dark, sepia (3-5).
+ * Entries 0-9 and 13-15 are the letters (1-9 hold the tajweed colours), 10-12 the ayah medallion.
+ * The letters take the paper's ink; plain also inks the medallion, as in a printed page.
+ */
+export function paletteOf(n: number, tajweed: boolean, tone: 'light' | 'dark' | 'sepia', ink: string, bg: string) {
+  const base = (tajweed ? 0 : 3) + (tone === 'dark' ? 1 : tone === 'sepia' ? 2 : 0)
+  const letters = tajweed ? [0, 13, 14] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15]
+  const over = [...letters.map((i) => `${i} ${ink}`), ...(tajweed ? [] : [`10 ${ink}`, `11 ${ink}`, `12 ${bg}`])].join(',')
+  const name = `--qf4-${n}-${base}-${ink.slice(1)}-${bg.slice(1)}`
+  css(name, `@font-palette-values ${name}{font-family:'qf4-${n}';base-palette:${base};override-colors:${over}}`)
+  return name
+}
+
+/** Verse keys in reading order, for the IndoPak page search. */
+const order = (k: string) => {
+  const [s, a] = k.split(':').map(Number)
+  return s * 1000 + a
+}
+
+/** The IndoPak page holding an ayah: start from the proportional guess and step, usually one or two loads. */
+export async function indopakPageOf(key: string, guess: number): Promise<number> {
+  const want = order(key)
+  let n = Math.min(PAGES.indopak, Math.max(1, guess))
+  for (let i = 0; i < 12; i++) {
+    const p = await loadQf('indopak', n)
+    if (want < order(p.first) && n > 1) n--
+    else if (want > order(p.last) && n < PAGES.indopak) n++
+    else return n
+  }
+  return n
+}

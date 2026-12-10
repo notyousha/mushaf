@@ -4,6 +4,8 @@ import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
 import { ReadingPage } from '../ReadingPage'
+import { QfPage } from '../QfPage'
+import { PAGES, SCRIPTS, indopakPageOf, loadQf, setScript, useScript } from '../qf'
 import { toggleBookmark, useBookmarks } from '../bookmarks'
 import { TEST_KEY, readInOrder, recordFinished, recordSlip } from '../practice'
 import { GoTo } from './GoTo'
@@ -126,6 +128,32 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
     if (partner) readInOrder(Math.max(page, partner))
   }, [mode, page, partner])
   const partnerLines = partner >= 1 && partner <= 604 ? (layout?.pages[partner - 1] ?? null) : null
+
+  // The script the Mushaf is read in. The King Fahd faces load online; a page that cannot load shows the app's own.
+  const script = useScript()
+  const [qfFail, setQfFail] = useState(false)
+  useEffect(() => setQfFail(false), [script, page])
+  const onQfFail = useCallback(() => setQfFail(true), [])
+  const qfEd = mode === 'read' && script !== 'amiri' && !qfFail ? (script === 'indopak' ? 'indopak' : 'v4') : null
+  // IndoPak paginates in 610 pages: it keeps its own page, and the app's page follows the ayah at its top.
+  const [ip, setIp] = useState<number | null>(null)
+  const ipPin = useRef<{ ip: number; page: number } | null>(null)
+  const topAyah = lines?.flatMap((l) => l.w).find((w) => w[1])?.[1]?.split(':').slice(0, 2).join(':') ?? null
+  useEffect(() => {
+    if (qfEd !== 'indopak' || !topAyah || ipPin.current?.page === page) return
+    let live = true
+    indopakPageOf(topAyah, Math.round((page * PAGES.indopak) / 604)).then(
+      (n) => {
+        if (!live) return
+        ipPin.current = { ip: n, page }
+        setIp(n)
+      },
+      () => live && setQfFail(true),
+    )
+    return () => {
+      live = false
+    }
+  }, [qfEd, topAyah, page])
   const basmala = useMemo(() => (layout ? layout.pages[0].flatMap((l) => l.w).filter((w) => w[1]?.startsWith('1:1:')).map((w) => w[0]) : []), [layout])
   const keys = useMemo(() => (lines ? lines.flatMap((l) => l.w.map((w) => w[1]).filter((k): k is string => !!k)) : []), [lines])
   const firstSurah = keys.length ? Number(keys[0].split(':')[0]) : null
@@ -285,6 +313,18 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
 
   // Page turning: swipe as in a printed mushaf (the next page lies to the left), or arrow keys.
   const turn = (d: number) => {
+    if (qfEd === 'indopak' && ip) {
+      const n = Math.min(PAGES.indopak, Math.max(1, ip + d))
+      if (n === ip) return
+      setIp(n)
+      void loadQf('indopak', n)
+        .then((p) => pageForKey(`${p.first}:1`))
+        .then((p) => {
+          ipPin.current = { ip: n, page: p }
+          if (p && p !== page) location.hash = `#/2/mushaf/${p}`
+        }, onQfFail)
+      return
+    }
     // A spread turns a whole opening: from the right-hand (odd) page of this one to that of the next.
     const from = spread && page % 2 === 0 ? page - 1 : page
     const p = Math.min(604, Math.max(1, from + d * (spread ? 2 : 1)))
@@ -509,7 +549,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             const t = performance.now()
             if (el && k && lastTap.current?.k === k && t - lastTap.current.t < 320) {
               const r = el.getBoundingClientRect()
-              setZoom({ text: (el.textContent ?? '').replaceAll('\u200c', ''), x: Math.min(Math.max(r.left + r.width / 2, 110), innerWidth - 110), y: Math.max(r.top - 12, 140) })
+              setZoom({ text: (el.dataset.t || el.textContent || '').replaceAll('\u200c', ''), x: Math.min(Math.max(r.left + r.width / 2, 110), innerWidth - 110), y: Math.max(r.top - 12, 140) })
               lastTap.current = null
             } else {
               lastTap.current = k ? { k, t } : null
@@ -527,7 +567,33 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             ))}
           </div>
         )}
-        {lines && (
+        {lines && qfEd && (qfEd === 'v4' || ip) && (
+          <QfPage
+            ed={qfEd}
+            n={qfEd === 'indopak' ? (ip ?? 0) : page}
+            tajweed={script === 'tajweed'}
+            tone={dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light'}
+            ink={PAPERS.find((x) => x.id === paper)!.ink}
+            bg={PAPERS.find((x) => x.id === paper)!.bg}
+            current={current}
+            ayahNow={ayahNow}
+            onFail={onQfFail}
+          />
+        )}
+        {lines && qfEd === 'v4' && partner >= 1 && partner <= 604 && (
+          <QfPage
+            ed="v4"
+            n={partner}
+            tajweed={script === 'tajweed'}
+            tone={dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light'}
+            ink={PAPERS.find((x) => x.id === paper)!.ink}
+            bg={PAPERS.find((x) => x.id === paper)!.bg}
+            current={current}
+            ayahNow={ayahNow}
+            onFail={onQfFail}
+          />
+        )}
+        {lines && !qfEd && (
           <ReadingPage
             key={`${page}-${size}`}
             page={lines}
@@ -543,7 +609,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             onWord={mode === 'read' ? undefined : onWord}
           />
         )}
-        {lines && partnerLines && (
+        {lines && partnerLines && !qfEd && (
           <ReadingPage
             key={`${partner}-${size}`}
             page={partnerLines}
@@ -792,6 +858,16 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
           aria-label="Page colour and text size"
           onAnimationEnd={() => panel === 'closing' && setPanel('closed')}
         >
+          {mode === 'read' && (
+            <div className="pg-scripts" role="group" aria-label="Script">
+              {SCRIPTS.map((x) => (
+                <button key={x.id} className="press" aria-pressed={script === x.id} onClick={() => setScript(x.id)}>
+                  {x.label}
+                </button>
+              ))}
+              {script !== 'amiri' && <p className="pg-credit">Quran fonts and page data provided by the Quran Foundation. Needs a connection.</p>}
+            </div>
+          )}
           <div className="pg-pop-size">
             <button className="press" style={{ fontSize: 16 }} disabled={size === SIZES[0]} onClick={() => pickSize(SIZES[SIZES.indexOf(size) - 1])} aria-label="Smaller text">
               A

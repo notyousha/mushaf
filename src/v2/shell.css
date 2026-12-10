@@ -2934,3 +2934,34 @@ a.sh-item:not(:has(.sh-item-ar))::after {
   font: 600 15px var(--font-ui);
   text-decoration: none;
 }
+
+/* The script the Mushaf is read in. */
+.pg-scripts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 10px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--paper) 80%, var(--paper-ink) 10%);
+}
+.pg-scripts button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--paper-ink);
+  font: 500 13px var(--font-ui);
+  cursor: pointer;
+}
+.pg-scripts button[aria-pressed='true'] {
+  background: var(--paper-ink);
+  color: var(--paper);
+}
+.pg-credit {
+  grid-column: 1 / -1;
+  margin: 2px 8px 4px;
+  font: 12px/1.35 var(--font-ui);
+  color: var(--paper-ink-2, currentColor);
+  text-align: center;
+}

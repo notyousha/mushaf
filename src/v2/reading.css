@@ -291,3 +291,65 @@
     animation: none;
   }
 }
+
+/* The King Fahd page (QfPage.tsx): the whole page on one screen, fifteen equal rows between the bar and the dock. */
+.qf {
+  --qf-h: calc(100dvh - env(safe-area-inset-top) - 86px - env(safe-area-inset-bottom) - 120px);
+  height: var(--qf-h);
+  display: grid;
+  grid-auto-rows: calc(var(--qf-h) / 15);
+  align-content: center;
+  width: 100%;
+  min-width: 0;
+  line-height: 1;
+  overflow: hidden;
+}
+.qf-measure {
+  visibility: hidden;
+}
+.qf-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+  font-feature-settings: normal;
+}
+.qf-measure .qf-line {
+  width: max-content;
+  justify-content: flex-start;
+}
+.qf-line.qf-centre {
+  justify-content: center;
+  gap: 0.3em;
+}
+.qf-line > span {
+  border-radius: 0.2em;
+  transition: background-color 160ms ease;
+}
+.qf-line > .qf-ayah {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.qf-line > .qf-now {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.qf .qf-name {
+  display: flex;
+  font-size: inherit;
+}
+.qf .qf-name span {
+  font-size: 0.95em;
+  transform: none;
+  color: var(--paper-ink);
+}
+.qf-indopak .qf-line {
+  line-height: 1.6;
+}
+.pg-spread > .qf {
+  flex: 1 1 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qf-line > span {
+    transition: none;
+  }
+}
