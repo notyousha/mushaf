@@ -95,6 +95,13 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Search: English meaning (Saheeh International via Tanzil, licensed for this free app), 20 results, each opening its page.
 - Not done: the surah name flying into the page title (only the photo transition is built).
 
+### IndoPak in Recite and Hifz; Makkah 2022, 10 December
+
+- Every script now works in Recite and Hifz. Tajweed already did (King Fahd glyphs in colour). IndoPak keeps its own 610 pages there too: its words come from the IndoPak page shown, the voice and the recitation turn IndoPak pages (`turnTo`/`goIp` in PageScreen), and the bar shows the IndoPak page number. Checked: IndoPak's 77,429 words have exactly our keys in our order.
+- The Quran Foundation data types 2:181's ayah number (١٨١) as a word; `loadQf` now never keys a number, so Recite does not wait for it (test in `v2-qf.test.ts`). Our layout was right.
+- Makkah 1443 (Ramadan 2022) is back, from haramain.com's `MakkahTaraweeh1443`; Madinah 1441 now really plays its own recording (see DECISIONS.md, 10 Dec).
+- Long surahs align: haram-1438's run (48625033032) aligned Al-Baqarah and the other long surahs with the checkpointed Viterbi, 18 min for the Al-Baqarah shard.
+
 ### Recite and Hifz on the King Fahd page, 10 December
 
 - Recite and Hifz now use the King Fahd page when the script is King Fahd or Tajweed (IndoPak keeps the Classic page there: its 610 pages are a different pagination). Marks ink the colour glyphs through palettes (mark colours mirrored from tokens.css and `.pg-dim` in `QfPage.tsx` `MARK_INK`), with the dotted line and shake; hidden words rise in; lines are ruled while hiding.

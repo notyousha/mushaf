@@ -91,7 +91,9 @@ export function loadQf(ed: Edition, n: number): Promise<QfPage> {
       for (const v of verses)
         for (const w of v.words) {
           const g = (ed === 'v4' ? w.code_v2 : w.text_indopak_nastaleeq) ?? ''
-          const word: QfWord = w.char_type_name === 'word' ? { k: `${v.verse_key}:${w.position}`, g, t: w.text_uthmani ?? '' } : { g, t: '' }
+          // 2:181's ayah number (١٨١) comes typed as a word: a number is the marker, never a word to recite.
+          const isWord = w.char_type_name === 'word' && !/^[٠-٩]+$/.test(w.text_uthmani ?? '')
+          const word: QfWord = isWord ? { k: `${v.verse_key}:${w.position}`, g, t: w.text_uthmani ?? '' } : { g, t: '' }
           lines.set(w.line_number, [...(lines.get(w.line_number) ?? []), word])
         }
       const most = Math.max(...lines.keys())

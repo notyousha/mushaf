@@ -170,8 +170,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   const [qfFail, setQfFail] = useState(false)
   useEffect(() => setQfFail(false), [script, page])
   const onQfFail = useCallback(() => setQfFail(true), [])
-  // Recite and Hifz take the King Fahd page too; IndoPak, a different pagination, stays on the Classic page there.
-  const qfEd = script !== 'amiri' && !qfFail && (mode === 'read' || script !== 'indopak') ? (script === 'indopak' ? 'indopak' : 'v4') : null
+  const qfEd = script !== 'amiri' && !qfFail ? (script === 'indopak' ? 'indopak' : 'v4') : null
   // IndoPak paginates in 610 pages: it keeps its own page, and the app's page follows the ayah at its top.
   const [ip, setIp] = useState<number | null>(null)
   const ipPin = useRef<{ ip: number; page: number } | null>(null)
@@ -195,23 +194,24 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   // The words on the page shown, line by line: the King Fahd print's own on its page (37 of its pages break differently
   // from our layout), so Recite, Hifz and following expect exactly the words in front of the reader.
   const [qfData, setQfData] = useState<QfData | null>(null)
+  const qfN = qfEd === 'indopak' ? ip : qfEd === 'v4' ? page : null
   useEffect(() => {
-    if (qfEd !== 'v4') return setQfData(null)
+    if (!qfEd || !qfN) return setQfData(null)
     let live = true
-    loadQf('v4', page).then(
+    loadQf(qfEd, qfN).then(
       (p) => live && setQfData(p),
       () => live && setQfFail(true),
     )
     return () => {
       live = false
     }
-  }, [qfEd, page])
+  }, [qfEd, qfN])
   const keyLines = useMemo(
     () =>
-      qfEd === 'v4' && qfData?.n === page
+      qfEd && qfData?.ed === qfEd && qfData.n === qfN
         ? qfData.rows.flatMap((r) => (r.kind === 'words' ? [r.words.flatMap((w) => (w.k ? [w.k] : []))] : []))
         : (lines?.map((l) => l.w.map((w) => w[1]).filter((k): k is string => !!k)) ?? null),
-    [qfEd, qfData, page, lines],
+    [qfEd, qfData, qfN, lines],
   )
   const keys = useMemo(() => keyLines?.flat() ?? [], [keyLines])
   const pageOf = useCallback((k: string) => pageForKey(k).then((p) => (qfEd === 'v4' && p ? qfPageOf('v4', k, p) : p)), [qfEd])
@@ -349,13 +349,32 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
     const slips = Object.keys(marks).filter((k) => marks[k] === 'mistake' || marks[k] === 'harakat')
     return new Set([...shown, ...voice.heard, ...slips, ...(start > 0 ? keys.slice(0, start) : [])])
   }, [mode, shown, voice.heard, marks, keys])
+  const route = mode === 'read' ? 'mushaf' : mode
+  /** The page number printed on the page in front of the reader: IndoPak counts its own 610. */
+  const shownPage = qfEd === 'indopak' && ip ? ip : page
+  // IndoPak keeps its own page; the app's page (the URL) follows the ayah at its top.
+  const goIp = (n: number, replace = false) => {
+    setIp(n)
+    void loadQf('indopak', n)
+      .then((p) => pageForKey(`${p.first}:1`))
+      .then((p) => {
+        ipPin.current = { ip: n, page: p }
+        const href = `#/2/${route}/${p}`
+        if (p && p !== page) replace ? location.replace(href) : (location.hash = href)
+      }, onQfFail)
+  }
+  // Turn to the page holding a word the voice or the recitation has moved on to, in whichever print is shown.
+  const turnTo = (k: string) =>
+    qfEd === 'indopak'
+      ? qfPageOf('indopak', k, ip ?? Math.round((page * PAGES.indopak) / 604)).then((n) => n !== ip && goIp(n, true), onQfFail)
+      : pageOf(k).then((p) => {
+          if (p && p !== page) location.replace(`#/2/${route}/${p}`)
+        })
   // The voice reads on past this page: turn to where it is.
   useEffect(() => {
     if (!voiceKey || keys.includes(voiceKey)) return
-    void pageOf(voiceKey).then((p) => {
-      if (p && p !== page) location.replace(`#/2/${mode}/${p}`)
-    })
-  }, [voiceKey, keys, page, mode, pageOf])
+    void turnTo(voiceKey)
+  }, [voiceKey, keys])
 
   // Turn the page when the recitation moves past it.
   const turning = useRef('')
@@ -369,23 +388,15 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   useEffect(() => {
     if (!followKey || !player.playing || detached || keys.includes(followKey) || turning.current === followKey) return
     turning.current = followKey
-    void pageOf(followKey).then((p) => {
-      if (p && p !== page) location.replace(`#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`)
-    })
-  }, [followKey, keys, page, mode, player.playing, detached, pageOf])
+    void turnTo(followKey)
+  }, [followKey, keys, player.playing, detached])
 
   // Page turning: swipe as in a printed mushaf (the next page lies to the left), or arrow keys.
   const turn = (d: number) => {
     if (qfEd === 'indopak' && ip) {
       const n = Math.min(PAGES.indopak, Math.max(1, ip + d))
-      if (n === ip) return
-      setIp(n)
-      void loadQf('indopak', n)
-        .then((p) => pageForKey(`${p.first}:1`))
-        .then((p) => {
-          ipPin.current = { ip: n, page: p }
-          if (p && p !== page) location.hash = `#/2/mushaf/${p}`
-        }, onQfFail)
+      if (n !== ip) goIp(n)
+      if (mode === 'read' && followKey && player.playing) setDetached(true)
       return
     }
     // A spread turns a whole opening: from the right-hand (odd) page of this one to that of the next.
@@ -832,7 +843,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
               <b>{name}</b>
               <span>
                 {(follows || ayahNow) && <i className="pg-live" />}
-                {partnerLines ? `Pages ${Math.min(page, partner)}–${Math.max(page, partner)}` : `Page ${page}`}
+                {partnerLines ? `Pages ${Math.min(page, partner)}–${Math.max(page, partner)}` : `Page ${shownPage}`}
                 {follows || ayahNow ? ` · following ${player.now!.reciter.nameEn}` : ''}
               </span>
             </button>
@@ -842,7 +853,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
               <b>Reading with the Mushaf</b>
               <span>
                 {/* Tajweed joins the key when something marks it; listing it now would promise a colour that never appears. */}
-                <em className="k-mistake">Mistake</em> · <em className="k-harakat">Tashkeel</em> · <em className="k-unsure">Unsure</em> · Page {page}
+                <em className="k-mistake">Mistake</em> · <em className="k-harakat">Tashkeel</em> · <em className="k-unsure">Unsure</em> · Page {shownPage}
               </span>
             </>
           )}
@@ -850,7 +861,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             <>
               <b>Hidden · from memory</b>
               <span>
-                Page {page} · {keys.filter((k) => shownAll?.has(k)).length} of {keys.length} words shown
+                Page {shownPage} · {keys.filter((k) => shownAll?.has(k)).length} of {keys.length} words shown
               </span>
             </>
           )}
@@ -1016,8 +1027,8 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             ) : done ? (
               <p className="pg-note pg-done" role="status">
                 {slipped.length
-                  ? `Page ${page} done, ${accuracy}% right. Tap a red word to see what slipped.`
-                  : `Page ${page} done without a mistake.${streak.now > 1 ? ` ${streak.now} pages in a row${streak.best > streak.now ? `, best ${streak.best}` : ', your best'}.` : ''}`}
+                  ? `Page ${shownPage} done, ${accuracy}% right. Tap a red word to see what slipped.`
+                  : `Page ${shownPage} done without a mistake.${streak.now > 1 ? ` ${streak.now} pages in a row${streak.best > streak.now ? `, best ${streak.best}` : ', your best'}.` : ''}`}
               </p>
             ) : !colours && slipped.length ? (
               <p className="pg-note">

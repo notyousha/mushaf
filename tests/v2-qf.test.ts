@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { rowsOf, type QfWord } from '../src/v2/qf'
+import { describe, expect, it, vi } from 'vitest'
+import { loadQf, rowsOf, type QfWord } from '../src/v2/qf'
 
 const w = (k: string): QfWord => ({ k, g: 'x', t: 'x' })
 
@@ -16,5 +16,20 @@ describe('rowsOf: empty lines are heading slots', () => {
   it('a slot at the foot names the surah overleaf, and none after An-Nas', () => {
     expect(rowsOf(new Map([[1, [w('2:286:1')]]]), 2)[1]).toEqual({ kind: 'name', surah: 3 })
     expect(rowsOf(new Map([[1, [w('114:6:1')]]]), 2)[1]).toEqual({ kind: 'blank' })
+  })
+})
+
+describe('loadQf', () => {
+  // The API types 2:181's ayah number (١٨١) as a word; Recite would wait for it forever.
+  it('never gives an ayah number a word key', async () => {
+    const words = [
+      { position: 13, char_type_name: 'word', code_v2: 'a', line_number: 15, text_uthmani: 'عَلِيمٌۭ' },
+      { position: 14, char_type_name: 'word', code_v2: 'b', line_number: 15, text_uthmani: '١٨١' },
+    ]
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ verses: [{ verse_key: '2:181', words }], pagination: { next_page: null } }))))
+    const p = await loadQf('v4', 27)
+    vi.unstubAllGlobals()
+    const keys = p.rows.flatMap((r) => (r.kind === 'words' ? r.words.map((x) => x.k) : []))
+    expect(keys).toEqual(['2:181:13', undefined])
   })
 })
