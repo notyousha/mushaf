@@ -40,6 +40,7 @@ const PAGES = [
   ['v2-page106', '#/2/mushaf/106'],
   // Al-Mutaffifin: the longest surah name, in its cartouche.
   ['v2-page587', '#/2/mushaf/587'],
+  ['lab-offsets', 'lab-offsets.html'],
   ['v2-hifz', '#/2/hifz/604'],
   ['v2-challenge', '#/2/challenge'],
   ['v2-search', '#/2/search'],
