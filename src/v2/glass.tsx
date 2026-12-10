@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type HTMLAttributes,
   type ReactNode,
@@ -29,10 +30,21 @@ export function supportedTier(): Tier {
 type Ctx = { tier: Tier; mode: TierMode; setMode: (m: TierMode) => void; stepDown: () => void }
 const GlassCtx = createContext<Ctx>({ tier: 'B', mode: 'auto', setMode: () => {}, stepDown: () => {} })
 
+/** The phone's Reduce Transparency or Increase Contrast setting: either one asks for solid surfaces. */
+const SOLID_QUERY = '(prefers-reduced-transparency: reduce), (prefers-contrast: more)'
+const solidWanted = () => typeof matchMedia !== 'undefined' && matchMedia(SOLID_QUERY).matches
+const onSolidChange = (f: () => void) => {
+  if (typeof matchMedia === 'undefined') return () => {}
+  const q = matchMedia(SOLID_QUERY)
+  q.addEventListener('change', f)
+  return () => q.removeEventListener('change', f)
+}
+
 export function GlassProvider({ children, reduceTransparency = false }: { children: ReactNode; reduceTransparency?: boolean }) {
   const [mode, setMode] = useState<TierMode>('auto')
   const [cap, setCap] = useState<Tier>(() => supportedTier())
-  const tier: Tier = reduceTransparency ? 'C' : mode === 'auto' ? cap : mode
+  const osSolid = useSyncExternalStore(onSolidChange, solidWanted, () => false)
+  const tier: Tier = reduceTransparency || osSolid ? 'C' : mode === 'auto' ? cap : mode
   const value = useMemo<Ctx>(
     () => ({ tier, mode, setMode, stepDown: () => setCap((t) => (t === 'A' ? 'B' : t === 'B' ? 'C' : 'C')) }),
     [tier, mode],

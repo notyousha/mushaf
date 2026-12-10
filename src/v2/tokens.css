@@ -136,3 +136,42 @@
 :where(.v2 .pg:not(.pg-dim):not(.pg-night)) :focus-visible {
   outline-color: var(--paper-mark);
 }
+
+/* Reduce Transparency (HIG accessibility.md): every blurred surface outside the Glass component goes solid. */
+@media (prefers-reduced-transparency: reduce) {
+  :where(.v2) .pglass,
+  :where(.v2) .pg-note,
+  :where(.v2) .listen-pill,
+  :where(.v2) .shell.docked::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  :where(.v2) .pglass {
+    background: var(--paper) !important;
+  }
+  :where(.v2) .pg-dim .pglass {
+    background: #28292e !important;
+  }
+  :where(.v2) .pg-note {
+    background: #101114 !important;
+  }
+  :where(.v2) .listen-pill {
+    background: #f4f1ec !important;
+  }
+}
+
+/* Increase Contrast: brighter secondary text and a defined edge on every floating surface. */
+@media (prefers-contrast: more) {
+  .v2 {
+    --ink-sub: #d6d0c6;
+    --ink-3: #c4bdb2;
+  }
+  :where(.v2) .g,
+  :where(.v2) .pglass {
+    outline: 1px solid rgba(255, 255, 255, 0.55);
+    outline-offset: -1px;
+  }
+  :where(.v2) .pg:not(.pg-dim) .pglass {
+    outline-color: rgba(20, 18, 16, 0.6);
+  }
+}
