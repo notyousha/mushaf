@@ -97,7 +97,7 @@ function Pill({ on, onToggle, busy = false, flowRef, className = '' }: Controlle
           {on ? (
             <span className="stop-square" />
           ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16130F" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
             </svg>
           )}

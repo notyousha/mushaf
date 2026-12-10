@@ -161,6 +161,9 @@
   :where(.v2) .listen-pill {
     background: #f4f1ec !important;
   }
+  :where(.v2) .listen-pill .stop {
+    background: #3a352e;
+  }
 }
 
 /* Increase Contrast: brighter secondary text and a defined edge on every floating surface. */
