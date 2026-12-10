@@ -215,7 +215,8 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             <>
               <b>Reading with the Mushaf</b>
               <span>
-                <em className="k-mistake">Mistake</em> · <em className="k-tajweed">Tajweed</em> · <em className="k-unsure">Unsure</em>
+                {/* Tajweed joins the key when something marks it; listing it now would promise a colour that never appears. */}
+                <em className="k-mistake">Mistake</em> · <em className="k-unsure">Unsure</em> · Page {page}
               </span>
             </>
           )}

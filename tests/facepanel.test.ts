@@ -175,20 +175,12 @@ describe('the medallion frames square portraits by default', () => {
     expect(css).toMatch(rule)
   })
 
-  it('names exactly one reciter as the uncropped exception', () => {
+  // Every portrait, Al-Dosari's included since Dec 2026, is cut out and framed square by
+  // scripts/photos/process.py, so no reciter needs his own crop.
+  it('names no reciter as an uncropped exception', () => {
     const overrides = [
       ...css.matchAll(/\.medallion\[data-reciter='([^']+)'\]\s*\{/g),
     ].map((m) => m[1])
-    expect(overrides).toEqual(['dosari'])
-  })
-
-  /*
-   * The exception has to be a reciter who actually ships an uncropped
-   * original. If his photo is ever re-cropped square, the override must go
-   * with it rather than being left to crop a cropped picture.
-   */
-  it('is the reciter whose photo is still an original', () => {
-    const dosari = getReciters().find((r) => r.id === 'dosari')
-    expect(dosari?.photo).toBe('sheikh.jpg')
+    expect(overrides).toEqual([])
   })
 })
