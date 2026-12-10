@@ -2868,3 +2868,67 @@ button.fd-clear {
 .sh-mini {
   --press-scale: 0.975;
 }
+
+/* Review fixes, 10 December (apple-design pass). */
+
+/* The status note floats over the page's last lines: it reads as its own layer, not as a smudge over the text. */
+.pg-note {
+  font-size: 13px;
+  background: rgba(250, 246, 238, 0.95);
+  box-shadow: 0 0 0 0.5px rgba(60, 45, 20, 0.14), 0 6px 18px rgba(40, 30, 10, 0.12);
+}
+
+/* Rows that open another screen carry a disclosure chevron; rows that play in place do not. */
+a.sh-item:not(:has(.sh-item-ar)) {
+  position: relative;
+  padding-right: calc(var(--s-3) + 18px);
+}
+a.sh-item:not(:has(.sh-item-ar))::after {
+  content: '';
+  position: absolute;
+  right: var(--s-3);
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-top: 1.6px solid currentColor;
+  border-right: 1.6px solid currentColor;
+  transform: translateY(-50%) rotate(45deg);
+  opacity: 0.35;
+}
+
+/* An empty player: centred, says what to do, offers both ways in. */
+.pl-empty {
+  display: flex;
+  flex-direction: column;
+}
+.pl-empty-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding-bottom: 12vh;
+  color: var(--ink-sub);
+}
+.pl-empty-body h1 {
+  margin: 8px 0 0;
+  font: 600 22px var(--font-ui);
+  color: var(--ink);
+}
+.pl-empty-body p {
+  margin: 0 0 12px;
+  max-width: 260px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.pl-empty-alt {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 20px;
+  color: var(--ink);
+  font: 600 15px var(--font-ui);
+  text-decoration: none;
+}

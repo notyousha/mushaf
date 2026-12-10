@@ -52,10 +52,21 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
         <a className="pl-close press" href="#/2" aria-label="Close player">
           <Chevron dir="down" />
         </a>
-        <p>Nothing is playing yet.</p>
-        <a className="pl-empty-go press" href="#/2/library/makkah">
-          Choose a recording
-        </a>
+        <div className="pl-empty-body">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+            <rect x="3" y="14" width="4" height="6" rx="1.5" />
+            <rect x="17" y="14" width="4" height="6" rx="1.5" />
+          </svg>
+          <h1>Nothing playing</h1>
+          <p>Choose a Ramadan from the Haramain, or a studio recitation.</p>
+          <a className="pl-empty-go press" href="#/2/library/makkah">
+            Taraweeh from Makkah
+          </a>
+          <a className="pl-empty-alt press" href="#/2/library/studio">
+            Studio recordings
+          </a>
+        </div>
       </div>
     )
   }
