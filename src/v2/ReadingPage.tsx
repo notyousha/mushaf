@@ -156,7 +156,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
               if (!k) {
                 const marker = /^[٠-٩]+$/.test(t)
                 return (
-                  <span key={i} data-w className={marker ? 'rp-marker' : 'rp-plain'}>
+                  <span key={i} data-w className={marker ? `rp-marker${t.length > 2 ? ' rp-m3' : ''}` : 'rp-plain'}>
                     {t}
                   </span>
                 )

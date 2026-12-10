@@ -77,6 +77,15 @@
         ],
         "createdAt": "2026-12-09T22:36:37.434Z",
         "reason": "Verbatim reference copy of the approved prototype the app is matched against; not shipped"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/v2/reading.css"
+        ],
+        "createdAt": "2026-12-10T03:31:25.386Z",
+        "reason": "owner: reference screenshots (10 Dec) show already-recited Quran words in a blue-to-violet gradient and asked for a 1:1 replica; it marks reading progress, not decoration"
       }
     ]
   }
