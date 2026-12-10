@@ -16,14 +16,28 @@ Phase 1 (foundations), started 9 December 2026 on the owner's go-ahead. The owne
 - Dock lens moves on Apple's reposition spring (damping ratio 1, response 0.4 s; WWDC 2018 *Designing Fluid Interfaces*): lifts evenly, stretches only along its travel, never overshoots, and can be dragged with momentum. The owner said the old one went "too much to the right": it grew to 1.22 times its width while moving.
 - CI screenshots on WebKit (iPhone 14) and Chromium (Pixel 7) on every push (`.github/workflows/shots.yml`, artifact `shots`). 9 Dec baseline: bubble centred on its word within 1 px (2.8 px worst) and inside it on both engines; scrolling at 16.7 ms p50 and p95 with the CPU throttled 4x on the old app, a reciter page and the lab; no page errors.
 
+- Lock-screen controls (next, previous, seek, follow-on at the end of a surah).
+- Motion: page changes use the View Transitions API (push, pop, up for the player, page turns); bottom sheets track the finger, rubber-band and close on a projected flick; Apple's sheet curve.
+- Six Mushaf papers (White, Cream, Gold, Grey, Dark, Black) and text size, in a solid panel from the Aa button.
+- Apple review fixes: scroll edge fades under the dock and the Mushaf bars, focus rings in the app's cream, errors announced, Reduce Transparency and Increase Contrast honoured, names never break at the hyphen.
+- Home Haramain cards carry real photos (Kaaba centred; the Prophet's Mosque at night). Licence unconfirmed: see LICENCES.md.
+- Madinah 1441 (2020) restored from a second archive, with who recited each surah; Worker deployed 9 Dec (version bfe5854b). Makkah 1443 still withheld (mixed item). See DECISIONS.md.
+- Recognition test page `#/lab/recite`: Tilawa v3 lite, on device, al-Fatihah. Files verified on the preview. Not wired into Recite.
+- Design research with sources per screen: `DESIGN_RESEARCH.md`.
+
 ### Still to do in Phase 1
 
-- Lock-screen controls for the 2.0 shell (the engine's media session is not wired to it yet).
+- Owner test of `#/lab/recite` on the iPhone (paste the results JSON). Decides whether recognition goes into Recite and Hifz.
 - Owner review of `#/2` on the iPhone.
+- Owner decisions: the source and licence of the two Home photos; whether to re-check Makkah 1421 and 1422 (they match the Madinah archive to the second); whether to fill Madinah 1415, 1423, 1437 and 1443 from the same archive.
+
+### How to deploy the audio Worker
+
+No CI deploys it. It lives on the owner's personal Cloudflare account (workers.dev subdomain `mushaftarteel`), not ICNL's. Run `npx wrangler login` in `worker/`, then `npx wrangler deployments list` must find `mushaf-audio` before `npx wrangler deploy`.
 
 ### Honest limits on `#/2` today
 
-- Recite and Hifz open the microphone for a level only. Word following and voice reveal wait for the recognition model (Phase 5); a short notice says so when the mic starts. Hifz reveals the next word on a tap.
+- Recite and Hifz open the microphone for a level only. Word following and voice reveal wait for the recognition test (`#/lab/recite`) to pass on the owner's iPhone; a short notice says so when the mic starts. Hifz reveals the next word on a tap.
 - The Mushaf bubble follows a recitation only where word timings exist: today Muhammad Burhaji (An-Nabawi). Other reciters are verse-timed or untimed, so the page shows no bubble rather than a wrong one.
 - A Mushaf page is 15 lines of 42 px; in Safari with its toolbars the last lines sit under the floating tools and the page scrolls a little. Installed (full screen) it fits.
 
