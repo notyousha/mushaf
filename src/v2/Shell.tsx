@@ -259,7 +259,8 @@ function ShellInner() {
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
   const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge')
-  const active = ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah'].includes(route.name) ? 4 : 0
+  const active =
+    route.name === 'page' ? { read: 1, recite: 2, hifz: 3 }[route.mode] : ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah'].includes(route.name) ? 4 : 0
 
   return (
     <div className={`v2 shell${docked ? ' docked' : ''}${now && docked ? ' has-mini' : ''}`}>
@@ -309,7 +310,8 @@ function ShellInner() {
         </Glass>
       )}
 
-      {docked && <Dock tabs={tabs} active={active} />}
+      {/* Kept mounted so the lens can glide to the tab just tapped while the bar slides away, and back again. */}
+      <Dock tabs={tabs} active={active} className={`sh-dock${docked ? '' : ' away'}`} />
       {settings && <Settings onClose={() => setSettings(false)} />}
     </div>
   )

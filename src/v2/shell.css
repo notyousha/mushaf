@@ -373,6 +373,33 @@ a.h-count {
   align-items: center;
   padding: 0 6px;
   z-index: 10;
+  transition:
+    transform var(--dur-sheet) var(--spring-sheet),
+    opacity 200ms ease,
+    visibility 0s;
+}
+/* A full-screen surface took over: the lens has already set off for its tab; the bar sinks out of the way. */
+.sh-dock.away {
+  transform: translateY(calc(100% + 28px + env(safe-area-inset-bottom)));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 340ms cubic-bezier(0.4, 0, 0.9, 0.4) 60ms,
+    opacity 200ms ease 160ms,
+    visibility 0s 400ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-dock,
+  .sh-dock.away {
+    transition:
+      opacity 200ms ease,
+      visibility 0s 200ms;
+    transform: none;
+  }
+  .sh-dock:not(.away) {
+    transition-delay: 0s;
+  }
 }
 .sh-dock .dock-tab {
   height: 54px;
