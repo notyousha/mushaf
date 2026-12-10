@@ -1861,18 +1861,6 @@ a.h-count {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 32px;
   }
-  /* The open mushaf: two pages with a spine between them. */
-  .pg-page.pg-spread {
-    max-width: 1180px;
-    display: flex;
-    align-items: flex-start;
-    gap: 64px;
-    background: linear-gradient(90deg, transparent calc(50% - 32px), color-mix(in srgb, var(--paper-ink, #000) 7%, transparent) 50%, transparent calc(50% + 32px));
-  }
-  .pg-spread > .rp {
-    flex: 1 1 0;
-    min-width: 0;
-  }
 }
 
 /* A pointer that hovers: say what is clickable before the click. */
@@ -2289,4 +2277,43 @@ button.fd-clear {
   background: none;
   font-family: var(--font-ui);
   cursor: pointer;
+}
+
+/*
+ * The open mushaf: two pages with a spine between them, the odd page on the right. Shown on a desktop, a tablet
+ * in landscape, and the inner screen of a foldable (Galaxy Z Fold, iPhone Duo) whenever the window is wide and
+ * near-square or wider (see WIDE in PageScreen). The two pages are always equal, so the spine sits exactly on
+ * the centre, which is where a foldable's crease is.
+ */
+.pg-page.pg-spread {
+  max-width: 1180px;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(28px, 6vw, 72px);
+  padding-left: clamp(12px, 2.5vw, 40px);
+  padding-right: clamp(12px, 2.5vw, 40px);
+  /* The gutter: each page darkens a little toward the binding, with a fine crease at the centre. */
+  background:
+    linear-gradient(90deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--paper-ink, #000) 14%, transparent) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(90deg, transparent calc(50% - 56px), color-mix(in srgb, var(--paper-ink, #000) 9%, transparent) 50%, transparent calc(50% + 56px));
+}
+.pg-spread > .rp {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* A foldable with a real hinge reports two segments: the gutter becomes the hinge, so no line runs under it,
+   and the floating bars keep to the right-hand screen instead of straddling the fold. */
+@media (horizontal-viewport-segments: 2) {
+  .pg-page.pg-spread {
+    max-width: none;
+    gap: calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw) + 32px);
+  }
+  .pg-bar,
+  .pg-ctl {
+    left: calc(env(viewport-segment-left 1 0, 50vw) + 14px);
+    right: 14px;
+  }
+  .pg-tools {
+    left: calc((env(viewport-segment-left 1 0, 50vw) + 100vw) / 2);
+  }
 }

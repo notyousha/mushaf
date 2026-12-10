@@ -42,8 +42,9 @@ const PAPERS = [
 ] as const
 type PaperId = (typeof PAPERS)[number]['id']
 
-// A laptop or desktop window: wide enough for two pages side by side.
-const WIDE = '(min-width: 1100px)'
+// Wide enough for two pages side by side: a desktop window, a tablet in landscape, or a foldable opened out
+// (its inner screen is near-square, about 670 to 880 px wide), or any device that reports a hinge.
+const WIDE = '(min-width: 1100px), (horizontal-viewport-segments: 2), (min-width: 640px) and (min-height: 520px) and (min-aspect-ratio: 4/5)'
 const subscribeWide = (f: () => void) => {
   const q = matchMedia(WIDE)
   q.addEventListener('change', f)

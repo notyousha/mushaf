@@ -175,6 +175,8 @@ await run('android', chromium, devices['Pixel 7'])
 // A laptop browser window, for the wide layout: the main screens only.
 const WIDE = ['v2-home', 'v2-library', 'v2-studio', 'v2-person', 'v2-player', 'v2-mushaf', 'v2-mushaf-dark', 'v2-recite', 'v2-search', 'v2-surah67']
 await run('desktop', chromium, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, PAGES.filter(([id]) => WIDE.includes(id)))
+// A foldable opened out (Galaxy Z Fold inner screen, about 673 x 841 CSS px): the Mushaf as an open book.
+await run('fold', chromium, { viewport: { width: 673, height: 841 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true }, PAGES.filter(([id]) => ['v2-mushaf', 'v2-mushaf-dark', 'v2-home', 'v2-recite'].includes(id)))
 writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2))
 console.log(JSON.stringify(report, null, 2))
 server.close()
