@@ -33,6 +33,10 @@ on:
         description: how many runners to split the surahs across
         default: '8'
         type: string
+      commit:
+        description: commit the result to rebuild (false = artifact only, for scoring a run)
+        default: true
+        type: boolean
 
 concurrency:
   group: align-${{ inputs.reciter || github.sha }}
@@ -147,6 +151,7 @@ jobs:
           name: timings
           path: data/timings-${{ inputs.reciter }}.json
       - name: Commit to rebuild
+        if: inputs.commit
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898208+github-actions[bot]@users.noreply.github.com'
