@@ -5,7 +5,7 @@ import { searchSurahs } from '../../catalog/search'
 import type { Reciter } from '../../catalog/types'
 import { lsKey } from '../../storage/ns'
 import { Glass } from '../glass'
-import { PLACES2, imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
+import { imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
 import { Chevron, Name, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
 
 // ——— Photos: on unless the reader turns them off (Settings) ———
@@ -57,6 +57,18 @@ export function Avatar({ person, size, round = true, tint }: { person: Pick<Pers
 }
 
 const personHref = (id: string) => `#/2/person/${encodeURIComponent(id)}`
+/**
+ * Tapping a reciter opens his studio recordings straight away: one recording opens its surahs, several open
+ * his page listing them. Taraweeh are reached from the Makkah and Madinah cards. An imam with no studio
+ * recording opens the Ramadans he led, as there is nothing else to show.
+ */
+const personLink = (p: Person) => {
+  if (p.studio.length === 1) return `#/2/reciter/${encodeURIComponent(p.studio[0].id)}`
+  if (p.studio.length > 1) return personHref(p.id)
+  const mk = p.seasons.filter((x) => x.place === 'makkah').length
+  const place: Place = mk >= p.seasons.length - mk ? 'makkah' : 'madinah'
+  return `#/2/library/${place}?imam=${encodeURIComponent(p.id)}`
+}
 const ramadanHref = (place: Place, year: number, q: { imam?: string; s?: number } = {}) => {
   const qs = new URLSearchParams()
   if (q.imam) qs.set('imam', q.imam)
@@ -115,7 +127,7 @@ function Mosque({ place, imam, people, byId }: { place: Place; imam?: string; pe
           <a
             key={p.id}
             className={`fd-face press${chosen?.id === p.id ? ' on' : ''}`}
-            href={chosen?.id === p.id ? `#/2/library/${place}` : `#/2/library/${place}?imam=${encodeURIComponent(p.id)}`}
+            href={p.studio.length ? personLink(p) : chosen?.id === p.id ? `#/2/library/${place}` : `#/2/library/${place}?imam=${encodeURIComponent(p.id)}`}
             aria-current={chosen?.id === p.id ? 'true' : undefined}
           >
             <Avatar person={p} size={68} />
@@ -158,7 +170,7 @@ function Studio({ people }: { people: Person[] }) {
       {list.map((p) => {
         const n = Math.max(...p.studio.map((r) => r.surahs.filter((s) => s.url).length))
         return (
-          <a key={p.id} className="fd-card press" href={personHref(p.id)}>
+          <a key={p.id} className="fd-card press" href={personLink(p)}>
             <Avatar person={p} size={148} round={false} />
             <b><Name text={p.nameEn} /></b>
             <span>{p.studio.length > 1 ? `${p.studio.length} recordings` : n >= 114 ? 'Complete · 114' : `${n} of 114`}</span>
@@ -218,7 +230,7 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
                   {p.nameEn}
                 </button>
               ) : (
-                <a key={p.id} className="fd-chip press" href={personHref(p.id)}>
+                <a key={p.id} className="fd-chip press" href={personLink(p)}>
                   <Avatar person={p} size={26} />
                   {p.nameEn}
                 </a>
@@ -261,8 +273,7 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
 // ——— A person: studio recordings and every Ramadan they led ———
 
 export function PersonPage({ person }: { person: Person }) {
-  // Studio recordings only: a Taraweeh year is shared with other imams, so it lives under its mosque.
-  const led = PLACES2.map((p) => ({ p, n: person.seasons.filter((s) => s.place === p).length })).filter((x) => x.n)
+  // Studio recordings only: Taraweeh are reached from the Makkah and Madinah cards.
   return (
     <div className="sh-pad fd">
       <a className="tm-back" href="#/2/library">
@@ -298,22 +309,6 @@ export function PersonPage({ person }: { person: Person }) {
                 </li>
               )
             })}
-          </ul>
-        </>
-      )}
-      {led.length > 0 && (
-        <>
-          <h2 className="sh-h2">Taraweeh</h2>
-          <p className="sh-sub fd-note">Shared with the other imams of each night, so they are under their mosque.</p>
-          <ul className="sh-list">
-            {led.map(({ p, n }) => (
-              <li key={p}>
-                <a className="sh-item press" href={`#/2/library/${p}?imam=${encodeURIComponent(person.id)}`}>
-                  <b>{PLACE_NAME[p]}</b>
-                  <span className="sh-sub">{ramadans(n)} led</span>
-                </a>
-              </li>
-            ))}
           </ul>
         </>
       )}
@@ -353,7 +348,7 @@ export function SearchAll({ people }: { people: Person[] }) {
           <ul className="sh-list">
             {r.people.slice(0, 12).map((p) => (
               <li key={p.id}>
-                <a className="sh-item fd-person press" href={personHref(p.id)}>
+                <a className="sh-item fd-person press" href={personLink(p)}>
                   <Avatar person={p} size={48} />
                   <span className="sh-surah-text">
                     <b><Name text={p.nameEn} /></b>

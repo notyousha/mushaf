@@ -210,7 +210,9 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
     voice.error ||
     (away && `You are reciting ${meta(away.s).nameEn} ${away.s}:${away.a}, not this page. Go back to the marked word, or turn to that page.`) ||
     (voice.phase === 'idle' && mode !== 'read'
-      ? 'Tap the microphone to download the recognition model, about 48 MB, once. It runs on this phone; your voice is never recorded or sent.'
+      ? voice.stored === false
+        ? 'Tap the microphone to download the recognition model, about 48 MB, once. It runs on this phone; your voice is never recorded or sent.'
+        : ''
       : voice.phase === 'loading'
         ? voice.cached || !voice.progress
           ? 'Loading the recognition model…'

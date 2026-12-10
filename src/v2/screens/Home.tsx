@@ -134,7 +134,7 @@ export function Home({
           const n = r.surahs.filter((s) => s.url).length
           const count = n >= 114 ? '114' : `${n} of 114 surahs so far`
           return (
-            <a key={r.id} className="h-studio press" href={`#/2/person/${encodeURIComponent(people.find((p) => p.studio.some((x) => x.id === r.id))?.id ?? r.id)}`}>
+            <a key={r.id} className="h-studio press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
               <Avatar person={{ id: r.id, name: r.name, photo: r.photo ?? null, frame: r.frames?.card ?? null }} size={136} round={false} tint={TINTS[i % TINTS.length]} />
               <span className="h-studio-text">
                 <b><Name text={r.nameEn} /></b>

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRecognizer, type Recognizer } from '../recite/client'
 import type { ReciteEvent } from '../recite/events'
-import { lsKey } from '../storage/ns'
+import { NS, lsKey } from '../storage/ns'
+import { requestPersistence } from '../storage/quota'
 
 /** Set once the model has loaded on this device: from then on it is read from the phone, so it may preload. */
 const READY_KEY = lsKey('v2-recite-model')
@@ -27,6 +28,8 @@ export function useRecitation(enabled: boolean) {
   const [mistakes, setMistakes] = useState<Record<string, VoiceMistake>>({})
   const [heard, setHeard] = useState<Set<string>>(() => new Set())
   const [error, setError] = useState('')
+  /** Whether the model is already on this phone: null until the cache has been checked. */
+  const [stored, setStored] = useState<boolean | null>(() => (localStorage.getItem(READY_KEY) ? true : null))
   /** The listening pill's colour layer: the level is written to it directly, ten times a second, without a render. */
   const levelEl = useRef<HTMLElement | null>(null)
   const smooth = useRef(0)
@@ -37,6 +40,9 @@ export function useRecitation(enabled: boolean) {
       if (e.stage === 'model' && e.total > 1) setProgress(e.loaded / e.total)
     } else if (e.type === 'ready') {
       localStorage.setItem(READY_KEY, '1')
+      setStored(true)
+      // Ask the phone to keep the model: without this iOS may clear it, and the 48 MB download comes back.
+      void requestPersistence()
       setPhase((p) => (p === 'listening' ? p : 'ready'))
     } else if (e.type === 'position') {
       setPos(e)
@@ -79,10 +85,25 @@ export function useRecitation(enabled: boolean) {
   }, [])
 
   // Preload from the phone once it has been downloaded before; never start a 48 MB download unasked.
+  // The cache itself is the record, so a lost flag (or a flag from another install) never asks for the download again.
   useEffect(() => {
     if (!enabled) return
-    if (localStorage.getItem(READY_KEY) && !rec.current) load()
+    let live = true
+    if (localStorage.getItem(READY_KEY)) {
+      if (!rec.current) load()
+    } else if ('caches' in window) {
+      void caches
+        .open(`${NS}-recite-models`)
+        .then((c) => c.keys())
+        .then((k) => {
+          if (!live) return
+          setStored(k.length > 0)
+          if (k.length && !rec.current) load()
+        })
+        .catch(() => live && setStored(false))
+    } else setStored(false)
     return () => {
+      live = false
       rec.current?.dispose()
       rec.current = null
       levelEl.current?.style.setProperty('--lvl', '0')
@@ -121,5 +142,5 @@ export function useRecitation(enabled: boolean) {
     setMistakes({})
   }, [])
 
-  return { phase, progress, cached, pos, mistakes, heard, error, levelEl, toggle, resetHeard }
+  return { phase, progress, cached, stored, pos, mistakes, heard, error, levelEl, toggle, resetHeard }
 }
