@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { ReciteEvent } from '../src/recite/events'
+
+let emit: (e: ReciteEvent) => void = () => {}
+const calls: string[] = []
+vi.mock('../src/recite/client', () => ({
+  createRecognizer: (on: (e: ReciteEvent) => void) => {
+    emit = on
+    return { load: () => calls.push('load'), start: async () => void calls.push('start'), stop: () => calls.push('stop'), dispose: () => calls.push('dispose') }
+  },
+}))
+const { useRecitation } = await import('../src/v2/useRecitation')
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+let v: ReturnType<typeof useRecitation>
+function Probe({ on }: { on: boolean }) {
+  v = useRecitation(on)
+  return null
+}
+const pos = (key: string, state: 'locked' | 'lost' = 'locked', withdrawn: string[] = []): ReciteEvent => ({ type: 'position', key, expectedKey: null, state, confidence: 1, timeMs: 0, withdrawn })
+const passage = { surah: 1, fromAyah: 1, toAyah: 7 }
+
+afterEach(() => {
+  calls.length = 0
+  localStorage.clear()
+})
+
+describe('recitation on the Recite and Hifz screens', () => {
+  it('never downloads unasked; the first tap loads, the second listens', async () => {
+    const root = createRoot(document.createElement('div'))
+    await act(async () => root.render(<Probe on />))
+    expect(calls).toEqual([])
+    expect(v.phase).toBe('idle')
+    await act(async () => v.toggle(passage))
+    expect(calls).toEqual(['load'])
+    await act(async () => emit({ type: 'ready', loadMs: 10, backend: 'wasm' }))
+    expect(v.phase).toBe('ready')
+    await act(async () => v.toggle(passage))
+    expect(v.phase).toBe('listening')
+    expect(calls).toContain('start')
+    await act(async () => root.unmount())
+    expect(calls).toContain('dispose')
+  })
+
+  it('preloads once the model has been on this phone', async () => {
+    const root = createRoot(document.createElement('div'))
+    await act(async () => root.render(<Probe on />))
+    await act(async () => v.toggle(passage))
+    await act(async () => emit({ type: 'ready', loadMs: 10, backend: 'wasm' }))
+    await act(async () => root.unmount())
+    calls.length = 0
+    const again = createRoot(document.createElement('div'))
+    await act(async () => again.render(<Probe on />))
+    expect(calls).toEqual(['load'])
+    await act(async () => again.unmount())
+  })
+
+  it('reveals locked words, takes back withdrawn ones, and drops resolved mistakes', async () => {
+    const root = createRoot(document.createElement('div'))
+    await act(async () => root.render(<Probe on />))
+    await act(async () => v.toggle(passage))
+    await act(async () => {
+      emit(pos('1:1:1'))
+      emit(pos('1:1:2'))
+      emit(pos('1:1:9', 'lost'))
+    })
+    expect([...v.heard]).toEqual(['1:1:1', '1:1:2'])
+    await act(async () => emit(pos('1:1:3', 'locked', ['1:1:2'])))
+    expect([...v.heard].sort()).toEqual(['1:1:1', '1:1:3'])
+    await act(async () => emit({ type: 'mistake', id: 'a', status: 'confirmed', kind: 'wrong', key: '1:2:1', confidence: 1, timeMs: 0 }))
+    expect(Object.keys(v.mistakes)).toEqual(['a'])
+    await act(async () => emit({ type: 'mistake', id: 'a', status: 'resolved', kind: 'wrong', key: '1:2:1', confidence: 1, timeMs: 0 }))
+    expect(v.mistakes).toEqual({})
+    await act(async () => root.unmount())
+  })
+})

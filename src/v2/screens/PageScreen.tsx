@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { lsKey } from '../../storage/ns'
 import { loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
-import { ReadingPage } from '../ReadingPage'
+import { ReadingPage, type Mark } from '../ReadingPage'
+import { useRecitation } from '../useRecitation'
 import { EyeOffIcon, MicIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
 
 export type Mode = 'read' | 'recite' | 'hifz'
@@ -88,6 +89,35 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
     }
     current = at >= 0 ? schedule[at].key : null
   }
+  // Reciting and hifz: the voice moves the bubble, inside the passage declared from this page.
+  const voice = useRecitation(mode !== 'read')
+  const passage = useMemo(() => {
+    if (!keys.length) return null
+    const [s0, a0] = keys[0].split(':').map(Number)
+    return { surah: s0, fromAyah: a0, toAyah: meta(s0).ayahs }
+  }, [keys])
+  const listening = voice.phase === 'listening'
+  const voiceKey = listening && voice.pos && voice.pos.state !== 'lost' ? voice.pos.key : null
+  if (mode !== 'read') current = voiceKey
+  const marks = useMemo(() => {
+    const m: Record<string, Mark> = {}
+    if (mode === 'read') return m
+    for (const x of Object.values(voice.mistakes)) m[x.key] = 'mistake'
+    const p = voice.pos
+    if (listening && p?.key && (p.state === 'ambiguous' || p.state === 'lost') && !m[p.key]) m[p.key] = 'unsure'
+    // The faint next-word cue, only with the text visible: in hifz it would give the hidden word away.
+    if (mode === 'recite' && listening && p?.state === 'locked' && p.expectedKey && p.expectedKey !== p.key && !m[p.expectedKey]) m[p.expectedKey] = 'next'
+    return m
+  }, [mode, voice.mistakes, voice.pos, listening])
+  const shownAll = useMemo(() => (mode === 'hifz' ? new Set([...shown, ...voice.heard]) : null), [mode, shown, voice.heard])
+  // The voice reads on past this page: turn to where it is.
+  useEffect(() => {
+    if (!voiceKey || keys.includes(voiceKey)) return
+    void pageForKey(voiceKey).then((p) => {
+      if (p && p !== page) location.replace(`#/2/${mode}/${p}`)
+    })
+  }, [voiceKey, keys, page, mode])
+
   // Turn the page when the recitation moves past it.
   const turning = useRef('')
   useEffect(() => {
@@ -114,11 +144,20 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   })
 
   const nextWord = () => {
-    const k = keys.find((x) => !shown.has(x))
+    const k = keys.find((x) => !shownAll?.has(x))
     if (k) setShown(new Set(shown).add(k))
   }
 
   const name = firstSurah ? meta(lastSurah ?? firstSurah).nameEn : ''
+  const status =
+    voice.error ||
+    (voice.phase === 'idle' && mode !== 'read'
+      ? 'Tap the microphone to download the recognition model, about 48 MB, once. It runs on this phone; your voice is never recorded or sent.'
+      : voice.phase === 'loading'
+        ? voice.cached || !voice.progress
+          ? 'Loading the recognition model…'
+          : `Downloading the recognition model: ${Math.round(voice.progress * 100)}%`
+        : '')
   const night = mode === 'hifz'
   const dim = !night && PAPERS.find((x) => x.id === paper)!.dim
   const bookmarkOn = mark === page
@@ -146,9 +185,11 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             page={lines}
             basmala={basmala}
             current={current}
-            shown={mode === 'hifz' ? shown : null}
+            marks={marks}
+            shown={shownAll}
             night={night}
             base={size}
+            quick={mode !== 'read'}
           />
         )}
       </div>
@@ -182,7 +223,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             <>
               <b>Hidden · from memory</b>
               <span>
-                Page {page} · {shown.size} of {keys.length} words shown
+                Page {page} · {keys.filter((k) => shownAll?.has(k)).length} of {keys.length} words shown
               </span>
             </>
           )}
@@ -288,19 +329,26 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
 
       {mode === 'recite' && (
         <div className="pg-pill">
-          {note && <p className="pg-note">The microphone shows your level only. Following your words comes with the recognition model.</p>}
-          <ListenPill onChange={(on) => on && flash()} />
+          {status ? <p className="pg-note pg-status" role="status">{status}</p> : note && <p className="pg-note">Recite from any ayah on this page. The words follow your voice.</p>}
+          <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={() => passage && void voice.toggle(passage)} flowRef={(el) => (voice.levelEl.current = el)} />
         </div>
       )}
 
       {mode === 'hifz' && (
         <>
-          <button className="pg-restart press" onClick={() => setShown(new Set())} disabled={!shown.size}>
+          <button
+            className="pg-restart press"
+            onClick={() => {
+              setShown(new Set())
+              voice.resetHeard()
+            }}
+            disabled={!keys.some((k) => shownAll?.has(k))}
+          >
             Start over
           </button>
           <div className="pg-pill">
-            {note && <p className="pg-note">Tap the page to show the next word. Showing words as you recite comes with the recognition model.</p>}
-            <ListenPill onChange={(on) => on && flash()} />
+            {status ? <p className="pg-note pg-status" role="status">{status}</p> : note && <p className="pg-note">Recite from memory and each word appears as you say it. Or tap the page for the next word.</p>}
+            <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={() => passage && void voice.toggle(passage)} flowRef={(el) => (voice.levelEl.current = el)} />
           </div>
         </>
       )}

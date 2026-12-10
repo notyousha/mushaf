@@ -1,0 +1,121 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createRecognizer, type Recognizer } from '../recite/client'
+import type { ReciteEvent } from '../recite/events'
+import { lsKey } from '../storage/ns'
+
+/** Set once the model has loaded on this device: from then on it is read from the phone, so it may preload. */
+const READY_KEY = lsKey('v2-recite-model')
+
+export type VoicePos = Extract<ReciteEvent, { type: 'position' }>
+export type VoiceMistake = Extract<ReciteEvent, { type: 'mistake' }>
+export type Passage = { surah: number; fromAyah: number; toAyah: number }
+type Phase = 'idle' | 'loading' | 'ready' | 'listening' | 'error'
+
+/**
+ * On-device recitation for the Recite and Hifz screens. The first tap
+ * downloads the model (about 48 MB, once) and a second tap listens: iOS only
+ * opens the microphone inside a tap, and a download outlasts the tap. After
+ * that the model loads from the phone as soon as the screen opens.
+ * Audio never leaves the device (src/recite/client.ts).
+ */
+export function useRecitation(enabled: boolean) {
+  const rec = useRef<Recognizer | null>(null)
+  const [phase, setPhase] = useState<Phase>('idle')
+  const [progress, setProgress] = useState(0)
+  const [cached, setCached] = useState(false)
+  const [pos, setPos] = useState<VoicePos | null>(null)
+  const [mistakes, setMistakes] = useState<Record<string, VoiceMistake>>({})
+  const [heard, setHeard] = useState<Set<string>>(() => new Set())
+  const [error, setError] = useState('')
+  /** The listening pill's colour layer: the level is written to it directly, ten times a second, without a render. */
+  const levelEl = useRef<HTMLElement | null>(null)
+  const smooth = useRef(0)
+
+  const onEvent = useCallback((e: ReciteEvent) => {
+    if (e.type === 'progress') {
+      setCached(e.fromCache)
+      if (e.stage === 'model' && e.total > 1) setProgress(e.loaded / e.total)
+    } else if (e.type === 'ready') {
+      localStorage.setItem(READY_KEY, '1')
+      setPhase((p) => (p === 'listening' ? p : 'ready'))
+    } else if (e.type === 'position') {
+      setPos(e)
+      if (e.state === 'locked' && e.key) {
+        const k = e.key
+        setHeard((h) => {
+          if (h.has(k) && !e.withdrawn.length) return h
+          const n = new Set(h)
+          n.add(k)
+          for (const w of e.withdrawn) n.delete(w)
+          return n
+        })
+      }
+    } else if (e.type === 'mistake') {
+      setMistakes((m) => {
+        const next = { ...m }
+        if (e.status === 'resolved' || e.status === 'uncertain') delete next[e.id]
+        else next[e.id] = e
+        return next
+      })
+    } else if (e.type === 'level') {
+      const x = Math.min(1, Math.max(0, (e.db + 60) / 45))
+      // Rise fast, fall slowly, as the level-only pill did.
+      smooth.current = x > smooth.current ? smooth.current + (x - smooth.current) * 0.6 : smooth.current + (x - smooth.current) * 0.25
+      levelEl.current?.style.setProperty('--lvl', smooth.current.toFixed(3))
+    } else if (e.type === 'error') {
+      setError(e.stage === 'load' ? 'The recognition model could not load. Check the connection and try again.' : 'Listening stopped after an error. Tap to try again.')
+      rec.current?.stop()
+      setPhase(rec.current && e.stage === 'inference' ? 'ready' : 'error')
+    }
+  }, [])
+
+  const onEventRef = useRef(onEvent)
+  onEventRef.current = onEvent
+  const load = useCallback(() => {
+    if (!rec.current) rec.current = createRecognizer((e) => onEventRef.current(e))
+    setError('')
+    setPhase('loading')
+    rec.current.load()
+  }, [])
+
+  // Preload from the phone once it has been downloaded before; never start a 48 MB download unasked.
+  useEffect(() => {
+    if (!enabled) return
+    if (localStorage.getItem(READY_KEY) && !rec.current) load()
+    return () => {
+      rec.current?.dispose()
+      rec.current = null
+      levelEl.current?.style.setProperty('--lvl', '0')
+      setPhase('idle')
+      setPos(null)
+    }
+  }, [enabled, load])
+
+  /** Call straight from the tap: the microphone has to open inside it. */
+  const toggle = useCallback(
+    async (passage: Passage) => {
+      if (phase === 'listening') {
+        rec.current?.stop()
+        levelEl.current?.style.setProperty('--lvl', '0')
+        setPhase('ready')
+        return
+      }
+      if (phase === 'idle' || phase === 'error') return load()
+      if (phase !== 'ready' || !rec.current) return
+      setPos(null)
+      setMistakes({})
+      setError('')
+      try {
+        await rec.current.start(passage)
+        setPhase('listening')
+      } catch (err) {
+        setError(err instanceof DOMException && err.name === 'NotAllowedError' ? 'Microphone permission was declined.' : 'The microphone could not be opened.')
+      }
+    },
+    [phase, load],
+  )
+
+  const resetHeard = useCallback(() => setHeard(new Set()), [])
+
+  return { phase, progress, cached, pos, mistakes, heard, error, levelEl, toggle, resetHeard }
+}
