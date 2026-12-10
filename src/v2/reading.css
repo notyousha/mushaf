@@ -38,17 +38,24 @@
 .rp-marker {
   display: inline-grid;
   place-items: center;
-  min-width: 24px;
-  height: 24px;
-  border-radius: 12px;
-  border: 1px solid var(--paper-rule);
+  min-width: 30px;
+  height: 34px;
   font-family: var(--font-ar);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1;
   color: var(--paper-mark);
 }
+/* The printed mushaf's ayah end: a double ring crowned above and below. Drawn in the marker's own colour. */
+.rp-marker::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 46' fill='none' stroke='black'%3E%3Ccircle cx='20' cy='23' r='13.6' stroke-width='1.5'/%3E%3Ccircle cx='20' cy='23' r='11.4' stroke-width='0.7'/%3E%3Cpath d='M12.5 12.2 Q20 6.4 27.5 12.2 M12.5 33.8 Q20 39.6 27.5 33.8' stroke-width='1'/%3E%3Ccircle cx='15.4' cy='7.6' r='1.9' stroke-width='0.9'/%3E%3Ccircle cx='20' cy='4.6' r='2.2' stroke-width='0.9'/%3E%3Ccircle cx='24.6' cy='7.6' r='1.9' stroke-width='0.9'/%3E%3Ccircle cx='15.4' cy='38.4' r='1.9' stroke-width='0.9'/%3E%3Ccircle cx='20' cy='41.4' r='2.2' stroke-width='0.9'/%3E%3Ccircle cx='24.6' cy='38.4' r='1.9' stroke-width='0.9'/%3E%3Cpath d='M5.6 23h1.8M32.6 23h1.8' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 46' fill='none' stroke='black'%3E%3Ccircle cx='20' cy='23' r='13.6' stroke-width='1.5'/%3E%3Ccircle cx='20' cy='23' r='11.4' stroke-width='0.7'/%3E%3Cpath d='M12.5 12.2 Q20 6.4 27.5 12.2 M12.5 33.8 Q20 39.6 27.5 33.8' stroke-width='1'/%3E%3Ccircle cx='15.4' cy='7.6' r='1.9' stroke-width='0.9'/%3E%3Ccircle cx='20' cy='4.6' r='2.2' stroke-width='0.9'/%3E%3Ccircle cx='24.6' cy='7.6' r='1.9' stroke-width='0.9'/%3E%3Ccircle cx='15.4' cy='38.4' r='1.9' stroke-width='0.9'/%3E%3Ccircle cx='20' cy='41.4' r='2.2' stroke-width='0.9'/%3E%3Ccircle cx='24.6' cy='38.4' r='1.9' stroke-width='0.9'/%3E%3Cpath d='M5.6 23h1.8M32.6 23h1.8' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.85;
+}
 .rp-night .rp-marker {
-  border-color: rgba(216, 197, 158, 0.55);
   color: var(--accent);
 }
 .rp-night .rp-plain {
@@ -90,7 +97,10 @@
     transform var(--dur-move) var(--spring-move);
 }
 .rp-hidden {
-  color: transparent;
+  /* Nothing of a hidden word may show, whatever else is marking it: blurred, any colour reads as a smudge. */
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  background: none !important;
   filter: blur(6px);
   transform: translateY(3px);
   cursor: default;
@@ -105,3 +115,61 @@
   border-bottom-color: var(--paper-rule);
 }
 
+
+/*
+ * Following a recitation: read words take colour, the word in the lens keeps full ink,
+ * every other word greys. Gradient text is clipped to the word's box, and harakat reach
+ * outside it, so the box is grown upward and downward (never sideways: line fitting reads offsetWidth) and negative margins give it back.
+ */
+.rp-read,
+.rp-ahead,
+.rp-now {
+  transition: color 300ms ease;
+}
+.rp-ahead {
+  color: color-mix(in srgb, var(--paper-ink, #1c1a17) 46%, var(--paper, #f6f1e7));
+}
+.rp-now {
+  color: var(--paper-ink, #1c1a17);
+}
+.rp-read {
+  padding: 0.7em 0;
+  margin: -0.7em 0;
+  background: linear-gradient(100deg, #22379c 0%, #3740b6 45%, #6556cf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.pg-dim .rp-now,
+.pg-night .rp-now,
+.rp-night .rp-now {
+  color: #fff;
+}
+.pg-dim .rp-read,
+.pg-night .rp-read,
+.rp-night .rp-read {
+  background: linear-gradient(100deg, #9db0f6 0%, #b6b0f0 30%, #d8c08a 44%, #a9b9f4 58%, #c6b4f1 100%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: rp-glint 9s linear infinite;
+}
+@keyframes rp-glint {
+  to {
+    background-position: 300% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-dim .rp-read,
+  .pg-night .rp-read,
+  .rp-night .rp-read {
+    animation: none;
+  }
+}
+.rp-hidden::after {
+  display: none;
+}
+/* A hifz slip shows the word it should have been, in the mistake colour. */
+.rp-shown.rp-mistake {
+  color: var(--mistake);
+}

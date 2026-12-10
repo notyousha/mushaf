@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import surahMeta from '../../data/surahs.json'
 import type { Line } from '../mushaf/data'
 import './reading.css'
@@ -22,6 +22,11 @@ type Props = {
   base?: number
   /** Following a live voice: the bubble keeps up with speech instead of gliding at reading pace. */
   quick?: boolean
+  /**
+   * Where the reading began on this page. With `current`, words from here up to the bubble
+   * are coloured as read, the bubble's word keeps full ink, and every other word greys.
+   */
+  trail?: string | null
 }
 
 const META = surahMeta as { surah: number; name: string }[]
@@ -53,8 +58,16 @@ function rows(page: Line[]): Row[] {
 
 let measureCtx: CanvasRenderingContext2D | null = null
 
-export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord, night = false, base = BASE, quick = false }: Props) {
+export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord, night = false, base = BASE, quick = false, trail = null }: Props) {
   const root = useRef<HTMLDivElement>(null)
+  const order = useMemo(() => new Map(page.flatMap((l) => l.w.map((w) => w[1])).filter((k): k is string => !!k).map((k, i) => [k, i])), [page])
+  const from = trail && current ? order.get(trail) : undefined
+  const to = current ? order.get(current) : undefined
+  const stage = (k: string) => {
+    if (from === undefined || to === undefined) return ''
+    const i = order.get(k)!
+    return i === to ? ' rp-now' : i >= from && i < to ? ' rp-read' : ' rp-ahead'
+  }
   const LINE = Math.round(base * 2.1)
   const [fit, setFit] = useState<Record<number, number>>({})
   const [bubble, setBubble] = useState<{ x: number; y: number; w: number; h: number; jump: number; jumped: boolean } | null>(null)
@@ -155,7 +168,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
                   key={k}
                   data-w
                   data-k={k}
-                  className={`rp-word${mark ? ` rp-${mark}` : ''}${shown ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}`}
+                  className={`rp-word${mark && mark !== 'next' ? ` rp-${mark}` : stage(k)}${mark === 'next' ? ' rp-next' : ''}${shown ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}`}
                   onClick={onWord ? () => onWord(k) : undefined}
                 >
                   {t}

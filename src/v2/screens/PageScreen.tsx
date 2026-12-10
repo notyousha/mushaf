@@ -109,7 +109,20 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
     if (mode === 'recite' && listening && p?.state === 'locked' && p.expectedKey && p.expectedKey !== p.key && !m[p.expectedKey]) m[p.expectedKey] = 'next'
     return m
   }, [mode, voice.mistakes, voice.pos, listening])
-  const shownAll = useMemo(() => (mode === 'hifz' ? new Set([...shown, ...voice.heard]) : null), [mode, shown, voice.heard])
+  // Where this page's reading began: the first word heard here, or the playing surah's first word on the page.
+  const trail =
+    !current || mode === 'hifz'
+      ? null
+      : mode === 'recite'
+        ? (keys.find((k) => voice.heard.has(k)) ?? current)
+        : (keys.find((k) => k.startsWith(`${current.split(':')[0]}:`)) ?? current)
+  // Hifz: what was recited shows, a slip shows in red, and starting partway down the page shows everything above the start.
+  const shownAll = useMemo(() => {
+    if (mode !== 'hifz') return null
+    const start = keys.findIndex((k) => voice.heard.has(k))
+    const slips = Object.values(voice.mistakes).map((x) => x.key)
+    return new Set([...shown, ...voice.heard, ...slips, ...(start > 0 ? keys.slice(0, start) : [])])
+  }, [mode, shown, voice.heard, voice.mistakes, keys])
   // The voice reads on past this page: turn to where it is.
   useEffect(() => {
     if (!voiceKey || keys.includes(voiceKey)) return
@@ -190,6 +203,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             night={night}
             base={size}
             quick={mode !== 'read'}
+            trail={trail}
           />
         )}
       </div>
