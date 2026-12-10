@@ -12,7 +12,7 @@ import { GoTo } from './GoTo'
 import { useRecitation } from '../useRecitation'
 import { awayFrom, voiceMarks } from '../voiceMarks'
 import { EyeOffIcon, MicIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
-import { haptic } from '../../native/shell'
+import { haptic, publishChrome } from '../../native/shell'
 
 export type Mode = 'read' | 'recite' | 'hifz'
 
@@ -588,6 +588,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('is-bare', bare)
+    publishChrome(bare)
     if (!bare) return
     // Keyboard and switch users get the bars back from any key.
     const back = () => setBare(false)

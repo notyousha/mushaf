@@ -3305,3 +3305,39 @@ html.is-native .shell .sh-main {
   color: inherit;
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
+
+/* The Mushaf keeps the tab bar (owner, 10 Dec): the page's own tools and its last lines sit above it. */
+.shell.on-page .pg-tools,
+.shell.on-page .pg-ctl {
+  bottom: calc(env(safe-area-inset-bottom) + 90px);
+}
+.shell.on-page .pg-page {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 186px);
+}
+.shell.on-page .pg-mode-recite .pg-page,
+.shell.on-page .pg-mode-hifz .pg-page {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 214px);
+}
+/* Tap to read: the tab bar goes down with the page's tools and comes back with them. */
+.shell.on-page .sh-dock {
+  transition:
+    transform var(--dur-sheet) var(--spring-sheet),
+    translate var(--dur-sheet) var(--spring-sheet),
+    opacity 220ms ease,
+    visibility 0s;
+}
+.is-bare .shell.on-page .sh-dock {
+  translate: 0 calc(100% + 28px + env(safe-area-inset-bottom));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    translate 380ms cubic-bezier(0.4, 0, 0.9, 0.4),
+    opacity 200ms ease 120ms,
+    visibility 0s 380ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-bare .shell.on-page .sh-dock {
+    translate: none;
+  }
+}

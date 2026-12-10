@@ -339,8 +339,10 @@ function ShellInner() {
     // Progress is a snapshot at each track or play/pause change, not pushed every frame (as v1 does).
     publishNowPlaying(now ? { surah: now.view.surah, title: now.view.nameEn, reciter: whoOf(now), artwork: null, playing, progress: time.d ? time.t / time.d : 0 } : null)
   }, [now, playing])
-  // The Mushaf, the player and the challenge own the whole screen; the native bar sinks away as the web one does.
-  useEffect(() => publishChrome(!docked), [docked])
+  // The player and the challenge own the whole screen; the native bar sinks away as the web one does.
+  // The Mushaf keeps the bar (owner, 10 Dec): only tap-to-read hides it, from PageScreen.
+  const onPage = route.name === 'page'
+  useEffect(() => publishChrome(!docked && !onPage), [docked, onPage])
   // Apple's selection tick, once, for every control that picks: tabs, segments, switches, options and slider detents.
   useEffect(() => {
     const PICK = '[role="tab"], [role="switch"], [role="radio"], [aria-pressed], input[type="checkbox"]:not([data-tick]), input[type="radio"]'
@@ -361,7 +363,7 @@ function ShellInner() {
   }, [])
 
   return (
-    <div className={`v2 shell${docked ? ' docked' : ''}${now && docked ? ' has-mini' : ''}`}>
+    <div className={`v2 shell${docked ? ' docked' : ''}${onPage ? ' on-page' : ''}${now && docked ? ' has-mini' : ''}`}>
       <main className="sh-main">
         {route.name === 'home' && (
           <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} onSettings={openSettings} />
@@ -410,7 +412,7 @@ function ShellInner() {
       )}
 
       {/* Kept mounted so the lens can glide to the tab just tapped while the bar slides away, and back again. A native wrapper draws its own glass dock instead. */}
-      {!native && <Dock tabs={tabs} active={active} className={`sh-dock${docked ? '' : ' away'}`} />}
+      {!native && <Dock tabs={tabs} active={active} className={`sh-dock${docked || onPage ? '' : ' away'}`} />}
       {route.name !== 'page' && <ScrollThumb />}
       {settings && <Settings onClose={() => setSettings(false)} />}
     </div>
