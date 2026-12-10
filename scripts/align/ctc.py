@@ -41,11 +41,10 @@ INT8 = os.environ.get('ALIGN_FP32') != '1'
 # straddles a seam with half its context missing.
 WINDOW_S = 40.0
 OVERLAP_S = 2.0
-# wav2vec2 emits one frame per 320 samples (20 ms at 16 kHz).
-FRAME_SAMPLES = 320
 # forced_align's trellis indexes past 2**31 cells and segfaults (exit 139).
 # Measured on Makkah 1447: every surah up to 2.03e9 cells aligned, every one
-# from 2.65e9 crashed. build.py's plan uses the same limit.
+# from 2.65e9 crashed. Above this, align_words uses viterbi() instead; set it
+# to 0 to force viterbi() on any surah.
 TRELLIS_CELLS = int(os.environ.get('ALIGN_TRELLIS_CELLS', 2**31 - 1))
 
 _cache = {}
@@ -115,6 +114,66 @@ def normalise(text, vocab):
     return ''.join(out)
 
 
+def viterbi(lp, tokens, blank):
+    """
+    The path torchaudio's forced_align returns for (T, V) log-probs `lp`, in
+    about 2 x sqrt(T) x S memory instead of T x S, S = 2 x len(tokens) + 1.
+
+    The forward pass keeps the score row only every K ~ sqrt(T) frames; the
+    backtrack re-runs each stretch from its checkpoint to recover that
+    stretch's back-pointers. Same topology, float32 arithmetic and tie order
+    as forced_align, so the same path (test_viterbi.py proves it).
+    """
+    lp = np.asarray(lp, dtype=np.float32)
+    T = lp.shape[0]
+    tgt = np.asarray(tokens, dtype=np.int64)
+    S = 2 * len(tgt) + 1
+    labels = np.full(S, blank, dtype=np.int64)
+    labels[1::2] = tgt
+    # A token may skip the blank before it unless it repeats the token before.
+    skip = np.zeros(S, dtype=bool)
+    skip[3::2] = tgt[1:] != tgt[:-1]
+    ninf = np.float32(-np.inf)
+    x1 = np.full(S, ninf, dtype=np.float32)
+    x2 = np.full(S, ninf, dtype=np.float32)
+
+    def step(prev, t):
+        x1[1:] = prev[:-1]
+        x2[2:] = prev[:-2]
+        x2s = np.where(skip, x2, ninf)
+        # forced_align's order: skip if strictly best, else advance if
+        # strictly best, else stay. Exact ties therefore stay, as there.
+        bp = np.where((x2s > x1) & (x2s > prev), 2, np.where((x1 > prev) & (x1 > x2s), 1, 0))
+        best = np.where(bp == 2, x2s, np.where(bp == 1, x1, prev))
+        return best + lp[t, labels], bp.astype(np.int8)
+
+    K = max(1, int(np.sqrt(T)))
+    alpha = np.full(S, ninf, dtype=np.float32)
+    alpha[:2] = lp[0, labels[:2]]
+    ckpt = np.empty(((T - 1) // K + 1, S), dtype=np.float32)
+    ckpt[0] = alpha
+    for t in range(1, T):
+        alpha, _ = step(alpha, t)
+        if t % K == 0:
+            ckpt[t // K] = alpha
+    if np.isneginf(alpha[-2:]).all():
+        raise ValueError(f'{T} frames cannot spell {len(tgt)} tokens')
+    state = S - 1 if alpha[-1] > alpha[-2] else S - 2
+
+    path = np.empty(T, dtype=np.int64)
+    for c in range(len(ckpt) - 1, -1, -1):
+        t0, t1 = c * K, min(c * K + K, T - 1)
+        bps = np.empty((t1 - t0, S), dtype=np.int8)
+        a = ckpt[c]
+        for t in range(t0 + 1, t1 + 1):
+            a, bps[t - t0 - 1] = step(a, t)
+        for t in range(t1, t0, -1):
+            path[t] = labels[state]
+            state -= int(bps[t - t0 - 1, state])
+    path[0] = labels[state]
+    return path
+
+
 def align_words(x, words):
     """
     Start time of each word, in seconds.
@@ -134,21 +193,19 @@ def align_words(x, words):
             owner.append(i)
     if not tokens:
         raise ValueError('nothing to align')
-    # The trellis is T x (2L+1) cells; past TRELLIS_CELLS forced_align crashes
-    # the process. Refuse before paying for the emissions.
-    # shortcut: long surahs are skipped, not aligned; upgrade with a
-    # checkpointed Viterbi (docs/rebuild/PROGRESS.md).
-    need = (len(x) // FRAME_SAMPLES) * (2 * len(tokens) + 1)
-    if need > TRELLIS_CELLS:
-        raise ValueError(f'trellis {need / 1e9:.2f}e9 cells, limit {TRELLIS_CELLS / 1e9:.2f}e9')
     lp, frame_s = emissions(x)
 
-    targets = torch.tensor([tokens], dtype=torch.int32)
     blank = vocab.get('[PAD]', vocab.get('<pad>', 0))
-    paths, _scores = torchaudio.functional.forced_align(
-        lp.unsqueeze(0), targets, blank=blank
-    )
-    path = paths[0]
+    # The trellis is T x (2L+1) cells; past TRELLIS_CELLS forced_align crashes
+    # the process, so long surahs take the checkpointed Viterbi (same path).
+    if lp.shape[0] * (2 * len(tokens) + 1) > TRELLIS_CELLS:
+        path = viterbi(lp.numpy(), tokens, blank)
+    else:
+        targets = torch.tensor([tokens], dtype=torch.int32)
+        paths, _scores = torchaudio.functional.forced_align(
+            lp.unsqueeze(0), targets, blank=blank
+        )
+        path = paths[0]
 
     # The first frame each token is emitted on is where its word begins.
     starts = {}

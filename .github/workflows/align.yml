@@ -8,13 +8,13 @@ name: Align timings
 #   gh workflow run align.yml --ref rebuild -f reciter=haram-1447 -f surahs=78-114
 #   gh workflow run align.yml --ref rebuild -f reciter=dosari -f surahs=all -f shards=16
 #
-# The push trigger only exists so GitHub registers the workflow from this
-# branch (workflow_dispatch alone would have to live on master); a push run
-# does nothing.
+# The push trigger exists so GitHub registers the workflow from this branch
+# (workflow_dispatch alone would have to live on master); a push run only
+# checks that ctc.viterbi still matches forced_align (test_viterbi.py).
 on:
   push:
     branches: [rebuild]
-    paths: [.github/workflows/align.yml]
+    paths: [.github/workflows/align.yml, scripts/align/ctc.py, scripts/align/test_viterbi.py]
   workflow_dispatch:
     inputs:
       reciter:
@@ -53,6 +53,20 @@ env:
   PYTHONUNBUFFERED: '1'
 
 jobs:
+  viterbi:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/align/requirements.txt
+      - run: pip install -r scripts/align/requirements.txt
+      - run: python scripts/align/test_viterbi.py
+
   plan:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
