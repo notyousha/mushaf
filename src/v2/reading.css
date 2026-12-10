@@ -126,19 +126,21 @@
 .rp-ruled {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
-.rp-hidden,
+/* Appearing is animated; disappearing is instant. A word fading out under a blur left a coloured smudge on
+   the page in Safari (the last frame was never repainted), so a hidden word is simply not drawn at all. */
 .rp-shown {
   transition:
+    opacity 450ms ease,
     color 450ms ease,
-    filter 450ms ease,
     transform var(--dur-move) var(--spring-move);
 }
 .rp-hidden {
-  /* Nothing of a hidden word may show, whatever else is marking it: blurred, any colour reads as a smudge. */
+  /* Nothing of a hidden word may show, whatever else is marking it. */
+  opacity: 0;
   color: transparent !important;
   -webkit-text-fill-color: transparent !important;
   background: none !important;
-  filter: blur(6px);
+  transition: none;
   /* Lower and a little smaller, so a recited word rises softly into place on the spring. */
   transform: translateY(0.32em) scale(0.94);
   cursor: default;
