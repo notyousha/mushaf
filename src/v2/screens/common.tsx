@@ -8,6 +8,8 @@ export type Player = {
   now: Now | null
   playing: boolean
   time: { t: number; d: number }
+  /** The audio's position in seconds, read now: `time` only updates about four times a second. Stable identity. */
+  clock: () => number
   error: string
   play: (r: Reciter, surah: number, startAt?: number) => Promise<void>
   toggle: () => void

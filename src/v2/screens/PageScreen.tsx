@@ -68,6 +68,41 @@ const subscribeDark = (f: () => void) => {
 const isDark = () => typeof matchMedia !== 'undefined' && matchMedia(DARK).matches
 
 /**
+ * The playback position snapped to the last boundary passed (a word or ayah start), checked every frame while
+ * playing. Snapping means the page re-renders only when the word changes, not sixty times a second.
+ */
+function useBoundaryClock(bounds: number[], player: Player): number {
+  const [at, setAt] = useState(-1)
+  const { playing, clock } = player
+  useEffect(() => {
+    if (!playing || !bounds.length) return
+    let raf = 0
+    const tick = () => {
+      const now = clock() * 1000
+      let lo = 0
+      let hi = bounds.length - 1
+      let i = -1
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1
+        if (bounds[mid] <= now) {
+          i = mid
+          lo = mid + 1
+        } else hi = mid - 1
+      }
+      setAt(i)
+      raf = requestAnimationFrame(tick)
+    }
+    tick()
+    return () => {
+      cancelAnimationFrame(raf)
+      setAt(-1)
+    }
+  }, [playing, bounds, clock])
+  // Paused, or before the first frame: the coarse time is exact enough (pause and seek both report it).
+  return playing && at >= 0 ? bounds[at] : player.time.t * 1000
+}
+
+/**
  * One printed page, three ways: reading (the bubble follows a word-timed
  * recitation), reciting with the text visible, and hidden for hifz.
  */
@@ -164,14 +199,22 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   const follows = mode === 'read' && !!rid && !!timings && timingGranularity(rid, surah) === 'word'
   const schedule = useMemo(() => (follows ? wordSchedule(timings, surah) : []), [follows, timings, surah])
   const ms = player.time.t * 1000
+  // When words and ayahs change, read off the audio every frame (as lyric and Quran players do) rather than the
+  // ~4 Hz timeupdate, which left the bubble up to a quarter second behind before it even began to glide.
+  const ayahStarts = useMemo(() => {
+    if (mode !== 'read' || !rid || !timings || !surah || timingGranularity(rid, surah) !== 'ayah') return []
+    return (timings.surahs[String(surah)] ?? []).map(([a, starts]) => ({ at: starts[0], a })).sort((x, y) => x.at - y.at)
+  }, [mode, rid, timings, surah])
+  const bounds = useMemo(() => [...schedule.map((x) => x.at), ...ayahStarts.map((x) => x.at)].sort((a, b) => a - b), [schedule, ayahStarts])
+  const fine = useBoundaryClock(bounds, player)
   let current: string | null = null
-  if (schedule.length && (player.playing || ms > 0)) {
+  if (schedule.length && (player.playing || fine > 0)) {
     let lo = 0
     let hi = schedule.length - 1
     let at = -1
     while (lo <= hi) {
       const mid = (lo + hi) >> 1
-      if (schedule[mid].at <= ms) {
+      if (schedule[mid].at <= fine) {
         at = mid
         lo = mid + 1
       } else hi = mid - 1
@@ -180,14 +223,10 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   }
   // A recitation timed per ayah (the most there is for most reciters, and all the Taraweeh we align): the ayah
   // being recited is coloured instead of a word being boxed.
-  const ayahStarts = useMemo(() => {
-    if (mode !== 'read' || !rid || !timings || !surah || timingGranularity(rid, surah) !== 'ayah') return []
-    return (timings.surahs[String(surah)] ?? []).map(([a, starts]) => ({ at: starts[0], a })).sort((x, y) => x.at - y.at)
-  }, [mode, rid, timings, surah])
   let ayahNow: string | null = null
   let ayahIdx = -1
-  if (ayahStarts.length && (player.playing || ms > 0)) {
-    for (let i = 0; i < ayahStarts.length && ayahStarts[i].at <= ms; i++) ayahIdx = i
+  if (ayahStarts.length && (player.playing || fine > 0)) {
+    for (let i = 0; i < ayahStarts.length && ayahStarts[i].at <= fine; i++) ayahIdx = i
     if (ayahIdx >= 0) ayahNow = `${surah}:${ayahStarts[ayahIdx].a}`
   }
   // Repeat an ayah: back to its start each time the next one begins, so many times, then on as normal.
@@ -605,7 +644,8 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             shown={peek ? null : shownAll}
             night={night}
             base={size}
-            quick={mode !== 'read'}
+            // The short glide everywhere: the reader asked for the bubble to land as the word is heard.
+            quick
             trail={trail}
             onWord={mode === 'read' ? undefined : onWord}
           />
@@ -620,7 +660,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             shown={null}
             night={night}
             base={size}
-            quick={false}
+            quick
             // The trail belongs to the page it began on; the partner page only shows the word being read, if it is there.
             trail={current && partnerLines.some((l) => l.w.some((w) => w[1] === current)) ? (partnerLines.flatMap((l) => l.w).find((w) => w[1]?.startsWith(`${current.split(':')[0]}:`))?.[1] ?? current) : null}
           />
@@ -837,7 +877,8 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
           >
             Aa
           </button>
-          {player.now && (
+          {/* Only for a recitation this page can follow (word or ayah timings for this surah): elsewhere it would play unseen. */}
+          {player.now && (schedule.length > 0 || ayahStarts.length > 0) && (
             <button className="pg-tool press" onClick={player.toggle} aria-label={player.playing ? 'Pause recitation' : 'Play recitation'}>
               {player.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
             </button>

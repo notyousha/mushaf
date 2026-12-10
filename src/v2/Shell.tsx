@@ -280,11 +280,13 @@ function ShellInner() {
   current.current = now
   const onResume = useCallback((r: Reciter, s: number, sec: number) => void play(r, s, sec), [play])
   const openSettings = useCallback(() => setSettings(true), [])
+  const clock = useCallback(() => engine.current?.el.currentTime ?? 0, [])
 
   const player: Player = {
     now,
     playing,
     time,
+    clock,
     error,
     play,
     toggle: () => {

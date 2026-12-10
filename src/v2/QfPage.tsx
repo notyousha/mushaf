@@ -142,7 +142,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
   return (
     <div
       ref={box}
-      className={`qf qf-${ed}${fs ? '' : ' qf-measure'}${rows.length < 15 ? ' qf-short' : ''}`}
+      className={`qf rp-quick qf-${ed}${fs ? '' : ' qf-measure'}${rows.length < 15 ? ' qf-short' : ''}`}
       style={{ fontSize: fs || 100, color: ink }}
       dir="rtl"
       lang="ar"
