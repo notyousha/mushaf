@@ -118,6 +118,8 @@ export class PlayerEngine {
     const positionIsReal = () =>
       this.currentSurah !== null &&
       this.currentReciter !== null &&
+      // A daily Haramain prayer is not a place to resume a mushaf from; it would push out the one that is.
+      !this.currentReciter.startsWith('salah-') &&
       this.el.error === null &&
       this.el.readyState >= HTMLMediaElement.HAVE_METADATA
 

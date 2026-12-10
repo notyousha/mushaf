@@ -281,6 +281,12 @@ export function Home({
         })}
       </div>
 
+      <a className="h-day press" href="#/2/salah">
+        <span className="h-day-text">
+          <span className="h-eyebrow">DAILY PRAYERS</span>
+          <b>Today's Fajr, Maghrib and Isha in the Haramain</b>
+        </span>
+      </a>
       {ofDay && (
         <a className="h-day press" href={`#/2/reciter/${encodeURIComponent(ofDay.id)}`}>
           <Avatar person={{ id: ofDay.id, name: ofDay.name, photo: ofDay.photo ?? null, frame: ofDay.frames?.card ?? null }} size={52} />

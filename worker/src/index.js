@@ -1,3 +1,4 @@
+import { dateOk, latestDate, prayersOn } from './salah.js'
 /**
  * CORS proxy for two mushafs the browser cannot fetch directly.
  *
@@ -1117,6 +1118,35 @@ export default {
         }),
         { headers: { ...cors, 'Content-Type': 'application/json' } },
       )
+    }
+
+    /*
+     * One day of the Haramain's daily prayers (salah.js): /salah?date=YYYY-MM-DD, or the newest day without
+     * a date. A finished day is kept for a month; today and the two before it for a quarter of an hour, as
+     * prayers are still being posted.
+     */
+    if (url.pathname === '/salah') {
+      try {
+        const date = url.searchParams.get('date') || (await memo('salah/v3/latest', 600, ctx, latestDate))
+        if (!dateOk(date)) {
+          return new Response(JSON.stringify({ error: 'date must be YYYY-MM-DD, 2006 to today' }), {
+            status: 400,
+            headers: { ...cors, 'Content-Type': 'application/json' },
+          })
+        }
+        const recent = Date.now() - new Date(`${date}T00:00:00Z`).getTime() < 3 * 86400e3
+        const body = await memo(`salah/v3/${date}`, recent ? 900 : 30 * 86400, ctx, async () =>
+          JSON.stringify({ date, prayers: await prayersOn(date) }),
+        )
+        return new Response(body, {
+          headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': `max-age=${recent ? 300 : 86400}` },
+        })
+      } catch (err) {
+        return new Response(JSON.stringify({ error: err.message }), {
+          status: 502,
+          headers: { ...cors, 'Content-Type': 'application/json' },
+        })
+      }
     }
 
     /*

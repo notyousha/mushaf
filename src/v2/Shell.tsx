@@ -22,6 +22,8 @@ import { Home } from './screens/Home'
 import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
 import { PlayerScreen } from './screens/PlayerScreen'
+import { SalahPage } from './screens/Salah'
+import { isPrayer } from './salah'
 import type { Place } from '../catalog/mosques'
 import './tokens.css'
 import './glass.css'
@@ -46,6 +48,7 @@ type Route =
   | { name: 'reciter'; id: string }
   | { name: 'surah'; n: number }
   | { name: 'search' }
+  | { name: 'salah'; date?: string }
 
 const surahOk = (n: number) => n >= 1 && n <= 114
 const pageOk = (n: number) => n >= 1 && n <= 604
@@ -73,6 +76,7 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   if (p[0] === 'reciter' && p[1]) return { name: 'reciter', id: decodeURIComponent(p[1]) }
   if (p[0] === 'surah' && surahOk(n)) return { name: 'surah', n }
   if (p[0] === 'search') return { name: 'search' }
+  if (p[0] === 'salah') return { name: 'salah', date: /^\d{4}-\d{2}-\d{2}$/.test(p[1] ?? '') ? p[1] : undefined }
   return { name: 'home' }
 }
 
@@ -254,7 +258,7 @@ function ShellInner() {
     await e.play()
     const artist = view.voiceEn ?? reciter.nameEn
     const place = placeOf(reciter.id)
-    const album = place ? `${PLACE_NAME[place]} · Ramadan ${yearOf(reciter.id)}` : view.nameEn
+    const album = place ? `${PLACE_NAME[place]} · Ramadan ${yearOf(reciter.id)}` : (isPrayer(reciter.id) && reciter.mushafEn) || view.nameEn
     updateMetadata(view, artist, import.meta.env.BASE_URL, undefined, album)
     setNavAvailability(neighbour(reciter, surah, 1) !== null, e.handlers)
     const art = await surahArtwork(view, place ? `SURAH ${surah} · RAMADAN ${yearOf(reciter.id)}` : `SURAH ${surah}`)
@@ -334,6 +338,7 @@ function ShellInner() {
           <RamadanPage key={`${route.place}-${route.year}`} place={route.place} year={route.year} imam={route.imam} focus={route.s} people={people} byId={byId} player={player} />
         )}
         {route.name === 'person' && people.find((x) => x.id === route.id) && <PersonPageM person={people.find((x) => x.id === route.id)!} />}
+        {route.name === 'salah' && <SalahPage key={route.date ?? 'latest'} date={route.date} player={player} />}
         {route.name === 'player' && <PlayerScreen player={player} pageOf={(s) => firstPage.get(s) ?? null} />}
         {route.name === 'page' && <PageScreen mode={route.mode} page={route.page} player={player} model={byId.get('budair')} />}
         {route.name === 'challenge' && <Challenge surah={lastSurah} />}
