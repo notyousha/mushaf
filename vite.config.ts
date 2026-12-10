@@ -91,8 +91,9 @@ export default defineConfig({
       // reload rather than waiting for the browser to notice on its own.
       injectRegister: false,
       manifest: {
-        name: "Al-Mau'iza — الموعظة",
-        short_name: "Al-Mau'iza",
+        // The preview installs beside the Play app, so it carries its own name.
+        name: ns === 'mushaf' ? "Al-Mau'iza — الموعظة" : "Al-Mau'iza 2.0 — الموعظة",
+        short_name: ns === 'mushaf' ? "Al-Mau'iza" : "Mau'iza 2.0",
         /*
          * Pinned, rather than left to default to start_url.
          *

@@ -134,9 +134,10 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   const shownAll = useMemo(() => {
     if (mode !== 'hifz') return null
     const start = keys.findIndex((k) => voice.heard.has(k))
-    const slips = Object.values(voice.mistakes).map((x) => x.key)
+    // Every marked word shows, so a skipped word or ayah is filled in, in red, rather than left blank.
+    const slips = Object.keys(marks).filter((k) => marks[k] === 'mistake' || marks[k] === 'harakat')
     return new Set([...shown, ...voice.heard, ...slips, ...(start > 0 ? keys.slice(0, start) : [])])
-  }, [mode, shown, voice.heard, voice.mistakes, keys])
+  }, [mode, shown, voice.heard, marks, keys])
   // The voice reads on past this page: turn to where it is.
   useEffect(() => {
     if (!voiceKey || keys.includes(voiceKey)) return

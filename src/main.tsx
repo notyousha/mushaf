@@ -2,9 +2,12 @@ import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { keepFresh } from './pwa'
+import { IS_PREVIEW } from './storage/ns'
 
 keepFresh()
 
+// The preview is the new app: its link and its Home Screen icon open the rebuild, not the shipped app.
+if (IS_PREVIEW && (location.hash === '' || location.hash === '#' || location.hash === '#/')) history.replaceState(null, '', '#/2')
 // The rebuild (#/2) and its hidden test pages (#/lab) load on their own and never touch the app.
 const surface = () => (location.hash.startsWith('#/lab') ? 'lab' : location.hash.startsWith('#/2') ? 'v2' : 'app')
 const start = surface()

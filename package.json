@@ -13,7 +13,7 @@
     "align": "python scripts/align/build.py"
   },
   "dependencies": {
-    "@tilawa/core": "2.3.0",
+    "@tilawa/core": "2.4.0",
     "idb": "^8.0.0",
     "onnxruntime-web": "1.30.0",
     "react": "^18.3.1",

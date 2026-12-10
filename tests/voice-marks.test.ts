@@ -14,6 +14,15 @@ describe('what the voice marks on the page', () => {
     const m = voiceMarks('recite', slip('skipped', '67:2:1'), null, heard, keys, false)
     expect(Object.keys(m)).toEqual(['67:2:1', '67:2:2', '67:2:3'])
   })
+  it('marks words passed over without being heard, once the voice is two words past them', () => {
+    // 1:3 and the whole of ayah 2 never heard; the voice is now at 3:2.
+    const heard = new Set(['67:1:1', '67:1:2', '67:3:1', '67:3:2'])
+    expect(voiceMarks('hifz', {}, null, heard, keys, false)).toEqual({ '67:1:3': 'mistake', '67:2:1': 'mistake', '67:2:2': 'mistake', '67:2:3': 'mistake' })
+    // Only one word past the gap: not yet.
+    expect(voiceMarks('hifz', {}, null, new Set(['67:1:1', '67:1:3']), keys, false)).toEqual({})
+    // Nothing missed on a clean reading.
+    expect(voiceMarks('hifz', {}, null, new Set(keys.slice(0, 6)), keys, false)).toEqual({})
+  })
   it('shows a tashkeel slip in its own colour, and a wrong word over it', () => {
     expect(voiceMarks('recite', slip('harakat', '67:1:2'), null, new Set(), keys, false)).toEqual({ '67:1:2': 'harakat' })
     expect(voiceMarks('recite', slip('wrong', '67:1:2'), null, new Set(), keys, false)).toEqual({ '67:1:2': 'mistake' })

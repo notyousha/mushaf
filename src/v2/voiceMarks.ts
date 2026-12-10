@@ -23,6 +23,18 @@ export function voiceMarks(mode: 'recite' | 'hifz', mistakes: Record<string, Voi
     const i = keys.indexOf(x.key)
     for (let j = i + 1; i >= 0 && j < keys.length && !heard.has(keys[j]); j++) m[keys[j]] = 'mistake'
   }
+  // Passed over without a word heard: anything the voice went by, two heard words behind it, is missed. On a clean
+  // Al-Husary Al-Mulk 1-5 the engine was heard on every word in order (10 Dec 2026), so a gap is a real skip, even
+  // when the engine itself never confirms one. Two behind, as the engine's own omissionDue waits, so a word the
+  // tracker withdraws and re-places does not flash red.
+  const seen = keys.map((k) => heard.has(k))
+  const first = seen.indexOf(true)
+  const last = seen.lastIndexOf(true)
+  let behind = 0
+  for (let j = last; j > first; j--) {
+    if (seen[j] && ++behind < 2) continue
+    if (behind >= 2 && !seen[j]) m[keys[j]] ??= 'mistake'
+  }
   // Gone somewhere else: mark the word after the last one heard here, where the reading should go on.
   if (away) {
     let last = -1
