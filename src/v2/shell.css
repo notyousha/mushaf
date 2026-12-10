@@ -2965,3 +2965,41 @@ a.sh-item:not(:has(.sh-item-ar))::after {
   color: var(--paper-ink-2, currentColor);
   text-align: center;
 }
+
+/* A reciter with more than one studio recording: each one a clear card above the surahs. */
+.rc-takes {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+.rc-takes-h {
+  margin: 0;
+  font: 600 13px var(--font-ui);
+  letter-spacing: 0.02em;
+  color: var(--ink-sub);
+}
+.rc-take {
+  display: grid;
+  gap: 2px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+  text-align: start;
+  font: 500 15px var(--font-ui);
+  cursor: pointer;
+}
+.rc-take span {
+  font-size: 13px;
+  color: var(--ink-sub);
+}
+.rc-take[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.rc-take:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

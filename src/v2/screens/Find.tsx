@@ -61,15 +61,14 @@ export function Avatar({ person, size, round = true, tint, vt }: { person: Pick<
   )
 }
 
-const personHref = (id: string) => `#/2/person/${encodeURIComponent(id)}`
 /**
- * Tapping a reciter opens his studio recordings straight away: one recording opens its surahs, several open
- * his page listing them. Taraweeh are reached from the Makkah and Madinah cards. An imam with no studio
- * recording opens the Ramadans he led, as there is nothing else to show.
+ * Tapping a reciter opens his surahs straight away, in his most complete studio recording; when he has more
+ * than one, a switcher at the top of that list chooses between them. Taraweeh are reached from the Makkah
+ * and Madinah cards. An imam with no studio recording opens the Ramadans he led, as there is nothing else to show.
  */
+export const fullest = (rs: Reciter[]) => [...rs].sort((a, b) => b.surahs.filter((x) => x.url).length - a.surahs.filter((x) => x.url).length)[0]
 const personLink = (p: Person) => {
-  if (p.studio.length === 1) return `#/2/reciter/${encodeURIComponent(p.studio[0].id)}`
-  if (p.studio.length > 1) return personHref(p.id)
+  if (p.studio.length) return `#/2/reciter/${encodeURIComponent(fullest(p.studio).id)}`
   const mk = p.seasons.filter((x) => x.place === 'makkah').length
   const place: Place = mk >= p.seasons.length - mk ? 'makkah' : 'madinah'
   return `#/2/library/${place}?imam=${encodeURIComponent(p.id)}`

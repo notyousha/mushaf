@@ -337,7 +337,7 @@ function ShellInner() {
         {route.name === 'challenge' && <Challenge surah={lastSurah} />}
         {route.name === 'reciter' && byId.get(route.id) && (
           <div className="sh-pad">
-            <ReciterPage reciter={byId.get(route.id)!} now={now} playing={playing} onPlay={(s) => void play(byId.get(route.id)!, s)} />
+            <ReciterPage reciter={byId.get(route.id)!} siblings={people.find((p) => p.studio.some((r) => r.id === route.id))?.studio} now={now} playing={playing} onPlay={(s) => void play(byId.get(route.id)!, s)} />
           </div>
         )}
         {route.name === 'surah' && (

@@ -10,7 +10,8 @@ function subtitle(r: Reciter): string {
   return r.nameEn
 }
 
-export function ReciterPage({ reciter, now, playing, onPlay }: { reciter: Reciter; now: Now | null; playing: boolean; onPlay: (s: number) => void }) {
+/** siblings: the same reciter's other studio recordings, offered as a switcher above the surahs. */
+export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { reciter: Reciter; siblings?: Reciter[]; now: Now | null; playing: boolean; onPlay: (s: number) => void }) {
   const views = buildView(reciter, surahMeta)
   const released = views.filter((v) => v.released)
   return (
@@ -24,6 +25,20 @@ export function ReciterPage({ reciter, now, playing, onPlay }: { reciter: Recite
       <p className="sh-sub">
         {subtitle(reciter)} · {released.length} of 114 surahs
       </p>
+      {siblings.length > 1 && (
+        <div className="rc-takes" role="group" aria-label={`${siblings.length} recordings`}>
+          <p className="rc-takes-h">{siblings.length} recordings</p>
+          {siblings.map((r) => {
+            const n = r.surahs.filter((s) => s.url).length
+            return (
+              <button key={r.id} className="rc-take press" aria-pressed={r.id === reciter.id} onClick={() => location.replace(`#/2/reciter/${encodeURIComponent(r.id)}`)}>
+                <b>{r.tagEn ?? r.mushafEn ?? 'Full mushaf'}</b>
+                <span>{n >= 114 ? 'All 114 surahs' : `${n} of 114 surahs`}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
       <ul className="sh-list">
         {views.map((v) => {
           const on = now?.reciter.id === reciter.id && now.view.surah === v.surah
