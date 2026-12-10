@@ -95,6 +95,12 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Search: English meaning (Saheeh International via Tanzil, licensed for this free app), 20 results, each opening its page.
 - Not done: the surah name flying into the page title (only the photo transition is built).
 
+### Recite and Hifz on the King Fahd page, 10 December
+
+- Recite and Hifz now use the King Fahd page when the script is King Fahd or Tajweed (IndoPak keeps the Classic page there: its 610 pages are a different pagination). Marks ink the colour glyphs through palettes (mark colours mirrored from tokens.css and `.pg-dim` in `QfPage.tsx` `MARK_INK`), with the dotted line and shake; hidden words rise in; lines are ruled while hiding.
+- The 1441 print breaks 37 of its 604 pages differently from our layout (around 2:181, 5:77-90, 6:131, 55:17-68, 68:16, 69:35; word keys themselves agree). On the King Fahd page the word list now comes from that print (`keyLines` in PageScreen), and following and the voice turn pages with `qfPageOf('v4', ...)`. Mistake text still comes from our layout only.
+- Seen in CI screenshots (c8cc032, Android recite and hifz page 604). Not yet tried with a live voice.
+
 ### Following lands with the word; more reciters timed, 10 December
 
 - The follow bubble read the audio clock from `timeupdate` (about four times a second) and then glided for 420 ms, so it trailed the voice by up to two thirds of a second. It now reads `audio.currentTime` every frame while playing (`useBoundaryClock` in PageScreen, snapped to word and ayah starts so React renders only on a change) and uses the 170 ms glide on both pages.
