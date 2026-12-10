@@ -14,6 +14,7 @@ import io
 import json
 import os
 import sys
+import time
 import urllib.request
 
 import numpy as np
@@ -28,6 +29,24 @@ CACHE = os.environ.get('ALIGN_CACHE', os.path.join('.cache', 'align'))
 BASMALA = 'بسم الله الرحمن الرحيم'
 
 
+def download(url, path, tries=4):
+    """
+    Fetch to a temporary name and rename, so a dropped connection never
+    leaves a truncated MP3 in the cache to be aligned forever after.
+    """
+    for attempt in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=900) as r, open(path + '.part', 'wb') as f:
+                f.write(r.read())
+            os.replace(path + '.part', path)
+            return path
+        except OSError:
+            if attempt == tries - 1:
+                raise
+            time.sleep(20 * (attempt + 1))
+
+
 def fetch(route, surah):
     os.makedirs(CACHE, exist_ok=True)
     # A mosque-year route is two segments — haram/1447 — and the slash would
@@ -35,11 +54,7 @@ def fetch(route, surah):
     # aligned with the same command as a reciter.
     path = os.path.join(CACHE, f"{route.replace('/', '-')}{surah}.mp3")
     if not os.path.exists(path):
-        req = urllib.request.Request(
-            f'{WORKER}/{route}/{surah}.mp3', headers={'User-Agent': 'Mozilla/5.0'}
-        )
-        with urllib.request.urlopen(req, timeout=900) as r, open(path, 'wb') as f:
-            f.write(r.read())
+        download(f'{WORKER}/{route}/{surah}.mp3', path)
     return path
 
 

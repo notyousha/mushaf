@@ -1,0 +1,157 @@
+name: Align timings
+
+# Forced alignment (scripts/align/build.py) for data/timings-<reciter>.json,
+# sharded across runners because it runs near real time on a CPU. Surahs
+# already in the committed file are skipped. The result is committed to
+# rebuild; nothing registers it in src/ (that is a separate, reviewed step).
+#
+#   gh workflow run align.yml --ref rebuild -f reciter=haram-1447 -f surahs=78-114
+#   gh workflow run align.yml --ref rebuild -f reciter=dosari -f surahs=all -f shards=16
+#
+# The push trigger only exists so GitHub registers the workflow from this
+# branch (workflow_dispatch alone would have to live on master); a push run
+# does nothing.
+on:
+  push:
+    branches: [rebuild]
+    paths: [.github/workflows/align.yml]
+  workflow_dispatch:
+    inputs:
+      reciter:
+        description: id from data/catalog.json, or haram-YYYY / nabawi-YYYY
+        required: true
+        type: string
+      route:
+        description: "'auto' = the catalog URL (studio) or the Worker's haram/YYYY, nabawi/YYYY; or a Worker route like d"
+        default: auto
+        type: string
+      surahs:
+        description: "'all', or numbers and ranges such as '78-114 1'"
+        default: all
+        type: string
+      shards:
+        description: how many runners to split the surahs across
+        default: '8'
+        type: string
+
+concurrency:
+  group: align-${{ inputs.reciter || github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  RECITER: ${{ inputs.reciter }}
+  ROUTE: ${{ inputs.route }}
+  SURAHS: ${{ inputs.surahs }}
+  ALIGN_CACHE: ${{ github.workspace }}/.cache/audio
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  plan:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/align/test_build.py
+      - id: plan
+        env:
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          m=$(python scripts/align/build.py "$RECITER" "$ROUTE" $SURAHS --plan "$SHARDS")
+          echo "$m"
+          echo "matrix=$m" >> "$GITHUB_OUTPUT"
+
+  align:
+    needs: plan
+    if: needs.plan.outputs.matrix != '[]'
+    runs-on: ubuntu-24.04
+    # Under the 6 h job cap; build.py stops starting surahs at ALIGN_BUDGET_S.
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      # Polite to the audio hosts: at most this many downloads at once.
+      max-parallel: 8
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/align/requirements.txt
+      - run: pip install -r scripts/align/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: align-model-HamzaSidhu786-wav2vec2-base-word-by-word-quran-asr
+      - name: Align shard ${{ matrix.shard }}
+        env:
+          ALIGN_SHARD: ${{ matrix.shard }}
+          ALIGN_BUDGET_S: '18000'
+          SHARD_SURAHS: ${{ matrix.surahs }}
+        run: |
+          nproc; free -g
+          python scripts/align/build.py "$RECITER" "$ROUTE" $SHARD_SURAHS
+      # Audit without ground truth: verse starts far from any pause (review.py).
+      - name: Review shard ${{ matrix.shard }}
+        if: always()
+        continue-on-error: true
+        env:
+          SHARD_SURAHS: ${{ matrix.surahs }}
+        run: python scripts/align/review.py "$RECITER" "$ROUTE" $SHARD_SURAHS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parts-${{ matrix.shard }}
+          path: .cache/timings/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
+
+  merge:
+    needs: [plan, align]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.matrix != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rebuild
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: parts-*
+          path: .cache/timings
+          merge-multiple: true
+      - name: Reassemble
+        run: python scripts/align/build.py "$RECITER" "$ROUTE" --merge | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timings
+          path: data/timings-${{ inputs.reciter }}.json
+      - name: Commit to rebuild
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898208+github-actions[bot]@users.noreply.github.com'
+          git add "data/timings-$RECITER.json"
+          if git diff --cached --quiet; then echo 'nothing new'; exit 0; fi
+          git commit -m "Timings: $RECITER, forced alignment on Actions (run $GITHUB_RUN_ID)"
+          # Another session commits to rebuild too: rebase and retry, never force.
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin rebuild && git push origin HEAD:rebuild && exit 0
+            sleep $((i * 15))
+          done
+          exit 1

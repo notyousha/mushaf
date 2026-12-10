@@ -48,7 +48,6 @@ import json
 import os
 import sys
 import time
-import urllib.request
 
 import numpy as np
 
@@ -85,10 +84,9 @@ def fetch(reciter, surah):
     os.makedirs(CACHE, exist_ok=True)
     path = os.path.join(CACHE, f'{reciter}-{surah}.mp3')
     if not os.path.exists(path):
-        url = catalog_urls(reciter)[surah]
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-        with urllib.request.urlopen(req, timeout=900) as r, open(path, 'wb') as f:
-            f.write(r.read())
+        from evaluate import download
+
+        download(catalog_urls(reciter)[surah], path)
     return path
 
 

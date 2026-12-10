@@ -39,7 +39,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from evaluate import fetch  # noqa: E402
+from build import audio, resolve_route  # noqa: E402
 from gaps import silences  # noqa: E402
 from segment import energy_db  # noqa: E402
 from words import load_words  # noqa: E402
@@ -86,7 +86,7 @@ def distances(path, starts):
 def main():
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
-    reciter, route = sys.argv[1], sys.argv[2]
+    reciter, route = sys.argv[1], resolve_route(sys.argv[1], sys.argv[2])
     wanted = {int(a) for a in sys.argv[3:]}
 
     words = load_words()
@@ -106,7 +106,7 @@ def main():
         part = json.load(io.open(os.path.join(part_dir, name), encoding='utf-8'))
         keys = sorted(part, key=int)
         starts = [part[k][0] / 1000 for k in keys]
-        d, _dur = distances(fetch(route, surah), starts)
+        d, _dur = distances(audio(reciter, route, surah), starts)
         if d is None:
             silent.append(surah)
             print(f'{surah:>5} {len(starts):>7} {"—":>8} {"—":>8} {"—":>8}  '

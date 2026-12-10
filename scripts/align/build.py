@@ -15,24 +15,32 @@ Usage:
   python scripts/align/build.py <reciter> <route> [surah ...]
   python scripts/align/build.py dosari d 78 79 80
   python scripts/align/build.py dosari d           # everything in the catalog
+  python scripts/align/build.py haram-1447 auto 78-114
+  python scripts/align/build.py <reciter> auto all --plan 8   # shard matrix (JSON)
+  python scripts/align/build.py <reciter> auto --merge        # reassemble only
+
+Route `auto` is the catalog's own URL for a studio reciter (the exact file the
+app plays) and the Worker's haram/YYYY or nabawi/YYYY for a mosque year.
 """
 
 import io
 import json
 import os
+import re
 import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ctc import align_words, read_audio  # noqa: E402
-from evaluate import BASMALA, fetch  # noqa: E402
-from words import load_words  # noqa: E402
 
 PART_DIR = os.path.join('.cache', 'timings')
+MOSQUE = re.compile(r'^(haram|nabawi)-(\d{4})$')
 
 
 def align_surah(path, surah, words):
     """Per-ayah word start times in ms."""
+    from ctc import align_words, read_audio
+    from evaluate import BASMALA
+
     ayahs = words[surah]
     order = sorted(ayahs)
     flat, index = [], []
@@ -79,47 +87,198 @@ def check(result, surah, words):
         raise ValueError('every word landed at zero — the alignment collapsed')
 
 
-def catalog_surahs(reciter):
+def sizes(reciter):
+    """surah -> bytes, for every surah the app can play for this recitation."""
+    m = MOSQUE.match(reciter)
+    if m:
+        doc = json.load(io.open('data/mosque-years.json', encoding='utf-8'))
+        place = 'makkah' if m[1] == 'haram' else 'madinah'
+        for row in doc['mosques'][place]:
+            if row['year'] == int(m[2]):
+                return {i + 1: b for i, b in enumerate(row['bytes']) if b}
+        raise SystemExit(f'no {place} year {m[2]} in data/mosque-years.json')
     cat = json.load(io.open('data/catalog.json', encoding='utf-8'))
     for r in cat['reciters']:
         if r['id'] == reciter:
-            return [s['surah'] for s in r['surahs']]
-    raise SystemExit(f'no reciter {reciter} in the catalog')
+            return {s['surah']: s.get('bytes') or 0 for s in r['surahs']}
+    raise SystemExit(f'no reciter {reciter} in the catalog or data/mosque-years.json')
+
+
+def resolve_route(reciter, route):
+    if route != 'auto':
+        return route
+    m = MOSQUE.match(reciter)
+    return f'{m[1]}/{m[2]}' if m else 'catalog'
+
+
+def audio(reciter, route, surah):
+    """Local path of the recording, downloaded once."""
+    if route == 'catalog':
+        from gaps import fetch as fetch_catalog
+
+        return fetch_catalog(reciter, surah)
+    from evaluate import fetch
+
+    return fetch(route, surah)
+
+
+def source_of(reciter, route):
+    if route == 'catalog':
+        where = f"the catalog's URLs for {reciter}"
+    else:
+        from evaluate import WORKER
+
+        where = f'{WORKER}/{route}/{{surah}}.mp3'
+    return f'forced alignment (wav2vec2 CTC) against the Uthmani text; audio: {where}'
+
+
+def parse_surahs(tokens):
+    """'all' or nothing -> None; '78-114 1' -> [78..114, 1]."""
+    out = []
+    for tok in ' '.join(tokens).replace(',', ' ').split():
+        if tok == 'all':
+            return None
+        lo, _, hi = tok.partition('-')
+        out += range(int(lo), int(hi or lo) + 1)
+    return out or None
+
+
+def ours(path):
+    """True when the committed file is this aligner's output, not a published set."""
+    t = json.load(io.open(path, encoding='utf-8'))
+    return t.get('source', '').startswith('forced alignment')
+
+
+def seed(reciter, part_dir):
+    """
+    Surahs already committed count as done, so a fresh runner (no .cache)
+    skips them and the reassembled file never loses them.
+    """
+    path = f'data/timings-{reciter}.json'
+    if not os.path.exists(path) or not ours(path):
+        return
+    t = json.load(io.open(path, encoding='utf-8'))
+    for n, verses in t['surahs'].items():
+        part = os.path.join(part_dir, f'{int(n):03d}.json')
+        if not os.path.exists(part):
+            json.dump({str(a): v for a, v in verses}, io.open(part, 'w', encoding='utf-8'))
+
+
+def plan(todo, size, n):
+    """
+    Longest surah onto the lightest shard, so shards finish together; each
+    shard then runs shortest-first, so coverage grows fastest if it is cut off.
+    """
+    shards, load = [[] for _ in range(n)], [0] * n
+    for s in sorted(todo, key=lambda s: -size.get(s, 0)):
+        i = load.index(min(load))
+        shards[i].append(s)
+        load[i] += size.get(s, 0)
+    return [
+        {'shard': i, 'surahs': ' '.join(str(s) for s in sorted(sh, key=lambda s: size.get(s, 0)))}
+        for i, sh in enumerate(shards)
+        if sh
+    ]
+
+
+def summarise(part_dir):
+    """Cost per MB from every shard's stats file."""
+    rows = []
+    for name in os.listdir(part_dir):
+        if name.startswith('stats-') and name.endswith('.jsonl'):
+            rows += [json.loads(l) for l in io.open(os.path.join(part_dir, name), encoding='utf-8') if l.strip()]
+    ok = [r for r in rows if r.get('ok')]
+    bad = [r for r in rows if not r.get('ok')]
+    if ok:
+        mb = sum(r['bytes'] for r in ok) / 1e6
+        secs = sum(r['align_s'] for r in ok)
+        audio_s = sum(r['audio_s'] for r in ok)
+        print(f'aligned {len(ok)} surahs: {mb:.1f} MB, {audio_s / 60:.1f} min of audio, '
+              f'{secs / 60:.1f} min compute = {secs / mb:.1f} s/MB, '
+              f'{secs / audio_s:.2f}x real time; downloads {sum(r["fetch_s"] for r in ok):.0f} s')
+    for r in bad:
+        print(f'  FAILED {r["surah"]}: {r["error"]}')
 
 
 def main():
-    if len(sys.argv) < 3:
+    args = sys.argv[1:]
+    merge = '--merge' in args
+    shards = None
+    if '--plan' in args:
+        i = args.index('--plan')
+        shards = int(args[i + 1])
+        del args[i:i + 2]
+    args = [a for a in args if a != '--merge']
+    if len(args) < 2:
         raise SystemExit(__doc__)
-    reciter, route = sys.argv[1], sys.argv[2]
-    wanted = [int(a) for a in sys.argv[3:]] or catalog_surahs(reciter)
+    reciter, route = args[0], resolve_route(args[0], args[1])
+    size = sizes(reciter)
+    wanted = [] if merge else (parse_surahs(args[2:]) or sorted(size))
 
-    words = load_words()
+    out = f'data/timings-{reciter}.json'
+    # A published set (QUL) must never be relabelled as ours or replaced by it.
+    if os.path.exists(out) and not ours(out):
+        raise SystemExit(f'{out} is a published timing set, not ours; refusing to touch it')
+
     part_dir = os.path.join(PART_DIR, reciter)
     os.makedirs(part_dir, exist_ok=True)
+    seed(reciter, part_dir)
 
+    def part_of(surah):
+        return os.path.join(part_dir, f'{surah:03d}.json')
+
+    if shards:
+        todo = [s for s in wanted if s in size and not os.path.exists(part_of(s))]
+        print(json.dumps(plan(todo, size, shards)))
+        return
+
+    from words import load_words
+
+    words = load_words() if wanted else None
+    stats = os.path.join(part_dir, f"stats-{os.environ.get('ALIGN_SHARD', 'local')}.jsonl")
+    # Stop starting new surahs once the budget is spent, so a CI shard ends
+    # cleanly and uploads its parts before the runner's hard limit.
+    deadline = time.time() + float(os.environ.get('ALIGN_BUDGET_S', 'inf'))
     for surah in wanted:
-        part = os.path.join(part_dir, f'{surah:03d}.json')
+        part = part_of(surah)
         if os.path.exists(part):
             continue
+        if time.time() > deadline:
+            print(f'  budget spent, stopping before {surah}', flush=True)
+            break
+        row = {'surah': surah, 'bytes': size.get(surah, 0), 'ok': False}
         t0 = time.time()
         try:
-            path = fetch(route, surah)
+            path = audio(reciter, route, surah)
+            row['fetch_s'] = round(time.time() - t0, 1)
+            row['bytes'] = os.path.getsize(path)
+            import soundfile
+
+            row['audio_s'] = round(soundfile.info(path).duration, 1)
+            t1 = time.time()
             result = align_surah(path, surah, words)
             check(result, surah, words)
+            row['align_s'] = round(time.time() - t1, 1)
         except Exception as e:  # noqa: BLE001
+            row['error'] = str(e)[:300]
             print(f'  {surah}: FAILED {e}', flush=True)
-            continue
-        json.dump(result, io.open(part, 'w', encoding='utf-8'))
-        print(f'  {surah}: {len(result)} ayahs in {time.time() - t0:.0f}s', flush=True)
+        else:
+            row['ok'] = True
+            json.dump(result, io.open(part, 'w', encoding='utf-8'))
+            print(f'  {surah}: {len(result)} ayahs, {row["bytes"] / 1e6:.1f} MB, '
+                  f'{row["audio_s"]:.0f}s audio, aligned in {row["align_s"]:.0f}s', flush=True)
+        with io.open(stats, 'a', encoding='utf-8') as f:
+            f.write(json.dumps(row) + '\n')
 
     surahs = {}
     for name in sorted(os.listdir(part_dir)):
-        if not name.endswith('.json'):
+        if not re.fullmatch(r'\d{3}\.json', name):
             continue
         n = int(name[:-5])
         data = json.load(io.open(os.path.join(part_dir, name), encoding='utf-8'))
         surahs[str(n)] = [[int(a), v] for a, v in sorted(data.items(), key=lambda kv: int(kv[0]))]
 
+    summarise(part_dir)
     # An empty file is worse than no file: the app reads it, finds a timings
     # source for the reciter, and then highlights nothing. That is exactly the
     # bug this project already shipped once, from a run that failed on every
@@ -130,19 +289,18 @@ def main():
             f'data/timings-{reciter}.json'
         )
 
-    out = f'data/timings-{reciter}.json'
     json.dump(
         {
             'unit': 'ms',
-            'source': 'forced alignment (wav2vec2 CTC) against the Uthmani text',
+            'source': source_of(reciter, route),
             'surahs': surahs,
         },
         io.open(out, 'w', encoding='utf-8'),
         ensure_ascii=False,
     )
-    size = os.path.getsize(out)
+    size_kb = os.path.getsize(out)
     missing = sorted(set(range(1, 115)) - {int(k) for k in surahs})
-    print(f'wrote {out}: {len(surahs)} surahs, {size / 1024:.0f} KB')
+    print(f'wrote {out}: {len(surahs)} surahs, {size_kb / 1024:.0f} KB')
     if missing:
         print(f'  still missing {len(missing)}: {missing}')
 

@@ -1,0 +1,9 @@
+# CPU-only toolchain for build.py, used by .github/workflows/align.yml.
+# torch and torchaudio pinned as a matched pair: forced_align is a C++ op
+# compiled against one torch ABI.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0+cpu
+torchaudio==2.11.0+cpu
+transformers==5.15.1
+soundfile==0.14.0
+numpy==2.5.2
