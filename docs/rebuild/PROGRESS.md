@@ -49,6 +49,16 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - The Mushaf bubble follows a recitation only where word timings exist: today Muhammad Burhaji (An-Nabawi). Other reciters are verse-timed or untimed, so the page shows no bubble rather than a wrong one.
 - A Mushaf page is 15 lines of 42 px; in Safari with its toolbars the last lines sit under the floating tools and the page scrolls a little. Installed (full screen) it fits.
 
+### Reading page, 9-10 December
+
+- Catalogue at 45 reciters; gaps and the ear checks still open are listed in `scripts/refresh-catalog.mjs` overrides.
+- Mistake marks: wrong, skipped and added words in red; tashkeel slips (Tilawa Pronunciation Mode: `short_vowel`, `missing_shadda`) in yellow; a whole skipped ayah is marked; reciting another surah shows where you are. Real tashkeel slips are untested on a voice; the owner should try it.
+- Desktop: two-page spread from 1100px, wider home and library. Hifz follows the chosen paper (dark or light).
+- Surah band: name fitted to the cartouche by width and height, centred on its ink.
+- Rows 2.5em apart plus measured extra room for the 2.4% of row pairs that would still touch (`scripts/line-gaps.py`, `data/line-gaps.json`).
+- iPhone: words sat up and down. Two causes, both fixed: rows centred each word box (now baseline), and WebKit carried a first-glyph mark offset to the whole word in 5,842 words (now a ZWNJ after each word, stripped on copy). Checked on CI WebKit (Linux), not yet on a real iPhone.
+- Still open: on iPhone the small waqf signs sit higher than on Android (clear of the next line).
+
 ### Incident, 9 December
 
 The GitHub account was renamed (NotYousha to theequationexpert) at about 21:26 UTC, which took `notyousha.github.io/mushaf/` (the Play app) offline. The owner renamed it back (now `notyousha`) and the site returned the same build (`e056540`). Lesson: the account name is part of the Play app's URL.
