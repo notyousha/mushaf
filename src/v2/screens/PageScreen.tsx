@@ -1003,6 +1003,16 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
               {script !== 'amiri' && <p className="pg-credit">Quran fonts and page data provided by the Quran Foundation. Needs a connection.</p>}
             </div>
           )}
+          {/* The printed pages (King Fahd, Tajweed, IndoPak) are sized to fill the screen whole, so a size
+              control there would do nothing; only Classic reflows. Two testers found the dead buttons. */}
+          {qfEd ? (
+            <p className="pg-credit pg-size-note">
+              The printed page always fills the screen.{' '}
+              <button className="pg-size-go press" onClick={() => setScript('amiri')}>
+                For larger text, use Classic
+              </button>
+            </p>
+          ) : (
           <div className="pg-pop-size">
             <button className="press" style={{ fontSize: 16 }} disabled={size === SIZES[0]} onClick={() => pickSize(SIZES[SIZES.indexOf(size) - 1])} aria-label="Smaller text">
               A
@@ -1016,6 +1026,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
               A
             </button>
           </div>
+          )}
           <button
             className={`pg-auto press${auto ? ' on' : ''}`}
             aria-pressed={auto}
@@ -1051,7 +1062,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
       {mode !== 'read' && (
         <div className="pg-ctl">
           {status ? (
-            <p className="pg-note pg-status" role="status">
+            <p className={`pg-note pg-status${!voice.error && !away && voice.phase === 'idle' ? ' pg-hint' : ''}`} role="status">
               {status}
             </p>
           ) : (
