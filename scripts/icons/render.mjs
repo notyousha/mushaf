@@ -36,6 +36,13 @@ const jobs = [
   // The brand object for the splash (168 px) and header (40-48 px); they round it themselves.
   ['logo-cairo.png', 336],
 ]
+// The header wordmark: the word and its rule on transparency, drawn at 3x the 44 px it shows at.
+const wordmark = `<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@800&display=block" rel="stylesheet">
+<style>html,body{margin:0;background:transparent}
+.t{display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:0 6px}
+.w{font:800 78px/1.5 Cairo;color:${CREAM}}.r{width:54px;height:5px;border-radius:3px;background:${GOLD}}</style></head>
+<body><div class="t"><span class="w" dir="rtl" lang="ar">${WORD}</span><span class="r"></span></div></body></html>`
 const browser = await chromium.launch()
 const tab = await browser.newPage()
 for (const [name, size, scale = 1, radius = 0] of jobs) {
@@ -47,4 +54,9 @@ for (const [name, size, scale = 1, radius = 0] of jobs) {
   await tab.locator('.t').screenshot({ path: join(OUT, name), omitBackground: true })
   console.log('ok', name)
 }
+await tab.setViewportSize({ width: 800, height: 300 })
+await tab.setContent(wordmark, { waitUntil: 'networkidle' })
+await tab.evaluate(() => document.fonts.ready)
+await tab.locator('.t').screenshot({ path: join(OUT, 'wordmark-cairo.png'), omitBackground: true })
+console.log('ok wordmark-cairo.png')
 await browser.close()
