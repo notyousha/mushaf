@@ -28,6 +28,8 @@ type Props = {
    * are coloured as read, the bubble's word keeps full ink, and every other word greys.
    */
   trail?: string | null
+  /** The ayah being recited ("s:a"), for a recitation timed per ayah: its words take the following colour. */
+  ayahNow?: string | null
 }
 
 const META = surahMeta as { surah: number; name: string }[]
@@ -75,7 +77,7 @@ function rows(page: Line[]): Row[] {
 
 let measureCtx: CanvasRenderingContext2D | null = null
 
-export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord, night = false, base = BASE, quick = false, trail = null }: Props) {
+export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord, night = false, base = BASE, quick = false, trail = null, ayahNow = null }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const order = useMemo(() => new Map(page.flatMap((l) => l.w.map((w) => w[1])).filter((k): k is string => !!k).map((k, i) => [k, i])), [page])
   const from = trail && current ? order.get(trail) : undefined
@@ -227,7 +229,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
                   key={k}
                   data-w
                   data-k={k}
-                  className={`rp-word${mark && mark !== 'next' ? ` rp-${mark}` : stage(k)}${mark === 'next' ? ' rp-next' : ''}${shown ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}`}
+                  className={`rp-word${mark && mark !== 'next' ? ` rp-${mark}` : stage(k)}${mark === 'next' ? ' rp-next' : ''}${ayahNow && k.startsWith(`${ayahNow}:`) ? ' rp-ayah-now' : ''}${shown ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}`}
                   onClick={onWord ? () => onWord(k) : undefined}
                 >
                   {t + END}

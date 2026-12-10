@@ -144,6 +144,27 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
     }
     current = at >= 0 ? schedule[at].key : null
   }
+  // A recitation timed per ayah (the most there is for most reciters, and all the Taraweeh we align): the ayah
+  // being recited is coloured instead of a word being boxed.
+  const ayahStarts = useMemo(() => {
+    if (mode !== 'read' || !rid || !timings || !surah || timingGranularity(rid, surah) !== 'ayah') return []
+    return (timings.surahs[String(surah)] ?? []).map(([a, starts]) => ({ at: starts[0], a })).sort((x, y) => x.at - y.at)
+  }, [mode, rid, timings, surah])
+  let ayahNow: string | null = null
+  let ayahIdx = -1
+  if (ayahStarts.length && (player.playing || ms > 0)) {
+    for (let i = 0; i < ayahStarts.length && ayahStarts[i].at <= ms; i++) ayahIdx = i
+    if (ayahIdx >= 0) ayahNow = `${surah}:${ayahStarts[ayahIdx].a}`
+  }
+  // Repeat an ayah: back to its start each time the next one begins, so many times, then on as normal.
+  const [repeat, setRepeat] = useState<{ ayah: string; from: number; to: number; left: number } | null>(null)
+  useEffect(() => {
+    if (!repeat || ms < repeat.to) return
+    if (repeat.left > 1) {
+      player.seek(repeat.from / 1000)
+      setRepeat({ ...repeat, left: repeat.left - 1 })
+    } else setRepeat(null)
+  }, [ms, repeat, player])
   // Reciting and hifz: the voice moves the bubble, inside the passage declared from this page.
   const voice = useRecitation(mode !== 'read')
   const passage = useMemo(() => {
@@ -224,13 +245,14 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
 
   // Turn the page when the recitation moves past it.
   const turning = useRef('')
+  const followKey = current ?? (ayahNow ? `${ayahNow}:1` : null)
   useEffect(() => {
-    if (!current || !player.playing || keys.includes(current) || turning.current === current) return
-    turning.current = current
-    void pageForKey(current).then((p) => {
+    if (!followKey || !player.playing || keys.includes(followKey) || turning.current === followKey) return
+    turning.current = followKey
+    void pageForKey(followKey).then((p) => {
       if (p && p !== page) location.replace(`#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`)
     })
-  }, [current, keys, page, mode, player.playing])
+  }, [followKey, keys, page, mode, player.playing])
 
   // Page turning: swipe as in a printed mushaf (the next page lies to the left), or arrow keys.
   const turn = (d: number) => {
@@ -423,6 +445,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             key={`${page}-${size}`}
             page={lines}
             basmala={basmala}
+            ayahNow={ayahNow}
             current={current}
             marks={colours ? marks : Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== 'mistake' && v !== 'harakat'))}
             shown={peek ? null : shownAll}
@@ -444,6 +467,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             key={`${partner}-${size}`}
             page={partnerLines}
             basmala={basmala}
+            ayahNow={ayahNow}
             current={current}
             marks={{}}
             shown={null}
@@ -538,6 +562,37 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
                 >
                   {copied ? 'Copied' : 'Copy'}
                 </button>
+                {ayahStarts.length > 0 && surah === ayah.s && (() => {
+                  const i = ayahStarts.findIndex((x) => x.a === ayah.a)
+                  if (i < 0) return null
+                  const from = ayahStarts[i].at
+                  const to = ayahStarts[i + 1]?.at ?? player.time.d * 1000
+                  return (
+                    <>
+                      <button
+                        className="press"
+                        onClick={() => {
+                          player.seek(from / 1000)
+                          if (!player.playing) player.toggle()
+                          setAyah(null)
+                        }}
+                      >
+                        Play from here
+                      </button>
+                      <button
+                        className="press"
+                        onClick={() => {
+                          player.seek(from / 1000)
+                          if (!player.playing) player.toggle()
+                          setRepeat({ ayah: `${ayah.s}:${ayah.a}`, from, to, left: 3 })
+                          setAyah(null)
+                        }}
+                      >
+                        Repeat ×3
+                      </button>
+                    </>
+                  )
+                })()}
                 {'share' in navigator && (
                   <button className="press" onClick={() => void navigator.share({ text: full }).catch(() => {})}>
                     Share
@@ -561,9 +616,9 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             <button className="pg-title-go" onClick={() => setGoTo(true)} aria-label={`${name}, page ${page}. Go to another surah, juz, page or bookmark`}>
               <b>{name}</b>
               <span>
-                {follows && <i className="pg-live" />}
+                {(follows || ayahNow) && <i className="pg-live" />}
                 {partnerLines ? `Pages ${Math.min(page, partner)}–${Math.max(page, partner)}` : `Page ${page}`}
-                {follows ? ` · following ${player.now!.reciter.nameEn}` : ''}
+                {follows || ayahNow ? ` · following ${player.now!.reciter.nameEn}` : ''}
               </span>
             </button>
           )}

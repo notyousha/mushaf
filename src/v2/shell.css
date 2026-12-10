@@ -2211,8 +2211,7 @@ a.h-count {
 }
 .pg-ayah-actions {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   gap: 8px;
   margin-top: 12px;
 }

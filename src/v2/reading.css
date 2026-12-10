@@ -223,3 +223,14 @@
   .rp-word.rp-mistake::after,
   .rp-word.rp-harakat::after { animation: none; }
 }
+
+/* Following a recitation timed per ayah: the ayah being recited takes the following colour (the same blue the
+   word-timed follow uses for read words), so the eye can keep its place. */
+.rp-ayah-now {
+  color: #3140b0;
+}
+.pg-dim .rp-ayah-now,
+.pg-night .rp-ayah-now,
+.rp-night .rp-ayah-now {
+  color: #b7b8f4;
+}
