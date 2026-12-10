@@ -58,6 +58,8 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Rows 2.5em apart plus measured extra room for the 2.4% of row pairs that would still touch (`scripts/line-gaps.py`, `data/line-gaps.json`).
 - iPhone: words sat up and down. Two causes, both fixed: rows centred each word box (now baseline), and WebKit carried a first-glyph mark offset to the whole word in 5,842 words (now a ZWNJ after each word, stripped on copy). Checked on CI WebKit (Linux), not yet on a real iPhone.
 - Still open: on iPhone the small waqf signs sit higher than on Android (clear of the next line).
+- 10 Dec: words passed over unheard (two heard words behind) now mark red and fill in on Hifz. Tilawa 2.4.0. Note: the engine's capability list reports the tashkeel classes as "unsupported" on both v3 tiers; that list is informational and Pronunciation Mode still runs, but yellow marks are unproven until a real slip is recited.
+- 10 Dec: preview opens #/2 by default and installs as "Mau'iza 2.0". 12 new portraits; Al-Salimi, Al-Zahrani, Hani Al-Rifai, Al-Banna still without one.
 
 ### Incident, 9 December
 
