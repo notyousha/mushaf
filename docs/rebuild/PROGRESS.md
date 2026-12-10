@@ -70,6 +70,7 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Recognition model: the cache is checked directly, storage asked to persist; the download note shows only when the model is absent.
 - Tapping a reciter opens his studio recordings (one recording: its surahs); Taraweeh only from the Makkah and Madinah cards.
 - New type: Figtree (interface) and Newsreader (titles); screens open with sections rising in turn.
+- Hifz words rise into place; finished page vibrates (Android) and counts a no-mistake streak (`v2-streak`); page turns lift like a leaf; Haramain cards follow the tilt (Settings, off by default, `v2-tilt`).
 - Not yet tried on the owner's iPhone.
 
 ### Incident, 9 December
