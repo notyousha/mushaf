@@ -115,3 +115,33 @@ html[data-nav]::view-transition-group(mini) {
     transform: translateX(-100%);
   }
 }
+
+/* Turning a page: the bar and the buttons stay where they are; only the page moves under them. */
+html[data-nav='next']::view-transition-group(pg-bar),
+html[data-nav='next']::view-transition-group(pg-tools),
+html[data-nav='next']::view-transition-group(pg-pill),
+html[data-nav='next']::view-transition-group(pg-restart),
+html[data-nav='prev']::view-transition-group(pg-bar),
+html[data-nav='prev']::view-transition-group(pg-tools),
+html[data-nav='prev']::view-transition-group(pg-pill),
+html[data-nav='prev']::view-transition-group(pg-restart),
+html[data-nav='next']::view-transition-new(pg-bar),
+html[data-nav='next']::view-transition-new(pg-tools),
+html[data-nav='next']::view-transition-new(pg-pill),
+html[data-nav='next']::view-transition-new(pg-restart),
+html[data-nav='prev']::view-transition-new(pg-bar),
+html[data-nav='prev']::view-transition-new(pg-tools),
+html[data-nav='prev']::view-transition-new(pg-pill),
+html[data-nav='prev']::view-transition-new(pg-restart) {
+  animation: none;
+}
+html[data-nav='next']::view-transition-old(pg-bar),
+html[data-nav='next']::view-transition-old(pg-tools),
+html[data-nav='next']::view-transition-old(pg-pill),
+html[data-nav='next']::view-transition-old(pg-restart),
+html[data-nav='prev']::view-transition-old(pg-bar),
+html[data-nav='prev']::view-transition-old(pg-tools),
+html[data-nav='prev']::view-transition-old(pg-pill),
+html[data-nav='prev']::view-transition-old(pg-restart) {
+  display: none;
+}

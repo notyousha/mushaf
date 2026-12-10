@@ -200,3 +200,14 @@
 .rp-shown.rp-harakat {
   color: var(--harakat);
 }
+
+/* A mistake carries a dotted line under it, as well as its colour, so it never rests on colour alone. */
+.rp-word.rp-mistake::after,
+.rp-word.rp-harakat::after {
+  left: 6%;
+  right: 6%;
+  height: 0;
+  background: none;
+  border-bottom: 2px dotted currentColor;
+  opacity: 0.85;
+}

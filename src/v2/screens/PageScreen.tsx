@@ -121,7 +121,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   const isAway = !!away
   // Mistakes the reader has undone on this page (tapped, read, and cleared).
   const [undone, setUndone] = useState<Set<string>>(() => new Set())
-  const [why, setWhy] = useState<{ key: string; x: number; top: number; bottom: number } | null>(null)
+  const [why, setWhy] = useState<string | null>(null)
   useEffect(() => {
     setUndone(new Set())
     setWhy(null)
@@ -211,30 +211,31 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
     return { kind: away ? ('away' as const) : ('missed' as const), heard: '' }
   }
   const WHY = {
-    wrong: ['Wrong word', 'A different word was heard here.'],
-    omitted: ['Missed word', 'This word was left out.'],
-    added: ['Added word', 'Something was said here that is not in the text.'],
-    skipped: ['Skipped', 'This part was skipped. Go back and recite it.'],
-    harakat: ['Tashkeel', 'A vowel or a shadda in this word was read differently.'],
-    missed: ['Not heard', 'The reading went past this word without it.'],
-    away: ['Left here', 'The reading moved to another place from this word.'],
+    wrong: ['Wrong word', 'Wrong words'],
+    omitted: ['Missed word', 'Missed words'],
+    added: ['Added word', 'Added words'],
+    skipped: ['Skipped', 'Skipped'],
+    harakat: ['Tashkeel', 'Tashkeel'],
+    missed: ['Missed word', 'Missed words'],
+    away: ['Left here', 'Left here'],
   } as const
-  const undo = (k: string) => {
-    setUndone((u) => new Set(u).add(k))
-    // In hifz the word stays in view: it was recited, or the reader has now seen it.
-    setShown((s) => new Set(s).add(k))
+  // The run of marked words a tap belongs to: neighbours in the same ayah with the same mark.
+  const runOf = (k: string) => {
+    const i = keys.indexOf(k)
+    const ayah = k.slice(0, k.lastIndexOf(':') + 1)
+    const same = (j: number) => j >= 0 && j < keys.length && keys[j].startsWith(ayah) && marks[keys[j]] === marks[k]
+    let a = i
+    let b = i
+    while (same(a - 1)) a--
+    while (same(b + 1)) b++
+    return keys.slice(a, b + 1)
+  }
+  const undo = (run: string[]) => {
+    setUndone((u) => new Set([...u, ...run]))
+    // In hifz the words stay in view: they were recited, or the reader has now seen them.
+    setShown((s) => new Set([...s, ...run]))
     setWhy(null)
   }
-  useEffect(() => {
-    if (!why) return
-    const close = () => setWhy(null)
-    addEventListener('scroll', close, { passive: true, capture: true })
-    addEventListener('resize', close)
-    return () => {
-      removeEventListener('scroll', close, { capture: true })
-      removeEventListener('resize', close)
-    }
-  }, [why])
   // Hifz used to be always dark; it now takes the reader's paper, and its night styling only on a dark one.
   const night = mode === 'hifz' && dim
   const bookmarkOn = mark === page
@@ -276,9 +277,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
               mode === 'read'
                 ? undefined
                 : (k) => {
-                    if (marks[k] !== 'mistake' && marks[k] !== 'harakat') return
-                    const r = document.querySelector(`.pg-page [data-k="${k}"]`)?.getBoundingClientRect()
-                    if (r) setWhy({ key: k, x: r.left + r.width / 2, top: r.top, bottom: r.bottom })
+                    if (marks[k] === 'mistake' || marks[k] === 'harakat') setWhy(k)
                   }
             }
           />
@@ -302,38 +301,48 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
 
       {why &&
         (() => {
-          const w = whyOf(why.key)
-          const [title, text] = WHY[w.kind]
-          const word = lines?.flatMap((l) => l.w).find((x) => x[1] === why.key)?.[0] ?? ''
-          const up = why.top > 220
-          const half = Math.min(130, (innerWidth - 24) / 2)
+          const w = whyOf(why)
+          const run = runOf(why)
+          const title = WHY[w.kind][run.length > 1 ? 1 : 0]
+          const [sa, aa] = why.split(':')
+          // The ayah around the mistake, a few words either side, as the reader recited it.
+          const ayah = keys.filter((k) => k.startsWith(`${sa}:${aa}:`))
+          const from = Math.max(0, ayah.indexOf(run[0]) - 3)
+          const to = Math.min(ayah.length, ayah.indexOf(run[run.length - 1]) + 4)
+          const text = new Map(lines?.flatMap((l) => l.w).filter((x) => x[1]).map((x) => [x[1]!, x[0]] as [string, string]))
           return (
-            <div
-              className={`pg-why pglass${up ? ' up' : ''}`}
-              role="dialog"
-              aria-label={title}
-              style={{ left: Math.min(innerWidth - 12 - half, Math.max(12 + half, why.x)) - half, width: half * 2, top: up ? why.top - 8 : why.bottom + 8 }}
-              onPointerDown={(e) => e.stopPropagation()}
-              onPointerUp={(e) => e.stopPropagation()}
-            >
-              <em className={`pg-why-tag k-${marks[why.key] === 'harakat' ? 'harakat' : 'mistake'}`}>{title}</em>
-              <b className="pg-why-word" dir="rtl" lang="ar">
-                {word}
-              </b>
-              <p>{text}</p>
+            <div className="pg-why pglass" role="dialog" aria-label={`${title}, ${sa}:${aa}`} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+              <div className="pg-why-head">
+                <span className="pg-why-ref">
+                  {sa}:{aa}
+                </span>
+                <b>{title}</b>
+                <button className="pg-why-btn press" onClick={() => undo(run)} aria-label="Undo mistake" title="Undo mistake" autoFocus>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M9 14 4 9l5-5" />
+                    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+                  </svg>
+                </button>
+                <button className="pg-why-btn press" onClick={() => setWhy(null)} aria-label="Close">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18" />
+                  </svg>
+                </button>
+              </div>
+              <p className="pg-why-ayah" dir="rtl" lang="ar">
+                {from > 0 && '… '}
+                {ayah.slice(from, to).map((k) => (
+                  <span key={k} className={run.includes(k) ? `pg-why-${marks[k]}` : undefined}>
+                    {text.get(k)}{' '}
+                  </span>
+                ))}
+                {to < ayah.length && '…'}
+              </p>
               {w.heard && (
                 <p className="pg-why-heard">
                   Heard: <span dir="rtl" lang="ar">{w.heard}</span>
                 </p>
               )}
-              <div className="pg-why-acts">
-                <button className="press" onClick={() => setWhy(null)}>
-                  Close
-                </button>
-                <button className="press pg-why-undo" onClick={() => undo(why.key)} autoFocus>
-                  Undo mistake
-                </button>
-              </div>
             </div>
           )
         })()}

@@ -1890,27 +1890,23 @@ a.h-count {
   }
 }
 
-/* What went wrong with a marked word: a small solid card at the word, with Undo. */
+/* What went wrong with a marked word: a solid card docked above the dock, the ayah around it below. */
 .pg-why {
   position: fixed;
   z-index: 8;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 100px);
+  width: min(532px, calc(100% - 28px));
+  transform: translateX(-50%);
   box-sizing: border-box;
-  padding: 12px 14px 12px;
-  border-radius: 20px;
+  padding: 12px 14px 14px;
+  border-radius: 24px;
   color: var(--paper-ink);
-  font: 14px/1.4 var(--font-ui);
-  text-align: center;
-  animation: pg-why-in 260ms var(--spring-glide) both;
-}
-.pg-why.up {
-  transform: translateY(-100%);
-  animation-name: pg-why-in-up;
+  font: 15px/1.4 var(--font-ui);
+  animation: pg-why-in 320ms var(--spring-glide) both;
 }
 @keyframes pg-why-in {
-  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
-}
-@keyframes pg-why-in-up {
-  from { opacity: 0; transform: translateY(calc(-100% + 6px)) scale(0.96); }
+  from { opacity: 0; transform: translate(-50%, 14px); }
 }
 .pg .pg-why.pglass {
   background: color-mix(in srgb, var(--paper) 94%, #fff);
@@ -1918,42 +1914,60 @@ a.h-count {
   backdrop-filter: none;
 }
 .pg.pg-dim .pg-why.pglass {
-  background: color-mix(in srgb, var(--paper) 88%, #fff);
+  background: color-mix(in srgb, var(--paper) 90%, #fff);
 }
-.pg-why-tag {
-  display: block;
-  font-style: normal;
-  font-weight: 600;
-  font-size: 13px;
-  letter-spacing: 0.01em;
-}
-.pg-why-word {
-  display: block;
-  font: 400 28px/1.7 var(--font-quran);
-}
-.pg-why p {
-  margin: 0 0 4px;
-  opacity: 0.8;
-}
-.pg-why-acts {
+.pg-why-head {
   display: flex;
-  gap: 8px;
-  margin-top: 10px;
+  align-items: center;
+  gap: 10px;
 }
-.pg-why-acts button {
+.pg-why-head b {
   flex: 1;
-  min-height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.pg-why-ref {
+  padding: 2px 8px;
+  border: 1.5px solid color-mix(in srgb, var(--paper-ink) 45%, transparent);
+  border-radius: 8px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.pg-why-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border: 0;
-  border-radius: 14px;
-  font: 600 14px var(--font-ui);
+  border-radius: 50%;
   color: inherit;
-  background: color-mix(in srgb, var(--paper-ink) 8%, transparent);
+  background: transparent;
   cursor: pointer;
 }
-.pg-why-acts .pg-why-undo {
-  background: var(--paper-ink);
-  color: var(--paper);
+.pg-why-ayah {
+  margin: 10px 0 0;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--paper-ink) 22%, transparent);
+  border-radius: 16px;
+  font: 400 22px/2 var(--font-quran);
+  text-align: right;
+}
+.pg-why-mistake {
+  color: var(--mistake);
+}
+.pg-why-harakat {
+  color: var(--harakat);
+}
+.pg-why-heard {
+  margin: 8px 0 0;
+  opacity: 0.8;
 }
 @media (prefers-reduced-motion: reduce) {
-  .pg-why, .pg-why.up { animation: none; }
+  .pg-why { animation: none; }
 }
+
+/* Page turns move the page only: the bars and buttons over it hold still. */
+.pg-bar { view-transition-name: pg-bar; }
+.pg-tools { view-transition-name: pg-tools; }
+.pg-pill { view-transition-name: pg-pill; }
+.pg-restart { view-transition-name: pg-restart; }
