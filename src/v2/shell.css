@@ -2881,6 +2881,8 @@ button.fd-clear {
 /* Rows that open another screen carry a disclosure chevron; rows that play in place do not. */
 a.sh-item:not(:has(.sh-item-ar)) {
   position: relative;
+  /* The row is content-box with negative margins: take back from the width what the chevron adds to the padding. */
+  width: calc(100% - 18px);
   padding-right: calc(var(--s-3) + 18px);
 }
 a.sh-item:not(:has(.sh-item-ar))::after {
