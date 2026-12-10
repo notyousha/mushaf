@@ -95,6 +95,15 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Search: English meaning (Saheeh International via Tanzil, licensed for this free app), 20 results, each opening its page.
 - Not done: the surah name flying into the page title (only the photo transition is built).
 
+### Apple feel: tap to read bare, haptics, press motion, scroll thumb, 10 December
+
+- **Tap the page to hide the bars** (read mode), as Apple Books does: the top bar and the glass toolbar glide off on the sheet spring and back on the next tap. A tap on a word waits out the 320 ms double-tap window so zoom still works; a tap that only closes a card or panel does not toggle; any key brings them back. Reduced motion: fade only.
+- **Haptics** through one helper, `haptic()` in `src/native/shell.ts`: the native app plays the real Taptic patterns; Android vibrates; iOS Safari (no Vibration API) flips a hidden native `switch`, which plays the system tick on iOS 18+ inside a tap. Used the way Apple does, not on every tap: a selection tick for tabs, segments, switches, options and slider detents (one listener in `Shell.tsx`); medium on press-and-hold of an ayah; success or warning when a recited page finishes; light on grabbing the scroll thumb.
+- **Every button presses in and springs back**, not only the 65 that had `.press`: a zero-specificity rule in `glass.css` using the `scale` property, so it stacks on any positioning transform.
+- **Scroll thumb** (`ScrollThumb.tsx`): on pages several screens long, a thin bar shows on the trailing edge while scrolling and swells into a glass capsule you drag to fly through the page, like iOS.
+- **Native app**: the glass bar sinks away on a spring whenever the web app owns the screen (Mushaf, player, challenge; `publishChrome`), a lens glides behind the selected tab, tab changes tick, and the bar's glass is interactive.
+- Checked: `tests/native-haptic.test.ts` (4) and `tests/v2-nav.test.ts` pass locally; type-check, screenshots and the iOS compile in CI. Not yet felt on a phone: the iOS Safari switch tick and the native haptics need a real iPhone.
+
 ### Native iPhone app for real Liquid Glass, 10 December
 
 - `ios/`: a thin SwiftUI app that shows the v2 app in one WKWebView under a **native** Apple Liquid Glass dock and now-playing bar (what the owner asked for after the reels on xtool). It uses the bridge already in `src/native/shell.ts`.

@@ -51,6 +51,21 @@
 .press:active {
   transform: scale(var(--press-scale, 0.95));
 }
+/* Every other control answers the finger the same way: in at once on touch, a spring back on release.
+   `scale` stacks on any transform a control already uses to sit where it is, and :where keeps this
+   below every component's own rules. */
+:where(.v2) :where(button, [role='button'], [role='tab'], [role='switch'], [role='radio'], summary):not(.press) {
+  transition: scale var(--dur-press) var(--spring-press);
+}
+:where(.v2) :where(button, [role='button'], [role='tab'], [role='switch'], [role='radio'], summary):not(.press, :disabled):active {
+  scale: 0.96;
+  transition-duration: 90ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.v2) :where(button, [role='button'], [role='tab'], [role='switch'], [role='radio'], summary):not(.press):active {
+    scale: none;
+  }
+}
 
 /* Reading bubble: sits behind the word, sized to its ink (see ReadingPage). */
 .bubble {

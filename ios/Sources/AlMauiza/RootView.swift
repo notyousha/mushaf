@@ -13,6 +13,7 @@ struct RootView: View {
             Chrome(
                 selection: model.selection,
                 now: model.now,
+                hidden: model.chromeHidden,
                 onSelect: model.select,
                 onOpenPlayer: model.openPlayer
             )
@@ -27,8 +28,11 @@ struct RootView: View {
 private struct Chrome: View {
     let selection: AppTab
     let now: NowPlaying?
+    let hidden: Bool
     let onSelect: (AppTab) -> Void
     let onOpenPlayer: () -> Void
+    /// The lens behind the selected tab glides from tab to tab, as in the iOS 26 tab bar.
+    @Namespace private var lens
 
     var body: some View {
         GlassEffectContainer(spacing: 12) {
@@ -43,6 +47,12 @@ private struct Chrome: View {
         .padding(.horizontal, 14)
         .padding(.bottom, 6)
         .animation(.smooth(duration: 0.3), value: now)
+        // Sinks below the screen edge on a critically damped spring and rises the same way.
+        .offset(y: hidden ? 200 : 0)
+        .opacity(hidden ? 0 : 1)
+        .allowsHitTesting(!hidden)
+        .accessibilityHidden(hidden)
+        .animation(.spring(response: 0.42, dampingFraction: 1), value: hidden)
     }
 
     private var dock: some View {
@@ -62,6 +72,13 @@ private struct Chrome: View {
                     .foregroundStyle(on ? AnyShapeStyle(Color.mauizaGold) : AnyShapeStyle(.secondary))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
+                    .background {
+                        if on {
+                            Capsule()
+                                .fill(.white.opacity(0.14))
+                                .matchedGeometryEffect(id: "lens", in: lens)
+                        }
+                    }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -70,7 +87,10 @@ private struct Chrome: View {
             }
         }
         .padding(.horizontal, 6)
-        .glassEffect(.regular, in: .rect(cornerRadius: 28))
+        .padding(.vertical, 4)
+        .animation(.spring(response: 0.35, dampingFraction: 0.78), value: selection)
+        .sensoryFeedback(.selection, trigger: selection)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 30))
     }
 }
 

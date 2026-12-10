@@ -82,3 +82,51 @@ export const publishTab = (tab: string) => send('tab', tab)
 
 /** What is playing, for the tab bar's bottom accessory. */
 export const publishNowPlaying = (now: NowPlaying | null) => send('nowPlaying', now)
+
+/** Whether the native chrome should stand aside: a full-screen surface such as the Mushaf page owns the screen. */
+export const publishChrome = (hidden: boolean) => send('chrome', hidden)
+
+/**
+ * Apple's feedback kinds. Used where Apple uses them (selection, a press-and-hold, an outcome),
+ * not on every tap, or people learn to ignore them.
+ */
+export type Haptic = 'selection' | 'light' | 'medium' | 'success' | 'warning' | 'error'
+
+const PATTERN: Record<Haptic, number | number[]> = {
+  selection: 8,
+  light: 10,
+  medium: 16,
+  success: [12, 70, 18],
+  warning: [18, 90, 18],
+  error: [22, 60, 22, 60, 22],
+}
+
+let tick: HTMLLabelElement | null = null
+
+/**
+ * The native shell plays the real Taptic pattern; Android vibrates. iOS Safari has no
+ * Vibration API, but toggling a native `switch` checkbox plays the system tick (iOS 18+),
+ * so a hidden one is flipped instead. It only sounds inside a tap, like the switch itself.
+ */
+export function haptic(kind: Haptic) {
+  if (bridge()) return send('haptic', kind)
+  if (typeof navigator === 'undefined') return
+  if (navigator.vibrate) {
+    navigator.vibrate(PATTERN[kind])
+    return
+  }
+  if (!('ontouchstart' in window)) return
+  if (!tick) {
+    tick = document.createElement('label')
+    tick.setAttribute('aria-hidden', 'true')
+    tick.style.cssText = 'position:fixed;left:-40px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'
+    const input = document.createElement('input')
+    input.type = 'checkbox'
+    input.setAttribute('switch', '')
+    input.tabIndex = -1
+    input.dataset.tick = ''
+    tick.append(input)
+    document.body.append(tick)
+  }
+  tick.click()
+}

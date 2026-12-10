@@ -12,6 +12,7 @@ import { GoTo } from './GoTo'
 import { useRecitation } from '../useRecitation'
 import { awayFrom, voiceMarks } from '../voiceMarks'
 import { EyeOffIcon, MicIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
+import { haptic } from '../../native/shell'
 
 export type Mode = 'read' | 'recite' | 'hifz'
 
@@ -484,8 +485,8 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
     FINISHED.add(page)
     recordFinished(page, slipped.length === 0)
     setGlow(Date.now())
-    // A short double tap for a clean page, one tap otherwise. Android only: iOS gives web pages no vibration.
-    navigator.vibrate?.(slipped.length ? 18 : [14, 70, 22])
+    // Apple's success for a clean page, a warning otherwise. The native app plays it on iPhone too.
+    haptic(slipped.length ? 'warning' : 'success')
     const s = readStreak()
     const now = slipped.length ? 0 : s.now + 1
     const next = { now, best: Math.max(s.best, now) }
@@ -578,6 +579,25 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   // Double-tap a word to see it large: the word's own text from the layout, never retyped.
   const lastTap = useRef<{ k: string; t: number } | null>(null)
   const [zoom, setZoom] = useState<{ text: string; x: number; y: number } | null>(null)
+  // Tap the page to read with nothing else on screen, as Apple Books does; tap again for the bars.
+  const [bare, setBare] = useState(false)
+  const bareTimer = useRef(0)
+  // A tap that only closes a card or panel should not also hide the bars.
+  const wasBusy = useRef(false)
+  useEffect(() => setBare(false), [mode])
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('is-bare', bare)
+    if (!bare) return
+    // Keyboard and switch users get the bars back from any key.
+    const back = () => setBare(false)
+    addEventListener('keydown', back)
+    return () => {
+      removeEventListener('keydown', back)
+      root.classList.remove('is-bare')
+    }
+  }, [bare])
+  useEffect(() => () => clearTimeout(bareTimer.current), [])
   // Stable props, so the memoised page re-renders only when what it shows changes.
   const pageMarks = useMemo(() => (colours ? marks : Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== 'mistake' && v !== 'harakat'))), [colours, marks])
   const onWord = useCallback(
@@ -614,6 +634,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
         style={partnerLines ? { flexDirection: page % 2 ? 'row' : 'row-reverse' } : undefined}
         onPointerDown={(e) => {
           swipe.current = { x: e.clientX, y: e.clientY }
+          wasBusy.current = panel === 'open' || !!why || !!ayah || !!zoom
           closePanel()
           setWhy(null)
           setAyah(null)
@@ -624,7 +645,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
               swipe.current = null
               setCopied(false)
               setAyah({ s, a })
-              navigator.vibrate?.(10)
+              haptic('medium')
             }, 480)
           }
         }}
@@ -648,12 +669,19 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             const k = el?.dataset.k
             const t = performance.now()
             if (el && k && lastTap.current?.k === k && t - lastTap.current.t < 320) {
+              clearTimeout(bareTimer.current)
               const r = el.getBoundingClientRect()
               setZoom({ text: (el.dataset.t || el.textContent || '').replaceAll('\u200c', ''), x: Math.min(Math.max(r.left + r.width / 2, 110), innerWidth - 110), y: Math.max(r.top - 12, 140) })
               lastTap.current = null
             } else {
               lastTap.current = k ? { k, t } : null
               setZoom(null)
+              if (!wasBusy.current) {
+                // On a word, wait out the double-tap that would zoom it; on bare paper, answer at once.
+                clearTimeout(bareTimer.current)
+                if (k) bareTimer.current = window.setTimeout(() => setBare((b) => !b), 320)
+                else setBare((b) => !b)
+              }
             }
           }
           // A tap on a marked word opens what went wrong, and does not reveal the next word.

@@ -18,7 +18,8 @@ import { setDailyGoal, usePractice } from './practice'
 import { Challenge } from './screens/Challenge'
 import { ICONS, PLACE_NAME, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { surahArtwork } from './nowPlayingArt'
-import { applyNativeInsets, isNativeShell, publishNowPlaying, publishTab } from '../native/shell'
+import { applyNativeInsets, haptic, isNativeShell, publishChrome, publishNowPlaying, publishTab } from '../native/shell'
+import { ScrollThumb } from './ScrollThumb'
 import { Home } from './screens/Home'
 import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
@@ -338,6 +339,26 @@ function ShellInner() {
     // Progress is a snapshot at each track or play/pause change, not pushed every frame (as v1 does).
     publishNowPlaying(now ? { surah: now.view.surah, title: now.view.nameEn, reciter: whoOf(now), artwork: null, playing, progress: time.d ? time.t / time.d : 0 } : null)
   }, [now, playing])
+  // The Mushaf, the player and the challenge own the whole screen; the native bar sinks away as the web one does.
+  useEffect(() => publishChrome(!docked), [docked])
+  // Apple's selection tick, once, for every control that picks: tabs, segments, switches, options and slider detents.
+  useEffect(() => {
+    const PICK = '[role="tab"], [role="switch"], [role="radio"], [aria-pressed], input[type="checkbox"]:not([data-tick]), input[type="radio"]'
+    const click = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.(PICK)) haptic('selection')
+    }
+    const slide = (e: Event) => {
+      const r = e.target as HTMLInputElement
+      // Detents only: a continuous scrubber would buzz on every pixel.
+      if (r.type === 'range' && (+r.max - +r.min) / (+r.step || 1) <= 12) haptic('selection')
+    }
+    document.addEventListener('click', click, true)
+    document.addEventListener('input', slide, true)
+    return () => {
+      document.removeEventListener('click', click, true)
+      document.removeEventListener('input', slide, true)
+    }
+  }, [])
 
   return (
     <div className={`v2 shell${docked ? ' docked' : ''}${now && docked ? ' has-mini' : ''}`}>
@@ -390,6 +411,7 @@ function ShellInner() {
 
       {/* Kept mounted so the lens can glide to the tab just tapped while the bar slides away, and back again. A native wrapper draws its own glass dock instead. */}
       {!native && <Dock tabs={tabs} active={active} className={`sh-dock${docked ? '' : ' away'}`} />}
+      {route.name !== 'page' && <ScrollThumb />}
       {settings && <Settings onClose={() => setSettings(false)} />}
     </div>
   )

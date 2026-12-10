@@ -17,6 +17,8 @@ final class WebModel: NSObject, ObservableObject {
 
     @Published var selection: AppTab = .home
     @Published var now: NowPlaying?
+    /// The web app owns the whole screen (the Mushaf, the player), so the bar sinks away.
+    @Published var chromeHidden = false
 
     let webView: WKWebView
     /// Set while applying a tab the web side reported, so echoing it back as a
@@ -94,8 +96,25 @@ extension WebModel: WKScriptMessageHandler {
             } else {
                 now = nil
             }
+        case "chrome":
+            chromeHidden = obj["payload"] as? Bool ?? false
+        case "haptic":
+            play(obj["payload"] as? String ?? "")
         default:
             break
+        }
+    }
+
+    /// The Taptic Engine patterns behind the web side's haptic() kinds.
+    private func play(_ kind: String) {
+        switch kind {
+        case "selection": UISelectionFeedbackGenerator().selectionChanged()
+        case "light": UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        case "medium": UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        case "success": UINotificationFeedbackGenerator().notificationOccurred(.success)
+        case "warning": UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        case "error": UINotificationFeedbackGenerator().notificationOccurred(.error)
+        default: break
         }
     }
 }
