@@ -2113,3 +2113,31 @@ a.h-count {
 @media (prefers-reduced-motion: reduce) {
   .pg-note.pg-done { animation: none; }
 }
+
+/* The year that is playing: its timeline dot becomes three moving bars while the sound plays. */
+.tm-dot.tm-eq {
+  gap: 2px;
+  align-items: flex-end;
+  height: 13px;
+  padding-top: 7px;
+}
+.tm-dot.tm-eq::before {
+  display: none;
+}
+.tm-dot.tm-eq i {
+  width: 3px;
+  height: 13px;
+  border-radius: 1.5px;
+  background: var(--accent);
+  transform-origin: bottom;
+  animation: tm-eq 900ms ease-in-out infinite alternate;
+}
+.tm-dot.tm-eq i:nth-child(2) { animation-duration: 640ms; animation-delay: -200ms; }
+.tm-dot.tm-eq i:nth-child(3) { animation-duration: 1100ms; animation-delay: -500ms; }
+@keyframes tm-eq {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-dot.tm-eq i { animation: none; transform: scaleY(0.7); }
+}
