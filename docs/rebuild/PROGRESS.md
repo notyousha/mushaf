@@ -95,6 +95,13 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Search: English meaning (Saheeh International via Tanzil, licensed for this free app), 20 results, each opening its page.
 - Not done: the surah name flying into the page title (only the photo transition is built).
 
+### Speed and design pass, 10 December
+
+- Start-up no longer loads the 2.6 MB layout (surah start pages come from the divisions table, checked equal on all 114); the layout loads on pointerdown on anything that opens a page.
+- Home, library hub, person pages and Search are memoised, so the ~4 Hz player clock no longer re-renders them; ReadingPage is memoised with stable props. Progress bars glide; long surah lists use content-visibility.
+- apple-design review fixes: legible Recite/Hifz status note, disclosure chevrons on rows that open a screen, a centred empty player with both ways in, softer press on large cards, larger margin marks.
+- Owner decision needed: Fares Abbad (word level) and Al-Ajmy (verse level) timings came from QUL, whose pages say "Licence: Not yet confirmed" (as for Budair and Juhany, which already ship). They are picked up automatically at verse level on the preview. Fares is not registered word by word.
+
 ### Alignment on Actions, 10 December
 
 - `.github/workflows/align.yml` runs `scripts/align/build.py` on up to 8 runners and commits `data/timings-<id>.json` to `rebuild`. Launch: `gh workflow run align.yml --ref rebuild -f reciter=<id> -f surahs=all` (ids from `data/catalog.json`, or `haram-YYYY` / `nabawi-YYYY`). Nothing is registered in `src/`.
