@@ -3,7 +3,9 @@ import { lsKey } from '../../storage/ns'
 import { ayahsOfSurah, loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
 import { ReadingPage } from '../ReadingPage'
+import { toggleBookmark, useBookmarks } from '../bookmarks'
 import { TEST_KEY, recordFinished, recordSlip } from '../practice'
+import { GoTo } from './GoTo'
 import { useRecitation } from '../useRecitation'
 import { awayFrom, voiceMarks } from '../voiceMarks'
 import { EyeOffIcon, MicIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
@@ -12,7 +14,6 @@ export type Mode = 'read' | 'recite' | 'hifz'
 
 const SIZE_KEY = lsKey('v2-quran-size')
 const SIZES = [20, 22, 24]
-const BOOKMARK_KEY = lsKey('v2-bookmark')
 const PAPER_KEY = lsKey('v2-paper')
 const COLOURS_KEY = lsKey('v2-mistake-colours')
 /** Where the reader last recited or practised, for Home's "Continue reciting". */
@@ -54,6 +55,14 @@ const subscribeWide = (f: () => void) => {
   return () => q.removeEventListener('change', f)
 }
 const isWide = () => typeof matchMedia !== 'undefined' && matchMedia(WIDE).matches
+// The phone's own light or dark setting, live: set to Automatic, iOS and Android turn dark at sunset.
+const DARK = '(prefers-color-scheme: dark)'
+const subscribeDark = (f: () => void) => {
+  const q = matchMedia(DARK)
+  q.addEventListener('change', f)
+  return () => q.removeEventListener('change', f)
+}
+const isDark = () => typeof matchMedia !== 'undefined' && matchMedia(DARK).matches
 
 /**
  * One printed page, three ways: reading (the bubble follows a word-timed
@@ -63,11 +72,17 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   const [layout, setLayout] = useState<Layout | null>(null)
   const [timings, setTimings] = useState<Timings | null>(null)
   const [size, setSize] = useState(() => Number(localStorage.getItem(SIZE_KEY)) || 20)
-  const [mark, setMark] = useState(() => Number(localStorage.getItem(BOOKMARK_KEY)) || 0)
+  const marked = useBookmarks()
+  const [goTo, setGoTo] = useState(false)
   // Never chosen: follow the phone's light or dark setting. Reading, Recite and Hifz all share the one paper.
-  const [paper, setPaper] = useState<PaperId>(
+  // Automatic (never chosen, or chosen as Automatic): cream by day, dark once the phone turns dark at night.
+  const [auto, setAuto] = useState(() => (localStorage.getItem(PAPER_KEY) ?? 'auto') === 'auto')
+  const phoneDark = useSyncExternalStore(subscribeDark, isDark, () => false)
+  const [chosen, setPaper] = useState<PaperId>(
     () => PAPERS.find((x) => x.id === localStorage.getItem(PAPER_KEY))?.id ?? (typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'cream'),
   )
+  const paper: PaperId = auto ? (phoneDark ? 'dark' : 'cream') : chosen
+
   const [panel, setPanel] = useState<'closed' | 'open' | 'closing'>('closed')
   const closePanel = () => setPanel((p) => (p === 'open' ? 'closing' : p))
   const pickSize = (n: number) => {
@@ -363,7 +378,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   }
   // Hifz used to be always dark; it now takes the reader's paper, and its night styling only on a dark one.
   const night = mode === 'hifz' && dim
-  const bookmarkOn = mark === page
+  const bookmarkOn = marked.some((b) => b.page === page)
 
   return (
     <div className={`pg pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}`} data-paper={paper}>
@@ -533,6 +548,8 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
           )
         })()}
 
+      {goTo && <GoTo page={page} onClose={() => setGoTo(false)} />}
+
       <div className={`pg-bar ${night ? 'g g-B' : 'pglass'}`}>
         <a className="pg-ico press" href={mode === 'read' ? '#/2' : mode === 'recite' ? `#/2/mushaf/${page}` : `#/2/recite/${page}`} aria-label={mode === 'read' ? 'Back to Home' : mode === 'recite' ? 'Back to the Mushaf' : 'Show the text'}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -541,14 +558,14 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
         </a>
         <div className="pg-title">
           {mode === 'read' && (
-            <>
+            <button className="pg-title-go" onClick={() => setGoTo(true)} aria-label={`${name}, page ${page}. Go to another surah, juz, page or bookmark`}>
               <b>{name}</b>
               <span>
                 {follows && <i className="pg-live" />}
                 {partnerLines ? `Pages ${Math.min(page, partner)}–${Math.max(page, partner)}` : `Page ${page}`}
                 {follows ? ` · following ${player.now!.reciter.nameEn}` : ''}
               </span>
-            </>
+            </button>
           )}
           {mode === 'recite' && (
             <>
@@ -573,11 +590,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             className={`pg-ico press${bookmarkOn ? ' on' : ''}`}
             aria-label={bookmarkOn ? 'Remove bookmark' : 'Bookmark this page'}
             aria-pressed={bookmarkOn}
-            onClick={() => {
-              const v = bookmarkOn ? 0 : page
-              localStorage.setItem(BOOKMARK_KEY, String(v))
-              setMark(v)
-            }}
+            onClick={() => toggleBookmark(page)}
           >
             <svg width="21" height="21" viewBox="0 0 24 24" fill={bookmarkOn ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
               <path d="M6.5 4h11v16l-5.5-4-5.5 4z" />
@@ -646,15 +659,26 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
               A
             </button>
           </div>
+          <button
+            className={`pg-auto press${auto ? ' on' : ''}`}
+            aria-pressed={auto}
+            onClick={() => {
+              localStorage.setItem(PAPER_KEY, auto ? paper : 'auto')
+              setAuto(!auto)
+            }}
+          >
+            Automatic: cream by day, dark at night
+          </button>
           <div className="pg-papers" role="group" aria-label="Page colour">
             {PAPERS.map((x) => (
               <button
                 key={x.id}
                 className="pg-paper"
-                aria-pressed={paper === x.id}
+                aria-pressed={!auto && paper === x.id}
                 onClick={() => {
                   localStorage.setItem(PAPER_KEY, x.id)
                   setPaper(x.id)
+                  setAuto(false)
                 }}
               >
                 <span className="pg-swatch press" style={{ background: x.bg, color: x.ink }} aria-hidden="true">
