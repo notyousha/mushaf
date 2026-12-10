@@ -33,7 +33,7 @@ import './transitions.css'
 type Route =
   | { name: 'home' }
   | { name: 'library'; surah: number; place?: Place }
-  | { name: 'hub'; tab: LibTab }
+  | { name: 'hub'; tab: LibTab; imam?: string }
   | { name: 'ramadan'; place: Place; year: number; imam?: string; s?: number }
   | { name: 'person'; id: string }
   | { name: 'player' }
@@ -51,7 +51,8 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   const p = path.split('/')
   const n = Number(p[1])
   const isPlace = (x?: string): x is Place => x === 'makkah' || x === 'madinah'
-  if (p[0] === 'library' && (isPlace(p[1]) || p[1] === 'studio')) return { name: 'hub', tab: p[1] as LibTab }
+  if (p[0] === 'library' && (isPlace(p[1]) || p[1] === 'studio'))
+    return { name: 'hub', tab: p[1] as LibTab, imam: new URLSearchParams(query).get('imam') ?? undefined }
   if (p[0] === 'library' && !p[1]) return { name: 'hub', tab: lastLibTab() }
   if (p[0] === 'ramadan' && isPlace(p[1]) && Number(p[2])) {
     const q = new URLSearchParams(query)
@@ -267,7 +268,7 @@ function ShellInner() {
           <Home reciters={reciters} byId={byId} people={people} resume={resume} onResume={(r, s, sec) => void play(r, s, sec)} onSettings={() => setSettings(true)} />
         )}
         {route.name === 'library' && <Library key={route.surah + (route.place ?? '')} reciters={reciters} surah={route.surah} place={route.place} player={player} />}
-        {route.name === 'hub' && <LibraryHub tab={route.tab} people={people} byId={byId} />}
+        {route.name === 'hub' && <LibraryHub tab={route.tab} imam={route.imam} people={people} byId={byId} />}
         {route.name === 'ramadan' && (
           <RamadanPage key={`${route.place}-${route.year}`} place={route.place} year={route.year} imam={route.imam} focus={route.s} people={people} byId={byId} player={player} />
         )}

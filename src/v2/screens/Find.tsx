@@ -75,7 +75,7 @@ export const lastLibTab = (): LibTab => {
 
 // ——— Library: Makkah | Madinah | Studio ———
 
-export function LibraryHub({ tab, people, byId }: { tab: LibTab; people: Person[]; byId: Map<string, Reciter> }) {
+export function LibraryHub({ tab, imam, people, byId }: { tab: LibTab; imam?: string; people: Person[]; byId: Map<string, Reciter> }) {
   useEffect(() => localStorage.setItem(TAB_KEY, tab), [tab])
   const idx = TABS.indexOf(tab)
   return (
@@ -95,21 +95,29 @@ export function LibraryHub({ tab, people, byId }: { tab: LibTab; people: Person[
           </button>
         ))}
       </Glass>
-      {tab === 'studio' ? <Studio people={people} /> : <Mosque place={tab} people={people} byId={byId} />}
+      {tab === 'studio' ? <Studio people={people} /> : <Mosque place={tab} imam={imam} people={people} byId={byId} />}
     </div>
   )
 }
 
-function Mosque({ place, people, byId }: { place: Place; people: Person[]; byId: Map<string, Reciter> }) {
-  const rows = yearRows(place).filter((r) => byId.has(`${placeRoute(place)}-${r.year}`))
+/** The mosque tab, optionally narrowed to the Ramadans one imam led. Taraweeh live here, not on a reciter's page. */
+function Mosque({ place, imam, people, byId }: { place: Place; imam?: string; people: Person[]; byId: Map<string, Reciter> }) {
   const here = (p: Person) => p.seasons.filter((s) => s.place === place).length
   const imams = people.filter((p) => here(p) > 0).sort((a, b) => here(b) - here(a))
+  const chosen = imams.find((p) => p.id === imam)
+  const led = new Set(chosen?.seasons.filter((s) => s.place === place).map((s) => s.year))
+  const rows = yearRows(place).filter((r) => byId.has(`${placeRoute(place)}-${r.year}`) && (!chosen || led.has(r.year)))
   return (
     <>
       <h2 className="sh-h2">The imams</h2>
       <div className="fd-strip">
         {imams.map((p) => (
-          <a key={p.id} className="fd-face press" href={personHref(p.id)}>
+          <a
+            key={p.id}
+            className={`fd-face press${chosen?.id === p.id ? ' on' : ''}`}
+            href={chosen?.id === p.id ? `#/2/library/${place}` : `#/2/library/${place}?imam=${encodeURIComponent(p.id)}`}
+            aria-current={chosen?.id === p.id ? 'true' : undefined}
+          >
             <Avatar person={p} size={68} />
             <span className="fd-face-name"><Name text={p.nameEn} /></span>
             <span className="fd-face-sub">
@@ -118,10 +126,21 @@ function Mosque({ place, people, byId }: { place: Place; people: Person[]; byId:
           </a>
         ))}
       </div>
-      <h2 className="sh-h2">Every Ramadan · {rows.length}</h2>
+      {chosen ? (
+        <div className="fd-led">
+          <h2 className="sh-h2">
+            Led by <Name text={chosen.nameEn} /> · {rows.length}
+          </h2>
+          <a className="fd-clear press" href={`#/2/library/${place}`}>
+            Show all
+          </a>
+        </div>
+      ) : (
+        <h2 className="sh-h2">Every Ramadan · {rows.length}</h2>
+      )}
       <div className="fd-years">
         {rows.map((r) => (
-          <a key={r.year} className="fd-year press" href={ramadanHref(place, r.year)}>
+          <a key={r.year} className="fd-year press" href={ramadanHref(place, r.year, chosen ? { imam: chosen.id } : undefined)}>
             <b>{r.ce ?? r.year}</b>
             <span>{r.year} AH</span>
             <span className="fd-year-who">{r.imams.length === 1 ? (imamName(r.imams[0]) ?? '') : r.imams.length ? `${r.imams.length} imams` : ''}</span>
@@ -242,7 +261,8 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
 // ——— A person: studio recordings and every Ramadan they led ———
 
 export function PersonPage({ person }: { person: Person }) {
-  const at = (p: Place) => person.seasons.filter((s) => s.place === p)
+  // Studio recordings only: a Taraweeh year is shared with other imams, so it lives under its mosque.
+  const led = PLACES2.map((p) => ({ p, n: person.seasons.filter((s) => s.place === p).length })).filter((x) => x.n)
   return (
     <div className="sh-pad fd">
       <a className="tm-back" href="#/2/library">
@@ -257,12 +277,9 @@ export function PersonPage({ person }: { person: Person }) {
             {person.name}
           </p>
           <p className="sh-sub">
-            {[
-              person.studio.length ? `${person.studio.length} studio ${person.studio.length === 1 ? 'recording' : 'recordings'}` : '',
-              person.seasons.length ? `${ramadans(person.seasons.length)} in the Haramain` : '',
-            ]
-              .filter(Boolean)
-              .join(' · ')}
+            {person.studio.length
+              ? `${person.studio.length} studio ${person.studio.length === 1 ? 'recording' : 'recordings'}`
+              : 'No studio recording yet'}
           </p>
         </div>
       </div>
@@ -284,22 +301,21 @@ export function PersonPage({ person }: { person: Person }) {
           </ul>
         </>
       )}
-      {PLACES2.map((p) =>
-        at(p).length ? (
-          <div key={p}>
-            <h2 className="sh-h2">
-              {PLACE_NAME[p]} · {at(p).length}
-            </h2>
-            <div className="fd-years">
-              {at(p).map((s) => (
-                <a key={s.year} className="fd-year press" href={ramadanHref(p, s.year, { imam: person.id })}>
-                  <b>{s.ce ?? s.year}</b>
-                  <span>{s.year} AH</span>
+      {led.length > 0 && (
+        <>
+          <h2 className="sh-h2">Taraweeh</h2>
+          <p className="sh-sub fd-note">Shared with the other imams of each night, so they are under their mosque.</p>
+          <ul className="sh-list">
+            {led.map(({ p, n }) => (
+              <li key={p}>
+                <a className="sh-item press" href={`#/2/library/${p}?imam=${encodeURIComponent(person.id)}`}>
+                  <b>{PLACE_NAME[p]}</b>
+                  <span className="sh-sub">{ramadans(n)} led</span>
                 </a>
-              ))}
-            </div>
-          </div>
-        ) : null,
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   )

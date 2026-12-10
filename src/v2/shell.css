@@ -1711,3 +1711,38 @@ a.h-count {
 .fd-face {
   width: 84px;
 }
+
+/* Mosque tab narrowed to one imam: his face ringed, the heading names him, one tap back to every year. */
+.fd-face .fd-av {
+  transition:
+    box-shadow 220ms ease,
+    opacity 220ms ease;
+}
+.fd-face.on .fd-av {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px #e9dfc9;
+}
+.fd-strip:has(.fd-face.on) .fd-face:not(.on) .fd-av {
+  opacity: 0.55;
+}
+.fd-led {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fd-led .sh-h2 {
+  min-width: 0;
+}
+.fd-clear {
+  flex: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  color: var(--ink-sub);
+}
+.fd-note {
+  margin: calc(var(--s-3) * -1) 0 var(--s-3);
+}
