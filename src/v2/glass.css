@@ -49,7 +49,7 @@
   transition: transform var(--dur-press) var(--spring-press);
 }
 .press:active {
-  transform: scale(0.95);
+  transform: scale(var(--press-scale, 0.95));
 }
 
 /* Reading bubble: sits behind the word, sized to its ink (see ReadingPage). */

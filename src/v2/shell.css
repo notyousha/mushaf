@@ -2858,3 +2858,13 @@ button.fd-clear {
   content-visibility: auto;
   contain-intrinsic-size: auto 56px;
 }
+
+/* Large surfaces give less under the finger than small buttons, as on iOS: a card that shrinks 5% looks dropped. */
+.h-resume,
+.h-practice,
+.h-studio,
+.h-place,
+.h-day,
+.sh-mini {
+  --press-scale: 0.975;
+}
