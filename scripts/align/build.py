@@ -35,11 +35,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 PART_DIR = os.path.join('.cache', 'timings')
 MOSQUE = re.compile(r'^(haram|nabawi)-(\d{4})$')
 # Surahs ctc.py refused as too large for forced_align, learned from real runs
-# and committed by the workflow, so no run downloads them again.
+# and committed by the workflow, so no run downloads them again. Since ctc.py
+# aligns those with its checkpointed Viterbi, nothing new is refused.
 REFUSED = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'refused.json')
-# Roughly the model's vocabulary: letters, harakat, small marks, waqf signs.
-# Tatweel (U+0640) is dropped by ctc.normalise, so it is excluded here too.
-TOKEN = re.compile('[\u0621-\u063A\u0641-\u0653\u0670\u0671\u06D6-\u06DC\u06E9]')
 
 
 def align_surah(path, surah, words):
@@ -176,80 +174,6 @@ def refused(reciter):
     return json.load(io.open(REFUSED, encoding='utf-8')).get(reciter, {})
 
 
-def bytes_per_second(url):
-    """
-    An MP3's bytes per second of audio, from its first frame header (one
-    ranged read): the Xing frame count when the encoder wrote one, else the
-    bitrate. None when the header cannot be read.
-    """
-    import urllib.request
-
-    def get(a, b):
-        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Range': f'bytes={a}-{b}'})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            total = r.headers.get('Content-Range', '').rpartition('/')[2]
-            return r.read(), int(total) if total.isdigit() else None
-
-    head, total = get(0, 9)
-    off = 0
-    if head[:3] == b'ID3':
-        off = 10 + ((head[6] & 0x7f) << 21 | (head[7] & 0x7f) << 14 | (head[8] & 0x7f) << 7 | head[9] & 0x7f)
-    buf, _ = get(off, off + 65535)
-    i = next((i for i in range(len(buf) - 4) if buf[i] == 0xff and buf[i + 1] & 0xe0 == 0xe0), None)
-    if i is None or not total:
-        return None
-    ver, layer = (buf[i + 1] >> 3) & 3, (buf[i + 1] >> 1) & 3
-    br_i, sr_i = buf[i + 2] >> 4, (buf[i + 2] >> 2) & 3
-    if ver == 1 or layer != 1 or br_i in (0, 15) or sr_i == 3:
-        return None
-    br = ([0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320] if ver == 3
-          else [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160])[br_i] * 1000
-    sr = {3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000]}[ver][sr_i]
-    x = i + 4 + ((17 if buf[i + 3] >> 6 == 3 else 32) if ver == 3 else (9 if buf[i + 3] >> 6 == 3 else 17))
-    if buf[x:x + 4] in (b'Xing', b'Info') and int.from_bytes(buf[x + 4:x + 8], 'big') & 1:
-        frames = int.from_bytes(buf[x + 8:x + 12], 'big')
-        return (total - off) / (frames * (1152 if ver == 3 else 576) / sr)
-    return br / 8
-
-
-def too_large(reciter):
-    """
-    Surahs whose trellis would exceed ctc.py's limit, so the plan never
-    downloads them. A mosque year's durations are in data/mosque-years.json;
-    a studio reciter's are estimated from file size and the bitrate of his
-    surah 1, with a margin so a borderline surah is left to ctc.py's exact
-    check (and to REFUSED) rather than skipped on an estimate.
-    """
-    from words import load_words
-
-    m = MOSQUE.match(reciter)
-    limit = int(os.environ.get('ALIGN_TRELLIS_CELLS', 2**31 - 1))  # as ctc.TRELLIS_CELLS
-    if m:
-        doc = json.load(io.open('data/mosque-years.json', encoding='utf-8'))
-        row = next(r for r in doc['mosques']['makkah' if m[1] == 'haram' else 'madinah'] if r['year'] == int(m[2]))
-        secs = {i + 1: s for i, s in enumerate(row['secs']) if s}
-    else:
-        cat = json.load(io.open('data/catalog.json', encoding='utf-8'))
-        files = next(r for r in cat['reciters'] if r['id'] == reciter)['surahs']
-        try:
-            bps = bytes_per_second(files[0]['url'])
-        except OSError:
-            bps = None
-        if not bps:
-            return set()
-        secs = {f['surah']: f['bytes'] / bps for f in files if f.get('bytes')}
-        limit *= 1.15
-    words = load_words()
-    out = set()
-    for surah, sec in secs.items():
-        if surah not in words:
-            continue
-        tokens = sum(len(TOKEN.findall(w)) for ws in words[surah].values() for w in ws)
-        if sec * 50 * (2 * tokens + 1) > limit:
-            out.add(surah)
-    return out
-
-
 def remember_refusals(reciter, part_dir):
     """Record trellis refusals from this run's stats in REFUSED."""
     found = {}
@@ -331,7 +255,7 @@ def main():
         return os.path.join(part_dir, f'{surah:03d}.json')
 
     if shards:
-        skip = {int(k) for k in refused(reciter)} | too_large(reciter)
+        skip = {int(k) for k in refused(reciter)}
         todo = [s for s in wanted if s in size and s not in skip and not os.path.exists(part_of(s))]
         print(json.dumps(plan(todo, size, shards)))
         return
