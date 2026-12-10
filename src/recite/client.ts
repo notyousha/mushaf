@@ -46,6 +46,10 @@ export function createRecognizer(onEvent: (e: ReciteEvent) => void) {
       }
     },
 
+    retarget(passage: { surah: number; fromAyah: number; toAyah: number }) {
+      send({ type: 'retarget', ...passage })
+    },
+
     stop() {
       teardown?.()
       teardown = null

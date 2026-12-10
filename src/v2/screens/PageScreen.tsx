@@ -281,12 +281,34 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   }
   // Reciting and hifz: the voice moves the bubble, inside the passage declared from this page.
   const voice = useRecitation(mode !== 'read')
-  const passage = useMemo(() => {
-    if (!keys.length) return null
-    const [s0, a0] = keys[0].split(':').map(Number)
-    return { surah: s0, fromAyah: a0, toAyah: meta(s0).ayahs }
-  }, [keys])
+  // A page can hold several surahs (604 holds three). One is followed at a time: the first, the next once the
+  // last word of one is heard, or the one whose word the reader taps in Recite.
+  const pageSurahs = useMemo(() => [...new Set(keys.map((k) => Number(k.split(':')[0])))], [keys])
+  const [picked, setPicked] = useState<number | null>(null)
+  useEffect(() => setPicked(null), [page, mode])
+  const passageOf = useCallback(
+    (s: number) => {
+      const first = keys.find((k) => k.startsWith(`${s}:`))
+      return { surah: s, fromAyah: first ? Number(first.split(':')[1]) : 1, toAyah: meta(s).ayahs }
+    },
+    [keys],
+  )
+  const followed = picked !== null && pageSurahs.includes(picked) ? picked : pageSurahs[0]
+  const passage = useMemo(() => (followed === undefined ? null : passageOf(followed)), [followed, passageOf])
+  const follow = useCallback(
+    (s: number) => {
+      setPicked(s)
+      voice.retarget(passageOf(s))
+    },
+    [voice.retarget, passageOf],
+  )
   const listening = voice.phase === 'listening'
+  useEffect(() => {
+    if (!listening || !passage) return
+    const next = pageSurahs[pageSurahs.indexOf(passage.surah) + 1]
+    const last = [...keys].reverse().find((k) => k.startsWith(`${passage.surah}:`))
+    if (next !== undefined && last && voice.heard.has(last)) follow(next)
+  }, [listening, passage, pageSurahs, keys, voice.heard, follow])
   const voiceKey = listening && voice.pos && voice.pos.state !== 'lost' ? voice.pos.key : null
   const away = listening ? awayFrom(passage, voice.pos) : null
   if (mode !== 'read') current = voiceKey
@@ -561,8 +583,12 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   const onWord = useCallback(
     (k: string) => {
       if (marks[k] === 'mistake' || marks[k] === 'harakat') setWhy(k)
+      else if (mode === 'recite') {
+        const s = Number(k.split(':')[0])
+        if (s !== passage?.surah && pageSurahs.includes(s)) follow(s)
+      }
     },
-    [marks],
+    [marks, mode, passage, pageSurahs, follow],
   )
   useEffect(() => setZoom(null), [page, mode])
 
@@ -1034,7 +1060,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
               <p className="pg-note">
                 {slipped.length} {slipped.length === 1 ? 'mistake is' : 'mistakes are'} not coloured. Tap the pen to show them on the page.
               </p>
-            ) : note && <p className="pg-note">{mode === 'recite' ? 'Recite from any ayah on this page. The words follow your voice.' : 'Recite from memory and each word appears as you say it. Or tap the page for the next word.'}</p>
+            ) : note && <p className="pg-note">{mode === 'recite' ? (pageSurahs.length > 1 ? `Following ${meta(followed).nameEn}, then the next surah. Tap a word to recite another surah on this page.` : 'Recite from any ayah on this page. The words follow your voice.') : 'Recite from memory and each word appears as you say it. Or tap the page for the next word.'}</p>
           )}
           <div className="pg-ctl-row">
             <div className="pg-ctl-tools">

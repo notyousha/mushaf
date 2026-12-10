@@ -136,11 +136,21 @@ export function useRecitation(enabled: boolean) {
     [phase, load],
   )
 
+  /** While listening, follow another surah (mistakes and words heard so far are kept). */
+  const retarget = useCallback(
+    (passage: Passage) => {
+      if (phase !== 'listening') return
+      setPos(null)
+      rec.current?.retarget(passage)
+    },
+    [phase],
+  )
+
   /** Start the page over: nothing heard, no mistakes. */
   const resetHeard = useCallback(() => {
     setHeard(new Set())
     setMistakes({})
   }, [])
 
-  return { phase, progress, cached, stored, pos, mistakes, heard, error, levelEl, toggle, resetHeard }
+  return { phase, progress, cached, stored, pos, mistakes, heard, error, levelEl, toggle, retarget, resetHeard }
 }

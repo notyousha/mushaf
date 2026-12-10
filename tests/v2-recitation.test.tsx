@@ -9,7 +9,7 @@ const calls: string[] = []
 vi.mock('../src/recite/client', () => ({
   createRecognizer: (on: (e: ReciteEvent) => void) => {
     emit = on
-    return { load: () => calls.push('load'), start: async () => void calls.push('start'), stop: () => calls.push('stop'), dispose: () => calls.push('dispose') }
+    return { load: () => calls.push('load'), start: async () => void calls.push('start'), stop: () => calls.push('stop'), retarget: (p: { surah: number }) => calls.push(`retarget ${p.surah}`), dispose: () => calls.push('dispose') }
   },
 }))
 const { useRecitation } = await import('../src/v2/useRecitation')
@@ -74,6 +74,28 @@ describe('recitation on the Recite and Hifz screens', () => {
     expect(Object.keys(v.mistakes)).toEqual(['a'])
     await act(async () => emit({ type: 'mistake', id: 'a', status: 'resolved', kind: 'wrong', key: '1:2:1', confidence: 1, timeMs: 0 }))
     expect(v.mistakes).toEqual({})
+    await act(async () => root.unmount())
+  })
+
+  // Page 604: al-Ikhlas, then al-Falaq, without the microphone closing in between.
+  it('follows the next surah without stopping, keeping what was heard and marked', async () => {
+    const root = createRoot(document.createElement('div'))
+    await act(async () => root.render(<Probe on />))
+    await act(async () => v.retarget({ surah: 113, fromAyah: 1, toAyah: 5 }))
+    expect(calls).not.toContain('retarget 113') // only while listening
+    await act(async () => v.toggle(passage))
+    await act(async () => emit({ type: 'ready', loadMs: 10, backend: 'wasm' }))
+    await act(async () => v.toggle({ surah: 112, fromAyah: 1, toAyah: 4 }))
+    await act(async () => {
+      emit(pos('112:4:4'))
+      emit({ type: 'mistake', id: '1-a', status: 'confirmed', kind: 'wrong', key: '112:4:2', confidence: 1, timeMs: 0 })
+    })
+    await act(async () => v.retarget({ surah: 113, fromAyah: 1, toAyah: 5 }))
+    expect(calls.filter((c) => c === 'start' || c === 'stop' || c.startsWith('retarget'))).toEqual(['start', 'retarget 113'])
+    expect(v.phase).toBe('listening')
+    expect(v.pos).toBeNull()
+    expect([...v.heard]).toEqual(['112:4:4'])
+    expect(Object.keys(v.mistakes)).toEqual(['1-a'])
     await act(async () => root.unmount())
   })
 })

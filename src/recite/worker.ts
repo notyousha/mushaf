@@ -17,6 +17,8 @@ const post = (e: ReciteEvent) => self.postMessage(e)
 let engine: Engine | null = null
 let session: TilawaSession | null = null
 let port: MessagePort | null = null
+/** Counts sessions, so a mistake's id stays unique when one listening run follows several surahs. */
+let gen = 0
 
 /** Model and reference bytes in the Cache API, so the second visit loads offline. */
 function cacheStorage(name: string): ModelStorage {
@@ -120,7 +122,7 @@ const KIND = { wrong_word: 'wrong', omitted_word: 'omitted', added_word: 'added'
  */
 const POLICY = { pronunciation: { classes: ['short_vowel', 'missing_shadda'] } } as const
 
-function relay(e: EngineEvent) {
+function relay(e: EngineEvent, g: number) {
   if (e.type === 'position') {
     const top = e.observed[e.observed.length - 1]
     post({
@@ -136,22 +138,29 @@ function relay(e: EngineEvent) {
     const kind = KIND[e.errorClass as keyof typeof KIND]
     // "suspected" is the engine's working state, not for display; it becomes "due" when a word is still owed.
     if (!kind || (e.state === 'suspected' && !e.due)) return
-    post({ type: 'mistake', id: e.id, status: e.state === 'suspected' ? 'due' : (e.state as 'confirmed' | 'resolved' | 'uncertain'), kind, key: toKey(e.location)!, confidence: e.confidence, timeMs: e.timeMs, expected: e.expected, observed: e.observed })
+    post({ type: 'mistake', id: `${g}-${e.id}`, status: e.state === 'suspected' ? 'due' : (e.state as 'confirmed' | 'resolved' | 'uncertain'), kind, key: toKey(e.location)!, confidence: e.confidence, timeMs: e.timeMs, expected: e.expected, observed: e.observed })
   }
+}
+
+function begin(p: { surah: number; fromAyah: number; toAyah: number }) {
+  const s = engine!.startMemorization({ surah: p.surah, fromAyah: p.fromAyah, toAyah: p.toAyah }, POLICY)
+  const g = ++gen
+  // A session being closed may still settle mistakes, which are worth keeping; its positions would pull the bubble back.
+  s.subscribe((e) => (e.type !== 'position' || session === s) && relay(e, g))
+  session = s
 }
 
 function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
   if (!engine) throw new Error('The model is not loaded')
-  const s = engine.startMemorization({ surah: cmd.surah, fromAyah: cmd.fromAyah, toAyah: cmd.toAyah }, POLICY)
-  session = s
-  s.subscribe(relay)
+  begin(cmd)
   port = cmd.port
   let audioMs = 0
   let computeMs = 0
   let lastStats = 0
   let lastLevel = 0
   port.onmessage = (m: MessageEvent<{ pcm: Float32Array; rate: number }>) => {
-    if (session !== s) return
+    const s = session
+    if (!s) return
     const { pcm, rate } = m.data
     const now = performance.now()
     if (now - lastLevel > 90) {
@@ -176,6 +185,19 @@ function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
   }
 }
 
+/** Switches run one after another, so a quick second tap is not lost while the first session closes. */
+let switching = Promise.resolve()
+
+/** The same microphone, another surah: the old session ends first, and audio in that moment is dropped. */
+async function retarget(cmd: Extract<ReciteCommand, { type: 'retarget' }>) {
+  const old = session
+  if (!engine || !old) return
+  session = null
+  await old.end().catch(() => {})
+  old.dispose()
+  if (port) begin(cmd)
+}
+
 async function stop() {
   const s = session
   session = null
@@ -193,6 +215,7 @@ self.onmessage = async (m: MessageEvent<ReciteCommand>) => {
     if (cmd.type === 'load') await load(cmd.base, cmd.cache)
     else if (cmd.type === 'start') start(cmd)
     else if (cmd.type === 'stop') await stop()
+    else if (cmd.type === 'retarget') await (switching = switching.then(() => retarget(cmd)))
   } catch (err) {
     post({ type: 'error', stage: cmd.type === 'load' ? 'load' : 'inference', message: err instanceof Error ? err.message : String(err) })
   }

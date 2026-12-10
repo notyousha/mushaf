@@ -45,8 +45,8 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 
 ### Honest limits on `#/2` today
 
-- Recite and Hifz declare one surah per page (the page's first). On a page holding two or three surahs (e.g. 604), reciting the second one will not be followed until the page is turned past the first.
-- The Mushaf bubble follows a recitation only where word timings exist: today Muhammad Burhaji (An-Nabawi). Other reciters are verse-timed or untimed, so the page shows no bubble rather than a wrong one.
+- Recite and Hifz follow one surah at a time. On a page holding several (e.g. 604), they move on to the next surah once the last word of one is heard, without closing the microphone (10 Dec), and in Recite a tap on a word in another surah follows that one. Tested in code with the engine mocked; not yet tried on the iPhone, where the real engine ends one session and starts the next mid-stream.
+- The Mushaf bubble follows a recitation only where timings exist: word timings for Muhammad Burhaji and the Makkah years aligned so far (the alignment campaign is still running), ayah timings for the nine mp3quran reciters. Untimed reciters get no listen button on the page rather than a wrong bubble.
 - A Mushaf page is 15 lines of 42 px; in Safari with its toolbars the last lines sit under the floating tools and the page scrolls a little. Installed (full screen) it fits.
 
 ### Reading page, 9-10 December
