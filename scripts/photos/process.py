@@ -13,19 +13,32 @@ memory than the laptop has.
 import sys
 from pathlib import Path
 
+import json
+
 import numpy as np
 from PIL import Image, ImageDraw
 from rembg import new_session, remove
+from scipy import ndimage
 
 SIZE = 1024
 BACKGROUNDS = {'white': (255, 255, 255), 'warm': (244, 239, 230)}
 HEADROOM = 0.07  # gap above the head, as a share of the square's side
 SHOULDERS = 1.08  # square side relative to the widest part of the figure
+# Source crops (left, top, right, bottom as shares) for photos with someone else at the edge.
+CROPS = json.loads((Path(__file__).parent / 'crops.json').read_text())
 
 
 def frame(cut: Image.Image) -> Image.Image:
     """Square head-and-shoulders crop from the person's own outline."""
-    a = np.asarray(cut.getchannel('A')) > 40
+    alpha = np.asarray(cut.getchannel('A'))
+    a = alpha > 40
+    # Keep the person and what touches them (microphone, lectern); drop loose scraps of background.
+    lab, n = ndimage.label(a)
+    if n > 1:
+        sizes = ndimage.sum(a, lab, range(1, n + 1))
+        keep = np.isin(lab, 1 + np.where(sizes >= 0.05 * sizes.max())[0])
+        a &= keep
+        cut.putalpha(Image.fromarray(np.where(ndimage.binary_dilation(keep, iterations=2), alpha, 0).astype(np.uint8)))
     rows = np.where(a.any(axis=1))[0]
     if not len(rows):
         raise ValueError('no person found')
@@ -33,6 +46,9 @@ def frame(cut: Image.Image) -> Image.Image:
     widths = a.sum(axis=1)
     side = int(min(max(widths.max() * SHOULDERS, (bottom - top) * 0.75), max(cut.size)))
     # Centre on the head (the top quarter of the figure), not the shoulders, which a turned body shifts.
+    # A photo that stops at the chest: end the square where it stops, so no hard edge shows.
+    if bottom >= cut.size[1] - 2:
+        side = min(side, int((bottom + 1 - top) / (1 - HEADROOM)))
     head = a[top : top + max(1, (bottom - top) // 4)]
     cx = int(np.mean(np.where(head.any(axis=0))[0]))
     y0 = int(top - HEADROOM * side)
@@ -49,6 +65,9 @@ def main(src: Path, dst: Path) -> None:
     for p in files:
         try:
             im = Image.open(p).convert('RGB')
+            if p.stem in CROPS:
+                l, t, r, b = CROPS[p.stem]
+                im = im.crop((round(l * im.width), round(t * im.height), round(r * im.width), round(b * im.height)))
             cut = remove(im, session=session, post_process_mask=True)
             sq = frame(cut)
         except Exception as e:  # one bad photo must not lose the rest
