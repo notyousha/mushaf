@@ -6,6 +6,11 @@
 name: iOS build
 on:
   workflow_dispatch: {}
+  push:
+    branches: [rebuild]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
 
 jobs:
   build:
