@@ -138,7 +138,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
   const next = shown ? shiftDay(shown, 1) : null
   return (
     <div className="fd sh-pad">
-      <div className="tm-head">
+      <div className="sl-head">
         <a className="tm-back" href="#/2">
           <Chevron />
           Home

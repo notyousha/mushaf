@@ -3011,6 +3011,7 @@ a.sh-item:not(:has(.sh-item-ar))::after {
   border-radius: 22px;
   border: 1px solid var(--rule);
   background: var(--bg-raised);
+  overflow: hidden;
 }
 .sl-years {
   display: flex;
@@ -3134,4 +3135,8 @@ a.sh-item:not(:has(.sh-item-ar))::after {
 .sl-go .fd-chip {
   min-height: 48px;
   padding: 0 20px;
+}
+.sl-head .h-eyebrow {
+  display: block;
+  margin-top: 6px;
 }
