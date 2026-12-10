@@ -141,13 +141,13 @@ export default defineConfig({
           // 'any' by browsers, but Bubblewrap reads this list to decide what to
           // put where and should not have to guess.
           {
-            src: `${base}mark-192.png`,
+            src: `${base}app-cairo-192.png`,
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: `${base}mark-512.png`,
+            src: `${base}app-cairo-512.png`,
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
@@ -155,7 +155,7 @@ export default defineConfig({
           {
             // The name set narrower here, so it survives Android's circle crop.
             // See scripts/make-app-icons.py for the arithmetic.
-            src: `${base}mark-maskable-512.png`,
+            src: `${base}app-cairo-maskable-512.png`,
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -198,6 +198,8 @@ export default defineConfig({
           // star, so the exclusion had quietly stopped matching anything and
           // the four mark-* files were being precached after all.
           '**/mark-*.png',
+          // The Cairo mark (Dec 2026) under new names, so iOS and Safari's cache cannot serve the old one.
+          '**/app-cairo-*.png',
         ],
         runtimeCaching: [
           {

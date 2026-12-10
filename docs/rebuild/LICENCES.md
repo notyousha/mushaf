@@ -8,6 +8,7 @@ Every third-party asset the rebuilt app ships, or might ship, and its terms. Sta
 
 | Item | Status | Action |
 | --- | --- | --- |
+| App icon and logo: الموعظة in Cairo ExtraBold (owner's pick, 10 Dec 2026) | Cairo font, SIL Open Font Licence 1.1 (Google Fonts). Rendered to PNG by `scripts/icons/render.mjs`; the font itself is not shipped for this | None; OFL allows use in logos |
 | 32 imam and reciter portraits | No recorded licence; shipped by your earlier decision (`NOTICES.md:161-199`) | Your call; noted, not changed |
 | Ad-Duri page images, `public/duri/` (78 MB) | Provenance unprovable (`NOTICES.md:40-60`); deployed but unreachable | Recommend not shipping them in the rebuild until provenance is known |
 | `public/audio/burhaji-097.mp3` | Provenance unrecorded | Find the source or remove |

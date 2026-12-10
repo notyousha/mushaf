@@ -13,7 +13,8 @@ import { ReciterPage, SurahPage } from './screens/Browse'
 import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, setPhotos, usePhotos, type LibTab } from './screens/Find'
 import { buildPeople } from './people'
 import { Challenge } from './screens/Challenge'
-import { ICONS, PauseIcon, PlayIcon, whoOf, type Now, type Player } from './screens/common'
+import { ICONS, PLACE_NAME, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player } from './screens/common'
+import { surahArtwork } from './nowPlayingArt'
 import { Home } from './screens/Home'
 import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
@@ -217,8 +218,14 @@ function ShellInner() {
     }
     e.el.loop = loop
     await e.play()
-    updateMetadata(view, view.voiceEn ?? reciter.nameEn, import.meta.env.BASE_URL)
+    const artist = view.voiceEn ?? reciter.nameEn
+    const place = placeOf(reciter.id)
+    const album = place ? `${PLACE_NAME[place]} · Ramadan ${yearOf(reciter.id)}` : view.nameEn
+    updateMetadata(view, artist, import.meta.env.BASE_URL, undefined, album)
     setNavAvailability(neighbour(reciter, surah, 1) !== null, e.handlers)
+    const art = await surahArtwork(view, place ? `SURAH ${surah} · RAMADAN ${yearOf(reciter.id)}` : `SURAH ${surah}`)
+    // Only if this is still the track playing: a quick skip must not get the previous surah's art.
+    if (art && current.current?.view === view) updateMetadata(view, artist, import.meta.env.BASE_URL, [{ src: art, sizes: '512x512', type: 'image/png' }], album)
   }, [loop])
   const playRef = useRef(play)
   playRef.current = play
