@@ -18,6 +18,7 @@ import { setDailyGoal, usePractice } from './practice'
 import { Challenge } from './screens/Challenge'
 import { ICONS, PLACE_NAME, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { surahArtwork } from './nowPlayingArt'
+import { applyNativeInsets, isNativeShell, publishNowPlaying, publishTab } from '../native/shell'
 import { Home } from './screens/Home'
 import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
@@ -326,6 +327,18 @@ function ShellInner() {
   const active =
     route.name === 'page' ? { read: 1, recite: 2, hifz: 3 }[route.mode] : ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah', 'search'].includes(route.name) ? 4 : 0
 
+  // A native wrapper (ios/) draws the dock and the now-playing bar in real Liquid Glass; the web side stands down.
+  const native = isNativeShell()
+  useEffect(() => applyNativeInsets(), [])
+  useEffect(() => {
+    if (isNativeShell()) publishTab(tabs[active].label.toLowerCase())
+  }, [active, tabs])
+  useEffect(() => {
+    if (!isNativeShell()) return
+    // Progress is a snapshot at each track or play/pause change, not pushed every frame (as v1 does).
+    publishNowPlaying(now ? { surah: now.view.surah, title: now.view.nameEn, reciter: whoOf(now), artwork: null, playing, progress: time.d ? time.t / time.d : 0 } : null)
+  }, [now, playing])
+
   return (
     <div className={`v2 shell${docked ? ' docked' : ''}${now && docked ? ' has-mini' : ''}`}>
       <main className="sh-main">
@@ -355,7 +368,7 @@ function ShellInner() {
         {route.name === 'search' && <SearchAllM people={people} />}
       </main>
 
-      {now && docked && (
+      {now && docked && !native && (
         <Glass radius={30} className="sh-mini press">
           <a className="sh-mini-info" href="#/2/player" aria-label={`Open the player: ${now.view.nameEn}`}>
             <span className="sh-mini-tile" dir="rtl" aria-hidden="true">
@@ -375,8 +388,8 @@ function ShellInner() {
         </Glass>
       )}
 
-      {/* Kept mounted so the lens can glide to the tab just tapped while the bar slides away, and back again. */}
-      <Dock tabs={tabs} active={active} className={`sh-dock${docked ? '' : ' away'}`} />
+      {/* Kept mounted so the lens can glide to the tab just tapped while the bar slides away, and back again. A native wrapper draws its own glass dock instead. */}
+      {!native && <Dock tabs={tabs} active={active} className={`sh-dock${docked ? '' : ' away'}`} />}
       {settings && <Settings onClose={() => setSettings(false)} />}
     </div>
   )

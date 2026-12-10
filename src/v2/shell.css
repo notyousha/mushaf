@@ -3140,3 +3140,17 @@ a.sh-item:not(:has(.sh-item-ar))::after {
   display: block;
   margin-top: 6px;
 }
+
+/* A native wrapper (ios/) owns the dock and now-playing bar in real Liquid Glass; hide the web ones and
+   pad the content to clear the floating native chrome (its height arrives as --native-bottom). */
+html.is-native .sh-dock,
+html.is-native .sh-mini,
+html.is-native .shell.docked::after,
+html.is-native .shell.docked.has-mini::after {
+  display: none;
+}
+html.is-native .shell.docked .sh-main,
+html.is-native .shell.has-mini .sh-main,
+html.is-native .shell .sh-main {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--native-bottom, 0px));
+}
