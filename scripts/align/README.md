@@ -45,11 +45,14 @@ gh workflow run align.yml --ref rebuild -f reciter=fares -f surahs=78-114 -f com
 `commit=false` leaves the result as the run's `timings` artifact, which is how
 a run is scored against published timings without landing.
 
-**Long surahs are refused.** torchaudio's `forced_align` keeps an int8
-back-pointer per frame per trellis state, T x (2L+1) bytes, where L counts
-letters and marks. Al-Baqarah needs 18-40 GB. `ctc.py` refuses anything over
-`ALIGN_TRELLIS_GB` (9) before computing emissions, which today is most of
-surahs 2-7. Those need segmented alignment.
+**Long surahs are refused.** torchaudio's `forced_align` segfaults once its
+trellis, T frames x (2L+1) states, passes 2^31 cells (measured: 2.03e9
+aligned, 2.65e9 crashed). `ctc.py` refuses anything over that before
+computing emissions, and the plan leaves such surahs out up front (from
+`data/mosque-years.json` durations, or a studio file's size and bitrate);
+any refusal at run time is recorded in `refused.json`. Today that is surahs
+2-12 and 16-18 for most recitations: close to half the audio. Those need the
+checkpointed Viterbi described in `docs/rebuild/PROGRESS.md`.
 
 ## Running it
 

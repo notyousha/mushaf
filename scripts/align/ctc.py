@@ -43,7 +43,10 @@ WINDOW_S = 40.0
 OVERLAP_S = 2.0
 # wav2vec2 emits one frame per 320 samples (20 ms at 16 kHz).
 FRAME_SAMPLES = 320
-TRELLIS_BYTES = float(os.environ.get('ALIGN_TRELLIS_GB', '9')) * 1e9
+# forced_align's trellis indexes past 2**31 cells and segfaults (exit 139).
+# Measured on Makkah 1447: every surah up to 2.03e9 cells aligned, every one
+# from 2.65e9 crashed. build.py's plan uses the same limit.
+TRELLIS_CELLS = int(os.environ.get('ALIGN_TRELLIS_CELLS', 2**31 - 1))
 
 _cache = {}
 
@@ -131,14 +134,13 @@ def align_words(x, words):
             owner.append(i)
     if not tokens:
         raise ValueError('nothing to align')
-    # torchaudio's forced_align keeps an int8 back-pointer per frame per
-    # trellis state, T x (2L+1) bytes: Al-Baqarah is ~18 GB. Refuse before
-    # paying for the emissions rather than be OOM-killed after them.
-    # shortcut: long surahs are skipped, not aligned; upgrade by aligning in
-    # text-anchored segments.
+    # The trellis is T x (2L+1) cells; past TRELLIS_CELLS forced_align crashes
+    # the process. Refuse before paying for the emissions.
+    # shortcut: long surahs are skipped, not aligned; upgrade with a
+    # checkpointed Viterbi (docs/rebuild/PROGRESS.md).
     need = (len(x) // FRAME_SAMPLES) * (2 * len(tokens) + 1)
-    if need > TRELLIS_BYTES:
-        raise ValueError(f'trellis needs {need / 1e9:.1f} GB, limit {TRELLIS_BYTES / 1e9:.0f} GB')
+    if need > TRELLIS_CELLS:
+        raise ValueError(f'trellis {need / 1e9:.2f}e9 cells, limit {TRELLIS_CELLS / 1e9:.2f}e9')
     lp, frame_s = emissions(x)
 
     targets = torch.tensor([tokens], dtype=torch.int32)
