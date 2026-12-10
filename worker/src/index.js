@@ -619,7 +619,7 @@ const resolveMp3Quran = (site, surah) =>
  * data is generated from the same lists — they must not drift apart.
  */
 const MOSQUES = {
-  haram: { item: 'Mecca', first: 1414, last: 1447, skip: new Set([1416, 1430, 1443]) },
+  haram: { item: 'Mecca', first: 1414, last: 1447, skip: new Set([1416, 1430]) },
   nabawi: {
     item: 'Nabawi',
     first: 1416,
@@ -650,6 +650,9 @@ const ITEM_OVERRIDES = {
   // Nabawi1441 holds the Makkah recording; this is the real one, from a
   // Madinah-only archive. See scripts/build-mosque-years.mjs.
   'nabawi-1441': 'trtel-alquran-tarawih-1441',
+  // Mecca1443 mixes recordings; MakkahTaraweeh1443 is the year itself, from haramain.com.
+  // See scripts/build-mosque-years.mjs.
+  'haram-1443': 'MakkahTaraweeh1443',
 }
 
 /**

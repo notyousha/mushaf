@@ -38,5 +38,5 @@ Not done, for the owner: Makkah 1443 stays withheld. Mecca1443 matches the Madin
 
 - Makkah 1443 ships from `MakkahTaraweeh1443` (haramain.com's archive of Haramain prayers, added 13 May 2022), not `Mecca1443`, which a listener reported and which matches Madinah 1443 on four surahs. The new item: 114 surahs named 001..114, Al-Baqarah the largest, passes the build's pace check, no surah within 1 s of Nabawi1443 or of any published year (three short surahs only coincide with Mecca1443). Streamed straight from archive.org (`ITEMS` in `src/catalog/mosques.ts`). Owner asked for it on 10 Dec; still worth one listen.
 - Madinah 1441's data came from the trtel item since 9 Dec, but the app still built `Nabawi1441` URLs (the Makkah audio). It now goes through the Worker, whose ITEM_OVERRIDES already serves the trtel item (checked: 206, 39,954,815 bytes for Al-Baqarah).
-- The Worker's `haram` skip list still names 1443; harmless, as the app streams that year directly. Align it at the next Worker deploy.
+- The Worker's `haram` skip list no longer names 1443: `/haram/1443/{n}.mp3` serves MakkahTaraweeh1443 through `ITEM_OVERRIDES` (deployed 10 Dec). The app still streams that year directly from archive.org.
 - YouTube was not used: ripping it breaks YouTube's terms, and the app needs plain MP3 files on Range-capable hosts.
