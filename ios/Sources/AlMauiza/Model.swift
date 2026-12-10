@@ -1,0 +1,55 @@
+import SwiftUI
+
+/// The five destinations the web app's dock offers. The raw values match the
+/// tab names the web side publishes over the bridge (publishTab, lower-cased),
+/// and `hash` is the route a tap navigates the web view to.
+enum AppTab: String, CaseIterable, Hashable {
+    case home, mushaf, recite, hifz, library
+
+    /// No page number: the web app's parser falls back to the last page read
+    /// for mushaf, recite and hifz, so the native bar need not track it.
+    var hash: String {
+        switch self {
+        case .home: "#/2"
+        case .mushaf: "#/2/mushaf"
+        case .recite: "#/2/recite"
+        case .hifz: "#/2/hifz"
+        case .library: "#/2/library"
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .home: "Home"
+        case .mushaf: "Mushaf"
+        case .recite: "Recite"
+        case .hifz: "Hifz"
+        case .library: "Library"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .home: "house"
+        case .mushaf: "book"
+        case .recite: "mic"
+        case .hifz: "square.stack.3d.up"
+        case .library: "books.vertical"
+        }
+    }
+}
+
+/// What is playing, as the web side pushes it (src/native/shell.ts NowPlaying).
+struct NowPlaying: Equatable {
+    var surah: Int
+    var title: String
+    var reciter: String
+    var playing: Bool
+    /// 0–1, for the accessory's progress line.
+    var progress: Double
+}
+
+extension Color {
+    /// The app's gold accent, from its design tokens.
+    static let mauizaGold = Color(red: 0.72, green: 0.56, blue: 0.26)
+}
