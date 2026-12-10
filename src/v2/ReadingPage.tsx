@@ -131,11 +131,30 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
   // A long surah name (al-Mutaffifin is ~7.8em) would run past the cartouche on a phone: scale it down to fit.
   useLayoutEffect(() => {
     if (!fontsReady || !root.current) return
+    measureCtx ??= document.createElement('canvas').getContext('2d')
+    const ctx = measureCtx
     for (const span of root.current.querySelectorAll<HTMLElement>('.rp-header span')) {
       span.style.fontSize = ''
-      const room = span.parentElement!.clientWidth * CARTOUCHE
+      span.style.transform = ''
+      const band = span.parentElement!
       const fs = parseFloat(getComputedStyle(span).fontSize)
-      if (span.offsetWidth > room) span.style.fontSize = `${Math.floor(((fs * room) / span.offsetWidth) * 10) / 10}px`
+      // Wide enough for the cartouche's straight run...
+      let k = Math.min(1, (band.clientWidth * CARTOUCHE) / span.offsetWidth)
+      if (!ctx) {
+        if (k < 1) span.style.fontSize = `${Math.floor(fs * k * 10) / 10}px`
+        continue
+      }
+      ctx.font = `${fs}px "Amiri Quran"`
+      const m = ctx.measureText(span.textContent ?? '')
+      const ink = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
+      // ...and short enough that the harakat stay 3px clear of its lines: the inner cartouche is 33/60 of the band.
+      const inner = (band.clientHeight - 4) * (33 / 60) - 6
+      if (ink > 0) k = Math.min(k, inner / ink)
+      const size = Math.floor(fs * k * 10) / 10
+      if (size < fs) span.style.fontSize = `${size}px`
+      // Centre the ink, marks included, on the band's middle (the line box centres the font's ascent and descent instead).
+      const A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent
+      if (A && D) span.style.transform = `translateY(${(((D - A) / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2) * (size / fs)).toFixed(1)}px)`
     }
   }, [fontsReady, page, base])
 
