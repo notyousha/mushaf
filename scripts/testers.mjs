@@ -1,0 +1,171 @@
+// Free phone testers, run in CI. The idea of mobile-agent-testers (personas on many
+// phones, a report of what broke), without a paid model: each persona is a real WebKit
+// or Chromium phone, the checks are deterministic, and the screenshots are read by a
+// person afterwards. Writes testers/REPORT.md, report.json and one screenshot per page.
+import { chromium, devices, webkit } from 'playwright'
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { extname, join } from 'node:path'
+
+const BASE = '/mushaf-preview/'
+const OUT = 'testers'
+mkdirSync(OUT, { recursive: true })
+const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' }
+const server = createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  if (!p.startsWith(BASE)) return res.writeHead(404).end()
+  p = join('dist', p.slice(BASE.length) || 'index.html')
+  if (!existsSync(p) || p.endsWith('/')) p = join(p, 'index.html')
+  if (!existsSync(p)) return res.writeHead(404).end()
+  res.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'application/octet-stream' }).end(readFileSync(p))
+})
+await new Promise((r) => server.listen(4173, r))
+const origin = 'http://localhost:4173' + BASE
+
+// Who uses the app, on what. Locales change dates and digits; v2's own words are English only.
+const PERSONAS = [
+  { id: 'sara', who: 'iPhone SE (the smallest iPhone), text at 200%', engine: webkit, device: devices['iPhone SE'], big: true },
+  { id: 'omar', who: 'Pixel 7, dark mode, reduced motion, Arabic (Saudi) locale', engine: chromium, device: devices['Pixel 7'], colorScheme: 'dark', reducedMotion: 'reduce', locale: 'ar-SA' },
+  { id: 'aisha', who: 'iPhone 15 Pro Max, light mode, Urdu (Pakistan) locale', engine: webkit, device: devices['iPhone 15 Pro Max'], colorScheme: 'light', locale: 'ur-PK' },
+  { id: 'yusuf', who: 'a folded Galaxy Z Fold: 280 px wide, the narrowest phone', engine: chromium, device: { ...devices['Pixel 7'], viewport: { width: 280, height: 653 } } },
+  { id: 'maryam', who: 'iPad mini in landscape', engine: webkit, device: devices['iPad Mini landscape'] },
+]
+
+const PAGES = [
+  ['home', '#/2'],
+  ['library', '#/2/library/makkah'],
+  ['ramadan-1440', '#/2/ramadan/makkah/1440'],
+  ['person', '#/2/person/sudais'],
+  ['search', '#/2/search'],
+  ['surah-67', '#/2/surah/67'],
+  ['daily-prayers', '#/2/salah/2020-04-26'],
+  ['mushaf-604', '#/2/mushaf/604'],
+  ['hifz-604', '#/2/hifz/604'],
+]
+
+/** Runs in the page: what a careful tester would notice. */
+function inspect() {
+  const W = innerWidth
+  const seen = (el) => {
+    const cs = getComputedStyle(el)
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05
+  }
+  const name = (el) => {
+    const cls = typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''
+    const label = el.getAttribute('aria-label') || (el.textContent || '').trim().slice(0, 30)
+    return `${el.tagName.toLowerCase()}${cls}${label ? ` "${label}"` : ''}`
+  }
+  // An ancestor that scrolls or clips sideways owns the overflow on purpose.
+  const clipped = (el) => {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true
+    return false
+  }
+  const sideways = Math.max(0, document.documentElement.scrollWidth - W)
+  const over = []
+  const small = []
+  const cut = []
+  for (const el of document.body.querySelectorAll('*')) {
+    const r = el.getBoundingClientRect()
+    if (!r.width || !r.height || !seen(el)) continue
+    const by = Math.round(Math.max(r.right - W, -r.left))
+    if (by > 1 && getComputedStyle(el).position !== 'fixed' && !clipped(el)) over.push({ what: name(el), px: by })
+    if (el.matches('button, a[href], [role=button], [role=tab], input:not([type=hidden]), select') && !el.closest('p') && !el.matches('[data-tick]')) {
+      const s = Math.round(Math.min(r.width, r.height))
+      if (s < 28) small.push({ what: name(el), px: s })
+    }
+    const cs = getComputedStyle(el)
+    if (cs.overflow === 'hidden' && cs.textOverflow !== 'ellipsis' && el.children.length === 0 && (el.textContent || '').trim() && el.scrollWidth > el.clientWidth + 2)
+      cut.push({ what: name(el), px: el.scrollWidth - el.clientWidth })
+  }
+  // Report the outermost offenders, not every child of one wide box.
+  const top = (list) => [...new Map(list.map((x) => [x.what, x])).values()].sort((a, b) => b.px - a.px).slice(0, 6)
+  return { sideways, overflow: top(over), small: top(small).sort((a, b) => a.px - b.px), cut: top(cut), rootFont: getComputedStyle(document.documentElement).fontSize }
+}
+
+const report = {}
+for (const p of PERSONAS) {
+  const browser = await p.engine.launch()
+  const ctx = await browser.newContext({ ...p.device, serviceWorkers: 'block', colorScheme: p.colorScheme, reducedMotion: p.reducedMotion, locale: p.locale })
+  // The largest text setting, as far as a web page can feel it: everything sized in rem grows.
+  if (p.big) await ctx.addInitScript(() => addEventListener('DOMContentLoaded', () => document.documentElement.style.setProperty('font-size', '200%', 'important')))
+  const page = await ctx.newPage()
+  const errs = []
+  page.on('pageerror', (e) => errs.push(String(e).split('\n')[0]))
+  page.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 200)))
+  const r = (report[p.id] = { who: p.who, pages: {}, flow: null })
+  for (const [id, hash] of PAGES) {
+    errs.length = 0
+    const t0 = Date.now()
+    try {
+      await page.goto('about:blank')
+      await page.goto(origin + hash, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {})
+      await page.waitForTimeout(1500)
+      if (id === 'search') await page.fill('.sh-input', 'mulk 2019').then(() => page.waitForTimeout(500)).catch(() => {})
+      await page.screenshot({ path: `${OUT}/${p.id}-${id}.png` })
+      const found = await page.evaluate(inspect)
+      await page.addScriptTag({ path: AXE })
+      const axe = await page.evaluate(async () => {
+        const res = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'], resultTypes: ['violations'] })
+        return res.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help }))
+      })
+      r.pages[id] = { ...found, axe, errors: [...new Set(errs)].slice(0, 5), ms: Date.now() - t0 }
+    } catch (e) {
+      r.pages[id] = { failed: String(e).split('\n')[0] }
+    }
+    console.log(p.id, id, Date.now() - t0, 'ms')
+  }
+  // The walk-through: tap the page and the bars go; tap again and they come back.
+  try {
+    await page.goto('about:blank')
+    await page.goto(origin + '#/2/mushaf/604', { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {})
+    await page.waitForSelector('.pg-page', { timeout: 15000 })
+    const box = await page.locator('.pg-page').boundingBox()
+    const tap = () => page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6)
+    const bare = () => page.evaluate(() => document.documentElement.classList.contains('is-bare'))
+    await tap()
+    await page.waitForTimeout(800)
+    const hid = await bare()
+    await page.screenshot({ path: `${OUT}/${p.id}-mushaf-bare.png` })
+    await tap()
+    await page.waitForTimeout(800)
+    const back = !(await bare())
+    r.flow = { hid, back }
+  } catch (e) {
+    r.flow = { failed: String(e).split('\n')[0] }
+  }
+  await browser.close()
+}
+server.close()
+writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2))
+
+// The report a person reads first: blockers, then issues, persona by persona.
+const lines = ['# Free phone testers', '', `${PERSONAS.length} personas × ${PAGES.length} pages, real WebKit and Chromium. No model: deterministic checks plus screenshots to read.`, '']
+let blockers = 0
+let issues = 0
+for (const [pid, r] of Object.entries(report)) {
+  lines.push(`## ${pid}: ${r.who}`, '')
+  for (const [id, x] of Object.entries(r.pages)) {
+    const out = []
+    if (x.failed) out.push(`BLOCKER did not load: ${x.failed}`)
+    else {
+      if (x.sideways > 1) out.push(`BLOCKER the page scrolls sideways by ${x.sideways} px`)
+      for (const o of x.overflow) out.push(`ISSUE runs off the screen by ${o.px} px: ${o.what}`)
+      for (const s of x.small) out.push(`ISSUE tap target ${s.px} px, under Apple's 28 px minimum: ${s.what}`)
+      for (const c of x.cut) out.push(`ISSUE text cut off by ${c.px} px: ${c.what}`)
+      for (const a of x.axe) if (a.impact === 'critical' || a.impact === 'serious') out.push(`ISSUE accessibility (${a.impact}) ${a.id} ×${a.n}: ${a.help}`)
+      for (const e of x.errors) out.push(`ISSUE console error: ${e}`)
+    }
+    blockers += out.filter((l) => l.startsWith('BLOCKER')).length
+    issues += out.filter((l) => l.startsWith('ISSUE')).length
+    lines.push(`- **${id}**${out.length ? '' : ': nothing found'}`, ...out.map((l) => `  - ${l}`))
+  }
+  const f = r.flow
+  lines.push(`- **tap to hide the bars**: ${f?.failed ? `BLOCKER ${f.failed}` : f?.hid && f?.back ? 'works (hid, then came back)' : `BLOCKER hid=${f?.hid} came back=${f?.back}`}`, '')
+  if (f?.failed || !(f?.hid && f?.back)) blockers++
+}
+lines.splice(3, 0, `**${blockers} blockers, ${issues} issues.**`, '')
+writeFileSync(`${OUT}/REPORT.md`, lines.join('\n'))
+console.log(lines.slice(0, 5).join('\n'))

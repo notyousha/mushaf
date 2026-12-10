@@ -1,0 +1,42 @@
+name: Phone testers
+
+# Free stand-in for AI phone testers: five persona phones (WebKit and Chromium),
+# deterministic checks (sideways scroll, off-screen elements, tiny tap targets,
+# cut-off text, axe accessibility, console errors) and a tap-to-hide walk-through.
+# Report and screenshots are the artifact "testers"; REPORT.md is also the job summary.
+on:
+  push:
+    branches: [rebuild]
+    paths:
+      - 'src/**'
+      - 'index.html'
+      - 'scripts/testers.mjs'
+      - '.github/workflows/testers.yml'
+  workflow_dispatch:
+
+jobs:
+  testers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build as the preview
+        env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - run: npm i --no-save playwright@1.49.1 axe-core@4.10.2 && npx playwright install --with-deps chromium webkit
+      - run: node scripts/testers.mjs
+      - if: always()
+        run: test -f testers/REPORT.md && cat testers/REPORT.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testers
+          path: testers/
+          retention-days: 14
