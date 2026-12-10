@@ -141,6 +141,16 @@ describe('the photo settings', () => {
       'qatami',
       'jileel',
       'fares',
+      // Added 10 December 2026; Al-Minshawi's Mujawwad reuses his verified portrait.
+      'salimi',
+      'raad-kurdi',
+      'qurashi',
+      'hani-rifai',
+      'bukhatir',
+      'matroud',
+      'zahrani',
+      'idrees-abkar',
+      'banna-mujawwad',
     ])
     for (const r of individual) {
       expect(Boolean(r.photo), `${r.id} has no portrait and is not listed as faceless`)

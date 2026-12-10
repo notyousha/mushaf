@@ -36,6 +36,10 @@ const PAGES = [
   ['v2-recite', '#/2/recite/604'],
   ['v2-mushaf-dark', '#/2/mushaf/604'],
   ['v2-mushaf-gold', '#/2/mushaf/604'],
+  // An-Nisa 176 (three-digit marker) and the Al-Ma'idah band on one page.
+  ['v2-page106', '#/2/mushaf/106'],
+  // Al-Mutaffifin: the longest surah name, in its cartouche.
+  ['v2-page587', '#/2/mushaf/587'],
   ['v2-hifz', '#/2/hifz/604'],
   ['v2-challenge', '#/2/challenge'],
   ['v2-search', '#/2/search'],
@@ -47,7 +51,7 @@ const PAGES = [
 
 const report = { bubble: {}, frames: {}, errors: {} }
 
-async function run(name, browserType, device) {
+async function run(name, browserType, device, pages = PAGES) {
   const browser = await browserType.launch()
   let ctx = await browser.newContext({ ...device, serviceWorkers: 'block' })
   const errs = []
@@ -59,7 +63,7 @@ async function run(name, browserType, device) {
     page.on('crash', () => errs.push('PAGE CRASHED'))
   }
   await fresh()
-  for (const [id, hash] of PAGES) {
+  for (const [id, hash] of pages) {
    const t0 = Date.now()
    console.log(`${name} ${id} start`)
    try {
@@ -168,6 +172,9 @@ async function run(name, browserType, device) {
 
 await run('iphone', webkit, devices['iPhone 14'])
 await run('android', chromium, devices['Pixel 7'])
+// A laptop browser window, for the wide layout: the main screens only.
+const WIDE = ['v2-home', 'v2-library', 'v2-studio', 'v2-person', 'v2-player', 'v2-mushaf', 'v2-mushaf-dark', 'v2-recite', 'v2-search', 'v2-surah67']
+await run('desktop', chromium, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, PAGES.filter(([id]) => WIDE.includes(id)))
 writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2))
 console.log(JSON.stringify(report, null, 2))
 server.close()

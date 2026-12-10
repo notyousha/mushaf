@@ -112,7 +112,13 @@ async function load(base: string, cache: string) {
   post({ type: 'ready', loadMs: Math.round(performance.now() - t0), backend: backend.name })
 }
 
-const KIND = { wrong_word: 'wrong', omitted_word: 'omitted', added_word: 'added', skipped_passage: 'skipped' } as const
+const KIND = { wrong_word: 'wrong', omitted_word: 'omitted', added_word: 'added', skipped_passage: 'skipped', short_vowel: 'harakat', missing_shadda: 'harakat' } as const
+/*
+ * Tashkeel: the engine's Pronunciation Mode, limited to a changed short vowel and a dropped shadda. Off by
+ * default in the engine; on a clean Al-Husary Al-Mulk 1-5 it raised nothing (checked 10 Dec 2026), and a
+ * judgment on unclear audio ends `uncertain`, which is never shown.
+ */
+const POLICY = { pronunciation: { classes: ['short_vowel', 'missing_shadda'] } } as const
 
 function relay(e: EngineEvent) {
   if (e.type === 'position') {
@@ -136,7 +142,7 @@ function relay(e: EngineEvent) {
 
 function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
   if (!engine) throw new Error('The model is not loaded')
-  const s = engine.startMemorization({ surah: cmd.surah, fromAyah: cmd.fromAyah, toAyah: cmd.toAyah })
+  const s = engine.startMemorization({ surah: cmd.surah, fromAyah: cmd.fromAyah, toAyah: cmd.toAyah }, POLICY)
   session = s
   s.subscribe(relay)
   port = cmd.port

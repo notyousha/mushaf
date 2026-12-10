@@ -9,7 +9,7 @@ Every third-party asset the rebuilt app ships, or might ship, and its terms. Sta
 | Item | Status | Action |
 | --- | --- | --- |
 | App icon and logo: الموعظة in Cairo ExtraBold (owner's pick, 10 Dec 2026) | Cairo font, SIL Open Font Licence 1.1 (Google Fonts). Rendered to PNG by `scripts/icons/render.mjs`; the font itself is not shipped for this | None; OFL allows use in logos |
-| 32 imam and reciter portraits | No recorded licence; shipped by your earlier decision (`NOTICES.md:161-199`) | Your call; noted, not changed |
+| 32 imam and reciter portraits | No recorded licence; shipped by your earlier decision (`NOTICES.md:161-199`). Since 10 Dec 2026 each is cut out onto warm white (`scripts/photos/`), 16 of them from a new source: see "Portrait sources" below | Your call; credits for the CC BY and CC BY-SA ones must be shown (credits screen) |
 | Ad-Duri page images, `public/duri/` (78 MB) | Provenance unprovable (`NOTICES.md:40-60`); deployed but unreachable | Recommend not shipping them in the rebuild until provenance is known |
 | `public/audio/burhaji-097.mp3` | Provenance unrecorded | Find the source or remove |
 | quran.com API terms for the layout and `text_uthmani` | Not recorded (`NOTICES.md:37`) | Record before Phase 3 |
@@ -39,3 +39,22 @@ Every third-party asset the rebuilt app ships, or might ship, and its terms. Sta
 | Muno459 zipformer and FastConformer Quran models | NPL-1.1: free apps only, no ads and no revenue of any kind, gated. Usable in principle while the app is free, but too restrictive to build on. |
 | The Clear Quran (Khattab) | Exclusive licence held by Furqaan Institute |
 | QuranMB.v1 as a tajweed test set | Mistakes were acted and ignore tajweed; data licence not stated |
+
+## Portrait sources (10 Dec 2026)
+
+Cut out with rembg (`birefnet-portrait`, MIT) by `.github/workflows/photos.yml` and installed at 640 px by `scripts/photos/install.py`. A cut-out is a modification, which CC BY and CC BY-SA allow with credit; CC BY-SA also asks that the changed image carry the same licence. The rest keep the app's original photo.
+
+| Portrait | Source | Licence | Credit to show |
+| --- | --- | --- | --- |
+| Maher Al-Muaiqly | Commons `File:Maher_Al_Mueaqly.jpg` | CC BY-SA 3.0 | Uploader الشيخ هيثم الدخين |
+| Bandar Baleela | Commons `File:Bandar_Baleela_(cropped).jpg` | CC BY-SA 3.0 | Uploader محبين يحيى الزعبي |
+| Saad Al-Ghamdi | Commons `File:Saad_al_Ghamdi.jpg` | CC BY-SA 4.0 | Uploader الشيخ هيثم الدخين |
+| Abdul Muhsin Al-Qasim | Commons `File:Abdul_Mohsin_Al-Qasim.jpg` | CC BY 4.0 | Uploader শেখ শরীফ |
+| Ahmad Al-Hudhaify | Commons `File:Ahmad_Ali_al-Hudhaify_2.png` | CC BY 4.0 | Lectures from Al-Masjid Al-Haram |
+| Badr Al-Turki | Commons `File:Photo_of_badr_al-turki_in_2023.jpg` | CC0 | None required |
+| Ahmad bin Talib bin Humaid | Commons `File:أحمد_بن_طالب_(cropped).jpg` | CC0 | None required |
+| Muhammad Siddiq Al-Minshawi | Commons `File:Al-Minshawi_1954.jpg` | Public domain | None required |
+| Yasser Al-Dosari | Photo supplied by the owner, 10 Dec | Unknown | Owner to confirm |
+| Abdullah Al-Qarafi | APP news article (app.com.pk, June 2026), itself a screenshot of another photo | None stated (all rights reserved) | Owner's call; the only licensed photo (Commons, CC BY 4.0) has a microphone across his beard |
+| Mishary Al-Afasy, Salih Al-Maghamsi, Abdul Rahman Al-Ossi | Their own verified YouTube channel avatars | None stated | Owner's call |
+| Salah Al-Budair, Muhammad Al-Luhaidan, Ali Jaber | Deezer artist images | None stated | Owner's call |

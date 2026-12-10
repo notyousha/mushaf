@@ -7,7 +7,9 @@
 }
 .rp-line {
   display: flex;
-  align-items: center;
+  /* Baseline, not centre: WebKit gives some words (and a lone waqf sign) a taller box than their
+     neighbours, and centring each box moved those words up or down off the line. */
+  align-items: baseline;
   justify-content: space-between;
   white-space: nowrap;
 }
@@ -16,10 +18,30 @@
   gap: 12px;
 }
 .rp-header {
+  position: relative;
+  align-items: center;
   justify-content: center;
-  font-family: var(--font-ar);
-  font-size: 19px;
+  font-family: var(--font-quran);
+  font-size: 16px;
   color: var(--paper-mark);
+}
+/* The printed mushaf's surah band: a double frame, a central cartouche for the name, two medallions and arabesque panels. */
+.rp-header::before {
+  content: '';
+  position: absolute;
+  inset: 2px 0;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 60' fill='none' stroke='black'%3E%3Crect x='1.5' y='1.5' width='497' height='57' stroke-width='2.2'/%3E%3Crect x='5.5' y='5.5' width='489' height='49' stroke-width='0.8'/%3E%3Cpath d='M128 30.0 Q137 10 158 10 H342 Q363 10 372 30.0 Q363 50 342 50 H158 Q137 50 128 30.0Z' stroke-width='1.6'/%3E%3Cpath d='M134 30.0 Q143 13.5 164 13.5 H336 Q357 13.5 366 30.0 Q357 46.5 336 46.5 H164 Q143 46.5 134 30.0Z' stroke-width='0.7'/%3E%3Ccircle cx='107' cy='30' r='15' stroke-width='1.4'/%3E%3Ccircle cx='107' cy='30' r='12' stroke-width='0.7'/%3E%3Cellipse cx='107' cy='30' rx='8.5' ry='2.3' transform='rotate(0 107 30)' stroke-width='0.6'/%3E%3Cellipse cx='107' cy='30' rx='8.5' ry='2.3' transform='rotate(45 107 30)' stroke-width='0.6'/%3E%3Cellipse cx='107' cy='30' rx='8.5' ry='2.3' transform='rotate(90 107 30)' stroke-width='0.6'/%3E%3Cellipse cx='107' cy='30' rx='8.5' ry='2.3' transform='rotate(135 107 30)' stroke-width='0.6'/%3E%3Ccircle cx='107' cy='30' r='1.8' stroke-width='0.8'/%3E%3Ccircle cx='393' cy='30' r='15' stroke-width='1.4'/%3E%3Ccircle cx='393' cy='30' r='12' stroke-width='0.7'/%3E%3Cellipse cx='393' cy='30' rx='8.5' ry='2.3' transform='rotate(0 393 30)' stroke-width='0.6'/%3E%3Cellipse cx='393' cy='30' rx='8.5' ry='2.3' transform='rotate(45 393 30)' stroke-width='0.6'/%3E%3Cellipse cx='393' cy='30' rx='8.5' ry='2.3' transform='rotate(90 393 30)' stroke-width='0.6'/%3E%3Cellipse cx='393' cy='30' rx='8.5' ry='2.3' transform='rotate(135 393 30)' stroke-width='0.6'/%3E%3Ccircle cx='393' cy='30' r='1.8' stroke-width='0.8'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(0.0 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(22.5 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(45.0 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(67.5 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(90.0 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(112.5 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(135.0 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(157.5 32 30)' stroke-width='0.55'/%3E%3Ccircle cx='32' cy='30' r='5' stroke-width='0.8'/%3E%3Ccircle cx='32' cy='30' r='1.8' stroke-width='0.8'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(0.0 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(22.5 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(45.0 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(67.5 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(90.0 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(112.5 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(135.0 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(157.5 66 30)' stroke-width='0.55'/%3E%3Ccircle cx='66' cy='30' r='5' stroke-width='0.8'/%3E%3Ccircle cx='66' cy='30' r='1.8' stroke-width='0.8'/%3E%3Cpath d='M32 13 C41 6 57 6 66 13 M32 47 C41 54 57 54 66 47' stroke-width='0.9'/%3E%3Cpath d='M10 14 Q21.0 30 10 46 M88 15 Q77.0 30 88 45' stroke-width='0.9'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(0.0 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(22.5 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(45.0 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(67.5 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(90.0 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(112.5 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(135.0 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(157.5 468 30)' stroke-width='0.55'/%3E%3Ccircle cx='468' cy='30' r='5' stroke-width='0.8'/%3E%3Ccircle cx='468' cy='30' r='1.8' stroke-width='0.8'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(0.0 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(22.5 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(45.0 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(67.5 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(90.0 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(112.5 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(135.0 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(157.5 434 30)' stroke-width='0.55'/%3E%3Ccircle cx='434' cy='30' r='5' stroke-width='0.8'/%3E%3Ccircle cx='434' cy='30' r='1.8' stroke-width='0.8'/%3E%3Cpath d='M434 13 C443 6 459 6 468 13 M434 47 C443 54 459 54 468 47' stroke-width='0.9'/%3E%3Cpath d='M490 14 Q462.0 30 490 46 M412 15 Q440.0 30 412 45' stroke-width='0.9'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 60' fill='none' stroke='black'%3E%3Crect x='1.5' y='1.5' width='497' height='57' stroke-width='2.2'/%3E%3Crect x='5.5' y='5.5' width='489' height='49' stroke-width='0.8'/%3E%3Cpath d='M128 30.0 Q137 10 158 10 H342 Q363 10 372 30.0 Q363 50 342 50 H158 Q137 50 128 30.0Z' stroke-width='1.6'/%3E%3Cpath d='M134 30.0 Q143 13.5 164 13.5 H336 Q357 13.5 366 30.0 Q357 46.5 336 46.5 H164 Q143 46.5 134 30.0Z' stroke-width='0.7'/%3E%3Ccircle cx='107' cy='30' r='15' stroke-width='1.4'/%3E%3Ccircle cx='107' cy='30' r='12' stroke-width='0.7'/%3E%3Cellipse cx='107' cy='30' rx='8.5' ry='2.3' transform='rotate(0 107 30)' stroke-width='0.6'/%3E%3Cellipse cx='107' cy='30' rx='8.5' ry='2.3' transform='rotate(45 107 30)' stroke-width='0.6'/%3E%3Cellipse cx='107' cy='30' rx='8.5' ry='2.3' transform='rotate(90 107 30)' stroke-width='0.6'/%3E%3Cellipse cx='107' cy='30' rx='8.5' ry='2.3' transform='rotate(135 107 30)' stroke-width='0.6'/%3E%3Ccircle cx='107' cy='30' r='1.8' stroke-width='0.8'/%3E%3Ccircle cx='393' cy='30' r='15' stroke-width='1.4'/%3E%3Ccircle cx='393' cy='30' r='12' stroke-width='0.7'/%3E%3Cellipse cx='393' cy='30' rx='8.5' ry='2.3' transform='rotate(0 393 30)' stroke-width='0.6'/%3E%3Cellipse cx='393' cy='30' rx='8.5' ry='2.3' transform='rotate(45 393 30)' stroke-width='0.6'/%3E%3Cellipse cx='393' cy='30' rx='8.5' ry='2.3' transform='rotate(90 393 30)' stroke-width='0.6'/%3E%3Cellipse cx='393' cy='30' rx='8.5' ry='2.3' transform='rotate(135 393 30)' stroke-width='0.6'/%3E%3Ccircle cx='393' cy='30' r='1.8' stroke-width='0.8'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(0.0 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(22.5 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(45.0 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(67.5 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(90.0 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(112.5 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(135.0 32 30)' stroke-width='0.55'/%3E%3Cellipse cx='32' cy='30' rx='12' ry='3.9' transform='rotate(157.5 32 30)' stroke-width='0.55'/%3E%3Ccircle cx='32' cy='30' r='5' stroke-width='0.8'/%3E%3Ccircle cx='32' cy='30' r='1.8' stroke-width='0.8'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(0.0 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(22.5 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(45.0 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(67.5 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(90.0 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(112.5 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(135.0 66 30)' stroke-width='0.55'/%3E%3Cellipse cx='66' cy='30' rx='12' ry='3.9' transform='rotate(157.5 66 30)' stroke-width='0.55'/%3E%3Ccircle cx='66' cy='30' r='5' stroke-width='0.8'/%3E%3Ccircle cx='66' cy='30' r='1.8' stroke-width='0.8'/%3E%3Cpath d='M32 13 C41 6 57 6 66 13 M32 47 C41 54 57 54 66 47' stroke-width='0.9'/%3E%3Cpath d='M10 14 Q21.0 30 10 46 M88 15 Q77.0 30 88 45' stroke-width='0.9'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(0.0 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(22.5 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(45.0 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(67.5 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(90.0 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(112.5 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(135.0 468 30)' stroke-width='0.55'/%3E%3Cellipse cx='468' cy='30' rx='12' ry='3.9' transform='rotate(157.5 468 30)' stroke-width='0.55'/%3E%3Ccircle cx='468' cy='30' r='5' stroke-width='0.8'/%3E%3Ccircle cx='468' cy='30' r='1.8' stroke-width='0.8'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(0.0 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(22.5 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(45.0 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(67.5 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(90.0 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(112.5 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(135.0 434 30)' stroke-width='0.55'/%3E%3Cellipse cx='434' cy='30' rx='12' ry='3.9' transform='rotate(157.5 434 30)' stroke-width='0.55'/%3E%3Ccircle cx='434' cy='30' r='5' stroke-width='0.8'/%3E%3Ccircle cx='434' cy='30' r='1.8' stroke-width='0.8'/%3E%3Cpath d='M434 13 C443 6 459 6 468 13 M434 47 C443 54 459 54 468 47' stroke-width='0.9'/%3E%3Cpath d='M490 14 Q462.0 30 490 46 M412 15 Q440.0 30 412 45' stroke-width='0.9'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.9;
+}
+.rp-header span {
+  position: relative;
+  line-height: 1;
+  /* Amiri Quran's tall ascent sits its letters ~0.25em below the box centre; lift them into the cartouche.
+     A long name is scaled down to the cartouche by ReadingPage.tsx (CARTOUCHE). */
+  white-space: nowrap;
+  transform: translateY(-0.24em);
 }
 .rp-night .rp-header {
   color: var(--accent);
@@ -33,29 +55,51 @@
 }
 .rp-word {
   cursor: pointer;
+  /* Room for harakat above and below, given straight back by the margins: changing colour, gradient or blur
+     repaints only the box, and marks outside it flickered. Vertical only (line fitting reads offsetWidth). */
+  padding: 0.7em 0;
+  margin: -0.7em 0;
   transition: color 300ms ease;
 }
 .rp-marker {
+  align-self: center;
   display: inline-grid;
   place-items: center;
-  min-width: 24px;
-  height: 24px;
-  border-radius: 12px;
-  border: 1px solid var(--paper-rule);
+  min-width: 30px;
+  height: 34px;
   font-family: var(--font-ar);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1;
   color: var(--paper-mark);
 }
+/* The printed mushaf's ayah end: a double ring crowned above and below. Drawn in the marker's own colour. */
+.rp-marker::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 46' fill='none' stroke='black'%3E%3Ccircle cx='20' cy='23' r='13.6' stroke-width='1.5'/%3E%3Ccircle cx='20' cy='23' r='11.4' stroke-width='0.7'/%3E%3Cpath d='M12.5 12.2 Q20 6.4 27.5 12.2 M12.5 33.8 Q20 39.6 27.5 33.8' stroke-width='1'/%3E%3Ccircle cx='15.4' cy='7.6' r='1.9' stroke-width='0.9'/%3E%3Ccircle cx='20' cy='4.6' r='2.2' stroke-width='0.9'/%3E%3Ccircle cx='24.6' cy='7.6' r='1.9' stroke-width='0.9'/%3E%3Ccircle cx='15.4' cy='38.4' r='1.9' stroke-width='0.9'/%3E%3Ccircle cx='20' cy='41.4' r='2.2' stroke-width='0.9'/%3E%3Ccircle cx='24.6' cy='38.4' r='1.9' stroke-width='0.9'/%3E%3Cpath d='M5.6 23h1.8M32.6 23h1.8' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 46' fill='none' stroke='black'%3E%3Ccircle cx='20' cy='23' r='13.6' stroke-width='1.5'/%3E%3Ccircle cx='20' cy='23' r='11.4' stroke-width='0.7'/%3E%3Cpath d='M12.5 12.2 Q20 6.4 27.5 12.2 M12.5 33.8 Q20 39.6 27.5 33.8' stroke-width='1'/%3E%3Ccircle cx='15.4' cy='7.6' r='1.9' stroke-width='0.9'/%3E%3Ccircle cx='20' cy='4.6' r='2.2' stroke-width='0.9'/%3E%3Ccircle cx='24.6' cy='7.6' r='1.9' stroke-width='0.9'/%3E%3Ccircle cx='15.4' cy='38.4' r='1.9' stroke-width='0.9'/%3E%3Ccircle cx='20' cy='41.4' r='2.2' stroke-width='0.9'/%3E%3Ccircle cx='24.6' cy='38.4' r='1.9' stroke-width='0.9'/%3E%3Cpath d='M5.6 23h1.8M32.6 23h1.8' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.85;
+}
 .rp-night .rp-marker {
-  border-color: rgba(216, 197, 158, 0.55);
   color: var(--accent);
+}
+/* Three digits are 1.77em wide in Amiri: a round ring a little larger, and smaller digits, keep ~2.5px clear of the inner ring. */
+.rp-marker.rp-m3 {
+  min-width: 36px;
+  height: 41px;
+  font-size: 8.8px;
+  letter-spacing: -0.5px;
 }
 .rp-night .rp-plain {
   color: var(--ink-2);
 }
 .rp-mistake {
   color: var(--mistake);
+}
+.rp-harakat {
+  color: var(--harakat);
 }
 .rp-tajweed {
   color: var(--tajweed);
@@ -90,13 +134,16 @@
     transform var(--dur-move) var(--spring-move);
 }
 .rp-hidden {
-  color: transparent;
+  /* Nothing of a hidden word may show, whatever else is marking it: blurred, any colour reads as a smudge. */
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  background: none !important;
   filter: blur(6px);
   transform: translateY(3px);
   cursor: default;
 }
 .rp-shown {
-  color: #eee8dd;
+  color: var(--paper-ink, #1c1a17);
 }
 .rp-night .rp-ruled {
   border-bottom-color: rgba(255, 255, 255, 0.1);
@@ -105,3 +152,51 @@
   border-bottom-color: var(--paper-rule);
 }
 
+
+/*
+ * Following a recitation: read words take colour, the word in the lens keeps full ink,
+ * every other word greys. Gradient text is clipped to the word's box, and harakat reach
+ * outside it, so the box is grown upward and downward (never sideways: line fitting reads offsetWidth) and negative margins give it back.
+ */
+.rp-read,
+.rp-ahead,
+.rp-now {
+  transition: color 300ms ease;
+}
+.rp-ahead {
+  color: color-mix(in srgb, var(--paper-ink, #1c1a17) 46%, var(--paper, #f6f1e7));
+}
+.rp-now {
+  color: var(--paper-ink, #1c1a17);
+}
+.rp-read {
+  transition: none;
+  background: linear-gradient(100deg, #22379c 0%, #3740b6 45%, #6556cf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.pg-dim .rp-now,
+.pg-night .rp-now,
+.rp-night .rp-now {
+  color: #fff;
+}
+.pg-dim .rp-read,
+.pg-night .rp-read,
+.rp-night .rp-read {
+  /* Static: an animated clip-to-text gradient repaints every frame, and Safari flickers the harakat with it. */
+  background: linear-gradient(100deg, #9db0f6 0%, #b6b0f0 35%, #d6c28f 50%, #a9b9f4 65%, #c6b4f1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.rp-hidden::after {
+  display: none;
+}
+/* A hifz slip shows the word it should have been, in the mistake colour. */
+.rp-shown.rp-mistake {
+  color: var(--mistake);
+}
+.rp-shown.rp-harakat {
+  color: var(--harakat);
+}

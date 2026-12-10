@@ -152,12 +152,30 @@ const DIRECT = {
   xqt: (n) => `https://cdn.mp3quran.net/audio/nasser-qatami/r1/${pad(n)}.mp3`,
   xjl: (n) => `https://cdn.mp3quran.net/audio/khalid-jalil/r1/${pad(n)}.mp3`,
   xfa: (n) => `https://download.quranicaudio.com/quran/fares/${pad(n)}.mp3`,
+  /*
+   * Ten complete mushafs added 10 December 2026. Every one of the 114 URLs answered a HEAD
+   * check, and the ID3 artist tag names the reciter (see docs/rebuild/LICENCES.md and the
+   * research notes). cdn.mp3quran.net and quranicaudio both serve ranges with an open origin.
+   */
+  xmm: (n) => `https://cdn.mp3quran.net/audio/muhammad-minshawi/r2/${pad(n)}.mp3`,
+  xsl: (n) => `https://cdn.mp3quran.net/audio/mansour-salimi/r1/${pad(n)}.mp3`,
+  xrk: (n) => `https://download.quranicaudio.com/quran/raad_mohammad_al_kurdi/mp3/${pad(n)}.mp3`,
+  xyq: (n) => `https://cdn.mp3quran.net/audio/yasser-qurashi/r1/${pad(n)}.mp3`,
+  // Not mp3quran's copy: its 080 is another reciter (tagged Walid Al-Dulaimi).
+  xhr: (n) => `https://download.quranicaudio.com/quran/rifai/${pad(n)}.mp3`,
+  xbk: (n) => `https://cdn.mp3quran.net/audio/salah-bukhatir/r1/${pad(n)}.mp3`,
+  xmt: (n) => `https://cdn.mp3quran.net/audio/abdullah-matrood/r1/${pad(n)}.mp3`,
+  xzh: (n) => `https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/${pad(n)}.mp3`,
+  xia: (n) => `https://cdn.mp3quran.net/audio/idrees-abkar/r1/${pad(n)}.mp3`,
+  xbn: (n) => `https://cdn.mp3quran.net/audio/mahmoud-banna/r2/${pad(n)}.mp3`,
 }
 
 const pad = (n) => String(n).padStart(3, '0')
 
 /** Where a surah's audio actually lives, proxied only if it has to be. */
 const audioUrlFor = (src, surah) => {
+  // A surah the usual host lacks or holds wrongly, taken from the same recording elsewhere.
+  if (src.urls?.[surah]) return src.urls[surah]
   const file = src.remap?.[surah] ?? surah
   return DIRECT[src.route]?.(file) ?? `${WORKER}/${src.route}/${file}.mp3`
 }
@@ -260,6 +278,14 @@ const SOURCES = {
     tagEn: 'Ad-Duri',
     photo: 'juhany.webp',
     exclude: [],
+    /*
+     * Al-Hadid is the exact link his own Ad-Duri page gives; its pace and encoding match
+     * 58-65. It was never on top4top, just not in the Worker's index. At-Tahrim (66) is
+     * still missing: the item his pages point to has been deleted from archive.org.
+     */
+    urls: {
+      57: 'https://archive.org/download/20231128_20231128_0335/%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF%20%D9%A0%D9%A0.mp3',
+    },
   },
   /**
    * Al-Juhany's complete Hafs murattal, which the Ad-Duri entry above is not.
@@ -792,6 +818,9 @@ const SOURCES = {
     fullName: 'الشيخ محمود خليل الحصري',
     mushaf: 'المصحف المعلّم — للتعليم والترديد',
     mushafEn: "Al-Mushaf Al-Mu'allim — the teaching recitation",
+    // quranicaudio's 004 is a truncated 2205 s; quran.com's folder on the same host has the whole
+    // of this recording's an-Nisa (8427 s, in line with the set's pace).
+    urls: { 4: 'https://download.quranicaudio.com/qdc/khalil_al_husary/muallim/4.mp3' },
   },
   'abdulbasit': {
     route: 'xbm',
@@ -810,6 +839,9 @@ const SOURCES = {
     fullName: 'الشيخ عبد الباسط محمد عبد الصمد',
     mushaf: 'المصحف المجوّد',
     mushafEn: 'Mujawwad mushaf',
+    // quranicaudio's 030 is a 3662 s file with extra content; mp3quran's copy of the same
+    // recording runs 2259 s, in line with the rest.
+    urls: { 30: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/030.mp3' },
   },
   'shatri': {
     route: 'xst',
@@ -828,6 +860,9 @@ const SOURCES = {
     fullName: 'الشيخ أحمد بن علي العجمي',
     mushaf: 'المصحف المرتل',
     mushafEn: 'Murattal mushaf',
+    // 63 reads slow but is al-Munafiqun: everyayah's per-ayah Ajmy set sums to 351 s against
+    // this file's 354 s (the same 1.01 ratio as 64).
+    identityConfirmed: [63],
   },
   'qatami': {
     route: 'xqt',
@@ -837,6 +872,9 @@ const SOURCES = {
     fullName: 'الشيخ ناصر بن علي القطامي',
     mushaf: 'المصحف المرتل',
     mushafEn: 'Murattal mushaf',
+    // 82 and 89 read long in both of his recordings (everyayah's per-ayah set is long on them too)
+    // and the files carry those surahs' titles.
+    identityConfirmed: [82, 89],
   },
   'jileel': {
     route: 'xjl',
@@ -846,6 +884,8 @@ const SOURCES = {
     fullName: 'الشيخ خالد بن عبد الله الجليل',
     mushaf: 'المصحف المرتل',
     mushafEn: 'Murattal mushaf',
+    // 82 is long in a second, independent recording of his as well, and its title tag is al-Infitar.
+    identityConfirmed: [82],
   },
   'fares': {
     route: 'xfa',
@@ -855,6 +895,100 @@ const SOURCES = {
     fullName: 'الشيخ فارس عباد',
     mushaf: 'المصحف المرتل',
     mushafEn: 'Murattal mushaf',
+  },
+  /* Added 10 December 2026; see the xmm..xbn routes for where they come from. */
+  'minshawi-mujawwad': {
+    route: 'xmm',
+    fixedCount: 114,
+    name: 'محمد صديق المنشاوي',
+    nameEn: 'Muhammad Siddiq Al-Minshawi',
+    fullName: 'الشيخ محمد صديق المنشاوي',
+    mushaf: 'المصحف المجود',
+    mushafEn: 'Al-Mushaf Al-Mujawwad',
+    tag: 'مجود',
+    tagEn: 'Mujawwad',
+    photo: 'minshawi.webp',
+  },
+  salimi: {
+    route: 'xsl',
+    fixedCount: 114,
+    name: 'منصور السالمي',
+    nameEn: 'Mansour Al-Salimi',
+    fullName: 'الشيخ منصور السالمي',
+    mushaf: 'المصحف المرتل، ١٤٤٥هـ',
+    mushafEn: 'Murattal mushaf, 1445 AH',
+  },
+  'raad-kurdi': {
+    route: 'xrk',
+    fixedCount: 114,
+    name: 'رعد محمد الكردي',
+    nameEn: 'Raad Muhammad Al-Kurdi',
+    fullName: 'الشيخ رعد محمد الكردي',
+    mushaf: 'المصحف المرتل',
+    mushafEn: 'Murattal mushaf',
+  },
+  qurashi: {
+    route: 'xyq',
+    fixedCount: 114,
+    name: 'ياسر القرشي',
+    nameEn: 'Yasser Al-Qurashi',
+    fullName: 'الشيخ ياسر القرشي',
+    mushaf: 'المصحف المرتل',
+    mushafEn: 'Murattal mushaf',
+  },
+  'hani-rifai': {
+    route: 'xhr',
+    fixedCount: 114,
+    name: 'هاني الرفاعي',
+    nameEn: 'Hani Ar-Rifai',
+    fullName: 'الشيخ هاني الرفاعي',
+    mushaf: 'المصحف المرتل',
+    mushafEn: 'Murattal mushaf',
+  },
+  bukhatir: {
+    route: 'xbk',
+    fixedCount: 114,
+    name: 'صلاح بو خاطر',
+    nameEn: 'Salah Bukhatir',
+    fullName: 'الشيخ صلاح بو خاطر',
+    mushaf: 'المصحف المرتل',
+    mushafEn: 'Murattal mushaf',
+  },
+  matroud: {
+    route: 'xmt',
+    fixedCount: 114,
+    name: 'عبدالله المطرود',
+    nameEn: 'Abdullah Al-Matroud',
+    fullName: 'الشيخ عبدالله المطرود',
+    mushaf: 'المصحف المرتل',
+    mushafEn: 'Murattal mushaf',
+  },
+  zahrani: {
+    route: 'xzh',
+    fixedCount: 114,
+    name: 'عبدالعزيز الزهراني',
+    nameEn: 'Abdulaziz Az-Zahrani',
+    fullName: 'الشيخ عبدالعزيز الزهراني',
+    mushaf: 'المصحف المرتل',
+    mushafEn: 'Murattal mushaf',
+  },
+  'idrees-abkar': {
+    route: 'xia',
+    fixedCount: 114,
+    name: 'إدريس أبكر',
+    nameEn: 'Idrees Abkar',
+    fullName: 'الشيخ إدريس أبكر',
+    mushaf: 'المصحف المرتل',
+    mushafEn: 'Murattal mushaf',
+  },
+  'banna-mujawwad': {
+    route: 'xbn',
+    fixedCount: 114,
+    name: 'محمود علي البنا',
+    nameEn: 'Mahmoud Ali Al-Banna',
+    fullName: 'الشيخ محمود علي البنا',
+    mushaf: 'المصحف المجود',
+    mushafEn: 'Al-Mushaf Al-Mujawwad',
   },
 }
 
@@ -942,7 +1076,9 @@ async function refresh(id) {
   const src = SOURCES[id]
   if (!src) throw new Error(`unknown reciter: ${id}`)
 
-  const published = await publishedSurahs(src)
+  const published = [...new Set([...(await publishedSurahs(src)), ...Object.keys(src.urls ?? {}).map(Number)])].sort(
+    (a, b) => a - b,
+  )
   const count = published.length
   const had = catalog.reciters.find((r) => r.id === id)?.surahs.length ?? 0
   console.log(`${id}: ${count} published (catalog has ${had})`)

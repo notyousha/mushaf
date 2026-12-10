@@ -1,7 +1,9 @@
 import { getAudio } from '../db/audio'
 import { savePosition } from '../db/prefs'
+import { directUrl, learnNode } from './directHost'
 import {
   clearPosition,
+  noteFact,
   registerMediaHandlers,
   setPlaybackState,
   setPosition,
@@ -53,6 +55,9 @@ export class PlayerEngine {
   private currentSurah: number | null = null
   private currentReciter: string | null = null
   private lastSaved = 0
+  /** When the playhead last moved, for telling a call's silent hold from real playback. */
+  private lastMove = 0
+  private lastT = -1
   mode: PlaybackMode = 'streaming'
   onError: ((message: string) => void) | null = null
   /** Read by the media session handlers, which are registered once. */
@@ -118,6 +123,10 @@ export class PlayerEngine {
 
     this.el.addEventListener('timeupdate', () => {
       const t = this.el.currentTime
+      if (t !== this.lastT) {
+        this.lastT = t
+        this.lastMove = performance.now()
+      }
       if (positionIsReal() && Math.abs(t - this.lastSaved) > 5) {
         this.lastSaved = t
         void savePosition(this.currentReciter!, this.currentSurah!, t)
@@ -277,7 +286,12 @@ export class PlayerEngine {
       this.objectUrl = URL.createObjectURL(saved)
       candidates.push({ src: this.objectUrl, mode: 'offline' })
     }
-    if (streamUrl) candidates.push({ src: streamUrl, mode: 'streaming' })
+    if (streamUrl) {
+      const direct = directUrl(streamUrl)
+      if (direct) candidates.push({ src: direct, mode: 'streaming' })
+      else learnNode(streamUrl)
+      candidates.push({ src: streamUrl, mode: 'streaming' })
+    }
     if (fallbackUrl && fallbackUrl !== streamUrl) {
       candidates.push({ src: fallbackUrl, mode: 'streaming' })
     }
@@ -397,8 +411,40 @@ export class PlayerEngine {
     }
   }
 
+  /**
+   * Playing on paper, silent in fact: what a phone call leaves behind.
+   *
+   * WebKit stops the sound for the call without pausing the element, so
+   * `paused` stays false and the lock screen keeps showing a pause button.
+   * The AirPods press after the call therefore arrives as "pause", for
+   * audio already silent, and play() on an element that thinks it is playing
+   * does nothing. The listener had to open the app to get sound back.
+   * Buffering is excluded: there the playhead stops for want of data.
+   */
+  private silentlyHeld(): boolean {
+    const e = this.el
+    return (
+      !e.paused &&
+      !e.ended &&
+      !e.seeking &&
+      e.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA &&
+      performance.now() - this.lastMove > 3000
+    )
+  }
+
+  /** Whether this surah is already on the element, loaded far enough to start at once. */
+  isReady(reciterId: string, surah: number): boolean {
+    return this.currentReciter === reciterId && this.currentSurah === surah && this.el.readyState >= HTMLMediaElement.HAVE_METADATA
+  }
+
   async play() {
     try {
+      if (this.silentlyHeld()) {
+        noteFact('resume after interruption')
+        // play() is a no-op on an element that believes it is playing; a pause first makes it real.
+        this.el.pause()
+      }
+      this.lastMove = performance.now()
       await this.el.play()
       /**
        * Register the handlers again, now that there is certainly a session.
@@ -436,6 +482,11 @@ export class PlayerEngine {
   }
 
   pause() {
+    // Pressing pause on audio nobody can hear means "give me the sound back".
+    if (this.silentlyHeld()) {
+      void this.play()
+      return
+    }
     this.el.pause()
   }
 

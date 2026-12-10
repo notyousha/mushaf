@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import lineGaps from '../../data/line-gaps.json'
 import surahMeta from '../../data/surahs.json'
 import type { Line } from '../mushaf/data'
 import './reading.css'
 
 /** `next`: the word the engine expects next, a faint cue, never a claim that it was said. */
-export type Mark = 'mistake' | 'tajweed' | 'unsure' | 'next'
+export type Mark = 'mistake' | 'harakat' | 'tajweed' | 'unsure' | 'next'
 
 type Props = {
   page: Line[]
@@ -18,15 +19,36 @@ type Props = {
   onWord?: (key: string) => void
   /** Light ink on a dark page, for hidden mode. */
   night?: boolean
-  /** Text size in px; lines are 2.1 times it, so harakat above and below never meet. */
+  /** Text size in px; rows are LINE_EM times it apart, with a little more where two rows' harakat would meet. */
   base?: number
   /** Following a live voice: the bubble keeps up with speech instead of gliding at reading pace. */
   quick?: boolean
+  /**
+   * Where the reading began on this page. With `current`, words from here up to the bubble
+   * are coloured as read, the bubble's word keeps full ink, and every other word greys.
+   */
+  trail?: string | null
 }
 
 const META = surahMeta as { surah: number; name: string }[]
 const BASE = 20 // px, matches --t-quran
 const GAP = 6 // minimum px between words, so harakat never touch
+/*
+ * A zero-width non-joiner after each word. In 5,842 words (ٱللَّهُ, عَلَىٰ, وَلَهُۥٓ...) the first glyph WebKit
+ * draws is a mark with a large vertical offset, and WebKit carried that offset to the whole word, which
+ * dropped below the line. With the ZWNJ the first glyph has no offset. It joins nothing at a word's end,
+ * Chromium draws the same either way (public/lab-offsets.html), and copying strips it (onCopy below).
+ */
+const END = '\u200c'
+/*
+ * Rows sit 2.5em apart: Amiri Quran draws its marks high and low, and at the old 2.1em one row pair in
+ * five touched (shaped and measured over all 604 pages, scripts/line-gaps.py). The 2.4% that would
+ * still touch at 2.5em get their own extra room from data/line-gaps.json, keyed by the page's first word.
+ */
+export const LINE_EM = lineGaps.line
+const GAPS = lineGaps.gaps as Record<string, Record<string, number>>
+// The surah band's cartouche: the name's room, as a share of the band's width (its straight inner run, 0.41).
+const CARTOUCHE = 0.4
 
 type Row =
   | { n: number; kind: 'header'; surah: number }
@@ -53,9 +75,20 @@ function rows(page: Line[]): Row[] {
 
 let measureCtx: CanvasRenderingContext2D | null = null
 
-export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord, night = false, base = BASE, quick = false }: Props) {
+export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord, night = false, base = BASE, quick = false, trail = null }: Props) {
   const root = useRef<HTMLDivElement>(null)
-  const LINE = Math.round(base * 2.1)
+  const order = useMemo(() => new Map(page.flatMap((l) => l.w.map((w) => w[1])).filter((k): k is string => !!k).map((k, i) => [k, i])), [page])
+  const from = trail && current ? order.get(trail) : undefined
+  const to = current ? order.get(current) : undefined
+  const stage = (k: string) => {
+    if (from === undefined || to === undefined) return ''
+    const i = order.get(k)!
+    return i === to ? ' rp-now' : i >= from && i < to ? ' rp-read' : ' rp-ahead'
+  }
+  const LINE = Math.round(base * LINE_EM)
+  const first = page.flatMap((l) => l.w).find((w) => w[1])?.[1]
+  const room = (first && GAPS[first]) || {}
+  const above = (n: number) => (room[n] ? Math.round(room[n] * base) : undefined)
   const [fit, setFit] = useState<Record<number, number>>({})
   const [bubble, setBubble] = useState<{ x: number; y: number; w: number; h: number; jump: number; jumped: boolean } | null>(null)
   const [fontsReady, setFontsReady] = useState(false)
@@ -113,8 +146,47 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
     })
   }, [current, fontsReady, fit, page, base])
 
+  // A long surah name (al-Mutaffifin is ~7.8em) would run past the cartouche on a phone: scale it down to fit.
+  useLayoutEffect(() => {
+    if (!fontsReady || !root.current) return
+    measureCtx ??= document.createElement('canvas').getContext('2d')
+    const ctx = measureCtx
+    for (const span of root.current.querySelectorAll<HTMLElement>('.rp-header span')) {
+      span.style.fontSize = ''
+      span.style.transform = ''
+      const band = span.parentElement!
+      const fs = parseFloat(getComputedStyle(span).fontSize)
+      // Wide enough for the cartouche's straight run...
+      let k = Math.min(1, (band.clientWidth * CARTOUCHE) / span.offsetWidth)
+      if (!ctx) {
+        if (k < 1) span.style.fontSize = `${Math.floor(fs * k * 10) / 10}px`
+        continue
+      }
+      ctx.font = `${fs}px "Amiri Quran"`
+      const m = ctx.measureText(span.textContent ?? '')
+      const ink = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
+      // ...and short enough that the harakat stay 3px clear of its lines: the inner cartouche is 33/60 of the band.
+      const inner = (band.clientHeight - 4) * (33 / 60) - 6
+      if (ink > 0) k = Math.min(k, inner / ink)
+      const size = Math.floor(fs * k * 10) / 10
+      if (size < fs) span.style.fontSize = `${size}px`
+      // Centre the ink, marks included, on the band's middle (the line box centres the font's ascent and descent instead).
+      const A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent
+      if (A && D) span.style.transform = `translateY(${(((D - A) / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2) * (size / fs)).toFixed(1)}px)`
+    }
+  }, [fontsReady, page, base])
+
   return (
-    <div className={`rp${night ? ' rp-night' : ''}${quick ? ' rp-quick' : ''}`} ref={root}>
+    <div
+      className={`rp${night ? ' rp-night' : ''}${quick ? ' rp-quick' : ''}`}
+      ref={root}
+      onCopy={(e) => {
+        const text = window.getSelection()?.toString() ?? ''
+        if (!text.includes(END)) return
+        e.preventDefault()
+        e.clipboardData.setData('text/plain', text.replaceAll(END, ''))
+      }}
+    >
       <div
         key={bubble?.jump ?? 0}
         className={`bubble${bubble?.jumped ? ' jump' : ''}`}
@@ -125,7 +197,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
         const size = Math.min(fit[r.n] ?? base, base)
         if (r.kind === 'header')
           return (
-            <div key={r.n} className="rp-line rp-header" data-line={r.n} style={{ height: LINE }} dir="rtl">
+            <div key={r.n} className="rp-line rp-header" data-line={r.n} style={{ height: LINE, marginTop: above(r.n) }} dir="rtl">
               <span>سورة {META.find((s) => s.surah === r.surah)?.name ?? ''}</span>
             </div>
           )
@@ -136,15 +208,15 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
             key={r.n}
             className={`rp-line${short ? ' rp-short' : ''}${shown && r.kind === 'text' ? ' rp-ruled' : ''}`}
             data-line={r.n}
-            style={{ height: LINE, lineHeight: `${LINE}px`, fontSize: size }}
+            style={{ height: LINE, lineHeight: `${LINE}px`, fontSize: size, marginTop: above(r.n) }}
             dir="rtl"
           >
             {words.map(([t, k], i) => {
               if (!k) {
                 const marker = /^[٠-٩]+$/.test(t)
                 return (
-                  <span key={i} data-w className={marker ? 'rp-marker' : 'rp-plain'}>
-                    {t}
+                  <span key={i} data-w className={marker ? `rp-marker${t.length > 2 ? ' rp-m3' : ''}` : 'rp-plain'}>
+                    {marker ? t : t + END}
                   </span>
                 )
               }
@@ -155,10 +227,10 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
                   key={k}
                   data-w
                   data-k={k}
-                  className={`rp-word${mark ? ` rp-${mark}` : ''}${shown ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}`}
+                  className={`rp-word${mark && mark !== 'next' ? ` rp-${mark}` : stage(k)}${mark === 'next' ? ' rp-next' : ''}${shown ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}`}
                   onClick={onWord ? () => onWord(k) : undefined}
                 >
-                  {t}
+                  {t + END}
                 </span>
               )
             })}

@@ -2,6 +2,7 @@
 Copy the reviewed cut-outs into public/, under the names the catalogue already uses.
 
     python scripts/photos/install.py <photos-artifact>/warm
+    python scripts/photos/install.py <folder of portraits the owner finished by hand>
 
 Each <stem>.webp replaces public/<stem>.webp, or public/<stem>.jpg where that is
 the shipped name (Al-Dosari's sheikh.jpg). 640 px: the largest a portrait is drawn
@@ -19,7 +20,7 @@ PUBLIC = Path(__file__).resolve().parents[2] / 'public'
 
 def main(src: Path) -> None:
     n = 0
-    for p in sorted(src.glob('*.webp')):
+    for p in sorted([*src.glob('*.webp'), *src.glob('*.png')]):
         im = Image.open(p).convert('RGB').resize((SIZE, SIZE), Image.LANCZOS)
         if (PUBLIC / f'{p.stem}.jpg').exists():
             im.save(PUBLIC / f'{p.stem}.jpg', quality=86, optimize=True, progressive=True)
