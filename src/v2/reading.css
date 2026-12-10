@@ -63,6 +63,22 @@
 .rp-unsure {
   color: var(--unsure);
 }
+.rp-word::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 16%;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+}
+.rp-next::after {
+  opacity: 0.28;
+}
 .rp-ruled {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }

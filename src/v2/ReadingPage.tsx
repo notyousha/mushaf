@@ -3,7 +3,8 @@ import surahMeta from '../../data/surahs.json'
 import type { Line } from '../mushaf/data'
 import './reading.css'
 
-export type Mark = 'mistake' | 'tajweed' | 'unsure'
+/** `next`: the word the engine expects next, a faint cue, never a claim that it was said. */
+export type Mark = 'mistake' | 'tajweed' | 'unsure' | 'next'
 
 type Props = {
   page: Line[]

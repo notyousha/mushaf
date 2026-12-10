@@ -105,6 +105,8 @@ export function ReciteProbe() {
     const m: Record<string, Mark> = {}
     for (const x of Object.values(mistakes)) m[x.key] = 'mistake'
     if (pos?.key && (pos.state === 'ambiguous' || pos.state === 'lost') && !m[pos.key]) m[pos.key] = 'unsure'
+    // Only when locked in the declared passage: the faint cue under the word it expects next.
+    if (pos?.state === 'locked' && pos.expectedKey && pos.expectedKey !== pos.key && !m[pos.expectedKey]) m[pos.expectedKey] = 'next'
     return m
   }, [mistakes, pos])
   const current = pos && pos.state !== 'lost' ? pos.key : null
