@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { buildView, getReciters, loadCatalog, surahMeta } from '../catalog/load'
 import type { Reciter } from '../catalog/types'
 import { loadPosition, type Position } from '../db/prefs'
 import { loadLayout } from '../mushaf/data'
+import { surahPage } from '../mushaf/divisions'
 import { PlayerEngine } from '../player/engine'
 import { setNavAvailability, updateMetadata } from '../player/mediaSession'
 import { Dock, type DockTab } from './Dock'
@@ -151,19 +152,18 @@ function ShellInner() {
     addEventListener('hashchange', on)
     void loadCatalog().then(setReciters)
     void loadPosition().then(setResume)
-    // The page each surah starts on, for "Read" and the Mushaf tab.
-    void loadLayout().then((l) => {
-      const m = new Map<number, number>()
-      l.pages.forEach((lines, i) => {
-        for (const line of lines)
-          for (const w of line.w) {
-            const s = w[1] ? Number(w[1].split(':')[0]) : 0
-            if (s && !m.has(s)) m.set(s, i + 1)
-          }
-      })
-      setFirstPage(m)
-    })
-    return () => removeEventListener('hashchange', on)
+    // The page each surah starts on, for "Read" and the Mushaf tab: from the 40 kB divisions table, which agrees
+    // with the layout on all 114, so starting the app no longer fetches and parses the 2.6 MB layout.
+    setFirstPage(new Map(Array.from({ length: 114 }, (_, i) => [i + 1, surahPage(i + 1)])))
+    // The layout is wanted the moment a finger lands on anything that opens a page, not before.
+    const intent = (e: PointerEvent) => {
+      if ((e.target as Element | null)?.closest?.('a[href^="#/2/mushaf"], a[href^="#/2/recite"], a[href^="#/2/hifz"], .h-practice, .h-today')) void loadLayout()
+    }
+    addEventListener('pointerdown', intent, { capture: true, passive: true })
+    return () => {
+      removeEventListener('hashchange', on)
+      removeEventListener('pointerdown', intent, { capture: true })
+    }
   }, [])
 
   const byId = useMemo(() => new Map(reciters.map((r) => [r.id, r])), [reciters])
@@ -278,6 +278,8 @@ function ShellInner() {
   }, [resume, now, byId])
   const current = useRef(now)
   current.current = now
+  const onResume = useCallback((r: Reciter, s: number, sec: number) => void play(r, s, sec), [play])
+  const openSettings = useCallback(() => setSettings(true), [])
 
   const player: Player = {
     now,
@@ -322,14 +324,14 @@ function ShellInner() {
     <div className={`v2 shell${docked ? ' docked' : ''}${now && docked ? ' has-mini' : ''}`}>
       <main className="sh-main">
         {route.name === 'home' && (
-          <Home reciters={reciters} byId={byId} people={people} resume={resume} onResume={(r, s, sec) => void play(r, s, sec)} onSettings={() => setSettings(true)} />
+          <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} onSettings={openSettings} />
         )}
         {route.name === 'library' && <Library key={route.surah + (route.place ?? '')} reciters={reciters} surah={route.surah} place={route.place} player={player} />}
-        {route.name === 'hub' && <LibraryHub tab={route.tab} imam={route.imam} people={people} byId={byId} />}
+        {route.name === 'hub' && <LibraryHubM tab={route.tab} imam={route.imam} people={people} byId={byId} />}
         {route.name === 'ramadan' && (
           <RamadanPage key={`${route.place}-${route.year}`} place={route.place} year={route.year} imam={route.imam} focus={route.s} people={people} byId={byId} player={player} />
         )}
-        {route.name === 'person' && people.find((x) => x.id === route.id) && <PersonPage person={people.find((x) => x.id === route.id)!} />}
+        {route.name === 'person' && people.find((x) => x.id === route.id) && <PersonPageM person={people.find((x) => x.id === route.id)!} />}
         {route.name === 'player' && <PlayerScreen player={player} pageOf={(s) => firstPage.get(s) ?? null} />}
         {route.name === 'page' && <PageScreen mode={route.mode} page={route.page} player={player} model={byId.get('budair')} />}
         {route.name === 'challenge' && <Challenge surah={lastSurah} />}
@@ -343,7 +345,7 @@ function ShellInner() {
             <SurahPage n={route.n} reciters={reciters} now={now} onPlay={(r) => void play(r, route.n)} />
           </div>
         )}
-        {route.name === 'search' && <SearchAll people={people} />}
+        {route.name === 'search' && <SearchAllM people={people} />}
       </main>
 
       {now && docked && (
@@ -372,6 +374,15 @@ function ShellInner() {
     </div>
   )
 }
+
+/*
+ * Screens that never show the clock. The player's time changes about four times a second while a recording
+ * plays, and without these every tick re-rendered Home's cards, the library and search as well.
+ */
+const HomeM = memo(Home)
+const LibraryHubM = memo(LibraryHub)
+const PersonPageM = memo(PersonPage)
+const SearchAllM = memo(SearchAll)
 
 function Settings({ onClose }: { onClose: () => void }) {
   const { mode, setMode } = useGlass()

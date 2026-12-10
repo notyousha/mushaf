@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import lineGaps from '../../data/line-gaps.json'
 import surahMeta from '../../data/surahs.json'
 import type { Line } from '../mushaf/data'
@@ -48,6 +48,7 @@ const RUB_AT = new Map(rubs.map((r) => [`${r.start}:1`, r]))
 const SAJDAH = new Set(sajdas.map((s) => s.key))
 const arabicNum = (n: number) => n.toLocaleString('ar-EG')
 const QUARTER = ['', '¼', '½', '¾']
+const NO_MARKS: Record<string, Mark> = {}
 /*
  * Rows sit 2.5em apart: Amiri Quran draws its marks high and low, and at the old 2.1em one row pair in
  * five touched (shaped and measured over all 604 pages, scripts/line-gaps.py). The 2.4% that would
@@ -83,7 +84,8 @@ function rows(page: Line[]): Row[] {
 
 let measureCtx: CanvasRenderingContext2D | null = null
 
-export function ReadingPage({ page, basmala, current, marks = {}, shown = null, onWord, night = false, base = BASE, quick = false, trail = null, ayahNow = null }: Props) {
+/** Memoised: during playback the page re-renders only when the word or ayah being followed changes, not on every clock tick. */
+export const ReadingPage = memo(function ReadingPage({ page, basmala, current, marks = NO_MARKS, shown = null, onWord, night = false, base = BASE, quick = false, trail = null, ayahNow = null }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const order = useMemo(() => new Map(page.flatMap((l) => l.w.map((w) => w[1])).filter((k): k is string => !!k).map((k, i) => [k, i])), [page])
   const from = trail && current ? order.get(trail) : undefined
@@ -264,4 +266,4 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
       })}
     </div>
   )
-}
+})

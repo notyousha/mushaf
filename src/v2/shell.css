@@ -363,6 +363,8 @@ a.h-count {
 .sh-mini-track i {
   display: block;
   height: 2px;
+  /* The clock ticks about four times a second: gliding between ticks reads as continuous progress. */
+  transition: width 260ms linear;
   border-radius: 1px;
   background: var(--accent);
 }
@@ -728,6 +730,7 @@ a.h-count {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(var(--p) * 100%);
+  transition: width 260ms linear;
   border-radius: 3px;
   background: var(--ink);
 }
@@ -735,6 +738,7 @@ a.h-count {
   position: absolute;
   top: -4.5px;
   left: calc(var(--p) * 100% - 7px);
+  transition: left 260ms linear;
   width: 14px;
   height: 14px;
   border-radius: 7px;
@@ -2841,4 +2845,16 @@ button.fd-clear {
 .h-day-text b {
   font-size: 17px;
   font-weight: 600;
+}
+
+/* Dragging the scrubber follows the finger exactly; the glide is only for playback. */
+.pl-scrub:active .pl-track i,
+.pl-scrub:active .pl-track b {
+  transition: none;
+}
+/* Long lists skip rendering rows that are off screen until they scroll near. */
+.sh-surah,
+.gt-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 56px;
 }

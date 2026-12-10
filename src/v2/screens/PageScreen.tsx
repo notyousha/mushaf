@@ -1,4 +1,4 @@
-import { cloneElement, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
+import { cloneElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey } from '../../storage/ns'
 import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
@@ -442,6 +442,14 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   // Double-tap a word to see it large: the word's own text from the layout, never retyped.
   const lastTap = useRef<{ k: string; t: number } | null>(null)
   const [zoom, setZoom] = useState<{ text: string; x: number; y: number } | null>(null)
+  // Stable props, so the memoised page re-renders only when what it shows changes.
+  const pageMarks = useMemo(() => (colours ? marks : Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== 'mistake' && v !== 'harakat'))), [colours, marks])
+  const onWord = useCallback(
+    (k: string) => {
+      if (marks[k] === 'mistake' || marks[k] === 'harakat') setWhy(k)
+    },
+    [marks],
+  )
   useEffect(() => setZoom(null), [page, mode])
 
   return (
@@ -526,19 +534,13 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             basmala={basmala}
             ayahNow={ayahNow}
             current={current}
-            marks={colours ? marks : Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== 'mistake' && v !== 'harakat'))}
+            marks={pageMarks}
             shown={peek ? null : shownAll}
             night={night}
             base={size}
             quick={mode !== 'read'}
             trail={trail}
-            onWord={
-              mode === 'read'
-                ? undefined
-                : (k) => {
-                    if (marks[k] === 'mistake' || marks[k] === 'harakat') setWhy(k)
-                  }
-            }
+            onWord={mode === 'read' ? undefined : onWord}
           />
         )}
         {lines && partnerLines && (
@@ -548,7 +550,6 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             basmala={basmala}
             ayahNow={ayahNow}
             current={current}
-            marks={{}}
             shown={null}
             night={night}
             base={size}
