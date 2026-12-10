@@ -2072,3 +2072,44 @@ a.h-count {
   background: linear-gradient(to top, var(--paper) 55%, transparent);
   height: calc(env(safe-area-inset-bottom) + 150px);
 }
+
+/* The card leaves the way it came, quicker than it arrived. */
+.pg-why.out {
+  pointer-events: none;
+  animation: pg-why-out 180ms ease-in both;
+}
+@keyframes pg-why-out {
+  to { opacity: 0; transform: translate(-50%, 14px); }
+}
+/* A count that changes pops once, in the mistake colour, and settles back. */
+.pg-tick {
+  display: inline-block;
+  animation: pg-tick 520ms var(--spring-move) both;
+}
+@keyframes pg-tick {
+  from { transform: scale(1.4); color: var(--mistake); }
+}
+.pg-round {
+  transition:
+    background-color 240ms ease,
+    color 240ms ease,
+    box-shadow 240ms ease,
+    transform var(--dur-press) var(--spring-press);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-why.out { animation: none; opacity: 0; }
+  .pg-tick { animation: none; }
+}
+
+/* The page is finished: the note arrives with a soft rise and a warm edge, once. */
+.pg-note.pg-done {
+  color: var(--paper-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent, #c9a96e) 55%, transparent), 0 6px 22px color-mix(in srgb, var(--accent, #c9a96e) 28%, transparent);
+  animation: pg-done 600ms var(--spring-move) both;
+}
+@keyframes pg-done {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-note.pg-done { animation: none; }
+}

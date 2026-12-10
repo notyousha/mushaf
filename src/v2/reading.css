@@ -206,3 +206,17 @@
   border-bottom: 2px dotted currentColor;
   opacity: 0.85;
 }
+
+/* The dotted line draws itself in from where the word begins (the right, in Arabic) as the mistake lands. */
+.rp-word.rp-mistake::after,
+.rp-word.rp-harakat::after {
+  transform-origin: right;
+  animation: rp-ink 420ms var(--spring-glide, ease-out) both;
+}
+@keyframes rp-ink {
+  from { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-word.rp-mistake::after,
+  .rp-word.rp-harakat::after { animation: none; }
+}

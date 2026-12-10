@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { cloneElement, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey } from '../../storage/ns'
 import { loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
@@ -127,6 +127,18 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   // Mistakes the reader has undone on this page (tapped, read, and cleared).
   const [undone, setUndone] = useState<Set<string>>(() => new Set())
   const [why, setWhy] = useState<string | null>(null)
+  // The card leaves the way it came: the last one stays a moment, frozen, while it slides down.
+  const lastCard = useRef<ReactElement | null>(null)
+  const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    if (why || !lastCard.current) return setLeaving(false)
+    setLeaving(true)
+    const t = setTimeout(() => {
+      lastCard.current = null
+      setLeaving(false)
+    }, 200)
+    return () => clearTimeout(t)
+  }, [why])
   useEffect(() => {
     setUndone(new Set())
     setWhy(null)
@@ -325,8 +337,8 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
         )}
       </div>
 
-      {why &&
-        (() => {
+      {why
+        ? (lastCard.current = (() => {
           const w = whyOf(why)
           const run = runOf(why)
           const title = WHY[w.kind][run.length > 1 ? 1 : 0]
@@ -371,7 +383,8 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
               )}
             </div>
           )
-        })()}
+        })())
+        : leaving && lastCard.current && cloneElement(lastCard.current, { className: 'pg-why pglass out', 'aria-hidden': true })}
 
       <div className={`pg-bar ${night ? 'g g-B' : 'pglass'}`}>
         <a className="pg-ico press" href={mode === 'read' ? '#/2' : mode === 'recite' ? `#/2/mushaf/${page}` : `#/2/recite/${page}`} aria-label={mode === 'read' ? 'Back to Home' : mode === 'recite' ? 'Back to the Mushaf' : 'Show the text'}>
@@ -514,7 +527,11 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
               {status}
             </p>
           ) : (
-            !colours && slipped.length ? (
+            keys.length > 0 && recited === keys.length ? (
+              <p className="pg-note pg-done" role="status">
+                {slipped.length ? `Page ${page} done, ${accuracy}% right. Tap a red word to see what slipped.` : `Page ${page} done without a mistake.`}
+              </p>
+            ) : !colours && slipped.length ? (
               <p className="pg-note">
                 {slipped.length} {slipped.length === 1 ? 'mistake is' : 'mistakes are'} not coloured. Tap the pen to show them on the page.
               </p>
@@ -528,12 +545,16 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
                     <path d="M12 3a8 8 0 0 0-8 8c0 2.4 1 4.2 2.6 5.6V21h7v-2.5h2.2a2 2 0 0 0 2-2V14l2-.6-1.6-3.2A8 8 0 0 0 12 3z" />
                     <path d="m8.8 10.6 2 2 3.6-3.8" />
                   </svg>
-                  {totalMistakes}
+                  <span key={totalMistakes} className={totalMistakes ? 'pg-tick' : undefined}>
+                    {totalMistakes}
+                  </span>
                 </span>
                 <span className="pg-chip" aria-label={`${perPage} mistakes a page, ${accuracy}% accurate`}>
                   {perPage} /pg
                   <i aria-hidden="true" />
-                  {accuracy}%
+                  <span key={accuracy} className={accuracy < 100 ? 'pg-tick' : undefined}>
+                    {accuracy}%
+                  </span>
                 </span>
               </div>
               <div className="pg-ctl-btns">
