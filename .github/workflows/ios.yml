@@ -50,6 +50,9 @@ jobs:
         run: |
           APP=$(find build/Build/Products -maxdepth 2 -name "*.app" -type d | head -1)
           echo "app: $APP"
+          # The icon must reach the bundle, or the home screen shows a blank tile.
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName" "$APP/Info.plist"
+          test -f "$APP/Assets.car"
           rm -rf Payload && mkdir Payload
           cp -R "$APP" Payload/
           ipa="AlMauiza.ipa"
