@@ -115,12 +115,18 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
       down = m.actualBoundingBoxDescent
       ink = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || 0)
     }
-    const r = el.getBoundingClientRect()
-    const b = root.getBoundingClientRect()
+    // Layout offsets, not the on-screen box: in Hifz a word being revealed is still lowered and shrunk by its
+    // rising transition (.rp-hidden), and measuring that put the bubble below the line (owner, 10 Dec).
+    let left = 0
+    let top = 0
+    for (let p: HTMLElement | null = el; p && p !== root; p = p.offsetParent as HTMLElement | null) {
+      left += p.offsetLeft
+      top += p.offsetTop
+    }
     const h = Math.round(Math.max(up + down, size * 1.1) + 10)
-    const w = Math.round(Math.max(ink, r.width) + 16)
-    const x = Math.round(r.left - b.left + r.width / 2 - w / 2)
-    const y = Math.round(r.top - b.top + baseline - (up - down) / 2 - h / 2)
+    const w = Math.round(Math.max(ink, el.offsetWidth) + 16)
+    const x = Math.round(left + el.offsetWidth / 2 - w / 2)
+    const y = Math.round(top + baseline - (up - down) / 2 - h / 2)
     setBubble((p) => {
       const jumped = !!p && Math.abs(p.y - y) > size
       return { x, y, w, h, jump: jumped ? p!.jump + 1 : (p?.jump ?? 0), jumped }
