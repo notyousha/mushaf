@@ -34,7 +34,7 @@ export async function surahArtwork(view: SurahView, sub: string): Promise<string
     // Leave room under the baseline for kasras, as the player's tall line box does.
     ctx.fillText(view.name, SIZE / 2, SIZE * 0.53)
     ctx.direction = 'ltr'
-    ctx.font = `500 24px 'Instrument Sans', system-ui, sans-serif`
+    ctx.font = `500 24px 'Figtree', system-ui, sans-serif`
     ;(ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '5px'
     ctx.fillStyle = '#bfae8a'
     ctx.fillText(sub, SIZE / 2, SIZE * 0.53 + fs * 0.62 + 34)

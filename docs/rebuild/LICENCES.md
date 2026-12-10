@@ -28,7 +28,7 @@ Every third-party asset the rebuilt app ships, or might ship, and its terms. Sta
 | onnxruntime-web 1.30.0 (plain WASM build, self-hosted) | MIT | package.json, 9 Dec | Model runtime |
 | QPC V2 per-page glyph fonts (KFGQPC) | All rights reserved; free distribution, no modification (per `NOTICES.md`) | Not yet for V2 specifically | Phase 3 typography spike |
 | QUL datasets (mutashabihat, word-by-word, segments, tajweed script) | Varies per author; QUL code is MIT | FAQ says check each author | Per dataset, before use |
-| Instrument Sans, Instrument Serif (UI type, `src/v2/fonts/`) | SIL OFL 1.1, The Instrument Sans / Serif Project Authors; licence texts beside the files | Google Fonts, 9 Dec | 2.0 UI type, self-hosted, latin + latin-ext subsets |
+| Figtree, Newsreader (UI and display type, `src/v2/fonts/`; replaced Instrument Sans and Serif on 10 Dec) | SIL OFL 1.1, The Figtree Project Authors and The Newsreader Project Authors; licence texts beside the files | Google Fonts, 10 Dec | 2.0 UI type, self-hosted, latin + latin-ext subsets |
 | UI Arabic: Amiri, IBM Plex Sans Arabic (already in `public/fonts/`) | SIL OFL 1.1 | Existing `OFL.txt` | Arabic labels |
 | Montreal Forced Aligner + `mfa-quran-hafs` | MFA MIT; model Apache-2.0 | Model card, 9 Dec | Offline alignment spike only, never shipped |
 

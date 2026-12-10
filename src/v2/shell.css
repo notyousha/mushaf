@@ -2155,3 +2155,29 @@ a.h-count {
   font: 600 16px var(--font-ui);
   text-decoration: none;
 }
+
+/* Opening a screen: its sections rise into place one after another, quickly, once. Backwards fill only, so
+   nothing is left transformed afterwards (a transform would trap fixed-position children). */
+.h-wrap > *,
+.sh-pad > * {
+  animation: sh-rise 460ms var(--spring-glide) backwards;
+}
+.h-wrap > :nth-child(2), .sh-pad > :nth-child(2) { animation-delay: 40ms; }
+.h-wrap > :nth-child(3), .sh-pad > :nth-child(3) { animation-delay: 80ms; }
+.h-wrap > :nth-child(4), .sh-pad > :nth-child(4) { animation-delay: 120ms; }
+.h-wrap > :nth-child(5), .sh-pad > :nth-child(5) { animation-delay: 160ms; }
+.h-wrap > :nth-child(n + 6), .sh-pad > :nth-child(n + 6) { animation-delay: 200ms; }
+@keyframes sh-rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+/* Large serif titles: Newsreader's display cut, drawn a touch tighter as Apple tracks large type. */
+.sh-h1,
+.sh-h2,
+.tm-head h1 {
+  font-optical-sizing: auto;
+  letter-spacing: -0.012em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-wrap > *,
+  .sh-pad > * { animation: none; }
+}
