@@ -182,6 +182,18 @@ const TIMED: Record<string, { granularity: Granularity; load: () => Promise<Timi
  * route is forced alignment here, which is why scripts/align exists.
  */
 
+/*
+ * Every other data/timings-<id>.json, as the alignment workflow commits them:
+ * followed a verse at a time. Our own alignment is good to about half a second
+ * at the start of a verse, not yet at the word, so nothing found here is
+ * offered word by word until it is registered above with evidence.
+ */
+const FOUND = import.meta.glob<{ default: Timings }>('../../data/timings-*.json')
+for (const [path, load] of Object.entries(FOUND)) {
+  const id = path.slice(path.lastIndexOf('/timings-') + 9, -5)
+  if (!TIMED[id]) TIMED[id] = { granularity: 'ayah', load: () => load().then((m) => m.default) }
+}
+
 export const loadTimings = (reciterId: string) => {
   if (!timingCache.has(reciterId)) {
     const entry = TIMED[reciterId]
