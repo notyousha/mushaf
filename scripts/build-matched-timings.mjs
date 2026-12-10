@@ -38,6 +38,11 @@ const DATA = path.join(ROOT, 'data')
 const MATCHES = {
   budair: { qul: 43, who: 'Salah al-Budair' },
   'juhany-hafs': { qul: 162, who: 'Abdullah Awad al-Juhani' },
+  // Found 10 Dec 2026: the same quranicaudio.com files as ours, 0.000 s on
+  // every surah. Fares carries word segments on all 114; Al-Ajmy on 25 only,
+  // so he is verse-timed.
+  fares: { qul: 14, who: 'Fares Abbad' },
+  ajmy: { qul: 19, who: 'Ahmed ibn Ali al-Ajmy', granularity: 'ayah' },
 }
 
 /**
@@ -210,7 +215,7 @@ function judge({ ours, theirs, segs, verses, expected }) {
   return null
 }
 
-async function build(ourId, { qul, who }, catalog, surahMeta, verifyOnly) {
+async function build(ourId, { qul, who, granularity }, catalog, surahMeta, verifyOnly) {
   const reciter = catalog.reciters.find((r) => r.id === ourId)
   if (!reciter) throw new Error(`no reciter "${ourId}" in data/catalog.json`)
 
@@ -235,8 +240,20 @@ async function build(ourId, { qul, who }, catalog, surahMeta, verifyOnly) {
           .sort((a, b) => a - b)
           .map((ayah) => {
             const v = raw[`${ch}:${ayah}`]
-            const words = (v.segments || []).map((s) => s[1]).filter((n) => Number.isFinite(n))
-            return [ayah, words.length ? [...new Set(words)].sort((a, b) => a - b) : [v.time_from]]
+            // One start per word position, the first time it is said. A
+            // reciter who goes back over words 9-12 (2:33, Fares Abbad) gets a
+            // second run of segments for them; keeping both shifts every later
+            // word. De-duplicating by time instead would merge two words that
+            // happen to share a start.
+            const first = new Map()
+            for (const s of v.segments || [])
+              if (Number.isFinite(s[1]) && !first.has(s[0])) first.set(s[0], s)
+            // A skipped position (word 1 of 2:220, Fares Abbad) starts where the
+            // word before it was measured to end, or with the verse.
+            const words = []
+            for (let k = 1; k <= Math.max(0, ...first.keys()); k++)
+              words.push(first.get(k)?.[1] ?? (k === 1 ? v.time_from : first.get(k - 1)?.[2] ?? words[k - 2]))
+            return [ayah, words.length ? words : [v.time_from], v.time_from]
           })
         // QUL's As-Saffat for Al-Budair has verse 89 starting 79 ms before
         // verse 88 — a data-entry artefact, not a recitation that goes
@@ -261,7 +278,17 @@ async function build(ourId, { qul, who }, catalog, surahMeta, verifyOnly) {
 
   const kept = surahMeta.map((s) => s.surah).filter((ch) => !results[ch].skip)
   const dropped = surahMeta.map((s) => s.surah).filter((ch) => results[ch].skip)
-  const wordLevel = kept.length > 0 && kept.every((ch) => results[ch].words)
+  const wordLevel =
+    granularity !== 'ayah' && kept.length > 0 && kept.every((ch) => results[ch].words)
+  // A verse-timed file holds exactly one start per ayah: the verse's own.
+  for (const ch of kept) {
+    let prev = 0
+    results[ch].segs = results[ch].segs.map(([a, w, from]) => {
+      if (wordLevel) return [a, w]
+      prev = Math.max(prev, from ?? w[0])
+      return [a, [prev]]
+    })
+  }
 
   console.log(`\n${ourId}  <-  QUL ${qul} (${who})`)
   console.log(`  ${kept.length} surahs verified, ${dropped.length} dropped`)
