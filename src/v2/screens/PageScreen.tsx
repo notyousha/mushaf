@@ -5,7 +5,7 @@ import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timingGranulari
 import { ListenPill } from '../ListenPill'
 import { ReadingPage } from '../ReadingPage'
 import { QfPage } from '../QfPage'
-import { PAGES, SCRIPTS, indopakPageOf, loadQf, setScript, useScript } from '../qf'
+import { PAGES, SCRIPTS, loadQf, qfPageOf, setScript, useScript, type QfPage as QfData } from '../qf'
 import { toggleBookmark, useBookmarks } from '../bookmarks'
 import { TEST_KEY, readInOrder, recordFinished, recordSlip } from '../practice'
 import { GoTo } from './GoTo'
@@ -170,7 +170,8 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   const [qfFail, setQfFail] = useState(false)
   useEffect(() => setQfFail(false), [script, page])
   const onQfFail = useCallback(() => setQfFail(true), [])
-  const qfEd = mode === 'read' && script !== 'amiri' && !qfFail ? (script === 'indopak' ? 'indopak' : 'v4') : null
+  // Recite and Hifz take the King Fahd page too; IndoPak, a different pagination, stays on the Classic page there.
+  const qfEd = script !== 'amiri' && !qfFail && (mode === 'read' || script !== 'indopak') ? (script === 'indopak' ? 'indopak' : 'v4') : null
   // IndoPak paginates in 610 pages: it keeps its own page, and the app's page follows the ayah at its top.
   const [ip, setIp] = useState<number | null>(null)
   const ipPin = useRef<{ ip: number; page: number } | null>(null)
@@ -178,7 +179,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   useEffect(() => {
     if (qfEd !== 'indopak' || !topAyah || ipPin.current?.page === page) return
     let live = true
-    indopakPageOf(topAyah, Math.round((page * PAGES.indopak) / 604)).then(
+    qfPageOf('indopak', topAyah, Math.round((page * PAGES.indopak) / 604)).then(
       (n) => {
         if (!live) return
         ipPin.current = { ip: n, page }
@@ -191,7 +192,29 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
     }
   }, [qfEd, topAyah, page])
   const basmala = useMemo(() => (layout ? layout.pages[0].flatMap((l) => l.w).filter((w) => w[1]?.startsWith('1:1:')).map((w) => w[0]) : []), [layout])
-  const keys = useMemo(() => (lines ? lines.flatMap((l) => l.w.map((w) => w[1]).filter((k): k is string => !!k)) : []), [lines])
+  // The words on the page shown, line by line: the King Fahd print's own on its page (37 of its pages break differently
+  // from our layout), so Recite, Hifz and following expect exactly the words in front of the reader.
+  const [qfData, setQfData] = useState<QfData | null>(null)
+  useEffect(() => {
+    if (qfEd !== 'v4') return setQfData(null)
+    let live = true
+    loadQf('v4', page).then(
+      (p) => live && setQfData(p),
+      () => live && setQfFail(true),
+    )
+    return () => {
+      live = false
+    }
+  }, [qfEd, page])
+  const keyLines = useMemo(
+    () =>
+      qfEd === 'v4' && qfData?.n === page
+        ? qfData.rows.flatMap((r) => (r.kind === 'words' ? [r.words.flatMap((w) => (w.k ? [w.k] : []))] : []))
+        : (lines?.map((l) => l.w.map((w) => w[1]).filter((k): k is string => !!k)) ?? null),
+    [qfEd, qfData, page, lines],
+  )
+  const keys = useMemo(() => keyLines?.flat() ?? [], [keyLines])
+  const pageOf = useCallback((k: string) => pageForKey(k).then((p) => (qfEd === 'v4' && p ? qfPageOf('v4', k, p) : p)), [qfEd])
   const firstSurah = keys.length ? Number(keys[0].split(':')[0]) : null
   const lastSurah = keys.length ? Number(keys[keys.length - 1].split(':')[0]) : null
 
@@ -329,10 +352,10 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   // The voice reads on past this page: turn to where it is.
   useEffect(() => {
     if (!voiceKey || keys.includes(voiceKey)) return
-    void pageForKey(voiceKey).then((p) => {
+    void pageOf(voiceKey).then((p) => {
       if (p && p !== page) location.replace(`#/2/${mode}/${p}`)
     })
-  }, [voiceKey, keys, page, mode])
+  }, [voiceKey, keys, page, mode, pageOf])
 
   // Turn the page when the recitation moves past it.
   const turning = useRef('')
@@ -346,10 +369,10 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   useEffect(() => {
     if (!followKey || !player.playing || detached || keys.includes(followKey) || turning.current === followKey) return
     turning.current = followKey
-    void pageForKey(followKey).then((p) => {
+    void pageOf(followKey).then((p) => {
       if (p && p !== page) location.replace(`#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`)
     })
-  }, [followKey, keys, page, mode, player.playing, detached])
+  }, [followKey, keys, page, mode, player.playing, detached, pageOf])
 
   // Page turning: swipe as in a printed mushaf (the next page lies to the left), or arrow keys.
   const turn = (d: number) => {
@@ -383,8 +406,8 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
 
   // Hide by line: a swipe down uncovers the next line, as a card slid down a printed page.
   const nextLine = () => {
-    const line = lines?.find((l) => l.w.some((w) => w[1] && !shownAll?.has(w[1])))
-    if (line) setShown((s) => new Set([...s, ...line.w.map((w) => w[1]).filter((k): k is string => !!k)]))
+    const line = keyLines?.find((l) => l.some((k) => !shownAll?.has(k)))
+    if (line) setShown((s) => new Set([...s, ...line]))
   }
   const nextWord = () => {
     const k = keys.find((x) => !shownAll?.has(x))
@@ -618,6 +641,9 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             current={current}
             ayahNow={ayahNow}
             trail={trail}
+            marks={pageMarks}
+            shown={peek ? null : shownAll}
+            onWord={mode === 'read' ? undefined : onWord}
             onFail={onQfFail}
           />
         )}
@@ -678,7 +704,8 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
           const ayah = keys.filter((k) => k.startsWith(`${sa}:${aa}:`))
           const from = Math.max(0, ayah.indexOf(run[0]) - 3)
           const to = Math.min(ayah.length, ayah.indexOf(run[run.length - 1]) + 4)
-          const text = new Map(lines?.flatMap((l) => l.w).filter((x) => x[1]).map((x) => [x[1]!, x[0]] as [string, string]))
+          // From our layout, never the King Fahd data: this page and its neighbours, as the 1441 print moves some ayahs a page.
+          const text = new Map((layout?.pages.slice(Math.max(0, page - 2), page + 1) ?? []).flat().flatMap((l) => l.w).filter((x) => x[1]).map((x) => [x[1]!, x[0]] as [string, string]))
           return (
             <div className="pg-why pglass" role="dialog" aria-label={`${title}, ${sa}:${aa}`} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
               <div className="pg-why-head">

@@ -149,20 +149,23 @@ export function paletteOf(n: number, tajweed: boolean, tone: 'light' | 'dark' | 
   return name
 }
 
-/** Verse keys in reading order, for the IndoPak page search. */
+/** Verse keys in reading order, for the page search. */
 const order = (k: string) => {
   const [s, a] = k.split(':').map(Number)
   return s * 1000 + a
 }
 
-/** The IndoPak page holding an ayah: start from the proportional guess and step, usually one or two loads. */
-export async function indopakPageOf(key: string, guess: number): Promise<number> {
+/**
+ * The page of this edition holding an ayah: start from a guess and step, usually one or two loads. IndoPak has
+ * its own 610 pages; the King Fahd 1441 print breaks 37 of its 604 pages differently from our layout.
+ */
+export async function qfPageOf(ed: Edition, key: string, guess: number): Promise<number> {
   const want = order(key)
-  let n = Math.min(PAGES.indopak, Math.max(1, guess))
+  let n = Math.min(PAGES[ed], Math.max(1, guess))
   for (let i = 0; i < 12; i++) {
-    const p = await loadQf('indopak', n)
+    const p = await loadQf(ed, n)
     if (want < order(p.first) && n > 1) n--
-    else if (want > order(p.last) && n < PAGES.indopak) n++
+    else if (want > order(p.last) && n < PAGES[ed]) n++
     else return n
   }
   return n

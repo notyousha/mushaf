@@ -1,4 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { Mark } from './ReadingPage'
 import { bismillahOf, familyOf, loadQf, namesFont, paletteOf, type Edition, type QfPage as Page, type QfWord } from './qf'
 
 /** Read by screen readers, out of the line's flow so it never moves a word. */
@@ -15,14 +16,26 @@ type Props = {
   ayahNow?: string | null
   /** Where the reading began on this page: words from here to the bubble take the read colour, the rest grey (as ReadingPage). */
   trail?: string | null
+  /** Recite and Hifz, as on the Classic page: marked words, the words shown (null: all), and a tap on a word. */
+  marks?: Record<string, Mark>
+  shown?: Set<string> | null
+  onWord?: (key: string) => void
   onFail: () => void
+}
+
+const NO_MARKS: Record<string, Mark> = {}
+/* The mark colours of tokens.css (light and gold paper) and shell.css .pg-dim (dark), as palette colours:
+   CSS colour cannot reach the V4 colour glyphs. Keep in step with those tokens. */
+const MARK_INK: Record<'light' | 'dark', Record<Exclude<Mark, 'next'>, string>> = {
+  light: { mistake: '#c62828', harakat: '#8a6400', tajweed: '#b86a00', unsure: '#9a938a' },
+  dark: { mistake: '#ff6f61', harakat: '#ffd23f', tajweed: '#f2a43a', unsure: '#8f8b84' },
 }
 
 /**
  * One printed page, whole on the screen: fifteen lines spread over the height available, the type sized
  * so the longest line fills the width, every line justified as printed. Never scrolls.
  */
-export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, current = null, ayahNow = null, trail = null, onFail }: Props) {
+export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, current = null, ayahNow = null, trail = null, marks = NO_MARKS, shown = null, onWord, onFail }: Props) {
   const [data, setData] = useState<{ page: Page; bism: QfWord[] } | null>(null)
   const [fs, setFs] = useState(0)
   const box = useRef<HTMLDivElement>(null)
@@ -123,14 +136,20 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
     const now = !!w.k && w.k === current
     const read = (at !== undefined && from !== undefined && to !== undefined && at >= from && at < to) || (!!w.k && !!ayahNow && !current && w.k.startsWith(`${ayahNow}:`))
     const ahead = !now && !read && from !== undefined && to !== undefined
+    const mark = w.k ? marks[w.k] : undefined
+    const hidden = !!shown && !!w.k && !shown.has(w.k)
+    const markInk = mark && mark !== 'next' ? MARK_INK[tone === 'dark' ? 'dark' : 'light'][mark] : null
+    const tint = markInk ?? (read ? readInk : null)
     return (
       <span
         key={i}
         data-k={w.k}
         data-t={w.t || undefined}
         aria-hidden="true"
-        className={ahead ? 'qf-ahead' : undefined}
-        style={read ? (ed === 'v4' ? { fontPalette: paletteOf(n, tajweed, tone, readInk, bg) } : { color: readInk }) : undefined}
+        className={`qf-w${ahead ? ' qf-ahead' : ''}${mark ? ` rp-${mark}` : ''}${shown && w.k ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}${onWord && w.k ? ' qf-tap' : ''}`}
+        // A mark inks every letter, tajweed colours included; the read colour leaves the tajweed colours.
+        style={tint ? (ed === 'v4' ? { fontPalette: paletteOf(n, tajweed && !markInk, tone, tint, bg) } : { color: tint }) : undefined}
+        onClick={onWord && w.k ? () => onWord(w.k!) : undefined}
       >
         {w.g}
       </span>
@@ -173,7 +192,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
           )
         const text = r.words.map((w) => w.t).filter(Boolean).join(' ')
         return (
-          <div key={i} data-row={i} className={`qf-row qf-line${short.includes(i) ? ' qf-centre' : ''}`} style={fam(n)}>
+          <div key={i} data-row={i} className={`qf-row qf-line${short.includes(i) ? ' qf-centre' : ''}${shown ? ' qf-ruled' : ''}`} style={fam(n)}>
             <span style={SPOKEN}>{text}</span>
             {r.words.map(word)}
           </div>

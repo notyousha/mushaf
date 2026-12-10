@@ -334,6 +334,46 @@
   opacity: 0.46;
   transition: opacity 300ms ease;
 }
+/* Recite and Hifz on the King Fahd page: the mark lines of the Classic page, under the glyphs. */
+.qf-w {
+  position: relative;
+}
+.qf-tap {
+  cursor: pointer;
+}
+.qf-w::after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 6%;
+  border-bottom: 2px solid currentColor;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+}
+.qf-w.rp-next::after {
+  opacity: 0.28;
+}
+.qf-w.rp-mistake::after,
+.qf-w.rp-harakat::after {
+  border-bottom-style: dotted;
+  opacity: 0.85;
+  transform-origin: right;
+  animation: rp-ink 420ms var(--spring-glide, ease-out) both;
+}
+.qf-w.rp-hidden::after {
+  display: none;
+}
+.qf-ruled {
+  border-bottom: 1px solid var(--paper-rule, rgba(128, 128, 128, 0.2));
+}
+@media (prefers-reduced-motion: reduce) {
+  .qf-w.rp-mistake::after,
+  .qf-w.rp-harakat::after {
+    animation: none;
+  }
+}
 .qf .qf-name {
   display: flex;
   font-size: inherit;
