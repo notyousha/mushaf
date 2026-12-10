@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import lineGaps from '../../data/line-gaps.json'
 import surahMeta from '../../data/surahs.json'
 import type { Line } from '../mushaf/data'
 import './reading.css'
@@ -18,7 +19,7 @@ type Props = {
   onWord?: (key: string) => void
   /** Light ink on a dark page, for hidden mode. */
   night?: boolean
-  /** Text size in px; lines are 2.1 times it, so harakat above and below never meet. */
+  /** Text size in px; rows are LINE_EM times it apart, with a little more where two rows' harakat would meet. */
   base?: number
   /** Following a live voice: the bubble keeps up with speech instead of gliding at reading pace. */
   quick?: boolean
@@ -32,6 +33,13 @@ type Props = {
 const META = surahMeta as { surah: number; name: string }[]
 const BASE = 20 // px, matches --t-quran
 const GAP = 6 // minimum px between words, so harakat never touch
+/*
+ * Rows sit 2.5em apart: Amiri Quran draws its marks high and low, and at the old 2.1em one row pair in
+ * five touched (shaped and measured over all 604 pages, scripts/line-gaps.py). The 2.4% that would
+ * still touch at 2.5em get their own extra room from data/line-gaps.json, keyed by the page's first word.
+ */
+export const LINE_EM = lineGaps.line
+const GAPS = lineGaps.gaps as Record<string, Record<string, number>>
 // The surah band's cartouche: the name's room, as a share of the band's width (its straight inner run, 0.41).
 const CARTOUCHE = 0.4
 
@@ -70,7 +78,10 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
     const i = order.get(k)!
     return i === to ? ' rp-now' : i >= from && i < to ? ' rp-read' : ' rp-ahead'
   }
-  const LINE = Math.round(base * 2.1)
+  const LINE = Math.round(base * LINE_EM)
+  const first = page.flatMap((l) => l.w).find((w) => w[1])?.[1]
+  const room = (first && GAPS[first]) || {}
+  const above = (n: number) => (room[n] ? Math.round(room[n] * base) : undefined)
   const [fit, setFit] = useState<Record<number, number>>({})
   const [bubble, setBubble] = useState<{ x: number; y: number; w: number; h: number; jump: number; jumped: boolean } | null>(null)
   const [fontsReady, setFontsReady] = useState(false)
@@ -170,7 +181,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
         const size = Math.min(fit[r.n] ?? base, base)
         if (r.kind === 'header')
           return (
-            <div key={r.n} className="rp-line rp-header" data-line={r.n} style={{ height: LINE }} dir="rtl">
+            <div key={r.n} className="rp-line rp-header" data-line={r.n} style={{ height: LINE, marginTop: above(r.n) }} dir="rtl">
               <span>سورة {META.find((s) => s.surah === r.surah)?.name ?? ''}</span>
             </div>
           )
@@ -181,7 +192,7 @@ export function ReadingPage({ page, basmala, current, marks = {}, shown = null, 
             key={r.n}
             className={`rp-line${short ? ' rp-short' : ''}${shown && r.kind === 'text' ? ' rp-ruled' : ''}`}
             data-line={r.n}
-            style={{ height: LINE, lineHeight: `${LINE}px`, fontSize: size }}
+            style={{ height: LINE, lineHeight: `${LINE}px`, fontSize: size, marginTop: above(r.n) }}
             dir="rtl"
           >
             {words.map(([t, k], i) => {
