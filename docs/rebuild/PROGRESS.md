@@ -95,6 +95,15 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - Search: English meaning (Saheeh International via Tanzil, licensed for this free app), 20 results, each opening its page.
 - Not done: the surah name flying into the page title (only the photo transition is built).
 
+### King Fahd page, 10 December
+
+- Mushaf reading has a Script choice (page panel): King Fahd (default), Tajweed, IndoPak, Classic (the Amiri page). The first three load online from the Quran Foundation: page words from `api.qurancdn.com/api/qdc` (mushaf 19 = QCF V4 1441 Madani, 6 = IndoPak 15-line, 610 pages) and fonts from `verses.quran.foundation`. Code: `src/v2/qf.ts`, `src/v2/QfPage.tsx`.
+- The whole page fits one screen: 15 equal rows between bar and dock, type sized so the widest line fills the width. V4 palettes are inked to the paper (plain inks the medallions too). IndoPak keeps its own page number and moves the app's page to the ayah at its top.
+- CSP and `privacy.html` list the two hosts. Offline falls back to Classic per page. Nothing is cached by the app or the service worker.
+- **Owner step:** create a Quran Foundation Developer Console account; then fonts may be cached for offline and the online loading can go (credit line already in the panel).
+- Unverified: CI's WebKit (Linux) ignores CSS `font-palette`, so its iPhone shots show the font's default tajweed colours; Chrome shows the palettes correctly. The Quran Foundation's guide lists Safari as supporting them; check on a real iPhone.
+- Also: the reading bubble sat near the top of the page since the margin-marks change (lines became positioned); fixed by summing offsets to the page. Reciters now open straight on their fullest studio recording, with a switcher when there are several.
+
 ### Speed and design pass, 10 December
 
 - Start-up no longer loads the 2.6 MB layout (surah start pages come from the divisions table, checked equal on all 114); the layout loads on pointerdown on anything that opens a page.
