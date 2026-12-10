@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { lsKey } from '../../storage/ns'
 import { loadLayout, loadTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
@@ -23,6 +23,15 @@ const PAPERS = [
   { id: 'black', label: 'Black', bg: '#000000', ink: '#e3ded4', dim: true },
 ] as const
 type PaperId = (typeof PAPERS)[number]['id']
+
+// A laptop or desktop window: wide enough for two pages side by side.
+const WIDE = '(min-width: 1100px)'
+const subscribeWide = (f: () => void) => {
+  const q = matchMedia(WIDE)
+  q.addEventListener('change', f)
+  return () => q.removeEventListener('change', f)
+}
+const isWide = () => typeof matchMedia !== 'undefined' && matchMedia(WIDE).matches
 
 /**
  * One printed page, three ways: reading (the bubble follows a word-timed
@@ -66,6 +75,11 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   useEffect(() => setShown(new Set()), [page, mode])
 
   const lines = layout?.pages[page - 1] ?? null
+  // Reading on a wide screen shows the open mushaf: the odd page on the right, the even page on the left.
+  const wide = useSyncExternalStore(subscribeWide, isWide, () => false)
+  const spread = wide && mode === 'read'
+  const partner = spread ? (page % 2 ? page + 1 : page - 1) : 0
+  const partnerLines = partner >= 1 && partner <= 604 ? (layout?.pages[partner - 1] ?? null) : null
   const basmala = useMemo(() => (layout ? layout.pages[0].flatMap((l) => l.w).filter((w) => w[1]?.startsWith('1:1:')).map((w) => w[0]) : []), [layout])
   const keys = useMemo(() => (lines ? lines.flatMap((l) => l.w.map((w) => w[1]).filter((k): k is string => !!k)) : []), [lines])
   const firstSurah = keys.length ? Number(keys[0].split(':')[0]) : null
@@ -140,7 +154,9 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
 
   // Page turning: swipe as in a printed mushaf (the next page lies to the left), or arrow keys.
   const turn = (d: number) => {
-    const p = Math.min(604, Math.max(1, page + d))
+    // A spread turns a whole opening: from the right-hand (odd) page of this one to that of the next.
+    const from = spread && page % 2 === 0 ? page - 1 : page
+    const p = Math.min(604, Math.max(1, from + d * (spread ? 2 : 1)))
     if (p !== page) location.hash = `#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`
   }
   const swipe = useRef<{ x: number; y: number } | null>(null)
@@ -176,7 +192,9 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
   return (
     <div className={`pg pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}`} data-paper={night ? undefined : paper}>
       <div
-        className="pg-page"
+        className={`pg-page${partnerLines ? ' pg-spread' : ''}`}
+        dir={partnerLines ? 'rtl' : undefined}
+        style={partnerLines ? { flexDirection: page % 2 ? 'row' : 'row-reverse' } : undefined}
         onPointerDown={(e) => {
           swipe.current = { x: e.clientX, y: e.clientY }
           closePanel()
@@ -204,6 +222,21 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
             trail={trail}
           />
         )}
+        {lines && partnerLines && (
+          <ReadingPage
+            key={`${partner}-${size}`}
+            page={partnerLines}
+            basmala={basmala}
+            current={current}
+            marks={{}}
+            shown={null}
+            night={night}
+            base={size}
+            quick={false}
+            // The trail belongs to the page it began on; the partner page only shows the word being read, if it is there.
+            trail={current && partnerLines.some((l) => l.w.some((w) => w[1] === current)) ? (partnerLines.flatMap((l) => l.w).find((w) => w[1]?.startsWith(`${current.split(':')[0]}:`))?.[1] ?? current) : null}
+          />
+        )}
       </div>
 
       <div className={`pg-bar ${night ? 'g g-B' : 'pglass'}`}>
@@ -218,7 +251,7 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
               <b>{name}</b>
               <span>
                 {follows && <i className="pg-live" />}
-                Page {page}
+                {partnerLines ? `Pages ${Math.min(page, partner)}–${Math.max(page, partner)}` : `Page ${page}`}
                 {follows ? ` · following ${player.now!.reciter.nameEn}` : ''}
               </span>
             </>

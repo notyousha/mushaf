@@ -1682,8 +1682,9 @@ a.h-count {
 .shell.docked::after {
   content: '';
   position: fixed;
-  left: 0;
-  right: 0;
+  /* Past the window's sides: a backdrop blur that ends at the edge samples beyond it and glows white there. */
+  left: -40px;
+  right: -40px;
   bottom: 0;
   height: calc(env(safe-area-inset-bottom) + 132px);
   z-index: 3;
@@ -1702,8 +1703,8 @@ a.h-count {
 .pg-mode-recite::after {
   content: '';
   position: fixed;
-  left: 0;
-  right: 0;
+  left: -40px;
+  right: -40px;
   bottom: 0;
   height: calc(env(safe-area-inset-bottom) + 110px);
   z-index: 4;
@@ -1789,4 +1790,90 @@ a.h-count {
 /* Recognition status (downloading, ready, errors): stays until the state changes, unlike the passing hint. */
 .pg-note.pg-status {
   animation: none;
+}
+
+/*
+ * Wide windows (a laptop or desktop browser). The phone layout is a single 560px column; here the
+ * library and home use the width, rows that scroll sideways on a phone wrap into grids (a mouse has
+ * no sideways swipe), fields and segmented controls keep a readable width, and the Mushaf opens as
+ * a two-page spread (PageScreen.tsx).
+ */
+@media (min-width: 1024px) {
+  .sh-main {
+    max-width: 1120px;
+  }
+  .sh-pad,
+  .h-wrap {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+  .h-place {
+    height: 240px;
+  }
+  .h-row,
+  .fd-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .fd-strip {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    row-gap: 18px;
+  }
+  .h-studio,
+  .fd-face {
+    width: auto;
+  }
+  .h-studio-tile {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .fd-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+  .fd-years {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+  .sh-input,
+  .fd-search,
+  .fd-seg,
+  .tm-seg,
+  .sh-seg,
+  .sh-seg2 {
+    max-width: 560px;
+  }
+  /* Long lists read in two columns instead of one long scroll. */
+  .sh-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+  /* The open mushaf: two pages with a spine between them. */
+  .pg-page.pg-spread {
+    max-width: 1180px;
+    display: flex;
+    align-items: flex-start;
+    gap: 64px;
+    background: linear-gradient(90deg, transparent calc(50% - 32px), color-mix(in srgb, var(--paper-ink, #000) 7%, transparent) 50%, transparent calc(50% + 32px));
+  }
+  .pg-spread > .rp {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* A pointer that hovers: say what is clickable before the click. */
+@media (hover: hover) and (pointer: fine) {
+  .press {
+    transition: filter 160ms ease;
+  }
+  .press:hover {
+    filter: brightness(1.12);
+  }
+  .sh-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
 }
