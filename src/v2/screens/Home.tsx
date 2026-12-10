@@ -4,7 +4,7 @@ import { PLACES, surahSeconds, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import type { Person } from '../people'
-import { surahOfPage } from '../../mushaf/divisions'
+import { surahOfPage, surahPage } from '../../mushaf/divisions'
 import { TEST_KEY, finishedPages, usePractice } from '../practice'
 import { useTilt } from '../tilt'
 import { LAST_PRACTICE_KEY } from './PageScreen'
@@ -20,6 +20,28 @@ function secondsOf(r: Reciter, surah: number): number | null {
   const place = placeOf(r.id)
   const y = yearOf(r.id)
   return place && y ? surahSeconds(place, y, surah) : null
+}
+
+/**
+ * The greeting through the year: Ramadan, the ten days of Dhul Hijjah, Eid, and Friday's Al-Kahf.
+ * Dates are Umm al-Qura's, which can differ by a day from a local sighting, so nothing here names a day number.
+ */
+function seasonOf(d: Date): { text: string; link?: string; href?: string } | null {
+  let month = 0
+  let day = 0
+  try {
+    for (const p of new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' }).formatToParts(d)) {
+      if (p.type === 'month') month = Number(p.value)
+      if (p.type === 'day') day = Number(p.value)
+    }
+  } catch {
+    return null
+  }
+  if (month === 9) return { text: 'Ramadan Mubarak.', link: 'Taraweeh from Makkah', href: '#/2/library/makkah' }
+  if (month === 10 && day <= 3) return { text: 'Eid Mubarak.' }
+  if (month === 12 && day <= 10) return { text: 'The first ten days of Dhul Hijjah.' }
+  if (d.getDay() === 5) return { text: 'Friday.', link: 'Read Al-Kahf', href: `#/2/mushaf/${surahPage(18)}` }
+  return null
 }
 
 export function Home({
@@ -40,6 +62,7 @@ export function Home({
   const places = useRef<HTMLDivElement>(null)
   useTilt(places)
   const prac = usePractice()
+  const season = seasonOf(new Date())
   const testMe = () => {
     const all = finishedPages()
     const p = all[Math.floor(Math.random() * all.length)]
@@ -89,7 +112,20 @@ export function Home({
         </div>
       </header>
 
-      <p className="h-greet">As-salāmu ʿalaykum.{m ? ' Pick up where you left off.' : ''}</p>
+      <p className="h-greet">
+        {season ? (
+          <>
+            {season.text}{' '}
+            {season.href && (
+              <a href={season.href} className="h-season">
+                {season.link}
+              </a>
+            )}
+          </>
+        ) : (
+          <>As-salāmu ʿalaykum.{m ? ' Pick up where you left off.' : ''}</>
+        )}
+      </p>
 
       {resume && rr && m && (
         <button className="h-resume press" onClick={() => onResume(rr, resume.surah, resume.seconds)}>

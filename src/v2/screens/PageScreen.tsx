@@ -440,6 +440,13 @@ export function PageScreen({ mode, page, player }: { mode: Mode; page: number; p
           else if (mode === 'hifz' && !(e.target as Element).closest('.rp-mistake, .rp-harakat')) nextWord()
         }}
       >
+        {!lines && (
+          <div className="pg-skel" aria-label="Loading the page" role="status">
+            {Array.from({ length: 15 }, (_, i) => (
+              <i key={i} style={{ animationDelay: `${i * 40}ms` }} />
+            ))}
+          </div>
+        )}
         {lines && (
           <ReadingPage
             key={`${page}-${size}`}
