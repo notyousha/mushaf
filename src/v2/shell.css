@@ -3508,4 +3508,9 @@ html.is-native .shell .sh-main {
     --pg-bottom: 140px;
     padding-bottom: calc(env(safe-area-inset-bottom) + 140px);
   }
+  /* A phone on its side has room for about 200 pt of page: fifteen lines there are too small to read, so
+     the printed page keeps a readable height and scrolls, as Books does on its side. */
+  .shell.on-page .qf {
+    --qf-h: max(540px, calc(100dvh - env(safe-area-inset-top) - 86px - env(safe-area-inset-bottom) - var(--pg-bottom, 120px)));
+  }
 }
