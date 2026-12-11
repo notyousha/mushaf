@@ -293,6 +293,10 @@
 }
 
 /* The King Fahd page (QfPage.tsx): the whole page on one screen, fifteen equal rows between the bar and the dock. */
+.qf > .qf-row {
+  width: min(100%, var(--qf-w, 100%));
+  justify-self: center;
+}
 .qf {
   position: relative;
   isolation: isolate;

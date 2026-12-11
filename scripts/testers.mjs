@@ -143,6 +143,8 @@ for (const p of PERSONAS) {
     console.log(p.id, id, Date.now() - t0, 'ms')
   }
   // The walk-through: tap the page and the bars go; tap again and they come back.
+  page.on('crash', () => console.log(p.id, 'walk: the page crashed'))
+  page.on('pageerror', (e) => console.log(p.id, 'walk: page error', String(e).slice(0, 200)))
   try {
     await page.goto('about:blank')
     await page.goto(origin + '#/2/mushaf/604', { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {})

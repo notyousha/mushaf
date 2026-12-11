@@ -38,9 +38,6 @@ const MARK_INK: Record<'light' | 'dark', Record<Exclude<Mark, 'next'>, string>> 
 export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, current = null, ayahNow = null, trail = null, marks = NO_MARKS, shown = null, onWord, onFail }: Props) {
   const [data, setData] = useState<{ page: Page; bism: QfWord[] } | null>(null)
   const [fs, setFs] = useState(0)
-  // When the height, not the width, sets the type (a phone on its side), the lines keep their printed
-  // width and the page centres, instead of the words spreading across the whole screen.
-  const [pad, setPad] = useState(0)
   const box = useRef<HTMLDivElement>(null)
   const widest = useRef(0)
   // Lines well short of the widest (a surah's last line, the opening pages) sit centred, as printed.
@@ -89,9 +86,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
     }
     const fit = () => {
       const rowH = el.clientHeight / 15
-      const size = Math.min((el.clientWidth * 100) / widest.current, rowH / 1.55)
-      setFs(size)
-      setPad(Math.max(0, Math.floor((el.clientWidth - (widest.current * size) / 100) / 2) - 1))
+      setFs(Math.min((el.clientWidth * 100) / widest.current, rowH / 1.55))
     }
     fit()
     const ro = new ResizeObserver(fit)
@@ -173,7 +168,10 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
     <div
       ref={box}
       className={`qf rp-quick qf-${ed}${fs ? '' : ' qf-measure'}${rows.length < 15 ? ' qf-short' : ''}`}
-      style={{ fontSize: fs || 100, color: ink, boxSizing: 'border-box', paddingInline: pad }}
+      // --qf-w: the lines' printed width at this size. Where the height sets the type (a phone on its side)
+      // the rows keep it and centre, instead of the words spreading across the screen. The box itself keeps
+      // its size, so this never feeds back into the measuring above.
+      style={{ fontSize: fs || 100, color: ink, ['--qf-w' as string]: fs ? `${Math.ceil((widest.current * fs) / 100) + 2}px` : undefined }}
       dir="rtl"
       lang="ar"
     >
