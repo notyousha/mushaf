@@ -104,8 +104,8 @@ export const ICONS = {
   Hifz: 'M12 3 3 8l9 5 9-5zM3 13l9 5 9-5',
   Library: 'M5 4v16M10 4v16M15 4.5l4 15',
   Listen: 'M4 16v-3.5a8 8 0 0 1 16 0V16M4 15h3v5H5a1 1 0 0 1-1-1zM20 15h-3v5h2a1 1 0 0 0 1-1z',
-  // A dome on its drum, with the finial: the Haramain.
-  Haramain: 'M6 20v-7.5a6 6 0 0 1 12 0V20M3.5 20h17M12 6.5V3.5M10.8 4.2h2.4',
+  // The Haramain: a pointed dome on its drum, its finial, and a minaret beside it (a lone dome read as a bell).
+  Haramain: 'M3 20h18M5 20v-5h10v5M5.5 15c0-3 2.2-4.6 4.5-6.5 2.3 1.9 4.5 3.5 4.5 6.5M10 8.5V6.5M18.5 20V8M17.3 8h2.4M18.5 8l0-2.5',
 }
 
 /**
