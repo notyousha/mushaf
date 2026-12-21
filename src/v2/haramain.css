@@ -1318,10 +1318,29 @@ html[data-v2-theme='light'] .hs-card {
   }
 }
 
-/* The page's column stays readable (.sh-main caps it), but its ground reaches the window's edges: a shadow
-   the size of the screen, clipped to the page's own height, so a wide window shows no darker bars beside it.
-   overflow: clip on .hr does not clip its own shadow, and a shadow never adds scrolling. */
-.hr {
-  box-shadow: 0 0 0 100vmax var(--ground);
-  clip-path: inset(0 -100vmax);
+/* The page's column stays readable (.sh-main caps it), but its ground and glow reach the window's edges, so a
+   wide window shows no bars beside the column: the window itself takes the ground's colour, .hr is
+   see-through and clips only top and bottom, and the glow spans the full width. */
+html:has(.v2 .hr) {
+  background: #0a1210;
+}
+html[data-v2-theme='light']:has(.v2 .hr) {
+  background: #f4eee2;
+}
+html[data-v2-theme='light']:has(.v2 .hr[data-city='md']) {
+  background: #eef0e4;
+}
+body:has(.v2 .hr) {
+  overflow-x: clip;
+}
+.v2 .hr {
+  background: transparent;
+  overflow-x: visible;
+  overflow-y: clip;
+}
+.hr-glow {
+  left: 50%;
+  right: auto;
+  width: 100vw;
+  translate: -50% 0;
 }
