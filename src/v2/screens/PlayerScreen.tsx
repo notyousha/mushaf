@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PLACES } from '../../catalog/mosques'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, type Layout, type Timings } from '../../mushaf/data'
 import { Glass } from '../glass'
@@ -46,6 +46,31 @@ const sleepLabel = (s: Sleep) => (!s ? 'Sleep' : s.kind === 'surah' ? 'Surah end
 
 export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (surah: number) => number | null }) {
   const { now, playing, time } = player
+  // The keyboard, for the website: space plays and pauses, the arrows go to the previous and next surah, and
+  // with Shift they skip 10 s. Not while typing, and not with Ctrl, Alt or Cmd (the browser's own shortcuts).
+  const keys = useRef(player)
+  keys.current = player
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const p = keys.current
+      const t = e.target as HTMLElement | null
+      if (!p.now || e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]')) return
+      if (e.key === ' ' && !t?.closest('button, a')) {
+        e.preventDefault()
+        p.toggle()
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const back = e.key === 'ArrowLeft'
+        e.preventDefault()
+        if (e.shiftKey) p.seek(Math.max(0, Math.min(p.time.d || 0, p.time.t + (back ? -10 : 10))))
+        else {
+          const to = back ? p.near.prev : p.near.next
+          if (to) void p.play(p.now.reciter, to.surah)
+        }
+      }
+    }
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  }, [])
   if (!now) {
     return (
       <div className="pl pl-empty">
