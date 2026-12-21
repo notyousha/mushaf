@@ -11,8 +11,15 @@ import surahMeta from '../../data/surahs.json' with { type: 'json' }
 const FEED = 'https://www.blogger.com/feeds/2770201362269837489/posts/default'
 // Quran.com's mirror since about 2023; archive.org before. Nothing else is handed to the app.
 const AUDIO = /^https:\/\/(mirrors\.quranicaudio\.com\/haramain|archive\.org\/download)\/[\w\-./%']+\.mp3$/i
+/** A month's number (1-12) from its name or a short form of it ("Mar", "Sept"), else 0. */
+const monthNo = (w) => {
+  const k = w.toLowerCase()
+  return MONTHS.findIndex((m) => m === k || (k.length >= 3 && m.startsWith(k))) + 1
+}
+const ymd = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(Number(d)).padStart(2, '0')}`
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
-const PRAYERS = ['fajr', 'maghrib', 'isha', 'jumuah']
+// The order a day is prayed in; the blog posts Fajr, Maghrib, Isha, Jumu'ah, and in Ramadan Taraweeh and Tahajjud.
+export const PRAYERS = ['fajr', 'eid', 'dhuhr', 'jumuah', 'asr', 'maghrib', 'isha', 'taraweeh', 'tahajjud']
 
 /**
  * A surah name as the blog writes it, reduced so its many spellings meet ours: Al-Taubah, At-Tawbah and
@@ -64,17 +71,22 @@ const text = (html) =>
     .trim()
 
 /** One post as a prayer, or null when it is not one we can play under a surah's name. */
-export function parsePost(title, html) {
+export function parsePost(title, html, published = '') {
   // "Makkah Fajr - 10th December 2026" now; "4th Ramadan 1441 ~ 26th April 2020" before, the mosque and prayer then only in the body.
-  const d = [...title.matchAll(/(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)\s+(\d{4})/gi)].find((m) => MONTHS.includes(m[2].toLowerCase()))
-  if (!d) return null
-  const date = `${d[3]}-${String(MONTHS.indexOf(d[2].toLowerCase()) + 1).padStart(2, '0')}-${String(Number(d[1])).padStart(2, '0')}`
+  // In Ramadan 1446 the titles had only the Hijri date ("Makkah 'Isha - 27th Ramadan 1446"), placed by the day it was posted.
+  // In Ramadan 1447: "Makkah Isha - 13th Ramadan - 1st Mar 2026".
+  const d = [...title.matchAll(/(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)\s+(\d{4})/gi)].find((m) => monthNo(m[2]))
+  const h = !d && published ? /(\d{1,2})(?:st|nd|rd|th)?\s+rama[dz]h?an\s+(14\d\d)/i.exec(title) : null
+  const date = d
+    ? ymd(d[3], monthNo(d[2]), d[1])
+    : h && hijriDay(Number(h[2]), 9, Number(h[1]), published)
+  if (!date) return null
   const body = text(html)
   const t = /\b(makkah|madeenah|madinah|madina)\s+'?(fajr|maghrib|isha|jumu'?ah)\b/i.exec(`${title} ${body}`)
   if (!t) return null
   // In brackets since about 2010; before that, the words between the prayer and the imam.
   const passage = (/\(([^)]*)\)/.exec(body)?.[1] ?? /\b(?:fajr|maghrib|isha|jumu'?ah)\b\s*(.*?)\s*,?\s*Sheikh\b/i.exec(body)?.[1] ?? '').trim()
-  const surahs = [...new Set(passage.split(/&|,|\band\b/).map(surahOf).filter((s) => s !== null))]
+  const surahs = [...new Set(passage.split(/&|,|\band\b|\bthrough\b|\bto\b/).map(surahOf).filter((s) => s !== null))]
   const url = (html.match(/https?:\/\/[^"'<>\s]+\.mp3/gi) ?? []).map((u) => u.replace(/^http:\/\//, 'https://').replace('://www.archive.org/', '://archive.org/')).filter((u) => AUDIO.test(u))
     .sort((x, y) => /32kbps/i.test(x) - /32kbps/i.test(y))[0] // the 128 kbps copy when the post offers both
   // A Jumu'ah khutbah, or a post with its passage left blank, has no surah to play it under: left out rather than mislabelled.
@@ -91,6 +103,76 @@ export function parsePost(title, html) {
   }
 }
 
+const HIJRI = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' })
+/** A Gregorian day as Umm al-Qura [year, month, day]. */
+export function hijriOf(date) {
+  const parts = HIJRI.formatToParts(new Date(`${date}T12:00:00Z`))
+  const n = (t) => Number(parts.find((x) => x.type === t)?.value)
+  return [n('year'), n('month'), n('day')]
+}
+
+/**
+ * The evening a Ramadan night is prayed: night 12 of 1446 is the night before 12 Ramadan, so the evening of the
+ * day whose Hijri date is 11 Ramadan. Found by walking back from the day it was posted, which is that evening or
+ * up to a few days after.
+ */
+export function nightDate(year, night, published) {
+  const d = hijriDay(year, 9, night, published)
+  return d && iso(day(d) - 86400e3)
+}
+
+/** The Gregorian day of a Hijri one, walking back from a later day (a post's publication) at most 60 days. */
+export function hijriDay(year, month, date, published) {
+  let t = day(published.slice(0, 10))
+  for (let i = 0; i < 60; i++, t -= 86400e3) {
+    const [y, m, d] = hijriOf(iso(t))
+    if (y === year && m === month && d === date) return iso(t)
+    if (y < year || (y === year && m < month)) break
+  }
+  return null
+}
+
+/**
+ * A Ramadan night's post ("Makkah Taraweeh 1446 - Night 12"): one prayer a part, each with its own imam, passage
+ * and audio ("1st 6 Rakah led by Sheikh Baleelah, Surah A'raaf: Ayaah 142-200"). The copy with the takbeer is
+ * taken, as it was prayed. A part with no passage written yet is left out, as other posts are.
+ */
+export function parseNight(title, html, published) {
+  // "Makkah Taraweeh 1446 - Night 12" (1446), "Makkah Taraweeh - Night 13 ~ Mar 1st, 2026" (1447).
+  const t = /\b(makkah|madeenah|madinah|madina)\s+(taraweeh|tarawih|tahajjud|qiyam)(?:\s+(\d{4}))?\s*-\s*night\s+(\d{1,2})\b(?:\s*~\s*([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4}))?/i.exec(title)
+  if (!t || !published) return []
+  const night = Number(t[4])
+  const date = t[5] && monthNo(t[5]) ? ymd(t[7], monthNo(t[5]), t[6]) : nightDate(Number(t[3]) || hijriOf(published.slice(0, 10))[0], night, published)
+  if (!date) return []
+  const marked = html.replace(/href=["'](https?:\/\/[^"'<>\s]+\.mp3)["']/gi, (_, u) => `>[[MP3 ${u}]]<`)
+  const pieces = text(marked).split(/\bled by\b/i)
+  const out = []
+  // 1447 wrote the night's passage once, above its parts: "Suras Anfal 41-75 & Tawbah 1-60".
+  const whole = (/\bSura(?:hs?|s)?\s+(.*?)\s*(?=(?:\d+(?:st|nd|rd|th)|first|next|last)\s+\d*\s*Raka|Witr\b|$)/i.exec(pieces[0])?.[1] ?? '').trim()
+  for (let i = 1; i < pieces.length; i++) {
+    const label = (/((?:\d+(?:st|nd|rd|th)|first|next|last|second|middle|final)\s+\d*\s*Raka'?a?h?s?|Witr|Du'?a'?|Qunut)\s*$/i.exec(pieces[i - 1].replace(/~+/g, ' ').trim())?.[1] ?? `Part ${i}`).trim()
+    const piece = pieces[i]
+    const imam = (/^\s*(Sheikh\b.*?)\s+(?=Surah|Download|HD:|\[\[|~|$)/i.exec(piece)?.[1] ?? '').slice(0, 80)
+    const passage = (/\bSura(?:hs?|s)?\s+(.*?)\s*(?=Download|HD:|\[\[|~|$)/i.exec(piece)?.[1] ?? '').trim() || whole
+    const surahs = [...new Set(passage.split(/&|,|\band\b|\bthrough\b|\bto\b/).map(surahOf).filter((s) => s !== null))]
+    const urls = [...piece.matchAll(/\[\[MP3 ([^\]]+)\]\]/g)].map((m) => m[1].replace(/^http:\/\//, 'https://').replace('://www.archive.org/', '://archive.org/')).filter((u) => AUDIO.test(u))
+    const url = urls.find((u) => !/notakbeer/i.test(u)) ?? urls[0]
+    if (!surahs.length || !url) continue
+    out.push({
+      date,
+      place: t[1].toLowerCase() === 'makkah' ? 'makkah' : 'madinah',
+      prayer: /taraw/i.test(t[2]) ? 'taraweeh' : 'tahajjud',
+      imam,
+      passage: `${label} · ${passage}`,
+      surahs,
+      url,
+      n: i,
+      part: label,
+    })
+  }
+  return out
+}
+
 const day = (d) => new Date(`${d}T00:00:00Z`).getTime()
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10)
 
@@ -99,8 +181,18 @@ async function entries(params) {
   if (!res.ok) throw new Error(`feed ${res.status}`)
   return (await res.json()).feed?.entry ?? []
 }
-const parse = (es) => es.map((e) => parsePost(e.title?.$t ?? '', e.content?.$t ?? '')).filter(Boolean)
+const parse = (es) =>
+  es.flatMap((e) => {
+    const title = e.title?.$t ?? ''
+    const html = e.content?.$t ?? ''
+    const night = parseNight(title, html, e.published?.$t ?? '')
+    return night.length ? night : [parsePost(title, html, e.published?.$t ?? '')].filter(Boolean)
+  })
 const feed = async (params) => parse(await entries(params))
+
+const rank = (p) => (PRAYERS.includes(p) ? PRAYERS.indexOf(p) : PRAYERS.length)
+/** Makkah then Madinah, each in the order the day is prayed, parts in order. */
+export const byPrayer = (a, b) => (a.place === b.place ? rank(a.prayer) - rank(b.prayer) || (a.n ?? 1) - (b.n ?? 1) : a.place === 'makkah' ? -1 : 1)
 
 /** One day's prayers, Makkah then Madinah, in the order they are prayed. */
 export async function prayersOn(date) {
@@ -110,8 +202,8 @@ export async function prayersOn(date) {
   const all = await feed(`max-results=60&published-min=${from}&published-max=${to}`)
   const seen = new Set()
   return all
-    .filter((p) => p.date === date && !seen.has(p.place + p.prayer) && seen.add(p.place + p.prayer))
-    .sort((a, b) => (a.place === b.place ? PRAYERS.indexOf(a.prayer) - PRAYERS.indexOf(b.prayer) : a.place === 'makkah' ? -1 : 1))
+    .filter((p) => p.date === date && !seen.has(p.place + p.prayer + (p.n ?? 1)) && seen.add(p.place + p.prayer + (p.n ?? 1)))
+    .sort(byPrayer)
 }
 
 /** How many prayers each day of a month ("YYYY-MM") has that the app can play: the calendar's marks. */

@@ -1,4 +1,5 @@
-import { dateOk, latestDate, monthOf, monthOk, prayersOn } from './salah.js'
+import { byPrayer, dateOk, latestDate, monthOf, monthOk, prayersOn } from './salah.js'
+import { STREAMS, fetchRecent, mergePrayers, recsToPrayers, withLastGood } from './haramain.js'
 /**
  * CORS proxy for two mushafs the browser cannot fetch directly.
  *
@@ -726,6 +727,27 @@ async function resolveArchiveItem(item, surah, ctx, min) {
 const resolveMosque = (m, year, surah) =>
   `https://archive.org/download/${m.item}${year}/${String(surah).padStart(3, '0')}.mp3`
 
+/** /haramain's body: the live feed, two minutes old at most, the last copy with recordings standing in for an empty one. */
+async function haramainRecent(ctx) {
+  return memo('haramain/v1/recent', 120, ctx, async () => {
+    const goodKey = new Request('https://mushaf.internal/haramain/v1/good')
+    const hit = await caches.default.match(goodKey)
+    const last = hit ? JSON.parse(await hit.text()) : null
+    const [fresh, streams] = await Promise.all([
+      fetchRecent(),
+      memo('haramain/v1/streams', 600, ctx, async () => {
+        const r = await fetch(STREAMS, { headers: { Accept: 'application/json' } })
+        if (!r.ok) return '{}'
+        const j = await r.json()
+        const one = (x) => (x && /^[\w-]{11}$/.test(x.id ?? '') ? { id: x.id, live: !!x.live } : null)
+        return JSON.stringify({ mk: one(j.mk), md: one(j.md) })
+      }).catch(() => '{}'),
+    ])
+    if (fresh.recs.length) await invalidate('haramain/v1/good', JSON.stringify(fresh), 14 * 86400, ctx)
+    return JSON.stringify({ ...withLastGood(fresh, last), streams: JSON.parse(streams), at: new Date().toISOString() })
+  })
+}
+
 const ALLOWED_ORIGINS = [
   'https://notyousha.github.io',
   'http://localhost:5177',
@@ -1126,9 +1148,23 @@ export default {
 
     /*
      * One day of the Haramain's daily prayers (salah.js): /salah?date=YYYY-MM-DD, or the newest day without
-     * a date. A finished day is kept for a month; today and the two before it for a quarter of an hour, as
-     * prayers are still being posted.
+     * a date. A finished day is kept for a month; the last nine, still being posted, for two minutes, merged with
+     * haramain.info's live feed (haramain.js).
      */
+    /*
+     * haramain.info's live feed (haramain.js): nine days of prayers, adhan videos, the week's imams, and which
+     * YouTube stream is live in each mosque. Kept two minutes, so with the app asking every three a new post
+     * reaches it within about five.
+     */
+    if (url.pathname === '/haramain') {
+      try {
+        const body = await haramainRecent(ctx)
+        return new Response(body, { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'max-age=60' } })
+      } catch (err) {
+        return new Response(JSON.stringify({ error: err.message }), { status: 502, headers: { ...cors, 'Content-Type': 'application/json' } })
+      }
+    }
+
     if (url.pathname === '/salah') {
       try {
         // ?month=YYYY-MM: which days have prayers, for the calendar. A past month is kept for a month.
@@ -1141,14 +1177,14 @@ export default {
             })
           }
           const current = ym >= new Date(Date.now() - 3 * 86400e3).toISOString().slice(0, 7)
-          const body = await memo(`salah/v3/month/${ym}`, current ? 900 : 30 * 86400, ctx, async () =>
+          const body = await memo(`salah/v4/month/${ym}`, current ? 600 : 30 * 86400, ctx, async () =>
             JSON.stringify({ month: ym, days: await monthOf(ym) }),
           )
           return new Response(body, {
             headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': `max-age=${current ? 300 : 86400}` },
           })
         }
-        const date = url.searchParams.get('date') || (await memo('salah/v3/latest', 600, ctx, latestDate))
+        const date = url.searchParams.get('date') || (await memo('salah/v4/latest', 120, ctx, latestDate))
         if (!dateOk(date)) {
           return new Response(JSON.stringify({ error: 'date must be YYYY-MM-DD, 2006 to today' }), {
             status: 400,
@@ -1156,11 +1192,16 @@ export default {
           })
         }
         const recent = Date.now() - new Date(`${date}T00:00:00Z`).getTime() < 3 * 86400e3
-        const body = await memo(`salah/v3/${date}`, recent ? 900 : 30 * 86400, ctx, async () =>
-          JSON.stringify({ date, prayers: await prayersOn(date) }),
-        )
+        // The last nine days are also in haramain.info's live feed, which has Dhuhr and Asr and is posted first.
+        const live = Date.now() - new Date(`${date}T00:00:00Z`).getTime() < 9 * 86400e3
+        const body = await memo(`salah/v4/${date}`, live ? 120 : 30 * 86400, ctx, async () => {
+          const feed = await prayersOn(date)
+          let recs = []
+          if (live) recs = recsToPrayers(JSON.parse(await haramainRecent(ctx).catch(() => '{"recs":[]}')).recs, date)
+          return JSON.stringify({ date, prayers: mergePrayers(feed, recs).sort(byPrayer) })
+        })
         return new Response(body, {
-          headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': `max-age=${recent ? 300 : 86400}` },
+          headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': `max-age=${live ? 60 : 86400}` },
         })
       } catch (err) {
         return new Response(JSON.stringify({ error: err.message }), {
