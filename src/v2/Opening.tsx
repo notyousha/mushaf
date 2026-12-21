@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 
 /**
  * The opening: once per launch, gold points drift in from a scattered field and gather into a ring (the
- * Haramain scene's own language), the Al Mauiza wordmark flickers on inside it like a neon tube, then the whole veil lifts
+ * Haramain scene's own language), the Al Mauiza wordmark warms up inside it like a neon sign, then the whole veil lifts
  * away. About 2.5 s; a tap skips it; Reduce Motion gets a short fade. Purely visual: the app loads beneath.
  */
 const KEY = 'v2-opened'

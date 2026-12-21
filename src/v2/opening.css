@@ -57,12 +57,12 @@ html[data-v2-theme='light'] .op {
   -webkit-mask: var(--mark) center / contain no-repeat;
   mask: var(--mark) center / contain no-repeat;
   opacity: 0.08;
-  animation: op-neon 1100ms linear 700ms forwards;
+  animation: op-neon 1300ms cubic-bezier(0.45, 0, 0.2, 1) 600ms forwards;
 }
 /* The glow sits on a wrapper-free filter: drop-shadow follows the masked letters, not the box. */
 .op-ring:has(.op-mark) {
   filter: drop-shadow(0 0 0 transparent);
-  animation: op-halo 1100ms linear 700ms forwards;
+  animation: op-halo 1500ms cubic-bezier(0.45, 0, 0.2, 1) 600ms forwards;
 }
 html[data-v2-theme='light'] .op-mark {
   --neon: #b07a10;
@@ -107,22 +107,16 @@ html[data-v2-theme='light'] .op-name {
     transform: rotate(360deg);
   }
 }
-/* A bulb or tube coming on: two false starts, a dip, then full and steady. */
+/* The sign warms up: the letters brighten and the halo swells together, smoothly, like a filament coming on.
+   Every step has the same three shadows, so the browser can blend between them instead of jumping. */
 @keyframes op-neon {
-  0% { opacity: 0.08; }
-  8% { opacity: 0.9; }
-  12% { opacity: 0.15; }
-  20% { opacity: 1; }
-  24% { opacity: 0.35; }
-  34%, 100% { opacity: 1; }
+  0% { opacity: 0.06; }
+  100% { opacity: 1; }
 }
 @keyframes op-halo {
-  0%, 7% { filter: drop-shadow(0 0 0 transparent); }
-  8% { filter: drop-shadow(0 0 6px var(--halo-c)) drop-shadow(0 0 18px var(--halo-c)); }
-  12% { filter: drop-shadow(0 0 0 transparent); }
-  20% { filter: drop-shadow(0 0 6px var(--halo-c)) drop-shadow(0 0 22px var(--halo-c)); }
-  24% { filter: drop-shadow(0 0 2px var(--halo-c)); }
-  34%, 100% { filter: drop-shadow(0 0 5px var(--halo-c)) drop-shadow(0 0 16px var(--halo-c)) drop-shadow(0 0 38px var(--halo-c)); }
+  0% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
+  45% { filter: drop-shadow(0 0 3px var(--halo-c)) drop-shadow(0 0 8px transparent) drop-shadow(0 0 16px transparent); }
+  100% { filter: drop-shadow(0 0 5px var(--halo-c)) drop-shadow(0 0 16px var(--halo-c)) drop-shadow(0 0 38px var(--halo-c)); }
 }
 @keyframes op-mark {
   to {
