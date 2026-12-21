@@ -24,6 +24,8 @@ type Props = {
   base?: number
   /** Following a live voice: the bubble keeps up with speech instead of gliding at reading pace. */
   quick?: boolean
+  /** Changes when the reader sends the audio to another word: the bubble jumps there instead of gliding. */
+  leap?: number
   /**
    * Where the reading began on this page. With `current`, words from here up to the bubble
    * are coloured as read, the bubble's word keeps full ink, and every other word greys.
@@ -85,8 +87,9 @@ function rows(page: Line[]): Row[] {
 let measureCtx: CanvasRenderingContext2D | null = null
 
 /** Memoised: during playback the page re-renders only when the word or ayah being followed changes, not on every clock tick. */
-export const ReadingPage = memo(function ReadingPage({ page, basmala, current, marks = NO_MARKS, shown = null, onWord, night = false, base = BASE, quick = false, trail = null, ayahNow = null }: Props) {
+export const ReadingPage = memo(function ReadingPage({ page, basmala, current, marks = NO_MARKS, shown = null, onWord, night = false, base = BASE, quick = false, leap = 0, trail = null, ayahNow = null }: Props) {
   const root = useRef<HTMLDivElement>(null)
+  const leapSeen = useRef({ leap: 0, from: null as string | null, at: 0, pending: false })
   const order = useMemo(() => new Map(page.flatMap((l) => l.w.map((w) => w[1])).filter((k): k is string => !!k).map((k, i) => [k, i])), [page])
   const from = trail && current ? order.get(trail) : undefined
   const to = current ? order.get(current) : undefined
@@ -157,11 +160,17 @@ export const ReadingPage = memo(function ReadingPage({ page, basmala, current, m
     const y = Math.round(midY - h / 2)
     // A different line means a jump: the bubble reappears there rather than sliding back across.
     // Only the move that changes line skips the glide; the next word on the new line glides again.
+    // A leap is noted when it is asked for, and used on the first change of word after it (the seek takes a
+    // frame to show), within a second.
+    const L = leapSeen.current
+    if (L.leap !== leap) Object.assign(L, { leap, from: current, at: performance.now(), pending: true })
+    const leapt = L.pending && current !== L.from && performance.now() - L.at < 1000
+    if (leapt || performance.now() - L.at >= 1000) L.pending = false
     setBubble((b) => {
-      const jumped = !!b && Math.abs(b.y - y) > LINE / 2
+      const jumped = !!b && (leapt || Math.abs(b.y - y) > LINE / 2)
       return { x, y, w, h, jump: jumped ? b!.jump + 1 : (b?.jump ?? 0), jumped }
     })
-  }, [current, fontsReady, fit, page, base])
+  }, [current, fontsReady, fit, page, base, leap])
 
   // A long surah name (al-Mutaffifin is ~7.8em) would run past the cartouche on a phone: scale it down to fit.
   useLayoutEffect(() => {

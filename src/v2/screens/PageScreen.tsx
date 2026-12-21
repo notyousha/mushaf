@@ -1,3 +1,4 @@
+import { lastAtOrBefore, seekFor } from '../follow'
 import { cloneElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey } from '../../storage/ns'
 import type { Reciter } from '../../catalog/types'
@@ -79,18 +80,7 @@ function useBoundaryClock(bounds: number[], player: Player): number {
     if (!playing || !bounds.length) return
     let raf = 0
     const tick = () => {
-      const now = clock() * 1000
-      let lo = 0
-      let hi = bounds.length - 1
-      let i = -1
-      while (lo <= hi) {
-        const mid = (lo + hi) >> 1
-        if (bounds[mid] <= now) {
-          i = mid
-          lo = mid + 1
-        } else hi = mid - 1
-      }
-      setAt(i)
+      setAt(lastAtOrBefore(bounds, clock() * 1000))
       raf = requestAnimationFrame(tick)
     }
     tick()
@@ -233,19 +223,15 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   const bounds = useMemo(() => [...schedule.map((x) => x.at), ...ayahStarts.map((x) => x.at)].sort((a, b) => a - b), [schedule, ayahStarts])
   const fine = useBoundaryClock(bounds, player)
   let current: string | null = null
+  const scheduleAt = useMemo(() => schedule.map((x) => x.at), [schedule])
   if (schedule.length && (player.playing || fine > 0)) {
-    let lo = 0
-    let hi = schedule.length - 1
-    let at = -1
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1
-      if (schedule[mid].at <= fine) {
-        at = mid
-        lo = mid + 1
-      } else hi = mid - 1
-    }
+    const at = lastAtOrBefore(scheduleAt, fine)
     current = at >= 0 ? schedule[at].key : null
   }
+  // A tap on a word while its recitation is followed: play from that word. The bubble jumps there rather than
+  // gliding from the word it was on (`leap`), and the seek lands just past the word's start (follow.ts).
+  const [leap, setLeap] = useState(0)
+  const startOf = useMemo(() => new Map(schedule.map((x) => [x.key, x.at])), [schedule])
   // A recitation timed per ayah (the most there is for most reciters, and all the Taraweeh we align): the ayah
   // being recited is coloured instead of a word being boxed.
   let ayahNow: string | null = null
@@ -674,6 +660,13 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
               const r = el.getBoundingClientRect()
               setZoom({ text: (el.dataset.t || el.textContent || '').replaceAll('\u200c', ''), x: Math.min(Math.max(r.left + r.width / 2, 110), innerWidth - 110), y: Math.max(r.top - 12, 140) })
               lastTap.current = null
+            } else if (k && !wasBusy.current && startOf.has(k)) {
+              lastTap.current = { k, t }
+              setZoom(null)
+              clearTimeout(bareTimer.current)
+              player.seek(seekFor(startOf.get(k)!))
+              setLeap((n) => n + 1)
+              if (!player.playing) player.toggle()
             } else {
               lastTap.current = k ? { k, t } : null
               setZoom(null)
@@ -739,6 +732,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             base={size}
             // The short glide everywhere: the reader asked for the bubble to land as the word is heard.
             quick
+            leap={leap}
             trail={trail}
             onWord={mode === 'read' ? undefined : onWord}
           />
