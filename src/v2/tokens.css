@@ -129,6 +129,7 @@ html[data-v2-theme='light'] .v2 {
   --rule: rgba(40, 30, 18, 0.13);
   --accent: #7a5a22;
   --on-accent: #fffaf1;
+  --on-ink: #fffaf1;
   --fg-rgb: 40, 30, 18;
   --e-1: 0 1px 2px rgba(60, 44, 20, 0.12);
   --e-2: 0 8px 24px rgba(60, 44, 20, 0.12);
