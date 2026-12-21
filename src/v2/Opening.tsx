@@ -8,25 +8,29 @@ import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react'
 const KEY = 'v2-opened'
 const DOTS = 56
 
+// Decided once, when the app loads, not when the component mounts: the shell mounts its tree more than once
+// while starting, and a second mount used to read the flag the first had just written and drop the veil
+// a moment after it appeared, which was the flicker on every launch.
+const FIRST = (() => {
+  try {
+    // Not under automation (the CI screenshots), which would capture the veil instead of the page.
+    const first = !navigator.webdriver && !sessionStorage.getItem(KEY)
+    sessionStorage.setItem(KEY, '1')
+    return first
+  } catch {
+    return false
+  }
+})()
+const LOADED = performance.now()
+const LENGTH = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 800 : 2900
+
 export function Opening() {
-  const [on, setOn] = useState(() => {
-    try {
-      // Not under automation (the CI screenshots), which would capture the veil instead of the page.
-      return !navigator.webdriver && !sessionStorage.getItem(KEY)
-    } catch {
-      return false
-    }
-  })
+  const [on, setOn] = useState(() => FIRST && performance.now() - LOADED < LENGTH)
   // The page's own first-frame ground (index.html #boot) steps aside once this is mounted (the veil, or the app itself).
   useLayoutEffect(() => document.getElementById('boot')?.remove(), [])
   useEffect(() => {
     if (!on) return
-    try {
-      sessionStorage.setItem(KEY, '1')
-    } catch {
-      /* private mode: shows each time, harmless */
-    }
-    const t = setTimeout(() => setOn(false), matchMedia('(prefers-reduced-motion: reduce)').matches ? 700 : 2700)
+    const t = setTimeout(() => setOn(false), Math.max(0, LENGTH - (performance.now() - LOADED)))
     return () => clearTimeout(t)
   }, [on])
   if (!on) return null
