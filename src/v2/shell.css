@@ -4073,3 +4073,55 @@ html[data-v2-theme='light'] .sh-sheet.g-B {
 .mm-cell.due {
   box-shadow: inset 0 0 0 1.5px var(--ink);
 }
+/* A phone with the ayah stage (iPhone 14 in Safari is about 390 x 660): the artwork becomes a small tile, the
+   stage keeps the sounding ayah (two lines) and the next, so play, the arrows and the scrubber stay above the bar. */
+@media (max-height: 780px) {
+  .pl:has(.pl-ayah) .pl-art {
+    width: min(150px, 21svh);
+    margin-top: 6px;
+    border-radius: 26px;
+  }
+  .pl:has(.pl-ayah) .pl-art-ar {
+    font-size: 30px;
+  }
+  .pl:has(.pl-ayah) .pl-art-cap > span:last-child,
+  .pl:has(.pl-ayah) .pl-art-sub {
+    display: none;
+  }
+  .pl:has(.pl-ayah) .pl-art-cap .hr-arch {
+    width: 30px;
+  }
+  .pl:has(.pl-ayah) .pl-art-hr {
+    padding-bottom: 10px;
+  }
+  .pl-ayah {
+    margin-top: 8px;
+    gap: 2px;
+  }
+  .pl-ayah-line.prev {
+    display: none;
+  }
+  .pl-ayah-line.cur .pl-ayah-text {
+    font-size: 22px;
+    -webkit-line-clamp: 2;
+  }
+  .pl:has(.pl-ayah) .pl-body {
+    padding-top: 8px;
+  }
+  .pl:has(.pl-ayah) .pl-body h1 {
+    font-size: 27px;
+  }
+  .pl:has(.pl-ayah) .pl-scrub {
+    margin-top: 14px;
+  }
+  .pl:has(.pl-ayah) .pl-controls {
+    margin-top: 8px;
+  }
+}
+/* Selected segments and Done read on their ink fill in both themes. */
+.sh-seg2 button.on {
+  color: var(--bg);
+}
+html[data-v2-theme='light'] .sh-sheet.g {
+  background: rgba(255, 250, 241, 0.94) !important;
+}
