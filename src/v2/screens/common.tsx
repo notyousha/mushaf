@@ -103,6 +103,9 @@ export const ICONS = {
   Recite: 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21',
   Hifz: 'M12 3 3 8l9 5 9-5zM3 13l9 5 9-5',
   Library: 'M5 4v16M10 4v16M15 4.5l4 15',
+  Listen: 'M4 16v-3.5a8 8 0 0 1 16 0V16M4 15h3v5H5a1 1 0 0 1-1-1zM20 15h-3v5h2a1 1 0 0 0 1-1z',
+  // A dome on its drum, with the finial: the Haramain.
+  Haramain: 'M6 20v-7.5a6 6 0 0 1 12 0V20M3.5 20h17M12 6.5V3.5M10.8 4.2h2.4',
 }
 
 /**

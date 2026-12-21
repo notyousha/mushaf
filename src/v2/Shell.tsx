@@ -353,17 +353,26 @@ function ShellInner() {
     near: now ? nearOf(now.reciter, now.view.surah) : { prev: null, next: null },
   }
 
+  // Home in the middle (redesign brief, Round 1). Hifz is a mode of Recite, reached from its header.
   const tabs: DockTab[] = [
-    { label: 'Home', href: '#/2', d: ICONS.Home },
     { label: 'Mushaf', href: `#/2/mushaf/${lastPage}`, d: ICONS.Mushaf },
+    { label: 'Listen', href: '#/2/library', d: ICONS.Listen },
+    { label: 'Home', href: '#/2', d: ICONS.Home },
+    { label: 'Haramain', href: '#/2/haramain', d: ICONS.Haramain },
     { label: 'Recite', href: `#/2/recite/${lastPage}`, d: ICONS.Recite },
-    { label: 'Hifz', href: `#/2/hifz/${lastPage}`, d: ICONS.Hifz },
-    { label: 'Library', href: '#/2/library', d: ICONS.Library },
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
   const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge')
   const active =
-    route.name === 'page' ? { read: 1, recite: 2, hifz: 3 }[route.mode] : ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah', 'search'].includes(route.name) ? 4 : 0
+    route.name === 'page'
+      ? route.mode === 'read'
+        ? 0
+        : 4
+      : ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah', 'search'].includes(route.name)
+        ? 1
+        : ['haramain', 'hrpeople', 'imam', 'muadhin', 'live', 'salah'].includes(route.name)
+          ? 3
+          : 2
 
   // A native wrapper (ios/) draws the dock and the now-playing bar in real Liquid Glass; the web side stands down.
   const native = isNativeShell()

@@ -4,7 +4,7 @@ import SwiftUI
 /// tab names the web side publishes over the bridge (publishTab, lower-cased),
 /// and `hash` is the route a tap navigates the web view to.
 enum AppTab: String, CaseIterable, Hashable {
-    case home, mushaf, recite, hifz, library
+    case mushaf, listen, home, haramain, recite
 
     /// No page number: the web app's parser falls back to the last page read
     /// for mushaf, recite and hifz, so the native bar need not track it.
@@ -13,8 +13,8 @@ enum AppTab: String, CaseIterable, Hashable {
         case .home: "#/2"
         case .mushaf: "#/2/mushaf"
         case .recite: "#/2/recite"
-        case .hifz: "#/2/hifz"
-        case .library: "#/2/library"
+        case .listen: "#/2/library"
+        case .haramain: "#/2/haramain"
         }
     }
 
@@ -23,8 +23,8 @@ enum AppTab: String, CaseIterable, Hashable {
         case .home: "Home"
         case .mushaf: "Mushaf"
         case .recite: "Recite"
-        case .hifz: "Hifz"
-        case .library: "Library"
+        case .listen: "Listen"
+        case .haramain: "Haramain"
         }
     }
 
@@ -33,8 +33,8 @@ enum AppTab: String, CaseIterable, Hashable {
         case .home: "house"
         case .mushaf: "book"
         case .recite: "mic"
-        case .hifz: "square.stack.3d.up"
-        case .library: "books.vertical"
+        case .listen: "headphones"
+        case .haramain: "building.columns"
         }
     }
 }
