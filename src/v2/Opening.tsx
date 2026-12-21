@@ -21,16 +21,18 @@ const FIRST = (() => {
     return false
   }
 })()
-const LOADED = performance.now()
+/** When the veil first showed; a later mount carries on from there. */
+let shownAt: number | null = null
 const LENGTH = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 800 : 2900
 
 export function Opening() {
-  const [on, setOn] = useState(() => FIRST && performance.now() - LOADED < LENGTH)
+  const [on, setOn] = useState(() => FIRST && (shownAt === null || performance.now() - shownAt < LENGTH))
   // The page's own first-frame ground (index.html #boot) steps aside once this is mounted (the veil, or the app itself).
   useLayoutEffect(() => document.getElementById('boot')?.remove(), [])
   useEffect(() => {
     if (!on) return
-    const t = setTimeout(() => setOn(false), Math.max(0, LENGTH - (performance.now() - LOADED)))
+    shownAt ??= performance.now()
+    const t = setTimeout(() => setOn(false), Math.max(0, LENGTH - (performance.now() - shownAt)))
     return () => clearTimeout(t)
   }, [on])
   if (!on) return null
