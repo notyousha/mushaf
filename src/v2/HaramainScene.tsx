@@ -1,31 +1,41 @@
 import { useEffect, useRef } from 'react'
+import { listener } from './listen'
 import { mountScene, type Scene } from './scene'
+import type { Player } from './screens/common'
 
 /**
- * The Haramain point cloud behind a hero or a card (scene.ts). Where WebGL is missing it draws nothing and
- * the page's own gradient shows. Still, one frame, under Reduce Motion and on cards.
+ * The Haramain scene behind a hero or a card (scene.ts). Where WebGL is missing it draws nothing and the
+ * page's own gradient shows. Still, one frame, under Reduce Motion and on cards.
  *
- * The ground ripples while a recitation is playing. It cannot follow the audio's loudness: the player's
- * audio element deliberately has no crossOrigin (engine.ts), and routing it through a Web Audio analyser
- * would silence every cross-origin stream and can stop playback on a locked iPhone. So it shows only
- * what is known, playing or not, rather than a made-up level.
+ * Given the player, the hero answers the recitation: with its real level and beats when the audio comes from
+ * our own Worker (listen.ts explains the copy it reads), and otherwise only with the fact that it is playing.
  */
-export function HaramainScene({ city, place, playing = false, pulse }: { city: 'mk' | 'md'; place: 'hero' | 'card'; playing?: boolean; pulse?: (t: number) => number }) {
+export function HaramainScene({ city, place, player, pulse }: { city: 'mk' | 'md'; place: 'hero' | 'card'; player?: Player; pulse?: (t: number) => number }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
-  const live = useRef({ playing, pulse })
-  live.current = { playing, pulse }
+  const live = useRef({ player, pulse })
+  live.current = { player, pulse }
   const first = useRef(city)
 
   useEffect(() => {
     if (!host.current) return
     const still = place === 'card' || matchMedia('(prefers-reduced-motion: reduce)').matches
+    const ear = place === 'hero' ? listener() : null
     try {
       scene.current = mountScene(host.current, {
         city: first.current,
         still,
         place,
-        level: () => (live.current.playing ? 1 : 0),
+        sound: ear
+          ? {
+              read: (dt) => {
+                const p = live.current.player
+                const playing = !!p?.playing
+                return { playing, ...ear.read(p?.now?.view.url, playing, p?.clock() ?? 0, p?.rate ?? 1, dt) }
+              },
+              rest: ear.rest,
+            }
+          : undefined,
         pulse: (t) => live.current.pulse?.(t) ?? 0,
       })
     } catch (e) {
@@ -34,6 +44,7 @@ export function HaramainScene({ city, place, playing = false, pulse }: { city: '
     return () => {
       scene.current?.destroy()
       scene.current = null
+      ear?.close()
     }
   }, [place])
   useEffect(() => scene.current?.setCity(city), [city])

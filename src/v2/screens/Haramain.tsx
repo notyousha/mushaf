@@ -193,7 +193,7 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
   return (
     <Frame city={city} label="Haramain">
       <section className="hr-hero hr-hero-scene">
-        <HaramainScene city={city} place="hero" playing={player.playing} pulse={(t) => prayerPulse(strip.next.wait, sinceLast, t)} />
+        <HaramainScene city={city} place="hero" player={player} pulse={(t) => prayerPulse(strip.next.wait, sinceLast, t)} />
         <Toggle city={city} onChange={setCity} />
         <h1 className="hr-title">
           Every Prayer From <Swap city={city} mk="Masjid Al Haram" md="Masjid An Nabawi" />

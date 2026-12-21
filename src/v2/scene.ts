@@ -1,56 +1,109 @@
-import { STRIDE, buildScene } from './sceneGeometry'
+import { D0, DR, KD, KH, KW, RY, STRIDE, buildScene, domeProfile } from './sceneGeometry'
+import type { Heard } from './listen'
 
 /**
- * The Haramain hero scene: a cloud of soft points that is the Kaaba and the mataf in Makkah and morphs into
- * the Green Dome, its minarets and the courtyard rows in Madinah. Plain WebGL 1, no library.
+ * The Haramain hero scene: the Kaaba, the mataf and the Haram in points of light, which move point by point
+ * into the Prophet's Mosque and its Green Dome. Ported from the prototype the owner approved
+ * (docs/rebuild/scene-prototype/render2.js). Plain WebGL 1, no library.
  *
- * Kept light for an iPhone: about 7,000 points on a phone (14,000 on a large screen), the pixel ratio capped
- * at 1.5 on a phone and lowered by a fifth whenever frames run slow, and no frames at all while the scene
- * is off screen, the page is hidden, or (Reduce Motion, or `still`) after the one frame it needs.
+ * Solid bodies sit under the points (the Kaaba near black, the Green Dome and its base dark green). They are
+ * drawn first and fill the depth buffer, so the points behind them are hidden and neither looks see-through.
+ *
+ * While a recitation plays: ripples run out across the floor and the worshippers on each beat, a shimmer
+ * sweeps the gold, light rises from the Kaaba or the dome, the umbrellas open and the camera comes 14%
+ * closer. Beats and level come from the real audio where it can be read (listen.ts); elsewhere the scene
+ * knows only that something is playing, and shows a gentle constant with no beats.
+ *
+ * Kept light for an iPhone: the point count is cut for phones and cards (dust and floor first), the pixel
+ * ratio is capped at 1.5 on a phone and lowered whenever frames run slow, and nothing is drawn while the scene
+ * is off screen or the page hidden. Under Reduce Motion, and on cards, it draws one still frame.
  */
 
 const VERT = `precision highp float;
-attribute vec3 aA; attribute vec3 aB; attribute vec3 aCA; attribute vec3 aCB; attribute vec4 aR;
+attribute vec3 aA, aB; attribute vec4 aCA, aCB, aR, aX;
 uniform mat4 uPV;
-uniform float uTime, uMorph, uIntro, uLevel, uPulse, uPR, uScale, uStill;
-uniform vec3 uTint;
-varying vec3 vC; varying float vA;
-float ease(float t) { return t < .5 ? 4. * t * t * t : 1. - pow(-2. * t + 2., 3.) / 2.; }
+uniform float uT, uM, uI, uPR, uK, uLvl, uBeat, uPlay, uOpen, uPulse;
+varying vec4 vC;
+float ez(float t) { return t < .5 ? 4. * t * t * t : 1. - pow(-2. * t + 2., 3.) / 2.; }
+bool is(float g, float k) { return abs(g - k) < .5; }
 void main() {
-  float d = aR.x, g = aR.z;
-  // Each point leaves on its own delay, so the change sweeps through the cloud.
-  float m = ease(clamp((uMorph - d * .4) / .6, 0., 1.));
-  vec3 p = mix(aA, aB, m);
-  // and arcs out on its own direction on the way.
-  p += normalize(vec3(sin(d * 91.7), .6 + fract(d * 13.1), cos(d * 57.3))) * sin(3.14159 * m) * (.4 + 1.2 * fract(d * 7.7));
+  float d = aR.x, gA = aR.z, gB = aR.w;
+  // Tawaf: Makkah's people turn counter-clockwise round the Kaaba.
+  vec3 a = aA;
+  if (is(gA, 2.)) { float r = uT * aX.x, c = cos(r), s = sin(r); a = vec3(c * a.x + s * a.z, a.y, -s * a.x + c * a.z); }
+  if (is(gA, 7.)) a.y = 13. + mod(aA.y - 13. + uT * (1.6 + fract(d * 17.) * 2.2), 36.);
+  // Madinah's umbrellas fold down round their poles until a recitation plays; its noor rises from the dome.
+  vec3 b = aB;
+  if (is(gB, 5.)) { vec3 c = vec3(aX.z, 14., aX.w); vec3 o = aB - c; float r = length(o.xz); b = c + mix(vec3(o.x * .05, -r * .82, o.z * .05), o, uOpen); }
+  if (is(gB, 7.)) b.y = 30. + mod(aB.y - 30. + uT * (1.4 + fract(d * 17.) * 2.), 32.);
+  // Each point leaves on its own delay and arcs on its own path, so the change sweeps through the cloud.
+  float e = ez(clamp((uM - d * .38) / .62, 0., 1.));
+  vec3 p = mix(a, b, e);
+  p += normalize(vec3(sin(d * 91.7), .55 + fract(d * 13.1), cos(d * 57.3))) * sin(3.14159 * e) * (5. + 14. * fract(d * 7.7));
+  // The recitation on the floor and the worshippers: a ring on each beat, and a calm swell with the level.
+  float fl = ((is(gA, 2.) || is(gA, 3.)) ? 1. - e : 0.) + ((is(gB, 4.) || is(gB, 6.)) ? e : 0.);
+  float rr = length(p.xz);
+  float wave = exp(-pow((rr - 6. - uBeat * 20.) / 3.2, 2.)) * exp(-uBeat * .7) * uPlay;
+  float calm = (sin(rr * .32 - uT * 1.7) * .5 + .5) * uLvl * uPlay;
+  p.y += (wave * 1.1 + calm * .35) * fl;
+  bool du = gA < .5 && gB < .5;
+  if (du) p += vec3(sin(uT * .13 + d * 40.), sin(uT * .11 + d * 20.) * .6, cos(uT * .12 + d * 30.)) * 4.;
   // The first arrival: in from a wide scattered shell.
-  float i = ease(clamp((uIntro - d * .45) / .55, 0., 1.));
-  p = mix(vec3(sin(d * 123.4) * 14., 4. + fract(d * 45.6) * 8., cos(d * 77.7) * 14.), p, i);
-  float wave = 0.;
-  if (g > 1.5) {
-    // The ground ripples outwards from the Kaaba, or along the rows in Madinah.
-    wave = sin(mix(length(aA.xz), aB.z + 4., m) * 2.1 - uTime * 2.4) * .5 + .5;
-    p.y += wave * (.03 + uLevel * .16) * (1. - uStill);
-  }
-  if (g < .5) p += vec3(sin(uTime * .13 + d * 40.), sin(uTime * .11 + d * 20.) * .6, cos(uTime * .12 + d * 30.)) * .35 * (1. - uStill);
-  vec4 c = uPV * vec4(p, 1.);
-  gl_Position = c;
-  gl_PointSize = clamp((.55 + aR.y) * uPR * uScale / max(c.w, .1), 1., 12. * uPR);
-  vec3 col = mix(aCA, aCB, m);
-  if (g < .5 || g > 1.5) col = mix(col, uTint, .4);
-  float twinkle = g < .5 ? .55 + .45 * sin(uTime * 1.3 + d * 60.) * (1. - uStill) : 1.;
-  vA = i * twinkle * (g < .5 ? .5 : 1.) * (.8 + wave * uLevel * .9 + uPulse * .35);
-  vC = col;
+  float i = ez(clamp((uI - d * .45) / .55, 0., 1.));
+  p = mix(vec3(sin(d * 123.4) * 150., 30. + fract(d * 45.6) * 90., cos(d * 77.7) * 150.), p, i);
+  vec4 c = mix(aCA, aCB, e);
+  float bright = (1. + (wave * 1.8 + calm * .7) * fl) * (1. + uPulse * .35);
+  // A shimmer sweeping across the gold.
+  float gold = smoothstep(.3, .45, c.r - c.b);
+  bright += gold * uPlay * (.25 + uLvl * 1.3) * (sin(p.x * .6 + p.z * .6 + p.y * .45 - uT * 2.6) * .5 + .5);
+  float al = c.a;
+  float noor = (is(gA, 7.) ? 1. - e : 0.) + (is(gB, 7.) ? e : 0.);
+  if (noor > .5) { float h = is(gA, 7.) ? (p.y - 13.) / 36. : (p.y - 30.) / 32.; al *= uPlay * (.25 + uLvl * 1.6) * smoothstep(0., .1, h) * (1. - h); }
+  if (du) al *= .6 + .4 * sin(uT * 1.3 + d * 60.);
+  vec4 w = uPV * vec4(p, 1.);
+  gl_Position = w;
+  gl_PointSize = clamp((.6 + aR.y * .8) * uPR * uK / w.w, 1., 9. * uPR);
+  vC = vec4(c.rgb * bright, al * i);
 }`
 
-const FRAG = `precision mediump float;
-varying vec3 vC; varying float vA;
-void main() {
-  vec2 q = gl_PointCoord - .5;
-  float a = (exp(-dot(q, q) * 12.8) - .04) * vA;
-  if (a <= 0.) discard;
-  gl_FragColor = vec4(vC * a, a);
-}`
+const FRAG = `precision mediump float; varying vec4 vC;
+void main() { vec2 q = gl_PointCoord - .5; float a = (exp(-dot(q, q) * 12.8) - .04) * vC.a; if (a <= 0.) discard; gl_FragColor = vec4(vC.rgb * a, a); }`
+
+const MESH_VERT = `precision highp float; attribute vec3 aP, aN; uniform mat4 uPV; varying float vL;
+void main() { vL = .55 + .45 * max(0., dot(normalize(aN), normalize(vec3(.5, .7, .6)))); gl_Position = uPV * vec4(aP, 1.); }`
+const MESH_FRAG = `precision mediump float; varying float vL; uniform vec3 uCol; uniform float uA;
+void main() { gl_FragColor = vec4(uCol * vL * uA, uA); }`
+
+// ——— The solid bodies: position and normal per vertex ———
+
+/** A box standing on y = y0, half-width w, height h, half-depth d, without its floor. */
+function box(w: number, h: number, d: number, y0 = 0): number[] {
+  const v: number[] = []
+  const q = (a: number[], b: number[], c: number[], e: number[], n: number[]) => v.push(...a, ...n, ...b, ...n, ...c, ...n, ...a, ...n, ...c, ...n, ...e, ...n)
+  const t = y0 + h
+  q([-w, y0, d], [w, y0, d], [w, t, d], [-w, t, d], [0, 0, 1])
+  q([w, y0, -d], [-w, y0, -d], [-w, t, -d], [w, t, -d], [0, 0, -1])
+  q([w, y0, d], [w, y0, -d], [w, t, -d], [w, t, d], [1, 0, 0])
+  q([-w, y0, -d], [-w, y0, d], [-w, t, d], [-w, t, -d], [-1, 0, 0])
+  q([-w, t, d], [w, t, d], [w, t, -d], [-w, t, -d], [0, 1, 0])
+  return v
+}
+
+/** A body of revolution from a [radius, height] outline. */
+function lathe(prof: [number, number][], seg = 48): number[] {
+  const v: number[] = []
+  const P = (r: number, y: number, a: number) => [Math.cos(a) * r, y, Math.sin(a) * r]
+  const N = (a: number) => [Math.cos(a), 0.4, Math.sin(a)]
+  for (let i = 0; i < prof.length - 1; i++)
+    for (let k = 0; k < seg; k++) {
+      const a0 = (k / seg) * Math.PI * 2
+      const a1 = ((k + 1) / seg) * Math.PI * 2
+      const [r0, y0] = prof[i]
+      const [r1, y1] = prof[i + 1]
+      v.push(...P(r0, y0, a0), ...N(a0), ...P(r1, y1, a0), ...N(a0), ...P(r1, y1, a1), ...N(a1), ...P(r0, y0, a0), ...N(a0), ...P(r1, y1, a1), ...N(a1), ...P(r0, y0, a1), ...N(a1))
+    }
+  return v
+}
 
 // ——— Small matrix helpers (column-major, as WebGL wants) ———
 
@@ -60,33 +113,23 @@ function perspective(fovY: number, aspect: number, near: number, far: number, sh
   // shiftX moves the picture sideways on screen without turning the camera.
   return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, -shiftX, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0])
 }
-function lookAt(eye: number[], at: number[]): Float32Array {
-  let zx = eye[0] - at[0],
-    zy = eye[1] - at[1],
-    zz = eye[2] - at[2]
-  const zl = Math.hypot(zx, zy, zz)
-  zx /= zl
-  zy /= zl
-  zz /= zl
-  // x = up(0,1,0) × z; y = z × x
-  let xx = zz,
-    xz = -zx
-  const xl = Math.hypot(xx, xz) || 1
-  xx /= xl
-  xz /= xl
-  const yx = zy * xz,
-    yy = zz * xx - zx * xz,
-    yz = -zy * xx
-  return new Float32Array([xx, yx, zx, 0, 0, yy, zy, 0, xz, yz, zz, 0, -(xx * eye[0] + xz * eye[2]), -(yx * eye[0] + yy * eye[1] + yz * eye[2]), -(zx * eye[0] + zy * eye[1] + zz * eye[2]), 1])
+function lookAt(e: number[], c: number[]): Float32Array {
+  let z = [e[0] - c[0], e[1] - c[1], e[2] - c[2]]
+  const zl = Math.hypot(z[0], z[1], z[2])
+  z = z.map((v) => v / zl)
+  let x = [z[2], 0, -z[0]]
+  const xl = Math.hypot(x[0], x[2]) || 1
+  x = x.map((v) => v / xl)
+  const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]]
+  const dot = (a: number[]) => a[0] * e[0] + a[1] * e[1] + a[2] * e[2]
+  return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x), -dot(y), -dot(z), 1])
 }
 function multiply(a: Float32Array, b: Float32Array): Float32Array {
   const o = new Float32Array(16)
   for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]
   return o
 }
-
-const TINT: Record<'mk' | 'md', [number, number, number]> = { mk: [0.89, 0.71, 0.29], md: [0.56, 0.8, 0.35] }
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 export type SceneOptions = {
   city: 'mk' | 'md'
@@ -94,8 +137,8 @@ export type SceneOptions = {
   still: boolean
   /** The hero (text on the left on a wide screen) or a card. */
   place: 'hero' | 'card'
-  /** 0-1, how much the ground ripples: see HaramainScene for what drives it. */
-  level?: () => number
+  /** Each frame: is a recitation playing, and what can be heard of it (listen.ts). */
+  sound?: { read: (dt: number) => Heard & { playing: boolean }; rest: () => void }
   /** 0-1, the prayer pulse (sceneGeometry.prayerPulse). */
   pulse?: (t: number) => number
 }
@@ -107,62 +150,86 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const canvas = document.createElement('canvas')
   canvas.className = 'hr-canvas'
   canvas.setAttribute('aria-hidden', 'true')
-  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' })
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: true, powerPreference: 'low-power' })
   if (!gl) return null
 
-  const compile = (type: number, src: string) => {
-    const s = gl.createShader(type)!
-    gl.shaderSource(s, src)
-    gl.compileShader(s)
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader')
-    return s
+  const program = (vs: string, fs: string) => {
+    const p = gl.createProgram()!
+    for (const [type, src] of [
+      [gl.VERTEX_SHADER, vs],
+      [gl.FRAGMENT_SHADER, fs],
+    ] as const) {
+      const s = gl.createShader(type)!
+      gl.shaderSource(s, src)
+      gl.compileShader(s)
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader')
+      gl.attachShader(p, s)
+    }
+    gl.linkProgram(p)
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link')
+    return p
   }
-  let prog: WebGLProgram
+  let pts: WebGLProgram
+  let mesh: WebGLProgram
   try {
-    prog = gl.createProgram()!
-    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT))
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG))
-    gl.linkProgram(prog)
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? 'link')
+    pts = program(VERT, FRAG)
+    mesh = program(MESH_VERT, MESH_FRAG)
   } catch (e) {
     console.warn('Haramain scene', e)
     return null
   }
-  gl.useProgram(prog)
 
+  // The points. A phone gets about half the full cloud (31,000), a card a quarter.
   const phone = Math.min(innerWidth, innerHeight) < 600
-  const { data, count } = buildScene(opts.place === 'card' ? 4000 : phone ? 7000 : 14000)
-  const buf = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+  const { data, count } = buildScene(opts.place === 'card' ? 8000 : phone ? 16000 : Infinity)
+  const pointBuf = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, pointBuf)
   gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
-  ;(
-    [
-      ['aA', 3, 0],
-      ['aB', 3, 3],
-      ['aCA', 3, 6],
-      ['aCB', 3, 9],
-      ['aR', 4, 12],
-    ] as const
-  ).forEach(([name, size, offset]) => {
-    const loc = gl.getAttribLocation(prog, name)
-    gl.enableVertexAttribArray(loc)
-    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, STRIDE * 4, offset * 4)
-  })
-  const U = Object.fromEntries(['uPV', 'uTime', 'uMorph', 'uIntro', 'uLevel', 'uPulse', 'uPR', 'uScale', 'uStill', 'uTint'].map((n) => [n, gl.getUniformLocation(prog, n)]))
+  const ATTRS = [
+    ['aA', 3, 0],
+    ['aB', 3, 3],
+    ['aCA', 4, 6],
+    ['aCB', 4, 10],
+    ['aR', 4, 14],
+    ['aX', 4, 18],
+  ] as const
+  const attrLocs = ATTRS.map(([name]) => gl.getAttribLocation(pts, name))
+  const U = Object.fromEntries(['uPV', 'uT', 'uM', 'uI', 'uPR', 'uK', 'uLvl', 'uBeat', 'uPlay', 'uOpen', 'uPulse'].map((n) => [n, gl.getUniformLocation(pts, n)]))
+
+  // The solid bodies: the Kaaba, the Green Dome on its drum, and its square base.
+  const meshBuf = (v: number[]) => {
+    const b = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, b)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW)
+    return { b, n: v.length / 6 }
+  }
+  const bodies = [
+    { ...meshBuf(box(KW, KH, KD)), col: [0.035, 0.034, 0.036], makkah: true },
+    { ...meshBuf(lathe([[DR + 0.3, RY], [DR, RY + 0.01], [DR, D0], ...domeProfile(24).slice(1)])), col: [0.05, 0.16, 0.08], makkah: false },
+    { ...meshBuf(box(9, 2, 9, RY)), col: [0.05, 0.12, 0.07], makkah: false },
+  ]
+  const MU = { uPV: gl.getUniformLocation(mesh, 'uPV'), uCol: gl.getUniformLocation(mesh, 'uCol'), uA: gl.getUniformLocation(mesh, 'uA') }
+  const aP = gl.getAttribLocation(mesh, 'aP')
+  const aN = gl.getAttribLocation(mesh, 'aN')
+
   gl.enable(gl.BLEND)
-  gl.blendFunc(gl.ONE, gl.ONE) // additive: points glow where they gather
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+  gl.enable(gl.DEPTH_TEST)
+  gl.depthFunc(gl.LEQUAL)
 
   host.prepend(canvas)
 
   // State
-  let city = opts.city
-  let morph = city === 'md' ? 1 : 0 // shown position, 0 Makkah, 1 Madinah
+  let morph = opts.city === 'md' ? 1 : 0 // shown position, 0 Makkah, 1 Madinah
   let from = morph
   let to = morph
-  let since = 1 // progress of the current change, 0-1 over 1.4 s
+  let since = 1 // progress of the current change, 0-1 over 1.4 s, with the page's colour fade
   let intro = opts.still ? 1 : 0
   let time = 0
-  let level = 0
+  let play = 0
+  let open = 0
+  let lvl = 0
+  let beat = 9
   let ratioScale = 1
   let slow = 0
   let slowFrames = 0
@@ -198,41 +265,84 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
         return
       }
     }
-    time += dt
+    if (!opts.still) time += dt
     if (since < 1) {
       since = opts.still ? 1 : Math.min(1, since + dt / 1.4)
       morph = from + (to - from) * since
     }
-    if (intro < 1) intro = Math.min(1, intro + dt / 2.6)
-    level += ((opts.level?.() ?? 0) - level) * Math.min(1, dt * 6)
+    if (intro < 1) intro = Math.min(1, intro + dt / 2.8)
+
+    // The recitation: playing or not, and its real level and beats where they can be heard.
+    const heard = dt && opts.sound ? opts.sound.read(dt) : null
+    const playing = heard?.playing ? 1 : 0
+    play += (playing - play) * Math.min(1, dt * 1.5)
+    open += (playing - open) * Math.min(1, dt / 2.2)
+    // Only known: playing, so a gentle constant and no beats.
+    const level = heard?.level ?? (playing ? 0.25 : 0)
+    lvl += (level - lvl) * Math.min(1, dt * (playing ? 8 : 3))
+    beat = heard?.beat ? 0 : beat + dt
 
     const aspect = w / h
     const wide = aspect > 1.05
     const dir = document.documentElement.dir === 'rtl' ? -1 : 1
     const hero = opts.place === 'hero'
-    const fov = (40 * Math.PI) / 180
-    const dist = (wide ? 12.5 : 15) * (1 + 0.1 * morph)
-    // A slow orbit, swinging the other way for Madinah; the hero leans as the page scrolls.
-    const yaw = (((opts.still ? 0 : 6 * Math.sin(time * 0.05)) + (hero && wide ? -10 * (1 - morph) * dir : 0) + 8 * morph * dir) * Math.PI) / 180
-    const pitch = ((17 + (hero ? 22 * scrollTilt : 0) + 2 * morph) * Math.PI) / 180
-    const at = [0.2 * morph, 0.95 + 0.4 * morph, -1.4 - 1.8 * morph]
+    const m = morph
+    // Wide hero: the picture sits on the side away from the text. Upright screens need to stand further back.
+    const yaw = (lerp(0.45, 0.12, m) + (opts.still ? 0 : 0.32 * Math.sin(time * 0.045))) * dir
+    const pitch = lerp(0.36, 0.5, m) + (hero ? 0.38 * scrollTilt : 0)
+    const dist = lerp(82, 112, m) * (1 - 0.14 * play) * (aspect < 1 ? 1 + 0.55 * (1 - aspect) : 1)
+    const at = [lerp(0, -10, m) * dir, lerp(9, 10, m), lerp(0, 18, m)]
     const eye = [at[0] + Math.sin(yaw) * Math.cos(pitch) * dist, at[1] + Math.sin(pitch) * dist, at[2] + Math.cos(yaw) * Math.cos(pitch) * dist]
-    const pv = multiply(perspective(fov, aspect, 0.1, 120, hero && wide ? 0.42 * dir : 0), lookAt(eye, at))
-    const tint = TINT.mk.map((v, k) => v + (TINT.md[k] - v) * easeInOut(morph)) as [number, number, number]
+    const pv = multiply(perspective((42 * Math.PI) / 180, aspect, 1, 900, hero && wide ? 0.42 * dir : 0), lookAt(eye, at))
 
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clearColor(0, 0, 0, 0)
-    gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.depthMask(true)
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+
+    // The bodies first, each fading with its own mosque, nudged back so the points on their faces stay in front.
+    gl.useProgram(mesh)
+    gl.uniformMatrix4fv(MU.uPV, false, pv)
+    for (const l of attrLocs) gl.disableVertexAttribArray(l)
+    gl.enable(gl.POLYGON_OFFSET_FILL)
+    gl.polygonOffset(2, 2)
+    for (const b of bodies) {
+      const a = (b.makkah ? Math.max(0, 1 - m * 3) : Math.max(0, (m - 0.66) * 3)) * intro
+      if (a < 0.02) continue
+      gl.depthMask(a > 0.5)
+      gl.uniform3fv(MU.uCol, b.col)
+      gl.uniform1f(MU.uA, Math.min(1, a))
+      gl.bindBuffer(gl.ARRAY_BUFFER, b.b)
+      gl.enableVertexAttribArray(aP)
+      gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0)
+      gl.enableVertexAttribArray(aN)
+      gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12)
+      gl.drawArrays(gl.TRIANGLES, 0, b.n)
+    }
+    gl.disable(gl.POLYGON_OFFSET_FILL)
+    gl.disableVertexAttribArray(aP)
+    gl.disableVertexAttribArray(aN)
+
+    // Then the points, tested against the bodies but not writing depth, so they blend among themselves.
+    gl.useProgram(pts)
+    gl.depthMask(false)
+    gl.bindBuffer(gl.ARRAY_BUFFER, pointBuf)
+    ATTRS.forEach(([, size, offset], k) => {
+      gl.enableVertexAttribArray(attrLocs[k])
+      gl.vertexAttribPointer(attrLocs[k], size, gl.FLOAT, false, STRIDE * 4, offset * 4)
+    })
     gl.uniformMatrix4fv(U.uPV, false, pv)
-    gl.uniform1f(U.uTime, time)
-    gl.uniform1f(U.uMorph, morph)
-    gl.uniform1f(U.uIntro, intro)
-    gl.uniform1f(U.uLevel, level)
-    gl.uniform1f(U.uPulse, opts.still ? 0 : (opts.pulse?.(time) ?? 0))
+    gl.uniform1f(U.uT, time)
+    gl.uniform1f(U.uM, m)
+    gl.uniform1f(U.uI, intro)
     gl.uniform1f(U.uPR, pr)
-    gl.uniform1f(U.uScale, (h / (2 * Math.tan(fov / 2))) * 0.072)
-    gl.uniform1f(U.uStill, opts.still ? 1 : 0)
-    gl.uniform3fv(U.uTint, tint)
+    // The prototype's 190 was tuned on a ~760 px tall window; a card's points shrink with it.
+    gl.uniform1f(U.uK, 190 * Math.min(1.2, Math.max(0.45, h / 760)))
+    gl.uniform1f(U.uLvl, lvl)
+    gl.uniform1f(U.uBeat, beat)
+    gl.uniform1f(U.uPlay, play)
+    gl.uniform1f(U.uOpen, open)
+    gl.uniform1f(U.uPulse, opts.still ? 0 : (opts.pulse?.(time) ?? 0))
     gl.drawArrays(gl.POINTS, 0, count)
   }
 
@@ -248,6 +358,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     } else if (!go && raf) {
       cancelAnimationFrame(raf)
       raf = 0
+      opts.sound?.rest()
     }
   }
   const onScroll = () => {
@@ -276,10 +387,10 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
 
   return {
     setCity: (c) => {
-      if (c === city) return
-      city = c
+      const next = c === 'md' ? 1 : 0
+      if (next === to) return
       from = morph
-      to = c === 'md' ? 1 : 0
+      to = next
       since = 0
       if (opts.still) {
         morph = to
@@ -289,6 +400,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     destroy: () => {
       cancelAnimationFrame(raf)
       raf = 0
+      opts.sound?.rest()
       ro.disconnect()
       io.disconnect()
       document.removeEventListener('visibilitychange', run)

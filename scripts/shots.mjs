@@ -163,6 +163,36 @@ async function run(name, browserType, device, pages = PAGES) {
       report.bubble[name] = fits
     }
   }
+  // A recitation from our own Worker playing under the Haramain hero: does the player still play, and does
+  // the scene's listening copy (src/v2/listen.ts; left out on an iPhone) play beside it?
+  if (name === 'desktop' || name === 'iphone') {
+    try {
+      if (page.isClosed()) await fresh()
+      await page.goto('about:blank')
+      await page.addInitScript(() => {
+        window.__audios = []
+        const play = HTMLMediaElement.prototype.play
+        HTMLMediaElement.prototype.play = function () {
+          if (!window.__audios.includes(this)) window.__audios.push(this)
+          return play.call(this)
+        }
+      })
+      await page.goto(origin + '#/2/ramadan/makkah/1440', { waitUntil: 'networkidle' }).catch(() => {})
+      await page.locator('.sh-item.sh-surah').first().click()
+      await page.waitForTimeout(2500)
+      await page.evaluate(() => (location.hash = '#/2/haramain'))
+      await page.waitForTimeout(5000)
+      const at = () =>
+        page.evaluate(() => window.__audios.map((a) => ({ cors: a.crossOrigin, host: a.src ? new URL(a.src).host : '', paused: a.paused, t: +a.currentTime.toFixed(2), error: a.error?.code ?? 0 })))
+      const one = await at()
+      await page.waitForTimeout(2000)
+      const two = await at()
+      report.scene[name + '-playing'] = two.map((a, i) => ({ ...a, moved: +(a.t - (one[i]?.t ?? 0)).toFixed(2) }))
+      await page.screenshot({ path: `${OUT}/${name}-v2-haramain-playing.png` })
+    } catch (e) {
+      errs.push(`haramain playing: ${String(e).split('\n')[0]}`)
+    }
+  }
   report.errors[name] = errs
   // Frame times while scrolling, with Chromium's CPU throttled 4x as on a mid-range phone.
   if (browserType === chromium) {
