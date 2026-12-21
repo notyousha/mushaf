@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { listener } from './listen'
 import { mountScene, type Scene } from './scene'
 import type { Player } from './screens/common'
+import { useTheme } from './theme'
 
 /**
  * The Haramain scene behind a hero or a card (scene.ts). Where WebGL is missing it draws nothing and the
@@ -16,6 +17,8 @@ export function HaramainScene({ city, place, player, pulse }: { city: 'mk' | 'md
   const live = useRef({ player, pulse })
   live.current = { player, pulse }
   const first = useRef(city)
+  const day = useTheme() === 'light'
+  const firstDay = useRef(day)
 
   useEffect(() => {
     if (!host.current) return
@@ -24,6 +27,7 @@ export function HaramainScene({ city, place, player, pulse }: { city: 'mk' | 'md
     try {
       scene.current = mountScene(host.current, {
         city: first.current,
+        day: firstDay.current,
         still,
         place,
         sound: ear
@@ -48,6 +52,7 @@ export function HaramainScene({ city, place, player, pulse }: { city: 'mk' | 'md
     }
   }, [place])
   useEffect(() => scene.current?.setCity(city), [city])
+  useEffect(() => scene.current?.setDay(day), [day])
 
   return <div ref={host} className={`hr-scene hr-scene-${place}`} aria-hidden="true" />
 }

@@ -22,7 +22,7 @@ import type { Heard } from './listen'
 const VERT = `precision highp float;
 attribute vec3 aA, aB; attribute vec4 aCA, aCB, aR, aX;
 uniform mat4 uPV;
-uniform float uT, uM, uI, uPR, uK, uLvl, uBeat, uPlay, uOpen, uPulse;
+uniform float uT, uM, uI, uPR, uK, uLvl, uBeat, uPlay, uOpen, uPulse, uDay;
 varying vec4 vC;
 float ez(float t) { return t < .5 ? 4. * t * t * t : 1. - pow(-2. * t + 2., 3.) / 2.; }
 bool is(float g, float k) { return abs(g - k) < .5; }
@@ -63,7 +63,10 @@ void main() {
   vec4 w = uPV * vec4(p, 1.);
   gl_Position = w;
   gl_PointSize = clamp((.6 + aR.y * .8) * uPR * uK / w.w, 1., 9. * uPR);
-  vC = vec4(c.rgb * bright, al * i);
+  // Day (Mushaf paper): the pale points turn to ink; gold and green keep their hue, deepened to read on paper.
+  float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+  vec3 day = mix(vec3(.17, .14, .1), c.rgb * .62, smoothstep(.1, .28, sat));
+  vC = vec4(mix(c.rgb, day, uDay) * bright, al * i * (1. + uDay * .35));
 }`
 
 const FRAG = `precision mediump float; varying vec4 vC;
@@ -141,9 +144,11 @@ export type SceneOptions = {
   sound?: { read: (dt: number) => Heard & { playing: boolean }; rest: () => void }
   /** 0-1, the prayer pulse (sceneGeometry.prayerPulse). */
   pulse?: (t: number) => number
+  /** The light theme: ink points on paper. */
+  day?: boolean
 }
 
-export type Scene = { setCity: (c: 'mk' | 'md') => void; destroy: () => void }
+export type Scene = { setCity: (c: 'mk' | 'md') => void; setDay: (on: boolean) => void; destroy: () => void }
 
 /** Puts the scene in `host` (filled, behind its content). Null where WebGL is not available, so the page keeps its gradient. */
 export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null {
@@ -194,7 +199,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     ['aX', 4, 18],
   ] as const
   const attrLocs = ATTRS.map(([name]) => gl.getAttribLocation(pts, name))
-  const U = Object.fromEntries(['uPV', 'uT', 'uM', 'uI', 'uPR', 'uK', 'uLvl', 'uBeat', 'uPlay', 'uOpen', 'uPulse'].map((n) => [n, gl.getUniformLocation(pts, n)]))
+  const U = Object.fromEntries(['uPV', 'uT', 'uM', 'uI', 'uPR', 'uK', 'uLvl', 'uBeat', 'uPlay', 'uOpen', 'uPulse', 'uDay'].map((n) => [n, gl.getUniformLocation(pts, n)]))
 
   // The solid bodies: the Kaaba, the Green Dome on its drum, and its square base.
   const meshBuf = (v: number[]) => {
@@ -226,6 +231,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   let since = 1 // progress of the current change, 0-1 over 1.4 s, with the page's colour fade
   let intro = opts.still ? 1 : 0
   let time = 0
+  let day = opts.day ? 1 : 0
   let play = 0
   let open = 0
   let lvl = 0
@@ -343,6 +349,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     gl.uniform1f(U.uPlay, play)
     gl.uniform1f(U.uOpen, open)
     gl.uniform1f(U.uPulse, opts.still ? 0 : (opts.pulse?.(time) ?? 0))
+    gl.uniform1f(U.uDay, day)
     gl.drawArrays(gl.POINTS, 0, count)
   }
 
@@ -396,6 +403,11 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
         morph = to
         draw(performance.now(), true)
       }
+    },
+    // At once and drawn now, so the theme sweep's new snapshot already holds the recoloured scene.
+    setDay: (on) => {
+      day = on ? 1 : 0
+      draw(performance.now(), true)
     },
     destroy: () => {
       cancelAnimationFrame(raf)

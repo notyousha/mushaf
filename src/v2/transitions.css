@@ -160,3 +160,36 @@ html[data-nav='prev']::view-transition-old(pg-pill),
 html[data-nav='prev']::view-transition-old(pg-restart) {
   display: none;
 }
+
+/*
+ * The theme sweep (theme.ts sets html[data-sweep] for one transition). Dawn, to light: the new theme
+ * rises from the foot of the screen in a wide radial mask. Dusk, to dark: it falls from the top.
+ * --sweep is registered so the mask's stops can animate; 0% to 136% clears the corners.
+ */
+@property --sweep {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+html[data-sweep]::view-transition-old(root),
+html[data-sweep]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-sweep]::view-transition-new(root) {
+  --at: 50% 100%;
+  -webkit-mask-image: radial-gradient(140% 100% at var(--at), #000 calc(var(--sweep) - 34%), transparent var(--sweep));
+  mask-image: radial-gradient(140% 100% at var(--at), #000 calc(var(--sweep) - 34%), transparent var(--sweep));
+  animation: vt-sweep 1.05s cubic-bezier(0.5, 0.05, 0.2, 1) both;
+}
+html[data-sweep='dusk']::view-transition-new(root) {
+  --at: 50% 0%;
+}
+@keyframes vt-sweep {
+  from {
+    --sweep: 0%;
+  }
+  to {
+    --sweep: 136%;
+  }
+}

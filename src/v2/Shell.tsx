@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { setThemePref, useThemePref } from './theme'
 import { flushSync } from 'react-dom'
 import { buildView, getReciters, loadCatalog, surahMeta } from '../catalog/load'
 import type { Reciter } from '../catalog/types'
@@ -484,9 +485,24 @@ function Settings({ onClose }: { onClose: () => void }) {
   const photos = usePhotos()
   const tilt = useTiltSetting()
   const { goal } = usePractice()
+  const themePref = useThemePref()
   return (
     <Sheet label="Settings" onClose={onClose}>
       <h2 className="h-h2">Settings</h2>
+      <p className="h-sub">Appearance</p>
+      <div className="sh-seg2" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
+        {(
+          [
+            ['auto', 'Automatic'],
+            ['light', 'Light'],
+            ['dark', 'Dark'],
+          ] as const
+        ).map(([p, label]) => (
+          <button key={p} className={`press${themePref === p ? ' on' : ''}`} aria-pressed={themePref === p} onClick={() => setThemePref(p)}>
+            {label}
+          </button>
+        ))}
+      </div>
       <p className="h-sub">Glass</p>
       <div className="sh-seg2">
         {(

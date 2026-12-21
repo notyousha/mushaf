@@ -98,7 +98,37 @@
 }
 .hr-links a:hover {
   color: var(--ink);
-  background: #e2f0e80f;
+  background: var(--line);
+}
+
+/* Light ("Mushaf paper"): parchment ground, ink type, the city colours deepened so they read as text. */
+html[data-v2-theme='light'] .hr {
+  --ground: #f4eee2;
+  --raise: #fffaf1;
+  --raise-2: #ece3d1;
+  --ink: #1b1810;
+  --ink-2: #4a4538;
+  --ink-3: #686253;
+  --on-ink: #f4eee2;
+  --line: #2a22141f;
+  --line-2: #2a22143d;
+  --live: #c23b2e;
+  --tint: #85610f;
+  --glow: #d9a43a;
+  --wash: #efe2bf;
+  --on-tint: #fffaf1;
+}
+/* By day the sky behind the scene dawns: a pale gold (or green) light low on the city's side. */
+html[data-v2-theme='light'] .hr-glow {
+  background:
+    radial-gradient(44% 46% at calc(50% + 20% * var(--dir)) 44%, color-mix(in oklab, var(--glow) 30%, transparent), transparent 74%),
+    linear-gradient(#fbf3e1, transparent 70%);
+}
+html[data-v2-theme='light'] .hr[data-city='md'] {
+  --tint: #2f6e2a;
+  --glow: #78b35a;
+  --wash: #dcead0;
+  --on-tint: #f7fbf3;
 }
 
 /* ——— The point cloud (scene.ts) ——— */
@@ -618,7 +648,7 @@ a:hover > .hr-arch img {
 .hr-table button:hover,
 .hr-table button.on {
   color: var(--tint);
-  background: #e2f0e80f;
+  background: var(--line);
 }
 .hr-table .hr-vid::after {
   content: ' ▸';

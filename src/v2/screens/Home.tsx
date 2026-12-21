@@ -1,4 +1,5 @@
 import { HaramainScene } from '../HaramainScene'
+import { ThemeButton } from '../ThemeButton'
 import { useRef, useState, type CSSProperties } from 'react'
 import { HOME_RECITERS } from '../../catalog/home'
 import { PLACES, surahSeconds, type Place } from '../../catalog/mosques'
@@ -106,6 +107,7 @@ export function Home({
           </div>
         </div>
         <div className="h-actions">
+          <ThemeButton />
           <a className="h-icon press" href="#/2/search" aria-label="Search">
             <SearchIcon />
           </a>

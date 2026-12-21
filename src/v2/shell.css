@@ -16,6 +16,9 @@
 html:has(.v2.shell) {
   background: #0a0c10;
 }
+html[data-v2-theme='light']:has(.v2.shell) {
+  background: #f4eee2;
+}
 /* The browser's default 8px body margin framed every screen (dark round the Mushaf's paper on a desktop). */
 body:has(.v2.shell) {
   margin: 0;
@@ -57,7 +60,7 @@ body:has(.v2.shell) {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 1px solid rgba(var(--fg-rgb), 0.12);
   padding-left: 12px;
 }
 .h-word b {
@@ -106,8 +109,8 @@ body:has(.v2.shell) {
   align-items: center;
   padding: 14px;
   border-radius: 24px;
-  background: #12151b;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-raised);
+  border: 1px solid rgba(var(--fg-rgb), 0.06);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -145,7 +148,7 @@ body:has(.v2.shell) {
   flex: 1;
   height: 3px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(var(--fg-rgb), 0.1);
 }
 .h-track i {
   display: block;
@@ -358,7 +361,7 @@ a.h-count {
   bottom: 3px;
   height: 2px;
   border-radius: 1px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(var(--fg-rgb), 0.1);
 }
 .sh-mini-track i {
   display: block;
@@ -457,7 +460,7 @@ a.h-count {
   width: 40px;
   height: 5px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(var(--fg-rgb), 0.25);
   margin: 0 auto;
 }
 .sh-seg2 {
@@ -471,7 +474,7 @@ a.h-count {
   height: 48px;
   border-radius: 24px;
   border: 0;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--fg-rgb), 0.08);
   color: var(--ink);
   font: 500 15px var(--font-ui);
   cursor: pointer;
@@ -532,8 +535,8 @@ a.h-count {
   left: 4px;
   width: calc(50% - 4px);
   border-radius: 19px;
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.3);
+  background: rgba(var(--fg-rgb), 0.14);
+  box-shadow: inset 1px 1px 0 rgba(var(--fg-rgb), 0.3);
   transition: transform var(--dur-glide) var(--spring-glide);
 }
 .tm-seg button {
@@ -579,7 +582,7 @@ a.h-count {
   cursor: pointer;
 }
 .tm-year.on {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(var(--fg-rgb), 0.07);
 }
 .tm-dot {
   width: 30px;
@@ -724,7 +727,7 @@ a.h-count {
   top: 7.5px;
   height: 5px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(var(--fg-rgb), 0.14);
 }
 .pl-track i {
   position: absolute;
@@ -841,7 +844,7 @@ a.h-count {
   cursor: pointer;
 }
 .pl-bar > .on {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(var(--fg-rgb), 0.14);
 }
 
 /* The printed page: Mushaf, Recite, Hifz */
@@ -1092,7 +1095,7 @@ a.h-count {
   border-radius: 18px;
   padding: 0 14px;
   border: 0;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--fg-rgb), 0.08);
   color: #dad3c8;
   font: 500 14px var(--font-ui);
   cursor: pointer;
@@ -1131,7 +1134,7 @@ a.h-count {
 }
 .ch-rule {
   height: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--fg-rgb), 0.08);
   margin: 18px 0;
 }
 .ch-ask,
@@ -1152,7 +1155,7 @@ a.h-count {
   height: 44px;
   border-radius: 22px;
   border: 0;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(var(--fg-rgb), 0.1);
   color: var(--ink);
   font: 500 14px var(--font-ui);
   cursor: pointer;
@@ -1236,7 +1239,7 @@ a.h-count {
   padding: 4px;
   margin: var(--s-4) 0;
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(var(--fg-rgb), 0.06);
 }
 .sh-seg button {
   min-height: 40px;
@@ -1249,7 +1252,7 @@ a.h-count {
   transition: background-color 200ms ease, color 200ms ease;
 }
 .sh-seg button.on {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(var(--fg-rgb), 0.14);
   color: var(--ink);
 }
 .sh-list {
@@ -1281,7 +1284,7 @@ a.h-count {
   font-weight: 550;
 }
 .sh-item.on {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(var(--fg-rgb), 0.07);
 }
 .sh-item:disabled {
   opacity: 0.4;
@@ -1385,7 +1388,7 @@ a.h-count {
   text-align: center;
   box-sizing: border-box;
   padding: 6%;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb), 0.08);
 }
 .fd-strip {
   display: flex;
@@ -1924,7 +1927,7 @@ a.h-count {
     filter: brightness(1.12);
   }
   .sh-item:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(var(--fg-rgb), 0.05);
   }
 }
 
@@ -2290,8 +2293,8 @@ a.h-count {
   margin-top: 12px;
   padding: 12px 16px 12px 12px;
   border-radius: 22px;
-  background: #12151b;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-raised);
+  border: 1px solid rgba(var(--fg-rgb), 0.06);
   color: inherit;
   text-decoration: none;
 }
@@ -2402,8 +2405,8 @@ button.fd-clear {
   margin-top: 12px;
   padding: 12px 14px 12px 12px;
   border-radius: 22px;
-  background: #12151b;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-raised);
+  border: 1px solid rgba(var(--fg-rgb), 0.06);
 }
 .h-ring {
   flex: none;
@@ -2620,13 +2623,13 @@ button.fd-clear {
 .mm-cell {
   aspect-ratio: 1;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(var(--fg-rgb), 0.07);
 }
 .mm-cell[data-on] {
   background: var(--accent);
 }
 .mm-cell.slip {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(var(--fg-rgb), 0.2);
 }
 .h-maplink,
 .pg-summary .pg-hear {
@@ -2829,8 +2832,8 @@ button.fd-clear {
   margin-top: 12px;
   padding: 14px 16px;
   border-radius: 22px;
-  background: #12151b;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-raised);
+  border: 1px solid rgba(var(--fg-rgb), 0.06);
 }
 .h-khatm-text {
   display: flex;
@@ -2848,7 +2851,7 @@ button.fd-clear {
 .h-khatm-bar {
   height: 4px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(var(--fg-rgb), 0.08);
   overflow: hidden;
 }
 .h-khatm-bar i {
@@ -3314,7 +3317,7 @@ html.is-native .shell .sh-main {
   -webkit-backdrop-filter: blur(14px) saturate(1.6);
   backdrop-filter: blur(14px) saturate(1.6);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 1px 0 rgba(var(--fg-rgb), 0.35),
     0 6px 18px rgba(0, 0, 0, 0.35);
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -3577,4 +3580,43 @@ html.is-native .shell .sh-main {
   .shell.on-page .qf {
     --qf-h: max(540px, calc(100dvh - env(safe-area-inset-top) - 86px - env(safe-area-inset-bottom) - var(--pg-bottom, 120px)));
   }
+}
+
+/* Theme button (ThemeButton.tsx): the moon's bite slides off and the rays turn in, 0.6 s. */
+.th-btn svg {
+  overflow: visible;
+}
+.th-core,
+.th-bite,
+.th-rays {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+  transition:
+    transform 0.6s cubic-bezier(0.5, 0.05, 0.2, 1),
+    opacity 0.45s ease;
+}
+.th-rays {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+.th-day .th-core {
+  transform: scale(0.62);
+}
+.th-day .th-bite {
+  transform: translate(9px, -9px);
+}
+.th-day .th-rays {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .th-core,
+  .th-bite,
+  .th-rays {
+    transition: none;
+  }
+}
+/* The wordmark is cream for night; on paper it is inked. */
+html[data-v2-theme='light'] .v2 .h-mark {
+  filter: brightness(0.22) sepia(0.5);
 }

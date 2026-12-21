@@ -41,6 +41,15 @@
 .g-light.g-C {
   background: #fbf7ef;
 }
+/* The light theme: every glass is the paper glass. */
+html[data-v2-theme='light'] .v2 .g:is(.g-A, .g-B) {
+  background: rgba(252, 248, 240, 0.62);
+  box-shadow: 0 14px 34px rgba(60, 44, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+html[data-v2-theme='light'] .v2 .g-C {
+  background: #fbf7ef;
+}
+html[data-v2-theme='light'] .v2 .g::before,
 .g-light::before {
   background: linear-gradient(140deg, #fff, rgba(255, 255, 255, 0.3) 35%, rgba(120, 100, 70, 0.1) 70%, rgba(120, 100, 70, 0.22));
 }

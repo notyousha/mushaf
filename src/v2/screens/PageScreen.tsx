@@ -1,6 +1,7 @@
 import { lastAtOrBefore, seekFor } from '../follow'
 import { cloneElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey } from '../../storage/ns'
+import { useTheme } from '../theme'
 import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
@@ -60,14 +61,6 @@ const subscribeWide = (f: () => void) => {
   return () => q.removeEventListener('change', f)
 }
 const isWide = () => typeof matchMedia !== 'undefined' && matchMedia(WIDE).matches
-// The phone's own light or dark setting, live: set to Automatic, iOS and Android turn dark at sunset.
-const DARK = '(prefers-color-scheme: dark)'
-const subscribeDark = (f: () => void) => {
-  const q = matchMedia(DARK)
-  q.addEventListener('change', f)
-  return () => q.removeEventListener('change', f)
-}
-const isDark = () => typeof matchMedia !== 'undefined' && matchMedia(DARK).matches
 
 /**
  * The playback position snapped to the last boundary passed (a word or ayah start), checked every frame while
@@ -106,7 +99,8 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   // Never chosen: follow the phone's light or dark setting. Reading, Recite and Hifz all share the one paper.
   // Automatic (never chosen, or chosen as Automatic): cream by day, dark once the phone turns dark at night.
   const [auto, setAuto] = useState(() => (localStorage.getItem(PAPER_KEY) ?? 'auto') === 'auto')
-  const phoneDark = useSyncExternalStore(subscribeDark, isDark, () => false)
+  // The app's theme (theme.ts), which itself follows the phone when set to Auto.
+  const phoneDark = useTheme() === 'dark'
   const [chosen, setPaper] = useState<PaperId>(
     () => PAPERS.find((x) => x.id === localStorage.getItem(PAPER_KEY))?.id ?? (typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'cream'),
   )

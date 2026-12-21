@@ -54,6 +54,11 @@ const PAGES = [
   ['v2-imam', '#/2/imam/sudais'],
   ['v2-muadhin', '#/2/muadhin/ali-ahmed-mulla'],
   ['v2-live', '#/2/live/madinah'],
+  // Night theme (every other page is shot in the light theme), and the dusk sweep caught halfway.
+  ['v2-home-night', '#/2'],
+  ['v2-haramain-night', '#/2/haramain'],
+  ['v2-player-night', '#/2/player'],
+  ['v2-sweep', '#/2'],
   ['lab', '#/lab'],
   ['mic', '#/lab/mic'],
 ]
@@ -100,12 +105,14 @@ async function run(name, browserType, device, pages = PAGES) {
     // Paper colour for the themed Mushaf shots; every other page gets the default.
     const paper = id.startsWith('v2-mushaf-') ? id.slice(10) : 'cream'
     await page.goto(origin, { waitUntil: 'domcontentloaded' }).catch(() => {})
-    await page.evaluate((p) => Object.keys({ mushaf: 1, 'mushaf-preview': 1 }).forEach((ns) => localStorage.setItem(ns + ':v2-paper', p)), paper).catch(() => {})
+    const theme = id.endsWith('-night') ? 'dark' : 'light'
+    await page.evaluate(([p, t]) => Object.keys({ mushaf: 1, 'mushaf-preview': 1 }).forEach((ns) => (localStorage.setItem(ns + ':v2-paper', p), localStorage.setItem(ns + ':v2-theme', t))), [paper, theme]).catch(() => {})
     await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
     await page.waitForTimeout(1500)
     // Search is shot with a query typed, the way a reader uses it.
     if (id.startsWith('v2-salah')) await page.waitForSelector('.sh-surah', { timeout: 15000 }).catch(() => {})
     if (id === 'v2-salah-cal') await page.click('text=Find a date').then(() => page.waitForSelector('.sl-day:not([disabled])', { timeout: 15000 })).catch(() => {})
+    if (id === 'v2-sweep') await page.click('.th-btn').then(() => page.waitForTimeout(480)).catch(() => {})
     if (id === 'v2-mushaf-gold') await page.click('.pg-aa').then(() => page.waitForTimeout(700)).catch(() => {})
     if (id.startsWith('v2-search')) {
       await page.fill('.sh-input', id === 'v2-search' ? 'sudais 2019' : 'mulk 2019')
@@ -235,7 +242,7 @@ async function run(name, browserType, device, pages = PAGES) {
 await run('iphone', webkit, devices['iPhone 14'])
 await run('android', chromium, devices['Pixel 7'])
 // A laptop browser window, for the wide layout: the main screens only.
-const WIDE = ['v2-haramain', 'v2-haramain-md', 'v2-imam', 'v2-live', 'v2-home', 'v2-library', 'v2-studio', 'v2-person', 'v2-player', 'v2-mushaf', 'v2-mushaf-dark', 'v2-recite', 'v2-search', 'v2-surah67']
+const WIDE = ['v2-home-night', 'v2-haramain-night', 'v2-sweep', 'v2-haramain', 'v2-haramain-md', 'v2-imam', 'v2-live', 'v2-home', 'v2-library', 'v2-studio', 'v2-person', 'v2-player', 'v2-mushaf', 'v2-mushaf-dark', 'v2-recite', 'v2-search', 'v2-surah67']
 await run('desktop', chromium, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, PAGES.filter(([id]) => WIDE.includes(id)))
 // A foldable opened out (Galaxy Z Fold inner screen, about 673 x 841 CSS px): the Mushaf as an open book.
 await run('fold', chromium, { viewport: { width: 673, height: 841 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true }, PAGES.filter(([id]) => ['v2-mushaf', 'v2-mushaf-dark', 'v2-home', 'v2-recite'].includes(id)))
