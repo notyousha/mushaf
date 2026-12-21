@@ -104,7 +104,8 @@ describe('finding a reciter by name', () => {
     for (let i = 1; i < steps.length; i++) {
       expect(steps[i]).toBeLessThanOrEqual(steps[i - 1])
     }
-    expect(ids('sudais')).toEqual(['sudais'])
+    // Two recordings of him: ours and the Quran.com one followed word by word.
+    expect(ids('sudais')).toEqual(['sudais', 'qdc-sudais'])
   })
 })
 
