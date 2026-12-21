@@ -15,7 +15,7 @@ import type { Heard } from './listen'
  * knows only that something is playing, and shows a gentle constant with no beats.
  *
  * Kept light for an iPhone: the point count is cut for phones and cards (dust and floor first), the pixel
- * ratio is capped at 1.5 on a phone and lowered whenever frames run slow, and nothing is drawn while the scene
+ * ratio is capped at 2 on a phone and lowered whenever frames run slow, and nothing is drawn while the scene
  * is off screen or the page hidden. Under Reduce Motion, and on cards, it draws one still frame.
  */
 
@@ -46,7 +46,9 @@ void main() {
   float rr = length(p.xz);
   float wave = exp(-pow((rr - 6. - uBeat * 20.) / 3.2, 2.)) * exp(-uBeat * .7) * uPlay;
   float calm = (sin(rr * .32 - uT * 1.7) * .5 + .5) * uLvl * uPlay;
-  p.y += (wave * 1.1 + calm * .35) * fl;
+  // Only the floor ripples; the people brighten with it but never leave the ground.
+  float fy = (is(gA, 3.) ? 1. - e : 0.) + (is(gB, 4.) ? e : 0.);
+  p.y += (wave * .7 + calm * .25) * fy;
   bool du = gA < .5 && gB < .5;
   if (du) p += vec3(sin(uT * .13 + d * 40.), sin(uT * .11 + d * 20.) * .6, cos(uT * .12 + d * 30.)) * 4.;
   // The first arrival: in from a wide scattered shell.
@@ -190,9 +192,9 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     return null
   }
 
-  // The points. A phone gets about half the full cloud (31,000), a card a quarter.
+  // The points. A phone gets about three quarters of the full cloud (31,000), a card a quarter.
   const phone = Math.min(innerWidth, innerHeight) < 600
-  const { data, count } = buildScene(opts.place === 'card' ? 8000 : phone ? 16000 : Infinity)
+  const { data, count } = buildScene(opts.place === 'card' ? 8000 : phone ? 24000 : Infinity)
   const pointBuf = gl.createBuffer()
   gl.bindBuffer(gl.ARRAY_BUFFER, pointBuf)
   gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
@@ -207,7 +209,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const attrLocs = ATTRS.map(([name]) => gl.getAttribLocation(pts, name))
   const U = Object.fromEntries(['uPV', 'uT', 'uM', 'uI', 'uPR', 'uK', 'uLvl', 'uBeat', 'uPlay', 'uOpen', 'uPulse', 'uDay'].map((n) => [n, gl.getUniformLocation(pts, n)]))
 
-  // The solid bodies: the Kaaba, the Green Dome on its drum, and its square base.
+  // The solid bodies: the Kaaba and the Green Dome on its drum.
   const meshBuf = (v: number[]) => {
     const b = gl.createBuffer()
     gl.bindBuffer(gl.ARRAY_BUFFER, b)
@@ -215,10 +217,9 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     return { b, n: v.length / 6 }
   }
   const bodies = [
-    // dayCol: by day the dome is its own green and the roof base pale stone, not night's near-black.
+    // dayCol: by day the dome is its own muted green, not night's near-black.
     { ...meshBuf(box(KW, KH, KD)), col: [0.035, 0.034, 0.036], dayCol: [0.07, 0.065, 0.06], makkah: true },
-    { ...meshBuf(lathe([[DR + 0.3, RY], [DR, RY + 0.01], [DR, D0], ...domeProfile(24).slice(1)])), col: [0.05, 0.16, 0.08], dayCol: [0.2, 0.46, 0.24], makkah: false },
-    { ...meshBuf(box(9, 2, 9, RY)), col: [0.05, 0.12, 0.07], dayCol: [0.82, 0.78, 0.7], makkah: false },
+    { ...meshBuf(lathe([[DR + 0.3, RY], [DR, RY + 0.01], [DR, D0], ...domeProfile(24).slice(1)])), col: [0.06, 0.12, 0.09], dayCol: [0.3, 0.44, 0.34], makkah: false },
   ]
   const MU = { uPV: gl.getUniformLocation(mesh, 'uPV'), uCol: gl.getUniformLocation(mesh, 'uCol'), uA: gl.getUniformLocation(mesh, 'uA') }
   const aP = gl.getAttribLocation(mesh, 'aP')
@@ -258,7 +259,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const r = host.getBoundingClientRect()
     w = Math.max(1, r.width)
     h = Math.max(1, r.height)
-    pr = Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75) * ratioScale
+    pr = Math.min(devicePixelRatio || 1, phone ? 2 : 1.75) * ratioScale
     canvas.width = Math.round(w * pr)
     canvas.height = Math.round(h * pr)
     draw(performance.now(), true)
@@ -304,9 +305,10 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const yaw = (lerp(0.45, 0.12, m) + (opts.still ? 0 : 0.32 * Math.sin(time * 0.045))) * dir
     const pitch = lerp(0.36, 0.5, m) + (hero ? 0.38 * scrollTilt : 0)
     const dist = lerp(82, 112, m) * (1 - 0.14 * play) * (aspect < 1 ? 1 + 0.55 * (1 - aspect) : 1)
-    const at = [lerp(0, -10, m) * dir, lerp(9, 10, m) + (hero && !wide ? (opts.lift ?? 0) * lerp(0.5, 1, m) : 0), lerp(0, 18, m)]
+    // Madinah looks at the Green Dome itself (centred on x 0, between the roof and its finial), so on a wide screen it sits clear of the edge.
+    const at = [lerp(0, -4, m) * dir, lerp(9, 19, m) + (hero && !wide ? (opts.lift ?? 0) * lerp(0.5, 1, m) : 0), lerp(0, 8, m)]
     const eye = [at[0] + Math.sin(yaw) * Math.cos(pitch) * dist, at[1] + Math.sin(pitch) * dist, at[2] + Math.cos(yaw) * Math.cos(pitch) * dist]
-    const pv = multiply(perspective((42 * Math.PI) / 180, aspect, 1, 900, hero && wide ? 0.42 * dir : 0), lookAt(eye, at))
+    const pv = multiply(perspective((42 * Math.PI) / 180, aspect, 1, 900, hero && wide ? lerp(0.42, 0.3, m) * dir : 0), lookAt(eye, at))
 
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clearColor(0, 0, 0, 0)
@@ -320,7 +322,9 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     gl.enable(gl.POLYGON_OFFSET_FILL)
     gl.polygonOffset(2, 2)
     for (const b of bodies) {
-      const a = (b.makkah ? Math.max(0, 1 - m * 3) : Math.max(0, (m - 0.66) * 3)) * intro
+      // The solid body fills in only once its points have gathered, so the arrival is all particles.
+      const k = Math.min(1, Math.max(0, (intro - 0.8) / 0.2))
+      const a = (b.makkah ? Math.max(0, 1 - m * 3) : Math.max(0, (m - 0.66) * 3)) * k * k * (3 - 2 * k)
       if (a < 0.02) continue
       gl.depthMask(a > 0.5)
       gl.uniform3fv(MU.uCol, day ? b.dayCol : b.col)

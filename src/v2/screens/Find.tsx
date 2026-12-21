@@ -9,7 +9,7 @@ import { listDownloaded } from '../../db/audio'
 import { lsKey } from '../../storage/ns'
 import { useDownloads } from '../downloads'
 import { Glass } from '../glass'
-import { IMAMS, MOSQUE_NAME, profileOf } from '../haramain'
+import { IMAMS, MOSQUE_NAME, imamPhoto, profileOf } from '../haramain'
 import { PRAYER_NAME } from '../salah'
 import { imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
 import { Chevron, Name, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
@@ -42,6 +42,10 @@ export const photoVt = (id: string) => `rc-${id.replace(/[^a-zA-Z0-9-]/g, '-')}`
 export function Avatar({ person, size, round = true, tint, vt }: { person: Pick<Person, 'id' | 'name' | 'photo' | 'frame'>; size: number; round?: boolean; tint?: string; vt?: string }) {
   const on = usePhotos()
   const style = { width: size, height: size, borderRadius: round ? '50%' : Math.round(size * 0.15), viewTransitionName: vt } as React.CSSProperties
+  // The Haramain portrait wins wherever the person has one, so a studio reciter looks the same as in the Haramain pages.
+  const prof = on ? profileOf(person.id) : null
+  if (prof)
+    return <span className="fd-av" aria-hidden="true" style={{ ...style, backgroundImage: `url(${imamPhoto(prof)})`, backgroundSize: 'cover', backgroundPosition: '50% 20%' }} />
   if (on && person.photo) {
     const f = person.frame
     return (

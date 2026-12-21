@@ -36,6 +36,8 @@ import type { City } from './haramain'
 import { isPrayer } from './salah'
 import type { Place } from '../catalog/mosques'
 import './tokens.css'
+import './opening.css'
+import { Opening } from './Opening'
 import './glass.css'
 import './shell.css'
 import './transitions.css'
@@ -422,6 +424,7 @@ function ShellInner() {
 
   return (
     <div className={`v2 shell${docked ? ' docked' : ''}${onPage ? ' on-page' : ''}${now && docked ? ' has-mini' : ''}`}>
+      <Opening />
       <main className="sh-main">
         {route.name === 'home' && (
           <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} onSettings={openSettings} player={player} />

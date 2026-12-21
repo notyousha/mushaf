@@ -3,6 +3,7 @@ import { PLACES } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import { placeOf, yearOf, type Now } from './common'
 import { Avatar, photoVt } from './Find'
+import { IMAMS, profileOf } from '../haramain'
 
 function subtitle(r: Reciter): string {
   const place = placeOf(r.id)
@@ -14,6 +15,9 @@ function subtitle(r: Reciter): string {
 export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { reciter: Reciter; siblings?: Reciter[]; now: Now | null; playing: boolean; onPlay: (s: number) => void }) {
   const views = buildView(reciter, surahMeta)
   const released = views.filter((v) => v.released)
+  // A studio reciter who also leads prayer in the Haramain gets the same photo and biography as there.
+  const prof = placeOf(reciter.id) ? null : profileOf(reciter.id)
+  const imam = prof ? IMAMS[prof] : null
   return (
     <>
       {!placeOf(reciter.id) && (
@@ -25,6 +29,27 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
       <p className="sh-sub">
         {subtitle(reciter)} · {released.length} of 114 surahs
       </p>
+      {imam && prof && (
+        <section className="rc-bio" aria-label={`About ${imam.short}`}>
+          <p className="rc-bio-title">
+            {imam.title} · <span dir="rtl">{imam.nameAr}</span>
+          </p>
+          {imam.bio[0] && <p>{imam.bio[0]}</p>}
+          {imam.facts.length > 0 && (
+            <dl className="rc-bio-facts">
+              {imam.facts.slice(0, 4).map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <a className="rc-bio-more press" href={`#/2/imam/${prof}`}>
+            Full biography and Haramain recordings
+          </a>
+        </section>
+      )}
       {siblings.length > 1 && (
         <div className="rc-takes" role="group" aria-label={`${siblings.length} recordings`}>
           <p className="rc-takes-h">{siblings.length} recordings</p>

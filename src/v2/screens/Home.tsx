@@ -1,22 +1,20 @@
 import { ThemeButton } from '../ThemeButton'
 import { Sanctuary } from './Sanctuary'
-import { useRef, useState, type CSSProperties } from 'react'
+import { useState } from 'react'
 import { HOME_RECITERS } from '../../catalog/home'
-import { PLACES, surahSeconds, type Place } from '../../catalog/mosques'
+import { surahSeconds } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import type { Person } from '../people'
 import { juzOfPage, surahOfPage, surahPage } from '../../mushaf/divisions'
 import { TEST_KEY, finishedPages, resetKhatm, usePractice } from '../practice'
-import { useTilt } from '../tilt'
 import { MemoryMap } from './MemoryMap'
 import { LAST_PRACTICE_KEY } from './PageScreen'
 import { Avatar, photoVt } from './Find'
-import { fmt, meta, Name, type Player, PLACE_NAME, placeOf, ramadans, SearchIcon, yearOf } from './common'
+import { fmt, meta, Name, type Player, placeOf, SearchIcon, yearOf } from './common'
 
 // The prototype's studio tiles: one quiet tint each, in turn.
 const TINTS = ['#1E2430', '#2A231B', '#1C2824', '#2A1E24']
-const PLACE_AR: Record<Place, string> = { makkah: 'مكة', madinah: 'المدينة' }
 
 /** The duration of a surah where the catalogue knows it (the Haramain years publish theirs). */
 function secondsOf(r: Reciter, surah: number): number | null {
@@ -64,8 +62,6 @@ export function Home({
   onSettings: () => void
   player: Player
 }) {
-  const places = useRef<HTMLDivElement>(null)
-  useTilt(places)
   const prac = usePractice()
   const season = seasonOf(new Date())
   const [map, setMap] = useState(false)
@@ -83,12 +79,6 @@ export function Home({
       return null
     }
   })()
-  const years = (p: Place) =>
-    reciters
-      .filter((r) => placeOf(r.id) === p)
-      .map((r) => yearOf(r.id) ?? 0)
-      .filter(Boolean)
-  const total = PLACES.reduce((n, p) => n + years(p.place).length, 0)
   const studio = HOME_RECITERS.map((id) => byId.get(id)).filter((r): r is Reciter => !!r)
   // Reciter of the day: every complete studio recording in turn, the same one for everyone on a given date.
   const complete = reciters.filter((r) => !placeOf(r.id) && r.surahs.filter((s) => s.url).length >= 114).sort((a, b) => a.id.localeCompare(b.id))
@@ -235,34 +225,6 @@ export function Home({
           </span>
         </div>
       )}
-      <div className="h-h2row">
-        <h2 className="h-h2">The Haramain</h2>
-        <span className="h-count">{ramadans(total)}</span>
-      </div>
-      <div className="h-places" ref={places}>
-        {PLACES.map((p) => {
-          const ys = years(p.place)
-          return (
-            <a
-              key={p.place}
-              className={`h-place h-${p.place} press`}
-              href={`#/2/library/${p.place}`}
-              style={{ '--photo': `url(${import.meta.env.BASE_URL}place-${p.place}.webp)` } as CSSProperties}
-            >
-              <span className="h-place-ar" dir="rtl">
-                {PLACE_AR[p.place]}
-              </span>
-              <span className="h-place-text">
-                <b>{PLACE_NAME[p.place]}</b>
-                <span>
-                  {ramadans(ys.length)}{ys.length ? ` · ${Math.min(...ys)} to ${Math.max(...ys)}` : ''}
-                </span>
-              </span>
-            </a>
-          )
-        })}
-      </div>
-
       <a className="h-day press" href="#/2/salah">
         <span className="h-day-text">
           <span className="h-eyebrow">DAILY PRAYERS</span>
