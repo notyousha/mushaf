@@ -38,7 +38,8 @@
                script-src 'self' 'wasm-unsafe-eval' 'sha256-4Vfi22ecJq6jR1mn46Yu7RTqQ8Z9wJgNsGXJNMg/uKc=';
                style-src 'self' 'unsafe-inline';
                font-src 'self' https://verses.quran.foundation;
-               img-src 'self' data: blob:;
+               img-src 'self' data: blob: https://i.ytimg.com;
+               frame-src https://www.youtube-nocookie.com;
                media-src 'self' blob: https://mushaf-audio.mushaftarteel.workers.dev https://mirrors.quranicaudio.com https://archive.org https://*.archive.org https://download.quranicaudio.com https://server8.mp3quran.net https://cdn.mp3quran.net;
                connect-src 'self' https://api.qurancdn.com https://www.mp3quran.net https://mushaf-audio.mushaftarteel.workers.dev https://mirrors.quranicaudio.com https://archive.org https://*.archive.org https://download.quranicaudio.com https://server8.mp3quran.net https://cdn.mp3quran.net;
                worker-src 'self';

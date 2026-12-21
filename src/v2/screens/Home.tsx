@@ -281,10 +281,18 @@ export function Home({
         })}
       </div>
 
+      <a className="h-day h-haramain press" href="#/2/haramain">
+        <span className="h-day-text">
+          <span className="h-eyebrow">
+            <i className="h-live-dot" aria-hidden="true" /> TODAY IN THE HARAMAIN
+          </span>
+          <b>Prayer times, who leads each prayer, the latest recording and Watch Live</b>
+        </span>
+      </a>
       <a className="h-day press" href="#/2/salah">
         <span className="h-day-text">
           <span className="h-eyebrow">DAILY PRAYERS</span>
-          <b>Today's Fajr, Maghrib and Isha in the Haramain</b>
+          <b>Every prayer in the Haramain, any day since 2006</b>
         </span>
       </a>
       {ofDay && (

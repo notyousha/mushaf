@@ -7,6 +7,7 @@ import { pageForKey } from '../../mushaf/data'
 import { loadTranslation } from '../../mushaf/translations'
 import { lsKey } from '../../storage/ns'
 import { Glass } from '../glass'
+import { profileOf } from '../haramain'
 import { imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
 import { Chevron, Name, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
 
@@ -73,7 +74,7 @@ const personLink = (p: Person) => {
   const place: Place = mk >= p.seasons.length - mk ? 'makkah' : 'madinah'
   return `#/2/library/${place}?imam=${encodeURIComponent(p.id)}`
 }
-const ramadanHref = (place: Place, year: number, q: { imam?: string; s?: number } = {}) => {
+export const ramadanHref = (place: Place, year: number, q: { imam?: string; s?: number } = {}) => {
   const qs = new URLSearchParams()
   if (q.imam) qs.set('imam', q.imam)
   if (q.s) qs.set('s', String(q.s))
@@ -296,6 +297,11 @@ export function PersonPage({ person }: { person: Person }) {
               ? `${person.studio.length} studio ${person.studio.length === 1 ? 'recording' : 'recordings'}`
               : 'No studio recording yet'}
           </p>
+          {profileOf(person.id) && (
+            <a className="fd-chip press" href={`#/2/imam/${profileOf(person.id)}`}>
+              Biography and this week's prayers
+            </a>
+          )}
         </div>
       </div>
       {person.studio.length > 0 && (

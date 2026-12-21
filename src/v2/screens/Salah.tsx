@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { surahMeta } from '../../catalog/load'
 import { PLACES } from '../../catalog/mosques'
-import { FIRST_MONTH, PRAYER_NAME, loadMonth, loadPrayers, makkahToday, prayerReciter, shiftDay, type Prayer } from '../salah'
+import { whenFresh } from '../haramain'
+import { Embed } from './Haramain'
+import { FIRST_MONTH, prayerName, loadMonth, loadPrayers, makkahToday, prayerReciter, shiftDay, type Day } from '../salah'
 import { Chevron, PLACE_NAME, go, type Player } from './common'
 
 const hijri = (d: string, opts: Intl.DateTimeFormatOptions) =>
@@ -118,21 +120,28 @@ const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('e
 
 /** The Haramain's Fajr, Maghrib and Isha for one day, newest first, a day at a time back to 2006. */
 export function SalahPage({ date, player }: { date?: string; player: Player }) {
-  const [day, setDay] = useState<{ date: string; prayers: Prayer[] } | null>(null)
+  const [day, setDay] = useState<Day | null>(null)
+  const [watch, setWatch] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [picking, setPicking] = useState(false)
+  const [tries, setTries] = useState(0)
   useEffect(() => {
     let live = true
     setDay(null)
     setError('')
-    loadPrayers(date).then(
-      (d) => live && setDay(d),
-      (e: Error) => live && setError(e.message),
-    )
+    const load = () =>
+      loadPrayers(date).then(
+        (d) => live && (setDay(d), setError('')),
+        (e: Error) => live && setError(e.message),
+      )
+    void load()
+    // A day still being posted is asked again every three minutes and whenever the app comes back to the front.
+    const stop = !date || date >= shiftDay(makkahToday(), -3) ? whenFresh(load) : () => {}
     return () => {
       live = false
+      stop()
     }
-  }, [date])
+  }, [date, tries])
 
   const shown = day?.date ?? date
   const next = shown ? shiftDay(shown, 1) : null
@@ -145,7 +154,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
         </a>
         <span className="h-eyebrow">THE HARAMAIN · DAILY PRAYERS</span>
         <h1 className="sh-h1">{shown ? longDate(shown) : 'Today'}</h1>
-        <p className="sh-sub">{shown ? `${hijri(shown, { day: 'numeric', month: 'long', year: 'numeric' })} · ` : ''}Fajr, Maghrib and Isha as prayed in Makkah and Madinah.</p>
+        <p className="sh-sub">{shown ? `${hijri(shown, { day: 'numeric', month: 'long', year: 'numeric' })} · ` : ''}Every prayer posted from Makkah and Madinah.</p>
         {shown && (
           <div className="fd-chips" role="group" aria-label="Choose the day">
             <a className="fd-chip press" href={`#/2/salah/${shiftDay(shown, -1)}`}>
@@ -164,9 +173,12 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
         {shown && picking && <Calendar selected={shown} />}
       </div>
 
-      {error && (
+      {error && !day && (
         <p className="tm-empty" role="alert">
-          {error}
+          {error}{' '}
+          <button className="fd-chip press" onClick={() => setTries((n) => n + 1)}>
+            Try again
+          </button>
         </p>
       )}
       {!day && !error && <p className="tm-empty" role="status">Loading the prayers…</p>}
@@ -175,7 +187,8 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
       {day &&
         PLACES.map(({ place }) => {
           const here = day.prayers.filter((p) => p.place === place)
-          if (!here.length) return null
+          const vids = (day.videos ?? []).filter((v) => v.place === place)
+          if (!here.length && !vids.length) return null
           return (
             <section key={place}>
               <h2 className="sh-h2">{PLACE_NAME[place]}</h2>
@@ -189,7 +202,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
                       <button className={`sh-item sh-surah press${on ? ' on' : ''}`} onClick={() => (on ? player.toggle() : void player.play(r, p.surahs[0]))}>
                         <span className="sh-surah-text">
                           <b>
-                            {PRAYER_NAME[p.prayer]} · {p.imam}
+                            {prayerName(p.prayer)} · {p.imam}
                           </b>
                           <span className="sh-sub">{p.passage}</span>
                         </span>
@@ -203,13 +216,26 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
                     </li>
                   )
                 })}
+                {vids.map((v) => (
+                  <li key={v.yt}>
+                    <button className={`sh-item sh-surah press${watch === v.yt ? ' on' : ''}`} aria-expanded={watch === v.yt} onClick={() => setWatch(watch === v.yt ? null : v.yt)}>
+                      <span className="sh-surah-text">
+                        <b>
+                          {prayerName(v.prayer)} · {v.imam}
+                        </b>
+                        <span className="sh-sub">Prayed silently · video</span>
+                      </span>
+                    </button>
+                    {watch === v.yt && <Embed yt={v.yt} title={`${prayerName(v.prayer)}, ${longDate(v.date)}`} />}
+                  </li>
+                ))}
               </ul>
             </section>
           )
         })}
 
       <p className="sh-sub">
-        Recorded and posted daily by <a href="http://www.haramain.info/">Haramain Recordings</a>; the audio streams from Quran.com's QuranicAudio. Jumu'ah is not here yet.
+        Recorded and posted daily by <a href="http://www.haramain.info/">Haramain Recordings</a>; the audio streams from Quran.com's QuranicAudio. A Jumu'ah khutbah, or a prayer posted without its surahs named, is not listed: the player names a recording by its surah.
       </p>
     </div>
   )

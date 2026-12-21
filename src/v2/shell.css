@@ -2867,6 +2867,32 @@ button.fd-clear {
   font-size: 17px;
   font-weight: 600;
 }
+/* The Haramain card, in the Haramain pages' own dark gold, with their live dot. */
+.h-haramain {
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: radial-gradient(80% 120% at 85% 0%, color-mix(in oklab, #e2b54a 18%, transparent), transparent 70%), #0a1210;
+  box-shadow: inset 0 0 0 1px #e2b54a40;
+  color: #eef4f0;
+}
+.h-haramain .h-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #e2b54a;
+}
+.h-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff6b5e;
+  animation: hr-air 2.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-live-dot {
+    animation: none;
+  }
+}
 
 /* Dragging the scrubber follows the finger exactly; the glide is only for playback. */
 .pl-scrub:active .pl-track i,

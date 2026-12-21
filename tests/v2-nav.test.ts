@@ -6,6 +6,10 @@ describe('screen transitions', () => {
     expect(navDirection('#/2/library/makkah', '#/2/ramadan/makkah/1440')).toBe('push')
     expect(navDirection('#/2/ramadan/makkah/1440', '#/2/library/makkah')).toBe('pop')
     expect(navDirection('#/2/person/sudais', '#/2/reciter/sudais')).toBe('push')
+    expect(navDirection('#/2', '#/2/haramain')).toBe('push')
+    expect(navDirection('#/2/haramain', '#/2/imam/sudais')).toBe('push')
+    expect(navDirection('#/2/imam/sudais', '#/2/haramain/imams')).toBe('pop')
+    expect(navDirection('#/2/live/makkah', '#/2/live/madinah')).toBe('fade')
   })
   it('raises the player and lowers it again', () => {
     expect(navDirection('#/2', '#/2/player')).toBe('up')

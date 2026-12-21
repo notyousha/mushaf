@@ -228,14 +228,15 @@ export default defineConfig({
             options: {
               cacheName: cn('reciter-photos'),
               /*
-               * 120, against 34 root-level images today.
+               * 220: 34 root-level images, and since the Haramain pages (Dec 2026) the 74 imam and muadhin
+               * photos under /haramain/, which this pattern also matches. It was 120, against the 34.
                *
                * The ceiling only grows — four reciters were added in a single
                * commit recently — and when it crosses the limit the symptom is
                * portraits vanishing offline in least-recently-used order, on
                * devices nobody can inspect, with no error raised anywhere.
                */
-              expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              expiration: { maxEntries: 220, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },

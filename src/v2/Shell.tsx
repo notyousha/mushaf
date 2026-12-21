@@ -25,6 +25,8 @@ import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
 import { PlayerScreen } from './screens/PlayerScreen'
 import { SalahPage } from './screens/Salah'
+import { HaramainHub, HaramainPeople, ImamPage, LivePage, MuadhinPage, cityOf } from './screens/Haramain'
+import type { City } from './haramain'
 import { isPrayer } from './salah'
 import type { Place } from '../catalog/mosques'
 import './tokens.css'
@@ -51,6 +53,11 @@ type Route =
   | { name: 'surah'; n: number }
   | { name: 'search' }
   | { name: 'salah'; date?: string }
+  | { name: 'haramain'; city?: City }
+  | { name: 'hrpeople'; kind: 'imams' | 'muadhins' }
+  | { name: 'imam'; id: string }
+  | { name: 'muadhin'; id: string }
+  | { name: 'live'; city: City }
 
 const surahOk = (n: number) => n >= 1 && n <= 114
 const pageOk = (n: number) => n >= 1 && n <= 604
@@ -79,10 +86,31 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   if (p[0] === 'surah' && surahOk(n)) return { name: 'surah', n }
   if (p[0] === 'search') return { name: 'search' }
   if (p[0] === 'salah') return { name: 'salah', date: /^\d{4}-\d{2}-\d{2}$/.test(p[1] ?? '') ? p[1] : undefined }
+  if (p[0] === 'haramain' && (p[1] === 'imams' || p[1] === 'muadhins')) return { name: 'hrpeople', kind: p[1] }
+  if (p[0] === 'haramain') return { name: 'haramain', city: cityOf(p[1]) }
+  if (p[0] === 'imam' && p[1]) return { name: 'imam', id: decodeURIComponent(p[1]) }
+  if (p[0] === 'muadhin' && p[1]) return { name: 'muadhin', id: decodeURIComponent(p[1]) }
+  if (p[0] === 'live') return { name: 'live', city: cityOf(p[1]) ?? 'mk' }
   return { name: 'home' }
 }
 
-const DEPTH: Record<string, number> = { home: 0, hub: 0, page: 0, person: 1, ramadan: 1, surah: 1, search: 1, challenge: 1, library: 1, reciter: 2 }
+const DEPTH: Record<string, number> = {
+  home: 0,
+  hub: 0,
+  page: 0,
+  person: 1,
+  ramadan: 1,
+  surah: 1,
+  search: 1,
+  challenge: 1,
+  library: 1,
+  reciter: 2,
+  haramain: 1,
+  hrpeople: 2,
+  live: 2,
+  imam: 3,
+  muadhin: 3,
+}
 
 /** How one screen relates to the next, for the transition between them. */
 export function navDirection(from: string, to: string): 'push' | 'pop' | 'up' | 'down' | 'next' | 'prev' | 'fade' {
@@ -375,6 +403,11 @@ function ShellInner() {
         )}
         {route.name === 'person' && people.find((x) => x.id === route.id) && <PersonPageM person={people.find((x) => x.id === route.id)!} />}
         {route.name === 'salah' && <SalahPage key={route.date ?? 'latest'} date={route.date} player={player} />}
+        {route.name === 'haramain' && <HaramainHub key={route.city ?? ''} city={route.city} player={player} />}
+        {route.name === 'hrpeople' && <HaramainPeople key={route.kind} kind={route.kind} />}
+        {route.name === 'imam' && <ImamPage key={route.id} id={route.id} player={player} people={people} />}
+        {route.name === 'muadhin' && <MuadhinPage key={route.id} id={route.id} />}
+        {route.name === 'live' && <LivePage city={route.city} />}
         {route.name === 'player' && <PlayerScreen player={player} pageOf={(s) => firstPage.get(s) ?? null} />}
         {route.name === 'page' && <PageScreen mode={route.mode} page={route.page} player={player} model={byId.get('budair')} />}
         {route.name === 'challenge' && <Challenge surah={lastSurah} />}

@@ -47,6 +47,13 @@ const PAGES = [
   ['v2-search', '#/2/search'],
   ['v2-search-surah', '#/2/search'],
   ['v2-surah67', '#/2/surah/67'],
+  ['v2-haramain', '#/2/haramain'],
+  ['v2-haramain-md', '#/2/haramain/madinah'],
+  ['v2-haramain-imams', '#/2/haramain/imams'],
+  ['v2-haramain-muadhins', '#/2/haramain/muadhins'],
+  ['v2-imam', '#/2/imam/sudais'],
+  ['v2-muadhin', '#/2/muadhin/ali-ahmed-mulla'],
+  ['v2-live', '#/2/live/madinah'],
   ['lab', '#/lab'],
   ['mic', '#/lab/mic'],
 ]
@@ -103,6 +110,12 @@ async function run(name, browserType, device, pages = PAGES) {
     if (id.startsWith('v2-search')) {
       await page.fill('.sh-input', id === 'v2-search' ? 'sudais 2019' : 'mulk 2019')
       await page.waitForTimeout(400)
+    }
+    // The Haramain pages wait for haramain.info's feed (through the Worker), then are shot whole too.
+    if (id.startsWith('v2-haramain') || id === 'v2-imam' || id === 'v2-muadhin') {
+      await page.waitForSelector('.hr-latest, .hr-list li, .hr-note[role=alert]', { timeout: 15000 }).catch(() => {})
+      await page.waitForTimeout(1600)
+      await page.screenshot({ path: `${OUT}/${name}-${id}-full.png`, fullPage: true })
     }
     await page.screenshot({ path: `${OUT}/${name}-${id}.png` })
     if (id === 'lab') {

@@ -2,13 +2,19 @@ import type { Place } from '../catalog/mosques'
 import type { Reciter } from '../catalog/types'
 
 /** The Haramain's daily prayers, one day at a time, read by the audio Worker from Haramain Recordings (worker/src/salah.js). */
-const WORKER = 'https://mushaf-audio.mushaftarteel.workers.dev'
+export const WORKER = 'https://mushaf-audio.mushaftarteel.workers.dev'
 
 export type Prayer = {
   date: string
   place: Place
-  prayer: 'fajr' | 'maghrib' | 'isha' | 'jumuah'
+  /** fajr, dhuhr, asr, maghrib, isha, jumuah, taraweeh, tahajjud, eid, or whatever else haramain.info names. */
+  prayer: string
   imam: string
+  /** haramain.info's id for the imam, where the recording came from its live feed. */
+  imamId?: string | null
+  /** A night in parts (Taraweeh, Tahajjud): which part, from 1, and its label ("1st 6 Rakah", "Witr"). */
+  n?: number
+  part?: string
   /** As the blog writes it: "Yasin 1-19 & 20-35". */
   passage: string
   /** The surahs recited, in order; the first names the recording in the player. */
@@ -17,19 +23,42 @@ export type Prayer = {
   url: string
 }
 
-export const PRAYER_NAME: Record<Prayer['prayer'], string> = { fajr: 'Fajr', maghrib: 'Maghrib', isha: 'Isha', jumuah: "Jumu'ah" }
+/** A prayer posted as video only (Dhuhr and Asr are prayed silently). */
+export type PrayerVideo = { date: string; place: Place; prayer: string; imam: string; imamId: string | null; yt: string }
+export type Day = { date: string; prayers: Prayer[]; videos?: PrayerVideo[] }
 
-const days = new Map<string, Promise<{ date: string; prayers: Prayer[] }>>()
-/** One day ("YYYY-MM-DD"), or the newest posted when none is given. Failures are not kept, so a retry asks again. */
-export function loadPrayers(date = ''): Promise<{ date: string; prayers: Prayer[] }> {
-  let p = days.get(date)
+export const PRAYER_NAME: Record<string, string> = {
+  fajr: 'Fajr',
+  dhuhr: 'Dhuhr',
+  asr: 'Asr',
+  maghrib: 'Maghrib',
+  isha: 'Isha',
+  jumuah: "Jumu'ah",
+  taraweeh: 'Taraweeh',
+  tahajjud: 'Tahajjud',
+  eid: 'Eid',
+  istisqa: 'Istisqa',
+  eclipse: 'Eclipse prayer',
+  janazah: 'Janazah',
+}
+export const prayerName = (p: string) => PRAYER_NAME[p] ?? p.charAt(0).toUpperCase() + p.slice(1)
+
+const days = new Map<string, { at: number; p: Promise<Day> }>()
+/**
+ * One day ("YYYY-MM-DD"), or the newest posted when none is given. Failures are not kept, so a retry asks again.
+ * The last few days are still being posted, so they are asked again after three minutes rather than kept.
+ */
+export function loadPrayers(date = ''): Promise<Day> {
+  const hit = days.get(date)
+  const settled = date && date < shiftDay(makkahToday(), -3)
+  let p = hit && (settled || Date.now() - hit.at < 180e3) ? hit.p : undefined
   if (!p) {
     p = fetch(`${WORKER}/salah${date ? `?date=${date}` : ''}`).then(async (r) => {
       if (!r.ok) throw new Error(`The prayers could not be loaded (${r.status}).`)
       return r.json()
     })
     p.catch(() => days.delete(date))
-    days.set(date, p)
+    days.set(date, { at: Date.now(), p })
   }
   return p
 }
@@ -58,12 +87,12 @@ export const isPrayer = (id: string) => id.startsWith('salah-')
 export function prayerReciter(p: Prayer): Reciter {
   const where = p.place === 'makkah' ? 'Makkah' : 'Madinah'
   return {
-    id: `salah-${p.place}-${p.prayer}-${p.date}`,
+    id: `salah-${p.place}-${p.prayer}-${p.date}${p.n && p.n > 1 ? `-${p.n}` : ''}`,
     name: p.imam,
     nameEn: p.imam,
     fullName: p.imam,
-    mushaf: `${where} ${PRAYER_NAME[p.prayer]}`,
-    mushafEn: `${where} ${PRAYER_NAME[p.prayer]} · ${p.date}`,
+    mushaf: `${where} ${prayerName(p.prayer)}`,
+    mushafEn: `${where} ${prayerName(p.prayer)}${p.part ? `, ${p.part}` : ''} · ${p.date}`,
     source: 'Haramain Recordings, audio on Quran.com (QuranicAudio)',
     photo: null,
     released: 1,
@@ -72,6 +101,6 @@ export function prayerReciter(p: Prayer): Reciter {
   }
 }
 
-/** Today in Makkah, where the day's prayers are dated. */
-export const makkahToday = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10)
+/** Today in Makkah, where the day's prayers are dated: Saudi time is UTC+3 all year, so the day turns at 21:00 UTC. */
+export const makkahToday = (now = Date.now()) => new Date(now + 3 * 3600e3).toISOString().slice(0, 10)
 export const shiftDay = (d: string, by: number) => new Date(new Date(`${d}T00:00:00Z`).getTime() + by * 86400e3).toISOString().slice(0, 10)
