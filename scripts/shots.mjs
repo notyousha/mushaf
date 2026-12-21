@@ -125,9 +125,10 @@ async function run(name, browserType, device, pages = PAGES) {
         return c ? { canvas: true, width: c.width, height: c.height } : { canvas: false }
       })
       await page.click('.hr-toggle button:nth-of-type(2)').catch(() => {})
+      // CI draws in software, a few frames a second, and the scene's clock steps at most 50 ms a frame: wait it out.
       await page.waitForTimeout(700)
       await page.screenshot({ path: `${OUT}/${name}-${id}-morphing.png` })
-      await page.waitForTimeout(1500)
+      await page.waitForTimeout(9000)
       await page.screenshot({ path: `${OUT}/${name}-${id}-morphed.png` })
       // Put the stored mosque back for the next page.
       await page.click('.hr-toggle button:nth-of-type(1)').catch(() => {})
@@ -163,7 +164,7 @@ async function run(name, browserType, device, pages = PAGES) {
       report.bubble[name] = fits
     }
   }
-  // A recitation from our own Worker playing under the Haramain hero: does the player still play, and does
+  // A recitation from our own Worker (Madinah 1446 is proxied) playing under the Haramain hero: does the player still play, and does
   // the scene's listening copy (src/v2/listen.ts; left out on an iPhone) play beside it?
   if (name === 'desktop' || name === 'iphone') {
     try {
@@ -177,7 +178,7 @@ async function run(name, browserType, device, pages = PAGES) {
           return play.call(this)
         }
       })
-      await page.goto(origin + '#/2/ramadan/makkah/1440', { waitUntil: 'networkidle' }).catch(() => {})
+      await page.goto(origin + '#/2/ramadan/madinah/1446', { waitUntil: 'networkidle' }).catch(() => {})
       await page.locator('.sh-item.sh-surah').first().click()
       await page.waitForTimeout(2500)
       await page.evaluate(() => (location.hash = '#/2/haramain'))
