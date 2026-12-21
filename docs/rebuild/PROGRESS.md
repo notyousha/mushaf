@@ -10,7 +10,7 @@
 
 **Unverified**
 - QDC timings are checked by machine only: duration, every word present, starts rising, the end inside the file. **Not one has been checked by ear.** The brief asks for a spot check by ear at three points of a long surah before these are called word-timed. Please listen to Husary and Sudais on a long surah (e.g. 18 or 67) with the Mushaf open. If the box is off, set their `granularity` in `TIMED` to `'ayah'` (data.ts), or remove the `QDC` entries.
-- The light-theme button fix and the QDC reciters are not yet seen in a shot (CI for this push; see the run in the final line of this summary). No QDC reciter is in the shots yet.
+- Seen in the ac72d79 shots (run 50759947363): the empty player's button and the play button read cream on ink, "Up next" fits on one line, and Settings at 1280 px shows its grabber and title. Check for 972cad4 was green (run 50760301742). The preview was rebuilt (mushaf-preview run 50760585067, green). No QDC reciter is in the shots yet.
 - Unchanged from before: the ayah stage in a player shot, iPhone WebKit's Glass Lab crash, the VBR seek drift on Burhaji.
 - Search's monogram avatar (Ali As-Sudais, no photo) shows its Arabic name pushed to the left edge of the circle in the iPhone shot. Not fixed; the cause is not found.
 
