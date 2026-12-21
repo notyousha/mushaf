@@ -499,18 +499,36 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   // When the microphone stops after some recitation: a short summary of the session.
   const [summary, setSummary] = useState(false)
   const lastPhase = useRef(voice.phase)
+  // Time spent listening this session: summed over each stretch the microphone was on.
+  const listened = useRef({ ms: 0, since: 0 })
   useEffect(() => {
+    const l = listened.current
+    if (voice.phase === 'listening' && !l.since) l.since = Date.now()
+    if (voice.phase !== 'listening' && l.since) {
+      l.ms += Date.now() - l.since
+      l.since = 0
+    }
     if (lastPhase.current === 'listening' && voice.phase === 'ready' && totalWords > 0) setSummary(true)
     lastPhase.current = voice.phase
   }, [voice.phase, totalWords])
-  const worst = (() => {
+  const slipAyahs = (() => {
     const by = new Map<string, number>()
     for (const k of slipped) {
       const ref = k.split(':').slice(0, 2).join(':')
       by.set(ref, (by.get(ref) ?? 0) + 1)
     }
-    return [...by].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
+    return [...by].sort((a, b) => b[1] - a[1]).map(([r]) => r)
   })()
+  const worst = slipAyahs[0] ?? null
+  // "Practise these": in Hifz the text shows down to that ayah and the reader recites on from it; in Recite it is heard.
+  const practise = (ref: string) => {
+    setSummary(false)
+    if (mode !== 'hifz') return void hear(ref)
+    const at = keys.findIndex((k) => k.startsWith(`${ref}:`))
+    if (at < 0) return
+    setShown(new Set(keys.slice(0, at)))
+    setTestFrom(ref)
+  }
   const startOver = () => {
     setShown(new Set())
     setUndone(new Set())
@@ -520,6 +538,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
     FINISHED.delete(page)
     setTestFrom(null)
     setSummary(false)
+    listened.current = { ms: 0, since: 0 }
   }
 
   // What went wrong with a marked word: the engine's own finding, or what the page worked out from what it heard.
@@ -1062,14 +1081,16 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             summary ? (
               <span className="pg-note pg-done pg-summary" role="status">
                 <b>
-                  {pages} {pages === 1 ? 'page' : 'pages'} · {totalWords} words · {accuracy}% right
+                  {pages} {pages === 1 ? 'page' : 'pages'} · {totalWords} words · {accuracy}% right · {Math.max(1, Math.round(listened.current.ms / 60000))} min
                 </b>
                 {worst ? (
                   <span>
-                    Most slips in {worst}.{' '}
-                    <button className="pg-hear" onClick={() => void hear(worst)}>
-                      Hear it recited
-                    </button>
+                    {mode === 'hifz' ? 'Recite again from' : 'Hear'}:{' '}
+                    {slipAyahs.slice(0, 4).map((r) => (
+                      <button key={r} className="pg-hear" onClick={() => practise(r)}>
+                        {r}
+                      </button>
+                    ))}
                   </span>
                 ) : (
                   <span>No slips this session.</span>

@@ -103,7 +103,25 @@ Limits: a Jumu'ah khutbah, and a prayer posted with no surah named (all of Ramad
 
 ### Player, rest of Round 5 (21 December)
 
-The ayah stage (previous fading upward, current, next dimmed below; a tap plays from that ayah) where the recording is timed; ayah ticks on the scrubber and, while dragging, a bubble with "Ayah 12" and its first words (from the pinned layout); the artwork follows a sideways drag and changes surah past 90 px or on a flick, the neighbour's name peeking; Up next (a sheet of this reciter's next surahs). The mini player's progress is a ring round its play button and it swipes between surahs (`swipe.ts`). Not done: long-press seek, another voice, download button, repeat-ayah, Haramain artwork, the shared-element rise.
+The ayah stage (previous fading upward, current, next dimmed below; a tap plays from that ayah) where the recording is timed; ayah ticks on the scrubber and, while dragging, a bubble with "Ayah 12" and its first words (from the pinned layout); the artwork follows a sideways drag and changes surah past 90 px or on a flick, the neighbour's name peeking; Up next (a sheet of this reciter's next surahs). The mini player's progress is a ring round its play button and it swipes between surahs (`swipe.ts`). Long-press seek not done; the rest of Round 5 is below.
+
+### Player, Round 5 finished (21 December, night)
+
+- **Voices** (bar, was "Other years"): "Hear this surah from another imam", a sheet of every Ramadan (Makkah, Madinah, with who read it) and every studio reciter with this surah; the ayah carries over where both recordings are timed (the other's timings are fetched on the tap), otherwise it starts at the beginning. Reciters with two recordings show which. "Every Ramadan of this surah" links the time machine.
+- **Repeat** cycles Repeat, Surah (the old loop), then on timed recordings this ayah 3 times and 5 times ("Ayah 2/3"). It reads the audio clock every 50 ms so the jump back lands before the next ayah's first word; a seek away or another surah ends it.
+- **Save for offline**: arrow at the player's top right, a progress ring while saving (tap to stop), a tick when saved (tap to remove, with a confirm). The existing chunked IndexedDB downloader (`src/v2/downloads.ts` wraps `CatalogSource.fetchSurah`; the engine already plays a saved copy first). Jobs outlive the screen. Not offered for daily prayers.
+- **Haramain artwork**: Taraweeh years and daily prayers show the still scene of that mosque, lit by day for Dhuhr, Asr, Jumu'ah and Eid and by night otherwise (`HaramainScene` `day` prop), the imam's arch portrait where known (haramain.info id through `voiceId`, or the daily prayer's `imamId`, now the prayer reciter's `photo`), and "Isha · 20 Dec 2026 · Masjid al-Haram" or "Ramadan 1446 · An-Nabawi". The where-tag now also names the mosque for daily prayers (it said STUDIO).
+- **Shared element**: the mini player's tile and the player's artwork share `view-transition-name: np-art`, so the tile grows into the artwork on the rise and shrinks back.
+- Sleep "end of surah" was already there (10 Dec). Speed already had 0.75 and 1.25.
+- Seen in CI shots (8c7e2e8, run 50737779328): desktop shows the Madinah scene with the Green Dome in the art and the caption; iPhone WebKit drew no scene in the art (the gradient shows; WebGL in CI WebKit is unreliable), so **the scene in the art is unverified on an iPhone**. No arch portrait in the shot: Madinah 1446's Al-Fatihah has no single imam id. Long-press seek is still not built.
+
+### Round 8: Listen, Search, Settings, states (21 December, night)
+
+- Listen (Studio tab): chips All, Haramain imams, Complete, Downloaded; "Recently played" first (`v2-recent-played`, ids of the last 12 studio recordings played, written in Shell's `play`); reciters as arch portraits. Downloaded says honestly when nothing is saved.
+- Search groups: People, Surahs, Years, Prayers, then In the meaning. Prayers matches prayer names in English or Arabic (links the daily prayers) and haramain.info imams not already among People (links their page). Recent searches and suggestions were already there.
+- Settings sheet as grouped lists: Appearance (theme, glass, photos), Haramain (default mosque, the same stored choice as the Haramain tab; card tilt), Practice (daily goal), Downloads (storage meter of saved audio against free space, each reciter with surahs and size and Remove; a skeleton while reading, an error with Try again). Text size and paper stay in the Mushaf's Aa panel; notifications left out (no permission flow exists).
+- Long sheets now scroll their body; the grabber and Done stay put (Sheet.tsx). Done was dark text on dark in the light theme; fixed. Light sheets are thicker (0.92).
+- Daily prayers load behind row-shaped skeletons. Other loading lines (the Haramain feed note) were already honest sentences with Try again.
 
 ### Website pass, started 21 December
 

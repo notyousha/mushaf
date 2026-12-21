@@ -267,7 +267,48 @@ const WIDE = ['v2-home-night', 'v2-haramain-night', 'v2-sweep', 'v2-haramain', '
 await run('desktop', chromium, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, PAGES.filter(([id]) => WIDE.includes(id)))
 // A foldable opened out (Galaxy Z Fold inner screen, about 673 x 841 CSS px): the Mushaf as an open book.
 // The website at a small laptop and a large monitor (1440 is the desktop run above).
-for (const w of [1024, 1600]) await run(`w${w}`, chromium, { viewport: { width: w, height: w === 1024 ? 768 : 1000 }, deviceScaleFactor: 1 }, PAGES.filter(([id]) => ['v2-home', 'v2-library', 'v2-haramain-imams'].includes(id)))
+for (const w of [1024, 1280, 1600])
+  await run(`w${w}`, chromium, { viewport: { width: w, height: { 1024: 768, 1280: 800 }[w] ?? 1000 }, deviceScaleFactor: 1 }, PAGES.filter(([id]) => ['v2-home', 'v2-library', 'v2-haramain-imams', ...(w === 1280 ? ['v2-studio', 'v2-search-isha', 'v2-settings', 'v2-salah', 'v2-mushaf', 'v2-haramain'] : [])].includes(id)))
+// Keyboard walk at 1280: Tab through the main screens, recording each stop in order, whether it is on screen,
+// and whether it shows a focus ring (outline or ring shadow). A screenshot after six stops shows the ring itself.
+report.keys = {}
+{
+  const browser = await chromium.launch()
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' })
+  const page = await ctx.newPage()
+  for (const [id, hash] of [['home', '#/2'], ['studio', '#/2/library/studio'], ['haramain', '#/2/haramain'], ['search', '#/2/search'], ['mushaf', '#/2/mushaf/604']]) {
+    try {
+      await page.goto(origin + hash, { waitUntil: 'networkidle', timeout: 20000 }).catch(() => {})
+      await page.waitForTimeout(1200)
+      const stops = []
+      for (let i = 0; i < 24; i++) {
+        await page.keyboard.press('Tab')
+        await page.waitForTimeout(60)
+        stops.push(
+          await page.evaluate(() => {
+            const e = document.activeElement
+            if (!e || e === document.body) return null
+            const r = e.getBoundingClientRect()
+            const cs = getComputedStyle(e)
+            return {
+              el: e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : ''),
+              name: (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40),
+              x: Math.round(r.left),
+              y: Math.round(r.top),
+              seen: r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth,
+              ring: cs.outlineStyle !== 'none' && cs.outlineWidth !== '0px',
+            }
+          }),
+        )
+        if (i === 5) await page.screenshot({ path: `${OUT}/keys-${id}.png` })
+      }
+      report.keys[id] = stops
+    } catch (e) {
+      report.keys[id] = String(e).split('\n')[0]
+    }
+  }
+  await browser.close()
+}
 await run('fold', chromium, { viewport: { width: 673, height: 841 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true }, PAGES.filter(([id]) => ['v2-mushaf', 'v2-mushaf-dark', 'v2-home', 'v2-recite'].includes(id)))
 writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2))
 console.log(JSON.stringify(report, null, 2))
