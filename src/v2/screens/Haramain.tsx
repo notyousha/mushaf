@@ -24,6 +24,7 @@ import {
   useMinute,
   weekTable,
   type City,
+  type Five,
   type Feed,
   type Rec,
   type Video,
@@ -116,6 +117,27 @@ function Swap({ city, mk, md }: { city: City; mk: ReactNode; md: ReactNode }) {
       <span className={city === 'md' ? 'on' : ''} aria-hidden={city !== 'md'}>
         {md}
       </span>
+    </span>
+  )
+}
+
+/**
+ * The five prayers as line icons, drawn on haramain.info's own sun and moon (24 grid, 1.7 stroke):
+ * the sun rising for Fajr, high for Dhuhr, lower for Asr, setting for Maghrib, the moon and a star for Isha.
+ */
+const PRAYER_ICON: Record<Five, string> = {
+  fajr: 'M3 17h18M7.8 17a4.2 4.2 0 0 1 8.4 0M12 8.6v2M5.6 11.6l1.4 1.4M18.4 11.6 17 13M6 20.5h12',
+  dhuhr: 'M12 16.2a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4ZM12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4',
+  asr: 'M3 19h18M13 14.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM13 3.6v1.6M13 16.8v1.2M5.4 11h1.6M19 11h1.6M7.8 5.8l1.1 1.1M17.1 15.1l1.1 1.1M7.8 16.2l1.1-1.1M17.1 6.9l1.1-1.1',
+  maghrib: 'M3 16h18M7.8 16a4.2 4.2 0 0 1 8.4 0M12 4v4.2M9.8 6.2 12 8.4l2.2-2.2M6 19.5h12',
+  isha: 'M18 15A7.2 7.2 0 0 1 9 5a7.2 7.2 0 1 0 9 10ZM17.5 3.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7Z',
+}
+export function PrayerIcon({ p, size }: { p: Five; size?: number }) {
+  return (
+    <span className="hr-face hr-mono hr-noface" style={size ? { width: size, height: size } : undefined} aria-hidden="true">
+      <svg width="50%" height="50%" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <path d={PRAYER_ICON[p]} />
+      </svg>
     </span>
   )
 }
@@ -256,7 +278,7 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
                   <i style={{ transform: `scaleX(${s.fill})` }} />
                 </span>
                 <span className="hr-slot-row">
-                  {s.imam && IMAMS[s.imam] ? <Face kind="imam" id={s.imam} name={IMAMS[s.imam].title} /> : <NoFace />}
+                  {s.imam && IMAMS[s.imam] ? <Face kind="imam" id={s.imam} name={IMAMS[s.imam].title} /> : <PrayerIcon p={s.p} />}
                   <span className="hr-slot-text">
                     <span>
                       <b>{s.name}</b> {hhmm(s.time)}

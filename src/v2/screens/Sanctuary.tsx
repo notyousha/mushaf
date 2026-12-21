@@ -7,7 +7,7 @@ import { surahSeconds } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import { surahOfPage } from '../../mushaf/divisions'
-import { Face, NoFace, Toggle, dayShort, useCity, usePlayRec } from './Haramain'
+import { Face, NoFace, PrayerIcon, Toggle, dayShort, useCity, usePlayRec } from './Haramain'
 import { fmt, meta, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
 import { LAST_READ_KEY } from './PageScreen'
 import '../haramain.css'
@@ -75,7 +75,7 @@ export function Sanctuary({ player, reciters, byId, resume, onResume }: { player
         )}
 
         <a className="hs-card press" href={`#/2/haramain/${place}`}>
-          {nextImam ? <Face kind="imam" id={nextImam} name={IMAMS[nextImam].title} size={44} /> : <NoFace size={44} />}
+          <PrayerIcon p={strip.next.p} size={44} />
           <span className="hs-text">
             <b className="hs-num">
               {strip.next.name} in {until(strip.next.wait)}
