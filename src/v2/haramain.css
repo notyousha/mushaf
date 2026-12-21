@@ -155,14 +155,16 @@ html[data-v2-theme='light'] .hr[data-city='md'] {
   bottom: -24px;
   width: 100vw;
   translate: -50% 0;
-  /* Fades out at the foot, and on the text's side on a wide screen; --dir swings it for Madinah. */
+  /* Fades out at the foot, and on the text's side on a wide screen. The text is always on the left (the
+     picture is drawn to the right in scene.ts for both cities), so the mask must not swing with --dir:
+     swung, it hid Madinah's dome and left only its edge showing at the top right. */
   mask-image: linear-gradient(#000 55%, transparent 96%);
 }
 @media (min-width: 900px) {
   .hr-scene-hero {
     mask-image:
       linear-gradient(#000 55%, transparent 96%),
-      linear-gradient(calc(90deg * var(--dir)), transparent 22%, #000 58%);
+      linear-gradient(90deg, transparent 22%, #000 58%);
     mask-composite: intersect;
     -webkit-mask-composite: source-in;
   }
