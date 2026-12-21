@@ -124,6 +124,14 @@ export function navDirection(from: string, to: string): 'push' | 'pop' | 'up' | 
 }
 
 /** The reciter's next (or previous) surah that has a recording, or null. */
+/** The surahs either side of this one that the reciter has released, for the player's arrows. */
+function nearOf(r: Reciter, surah: number): Player['near'] {
+  const views = buildView(r, surahMeta).filter((v) => v.released)
+  const i = views.findIndex((v) => v.surah === surah)
+  const at = (k: number) => (i >= 0 && views[k] ? { surah: views[k].surah, name: views[k].nameEn } : null)
+  return { prev: at(i - 1), next: at(i + 1) }
+}
+
 function neighbour(r: Reciter, surah: number, dir: 1 | -1): number | null {
   const released = buildView(r, surahMeta)
     .filter((v) => v.released)
@@ -342,6 +350,7 @@ function ShellInner() {
     },
     sleep,
     setSleep,
+    near: now ? nearOf(now.reciter, now.view.surah) : { prev: null, next: null },
   }
 
   const tabs: DockTab[] = [

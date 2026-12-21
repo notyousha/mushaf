@@ -10,6 +10,8 @@ export type Player = {
   time: { t: number; d: number }
   /** The audio's position in seconds, read now: `time` only updates about four times a second. Stable identity. */
   clock: () => number
+  /** The released surahs either side of the one playing, by this reciter. */
+  near: { prev: { surah: number; name: string } | null; next: { surah: number; name: string } | null }
   error: string
   play: (r: Reciter, surah: number, startAt?: number) => Promise<void>
   toggle: () => void

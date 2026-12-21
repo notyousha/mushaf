@@ -764,12 +764,40 @@ a.h-count {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 30px;
+  gap: clamp(6px, 3.4vw, 28px);
   margin-top: 18px;
 }
+/* Previous and next surah: the big outer pair; the 10 s skips sit smaller beside play. */
+.pl-surah {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 28px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pl-surah:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+@media (hover: hover) {
+  .pl-surah:not(:disabled):hover,
+  .pl-skip:hover {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+}
+.pl-surah:focus-visible,
+.pl-skip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 .pl-skip {
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
   display: grid;
   place-items: center;
   border: 0;

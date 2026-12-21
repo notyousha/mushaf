@@ -113,8 +113,9 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
           <span>−{fmt(time.d - time.t)}</span>
         </div>
         <div className="pl-controls">
+          <SurahArrow dir="prev" to={player.near.prev} onGo={(n) => void player.play(now.reciter, n)} />
           <button className="pl-skip press" onClick={() => player.seek(Math.max(0, time.t - 10))} aria-label="Back 10 seconds">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />
             </svg>
           </button>
@@ -122,10 +123,11 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
             {playing ? <PauseIcon size={30} w={4.2} /> : <PlayIcon size={30} />}
           </button>
           <button className="pl-skip press" onClick={() => player.seek(Math.min(time.d, time.t + 10))} aria-label="Forward 10 seconds">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4" />
             </svg>
           </button>
+          <SurahArrow dir="next" to={player.near.next} onGo={(n) => void player.play(now.reciter, n)} />
         </div>
       </div>
       <Glass radius={30} className="pl-bar">
@@ -150,5 +152,17 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
         </button>
       </Glass>
     </div>
+  )
+}
+
+/** Previous or next surah by this reciter; disabled, with the reason in its label, past either end of what he released. */
+function SurahArrow({ dir, to, onGo }: { dir: 'prev' | 'next'; to: { surah: number; name: string } | null; onGo: (surah: number) => void }) {
+  const label = to ? `${dir === 'prev' ? 'Previous' : 'Next'} surah: ${to.name}` : dir === 'prev' ? 'No earlier surah from this reciter' : 'No later surah from this reciter'
+  return (
+    <button className="pl-surah press" disabled={!to} onClick={() => to && onGo(to.surah)} aria-label={label} title={label}>
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={dir === 'next' ? { transform: 'scaleX(-1)' } : undefined}>
+        <path d="M6 5h2v14H6zM20 5v14L9.5 12z" />
+      </svg>
+    </button>
   )
 }
