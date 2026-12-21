@@ -173,8 +173,22 @@
       })()
     </script>
     <title>الموعظة — Al-Mau'iza</title>
+    <!--
+      The 2.0 opening's ground, painted from the first frame. Without it the window showed empty while the
+      rebuild's code loaded and then the opening veil (src/v2/Opening.tsx) popped in on top: a flicker on
+      every launch. Same colours as the veil; main.tsx gives it the chosen theme or removes it for the old
+      app, and the veil removes it once it is up.
+    -->
+    <style>
+      #boot { position: fixed; inset: 0; z-index: 999; background: radial-gradient(70% 55% at 50% 45%, #1d1a10, #0a0d0b 70%); }
+      @media (prefers-color-scheme: light) { #boot { background: radial-gradient(70% 55% at 50% 45%, #fbf3e1, #efe6d3 70%); } }
+      #boot.dark { background: radial-gradient(70% 55% at 50% 45%, #1d1a10, #0a0d0b 70%); }
+      #boot.light { background: radial-gradient(70% 55% at 50% 45%, #fbf3e1, #efe6d3 70%); }
+    </style>
+    <link rel="preload" as="image" href="/wordmark-cairo.png" />
   </head>
   <body>
+    <div id="boot" aria-hidden="true"></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

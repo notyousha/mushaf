@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react'
 
 /**
  * The opening: once per launch, gold points drift in from a scattered field and gather into a ring (the
@@ -17,6 +17,8 @@ export function Opening() {
       return false
     }
   })
+  // The page's own first-frame ground (index.html #boot) steps aside once this is mounted (the veil, or the app itself).
+  useLayoutEffect(() => document.getElementById('boot')?.remove(), [])
   useEffect(() => {
     if (!on) return
     try {
