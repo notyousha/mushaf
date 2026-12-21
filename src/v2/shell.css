@@ -3825,3 +3825,69 @@ html[data-v2-theme='light'] .v2 .ch {
 .sh-mini.dragging {
   transition: none;
 }
+
+/* Player, Round 5 rest. A Haramain recording's artwork: the mosque at that prayer's hour, who led it, when. */
+.pl-art-hr {
+  justify-content: flex-end;
+  padding-bottom: 16px;
+  background: #07100d;
+}
+.pl-art-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.pl-art-scene .hr-scene-card {
+  inset: 0;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.pl-art-hr > span:not(.pl-peek) {
+  position: relative;
+}
+.pl-art-hr .pl-art-ar {
+  font-size: 46px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+}
+.pl-art-cap {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  width: 100%;
+  padding: 0 18px;
+  color: #efe4c9;
+  font: 600 12.5px/1.35 var(--font-ui);
+  text-align: start;
+}
+.pl-art-cap .hr-arch {
+  --ground: #07100d;
+  --glow: #e6ac26;
+  width: 46px;
+  flex: none;
+}
+.pl-art-hr[data-city='md'] .pl-art-cap .hr-arch {
+  --glow: #6fb63f;
+}
+.pl-save.loading,
+.pl-save.saved {
+  color: var(--accent);
+}
+.pl-save.failed {
+  color: var(--red, #e5484d);
+}
+.pl-save:disabled {
+  opacity: 0.35;
+}
+.pl-voices-h {
+  margin: 18px 0 0;
+  font: 600 13px var(--font-ui);
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+/* The mini player's tile rises into the player's artwork (and back): one shared element across the transition. */
+.sh-mini-tile,
+.pl-art {
+  view-transition-name: np-art;
+}

@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { PLACES } from '../../catalog/mosques'
+import { PLACES, type Place } from '../../catalog/mosques'
+import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, type Layout, type Timings } from '../../mushaf/data'
+import { cancelDownload, removeDownload, startDownload, useDownload } from '../downloads'
 import { Glass } from '../glass'
-import { Chevron, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, yearOf, type Player, type Sleep } from './common'
+import { profileOf } from '../haramain'
+import { HaramainScene } from '../HaramainScene'
+import { isPrayer, prayerName } from '../salah'
+import { Chevron, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, PLACE_NAME, yearOf, type Now, type Player, type Sleep } from './common'
+import { usePhotos } from './Find'
 import { Sheet } from '../Sheet'
 import { useSwipe } from '../swipe'
 
@@ -61,6 +67,28 @@ function AyahStage({ verses, layout, surah, t, onSeek }: { verses: Verses; layou
   )
 }
 
+/** Prayed in daylight: the scene behind these is lit by day, the rest by night. */
+const SUN = new Set(['dhuhr', 'asr', 'jumuah', 'eid', 'istisqa', 'eclipse'])
+/**
+ * A Haramain recording's own artwork: the mosque, lit for when that prayer is prayed, who led it, and when.
+ * A daily prayer's id carries its mosque, prayer and date; a Ramadan's id its mosque and year (night prayers).
+ */
+function haramainOf(now: Now) {
+  const id = now.reciter.id
+  const m = /^salah-(makkah|madinah)-([a-z]+)-(\d{4}-\d\d-\d\d)/.exec(id)
+  const place = (m ? m[1] : placeOf(id)) as Place | null
+  if (!place) return null
+  const date = m && new Date(`${m[3]}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  const slug = now.view.voiceId ? profileOf(now.view.voiceId) : null
+  return {
+    place,
+    city: place === 'makkah' ? ('mk' as const) : ('md' as const),
+    day: !!m && SUN.has(m[2]),
+    label: m ? `${prayerName(m[2])} · ${date} · ${PLACE_NAME[place]}` : `Ramadan ${yearOf(id)} · ${PLACE_NAME[place]}`,
+    photo: slug ? `haramain/imams/${slug}.webp` : m ? (now.reciter.photo ?? null) : now.view.voicePhoto,
+  }
+}
+
 /** The full player, opened from the mini player. */
 /** Off, end of this surah, then 15, 30 and 60 minutes, and round again. */
 const nextSleep = (s: Sleep): Sleep =>
@@ -68,7 +96,7 @@ const nextSleep = (s: Sleep): Sleep =>
 const at = (min: number): Sleep => ({ kind: 'time', min, until: Date.now() + min * 60_000 })
 const sleepLabel = (s: Sleep) => (!s ? 'Sleep' : s.kind === 'surah' ? 'Surah end' : `${Math.max(1, Math.ceil((s.until - Date.now()) / 60_000))} min`)
 
-export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (surah: number) => number | null }) {
+export function PlayerScreen({ player, pageOf, reciters }: { player: Player; pageOf: (surah: number) => number | null; reciters: Reciter[] }) {
   const { now, playing, time } = player
   // The keyboard, for the website: space plays and pauses, the arrows go to the previous and next surah, and
   // with Shift they skip 10 s. Not while typing, and not with Ctrl, Alt or Cmd (the browser's own shortcuts).
@@ -124,15 +152,45 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
   const ce = ceYear(now.reciter)
   const p = time.d ? Math.min(1, time.t / time.d) : 0
   const page = pageOf(now.view.surah)
-  return <Playing player={player} page={page} place={place} year={year} ce={ce} p={p} />
+  return <Playing player={player} page={page} place={place} year={year} ce={ce} p={p} reciters={reciters} />
 }
 
-function Playing({ player, page, place, year, ce, p }: { player: Player; page: number | null; place: ReturnType<typeof placeOf>; year: number | null; ce: ReturnType<typeof ceYear>; p: number }) {
+function Playing({ player, page, place, ce, p, reciters }: { player: Player; page: number | null; place: ReturnType<typeof placeOf>; year: number | null; ce: ReturnType<typeof ceYear>; p: number; reciters: Reciter[] }) {
   const now = player.now!
   const { playing, time } = player
   const { verses, layout } = useVerses(now.reciter.id, now.view.surah)
   const [drag, setDrag] = useState<number | null>(null)
   const [queue, setQueue] = useState(false)
+  const [voices, setVoices] = useState(false)
+  const hp = haramainOf(now)
+  const photos = usePhotos()
+  const cur = verses ? ayahAt(verses, time.t * 1000) : 0
+  // Repeat this ayah N times (timed recordings only). Read from the audio clock every 50 ms, not the ~4 Hz time,
+  // so the jump back lands before the next ayah's first word. Moving away (a seek, another surah) ends it.
+  const [rep, setRep] = useState<{ ayah: number; times: number; done: number } | null>(null)
+  useEffect(() => setRep(null), [now.reciter.id, now.view.surah])
+  useEffect(() => {
+    if (!rep || !verses) return
+    const s = startOf(verses, rep.ayah)
+    const e = startOf(verses, rep.ayah + 1) ?? (time.d ? time.d * 1000 - 250 : null)
+    if (s === null || e === null) return
+    const id = setInterval(() => {
+      const ms = player.clock() * 1000
+      if (ms < s - 1500 || ms > e + 1500) return setRep(null)
+      if (ms < e - 60) return
+      if (rep.done + 1 >= rep.times) return setRep(null)
+      player.seek(s / 1000 + 0.02)
+      setRep({ ...rep, done: rep.done + 1 })
+    }, 50)
+    return () => clearInterval(id)
+  }, [rep, verses, time.d > 0])
+  const repeatNext = () => {
+    if (rep) return setRep(rep.times === 3 ? { ...rep, times: 5 } : null)
+    if (!player.loop) return player.setLoop(true)
+    player.setLoop(false)
+    if (cur) setRep({ ayah: cur, times: 3, done: 0 })
+  }
+  const repeatLabel = rep ? `Ayah ${rep.done + 1}/${rep.times}` : player.loop ? 'Surah' : 'Repeat'
   const swipe = useSwipe((d) => {
     const to = d < 0 ? player.near.next : player.near.prev
     if (to) void player.play(now.reciter, to.surah)
@@ -146,10 +204,15 @@ function Playing({ player, page, place, year, ce, p }: { player: Player; page: n
         <button className="pl-close press" onClick={() => (history.length > 1 ? history.back() : go(''))} aria-label="Close player">
           <Chevron dir="down" />
         </button>
-        <span className="pl-where">{place ? (place === 'makkah' ? 'MASJID AL-HARAM' : 'AN-NABAWI') : (now.reciter.tagEn ?? 'STUDIO').toUpperCase()}</span>
-        <span className="pl-spacer" />
+        <span className="pl-where">{hp ? (hp.place === 'makkah' ? 'MASJID AL-HARAM' : 'AN-NABAWI') : (now.reciter.tagEn ?? 'STUDIO').toUpperCase()}</span>
+        {isPrayer(now.reciter.id) ? <span className="pl-spacer" /> : <SaveButton now={now} />}
       </div>
-      <div className={`pl-art${playing ? '' : ' paused'}${swipe.dx ? ' dragging' : ''}`} style={{ translate: `${swipe.dx}px 0` }} {...swipe.handlers}>
+      <div className={`pl-art${playing ? '' : ' paused'}${swipe.dx ? ' dragging' : ''}${hp ? ' pl-art-hr' : ''}`} data-city={hp?.city} style={{ translate: `${swipe.dx}px 0` }} {...swipe.handlers}>
+        {hp && (
+          <div className="pl-art-scene">
+            <HaramainScene key={hp.city + hp.day} city={hp.city} place="card" day={hp.day} />
+          </div>
+        )}
         {swipe.dx !== 0 && (
           <span className={`pl-peek ${swipe.dx < 0 ? 'next' : 'prev'}`} aria-hidden="true">
             {(swipe.dx < 0 ? player.near.next : player.near.prev)?.name ?? (swipe.dx < 0 ? 'Last surah' : 'First surah')}
@@ -158,10 +221,18 @@ function Playing({ player, page, place, year, ce, p }: { player: Player; page: n
         <span className="pl-art-ar" dir="rtl">
           {now.view.name}
         </span>
-        <span className="pl-art-sub">
-          SURAH {now.view.surah}
-          {place ? ` · RAMADAN ${year}` : ''}
-        </span>
+        {hp ? (
+          <span className="pl-art-cap">
+            {hp.photo && photos && (
+              <span className="hr-arch" aria-hidden="true">
+                <img src={import.meta.env.BASE_URL + hp.photo} alt="" decoding="async" />
+              </span>
+            )}
+            <span>{hp.label}</span>
+          </span>
+        ) : (
+          <span className="pl-art-sub">SURAH {now.view.surah}</span>
+        )}
       </div>
       {verses && layout && <AyahStage verses={verses} layout={layout} surah={now.view.surah} t={time.t} onSeek={player.seek} />}
       <div className="pl-body">
@@ -231,9 +302,9 @@ function Playing({ player, page, place, year, ce, p }: { player: Player; page: n
         <button className="press" onClick={() => player.setRate(RATES[(RATES.indexOf(player.rate) + 1) % RATES.length])} aria-label="Playback speed">
           {player.rate}×
         </button>
-        <a className="press" href={`#/2/library/${now.view.surah}${place ? '/' + place : ''}`}>
-          Other years
-        </a>
+        <button className="press" onClick={() => setVoices(true)} aria-label="Hear this surah from another imam">
+          Voices
+        </button>
         {page ? (
           <a className="press" href={`#/2/mushaf/${page}`}>
             Read
@@ -244,13 +315,19 @@ function Playing({ player, page, place, year, ce, p }: { player: Player; page: n
         <button className="press" onClick={() => setQueue(true)} disabled={!upNext.length} aria-label={upNext.length ? `Up next: ${upNext.length} surahs` : 'Nothing after this surah'}>
           Up next
         </button>
-        <button className={`press${player.loop ? ' on' : ''}`} onClick={() => player.setLoop(!player.loop)} aria-pressed={player.loop}>
-          Repeat
+        <button
+          className={`press${player.loop || rep ? ' on' : ''}`}
+          onClick={repeatNext}
+          aria-label={rep ? `Repeating ayah ${rep.ayah}, ${rep.done + 1} of ${rep.times}` : player.loop ? 'Repeating the surah' : 'Repeat'}
+          title={verses ? 'Repeat: surah, then this ayah 3 or 5 times' : 'Repeat the surah'}
+        >
+          {repeatLabel}
         </button>
         <button className={`press${player.sleep ? ' on' : ''}`} onClick={() => player.setSleep(nextSleep(player.sleep))} aria-label={`Sleep timer: ${sleepLabel(player.sleep)}`}>
           {sleepLabel(player.sleep)}
         </button>
       </Glass>
+      {voices && <Voices now={now} reciters={reciters} ayah={cur} onClose={() => setVoices(false)} onPick={(r, at) => void player.play(r, now.view.surah, at)} />}
       {queue && (
         <Sheet label="Up next" onClose={() => setQueue(false)}>
           <h2 className="h-h2">Up next</h2>
@@ -285,6 +362,85 @@ function SurahArrow({ dir, to, onGo }: { dir: 'prev' | 'next'; to: { surah: numb
     <button className="pl-surah press" disabled={!to} onClick={() => to && onGo(to.surah)} aria-label={label} title={label}>
       <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={dir === 'next' ? { transform: 'scaleX(-1)' } : undefined}>
         <path d="M6 5h2v14H6zM20 5v14L9.5 12z" />
+      </svg>
+    </button>
+  )
+}
+
+/**
+ * "Hear this surah from another imam": every studio reciter and Ramadan with this surah. The ayah carries over
+ * where both recordings are timed; otherwise the other one starts at the beginning.
+ */
+function Voices({ now, reciters, ayah, onClose, onPick }: { now: Now; reciters: Reciter[]; ayah: number; onClose: () => void; onPick: (r: Reciter, at: number) => void }) {
+  const n = now.view.surah
+  const has = (r: Reciter) => r.id !== now.reciter.id && r.surahs.some((x) => x.surah === n && x.url)
+  const studio = reciters.filter((r) => has(r) && !placeOf(r.id)).sort((a, b) => a.nameEn.localeCompare(b.nameEn))
+  const years = (pl: Place) => reciters.filter((r) => has(r) && placeOf(r.id) === pl).sort((a, b) => (yearOf(b.id) ?? 0) - (yearOf(a.id) ?? 0))
+  const pick = async (r: Reciter) => {
+    onClose()
+    let at = 0
+    if (ayah > 1) {
+      const t = await loadSurahTimings(r.id, n).catch(() => null)
+      const v = t?.surahs[String(n)] as Verses | undefined
+      const s = v && startOf(v, ayah)
+      if (s) at = s / 1000 + 0.02
+    }
+    onPick(r, at)
+  }
+  const row = (r: Reciter, label: string, sub?: string | null) => (
+    <li key={r.id}>
+      <button className="press" onClick={() => void pick(r)}>
+        <b>{label}</b>
+        {sub ? <span>{sub}</span> : null}
+      </button>
+    </li>
+  )
+  return (
+    <Sheet label="Other voices" onClose={onClose}>
+      <h2 className="h-h2">{meta(n).nameEn}, another voice</h2>
+      <p className="h-sub">{ayah > 1 ? `From ayah ${ayah} where both recordings are timed, otherwise from the start.` : 'From the start.'}</p>
+      {PLACES.map(({ place: pl, en }) => {
+        const list = years(pl)
+        return list.length ? (
+          <section key={pl}>
+            <h3 className="pl-voices-h">{en}</h3>
+            <ol className="pl-queue">{list.map((r) => row(r, `Ramadan ${yearOf(r.id)}`, r.surahs.find((x) => x.surah === n)?.voiceEn))}</ol>
+          </section>
+        ) : null
+      })}
+      {studio.length > 0 && (
+        <section>
+          <h3 className="pl-voices-h">Studio</h3>
+          <ol className="pl-queue">{studio.map((r) => row(r, r.nameEn))}</ol>
+        </section>
+      )}
+      <a className="sh-sheet-link press" href={`#/2/library/${n}`}>
+        Every Ramadan of this surah
+      </a>
+    </Sheet>
+  )
+}
+
+/** Save this surah for offline listening; tap again to stop, or to remove a saved copy. */
+function SaveButton({ now }: { now: Now }) {
+  const { id } = now.reciter
+  const n = now.view.surah
+  const dl = useDownload(id, n)
+  const entry = now.reciter.surahs.find((x) => x.surah === n)
+  const label =
+    dl.kind === 'saved' ? 'Saved for offline. Tap to remove' : dl.kind === 'loading' ? `Saving, ${Math.round(dl.p * 100)}%. Tap to stop` : dl.kind === 'failed' ? dl.err + ' Tap to try again' : 'Save for offline'
+  const on = () => {
+    if (dl.kind === 'saved') {
+      if (confirm(`Remove the saved copy of ${now.view.nameEn}?`)) void removeDownload(id, n)
+    } else if (dl.kind === 'loading') cancelDownload(id, n)
+    else if (entry?.url) startDownload(id, n, entry.url, entry.bytes)
+  }
+  return (
+    <button className={`pl-close pl-save press ${dl.kind}`} onClick={on} disabled={dl.kind === 'checking' || !entry?.url} aria-label={label} title={label}>
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {dl.kind === 'loading' && <circle cx="13" cy="13" r="11" opacity="0.25" />}
+        {dl.kind === 'loading' && <circle cx="13" cy="13" r="11" pathLength="1" strokeDasharray={`${dl.p} 1`} transform="rotate(-90 13 13)" />}
+        {dl.kind === 'saved' ? <path d="M7.5 13.5l3.5 3.5 7.5-8" /> : dl.kind === 'loading' ? <rect x="10" y="10" width="6" height="6" rx="1" fill="currentColor" stroke="none" /> : <path d="M13 6v11M8.5 12.5 13 17l4.5-4.5M7 20.5h12" />}
       </svg>
     </button>
   )

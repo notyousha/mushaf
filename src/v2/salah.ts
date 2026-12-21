@@ -94,7 +94,7 @@ export function prayerReciter(p: Prayer): Reciter {
     mushaf: `${where} ${prayerName(p.prayer)}`,
     mushafEn: `${where} ${prayerName(p.prayer)}${p.part ? `, ${p.part}` : ''} · ${p.date}`,
     source: 'Haramain Recordings, audio on Quran.com (QuranicAudio)',
-    photo: null,
+    photo: p.imamId ? `haramain/imams/${p.imamId}.webp` : null,
     released: 1,
     total: 1,
     surahs: [{ surah: p.surahs[0], url: p.url, fallbackUrl: null, bytes: 0, verified: false }],

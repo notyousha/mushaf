@@ -434,7 +434,7 @@ function ShellInner() {
         {route.name === 'imam' && <ImamPage key={route.id} id={route.id} player={player} people={people} />}
         {route.name === 'muadhin' && <MuadhinPage key={route.id} id={route.id} />}
         {route.name === 'live' && <LivePage city={route.city} />}
-        {route.name === 'player' && <PlayerScreen player={player} pageOf={(s) => firstPage.get(s) ?? null} />}
+        {route.name === 'player' && <PlayerScreen player={player} reciters={reciters} pageOf={(s) => firstPage.get(s) ?? null} />}
         {route.name === 'page' && <PageScreen mode={route.mode} page={route.page} player={player} model={byId.get('budair')} />}
         {route.name === 'challenge' && <Challenge surah={lastSurah} />}
         {route.name === 'reciter' && byId.get(route.id) && (

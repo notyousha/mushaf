@@ -11,13 +11,14 @@ import { useTheme } from './theme'
  * Given the player, the hero answers the recitation: with its real level and beats when the audio comes from
  * our own Worker (listen.ts explains the copy it reads), and otherwise only with the fact that it is playing.
  */
-export function HaramainScene({ city, place, player, pulse, lift }: { city: 'mk' | 'md'; place: 'hero' | 'card'; player?: Player; pulse?: (t: number) => number; lift?: number }) {
+export function HaramainScene({ city, place, player, pulse, lift, day: lit }: { city: 'mk' | 'md'; place: 'hero' | 'card'; player?: Player; pulse?: (t: number) => number; lift?: number; /** Lit by day or night regardless of the theme (a recording's own prayer time). */ day?: boolean }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
   const live = useRef({ player, pulse })
   live.current = { player, pulse }
   const first = useRef(city)
-  const day = useTheme() === 'light'
+  const theme = useTheme() === 'light'
+  const day = lit ?? theme
   const firstDay = useRef(day)
 
   useEffect(() => {

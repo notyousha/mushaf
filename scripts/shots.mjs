@@ -197,6 +197,10 @@ async function run(name, browserType, device, pages = PAGES) {
       const two = await at()
       report.scene[name + '-playing'] = two.map((a, i) => ({ ...a, moved: +(a.t - (one[i]?.t ?? 0)).toFixed(2) }))
       await page.screenshot({ path: `${OUT}/${name}-v2-haramain-playing.png` })
+      // Its full player: the mosque at that prayer's hour, the imam's arch, "Ramadan 1446 · An-Nabawi".
+      await page.evaluate(() => (location.hash = '#/2/player'))
+      await page.waitForTimeout(2500)
+      await page.screenshot({ path: `${OUT}/${name}-v2-player-haramain.png` })
       // The mini player (progress ring), then the full player on an ayah-timed reciter: the ayah stage and the scrubber's ticks.
       await page.evaluate(() => (location.hash = '#/2'))
       await page.waitForTimeout(1500)
@@ -208,6 +212,9 @@ async function run(name, browserType, device, pages = PAGES) {
       await page.evaluate(() => (location.hash = '#/2/player'))
       await page.waitForTimeout(2000)
       await page.screenshot({ path: `${OUT}/${name}-v2-player-playing.png` })
+      await page.getByRole('button', { name: 'Hear this surah from another imam' }).click()
+      await page.waitForTimeout(900)
+      await page.screenshot({ path: `${OUT}/${name}-v2-player-voices.png` })
     } catch (e) {
       errs.push(`haramain playing: ${String(e).split('\n')[0]}`)
     }
