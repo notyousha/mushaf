@@ -46,6 +46,11 @@ export const imamPhoto = (id: string) => `${import.meta.env.BASE_URL}haramain/im
 export const muadhinPhoto = (id: string) => `${import.meta.env.BASE_URL}haramain/muadhins/${id}.webp`
 /** The haramain.info profile of one of the app's own people (data/imams.json or a studio reciter), if it has one. */
 export const profileOf = (personId: string) => Object.keys(IMAMS).find((k) => IMAMS[k].roster === personId) ?? null
+/** Recordings filed under another id than the man's own. Listed, not guessed: 'ghamdi-saad' (Saad) and
+ *  'turki-abdulaziz' (Abdulaziz) are other men than the Haramain's Khalid Al-Ghamdi and Badr Al-Turki. */
+const SAME_MAN: Record<string, string> = { 'burhaji-nabawi': 'burhaji', 'juhany-hafs': 'juhany', 'qdc-sudais': 'sudais' }
+/** profileOf for a recording id. */
+export const profileOfReciter = (id: string) => profileOf(SAME_MAN[id] ?? id)
 export const shortName = (slug: string | null | undefined) => (slug ? (IMAMS[slug]?.short ?? slug.replace(/-/g, ' ')) : '')
 
 // ——— Prayer times (Umm al-Qura, worked out on the device, as haramain.info does) ———

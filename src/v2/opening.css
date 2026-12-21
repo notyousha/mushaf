@@ -8,12 +8,13 @@
   align-content: center;
   gap: 28px;
   background: radial-gradient(70% 55% at 50% 45%, #1d1a10, #0a0d0b 70%);
-  animation: op-lift 600ms cubic-bezier(0.6, 0, 0.2, 1) 1700ms forwards;
+  animation: op-lift 600ms cubic-bezier(0.6, 0, 0.2, 1) 2100ms forwards;
 }
 html[data-v2-theme='light'] .op {
   background: radial-gradient(70% 55% at 50% 45%, #fbf3e1, #efe6d3 70%);
 }
 .op-ring {
+  --halo-c: rgba(240, 169, 42, 0.75);
   position: relative;
   width: 200px;
   height: 200px;
@@ -47,15 +48,26 @@ html[data-v2-theme='light'] .op {
   animation: op-sweep 900ms ease-out 900ms forwards;
 }
 .op-mark {
-  width: 132px;
-  height: auto;
-  opacity: 0;
-  transform: scale(0.9);
-  filter: brightness(1.6) sepia(1) saturate(2.2) hue-rotate(-8deg);
-  animation: op-mark 800ms cubic-bezier(0.2, 0.8, 0.2, 1) 800ms forwards;
+  /* A gold neon tube in the shape of the wordmark (326 x 126). */
+  --neon: #ffd27a;
+  --halo: #f0a92a;
+  width: 140px;
+  aspect-ratio: 326 / 126;
+  background: linear-gradient(#fff3d6, var(--neon) 60%);
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+  opacity: 0.08;
+  animation: op-neon 1100ms linear 700ms forwards;
+}
+/* The glow sits on a wrapper-free filter: drop-shadow follows the masked letters, not the box. */
+.op-ring:has(.op-mark) {
+  filter: drop-shadow(0 0 0 transparent);
+  animation: op-halo 1100ms linear 700ms forwards;
 }
 html[data-v2-theme='light'] .op-mark {
-  filter: none;
+  --neon: #b07a10;
+  --halo: #e8a523;
+  background: linear-gradient(#d39a2a, var(--neon) 60%);
 }
 .op-name {
   margin: 0;
@@ -65,6 +77,9 @@ html[data-v2-theme='light'] .op-mark {
   color: #c9b27a;
   opacity: 0;
   animation: op-mark 700ms ease-out 1100ms forwards;
+}
+html[data-v2-theme='light'] .op-ring {
+  --halo-c: rgba(232, 165, 35, 0.6);
 }
 html[data-v2-theme='light'] .op-name {
   color: #85610f;
@@ -91,6 +106,23 @@ html[data-v2-theme='light'] .op-name {
     opacity: 0;
     transform: rotate(360deg);
   }
+}
+/* A bulb or tube coming on: two false starts, a dip, then full and steady. */
+@keyframes op-neon {
+  0% { opacity: 0.08; }
+  8% { opacity: 0.9; }
+  12% { opacity: 0.15; }
+  20% { opacity: 1; }
+  24% { opacity: 0.35; }
+  34%, 100% { opacity: 1; }
+}
+@keyframes op-halo {
+  0%, 7% { filter: drop-shadow(0 0 0 transparent); }
+  8% { filter: drop-shadow(0 0 6px var(--halo-c)) drop-shadow(0 0 18px var(--halo-c)); }
+  12% { filter: drop-shadow(0 0 0 transparent); }
+  20% { filter: drop-shadow(0 0 6px var(--halo-c)) drop-shadow(0 0 22px var(--halo-c)); }
+  24% { filter: drop-shadow(0 0 2px var(--halo-c)); }
+  34%, 100% { filter: drop-shadow(0 0 5px var(--halo-c)) drop-shadow(0 0 16px var(--halo-c)) drop-shadow(0 0 38px var(--halo-c)); }
 }
 @keyframes op-mark {
   to {

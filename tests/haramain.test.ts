@@ -9,6 +9,7 @@ import {
   latestOf,
   prayerTimes,
   profileOf,
+  profileOfReciter,
   recPrayers,
   saudiNow,
   scheduled,
@@ -160,6 +161,8 @@ describe('people', () => {
     expect(profileOf('sudais')).toBe('sudais')
     expect(profileOf('altalib')).toBe('talib')
     expect(profileOf('humaid')).toBe('hameed-ahmad')
+    expect(profileOfReciter('burhaji-nabawi')).toBe('barhaji')
+    expect(profileOfReciter('ghamdi-saad')).toBeNull()
   })
   it('has every imam and muadhin, with a photo, and no 404 text as a summary', () => {
     expect(Object.keys(IMAMS)).toHaveLength(33)

@@ -3,7 +3,7 @@ import { PLACES } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import { placeOf, yearOf, type Now } from './common'
 import { Avatar, photoVt } from './Find'
-import { IMAMS, profileOf } from '../haramain'
+import { IMAMS, profileOfReciter } from '../haramain'
 
 function subtitle(r: Reciter): string {
   const place = placeOf(r.id)
@@ -16,7 +16,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
   const views = buildView(reciter, surahMeta)
   const released = views.filter((v) => v.released)
   // A studio reciter who also leads prayer in the Haramain gets the same photo and biography as there.
-  const prof = placeOf(reciter.id) ? null : profileOf(reciter.id)
+  const prof = placeOf(reciter.id) ? null : profileOfReciter(reciter.id)
   const imam = prof ? IMAMS[prof] : null
   return (
     <>

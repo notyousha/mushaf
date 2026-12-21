@@ -2,8 +2,8 @@ import { useEffect, useState, type CSSProperties } from 'react'
 
 /**
  * The opening: once per launch, gold points drift in from a scattered field and gather into a ring (the
- * Haramain scene's own language), the Al Mauiza wordmark lights up inside it, then the whole veil lifts
- * away. About 2 s; a tap skips it; Reduce Motion gets a short fade. Purely visual: the app loads beneath.
+ * Haramain scene's own language), the Al Mauiza wordmark flickers on inside it like a neon tube, then the whole veil lifts
+ * away. About 2.5 s; a tap skips it; Reduce Motion gets a short fade. Purely visual: the app loads beneath.
  */
 const KEY = 'v2-opened'
 const DOTS = 56
@@ -24,7 +24,7 @@ export function Opening() {
     } catch {
       /* private mode: shows each time, harmless */
     }
-    const t = setTimeout(() => setOn(false), matchMedia('(prefers-reduced-motion: reduce)').matches ? 700 : 2300)
+    const t = setTimeout(() => setOn(false), matchMedia('(prefers-reduced-motion: reduce)').matches ? 700 : 2700)
     return () => clearTimeout(t)
   }, [on])
   if (!on) return null
@@ -38,7 +38,8 @@ export function Opening() {
           const sy = Math.cos(i * 78.233) * 260
           return <i key={i} style={{ '--x': `${Math.cos(a) * 92}px`, '--y': `${Math.sin(a) * 92}px`, '--sx': `${sx}px`, '--sy': `${sy}px`, '--d': `${(i % 14) * 22}ms` } as CSSProperties} />
         })}
-        <img className="op-mark" src={`${import.meta.env.BASE_URL}wordmark-cairo.png`} alt="" />
+        {/* The wordmark as a mask over a gold fill, so it can light up like neon in either theme. */}
+        <span className="op-mark" style={{ '--mark': `url(${import.meta.env.BASE_URL}wordmark-cairo.png)` } as CSSProperties} />
       </div>
       <p className="op-name">Al Mauiza · Al Quran</p>
     </div>
