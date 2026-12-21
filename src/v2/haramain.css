@@ -1317,3 +1317,11 @@ html[data-v2-theme='light'] .hs-card {
     grid-column: auto;
   }
 }
+
+/* The page's column stays readable (.sh-main caps it), but its ground reaches the window's edges: a shadow
+   the size of the screen, clipped to the page's own height, so a wide window shows no darker bars beside it.
+   overflow: clip on .hr does not clip its own shadow, and a shadow never adds scrolling. */
+.hr {
+  box-shadow: 0 0 0 100vmax var(--ground);
+  clip-path: inset(0 -100vmax);
+}
