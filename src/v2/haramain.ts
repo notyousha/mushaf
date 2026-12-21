@@ -165,7 +165,7 @@ export type Slot = {
  * The strip under the hero: the five prayers of the Saudi day, the one coming next, and who leads each. A
  * posted recording names its imam; otherwise the week's schedule does.
  */
-export function todayStrip(feed: Pick<Feed, 'recs' | 'weeks'> | null, c: City, now = Date.now()): { date: string; minute: number; slots: Slot[]; next: { p: Five; name: string; wait: number } } {
+export function todayStrip(feed: Pick<Feed, 'recs' | 'weeks'> | null, c: City, now = Date.now()): { date: string; minute: number; slots: Slot[]; next: { p: Five; name: string; wait: number; imam: string | null } } {
   const { date, minute } = saudiNow(now)
   const t = prayerTimes(date, c)
   const week = weekFor(feed?.weeks ?? [], c, date)
@@ -186,8 +186,8 @@ export function todayStrip(feed: Pick<Feed, 'recs' | 'weeks'> | null, c: City, n
   })
   const next =
     nextIdx >= 0
-      ? { p: FIVE[nextIdx], name: slots[nextIdx].name, wait: slots[nextIdx].wait }
-      : { p: 'fajr' as Five, name: 'Fajr', wait: Math.ceil(24 * 60 + prayerTimes(shiftDay(date, 1), c).fajr - minute) }
+      ? { p: FIVE[nextIdx], name: slots[nextIdx].name, wait: slots[nextIdx].wait, imam: slots[nextIdx].imam }
+      : { p: 'fajr' as Five, name: 'Fajr', wait: Math.ceil(24 * 60 + prayerTimes(shiftDay(date, 1), c).fajr - minute), imam: scheduled(weekFor(feed?.weeks ?? [], c, shiftDay(date, 1)), 'fajr') }
   return { date, minute, slots, next }
 }
 

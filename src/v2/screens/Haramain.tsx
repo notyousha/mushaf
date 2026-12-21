@@ -120,6 +120,17 @@ function Swap({ city, mk, md }: { city: City; mk: ReactNode; md: ReactNode }) {
   )
 }
 
+/** No one named yet: haramain.info's microphone tile in place of a face. */
+export function NoFace({ size }: { size?: number }) {
+  return (
+    <span className="hr-face hr-mono hr-noface" style={size ? { width: size, height: size } : undefined} aria-hidden="true">
+      <svg width="45%" height="45%" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15ZM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
+      </svg>
+    </span>
+  )
+}
+
 export function Face({ kind, id, name, size, arch }: { kind: 'imam' | 'muadhin'; id: string; name: string; size?: number; arch?: boolean }) {
   const photos = usePhotos()
   const style = size ? ({ width: size, height: arch ? undefined : size } as CSSProperties) : undefined
@@ -245,7 +256,7 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
                   <i style={{ transform: `scaleX(${s.fill})` }} />
                 </span>
                 <span className="hr-slot-row">
-                  {s.imam && IMAMS[s.imam] ? <Face kind="imam" id={s.imam} name={IMAMS[s.imam].title} /> : <span className="hr-face hr-mono" aria-hidden="true" />}
+                  {s.imam && IMAMS[s.imam] ? <Face kind="imam" id={s.imam} name={IMAMS[s.imam].title} /> : <NoFace />}
                   <span className="hr-slot-text">
                     <span>
                       <b>{s.name}</b> {hhmm(s.time)}

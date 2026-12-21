@@ -7,7 +7,7 @@ import { surahSeconds } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import { surahOfPage } from '../../mushaf/divisions'
-import { Face, Toggle, dayShort, useCity, usePlayRec } from './Haramain'
+import { Face, NoFace, Toggle, dayShort, useCity, usePlayRec } from './Haramain'
 import { fmt, meta, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
 import { LAST_READ_KEY } from './PageScreen'
 import '../haramain.css'
@@ -36,7 +36,7 @@ export function Sanctuary({ player, reciters, byId, resume, onResume }: { player
   const lastBegan = [...strip.slots].reverse().find((x) => x.state === 'past')
   const sinceLast = lastBegan ? strip.minute - lastBegan.time : 99
   const next = strip.slots.find((s) => s.state === 'next')
-  const nextImam = next?.imam && IMAMS[next.imam] ? next.imam : null
+  const nextImam = strip.next.imam && IMAMS[strip.next.imam] ? strip.next.imam : null
 
   const rr = resume ? byId.get(resume.reciterId) : undefined
   const m = resume && rr ? meta(resume.surah) : null
@@ -75,12 +75,12 @@ export function Sanctuary({ player, reciters, byId, resume, onResume }: { player
         )}
 
         <a className="hs-card press" href={`#/2/haramain/${place}`}>
-          {nextImam ? <Face kind="imam" id={nextImam} name={IMAMS[nextImam].title} size={44} /> : <span className="hr-face hr-mono" aria-hidden="true" />}
+          {nextImam ? <Face kind="imam" id={nextImam} name={IMAMS[nextImam].title} size={44} /> : <NoFace size={44} />}
           <span className="hs-text">
             <b className="hs-num">
               {strip.next.name} in {until(strip.next.wait)}
             </b>
-            <span>{next ? `${hhmm(next.time)}${nextImam ? ` · ${shortName(nextImam)}` : ''}` : `Tomorrow in ${CITY_NAME[city]}`}</span>
+            <span>{next ? `${hhmm(next.time)}${nextImam ? ` · ${shortName(nextImam)}` : ''}` : `Tomorrow${nextImam ? ` · ${shortName(nextImam)}` : ''} in ${CITY_NAME[city]}`}</span>
           </span>
         </a>
 
@@ -289,7 +289,7 @@ function Week({ city, feed, date }: { city: City; feed: ReturnType<typeof useHar
         {rows.map(({ p, id }) => (
           <li key={p}>
             <a className="press" href={`#/2/imam/${id}`}>
-              {IMAMS[id!] ? <Face kind="imam" id={id!} name={IMAMS[id!].title} size={64} /> : <span className="hr-face hr-mono" style={{ width: 64, height: 64 }} aria-hidden="true" />}
+              {IMAMS[id!] ? <Face kind="imam" id={id!} name={IMAMS[id!].title} size={64} /> : <NoFace size={64} />}
               <b>{prayerName(p)}</b>
               <span>{shortName(id)}</span>
             </a>

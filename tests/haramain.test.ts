@@ -96,7 +96,7 @@ describe("today's strip", () => {
   }
   it('at 03:34 in Makkah, Fajr is next, in 1 h 59 min, with its scheduled imam', () => {
     const s = todayStrip(feed, 'mk', Date.parse('2026-12-21T00:34:00Z'))
-    expect(s.next).toEqual({ p: 'fajr', name: 'Fajr', wait: 119 })
+    expect(s.next).toEqual({ p: 'fajr', name: 'Fajr', wait: 119, imam: 'shamsaan' })
     expect(s.slots.map((x) => x.state)).toEqual(['next', 'later', 'later', 'later', 'later'])
   })
   it('a posted recording names who actually led, over the schedule', () => {
@@ -112,6 +112,8 @@ describe("today's strip", () => {
     expect(s.slots.every((x) => x.state === 'past')).toBe(true)
     expect(s.next.p).toBe('fajr')
     expect(s.next.wait).toBeGreaterThan(8 * 60)
+    expect(s.next.imam).toBe('juhany')
+    expect(todayStrip(feed, 'mk', Date.parse('2026-12-26T18:00:00Z')).next.imam).toBeNull()
   })
   it("calls Friday's Dhuhr Jumu'ah, and finds its recording", () => {
     const s = todayStrip({ weeks: feed.weeks, recs: [rec('2026-12-25', 'jumuah', 'binhumaid')] }, 'mk', Date.parse('2026-12-25T12:00:00Z'))
