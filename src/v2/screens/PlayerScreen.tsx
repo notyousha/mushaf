@@ -375,6 +375,7 @@ function Voices({ now, reciters, ayah, onClose, onPick }: { now: Now; reciters: 
   const n = now.view.surah
   const has = (r: Reciter) => r.id !== now.reciter.id && r.surahs.some((x) => x.surah === n && x.url)
   const studio = reciters.filter((r) => has(r) && !placeOf(r.id)).sort((a, b) => a.nameEn.localeCompare(b.nameEn))
+  const twice = new Set(studio.filter((r, i) => studio.findIndex((x) => x.nameEn === r.nameEn) !== i).map((r) => r.nameEn))
   const years = (pl: Place) => reciters.filter((r) => has(r) && placeOf(r.id) === pl).sort((a, b) => (yearOf(b.id) ?? 0) - (yearOf(a.id) ?? 0))
   const pick = async (r: Reciter) => {
     onClose()
@@ -411,7 +412,7 @@ function Voices({ now, reciters, ayah, onClose, onPick }: { now: Now; reciters: 
       {studio.length > 0 && (
         <section>
           <h3 className="pl-voices-h">Studio</h3>
-          <ol className="pl-queue">{studio.map((r) => row(r, r.nameEn))}</ol>
+          <ol className="pl-queue">{studio.map((r) => row(r, r.nameEn, twice.has(r.nameEn) ? (r.mushafEn ?? r.mushaf) : null))}</ol>
         </section>
       )}
       <a className="sh-sheet-link press" href={`#/2/library/${n}`}>

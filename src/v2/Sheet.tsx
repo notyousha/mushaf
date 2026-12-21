@@ -44,6 +44,9 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => {
           if ((e.target as HTMLElement).closest('button, a, input')) return
+          // A long sheet scrolls its body instead; it is dragged down by the grabber and the Done row.
+          const body = (e.target as HTMLElement).closest('.sh-sheet-body')
+          if (body && body.scrollHeight > body.clientHeight) return
           drag.current = { y0: e.clientY, last: e.clientY, t: performance.now(), v: 0, dy: 0 }
           e.currentTarget.setPointerCapture(e.pointerId)
           e.currentTarget.style.animation = 'none'
@@ -76,7 +79,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
         }}
       >
         <span className="sh-grab" aria-hidden="true" />
-        {children}
+        <div className="sh-sheet-body">{children}</div>
         <button className="sh-sheet-close press" onClick={() => close()}>
           Done
         </button>

@@ -181,7 +181,16 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
           </button>
         </p>
       )}
-      {!day && !error && <p className="tm-empty" role="status">Loading the prayers…</p>}
+      {!day && !error && (
+        <ul className="sh-list" role="status" aria-label="Loading the prayers">
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <li key={i} className="sh-item sk-row" aria-hidden="true">
+              <span className="sk-line" />
+              <span className="sk-line short" />
+            </li>
+          ))}
+        </ul>
+      )}
       {day && day.prayers.length === 0 && <p className="tm-empty">No prayers are posted for this day yet.</p>}
 
       {day &&

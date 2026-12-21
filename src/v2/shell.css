@@ -3891,3 +3891,158 @@ html[data-v2-theme='light'] .v2 .ch {
 .pl-art {
   view-transition-name: np-art;
 }
+/* Listen, Round 8: studio reciters as arch portraits, filter chips, honest empty lines. */
+.fd-card .fd-av {
+  aspect-ratio: 3 / 4;
+  border-radius: 50% 50% 14px 14px / 37.5% 37.5% 14px 14px !important;
+}
+.fd-empty {
+  margin: 28px 0;
+  max-width: 46ch;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* Settings, Round 8: grouped lists on the sheet's glass, as iOS's inset grouped tables. */
+.st-group {
+  margin-top: 22px;
+}
+.st-h {
+  margin: 0 0 8px 14px;
+  font: 600 12px var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.st-list {
+  border-radius: 22px;
+  background: rgba(var(--fg-rgb), 0.06);
+  overflow: hidden;
+}
+.st-row {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.st-row + .st-row {
+  border-top: 1px solid rgba(var(--fg-rgb), 0.1);
+}
+.st-line {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.st-label {
+  font: 500 15px/1.35 var(--font-ui);
+  color: var(--ink);
+}
+.st-sub {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.st-label > .st-sub:first-child,
+.st-row > .st-label > .st-sub {
+  font-weight: 400;
+}
+.st-note {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.st-meter {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(var(--fg-rgb), 0.12);
+  overflow: hidden;
+}
+.st-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.st-remove {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 20px;
+  background: rgba(var(--fg-rgb), 0.08);
+  color: var(--red, #e5484d);
+  font: 500 14px var(--font-ui);
+  cursor: pointer;
+}
+.st-skel {
+  height: 14px;
+  width: 70%;
+  border-radius: 7px;
+  background: rgba(var(--fg-rgb), 0.1);
+}
+.st-skel.short {
+  width: 40%;
+}
+/* Skeletons shaped like the rows they stand for; a slow breath, still under Reduce Motion. */
+.sk-row {
+  display: grid;
+  align-content: center;
+  gap: 9px;
+  min-height: 66px;
+}
+.sk-line,
+.st-skel {
+  display: block;
+  height: 13px;
+  width: 62%;
+  border-radius: 7px;
+  background: rgba(var(--fg-rgb), 0.1);
+  animation: sk-breathe 1.6s ease-in-out infinite alternate;
+}
+.sk-line.short {
+  width: 38%;
+}
+@keyframes sk-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-line,
+  .st-skel {
+    animation: none;
+  }
+}
+/* A long sheet (another voice, settings) keeps its grabber and Done in view and scrolls its body. */
+.sh-sheet {
+  max-height: calc(100dvh - env(safe-area-inset-top) - 24px);
+}
+.sh-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  margin: 0 -22px;
+  padding: 0 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.sh-sheet-close {
+  flex: none;
+  color: var(--bg);
+}
+html[data-v2-theme='light'] .sh-sheet.g-A,
+html[data-v2-theme='light'] .sh-sheet.g-B {
+  background: rgba(255, 250, 241, 0.92);
+}
+.pl-art-cap {
+  box-sizing: border-box;
+}
+.pl-art-hr {
+  background: radial-gradient(110% 90% at 50% 20%, #2a2410, #07100d 72%);
+}
+.pl-art-hr[data-city='md'] {
+  background: radial-gradient(110% 90% at 50% 20%, #12301f, #07100d 72%);
+}
+/* With the ayah stage the artwork gives up height, so the controls stay above the bar on a phone. */
+.pl:has(.pl-ayah) .pl-art {
+  width: min(250px, 64vw, 27svh);
+}

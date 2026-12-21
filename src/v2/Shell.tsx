@@ -14,7 +14,7 @@ import { Dock, type DockTab } from './Dock'
 import { Glass, GlassProvider, useGlass } from './glass'
 import { Sheet } from './Sheet'
 import { ReciterPage, SurahPage } from './screens/Browse'
-import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, setPhotos, usePhotos, type LibTab } from './screens/Find'
+import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, notePlayed, setPhotos, usePhotos, type LibTab } from './screens/Find'
 import { buildPeople } from './people'
 import { setTilt, useTiltSetting } from './tilt'
 import { setDailyGoal, usePractice } from './practice'
@@ -28,7 +28,10 @@ import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
 import { PlayerScreen } from './screens/PlayerScreen'
 import { SalahPage } from './screens/Salah'
-import { HaramainHub, HaramainPeople, ImamPage, LivePage, MuadhinPage, cityOf } from './screens/Haramain'
+import { HaramainHub, HaramainPeople, ImamPage, LivePage, MuadhinPage, cityOf, useCity } from './screens/Haramain'
+import { listDownloaded, type SavedEntry } from '../db/audio'
+import { getQuota } from '../storage/quota'
+import { removeDownload, useDownloads } from './downloads'
 import type { City } from './haramain'
 import { isPrayer } from './salah'
 import type { Place } from '../catalog/mosques'
@@ -285,6 +288,7 @@ function ShellInner() {
   const play = useCallback(async (reciter: Reciter, surah: number, startAt = 0) => {
     const view = buildView(reciter, surahMeta).find((v) => v.surah === surah)
     if (!view || !view.released) return
+    if (!reciter.id.startsWith('salah-')) notePlayed(reciter.id)
     setError('')
     setNow({ reciter, view })
     const e = getEngine()
@@ -474,7 +478,7 @@ function ShellInner() {
       {/* Kept mounted so the lens can glide to the tab just tapped while the bar slides away, and back again. A native wrapper draws its own glass dock instead. */}
       {!native && <Dock tabs={tabs} active={active} className={`sh-dock${docked || onPage ? '' : ' away'}`} />}
       {route.name !== 'page' && <ScrollThumb />}
-      {settings && <Settings onClose={() => setSettings(false)} />}
+      {settings && <Settings byId={byId} onClose={() => setSettings(false)} />}
     </div>
   )
 }
@@ -488,76 +492,133 @@ const LibraryHubM = memo(LibraryHub)
 const PersonPageM = memo(PersonPage)
 const SearchAllM = memo(SearchAll)
 
-function Settings({ onClose }: { onClose: () => void }) {
+/** A titled group of rows, as iOS's inset grouped lists. */
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="st-group">
+      <h3 className="st-h">{title}</h3>
+      <div className="st-list">{children}</div>
+    </section>
+  )
+}
+function Seg<T extends string | number | boolean>({ label, value, options, onPick }: { label: string; value: T; options: readonly (readonly [T, string])[]; onPick: (v: T) => void }) {
+  return (
+    <div className="st-row">
+      <span className="st-label">{label}</span>
+      <div className="sh-seg2" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+        {options.map(([v, text]) => (
+          <button key={String(v)} className={`press${value === v ? ' on' : ''}`} aria-pressed={value === v} onClick={() => onPick(v)}>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+const mb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`)
+
+/** Saved recitations on this device: a storage meter, then each reciter with what he takes and a way to remove it. */
+function Downloads({ byId }: { byId: Map<string, Reciter> }) {
+  const gen = useDownloads()
+  const [list, setList] = useState<SavedEntry[] | null>(null)
+  const [free, setFree] = useState(0)
+  const [err, setErr] = useState('')
+  const [again, setAgain] = useState(0)
+  useEffect(() => {
+    let on = true
+    setErr('')
+    Promise.all([listDownloaded(), getQuota()]).then(
+      ([l, q]) => {
+        if (!on) return
+        setList(l.filter((x) => !x.partial))
+        setFree(q.free)
+      },
+      () => on && setErr("Could not read this device's storage."),
+    )
+    return () => {
+      on = false
+    }
+  }, [gen, again])
+  if (err)
+    return (
+      <div className="st-row">
+        <span className="st-note" role="alert">
+          {err}{' '}
+          <button className="fd-clear press" onClick={() => setAgain((n) => n + 1)}>
+            Try again
+          </button>
+        </span>
+      </div>
+    )
+  if (!list)
+    return (
+      <div className="st-row" role="status" aria-label="Checking downloads">
+        <span className="st-skel" />
+        <span className="st-skel short" />
+      </div>
+    )
+  const by = new Map<string, SavedEntry[]>()
+  for (const e of list) by.set(e.reciterId, [...(by.get(e.reciterId) ?? []), e])
+  const used = list.reduce((n, e) => n + e.bytes, 0)
+  return (
+    <>
+      <div className="st-row">
+        <span className="st-label">
+          {list.length ? `${mb(used)} in ${list.length} ${list.length === 1 ? 'surah' : 'surahs'}` : 'Nothing saved yet'}
+          {free > 0 && <span className="st-sub"> · {mb(free)} free</span>}
+        </span>
+        <span className="st-meter" role="meter" aria-label="Space used by saved recitations" aria-valuenow={used} aria-valuemin={0} aria-valuemax={used + free}>
+          <i style={{ width: `${used + free ? Math.max(used ? 1.5 : 0, (used / (used + free)) * 100) : 0}%` }} />
+        </span>
+        {!list.length && <span className="st-note">In the player, the arrow at the top right saves a surah for listening offline.</span>}
+      </div>
+      {[...by].map(([id, es]) => (
+        <div key={id} className="st-row st-line">
+          <span className="st-label">
+            {byId.get(id)?.nameEn ?? id}
+            <span className="st-sub">
+              {es.length} {es.length === 1 ? 'surah' : 'surahs'} · {mb(es.reduce((n, e) => n + e.bytes, 0))}
+            </span>
+          </span>
+          <button
+            className="st-remove press"
+            onClick={() => {
+              if (confirm(`Remove ${es.length} saved ${es.length === 1 ? 'surah' : 'surahs'} by ${byId.get(id)?.nameEn ?? id}?`)) void Promise.all(es.map((e) => removeDownload(id, e.surah)))
+            }}
+          >
+            Remove
+          </button>
+        </div>
+      ))}
+    </>
+  )
+}
+
+function Settings({ onClose, byId }: { onClose: () => void; byId: Map<string, Reciter> }) {
   const { mode, setMode } = useGlass()
   const photos = usePhotos()
   const tilt = useTiltSetting()
   const { goal } = usePractice()
   const themePref = useThemePref()
+  const [city, setCity] = useCity()
   return (
     <Sheet label="Settings" onClose={onClose}>
       <h2 className="h-h2">Settings</h2>
-      <p className="h-sub">Appearance</p>
-      <div className="sh-seg2" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-        {(
-          [
-            ['auto', 'Automatic'],
-            ['light', 'Light'],
-            ['dark', 'Dark'],
-          ] as const
-        ).map(([p, label]) => (
-          <button key={p} className={`press${themePref === p ? ' on' : ''}`} aria-pressed={themePref === p} onClick={() => setThemePref(p)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <p className="h-sub">Glass</p>
-      <div className="sh-seg2">
-        {(
-          [
-            ['auto', 'Automatic'],
-            ['C', 'Solid'],
-          ] as const
-        ).map(([m, label]) => (
-          <button key={m} className={`press${(m === 'auto' ? mode === 'auto' : mode !== 'auto') ? ' on' : ''}`} onClick={() => setMode(m)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <p className="h-sub">Reciter photos</p>
-      <div className="sh-seg2">
-        {(
-          [
-            [true, 'Show'],
-            [false, 'Hide'],
-          ] as const
-        ).map(([on, label]) => (
-          <button key={label} className={`press${photos === on ? ' on' : ''}`} onClick={() => setPhotos(on)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <p className="h-sub">Daily goal, pages recited</p>
-      <div className="sh-seg2" style={{ gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' }}>
-        {[0, 1, 2, 5].map((n) => (
-          <button key={n} className={`press${goal === n ? ' on' : ''}`} onClick={() => setDailyGoal(n)}>
-            {n || 'Off'}
-          </button>
-        ))}
-      </div>
-      <p className="h-sub">Haramain cards move with the phone</p>
-      <div className="sh-seg2">
-        {(
-          [
-            [true, 'On'],
-            [false, 'Off'],
-          ] as const
-        ).map(([on, label]) => (
-          <button key={label} className={`press${tilt === on ? ' on' : ''}`} onClick={() => void setTilt(on)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <Group title="Appearance">
+        <Seg label="Theme" value={themePref} options={[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']] as const} onPick={setThemePref} />
+        <Seg label="Glass" value={mode === 'auto' ? 'auto' : 'C'} options={[['auto', 'Automatic'], ['C', 'Solid']] as const} onPick={(m) => setMode(m)} />
+        <Seg label="Reciter photos" value={photos} options={[[true, 'Show'], [false, 'Hide']] as const} onPick={setPhotos} />
+      </Group>
+      <Group title="Haramain">
+        <Seg label="Home and the Haramain tab open on" value={city} options={[['mk', 'Makkah'], ['md', 'Madinah']] as const} onPick={setCity} />
+        <Seg label="Haramain cards move with the phone" value={tilt} options={[[true, 'On'], [false, 'Off']] as const} onPick={(on) => void setTilt(on)} />
+      </Group>
+      <Group title="Practice">
+        <Seg label="Daily goal, pages recited" value={goal} options={[[0, 'Off'], [1, '1'], [2, '2'], [5, '5']] as const} onPick={setDailyGoal} />
+      </Group>
+      <Group title="Downloads">
+        <Downloads byId={byId} />
+      </Group>
       <a className="sh-sheet-link press" href={import.meta.env.BASE_URL}>
         Open the current app
       </a>

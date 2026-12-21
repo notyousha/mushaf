@@ -46,6 +46,8 @@ const PAGES = [
   ['v2-challenge', '#/2/challenge'],
   ['v2-search', '#/2/search'],
   ['v2-search-surah', '#/2/search'],
+  ['v2-search-isha', '#/2/search'],
+  ['v2-settings', '#/2'],
   ['v2-surah67', '#/2/surah/67'],
   ['v2-haramain', '#/2/haramain'],
   ['v2-haramain-md', '#/2/haramain/madinah'],
@@ -112,10 +114,11 @@ async function run(name, browserType, device, pages = PAGES) {
     // Search is shot with a query typed, the way a reader uses it.
     if (id.startsWith('v2-salah')) await page.waitForSelector('.sh-surah', { timeout: 15000 }).catch(() => {})
     if (id === 'v2-salah-cal') await page.click('text=Find a date').then(() => page.waitForSelector('.sl-day:not([disabled])', { timeout: 15000 })).catch(() => {})
+    if (id === 'v2-settings') await page.getByRole('button', { name: 'Settings' }).first().click().then(() => page.waitForTimeout(900)).catch(() => {})
     if (id === 'v2-sweep') await page.click('.th-btn').then(() => page.waitForTimeout(480)).catch(() => {})
     if (id === 'v2-mushaf-gold') await page.click('.pg-aa').then(() => page.waitForTimeout(700)).catch(() => {})
     if (id.startsWith('v2-search')) {
-      await page.fill('.sh-input', id === 'v2-search' ? 'sudais 2019' : 'mulk 2019')
+      await page.fill('.sh-input', id === 'v2-search' ? 'sudais 2019' : id === 'v2-search-isha' ? 'isha' : 'mulk 2019')
       await page.waitForTimeout(400)
     }
     // The Haramain pages wait for haramain.info's feed (through the Worker), then are shot whole too.
