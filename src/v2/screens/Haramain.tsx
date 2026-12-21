@@ -48,9 +48,9 @@ const CITY_SLUG: Record<City, string> = { mk: 'makkah', md: 'madinah' }
 export const cityOf = (slug?: string): City | undefined => (slug === 'makkah' ? 'mk' : slug === 'madinah' ? 'md' : undefined)
 
 const dayLong = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
-const dayShort = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+export const dayShort = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
 
-function useCity(initial?: City): [City, (c: City) => void] {
+export function useCity(initial?: City): [City, (c: City) => void] {
   const [city, setCity] = useState<City>(initial ?? lastCity())
   return [
     city,
@@ -88,7 +88,7 @@ function Frame({ city, children, label }: { city: City; children: ReactNode; lab
   )
 }
 
-function Toggle({ city, onChange }: { city: City; onChange: (c: City) => void }) {
+export function Toggle({ city, onChange }: { city: City; onChange: (c: City) => void }) {
   return (
     <div className="hr-toggle-row">
       <div className="hr-toggle" role="radiogroup" aria-label="Mosque">
@@ -138,7 +138,7 @@ export function Face({ kind, id, name, size, arch }: { kind: 'imam' | 'muadhin';
 }
 
 /** Plays one recording (its first part, or the part asked for); a second tap pauses it. */
-function usePlayRec(player: Player) {
+export function usePlayRec(player: Player) {
   return {
     on: (r: Rec, i = 0) => {
       const p = recPrayers(r)[i]
@@ -193,7 +193,7 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
   return (
     <Frame city={city} label="Haramain">
       <section className="hr-hero hr-hero-scene">
-        <HaramainScene city={city} place="hero" player={player} pulse={(t) => prayerPulse(strip.next.wait, sinceLast, t)} />
+        <HaramainScene city={city} place="hero" player={player} lift={16} pulse={(t) => prayerPulse(strip.next.wait, sinceLast, t)} />
         <Toggle city={city} onChange={setCity} />
         <h1 className="hr-title">
           Every Prayer From <Swap city={city} mk="Masjid Al Haram" md="Masjid An Nabawi" />

@@ -413,7 +413,7 @@ function ShellInner() {
     <div className={`v2 shell${docked ? ' docked' : ''}${onPage ? ' on-page' : ''}${now && docked ? ' has-mini' : ''}`}>
       <main className="sh-main">
         {route.name === 'home' && (
-          <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} onSettings={openSettings} />
+          <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} onSettings={openSettings} player={player} />
         )}
         {route.name === 'library' && <Library key={route.surah + (route.place ?? '')} reciters={reciters} surah={route.surah} place={route.place} player={player} />}
         {route.name === 'hub' && <LibraryHubM tab={route.tab} imam={route.imam} people={people} byId={byId} />}

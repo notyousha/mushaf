@@ -24,6 +24,8 @@ const PAPER_KEY = lsKey('v2-paper')
 const COLOURS_KEY = lsKey('v2-mistake-colours')
 /** Where the reader last recited or practised, for Home's "Continue reciting". */
 export const LAST_PRACTICE_KEY = lsKey('v2-last-practice')
+/** The last page opened to read, for Home's Continue reading. */
+export const LAST_READ_KEY = lsKey('v2-last-read')
 /** This session's recitation, page by page: words recited and mistakes, for the counts under the page. In memory only. */
 const SESSION = new Map<number, { words: number; mistakes: number }>()
 /** Pages finished this session, so a finished page is counted (and buzzes) once. */
@@ -313,6 +315,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   const holdTimer = useRef(0)
   useEffect(() => {
     if (mode !== 'read') localStorage.setItem(LAST_PRACTICE_KEY, JSON.stringify({ mode, page }))
+    else localStorage.setItem(LAST_READ_KEY, String(page))
   }, [mode, page])
   // The card leaves the way it came: the last one stays a moment, frozen, while it slides down.
   const lastCard = useRef<ReactElement | null>(null)

@@ -11,7 +11,7 @@ import { useTheme } from './theme'
  * Given the player, the hero answers the recitation: with its real level and beats when the audio comes from
  * our own Worker (listen.ts explains the copy it reads), and otherwise only with the fact that it is playing.
  */
-export function HaramainScene({ city, place, player, pulse }: { city: 'mk' | 'md'; place: 'hero' | 'card'; player?: Player; pulse?: (t: number) => number }) {
+export function HaramainScene({ city, place, player, pulse, lift }: { city: 'mk' | 'md'; place: 'hero' | 'card'; player?: Player; pulse?: (t: number) => number; lift?: number }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
   const live = useRef({ player, pulse })
@@ -28,6 +28,7 @@ export function HaramainScene({ city, place, player, pulse }: { city: 'mk' | 'md
       scene.current = mountScene(host.current, {
         city: first.current,
         day: firstDay.current,
+        lift,
         still,
         place,
         sound: ear

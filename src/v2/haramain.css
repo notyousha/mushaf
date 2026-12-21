@@ -933,3 +933,349 @@ a:hover > .hr-arch img {
     --line-2: #e2f0e880;
   }
 }
+
+/* ——— Home, "the Sanctuary" (Sanctuary.tsx): the scene, the Now cards, the Salah dial, this week ——— */
+.hr.hs {
+  min-height: 0;
+  overflow: visible;
+  background: none;
+  isolation: auto;
+}
+.hs-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(300px, 50svh, 620px);
+  padding-bottom: 14px;
+}
+.hs-stage .hr-scene-hero {
+  top: -120px;
+}
+.hs-stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.hs-stage-foot .hr-thumb {
+  background: var(--tint);
+}
+.hs-stage-foot .hr-toggle > .on {
+  color: var(--on-tint);
+}
+.hs-time {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 12px var(--ground);
+}
+.hs-time b {
+  color: var(--ink);
+}
+.hs-num {
+  font-variant-numeric: tabular-nums;
+}
+.hs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.hs-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: color-mix(in oklab, var(--raise) 74%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+html[data-v2-theme='light'] .hs-card {
+  box-shadow: 0 10px 26px rgba(60, 44, 20, 0.1);
+}
+.hs-card:hover {
+  border-color: var(--line-2);
+  background: color-mix(in oklab, var(--raise-2) 80%, transparent);
+}
+.hs-card.on {
+  border-color: color-mix(in oklab, var(--tint) 55%, transparent);
+}
+.hs-wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  min-height: 0;
+}
+.hs-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.hs-text > b {
+  font-size: 0.9875rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.hs-text > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+.hs-play,
+.hs-moon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.hs-play {
+  background: var(--tint);
+  color: var(--on-tint);
+}
+.hs-moon {
+  background: var(--raise-2);
+  color: var(--tint);
+}
+.hs-mataf {
+  flex: none;
+  color: var(--ink);
+}
+.hs-live {
+  cursor: default;
+}
+.hs-live .hr-dot {
+  display: inline-block;
+  margin-inline-end: 4px;
+  vertical-align: middle;
+}
+.hs-live-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+  margin-top: auto;
+}
+.hs-live-row a {
+  padding: 9px 4px;
+  border: 1px solid var(--line-2);
+  border-radius: 99px;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.hs-live-row a:hover {
+  background: var(--line);
+}
+
+/* The Salah dial */
+.hs-dial-wrap {
+  display: grid;
+  gap: 14px;
+  margin-top: 30px;
+}
+.hs-dial {
+  position: relative;
+  width: min(280px, 74vw);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  color: var(--ink);
+}
+.hs-dial svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hs-bead {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(circle, var(--c, var(--ink-3)) 0 6px, var(--ground) 6.5px 8.5px, transparent 9px);
+  cursor: pointer;
+}
+.hs-bead.past {
+  --c: color-mix(in oklab, var(--tint) 70%, var(--ink-3));
+}
+.hs-bead.next {
+  --c: var(--tint);
+}
+.hs-bead.next::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 2px solid var(--tint);
+  animation: hs-pulse 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+.hs-bead.sel,
+.hs-bead:hover {
+  background: radial-gradient(circle, var(--c, var(--ink-3)) 0 8px, var(--ground) 8.5px 10.5px, transparent 11px);
+}
+@keyframes hs-pulse {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-bead.next::after {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+.hs-dial-now {
+  margin: -4px 0 0;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.hs-dial-now b {
+  color: var(--ink);
+}
+.hs-dial-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hs-dial-list button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: none;
+  color: var(--ink-2);
+  font: 500 0.875rem var(--font-ui);
+  cursor: pointer;
+}
+.hs-dial-list b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.hs-dial-list .next b {
+  color: var(--tint);
+}
+.hs-dial-list button:hover,
+.hs-dial-list button.on {
+  border-color: var(--line-2);
+  background: var(--line);
+}
+.hs-dial-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--raise) 80%, transparent);
+}
+.hs-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+.hs-who b {
+  color: var(--ink);
+}
+.hs-soft {
+  color: var(--ink-3);
+  font-size: 0.8125rem;
+}
+
+/* This week */
+.hs-h2 {
+  margin: 32px 0 12px;
+  font: 600 1.25rem/1.2 var(--font-ui);
+}
+.hs-h2 [lang='ar'] {
+  color: var(--tint);
+  font-family: var(--font-ar);
+}
+.hs-week ul {
+  display: flex;
+  gap: 14px;
+  margin: 0 calc(-1 * var(--s-5, 20px));
+  padding: 0 var(--s-5, 20px) 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  list-style: none;
+}
+.hs-week a {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 76px;
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+}
+.hs-week a > b {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.hs-week a > span:last-child {
+  width: 100%;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 900px) {
+  .hs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hs-dial-wrap {
+    grid-template-columns: 300px 1fr;
+    align-items: center;
+    column-gap: 32px;
+  }
+  .hs-dial {
+    grid-row: span 3;
+  }
+  .hs-dial-list,
+  .hs-dial-now {
+    justify-content: flex-start;
+    text-align: start;
+  }
+}

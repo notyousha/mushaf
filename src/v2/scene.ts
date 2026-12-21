@@ -146,6 +146,8 @@ export type SceneOptions = {
   pulse?: (t: number) => number
   /** The light theme: ink points on paper. */
   day?: boolean
+  /** On an upright screen, metres to look above the subject, so it sits lower, clear of a title over it. */
+  lift?: number
 }
 
 export type Scene = { setCity: (c: 'mk' | 'md') => void; setDay: (on: boolean) => void; destroy: () => void }
@@ -297,7 +299,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const yaw = (lerp(0.45, 0.12, m) + (opts.still ? 0 : 0.32 * Math.sin(time * 0.045))) * dir
     const pitch = lerp(0.36, 0.5, m) + (hero ? 0.38 * scrollTilt : 0)
     const dist = lerp(82, 112, m) * (1 - 0.14 * play) * (aspect < 1 ? 1 + 0.55 * (1 - aspect) : 1)
-    const at = [lerp(0, -10, m) * dir, lerp(9, 10, m), lerp(0, 18, m)]
+    const at = [lerp(0, -10, m) * dir, lerp(9, 10, m) + (hero && !wide ? (opts.lift ?? 0) * lerp(0.5, 1, m) : 0), lerp(0, 18, m)]
     const eye = [at[0] + Math.sin(yaw) * Math.cos(pitch) * dist, at[1] + Math.sin(pitch) * dist, at[2] + Math.cos(yaw) * Math.cos(pitch) * dist]
     const pv = multiply(perspective((42 * Math.PI) / 180, aspect, 1, 900, hero && wide ? 0.42 * dir : 0), lookAt(eye, at))
 

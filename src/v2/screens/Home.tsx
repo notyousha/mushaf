@@ -1,5 +1,5 @@
-import { HaramainScene } from '../HaramainScene'
 import { ThemeButton } from '../ThemeButton'
+import { Sanctuary } from './Sanctuary'
 import { useRef, useState, type CSSProperties } from 'react'
 import { HOME_RECITERS } from '../../catalog/home'
 import { PLACES, surahSeconds, type Place } from '../../catalog/mosques'
@@ -12,7 +12,7 @@ import { useTilt } from '../tilt'
 import { MemoryMap } from './MemoryMap'
 import { LAST_PRACTICE_KEY } from './PageScreen'
 import { Avatar, photoVt } from './Find'
-import { eyebrowOf, fmt, meta, Name, PLACE_NAME, placeOf, ramadans, SearchIcon, yearOf } from './common'
+import { fmt, meta, Name, type Player, PLACE_NAME, placeOf, ramadans, SearchIcon, yearOf } from './common'
 
 // The prototype's studio tiles: one quiet tint each, in turn.
 const TINTS = ['#1E2430', '#2A231B', '#1C2824', '#2A1E24']
@@ -54,6 +54,7 @@ export function Home({
   resume,
   onResume,
   onSettings,
+  player,
 }: {
   reciters: Reciter[]
   byId: Map<string, Reciter>
@@ -61,6 +62,7 @@ export function Home({
   resume: Position | null
   onResume: (r: Reciter, surah: number, seconds: number) => void
   onSettings: () => void
+  player: Player
 }) {
   const places = useRef<HTMLDivElement>(null)
   useTilt(places)
@@ -136,30 +138,7 @@ export function Home({
         )}
       </p>
 
-      {resume && rr && m && (
-        <button className="h-resume press" onClick={() => onResume(rr, resume.surah, resume.seconds)}>
-          <span className="h-resume-tile" dir="rtl" aria-hidden="true">
-            {m.name}
-          </span>
-          <span className="h-resume-text">
-            <span className="h-eyebrow">{eyebrowOf(rr)}</span>
-            <span className="h-resume-title">{m.nameEn}</span>
-            <span className="h-sub">{placeOf(rr.id) ? (rr.surahs.find((s) => s.surah === resume.surah)?.voiceEn ?? PLACE_NAME[placeOf(rr.id)!]) : rr.nameEn}</span>
-            <span className="h-resume-bar">
-              {dur ? (
-                <>
-                  <span className="h-track">
-                    <i style={{ width: `${Math.min(100, (resume.seconds / dur) * 100)}%` }} />
-                  </span>
-                  <span className="h-left">{fmt(dur - resume.seconds)} left</span>
-                </>
-              ) : (
-                <span className="h-left">From {fmt(resume.seconds)}</span>
-              )}
-            </span>
-          </span>
-        </button>
-      )}
+      <Sanctuary player={player} reciters={reciters} byId={byId} resume={resume} onResume={onResume} />
 
       {practice && (
         <a className="h-practice press" href={`#/2/${practice.mode}/${practice.page}`}>
@@ -284,15 +263,6 @@ export function Home({
         })}
       </div>
 
-      <a className="h-day h-haramain press" href="#/2/haramain">
-        <HaramainScene city="mk" place="card" />
-        <span className="h-day-text">
-          <span className="h-eyebrow">
-            <i className="h-live-dot" aria-hidden="true" /> TODAY IN THE HARAMAIN
-          </span>
-          <b>Prayer times, who leads each prayer, the latest recording and Watch Live</b>
-        </span>
-      </a>
       <a className="h-day press" href="#/2/salah">
         <span className="h-day-text">
           <span className="h-eyebrow">DAILY PRAYERS</span>
