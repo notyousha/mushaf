@@ -36096,6 +36096,3262 @@
      "verified": true
     }
    ]
+  },
+  {
+   "id": "qdc-afasy",
+   "name": "مشاري راشد العفاسي",
+   "nameEn": "Mishary Rashid Al-Afasy",
+   "fullName": "الشيخ مشاري بن راشد العفاسي",
+   "mushaf": "المصحف المرتل — تسجيل Quran.com",
+   "mushafEn": "Murattal mushaf — the Quran.com recording, followed word by word",
+   "tag": "كلمة بكلمة",
+   "tagEn": "Word by word",
+   "source": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/1.mp3",
+   "photo": "afasy.webp",
+   "released": 114,
+   "total": 114,
+   "surahs": [
+    {
+     "surah": 1,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/1.mp3",
+     "fallbackUrl": null,
+     "bytes": 793327,
+     "verified": true
+    },
+    {
+     "surah": 2,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/2.mp3",
+     "fallbackUrl": null,
+     "bytes": 116226409,
+     "verified": true
+    },
+    {
+     "surah": 3,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/3.mp3",
+     "fallbackUrl": null,
+     "bytes": 76668294,
+     "verified": true
+    },
+    {
+     "surah": 4,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/4.mp3",
+     "fallbackUrl": null,
+     "bytes": 76307607,
+     "verified": true
+    },
+    {
+     "surah": 5,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/5.mp3",
+     "fallbackUrl": null,
+     "bytes": 60115473,
+     "verified": true
+    },
+    {
+     "surah": 6,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/6.mp3",
+     "fallbackUrl": null,
+     "bytes": 69403345,
+     "verified": true
+    },
+    {
+     "surah": 7,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/7.mp3",
+     "fallbackUrl": null,
+     "bytes": 76685848,
+     "verified": true
+    },
+    {
+     "surah": 8,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/8.mp3",
+     "fallbackUrl": null,
+     "bytes": 29137616,
+     "verified": true
+    },
+    {
+     "surah": 9,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/9.mp3",
+     "fallbackUrl": null,
+     "bytes": 57993909,
+     "verified": true
+    },
+    {
+     "surah": 10,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/10.mp3",
+     "fallbackUrl": null,
+     "bytes": 43023875,
+     "verified": true
+    },
+    {
+     "surah": 11,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/11.mp3",
+     "fallbackUrl": null,
+     "bytes": 44335010,
+     "verified": true
+    },
+    {
+     "surah": 12,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/12.mp3",
+     "fallbackUrl": null,
+     "bytes": 40255734,
+     "verified": true
+    },
+    {
+     "surah": 13,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/13.mp3",
+     "fallbackUrl": null,
+     "bytes": 19405036,
+     "verified": true
+    },
+    {
+     "surah": 14,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/14.mp3",
+     "fallbackUrl": null,
+     "bytes": 9709392,
+     "verified": true
+    },
+    {
+     "surah": 15,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/15.mp3",
+     "fallbackUrl": null,
+     "bytes": 15271395,
+     "verified": true
+    },
+    {
+     "surah": 16,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/16.mp3",
+     "fallbackUrl": null,
+     "bytes": 40482674,
+     "verified": true
+    },
+    {
+     "surah": 17,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/17.mp3",
+     "fallbackUrl": null,
+     "bytes": 31802511,
+     "verified": true
+    },
+    {
+     "surah": 18,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/18.mp3",
+     "fallbackUrl": null,
+     "bytes": 31936670,
+     "verified": true
+    },
+    {
+     "surah": 19,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/19.mp3",
+     "fallbackUrl": null,
+     "bytes": 20360877,
+     "verified": true
+    },
+    {
+     "surah": 20,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/20.mp3",
+     "fallbackUrl": null,
+     "bytes": 26032157,
+     "verified": true
+    },
+    {
+     "surah": 21,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/21.mp3",
+     "fallbackUrl": null,
+     "bytes": 25109309,
+     "verified": true
+    },
+    {
+     "surah": 22,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/22.mp3",
+     "fallbackUrl": null,
+     "bytes": 28261147,
+     "verified": true
+    },
+    {
+     "surah": 23,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/23.mp3",
+     "fallbackUrl": null,
+     "bytes": 23783955,
+     "verified": true
+    },
+    {
+     "surah": 24,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/24.mp3",
+     "fallbackUrl": null,
+     "bytes": 31331902,
+     "verified": true
+    },
+    {
+     "surah": 25,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/25.mp3",
+     "fallbackUrl": null,
+     "bytes": 18831575,
+     "verified": true
+    },
+    {
+     "surah": 26,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/26.mp3",
+     "fallbackUrl": null,
+     "bytes": 31467664,
+     "verified": true
+    },
+    {
+     "surah": 27,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/27.mp3",
+     "fallbackUrl": null,
+     "bytes": 26751897,
+     "verified": true
+    },
+    {
+     "surah": 28,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/28.mp3",
+     "fallbackUrl": null,
+     "bytes": 32527257,
+     "verified": true
+    },
+    {
+     "surah": 29,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/29.mp3",
+     "fallbackUrl": null,
+     "bytes": 21717587,
+     "verified": true
+    },
+    {
+     "surah": 30,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/30.mp3",
+     "fallbackUrl": null,
+     "bytes": 18561583,
+     "verified": true
+    },
+    {
+     "surah": 31,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/31.mp3",
+     "fallbackUrl": null,
+     "bytes": 10438978,
+     "verified": true
+    },
+    {
+     "surah": 32,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/32.mp3",
+     "fallbackUrl": null,
+     "bytes": 7624859,
+     "verified": true
+    },
+    {
+     "surah": 33,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/33.mp3",
+     "fallbackUrl": null,
+     "bytes": 25530211,
+     "verified": true
+    },
+    {
+     "surah": 34,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/34.mp3",
+     "fallbackUrl": null,
+     "bytes": 16629780,
+     "verified": true
+    },
+    {
+     "surah": 35,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/35.mp3",
+     "fallbackUrl": null,
+     "bytes": 15448215,
+     "verified": true
+    },
+    {
+     "surah": 36,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/36.mp3",
+     "fallbackUrl": null,
+     "bytes": 16902690,
+     "verified": true
+    },
+    {
+     "surah": 37,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/37.mp3",
+     "fallbackUrl": null,
+     "bytes": 11618643,
+     "verified": true
+    },
+    {
+     "surah": 38,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/38.mp3",
+     "fallbackUrl": null,
+     "bytes": 16944064,
+     "verified": true
+    },
+    {
+     "surah": 39,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/39.mp3",
+     "fallbackUrl": null,
+     "bytes": 26045970,
+     "verified": true
+    },
+    {
+     "surah": 40,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/40.mp3",
+     "fallbackUrl": null,
+     "bytes": 25064177,
+     "verified": true
+    },
+    {
+     "surah": 41,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/41.mp3",
+     "fallbackUrl": null,
+     "bytes": 18373502,
+     "verified": true
+    },
+    {
+     "surah": 42,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/42.mp3",
+     "fallbackUrl": null,
+     "bytes": 18630133,
+     "verified": true
+    },
+    {
+     "surah": 43,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/43.mp3",
+     "fallbackUrl": null,
+     "bytes": 19612318,
+     "verified": true
+    },
+    {
+     "surah": 44,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/44.mp3",
+     "fallbackUrl": null,
+     "bytes": 9171712,
+     "verified": true
+    },
+    {
+     "surah": 45,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/45.mp3",
+     "fallbackUrl": null,
+     "bytes": 10206171,
+     "verified": true
+    },
+    {
+     "surah": 46,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/46.mp3",
+     "fallbackUrl": null,
+     "bytes": 15217920,
+     "verified": true
+    },
+    {
+     "surah": 47,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/47.mp3",
+     "fallbackUrl": null,
+     "bytes": 11715839,
+     "verified": true
+    },
+    {
+     "surah": 48,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/48.mp3",
+     "fallbackUrl": null,
+     "bytes": 11470921,
+     "verified": true
+    },
+    {
+     "surah": 49,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/49.mp3",
+     "fallbackUrl": null,
+     "bytes": 7933735,
+     "verified": true
+    },
+    {
+     "surah": 50,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/50.mp3",
+     "fallbackUrl": null,
+     "bytes": 8941423,
+     "verified": true
+    },
+    {
+     "surah": 51,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/51.mp3",
+     "fallbackUrl": null,
+     "bytes": 8806415,
+     "verified": true
+    },
+    {
+     "surah": 52,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/52.mp3",
+     "fallbackUrl": null,
+     "bytes": 7851383,
+     "verified": true
+    },
+    {
+     "surah": 53,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/53.mp3",
+     "fallbackUrl": null,
+     "bytes": 7468528,
+     "verified": true
+    },
+    {
+     "surah": 54,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/54.mp3",
+     "fallbackUrl": null,
+     "bytes": 7821286,
+     "verified": true
+    },
+    {
+     "surah": 55,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/55.mp3",
+     "fallbackUrl": null,
+     "bytes": 11050845,
+     "verified": true
+    },
+    {
+     "surah": 56,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/56.mp3",
+     "fallbackUrl": null,
+     "bytes": 11682380,
+     "verified": true
+    },
+    {
+     "surah": 57,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/57.mp3",
+     "fallbackUrl": null,
+     "bytes": 13139830,
+     "verified": true
+    },
+    {
+     "surah": 58,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/58.mp3",
+     "fallbackUrl": null,
+     "bytes": 9680804,
+     "verified": true
+    },
+    {
+     "surah": 59,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/59.mp3",
+     "fallbackUrl": null,
+     "bytes": 10191758,
+     "verified": true
+    },
+    {
+     "surah": 60,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/60.mp3",
+     "fallbackUrl": null,
+     "bytes": 7144632,
+     "verified": true
+    },
+    {
+     "surah": 61,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/61.mp3",
+     "fallbackUrl": null,
+     "bytes": 4587558,
+     "verified": true
+    },
+    {
+     "surah": 62,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/62.mp3",
+     "fallbackUrl": null,
+     "bytes": 3334935,
+     "verified": true
+    },
+    {
+     "surah": 63,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/63.mp3",
+     "fallbackUrl": null,
+     "bytes": 4031255,
+     "verified": true
+    },
+    {
+     "surah": 64,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/64.mp3",
+     "fallbackUrl": null,
+     "bytes": 5108330,
+     "verified": true
+    },
+    {
+     "surah": 65,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/65.mp3",
+     "fallbackUrl": null,
+     "bytes": 5704346,
+     "verified": true
+    },
+    {
+     "surah": 66,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/66.mp3",
+     "fallbackUrl": null,
+     "bytes": 5651264,
+     "verified": true
+    },
+    {
+     "surah": 67,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/67.mp3",
+     "fallbackUrl": null,
+     "bytes": 7107428,
+     "verified": true
+    },
+    {
+     "surah": 68,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/68.mp3",
+     "fallbackUrl": null,
+     "bytes": 7229458,
+     "verified": true
+    },
+    {
+     "surah": 69,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/69.mp3",
+     "fallbackUrl": null,
+     "bytes": 6418200,
+     "verified": true
+    },
+    {
+     "surah": 70,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/70.mp3",
+     "fallbackUrl": null,
+     "bytes": 5025983,
+     "verified": true
+    },
+    {
+     "surah": 71,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/71.mp3",
+     "fallbackUrl": null,
+     "bytes": 4439176,
+     "verified": true
+    },
+    {
+     "surah": 72,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/72.mp3",
+     "fallbackUrl": null,
+     "bytes": 5288886,
+     "verified": true
+    },
+    {
+     "surah": 73,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/73.mp3",
+     "fallbackUrl": null,
+     "bytes": 3824362,
+     "verified": true
+    },
+    {
+     "surah": 74,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/74.mp3",
+     "fallbackUrl": null,
+     "bytes": 5151783,
+     "verified": true
+    },
+    {
+     "surah": 75,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/75.mp3",
+     "fallbackUrl": null,
+     "bytes": 3327818,
+     "verified": true
+    },
+    {
+     "surah": 76,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/76.mp3",
+     "fallbackUrl": null,
+     "bytes": 4986701,
+     "verified": true
+    },
+    {
+     "surah": 77,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/77.mp3",
+     "fallbackUrl": null,
+     "bytes": 4529863,
+     "verified": true
+    },
+    {
+     "surah": 78,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/78.mp3",
+     "fallbackUrl": null,
+     "bytes": 3630300,
+     "verified": true
+    },
+    {
+     "surah": 79,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/79.mp3",
+     "fallbackUrl": null,
+     "bytes": 3799271,
+     "verified": true
+    },
+    {
+     "surah": 80,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/80.mp3",
+     "fallbackUrl": null,
+     "bytes": 3240879,
+     "verified": true
+    },
+    {
+     "surah": 81,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/81.mp3",
+     "fallbackUrl": null,
+     "bytes": 2021282,
+     "verified": true
+    },
+    {
+     "surah": 82,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/82.mp3",
+     "fallbackUrl": null,
+     "bytes": 1675865,
+     "verified": true
+    },
+    {
+     "surah": 83,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/83.mp3",
+     "fallbackUrl": null,
+     "bytes": 4600502,
+     "verified": true
+    },
+    {
+     "surah": 84,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/84.mp3",
+     "fallbackUrl": null,
+     "bytes": 2326810,
+     "verified": true
+    },
+    {
+     "surah": 85,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/85.mp3",
+     "fallbackUrl": null,
+     "bytes": 2886039,
+     "verified": true
+    },
+    {
+     "surah": 86,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/86.mp3",
+     "fallbackUrl": null,
+     "bytes": 1408977,
+     "verified": true
+    },
+    {
+     "surah": 87,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/87.mp3",
+     "fallbackUrl": null,
+     "bytes": 1531855,
+     "verified": true
+    },
+    {
+     "surah": 88,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/88.mp3",
+     "fallbackUrl": null,
+     "bytes": 1945633,
+     "verified": true
+    },
+    {
+     "surah": 89,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/89.mp3",
+     "fallbackUrl": null,
+     "bytes": 3125111,
+     "verified": true
+    },
+    {
+     "surah": 90,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/90.mp3",
+     "fallbackUrl": null,
+     "bytes": 1701130,
+     "verified": true
+    },
+    {
+     "surah": 91,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/91.mp3",
+     "fallbackUrl": null,
+     "bytes": 1169905,
+     "verified": true
+    },
+    {
+     "surah": 92,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/92.mp3",
+     "fallbackUrl": null,
+     "bytes": 1597058,
+     "verified": true
+    },
+    {
+     "surah": 93,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/93.mp3",
+     "fallbackUrl": null,
+     "bytes": 879843,
+     "verified": true
+    },
+    {
+     "surah": 94,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/94.mp3",
+     "fallbackUrl": null,
+     "bytes": 546314,
+     "verified": true
+    },
+    {
+     "surah": 95,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/95.mp3",
+     "fallbackUrl": null,
+     "bytes": 948390,
+     "verified": true
+    },
+    {
+     "surah": 96,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/96.mp3",
+     "fallbackUrl": null,
+     "bytes": 1340013,
+     "verified": true
+    },
+    {
+     "surah": 97,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/97.mp3",
+     "fallbackUrl": null,
+     "bytes": 573481,
+     "verified": true
+    },
+    {
+     "surah": 98,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/98.mp3",
+     "fallbackUrl": null,
+     "bytes": 1812310,
+     "verified": true
+    },
+    {
+     "surah": 99,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/99.mp3",
+     "fallbackUrl": null,
+     "bytes": 799179,
+     "verified": true
+    },
+    {
+     "surah": 100,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/100.mp3",
+     "fallbackUrl": null,
+     "bytes": 962598,
+     "verified": true
+    },
+    {
+     "surah": 101,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/101.mp3",
+     "fallbackUrl": null,
+     "bytes": 852677,
+     "verified": true
+    },
+    {
+     "surah": 102,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/102.mp3",
+     "fallbackUrl": null,
+     "bytes": 845571,
+     "verified": true
+    },
+    {
+     "surah": 103,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/103.mp3",
+     "fallbackUrl": null,
+     "bytes": 322289,
+     "verified": true
+    },
+    {
+     "surah": 104,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/104.mp3",
+     "fallbackUrl": null,
+     "bytes": 763234,
+     "verified": true
+    },
+    {
+     "surah": 105,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/105.mp3",
+     "fallbackUrl": null,
+     "bytes": 631996,
+     "verified": true
+    },
+    {
+     "surah": 106,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/106.mp3",
+     "fallbackUrl": null,
+     "bytes": 528342,
+     "verified": true
+    },
+    {
+     "surah": 107,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/107.mp3",
+     "fallbackUrl": null,
+     "bytes": 771176,
+     "verified": true
+    },
+    {
+     "surah": 108,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/108.mp3",
+     "fallbackUrl": null,
+     "bytes": 248728,
+     "verified": true
+    },
+    {
+     "surah": 109,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/109.mp3",
+     "fallbackUrl": null,
+     "bytes": 713080,
+     "verified": true
+    },
+    {
+     "surah": 110,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/110.mp3",
+     "fallbackUrl": null,
+     "bytes": 402956,
+     "verified": true
+    },
+    {
+     "surah": 111,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/111.mp3",
+     "fallbackUrl": null,
+     "bytes": 508697,
+     "verified": true
+    },
+    {
+     "surah": 112,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/112.mp3",
+     "fallbackUrl": null,
+     "bytes": 214038,
+     "verified": true
+    },
+    {
+     "surah": 113,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/113.mp3",
+     "fallbackUrl": null,
+     "bytes": 381639,
+     "verified": true
+    },
+    {
+     "surah": 114,
+     "url": "https://download.quranicaudio.com/qdc/mishari_al_afasy/murattal/114.mp3",
+     "fallbackUrl": null,
+     "bytes": 654983,
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "qdc-sudais",
+   "name": "عبد الرحمن السديس",
+   "nameEn": "Abdurrahman As-Sudais",
+   "fullName": "أ. د. عبد الرحمن بن عبد العزيز السديس",
+   "mushaf": "المصحف المرتل — تسجيل Quran.com",
+   "mushafEn": "Murattal mushaf — the Quran.com recording, followed word by word",
+   "tag": "كلمة بكلمة",
+   "tagEn": "Word by word",
+   "source": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/1.mp3",
+   "photo": "imam-sudais.webp",
+   "released": 114,
+   "total": 114,
+   "surahs": [
+    {
+     "surah": 1,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/1.mp3",
+     "fallbackUrl": null,
+     "bytes": 838888,
+     "verified": true
+    },
+    {
+     "surah": 2,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/2.mp3",
+     "fallbackUrl": null,
+     "bytes": 142852432,
+     "verified": true
+    },
+    {
+     "surah": 3,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/3.mp3",
+     "fallbackUrl": null,
+     "bytes": 58539904,
+     "verified": true
+    },
+    {
+     "surah": 4,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/4.mp3",
+     "fallbackUrl": null,
+     "bytes": 50806960,
+     "verified": true
+    },
+    {
+     "surah": 5,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/5.mp3",
+     "fallbackUrl": null,
+     "bytes": 38326543,
+     "verified": true
+    },
+    {
+     "surah": 6,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/6.mp3",
+     "fallbackUrl": null,
+     "bytes": 67824164,
+     "verified": true
+    },
+    {
+     "surah": 7,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/7.mp3",
+     "fallbackUrl": null,
+     "bytes": 77127929,
+     "verified": true
+    },
+    {
+     "surah": 8,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/8.mp3",
+     "fallbackUrl": null,
+     "bytes": 28820418,
+     "verified": true
+    },
+    {
+     "surah": 9,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/9.mp3",
+     "fallbackUrl": null,
+     "bytes": 58897806,
+     "verified": true
+    },
+    {
+     "surah": 10,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/10.mp3",
+     "fallbackUrl": null,
+     "bytes": 41950398,
+     "verified": true
+    },
+    {
+     "surah": 11,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/11.mp3",
+     "fallbackUrl": null,
+     "bytes": 45129605,
+     "verified": true
+    },
+    {
+     "surah": 12,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/12.mp3",
+     "fallbackUrl": null,
+     "bytes": 39058332,
+     "verified": true
+    },
+    {
+     "surah": 13,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/13.mp3",
+     "fallbackUrl": null,
+     "bytes": 21312201,
+     "verified": true
+    },
+    {
+     "surah": 14,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/14.mp3",
+     "fallbackUrl": null,
+     "bytes": 18755542,
+     "verified": true
+    },
+    {
+     "surah": 15,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/15.mp3",
+     "fallbackUrl": null,
+     "bytes": 15767557,
+     "verified": true
+    },
+    {
+     "surah": 16,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/16.mp3",
+     "fallbackUrl": null,
+     "bytes": 41475175,
+     "verified": true
+    },
+    {
+     "surah": 17,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/17.mp3",
+     "fallbackUrl": null,
+     "bytes": 36469698,
+     "verified": true
+    },
+    {
+     "surah": 18,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/18.mp3",
+     "fallbackUrl": null,
+     "bytes": 34020878,
+     "verified": true
+    },
+    {
+     "surah": 19,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/19.mp3",
+     "fallbackUrl": null,
+     "bytes": 22524707,
+     "verified": true
+    },
+    {
+     "surah": 20,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/20.mp3",
+     "fallbackUrl": null,
+     "bytes": 27430496,
+     "verified": true
+    },
+    {
+     "surah": 21,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/21.mp3",
+     "fallbackUrl": null,
+     "bytes": 27432376,
+     "verified": true
+    },
+    {
+     "surah": 22,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/22.mp3",
+     "fallbackUrl": null,
+     "bytes": 28407896,
+     "verified": true
+    },
+    {
+     "surah": 23,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/23.mp3",
+     "fallbackUrl": null,
+     "bytes": 23851301,
+     "verified": true
+    },
+    {
+     "surah": 24,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/24.mp3",
+     "fallbackUrl": null,
+     "bytes": 31428484,
+     "verified": true
+    },
+    {
+     "surah": 25,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/25.mp3",
+     "fallbackUrl": null,
+     "bytes": 20239511,
+     "verified": true
+    },
+    {
+     "surah": 26,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/26.mp3",
+     "fallbackUrl": null,
+     "bytes": 28775280,
+     "verified": true
+    },
+    {
+     "surah": 27,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/27.mp3",
+     "fallbackUrl": null,
+     "bytes": 21703176,
+     "verified": true
+    },
+    {
+     "surah": 28,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/28.mp3",
+     "fallbackUrl": null,
+     "bytes": 16347617,
+     "verified": true
+    },
+    {
+     "surah": 29,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/29.mp3",
+     "fallbackUrl": null,
+     "bytes": 12885359,
+     "verified": true
+    },
+    {
+     "surah": 30,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/30.mp3",
+     "fallbackUrl": null,
+     "bytes": 17138038,
+     "verified": true
+    },
+    {
+     "surah": 31,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/31.mp3",
+     "fallbackUrl": null,
+     "bytes": 12375189,
+     "verified": true
+    },
+    {
+     "surah": 32,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/32.mp3",
+     "fallbackUrl": null,
+     "bytes": 8309492,
+     "verified": true
+    },
+    {
+     "surah": 33,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/33.mp3",
+     "fallbackUrl": null,
+     "bytes": 34379486,
+     "verified": true
+    },
+    {
+     "surah": 34,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/34.mp3",
+     "fallbackUrl": null,
+     "bytes": 20686515,
+     "verified": true
+    },
+    {
+     "surah": 35,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/35.mp3",
+     "fallbackUrl": null,
+     "bytes": 16620819,
+     "verified": true
+    },
+    {
+     "surah": 36,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/36.mp3",
+     "fallbackUrl": null,
+     "bytes": 18020140,
+     "verified": true
+    },
+    {
+     "surah": 37,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/37.mp3",
+     "fallbackUrl": null,
+     "bytes": 20425078,
+     "verified": true
+    },
+    {
+     "surah": 38,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/38.mp3",
+     "fallbackUrl": null,
+     "bytes": 16544962,
+     "verified": true
+    },
+    {
+     "surah": 39,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/39.mp3",
+     "fallbackUrl": null,
+     "bytes": 27074395,
+     "verified": true
+    },
+    {
+     "surah": 40,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/40.mp3",
+     "fallbackUrl": null,
+     "bytes": 28918848,
+     "verified": true
+    },
+    {
+     "surah": 41,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/41.mp3",
+     "fallbackUrl": null,
+     "bytes": 18215749,
+     "verified": true
+    },
+    {
+     "surah": 42,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/42.mp3",
+     "fallbackUrl": null,
+     "bytes": 21371134,
+     "verified": true
+    },
+    {
+     "surah": 43,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/43.mp3",
+     "fallbackUrl": null,
+     "bytes": 23017469,
+     "verified": true
+    },
+    {
+     "surah": 44,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/44.mp3",
+     "fallbackUrl": null,
+     "bytes": 9282501,
+     "verified": true
+    },
+    {
+     "surah": 45,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/45.mp3",
+     "fallbackUrl": null,
+     "bytes": 11908747,
+     "verified": true
+    },
+    {
+     "surah": 46,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/46.mp3",
+     "fallbackUrl": null,
+     "bytes": 15116791,
+     "verified": true
+    },
+    {
+     "surah": 47,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/47.mp3",
+     "fallbackUrl": null,
+     "bytes": 13236602,
+     "verified": true
+    },
+    {
+     "surah": 48,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/48.mp3",
+     "fallbackUrl": null,
+     "bytes": 9213955,
+     "verified": true
+    },
+    {
+     "surah": 49,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/49.mp3",
+     "fallbackUrl": null,
+     "bytes": 5853981,
+     "verified": true
+    },
+    {
+     "surah": 50,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/50.mp3",
+     "fallbackUrl": null,
+     "bytes": 10501270,
+     "verified": true
+    },
+    {
+     "surah": 51,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/51.mp3",
+     "fallbackUrl": null,
+     "bytes": 9644245,
+     "verified": true
+    },
+    {
+     "surah": 52,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/52.mp3",
+     "fallbackUrl": null,
+     "bytes": 8032385,
+     "verified": true
+    },
+    {
+     "surah": 53,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/53.mp3",
+     "fallbackUrl": null,
+     "bytes": 9469330,
+     "verified": true
+    },
+    {
+     "surah": 54,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/54.mp3",
+     "fallbackUrl": null,
+     "bytes": 8270618,
+     "verified": true
+    },
+    {
+     "surah": 55,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/55.mp3",
+     "fallbackUrl": null,
+     "bytes": 11361428,
+     "verified": true
+    },
+    {
+     "surah": 56,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/56.mp3",
+     "fallbackUrl": null,
+     "bytes": 9060564,
+     "verified": true
+    },
+    {
+     "surah": 57,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/57.mp3",
+     "fallbackUrl": null,
+     "bytes": 12578943,
+     "verified": true
+    },
+    {
+     "surah": 58,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/58.mp3",
+     "fallbackUrl": null,
+     "bytes": 11744489,
+     "verified": true
+    },
+    {
+     "surah": 59,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/59.mp3",
+     "fallbackUrl": null,
+     "bytes": 11094353,
+     "verified": true
+    },
+    {
+     "surah": 60,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/60.mp3",
+     "fallbackUrl": null,
+     "bytes": 8734554,
+     "verified": true
+    },
+    {
+     "surah": 61,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/61.mp3",
+     "fallbackUrl": null,
+     "bytes": 5497669,
+     "verified": true
+    },
+    {
+     "surah": 62,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/62.mp3",
+     "fallbackUrl": null,
+     "bytes": 4273886,
+     "verified": true
+    },
+    {
+     "surah": 63,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/63.mp3",
+     "fallbackUrl": null,
+     "bytes": 4670739,
+     "verified": true
+    },
+    {
+     "surah": 64,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/64.mp3",
+     "fallbackUrl": null,
+     "bytes": 5806752,
+     "verified": true
+    },
+    {
+     "surah": 65,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/65.mp3",
+     "fallbackUrl": null,
+     "bytes": 6822392,
+     "verified": true
+    },
+    {
+     "surah": 66,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/66.mp3",
+     "fallbackUrl": null,
+     "bytes": 6673181,
+     "verified": true
+    },
+    {
+     "surah": 67,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/67.mp3",
+     "fallbackUrl": null,
+     "bytes": 8506977,
+     "verified": true
+    },
+    {
+     "surah": 68,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/68.mp3",
+     "fallbackUrl": null,
+     "bytes": 7864363,
+     "verified": true
+    },
+    {
+     "surah": 69,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/69.mp3",
+     "fallbackUrl": null,
+     "bytes": 7749007,
+     "verified": true
+    },
+    {
+     "surah": 70,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/70.mp3",
+     "fallbackUrl": null,
+     "bytes": 6904522,
+     "verified": true
+    },
+    {
+     "surah": 71,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/71.mp3",
+     "fallbackUrl": null,
+     "bytes": 6011761,
+     "verified": true
+    },
+    {
+     "surah": 72,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/72.mp3",
+     "fallbackUrl": null,
+     "bytes": 6394190,
+     "verified": true
+    },
+    {
+     "surah": 73,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/73.mp3",
+     "fallbackUrl": null,
+     "bytes": 4810546,
+     "verified": true
+    },
+    {
+     "surah": 74,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/74.mp3",
+     "fallbackUrl": null,
+     "bytes": 6105799,
+     "verified": true
+    },
+    {
+     "surah": 75,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/75.mp3",
+     "fallbackUrl": null,
+     "bytes": 3779858,
+     "verified": true
+    },
+    {
+     "surah": 76,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/76.mp3",
+     "fallbackUrl": null,
+     "bytes": 5924614,
+     "verified": true
+    },
+    {
+     "surah": 77,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/77.mp3",
+     "fallbackUrl": null,
+     "bytes": 4916494,
+     "verified": true
+    },
+    {
+     "surah": 78,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/78.mp3",
+     "fallbackUrl": null,
+     "bytes": 4992984,
+     "verified": true
+    },
+    {
+     "surah": 79,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/79.mp3",
+     "fallbackUrl": null,
+     "bytes": 4227491,
+     "verified": true
+    },
+    {
+     "surah": 80,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/80.mp3",
+     "fallbackUrl": null,
+     "bytes": 3492722,
+     "verified": true
+    },
+    {
+     "surah": 81,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/81.mp3",
+     "fallbackUrl": null,
+     "bytes": 2371128,
+     "verified": true
+    },
+    {
+     "surah": 82,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/82.mp3",
+     "fallbackUrl": null,
+     "bytes": 1743561,
+     "verified": true
+    },
+    {
+     "surah": 83,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/83.mp3",
+     "fallbackUrl": null,
+     "bytes": 4010571,
+     "verified": true
+    },
+    {
+     "surah": 84,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/84.mp3",
+     "fallbackUrl": null,
+     "bytes": 2482092,
+     "verified": true
+    },
+    {
+     "surah": 85,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/85.mp3",
+     "fallbackUrl": null,
+     "bytes": 2562345,
+     "verified": true
+    },
+    {
+     "surah": 86,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/86.mp3",
+     "fallbackUrl": null,
+     "bytes": 1597482,
+     "verified": true
+    },
+    {
+     "surah": 87,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/87.mp3",
+     "fallbackUrl": null,
+     "bytes": 1662059,
+     "verified": true
+    },
+    {
+     "surah": 88,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/88.mp3",
+     "fallbackUrl": null,
+     "bytes": 2356080,
+     "verified": true
+    },
+    {
+     "surah": 89,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/89.mp3",
+     "fallbackUrl": null,
+     "bytes": 3417487,
+     "verified": true
+    },
+    {
+     "surah": 90,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/90.mp3",
+     "fallbackUrl": null,
+     "bytes": 1830704,
+     "verified": true
+    },
+    {
+     "surah": 91,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/91.mp3",
+     "fallbackUrl": null,
+     "bytes": 1364890,
+     "verified": true
+    },
+    {
+     "surah": 92,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/92.mp3",
+     "fallbackUrl": null,
+     "bytes": 1769891,
+     "verified": true
+    },
+    {
+     "surah": 93,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/93.mp3",
+     "fallbackUrl": null,
+     "bytes": 1015059,
+     "verified": true
+    },
+    {
+     "surah": 94,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/94.mp3",
+     "fallbackUrl": null,
+     "bytes": 545480,
+     "verified": true
+    },
+    {
+     "surah": 95,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/95.mp3",
+     "fallbackUrl": null,
+     "bytes": 824469,
+     "verified": true
+    },
+    {
+     "surah": 96,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/96.mp3",
+     "fallbackUrl": null,
+     "bytes": 1611904,
+     "verified": true
+    },
+    {
+     "surah": 97,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/97.mp3",
+     "fallbackUrl": null,
+     "bytes": 687168,
+     "verified": true
+    },
+    {
+     "surah": 98,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/98.mp3",
+     "fallbackUrl": null,
+     "bytes": 2143548,
+     "verified": true
+    },
+    {
+     "surah": 99,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/99.mp3",
+     "fallbackUrl": null,
+     "bytes": 1111607,
+     "verified": true
+    },
+    {
+     "surah": 100,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/100.mp3",
+     "fallbackUrl": null,
+     "bytes": 1256429,
+     "verified": true
+    },
+    {
+     "surah": 101,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/101.mp3",
+     "fallbackUrl": null,
+     "bytes": 1170538,
+     "verified": true
+    },
+    {
+     "surah": 102,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/102.mp3",
+     "fallbackUrl": null,
+     "bytes": 934181,
+     "verified": true
+    },
+    {
+     "surah": 103,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/103.mp3",
+     "fallbackUrl": null,
+     "bytes": 523538,
+     "verified": true
+    },
+    {
+     "surah": 104,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/104.mp3",
+     "fallbackUrl": null,
+     "bytes": 901582,
+     "verified": true
+    },
+    {
+     "surah": 105,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/105.mp3",
+     "fallbackUrl": null,
+     "bytes": 744221,
+     "verified": true
+    },
+    {
+     "surah": 106,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/106.mp3",
+     "fallbackUrl": null,
+     "bytes": 631998,
+     "verified": true
+    },
+    {
+     "surah": 107,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/107.mp3",
+     "fallbackUrl": null,
+     "bytes": 739832,
+     "verified": true
+    },
+    {
+     "surah": 108,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/108.mp3",
+     "fallbackUrl": null,
+     "bytes": 317902,
+     "verified": true
+    },
+    {
+     "surah": 109,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/109.mp3",
+     "fallbackUrl": null,
+     "bytes": 643282,
+     "verified": true
+    },
+    {
+     "surah": 110,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/110.mp3",
+     "fallbackUrl": null,
+     "bytes": 547362,
+     "verified": true
+    },
+    {
+     "surah": 111,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/111.mp3",
+     "fallbackUrl": null,
+     "bytes": 616325,
+     "verified": true
+    },
+    {
+     "surah": 112,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/112.mp3",
+     "fallbackUrl": null,
+     "bytes": 309125,
+     "verified": true
+    },
+    {
+     "surah": 113,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/113.mp3",
+     "fallbackUrl": null,
+     "bytes": 514760,
+     "verified": true
+    },
+    {
+     "surah": 114,
+     "url": "https://download.quranicaudio.com/qdc/abdurrahmaan_as_sudais/murattal/114.mp3",
+     "fallbackUrl": null,
+     "bytes": 628864,
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "qdc-husary",
+   "name": "محمود خليل الحصري",
+   "nameEn": "Mahmoud Khalil Al-Husary",
+   "fullName": "الشيخ محمود خليل الحصري",
+   "mushaf": "المصحف المرتل — تسجيل Quran.com",
+   "mushafEn": "Murattal mushaf — the Quran.com recording, followed word by word",
+   "tag": "كلمة بكلمة",
+   "tagEn": "Word by word",
+   "source": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/1.mp3",
+   "photo": "husary.webp",
+   "released": 114,
+   "total": 114,
+   "surahs": [
+    {
+     "surah": 1,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/1.mp3",
+     "fallbackUrl": null,
+     "bytes": 386026,
+     "verified": true
+    },
+    {
+     "surah": 2,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/2.mp3",
+     "fallbackUrl": null,
+     "bytes": 95778386,
+     "verified": true
+    },
+    {
+     "surah": 3,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/3.mp3",
+     "fallbackUrl": null,
+     "bytes": 55183932,
+     "verified": true
+    },
+    {
+     "surah": 4,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/4.mp3",
+     "fallbackUrl": null,
+     "bytes": 55253743,
+     "verified": true
+    },
+    {
+     "surah": 5,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/5.mp3",
+     "fallbackUrl": null,
+     "bytes": 44468750,
+     "verified": true
+    },
+    {
+     "surah": 6,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/6.mp3",
+     "fallbackUrl": null,
+     "bytes": 50929547,
+     "verified": true
+    },
+    {
+     "surah": 7,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/7.mp3",
+     "fallbackUrl": null,
+     "bytes": 51870142,
+     "verified": true
+    },
+    {
+     "surah": 8,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/8.mp3",
+     "fallbackUrl": null,
+     "bytes": 19965291,
+     "verified": true
+    },
+    {
+     "surah": 9,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/9.mp3",
+     "fallbackUrl": null,
+     "bytes": 41509599,
+     "verified": true
+    },
+    {
+     "surah": 10,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/10.mp3",
+     "fallbackUrl": null,
+     "bytes": 28471791,
+     "verified": true
+    },
+    {
+     "surah": 11,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/11.mp3",
+     "fallbackUrl": null,
+     "bytes": 26362553,
+     "verified": true
+    },
+    {
+     "surah": 12,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/12.mp3",
+     "fallbackUrl": null,
+     "bytes": 27387808,
+     "verified": true
+    },
+    {
+     "surah": 13,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/13.mp3",
+     "fallbackUrl": null,
+     "bytes": 12958639,
+     "verified": true
+    },
+    {
+     "surah": 14,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/14.mp3",
+     "fallbackUrl": null,
+     "bytes": 13210872,
+     "verified": true
+    },
+    {
+     "surah": 15,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/15.mp3",
+     "fallbackUrl": null,
+     "bytes": 10813854,
+     "verified": true
+    },
+    {
+     "surah": 16,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/16.mp3",
+     "fallbackUrl": null,
+     "bytes": 27982346,
+     "verified": true
+    },
+    {
+     "surah": 17,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/17.mp3",
+     "fallbackUrl": null,
+     "bytes": 24160336,
+     "verified": true
+    },
+    {
+     "surah": 18,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/18.mp3",
+     "fallbackUrl": null,
+     "bytes": 22890777,
+     "verified": true
+    },
+    {
+     "surah": 19,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/19.mp3",
+     "fallbackUrl": null,
+     "bytes": 11871919,
+     "verified": true
+    },
+    {
+     "surah": 20,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/20.mp3",
+     "fallbackUrl": null,
+     "bytes": 18415676,
+     "verified": true
+    },
+    {
+     "surah": 21,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/21.mp3",
+     "fallbackUrl": null,
+     "bytes": 17832636,
+     "verified": true
+    },
+    {
+     "surah": 22,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/22.mp3",
+     "fallbackUrl": null,
+     "bytes": 20212931,
+     "verified": true
+    },
+    {
+     "surah": 23,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/23.mp3",
+     "fallbackUrl": null,
+     "bytes": 17003616,
+     "verified": true
+    },
+    {
+     "surah": 24,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/24.mp3",
+     "fallbackUrl": null,
+     "bytes": 21385525,
+     "verified": true
+    },
+    {
+     "surah": 25,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/25.mp3",
+     "fallbackUrl": null,
+     "bytes": 14032987,
+     "verified": true
+    },
+    {
+     "surah": 26,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/26.mp3",
+     "fallbackUrl": null,
+     "bytes": 24174273,
+     "verified": true
+    },
+    {
+     "surah": 27,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/27.mp3",
+     "fallbackUrl": null,
+     "bytes": 20462027,
+     "verified": true
+    },
+    {
+     "surah": 28,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/28.mp3",
+     "fallbackUrl": null,
+     "bytes": 25103465,
+     "verified": true
+    },
+    {
+     "surah": 29,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/29.mp3",
+     "fallbackUrl": null,
+     "bytes": 16302298,
+     "verified": true
+    },
+    {
+     "surah": 30,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/30.mp3",
+     "fallbackUrl": null,
+     "bytes": 13765292,
+     "verified": true
+    },
+    {
+     "surah": 31,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/31.mp3",
+     "fallbackUrl": null,
+     "bytes": 8971939,
+     "verified": true
+    },
+    {
+     "surah": 32,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/32.mp3",
+     "fallbackUrl": null,
+     "bytes": 6555926,
+     "verified": true
+    },
+    {
+     "surah": 33,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/33.mp3",
+     "fallbackUrl": null,
+     "bytes": 19425498,
+     "verified": true
+    },
+    {
+     "surah": 34,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/34.mp3",
+     "fallbackUrl": null,
+     "bytes": 11768699,
+     "verified": true
+    },
+    {
+     "surah": 35,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/35.mp3",
+     "fallbackUrl": null,
+     "bytes": 11353049,
+     "verified": true
+    },
+    {
+     "surah": 36,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/36.mp3",
+     "fallbackUrl": null,
+     "bytes": 11421989,
+     "verified": true
+    },
+    {
+     "surah": 37,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/37.mp3",
+     "fallbackUrl": null,
+     "bytes": 16520001,
+     "verified": true
+    },
+    {
+     "surah": 38,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/38.mp3",
+     "fallbackUrl": null,
+     "bytes": 12113501,
+     "verified": true
+    },
+    {
+     "surah": 39,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/39.mp3",
+     "fallbackUrl": null,
+     "bytes": 18537541,
+     "verified": true
+    },
+    {
+     "surah": 40,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/40.mp3",
+     "fallbackUrl": null,
+     "bytes": 18733143,
+     "verified": true
+    },
+    {
+     "surah": 41,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/41.mp3",
+     "fallbackUrl": null,
+     "bytes": 11872983,
+     "verified": true
+    },
+    {
+     "surah": 42,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/42.mp3",
+     "fallbackUrl": null,
+     "bytes": 13671046,
+     "verified": true
+    },
+    {
+     "surah": 43,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/43.mp3",
+     "fallbackUrl": null,
+     "bytes": 14965027,
+     "verified": true
+    },
+    {
+     "surah": 44,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/44.mp3",
+     "fallbackUrl": null,
+     "bytes": 6658942,
+     "verified": true
+    },
+    {
+     "surah": 45,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/45.mp3",
+     "fallbackUrl": null,
+     "bytes": 8492332,
+     "verified": true
+    },
+    {
+     "surah": 46,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/46.mp3",
+     "fallbackUrl": null,
+     "bytes": 9185514,
+     "verified": true
+    },
+    {
+     "surah": 47,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/47.mp3",
+     "fallbackUrl": null,
+     "bytes": 8650736,
+     "verified": true
+    },
+    {
+     "surah": 48,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/48.mp3",
+     "fallbackUrl": null,
+     "bytes": 8130174,
+     "verified": true
+    },
+    {
+     "surah": 49,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/49.mp3",
+     "fallbackUrl": null,
+     "bytes": 6125435,
+     "verified": true
+    },
+    {
+     "surah": 50,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/50.mp3",
+     "fallbackUrl": null,
+     "bytes": 6236180,
+     "verified": true
+    },
+    {
+     "surah": 51,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/51.mp3",
+     "fallbackUrl": null,
+     "bytes": 5466290,
+     "verified": true
+    },
+    {
+     "surah": 52,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/52.mp3",
+     "fallbackUrl": null,
+     "bytes": 2397248,
+     "verified": true
+    },
+    {
+     "surah": 53,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/53.mp3",
+     "fallbackUrl": null,
+     "bytes": 5437875,
+     "verified": true
+    },
+    {
+     "surah": 54,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/54.mp3",
+     "fallbackUrl": null,
+     "bytes": 5814455,
+     "verified": true
+    },
+    {
+     "surah": 55,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/55.mp3",
+     "fallbackUrl": null,
+     "bytes": 8203085,
+     "verified": true
+    },
+    {
+     "surah": 56,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/56.mp3",
+     "fallbackUrl": null,
+     "bytes": 7937044,
+     "verified": true
+    },
+    {
+     "surah": 57,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/57.mp3",
+     "fallbackUrl": null,
+     "bytes": 8803294,
+     "verified": true
+    },
+    {
+     "surah": 58,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/58.mp3",
+     "fallbackUrl": null,
+     "bytes": 7906152,
+     "verified": true
+    },
+    {
+     "surah": 59,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/59.mp3",
+     "fallbackUrl": null,
+     "bytes": 6642237,
+     "verified": true
+    },
+    {
+     "surah": 60,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/60.mp3",
+     "fallbackUrl": null,
+     "bytes": 4771250,
+     "verified": true
+    },
+    {
+     "surah": 61,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/61.mp3",
+     "fallbackUrl": null,
+     "bytes": 3287285,
+     "verified": true
+    },
+    {
+     "surah": 62,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/62.mp3",
+     "fallbackUrl": null,
+     "bytes": 2573415,
+     "verified": true
+    },
+    {
+     "surah": 63,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/63.mp3",
+     "fallbackUrl": null,
+     "bytes": 3039646,
+     "verified": true
+    },
+    {
+     "surah": 64,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/64.mp3",
+     "fallbackUrl": null,
+     "bytes": 3977752,
+     "verified": true
+    },
+    {
+     "surah": 65,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/65.mp3",
+     "fallbackUrl": null,
+     "bytes": 4273044,
+     "verified": true
+    },
+    {
+     "surah": 66,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/66.mp3",
+     "fallbackUrl": null,
+     "bytes": 4561017,
+     "verified": true
+    },
+    {
+     "surah": 67,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/67.mp3",
+     "fallbackUrl": null,
+     "bytes": 5302260,
+     "verified": true
+    },
+    {
+     "surah": 68,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/68.mp3",
+     "fallbackUrl": null,
+     "bytes": 5385004,
+     "verified": true
+    },
+    {
+     "surah": 69,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/69.mp3",
+     "fallbackUrl": null,
+     "bytes": 3772935,
+     "verified": true
+    },
+    {
+     "surah": 70,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/70.mp3",
+     "fallbackUrl": null,
+     "bytes": 3433557,
+     "verified": true
+    },
+    {
+     "surah": 71,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/71.mp3",
+     "fallbackUrl": null,
+     "bytes": 3289786,
+     "verified": true
+    },
+    {
+     "surah": 72,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/72.mp3",
+     "fallbackUrl": null,
+     "bytes": 4049010,
+     "verified": true
+    },
+    {
+     "surah": 73,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/73.mp3",
+     "fallbackUrl": null,
+     "bytes": 2988024,
+     "verified": true
+    },
+    {
+     "surah": 74,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/74.mp3",
+     "fallbackUrl": null,
+     "bytes": 3496455,
+     "verified": true
+    },
+    {
+     "surah": 75,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/75.mp3",
+     "fallbackUrl": null,
+     "bytes": 2378630,
+     "verified": true
+    },
+    {
+     "surah": 76,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/76.mp3",
+     "fallbackUrl": null,
+     "bytes": 4123824,
+     "verified": true
+    },
+    {
+     "surah": 77,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/77.mp3",
+     "fallbackUrl": null,
+     "bytes": 3519443,
+     "verified": true
+    },
+    {
+     "surah": 78,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/78.mp3",
+     "fallbackUrl": null,
+     "bytes": 3160005,
+     "verified": true
+    },
+    {
+     "surah": 79,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/79.mp3",
+     "fallbackUrl": null,
+     "bytes": 3150804,
+     "verified": true
+    },
+    {
+     "surah": 80,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/80.mp3",
+     "fallbackUrl": null,
+     "bytes": 2204343,
+     "verified": true
+    },
+    {
+     "surah": 81,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/81.mp3",
+     "fallbackUrl": null,
+     "bytes": 1670819,
+     "verified": true
+    },
+    {
+     "surah": 82,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/82.mp3",
+     "fallbackUrl": null,
+     "bytes": 1374076,
+     "verified": true
+    },
+    {
+     "surah": 83,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/83.mp3",
+     "fallbackUrl": null,
+     "bytes": 3188430,
+     "verified": true
+    },
+    {
+     "surah": 84,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/84.mp3",
+     "fallbackUrl": null,
+     "bytes": 1788688,
+     "verified": true
+    },
+    {
+     "surah": 85,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/85.mp3",
+     "fallbackUrl": null,
+     "bytes": 1837590,
+     "verified": true
+    },
+    {
+     "surah": 86,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/86.mp3",
+     "fallbackUrl": null,
+     "bytes": 1016301,
+     "verified": true
+    },
+    {
+     "surah": 87,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/87.mp3",
+     "fallbackUrl": null,
+     "bytes": 1211071,
+     "verified": true
+    },
+    {
+     "surah": 88,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/88.mp3",
+     "fallbackUrl": null,
+     "bytes": 1687960,
+     "verified": true
+    },
+    {
+     "surah": 89,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/89.mp3",
+     "fallbackUrl": null,
+     "bytes": 2524923,
+     "verified": true
+    },
+    {
+     "surah": 90,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/90.mp3",
+     "fallbackUrl": null,
+     "bytes": 1389121,
+     "verified": true
+    },
+    {
+     "surah": 91,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/91.mp3",
+     "fallbackUrl": null,
+     "bytes": 938983,
+     "verified": true
+    },
+    {
+     "surah": 92,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/92.mp3",
+     "fallbackUrl": null,
+     "bytes": 1250777,
+     "verified": true
+    },
+    {
+     "surah": 93,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/93.mp3",
+     "fallbackUrl": null,
+     "bytes": 666893,
+     "verified": true
+    },
+    {
+     "surah": 94,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/94.mp3",
+     "fallbackUrl": null,
+     "bytes": 414865,
+     "verified": true
+    },
+    {
+     "surah": 95,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/95.mp3",
+     "fallbackUrl": null,
+     "bytes": 589363,
+     "verified": true
+    },
+    {
+     "surah": 96,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/96.mp3",
+     "fallbackUrl": null,
+     "bytes": 1163424,
+     "verified": true
+    },
+    {
+     "surah": 97,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/97.mp3",
+     "fallbackUrl": null,
+     "bytes": 448930,
+     "verified": true
+    },
+    {
+     "surah": 98,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/98.mp3",
+     "fallbackUrl": null,
+     "bytes": 1402921,
+     "verified": true
+    },
+    {
+     "surah": 99,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/99.mp3",
+     "fallbackUrl": null,
+     "bytes": 619248,
+     "verified": true
+    },
+    {
+     "surah": 100,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/100.mp3",
+     "fallbackUrl": null,
+     "bytes": 666474,
+     "verified": true
+    },
+    {
+     "surah": 101,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/101.mp3",
+     "fallbackUrl": null,
+     "bytes": 634919,
+     "verified": true
+    },
+    {
+     "surah": 102,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/102.mp3",
+     "fallbackUrl": null,
+     "bytes": 511621,
+     "verified": true
+    },
+    {
+     "surah": 103,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/103.mp3",
+     "fallbackUrl": null,
+     "bytes": 237861,
+     "verified": true
+    },
+    {
+     "surah": 104,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/104.mp3",
+     "fallbackUrl": null,
+     "bytes": 545266,
+     "verified": true
+    },
+    {
+     "surah": 105,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/105.mp3",
+     "fallbackUrl": null,
+     "bytes": 374533,
+     "verified": true
+    },
+    {
+     "surah": 106,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/106.mp3",
+     "fallbackUrl": null,
+     "bytes": 323752,
+     "verified": true
+    },
+    {
+     "surah": 107,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/107.mp3",
+     "fallbackUrl": null,
+     "bytes": 455407,
+     "verified": true
+    },
+    {
+     "surah": 108,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/108.mp3",
+     "fallbackUrl": null,
+     "bytes": 182481,
+     "verified": true
+    },
+    {
+     "surah": 109,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/109.mp3",
+     "fallbackUrl": null,
+     "bytes": 436182,
+     "verified": true
+    },
+    {
+     "surah": 110,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/110.mp3",
+     "fallbackUrl": null,
+     "bytes": 307660,
+     "verified": true
+    },
+    {
+     "surah": 111,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/111.mp3",
+     "fallbackUrl": null,
+     "bytes": 348410,
+     "verified": true
+    },
+    {
+     "surah": 112,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/112.mp3",
+     "fallbackUrl": null,
+     "bytes": 202126,
+     "verified": true
+    },
+    {
+     "surah": 113,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/113.mp3",
+     "fallbackUrl": null,
+     "bytes": 294493,
+     "verified": true
+    },
+    {
+     "surah": 114,
+     "url": "https://download.quranicaudio.com/qdc/khalil_al_husary/murattal/114.mp3",
+     "fallbackUrl": null,
+     "bytes": 371816,
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "qdc-minshawi",
+   "name": "محمد صديق المنشاوي",
+   "nameEn": "Muhammad Siddiq Al-Minshawi",
+   "fullName": "الشيخ محمد صديق المنشاوي",
+   "mushaf": "المصحف المرتل — تسجيل Quran.com",
+   "mushafEn": "Murattal mushaf — the Quran.com recording, followed word by word",
+   "tag": "كلمة بكلمة",
+   "tagEn": "Word by word",
+   "source": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/1.mp3",
+   "photo": "minshawi.webp",
+   "released": 114,
+   "total": 114,
+   "surahs": [
+    {
+     "surah": 1,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/1.mp3",
+     "fallbackUrl": null,
+     "bytes": 703469,
+     "verified": true
+    },
+    {
+     "surah": 2,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/2.mp3",
+     "fallbackUrl": null,
+     "bytes": 131506891,
+     "verified": true
+    },
+    {
+     "surah": 3,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/3.mp3",
+     "fallbackUrl": null,
+     "bytes": 83106630,
+     "verified": true
+    },
+    {
+     "surah": 4,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/4.mp3",
+     "fallbackUrl": null,
+     "bytes": 83934604,
+     "verified": true
+    },
+    {
+     "surah": 5,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/5.mp3",
+     "fallbackUrl": null,
+     "bytes": 64360323,
+     "verified": true
+    },
+    {
+     "surah": 6,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/6.mp3",
+     "fallbackUrl": null,
+     "bytes": 63731708,
+     "verified": true
+    },
+    {
+     "surah": 7,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/7.mp3",
+     "fallbackUrl": null,
+     "bytes": 69790035,
+     "verified": true
+    },
+    {
+     "surah": 8,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/8.mp3",
+     "fallbackUrl": null,
+     "bytes": 28465156,
+     "verified": true
+    },
+    {
+     "surah": 9,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/9.mp3",
+     "fallbackUrl": null,
+     "bytes": 51807336,
+     "verified": true
+    },
+    {
+     "surah": 10,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/10.mp3",
+     "fallbackUrl": null,
+     "bytes": 41586570,
+     "verified": true
+    },
+    {
+     "surah": 11,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/11.mp3",
+     "fallbackUrl": null,
+     "bytes": 45930835,
+     "verified": true
+    },
+    {
+     "surah": 12,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/12.mp3",
+     "fallbackUrl": null,
+     "bytes": 43197380,
+     "verified": true
+    },
+    {
+     "surah": 13,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/13.mp3",
+     "fallbackUrl": null,
+     "bytes": 24721904,
+     "verified": true
+    },
+    {
+     "surah": 14,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/14.mp3",
+     "fallbackUrl": null,
+     "bytes": 17768747,
+     "verified": true
+    },
+    {
+     "surah": 15,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/15.mp3",
+     "fallbackUrl": null,
+     "bytes": 13707434,
+     "verified": true
+    },
+    {
+     "surah": 16,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/16.mp3",
+     "fallbackUrl": null,
+     "bytes": 35598459,
+     "verified": true
+    },
+    {
+     "surah": 17,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/17.mp3",
+     "fallbackUrl": null,
+     "bytes": 30710848,
+     "verified": true
+    },
+    {
+     "surah": 18,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/18.mp3",
+     "fallbackUrl": null,
+     "bytes": 33545445,
+     "verified": true
+    },
+    {
+     "surah": 19,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/19.mp3",
+     "fallbackUrl": null,
+     "bytes": 20217565,
+     "verified": true
+    },
+    {
+     "surah": 20,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/20.mp3",
+     "fallbackUrl": null,
+     "bytes": 26039736,
+     "verified": true
+    },
+    {
+     "surah": 21,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/21.mp3",
+     "fallbackUrl": null,
+     "bytes": 27441574,
+     "verified": true
+    },
+    {
+     "surah": 22,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/22.mp3",
+     "fallbackUrl": null,
+     "bytes": 26489461,
+     "verified": true
+    },
+    {
+     "surah": 23,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/23.mp3",
+     "fallbackUrl": null,
+     "bytes": 22551868,
+     "verified": true
+    },
+    {
+     "surah": 24,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/24.mp3",
+     "fallbackUrl": null,
+     "bytes": 27898401,
+     "verified": true
+    },
+    {
+     "surah": 25,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/25.mp3",
+     "fallbackUrl": null,
+     "bytes": 17234593,
+     "verified": true
+    },
+    {
+     "surah": 26,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/26.mp3",
+     "fallbackUrl": null,
+     "bytes": 25890104,
+     "verified": true
+    },
+    {
+     "surah": 27,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/27.mp3",
+     "fallbackUrl": null,
+     "bytes": 23437100,
+     "verified": true
+    },
+    {
+     "surah": 28,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/28.mp3",
+     "fallbackUrl": null,
+     "bytes": 28394516,
+     "verified": true
+    },
+    {
+     "surah": 29,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/29.mp3",
+     "fallbackUrl": null,
+     "bytes": 19789575,
+     "verified": true
+    },
+    {
+     "surah": 30,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/30.mp3",
+     "fallbackUrl": null,
+     "bytes": 16473904,
+     "verified": true
+    },
+    {
+     "surah": 31,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/31.mp3",
+     "fallbackUrl": null,
+     "bytes": 10095012,
+     "verified": true
+    },
+    {
+     "surah": 32,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/32.mp3",
+     "fallbackUrl": null,
+     "bytes": 7130426,
+     "verified": true
+    },
+    {
+     "surah": 33,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/33.mp3",
+     "fallbackUrl": null,
+     "bytes": 26414228,
+     "verified": true
+    },
+    {
+     "surah": 34,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/34.mp3",
+     "fallbackUrl": null,
+     "bytes": 17202826,
+     "verified": true
+    },
+    {
+     "surah": 35,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/35.mp3",
+     "fallbackUrl": null,
+     "bytes": 15962737,
+     "verified": true
+    },
+    {
+     "surah": 36,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/36.mp3",
+     "fallbackUrl": null,
+     "bytes": 15237579,
+     "verified": true
+    },
+    {
+     "surah": 37,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/37.mp3",
+     "fallbackUrl": null,
+     "bytes": 20039936,
+     "verified": true
+    },
+    {
+     "surah": 38,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/38.mp3",
+     "fallbackUrl": null,
+     "bytes": 15946022,
+     "verified": true
+    },
+    {
+     "surah": 39,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/39.mp3",
+     "fallbackUrl": null,
+     "bytes": 24092881,
+     "verified": true
+    },
+    {
+     "surah": 40,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/40.mp3",
+     "fallbackUrl": null,
+     "bytes": 22918833,
+     "verified": true
+    },
+    {
+     "surah": 41,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/41.mp3",
+     "fallbackUrl": null,
+     "bytes": 15463273,
+     "verified": true
+    },
+    {
+     "surah": 42,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/42.mp3",
+     "fallbackUrl": null,
+     "bytes": 16184257,
+     "verified": true
+    },
+    {
+     "surah": 43,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/43.mp3",
+     "fallbackUrl": null,
+     "bytes": 16390734,
+     "verified": true
+    },
+    {
+     "surah": 44,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/44.mp3",
+     "fallbackUrl": null,
+     "bytes": 6854994,
+     "verified": true
+    },
+    {
+     "surah": 45,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/45.mp3",
+     "fallbackUrl": null,
+     "bytes": 9181351,
+     "verified": true
+    },
+    {
+     "surah": 46,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/46.mp3",
+     "fallbackUrl": null,
+     "bytes": 11487236,
+     "verified": true
+    },
+    {
+     "surah": 47,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/47.mp3",
+     "fallbackUrl": null,
+     "bytes": 10291871,
+     "verified": true
+    },
+    {
+     "surah": 48,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/48.mp3",
+     "fallbackUrl": null,
+     "bytes": 11521090,
+     "verified": true
+    },
+    {
+     "surah": 49,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/49.mp3",
+     "fallbackUrl": null,
+     "bytes": 7446405,
+     "verified": true
+    },
+    {
+     "surah": 50,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/50.mp3",
+     "fallbackUrl": null,
+     "bytes": 7009218,
+     "verified": true
+    },
+    {
+     "surah": 51,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/51.mp3",
+     "fallbackUrl": null,
+     "bytes": 6938167,
+     "verified": true
+    },
+    {
+     "surah": 52,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/52.mp3",
+     "fallbackUrl": null,
+     "bytes": 5973100,
+     "verified": true
+    },
+    {
+     "surah": 53,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/53.mp3",
+     "fallbackUrl": null,
+     "bytes": 6700350,
+     "verified": true
+    },
+    {
+     "surah": 54,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/54.mp3",
+     "fallbackUrl": null,
+     "bytes": 7206915,
+     "verified": true
+    },
+    {
+     "surah": 55,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/55.mp3",
+     "fallbackUrl": null,
+     "bytes": 8493399,
+     "verified": true
+    },
+    {
+     "surah": 56,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/56.mp3",
+     "fallbackUrl": null,
+     "bytes": 10035658,
+     "verified": true
+    },
+    {
+     "surah": 57,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/57.mp3",
+     "fallbackUrl": null,
+     "bytes": 13500962,
+     "verified": true
+    },
+    {
+     "surah": 58,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/58.mp3",
+     "fallbackUrl": null,
+     "bytes": 9446341,
+     "verified": true
+    },
+    {
+     "surah": 59,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/59.mp3",
+     "fallbackUrl": null,
+     "bytes": 9092329,
+     "verified": true
+    },
+    {
+     "surah": 60,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/60.mp3",
+     "fallbackUrl": null,
+     "bytes": 7466467,
+     "verified": true
+    },
+    {
+     "surah": 61,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/61.mp3",
+     "fallbackUrl": null,
+     "bytes": 4196772,
+     "verified": true
+    },
+    {
+     "surah": 62,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/62.mp3",
+     "fallbackUrl": null,
+     "bytes": 3292727,
+     "verified": true
+    },
+    {
+     "surah": 63,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/63.mp3",
+     "fallbackUrl": null,
+     "bytes": 3584880,
+     "verified": true
+    },
+    {
+     "surah": 64,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/64.mp3",
+     "fallbackUrl": null,
+     "bytes": 4529467,
+     "verified": true
+    },
+    {
+     "surah": 65,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/65.mp3",
+     "fallbackUrl": null,
+     "bytes": 5935484,
+     "verified": true
+    },
+    {
+     "surah": 66,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/66.mp3",
+     "fallbackUrl": null,
+     "bytes": 5718144,
+     "verified": true
+    },
+    {
+     "surah": 67,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/67.mp3",
+     "fallbackUrl": null,
+     "bytes": 6602961,
+     "verified": true
+    },
+    {
+     "surah": 68,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/68.mp3",
+     "fallbackUrl": null,
+     "bytes": 6807344,
+     "verified": true
+    },
+    {
+     "surah": 69,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/69.mp3",
+     "fallbackUrl": null,
+     "bytes": 6265252,
+     "verified": true
+    },
+    {
+     "surah": 70,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/70.mp3",
+     "fallbackUrl": null,
+     "bytes": 5244592,
+     "verified": true
+    },
+    {
+     "surah": 71,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/71.mp3",
+     "fallbackUrl": null,
+     "bytes": 5265494,
+     "verified": true
+    },
+    {
+     "surah": 72,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/72.mp3",
+     "fallbackUrl": null,
+     "bytes": 5955961,
+     "verified": true
+    },
+    {
+     "surah": 73,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/73.mp3",
+     "fallbackUrl": null,
+     "bytes": 4295409,
+     "verified": true
+    },
+    {
+     "surah": 74,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/74.mp3",
+     "fallbackUrl": null,
+     "bytes": 5960981,
+     "verified": true
+    },
+    {
+     "surah": 75,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/75.mp3",
+     "fallbackUrl": null,
+     "bytes": 3725315,
+     "verified": true
+    },
+    {
+     "surah": 76,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/76.mp3",
+     "fallbackUrl": null,
+     "bytes": 6318749,
+     "verified": true
+    },
+    {
+     "surah": 77,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/77.mp3",
+     "fallbackUrl": null,
+     "bytes": 4912736,
+     "verified": true
+    },
+    {
+     "surah": 78,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/78.mp3",
+     "fallbackUrl": null,
+     "bytes": 4950768,
+     "verified": true
+    },
+    {
+     "surah": 79,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/79.mp3",
+     "fallbackUrl": null,
+     "bytes": 4695818,
+     "verified": true
+    },
+    {
+     "surah": 80,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/80.mp3",
+     "fallbackUrl": null,
+     "bytes": 3721132,
+     "verified": true
+    },
+    {
+     "surah": 81,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/81.mp3",
+     "fallbackUrl": null,
+     "bytes": 2569238,
+     "verified": true
+    },
+    {
+     "surah": 82,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/82.mp3",
+     "fallbackUrl": null,
+     "bytes": 1994961,
+     "verified": true
+    },
+    {
+     "surah": 83,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/83.mp3",
+     "fallbackUrl": null,
+     "bytes": 4492689,
+     "verified": true
+    },
+    {
+     "surah": 84,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/84.mp3",
+     "fallbackUrl": null,
+     "bytes": 2779890,
+     "verified": true
+    },
+    {
+     "surah": 85,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/85.mp3",
+     "fallbackUrl": null,
+     "bytes": 2804135,
+     "verified": true
+    },
+    {
+     "surah": 86,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/86.mp3",
+     "fallbackUrl": null,
+     "bytes": 1605008,
+     "verified": true
+    },
+    {
+     "surah": 87,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/87.mp3",
+     "fallbackUrl": null,
+     "bytes": 1797685,
+     "verified": true
+    },
+    {
+     "surah": 88,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/88.mp3",
+     "fallbackUrl": null,
+     "bytes": 2344793,
+     "verified": true
+    },
+    {
+     "surah": 89,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/89.mp3",
+     "fallbackUrl": null,
+     "bytes": 3533471,
+     "verified": true
+    },
+    {
+     "surah": 90,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/90.mp3",
+     "fallbackUrl": null,
+     "bytes": 2025056,
+     "verified": true
+    },
+    {
+     "surah": 91,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/91.mp3",
+     "fallbackUrl": null,
+     "bytes": 1511803,
+     "verified": true
+    },
+    {
+     "surah": 92,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/92.mp3",
+     "fallbackUrl": null,
+     "bytes": 1974066,
+     "verified": true
+    },
+    {
+     "surah": 93,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/93.mp3",
+     "fallbackUrl": null,
+     "bytes": 1039927,
+     "verified": true
+    },
+    {
+     "surah": 94,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/94.mp3",
+     "fallbackUrl": null,
+     "bytes": 626563,
+     "verified": true
+    },
+    {
+     "surah": 95,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/95.mp3",
+     "fallbackUrl": null,
+     "bytes": 824261,
+     "verified": true
+    },
+    {
+     "surah": 96,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/96.mp3",
+     "fallbackUrl": null,
+     "bytes": 1728306,
+     "verified": true
+    },
+    {
+     "surah": 97,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/97.mp3",
+     "fallbackUrl": null,
+     "bytes": 693856,
+     "verified": true
+    },
+    {
+     "surah": 98,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/98.mp3",
+     "fallbackUrl": null,
+     "bytes": 2400384,
+     "verified": true
+    },
+    {
+     "surah": 99,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/99.mp3",
+     "fallbackUrl": null,
+     "bytes": 923317,
+     "verified": true
+    },
+    {
+     "surah": 100,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/100.mp3",
+     "fallbackUrl": null,
+     "bytes": 983920,
+     "verified": true
+    },
+    {
+     "surah": 101,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/101.mp3",
+     "fallbackUrl": null,
+     "bytes": 934182,
+     "verified": true
+    },
+    {
+     "surah": 102,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/102.mp3",
+     "fallbackUrl": null,
+     "bytes": 717682,
+     "verified": true
+    },
+    {
+     "surah": 103,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/103.mp3",
+     "fallbackUrl": null,
+     "bytes": 353220,
+     "verified": true
+    },
+    {
+     "surah": 104,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/104.mp3",
+     "fallbackUrl": null,
+     "bytes": 825931,
+     "verified": true
+    },
+    {
+     "surah": 105,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/105.mp3",
+     "fallbackUrl": null,
+     "bytes": 527509,
+     "verified": true
+    },
+    {
+     "surah": 106,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/106.mp3",
+     "fallbackUrl": null,
+     "bytes": 461053,
+     "verified": true
+    },
+    {
+     "surah": 107,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/107.mp3",
+     "fallbackUrl": null,
+     "bytes": 597726,
+     "verified": true
+    },
+    {
+     "surah": 108,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/108.mp3",
+     "fallbackUrl": null,
+     "bytes": 260851,
+     "verified": true
+    },
+    {
+     "surah": 109,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/109.mp3",
+     "fallbackUrl": null,
+     "bytes": 657912,
+     "verified": true
+    },
+    {
+     "surah": 110,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/110.mp3",
+     "fallbackUrl": null,
+     "bytes": 452694,
+     "verified": true
+    },
+    {
+     "surah": 111,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/111.mp3",
+     "fallbackUrl": null,
+     "bytes": 507029,
+     "verified": true
+    },
+    {
+     "surah": 112,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/112.mp3",
+     "fallbackUrl": null,
+     "bytes": 231176,
+     "verified": true
+    },
+    {
+     "surah": 113,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/113.mp3",
+     "fallbackUrl": null,
+     "bytes": 405464,
+     "verified": true
+    },
+    {
+     "surah": 114,
+     "url": "https://download.quranicaudio.com/qdc/siddiq_minshawi/murattal/114.mp3",
+     "fallbackUrl": null,
+     "bytes": 441826,
+     "verified": true
+    }
+   ]
   }
  ]
 }

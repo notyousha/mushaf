@@ -1,5 +1,24 @@
 # Progress
 
+## Morning summary for the owner (night of 21 to 22 December)
+
+**Built overnight**
+- Sheets stop 56 px below the top of the screen (was 24), so Settings' title is no longer cut off at 1280 px; the 1280 px and keyboard-walk notes are logged below.
+- Light theme: text on the dark ink buttons was dark on dark. Seen in the be4083b shots on the empty player ("Taraweeh from Makkah" unreadable) and the play/pause button. All seven such buttons now take `--on-ink` (cream on paper, unchanged at night).
+- The player's bottom bar keeps "Up next" on one line.
+- Round 9, more reciters with word timings: four new reciters, `qdc-afasy`, `qdc-sudais`, `qdc-husary`, `qdc-minshawi`, tagged "Word by word". They play Quran.com's own files and take Quran Foundation's word segments for those exact files. Our existing copies of these sheikhs are unchanged and get no QDC timings. Details below under "QDC word timings".
+
+**Unverified**
+- QDC timings are checked by machine only: duration, every word present, starts rising, the end inside the file. **Not one has been checked by ear.** The brief asks for a spot check by ear at three points of a long surah before these are called word-timed. Please listen to Husary and Sudais on a long surah (e.g. 18 or 67) with the Mushaf open. If the box is off, set their `granularity` in `TIMED` to `'ayah'` (data.ts), or remove the `QDC` entries.
+- The light-theme button fix and the QDC reciters are not yet seen in a shot (CI for this push; see the run in the final line of this summary). No QDC reciter is in the shots yet.
+- Unchanged from before: the ayah stage in a player shot, iPhone WebKit's Glass Lab crash, the VBR seek drift on Burhaji.
+- Search's monogram avatar (Ali As-Sudais, no photo) shows its Arabic name pushed to the left edge of the circle in the iPhone shot. Not fixed; the cause is not found.
+
+**Next**
+- Your ear check of the QDC reciters (above). Then add more from the same route: Shuraim (10), Abdul Basit (2, 1), Shatri (4), Rifai (5), each one line in `pairs` (check script), one `SOURCES` entry and one `QDC` row.
+- The Burhaji CBR copy (Round 9, the drift fix).
+- The Recite summary card has no shot yet. Add one to `scripts/shots.mjs`.
+
 ## Now
 
 Phase 1 (foundations), started 9 December 2026 on the owner's go-ahead. The owner answered questions 1, 2, 3 and 6 (see DECISIONS.md); the rest follow my recommendations.
@@ -122,6 +141,15 @@ The ayah stage (previous fading upward, current, next dimmed below; a tap plays 
 - Settings sheet as grouped lists: Appearance (theme, glass, photos), Haramain (default mosque, the same stored choice as the Haramain tab; card tilt), Practice (daily goal), Downloads (storage meter of saved audio against free space, each reciter with surahs and size and Remove; a skeleton while reading, an error with Try again). Text size and paper stay in the Mushaf's Aa panel; notifications left out (no permission flow exists).
 - Long sheets now scroll their body; the grabber and Done stay put (Sheet.tsx). Done was dark text on dark in the light theme; fixed. Light sheets are thicker (0.92).
 - Daily prayers load behind row-shaped skeletons. Other loading lines (the Haramain feed note) were already honest sentences with Try again.
+
+### QDC word timings (Round 9, night of 21 December)
+
+- Source: `api.qurancdn.com/api/qdc/audio/reciters/{id}/audio_files?chapter={n}&segments=true` gives the file's `audio_url`, its length in whole seconds, and per ayah `[word, startMs, endMs]` segments. Licence: Quran Foundation terms, as `qf.ts` (LICENCES.md).
+- Catalog: `scripts/refresh-catalog.mjs` routes `qaf`, `qsd`, `qhs`, `qmn` point at `download.quranicaudio.com/qdc/<path>/<n>.mp3`; all 114 measured for each. They sort after the original copies, so tapping a sheikh still opens our recording first. The new one sits in his switcher.
+- Gate: `scripts/check-qdc-timings.py` (ffmpeg reads each file's real length) keeps a surah only if the API's `audio_url` is the catalog URL, the lengths agree within 1.5 s, every ayah is there, every word our layout has gets a start, starts rise through the surah, and the last segment ends inside the file (0.1 s grace). Kept 337 of 456: Mishary 56, Sudais 92, Husary 96, Minshawi 93. Mishary's data often skips a word. Sudais 3, 4 and 5 differ from their files by 38 to 98 s. Minshawi 9:15 has no word 1.
+- What the data does: entries without times (`[1]`) are dropped, and a word read twice (Husary 2:2) keeps its first start, so the box waits on the newest word through a repeat.
+- App: `src/mushaf/data.ts` `QDC` (ok lists), `qdcSurah` (the same reading as the script), fetched a surah at a time in `loadSurahTimings` and registered `word`. At runtime a file other than the one we play gives no timings. Test: `tests/qdc.test.ts`. The CSP already allowed both hosts (`tests/csp-hosts.test.ts` passes).
+- Not checked by ear (see the morning summary).
 
 ### Website check at 1280 px, keyboard walk, Round 7 extras (21 December, night)
 

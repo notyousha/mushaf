@@ -216,16 +216,74 @@ for (const id of Object.keys(MP3QURAN))
   if (!TIMED[id]) TIMED[id] = { granularity: 'ayah', load: async () => ({ unit: 'ms', source: 'mp3quran.net', granularity: 'ayah', surahs: {} }) }
 
 /**
- * A reciter's timings with this surah in them if it can be had: loadTimings, then for an mp3quran-timed
+ * Word timings published by the Quran Foundation (quran.com, QDC chapter recitations) for its own files, which
+ * these reciters (catalog `qdc-*`, separate from our copies of the same sheikhs) play unchanged. Fetched a surah
+ * at a time while listening, never stored. A segment list belongs to one file, so the API's `audio_url` must be
+ * the file we play or nothing is shown. `ok` lists the surahs checked on 21 Dec 2026 by
+ * `scripts/check-qdc-timings.py`: file length within 1.5 s of the API's, every ayah and every word timed, starts
+ * rising, the last word ending inside the file. Not yet checked by ear.
+ */
+const QDC: Record<string, { qdc: number; path: string; ok: string }> = {
+  'qdc-afasy': { qdc: 7, path: 'mishari_al_afasy/murattal', ok: '1,10,15,41,44,51,52,54,55,56,58,59,61,62,63,67,68,75,76,77,78,79,80,81,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114' },
+  'qdc-sudais': { qdc: 3, path: 'abdurrahmaan_as_sudais/murattal', ok: '1,8,10,11,12,14,15,18,19,20,21,23,25,26,27,30,31,32,33,34,35,36,38,40,43,44,46,47,49,50,51,52,53,54,55,56,57,58,60,61,62,63,64,65,66,67,68,69,70,71,72,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114' },
+  'qdc-husary': { qdc: 6, path: 'khalil_al_husary/murattal', ok: '1,6,8,12,14,15,16,17,18,19,20,21,22,24,25,26,27,28,29,30,31,32,33,34,35,39,41,42,43,44,45,46,47,49,51,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114' },
+  'qdc-minshawi': { qdc: 9, path: 'siddiq_minshawi/murattal', ok: '1,7,8,10,15,16,17,18,19,20,21,22,25,26,27,28,30,31,32,34,35,38,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,59,60,61,62,63,64,66,67,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114' },
+}
+for (const id of Object.keys(QDC))
+  if (!TIMED[id]) TIMED[id] = { granularity: 'word', load: async () => ({ unit: 'ms', source: 'Quran Foundation (quran.com)', granularity: 'word', surahs: {} }) }
+
+export const qdcAudioUrl = (reciterId: string, surah: number) =>
+  QDC[reciterId] ? `https://download.quranicaudio.com/qdc/${QDC[reciterId].path}/${surah}.mp3` : null
+
+type QdcFile = { audio_url: string; verse_timings: { verse_key: string; segments: number[][] }[] }
+
+/**
+ * One QDC chapter file as this app's rows, or null if it is not the file we play or a word lacks a time.
+ * As the check script reads it: entries without times are dropped, a word the reciter goes back to keeps its
+ * first start (the box stays on the newest word through a repeat), and starts must rise through the surah.
+ */
+export function qdcSurah(file: QdcFile, url: string, surah: number): [number, number[]][] | null {
+  if (file.audio_url !== url) return null
+  const rows: [number, number[]][] = []
+  let last = -1
+  for (const v of file.verse_timings) {
+    const [s, a] = v.verse_key.split(':').map(Number)
+    if (s !== surah || a !== rows.length + 1) return null
+    const first = new Map<number, number>()
+    for (const x of v.segments) if (x.length >= 3 && !first.has(x[0])) first.set(x[0], x[1])
+    const starts: number[] = []
+    for (let w = 1; w <= first.size; w++) {
+      const t = first.get(w)
+      if (t === undefined || t < last) return null
+      starts.push((last = t))
+    }
+    if (!starts.length) return null
+    rows.push([a, starts])
+  }
+  return rows.length ? rows : null
+}
+
+/**
+ * A reciter's timings with this surah in them if it can be had: loadTimings, then for an mp3quran- or QDC-timed
  * reciter the one surah fetched and merged in. Resolves to the same Timings shape every consumer reads.
  */
 export async function loadSurahTimings(reciterId: string, surah: number | null): Promise<Timings | null> {
   const t = await loadTimings(reciterId)
   const src = MP3QURAN[reciterId]
-  if (!t || !surah || t.surahs[String(surah)] || !src || !src.ok.split(',').includes(String(surah))) return t
-  const r = await fetch(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${surah}&read=${src.read}`)
-  if (!r.ok) return t
-  const rows = ((await r.json()) as { ayah: number; start_time: number }[]).filter((x) => x.ayah >= 1).map((x) => [x.ayah, [x.start_time]] as [number, number[]])
+  const qdc = QDC[reciterId]
+  if (!t || !surah || t.surahs[String(surah)] || !(src ?? qdc)?.ok.split(',').includes(String(surah))) return t
+  let rows: [number, number[]][] | null
+  if (qdc) {
+    const r = await fetch(`https://api.qurancdn.com/api/qdc/audio/reciters/${qdc.qdc}/audio_files?chapter=${surah}&segments=true`)
+    if (!r.ok) return t
+    const file = ((await r.json()) as { audio_files?: QdcFile[] }).audio_files?.[0]
+    rows = file ? qdcSurah(file, qdcAudioUrl(reciterId, surah)!, surah) : null
+    if (!rows) return t
+  } else {
+    const r = await fetch(`https://www.mp3quran.net/api/v3/ayat_timing?surah=${surah}&read=${src!.read}`)
+    if (!r.ok) return t
+    rows = ((await r.json()) as { ayah: number; start_time: number }[]).filter((x) => x.ayah >= 1).map((x) => [x.ayah, [x.start_time]] as [number, number[]])
+  }
   // Re-read: another caller may have merged a different surah meanwhile.
   const now = (await loadTimings(reciterId)) ?? t
   const next: Timings = { ...now, surahs: { ...now.surahs, [String(surah)]: rows } }
