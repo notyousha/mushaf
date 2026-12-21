@@ -89,6 +89,26 @@ The owner saw the bubble run ahead of or behind Sheikh Burhaji after tapping a w
 
 Limits: a Jumu'ah khutbah, and a prayer posted with no surah named (all of Ramadan 1446's daily posts on the Blogger feed have blank passages), are not listed, because the player names a recording by its surah. The live feed covers nine days; older days come from the Blogger feed only (Fajr, Maghrib, Isha, Jumu'ah, Ramadan nights). Not yet tried on a real iPhone or in the Play app.
 
+### Theme: Mushaf paper, dawn and dusk (Round 2 item 6, 21 December)
+
+`src/v2/theme.ts`: Automatic (the phone), Light or Dark, stored as `v2-theme`; the resolved theme sits on `<html data-v2-theme>`. Light ("Mushaf paper") is warm off-white with ink type and the gold and green deepened to read as text (tokens.css, glass.css, haramain.css; hairlines in shell.css now use `--fg-rgb`, white by night and ink by day). Changing it runs a View Transition: `@property --sweep` 0% to 136% over 1.05 s on `cubic-bezier(.5,.05,.2,1)`, the radial mask rising from the foot to light and falling from the top to dark (transitions.css). Reduce Motion, or no View Transitions, switches at once. The moon to sun icon is `ThemeButton.tsx` (bite slides off, rays turn in, 0.6 s), in Home's header; Settings has Automatic / Light / Dark. The point cloud has a day mode (`uDay` in scene.ts: pale points turn ink, gold and green keep their hue, deepened), switched at once inside the transition so the sweep reveals it. The Mushaf's automatic paper now follows the app theme. CI shots run light, with `-night` shots and `v2-sweep` caught 480 ms into the dusk sweep. Chromium shows the sweep correctly; Playwright's WebKit (iPhone emulation) draws the old snapshot at a third of its size and the new one unmasked, which may be the emulator's device-scale handling: **not yet seen on a real iPhone**.
+
+### Home, "the Sanctuary" (Round 1 and Round 2 item 2, 21 December)
+
+`screens/Sanctuary.tsx` heads Home: the live scene of the chosen mosque (same stored choice as the Haramain tab) with the Makkah/Madinah switch and the local time, then one-tap cards: Continue (last recitation, a mataf ring for progress where the duration is known), next prayer (countdown, the scheduled imam's face), the latest prayer (plays it), Watch live (both mosques), Taraweeh (tonight's in Ramadan, otherwise the archive of that mosque) and Continue reading (the last page read, now saved as `v2-last-read`). A card with nothing real is left out. Then the Salah dial: a 24-hour ring, midnight at the top, five beads at the computed times, the hand at Saudi time, the arc from the last prayer filled, the next bead pulsing (still under Reduce Motion); a bead or the list under it shows who leads and plays the recording once posted. Then "This week in" the mosque: the schedule's imam for each prayer as faces linking to their pages. The old "Today in the Haramain" card is gone (the scene replaces it). On a phone the hub's scene now looks 16 m (Madinah) above the subject, so the Green Dome sits below the Arabic title (`lift` in scene.ts).
+
+### Recite tab, three modes (Round 7, 21 December)
+
+`ReciteModes.tsx`: Recite · Hifz · Challenge as a segmented control at the top of each (in the Mushaf bar for Recite and Hifz, where the title was; above the Challenge's heading), remembered as `v2-recite-mode`; the dock's Recite tab opens the last mode. Session summary card and the memory calendar are not built.
+
+### Player, rest of Round 5 (21 December)
+
+The ayah stage (previous fading upward, current, next dimmed below; a tap plays from that ayah) where the recording is timed; ayah ticks on the scrubber and, while dragging, a bubble with "Ayah 12" and its first words (from the pinned layout); the artwork follows a sideways drag and changes surah past 90 px or on a flick, the neighbour's name peeking; Up next (a sheet of this reciter's next surahs). The mini player's progress is a ring round its play button and it swipes between surahs (`swipe.ts`). Not done: long-press seek, another voice, download button, repeat-ayah, Haramain artwork, the shared-element rise.
+
+### Website pass, started 21 December
+
+Shots now also run at 1024 and 1600 px wide (Home, Listen, imams). Hover states on the new cards, dial chips, queue and header icons; focus rings come from the shared `:focus-visible` rule (gold on paper). Every new gesture has a click twin: the artwork and mini-player swipes have the previous/next arrows, dial beads are buttons with a list of chips under them. Player art shrinks on short screens (`34svh`) so the controls stay above the bar; its close chevron was invisible on paper. Not yet: a full keyboard walk, the 1280 px check (1440 is the desktop run), Listen filters, Search groups, the Settings sheet as grouped lists (Round 8), and the QDC timings route (Round 9). The Dosari player shot showed no ayah stage or ticks (no timings came back for that recording in CI), so the stage is **unverified in a shot**.
+
 ### Reading page, 9-10 December
 
 - Catalogue at 45 reciters; gaps and the ear checks still open are listed in `scripts/refresh-catalog.mjs` overrides.

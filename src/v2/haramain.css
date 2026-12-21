@@ -1267,6 +1267,10 @@ html[data-v2-theme='light'] .hs-card {
   .hs-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  /* No hole at the end of the last row. */
+  .hs-grid > :last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
   .hs-dial-wrap {
     grid-template-columns: 300px 1fr;
     align-items: center;
