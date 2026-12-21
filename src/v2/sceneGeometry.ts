@@ -310,11 +310,12 @@ export function makkah(rnd: () => number): Pt[] {
     add(tx + Math.cos(a) * r, 150 + h * 38, tz + Math.sin(a) * r, C.gold, 0.95, G.structure)
   }
   crescent(tx, 193, tz, 3.2, 40, C.gold)
-  // Noor: light that rises from the Kaaba while the recitation plays.
+  // Noor: while the recitation plays, a ring of light circles the Kaaba along the top floor of the galleries
+  // (their roof at y 27, radius 53); scene.ts turns it and sends a brighter arc round it.
   for (let i = 0; i < 800; i++) {
     const t = rnd() * 6.2832
-    const r = Math.sqrt(rnd()) * 9
-    add(Math.cos(t) * r * 0.8, KH + rnd() * 34, Math.sin(t) * r, rnd() < 0.5 ? C.gold : C.cream, 0.85, G.noor)
+    const r = R - 1 + (rnd() - 0.5) * 2.2
+    add(Math.cos(t) * r, 27.4 + (rnd() - 0.5) * 1.4 + Math.pow(rnd(), 3) * 3, Math.sin(t) * r, rnd() < 0.6 ? C.gold : C.cream, 0.9, G.noor)
   }
   return P
 }

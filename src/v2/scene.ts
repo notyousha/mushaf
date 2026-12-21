@@ -10,7 +10,7 @@ import type { Heard } from './listen'
  * drawn first and fill the depth buffer, so the points behind them are hidden and neither looks see-through.
  *
  * While a recitation plays: ripples run out across the floor and the worshippers on each beat, a shimmer
- * sweeps the gold, light rises from the Kaaba or the dome, the umbrellas open and the camera comes 14%
+ * sweeps the gold, a ring of light circles the Kaaba on the galleries' top floor (or rises from the dome), the umbrellas open and the camera comes 14%
  * closer. Beats and level come from the real audio where it can be read (listen.ts); elsewhere the scene
  * knows only that something is playing, and shows a gentle constant with no beats.
  *
@@ -31,7 +31,8 @@ void main() {
   // Tawaf: Makkah's people turn counter-clockwise round the Kaaba.
   vec3 a = aA;
   if (is(gA, 2.)) { float r = uT * aX.x, c = cos(r), s = sin(r); a = vec3(c * a.x + s * a.z, a.y, -s * a.x + c * a.z); }
-  if (is(gA, 7.)) a.y = 13. + mod(aA.y - 13. + uT * (1.6 + fract(d * 17.) * 2.2), 36.);
+  // Makkah's noor: the ring on the galleries' top floor turns slowly round the Kaaba.
+  if (is(gA, 7.)) { float r = uT * .12, c = cos(r), s = sin(r); a = vec3(c * a.x + s * a.z, a.y, -s * a.x + c * a.z); }
   // Madinah's umbrellas fold down round their poles until a recitation plays; its noor rises from the dome.
   vec3 b = aB;
   if (is(gB, 5.)) { vec3 c = vec3(aX.z, 14., aX.w); vec3 o = aB - c; float r = length(o.xz); b = c + mix(vec3(o.x * .05, -r * .82, o.z * .05), o, uOpen); }
@@ -58,7 +59,10 @@ void main() {
   bright += gold * uPlay * (.25 + uLvl * 1.3) * (sin(p.x * .6 + p.z * .6 + p.y * .45 - uT * 2.6) * .5 + .5);
   float al = c.a;
   float noor = (is(gA, 7.) ? 1. - e : 0.) + (is(gB, 7.) ? e : 0.);
-  if (noor > .5) { float h = is(gA, 7.) ? (p.y - 13.) / 36. : (p.y - 30.) / 32.; al *= uPlay * (.25 + uLvl * 1.6) * smoothstep(0., .1, h) * (1. - h); }
+  if (noor > .5) {
+    if (is(gA, 7.)) { float arc = pow(.5 + .5 * cos(atan(a.z, a.x) - uT * 1.1), 6.); al *= uPlay * (.3 + uLvl * 1.6) * (.3 + .9 * arc); }
+    else { float h = (p.y - 30.) / 32.; al *= uPlay * (.25 + uLvl * 1.6) * smoothstep(0., .1, h) * (1. - h); }
+  }
   if (du) al *= .6 + .4 * sin(uT * 1.3 + d * 60.);
   vec4 w = uPV * vec4(p, 1.);
   gl_Position = w;
@@ -66,7 +70,7 @@ void main() {
   // Day (Mushaf paper): the pale points turn to ink; gold and green keep their hue, deepened to read on paper.
   float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
   vec3 day = mix(vec3(.17, .14, .1), c.rgb * .62, smoothstep(.1, .28, sat));
-  vC = vec4(mix(c.rgb, day, uDay) * bright, al * i * (1. + uDay * .35));
+  vC = vec4(mix(c.rgb, day, uDay) * bright, al * i * (1. + uDay * .8));
 }`
 
 const FRAG = `precision mediump float; varying vec4 vC;
@@ -211,9 +215,10 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     return { b, n: v.length / 6 }
   }
   const bodies = [
-    { ...meshBuf(box(KW, KH, KD)), col: [0.035, 0.034, 0.036], makkah: true },
-    { ...meshBuf(lathe([[DR + 0.3, RY], [DR, RY + 0.01], [DR, D0], ...domeProfile(24).slice(1)])), col: [0.05, 0.16, 0.08], makkah: false },
-    { ...meshBuf(box(9, 2, 9, RY)), col: [0.05, 0.12, 0.07], makkah: false },
+    // dayCol: by day the dome is its own green and the roof base pale stone, not night's near-black.
+    { ...meshBuf(box(KW, KH, KD)), col: [0.035, 0.034, 0.036], dayCol: [0.07, 0.065, 0.06], makkah: true },
+    { ...meshBuf(lathe([[DR + 0.3, RY], [DR, RY + 0.01], [DR, D0], ...domeProfile(24).slice(1)])), col: [0.05, 0.16, 0.08], dayCol: [0.2, 0.46, 0.24], makkah: false },
+    { ...meshBuf(box(9, 2, 9, RY)), col: [0.05, 0.12, 0.07], dayCol: [0.82, 0.78, 0.7], makkah: false },
   ]
   const MU = { uPV: gl.getUniformLocation(mesh, 'uPV'), uCol: gl.getUniformLocation(mesh, 'uCol'), uA: gl.getUniformLocation(mesh, 'uA') }
   const aP = gl.getAttribLocation(mesh, 'aP')
@@ -318,7 +323,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       const a = (b.makkah ? Math.max(0, 1 - m * 3) : Math.max(0, (m - 0.66) * 3)) * intro
       if (a < 0.02) continue
       gl.depthMask(a > 0.5)
-      gl.uniform3fv(MU.uCol, b.col)
+      gl.uniform3fv(MU.uCol, day ? b.dayCol : b.col)
       gl.uniform1f(MU.uA, Math.min(1, a))
       gl.bindBuffer(gl.ARRAY_BUFFER, b.b)
       gl.enableVertexAttribArray(aP)

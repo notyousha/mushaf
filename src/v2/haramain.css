@@ -125,9 +125,13 @@ html[data-v2-theme='light'] .hr-glow {
     linear-gradient(#fbf3e1, transparent 70%);
 }
 html[data-v2-theme='light'] .hr[data-city='md'] {
-  --tint: #2f6e2a;
-  --glow: #78b35a;
-  --wash: #dcead0;
+  /* Madinah by day was too pale to read: deeper green, darker secondary text, a greener paper. */
+  --ground: #eef0e4;
+  --ink-2: #363a2e;
+  --ink-3: #4e5446;
+  --tint: #22561f;
+  --glow: #5f9a45;
+  --wash: #d3e3c5;
   --on-tint: #f7fbf3;
 }
 
@@ -171,6 +175,20 @@ html[data-v2-theme='light'] .hr[data-city='md'] {
   .hr-hero-scene .hr-title,
   .hr-hero-scene .hr-sub {
     text-shadow: 0 1px 14px var(--ground);
+  }
+  /* The Haramain page on a phone (flip phones' cover screens down to 260 px): the scene gets its own band
+     above the switch and the title, so the dome or the Kaaba never sits on the words. */
+  .hr-hero.hr-hero-scene:not(.hs-stage) {
+    padding-top: clamp(190px, 40svh, 340px);
+  }
+  .hr-hero.hr-hero-scene:not(.hs-stage) .hr-scene-hero {
+    bottom: auto;
+    height: calc(96px + clamp(190px, 40svh, 340px) + 24px);
+    opacity: 1;
+  }
+  .hr-hero-scene .hr-title {
+    font-size: clamp(1.75rem, 9vw, 2.75rem);
+    overflow-wrap: anywhere;
   }
 }
 .hr-scene-card {
@@ -1283,5 +1301,17 @@ html[data-v2-theme='light'] .hs-card {
   .hs-dial-now {
     justify-content: flex-start;
     text-align: start;
+  }
+}
+
+/* Flip phones' cover screens and other very narrow phones: one card a row, so names and times are not
+   cut to a letter each. */
+@media (max-width: 320px) {
+  .hs-grid,
+  .hs-live-row {
+    grid-template-columns: 1fr;
+  }
+  .hs-wide {
+    grid-column: auto;
   }
 }
