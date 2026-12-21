@@ -40,15 +40,3 @@ export function useSwipe(onSwipe: (dir: number) => void) {
     },
   }
 }
-
-/** Previous or next surah by this reciter; disabled, with the reason in its label, past either end of what he released. */
-function SurahArrow({ dir, to, onGo }: { dir: 'prev' | 'next'; to: { surah: number; name: string } | null; onGo: (surah: number) => void }) {
-  const label = to ? `${dir === 'prev' ? 'Previous' : 'Next'} surah: ${to.name}` : dir === 'prev' ? 'No earlier surah from this reciter' : 'No later surah from this reciter'
-  return (
-    <button className="pl-surah press" disabled={!to} onClick={() => to && onGo(to.surah)} aria-label={label} title={label}>
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={dir === 'next' ? { transform: 'scaleX(-1)' } : undefined}>
-        <path d="M6 5h2v14H6zM20 5v14L9.5 12z" />
-      </svg>
-    </button>
-  )
-}
