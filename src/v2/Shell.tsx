@@ -1,4 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSwipe } from './swipe'
+import { reciteHref } from './ReciteModes'
 import { setThemePref, useThemePref } from './theme'
 import { flushSync } from 'react-dom'
 import { buildView, getReciters, loadCatalog, surahMeta } from '../catalog/load'
@@ -323,6 +325,11 @@ function ShellInner() {
   current.current = now
   const onResume = useCallback((r: Reciter, s: number, sec: number) => void play(r, s, sec), [play])
   const openSettings = useCallback(() => setSettings(true), [])
+  // The mini player swipes to the next (left) or previous (right) surah, as the arrows in the player do.
+  const miniSwipe = useSwipe((d) => {
+    const to = d < 0 ? player.near.next : player.near.prev
+    if (to && now) void play(now.reciter, to.surah)
+  })
   const clock = useCallback(() => engine.current?.el.currentTime ?? 0, [])
 
   const player: Player = {
@@ -360,7 +367,7 @@ function ShellInner() {
     { label: 'Listen', href: '#/2/library', d: ICONS.Listen },
     { label: 'Home', href: '#/2', d: ICONS.Home },
     { label: 'Haramain', href: '#/2/haramain', d: ICONS.Haramain },
-    { label: 'Recite', href: `#/2/recite/${lastPage}`, d: ICONS.Recite },
+    { label: 'Recite', href: reciteHref(lastPage), d: ICONS.Recite },
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
   const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge')
@@ -444,7 +451,7 @@ function ShellInner() {
       </main>
 
       {now && docked && !native && (
-        <Glass radius={30} className="sh-mini press">
+        <Glass radius={30} className={`sh-mini press${miniSwipe.dx ? ' dragging' : ''}`} style={{ translate: `${miniSwipe.dx}px 0` }} {...miniSwipe.handlers}>
           <a className="sh-mini-info" href="#/2/player" aria-label={`Open the player: ${now.view.nameEn}`}>
             <span className="sh-mini-tile" dir="rtl" aria-hidden="true">
               {now.view.name}
@@ -455,11 +462,12 @@ function ShellInner() {
             </span>
           </a>
           <button className="sh-mini-btn" onClick={player.toggle} aria-label={playing ? 'Pause' : 'Play'}>
-            {playing ? <PauseIcon /> : <PlayIcon />}
+            <svg className="sh-mini-ring" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+              <circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" strokeOpacity="0.16" strokeWidth="2.5" />
+              <circle cx="22" cy="22" r="20" fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={`${(time.d ? Math.min(1, time.t / time.d) : 0) * 125.66} 125.66`} transform="rotate(-90 22 22)" />
+            </svg>
+            {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
           </button>
-          <span className="sh-mini-track" aria-hidden="true">
-            <i style={{ width: `${time.d ? (time.t / time.d) * 100 : 0}%` }} />
-          </span>
         </Glass>
       )}
 

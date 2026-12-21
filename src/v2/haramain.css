@@ -942,6 +942,8 @@ a:hover > .hr-arch img {
   isolation: auto;
 }
 .hs-stage {
+  /* Its own stacking context, so the scene's z-index -1 stays above the page's background. */
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;

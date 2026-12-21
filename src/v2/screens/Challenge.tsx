@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ReciteModes } from '../ReciteModes'
 import divisions from '../../../data/divisions.json'
+import { surahPage } from '../../mushaf/divisions'
 import { arabicDigits } from '../../catalog/mosques'
 import { loadLayout, type Layout } from '../../mushaf/data'
 import { Glass } from '../glass'
@@ -82,11 +84,11 @@ export function Challenge({ surah }: { surah: number }) {
   return (
     <div className="ch">
       <div className="ch-head">
-        <a className="tm-back" href="#/2/hifz">
+        <a className="tm-back" href="#/2">
           <Chevron />
-          Hifz
+          Home
         </a>
-        <span className="h-eyebrow">MIDDLE-AYAH CHALLENGE</span>
+        <ReciteModes mode="challenge" page={surahPage(surah)} />
         <h1>Where does this sit?</h1>
         <div className="ch-chips" role="tablist" aria-label="Range">
           {(['surah', 'juz', 'all'] as Range[]).map((r) => (

@@ -1,4 +1,5 @@
 import { lastAtOrBefore, seekFor } from '../follow'
+import { ReciteModes } from '../ReciteModes'
 import { cloneElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey } from '../../storage/ns'
 import { useTheme } from '../theme'
@@ -896,7 +897,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
           )}
           {mode === 'recite' && (
             <>
-              <b>Reading with the Mushaf</b>
+              <ReciteModes mode="recite" page={page} />
               <span>
                 {/* Tajweed joins the key when something marks it; listing it now would promise a colour that never appears. */}
                 <em className="k-mistake">Mistake</em> · <em className="k-harakat">Tashkeel</em> · <em className="k-unsure">Unsure</em> · Page {shownPage}
@@ -905,7 +906,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
           )}
           {mode === 'hifz' && (
             <>
-              <b>Hidden · from memory</b>
+              <ReciteModes mode="hifz" page={page} />
               <span>
                 Page {shownPage} · {keys.filter((k) => shownAll?.has(k)).length} of {keys.length} words shown
               </span>

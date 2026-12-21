@@ -836,7 +836,7 @@ a.h-count {
   margin: 0 auto;
   height: 60px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: center;
   padding: 0 6px;
 }
@@ -848,8 +848,13 @@ a.h-count {
   border-radius: 24px;
   background: none;
   color: var(--ink);
-  font: 500 14px var(--font-ui);
+  font: 500 13px/1.1 var(--font-ui);
+  text-align: center;
   cursor: pointer;
+}
+.pl-bar > :disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 .pl-bar > .on {
   background: rgba(var(--fg-rgb), 0.14);
@@ -2741,7 +2746,7 @@ button.fd-clear {
 }
 .pl-ayah-text {
   font: 26px/1.9 var(--font-quran);
-  color: #f3ecdf;
+  color: var(--ink);
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
@@ -3634,4 +3639,188 @@ html[data-v2-theme='light'] .v2 .pl {
 }
 html[data-v2-theme='light'] .v2 .ch {
   background: radial-gradient(90% 50% at 50% 30%, #e9e2d3, var(--bg) 70%);
+}
+
+/* Recite, Hifz and Challenge: one tab, three modes (ReciteModes.tsx). The current mode is a tinted pill. */
+.rm-seg {
+  display: inline-grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 2px;
+  padding: 3px;
+  border-radius: 99px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.rm-seg a {
+  padding: 5px 12px;
+  border-radius: 99px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  opacity: 0.72;
+  transition:
+    background-color 0.25s,
+    opacity 0.25s;
+}
+.rm-seg a:hover {
+  opacity: 1;
+}
+.rm-seg a.on {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-weight: 650;
+  opacity: 1;
+}
+.pg-title .rm-seg {
+  margin-bottom: 3px;
+  color: var(--paper-ink);
+}
+.pg-night .pg-title .rm-seg {
+  color: #eee8dd;
+}
+.ch-head .rm-seg {
+  display: grid;
+  width: fit-content;
+  margin-top: 10px;
+  margin-bottom: 14px;
+  color: var(--ink);
+}
+
+/* Player, Round 5: the artwork follows a horizontal drag, the next surah's name peeking at the edge. */
+.pl-art {
+  position: relative;
+  touch-action: pan-y;
+  cursor: grab;
+  transition:
+    transform 600ms var(--spring-move),
+    translate 575ms var(--spring-sheet);
+}
+.pl-art.dragging {
+  cursor: grabbing;
+  transition: transform 600ms var(--spring-move);
+}
+.pl-peek {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  max-width: 40vw;
+  color: var(--ink-2);
+  font: 600 15px var(--font-ui);
+  white-space: nowrap;
+}
+.pl-peek.next {
+  left: calc(100% + 18px);
+}
+.pl-peek.prev {
+  right: calc(100% + 18px);
+}
+/* The ayah stage: the one before fading upward, the one sounding, the next waiting below. A tap plays from it. */
+.pl-ayah-line {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pl-ayah-line.prev,
+.pl-ayah-line.next {
+  opacity: 0.34;
+  transition: opacity 0.2s;
+}
+.pl-ayah-line.prev:hover,
+.pl-ayah-line.next:hover {
+  opacity: 0.6;
+}
+.pl-ayah-line.prev .pl-ayah-text,
+.pl-ayah-line.next .pl-ayah-text {
+  font-size: 18px;
+  -webkit-line-clamp: 1;
+  animation: none;
+}
+.pl-ayah-line.prev .pl-ayah-text {
+  -webkit-mask-image: linear-gradient(transparent, #000 80%);
+  mask-image: linear-gradient(transparent, #000 80%);
+}
+/* Ayah ticks on the scrubber, where the recording is timed; while dragging, a bubble names the ayah. */
+.pl-track u {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 9px;
+  border-radius: 1px;
+  translate: -50% -50%;
+  background: rgba(var(--fg-rgb), 0.32);
+  pointer-events: none;
+}
+.pl-drag {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: calc(var(--x) * 100%);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--bg-raised);
+  box-shadow: var(--e-2);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pl-drag b {
+  font-size: 13px;
+}
+.pl-drag span {
+  font: 17px/1.6 var(--font-quran);
+}
+.pl-queue {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pl-queue button {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font: 500 15px var(--font-ui);
+  text-align: start;
+  cursor: pointer;
+}
+.pl-queue button:hover {
+  background: rgba(var(--fg-rgb), 0.05);
+}
+.pl-queue-n {
+  min-width: 2.2em;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.pl-queue button > span:last-child:not(.pl-queue-n) {
+  margin-inline-start: auto;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+/* Mini player: progress as a ring round the play button; it follows a sideways swipe to change surah. */
+.sh-mini-btn {
+  position: relative;
+}
+.sh-mini-ring {
+  position: absolute;
+  inset: 0;
+}
+.sh-mini {
+  touch-action: pan-y;
+  transition: translate 575ms var(--spring-sheet);
+}
+.sh-mini.dragging {
+  transition: none;
 }

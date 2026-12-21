@@ -197,6 +197,17 @@ async function run(name, browserType, device, pages = PAGES) {
       const two = await at()
       report.scene[name + '-playing'] = two.map((a, i) => ({ ...a, moved: +(a.t - (one[i]?.t ?? 0)).toFixed(2) }))
       await page.screenshot({ path: `${OUT}/${name}-v2-haramain-playing.png` })
+      // The mini player (progress ring), then the full player on an ayah-timed reciter: the ayah stage and the scrubber's ticks.
+      await page.evaluate(() => (location.hash = '#/2'))
+      await page.waitForTimeout(1500)
+      await page.screenshot({ path: `${OUT}/${name}-v2-mini-playing.png` })
+      await page.evaluate(() => (location.hash = '#/2/reciter/dosari'))
+      await page.waitForTimeout(2500)
+      await page.locator('.sh-surah').first().click()
+      await page.waitForTimeout(9000)
+      await page.evaluate(() => (location.hash = '#/2/player'))
+      await page.waitForTimeout(2000)
+      await page.screenshot({ path: `${OUT}/${name}-v2-player-playing.png` })
     } catch (e) {
       errs.push(`haramain playing: ${String(e).split('\n')[0]}`)
     }

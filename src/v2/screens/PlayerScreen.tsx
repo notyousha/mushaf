@@ -2,15 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { PLACES } from '../../catalog/mosques'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, type Layout, type Timings } from '../../mushaf/data'
 import { Glass } from '../glass'
-import { Chevron, ceYear, fmt, go, PauseIcon, PlayIcon, placeOf, yearOf, type Player, type Sleep } from './common'
+import { Chevron, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, yearOf, type Player, type Sleep } from './common'
+import { Sheet } from '../Sheet'
+import { useSwipe } from '../swipe'
 
 const RATES = [1, 1.25, 1.5, 0.75]
 
-/**
- * The ayah being recited, large, where this recording is timed for this surah; nothing otherwise.
- * The text is rebuilt from the page layout, never typed.
- */
-function NowAyah({ reciterId, surah, t }: { reciterId: string; surah: number; t: number }) {
+type Verses = [number, number[]][]
+
+/** This recording's ayah starts for the surah (ms), where it is timed, and the page layout for the text. */
+function useVerses(reciterId: string, surah: number): { verses: Verses | null; layout: Layout | null } {
   const [timings, setTimings] = useState<Timings | null>(null)
   const [layout, setLayout] = useState<Layout | null>(null)
   useEffect(() => {
@@ -20,18 +21,41 @@ function NowAyah({ reciterId, surah, t }: { reciterId: string; surah: number; t:
   useEffect(() => {
     void loadLayout().then(setLayout, () => setLayout(null))
   }, [])
-  const verses = timings?.surahs[String(surah)]
-  if (!verses || !layout) return null
-  const ms = t * 1000
+  return { verses: (timings?.surahs[String(surah)] as Verses | undefined) ?? null, layout }
+}
+/** The ayah sounding at `ms`: the last whose first word has started. */
+const ayahAt = (verses: Verses, ms: number) => {
   let a = 0
   for (const [n, starts] of verses) if (starts[0] <= ms && n > a) a = n
-  const text = a ? ayahsOfSurah(layout, surah).find((x) => x.ayah === a)?.text : null
-  if (!text) return null
+  return a
+}
+const startOf = (verses: Verses, a: number) => verses.find(([n]) => n === a)?.[1][0] ?? null
+
+/**
+ * The ayah stage, where this recording is timed for this surah: the previous ayah fading upward, the current one
+ * large, the next waiting dimmed below. A tap on one plays from it. The text is rebuilt from the page layout, never typed.
+ */
+function AyahStage({ verses, layout, surah, t, onSeek }: { verses: Verses; layout: Layout; surah: number; t: number; onSeek: (s: number) => void }) {
+  const a = ayahAt(verses, t * 1000)
+  if (!a) return null
+  const all = ayahsOfSurah(layout, surah)
+  const row = (n: number, cls: string) => {
+    const text = all.find((x) => x.ayah === n)?.text
+    const at = startOf(verses, n)
+    if (!text || at === null) return null
+    return (
+      <button key={n} className={`pl-ayah-line ${cls}`} onClick={() => onSeek(at / 1000 + 0.02)} aria-label={`Play from ayah ${n}`}>
+        <span className="pl-ayah-text" dir="rtl" lang="ar">
+          {text}
+        </span>
+      </button>
+    )
+  }
   return (
     <div className="pl-ayah" aria-live="off">
-      <span key={a} className="pl-ayah-text" dir="rtl">
-        {text}
-      </span>
+      {row(a - 1, 'prev')}
+      {row(a, 'cur')}
+      {row(a + 1, 'next')}
       <span className="pl-ayah-n">Ayah {a}</span>
     </div>
   )
@@ -100,6 +124,22 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
   const ce = ceYear(now.reciter)
   const p = time.d ? Math.min(1, time.t / time.d) : 0
   const page = pageOf(now.view.surah)
+  return <Playing player={player} page={page} place={place} year={year} ce={ce} p={p} />
+}
+
+function Playing({ player, page, place, year, ce, p }: { player: Player; page: number | null; place: ReturnType<typeof placeOf>; year: number | null; ce: ReturnType<typeof ceYear>; p: number }) {
+  const now = player.now!
+  const { playing, time } = player
+  const { verses, layout } = useVerses(now.reciter.id, now.view.surah)
+  const [drag, setDrag] = useState<number | null>(null)
+  const [queue, setQueue] = useState(false)
+  const swipe = useSwipe((d) => {
+    const to = d < 0 ? player.near.next : player.near.prev
+    if (to) void player.play(now.reciter, to.surah)
+  })
+  const upNext = now.reciter.surahs.filter((x) => x.url && x.surah > now.view.surah).slice(0, 12)
+  const dragA = drag !== null && verses ? ayahAt(verses, drag * 1000) : 0
+  const dragText = dragA && layout ? ayahsOfSurah(layout, now.view.surah).find((x) => x.ayah === dragA)?.text : null
   return (
     <div className="pl">
       <div className="pl-top">
@@ -109,7 +149,12 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
         <span className="pl-where">{place ? (place === 'makkah' ? 'MASJID AL-HARAM' : 'AN-NABAWI') : (now.reciter.tagEn ?? 'STUDIO').toUpperCase()}</span>
         <span className="pl-spacer" />
       </div>
-      <div className={`pl-art${playing ? '' : ' paused'}`}>
+      <div className={`pl-art${playing ? '' : ' paused'}${swipe.dx ? ' dragging' : ''}`} style={{ translate: `${swipe.dx}px 0` }} {...swipe.handlers}>
+        {swipe.dx !== 0 && (
+          <span className={`pl-peek ${swipe.dx < 0 ? 'next' : 'prev'}`} aria-hidden="true">
+            {(swipe.dx < 0 ? player.near.next : player.near.prev)?.name ?? (swipe.dx < 0 ? 'Last surah' : 'First surah')}
+          </span>
+        )}
         <span className="pl-art-ar" dir="rtl">
           {now.view.name}
         </span>
@@ -118,7 +163,7 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
           {place ? ` · RAMADAN ${year}` : ''}
         </span>
       </div>
-      <NowAyah reciterId={now.reciter.id} surah={now.view.surah} t={time.t} />
+      {verses && layout && <AyahStage verses={verses} layout={layout} surah={now.view.surah} t={time.t} onSeek={player.seek} />}
       <div className="pl-body">
         <h1>{now.view.nameEn}</h1>
         <p>
@@ -130,8 +175,35 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
           <span className="pl-track" aria-hidden="true">
             <i />
             <b />
+            {verses && time.d > 0 && verses.map(([n, st]) => (n > 1 && st[0] / 1000 < time.d ? <u key={n} style={{ left: `${(st[0] / 1000 / time.d) * 100}%` }} /> : null))}
           </span>
-          <input type="range" min={0} max={time.d || 0} step={1} value={Math.min(time.t, time.d || 0)} onChange={(e) => player.seek(Number(e.target.value))} aria-label="Position" />
+          {drag !== null && dragA > 0 && (
+            <span className="pl-drag" style={{ ['--x' as string]: time.d ? drag / time.d : 0 }} aria-hidden="true">
+              <b>Ayah {dragA}</b>
+              {dragText && (
+                <span dir="rtl" lang="ar">
+                  {dragText.split(' ').slice(0, 3).join(' ')}…
+                </span>
+              )}
+            </span>
+          )}
+          <input
+            type="range"
+            min={0}
+            max={time.d || 0}
+            step={1}
+            value={Math.min(time.t, time.d || 0)}
+            onChange={(e) => {
+              player.seek(Number(e.target.value))
+              if (drag !== null) setDrag(Number(e.target.value))
+            }}
+            onPointerDown={(e) => setDrag(Number(e.currentTarget.value))}
+            onPointerUp={() => setDrag(null)}
+            onPointerCancel={() => setDrag(null)}
+            onBlur={() => setDrag(null)}
+            aria-label="Position"
+            aria-valuetext={`${fmt(time.t)} of ${fmt(time.d)}${verses ? `, ayah ${ayahAt(verses, time.t * 1000) || 1}` : ''}`}
+          />
         </label>
         <div className="pl-times">
           <span>{fmt(time.t)}</span>
@@ -169,6 +241,9 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
         ) : (
           <span />
         )}
+        <button className="press" onClick={() => setQueue(true)} disabled={!upNext.length} aria-label={upNext.length ? `Up next: ${upNext.length} surahs` : 'Nothing after this surah'}>
+          Up next
+        </button>
         <button className={`press${player.loop ? ' on' : ''}`} onClick={() => player.setLoop(!player.loop)} aria-pressed={player.loop}>
           Repeat
         </button>
@@ -176,18 +251,29 @@ export function PlayerScreen({ player, pageOf }: { player: Player; pageOf: (sura
           {sleepLabel(player.sleep)}
         </button>
       </Glass>
+      {queue && (
+        <Sheet label="Up next" onClose={() => setQueue(false)}>
+          <h2 className="h-h2">Up next</h2>
+          <p className="h-sub">{place ? (now.view.voiceEn ?? now.reciter.nameEn) : now.reciter.nameEn}, in order</p>
+          <ol className="pl-queue">
+            {upNext.map((x) => (
+              <li key={x.surah}>
+                <button
+                  className="press"
+                  onClick={() => {
+                    setQueue(false)
+                    void player.play(now.reciter, x.surah)
+                  }}
+                >
+                  <span className="pl-queue-n">{x.surah}</span>
+                  <b>{meta(x.surah).nameEn}</b>
+                  {x.voiceEn && place ? <span>{x.voiceEn}</span> : null}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </Sheet>
+      )}
     </div>
-  )
-}
-
-/** Previous or next surah by this reciter; disabled, with the reason in its label, past either end of what he released. */
-function SurahArrow({ dir, to, onGo }: { dir: 'prev' | 'next'; to: { surah: number; name: string } | null; onGo: (surah: number) => void }) {
-  const label = to ? `${dir === 'prev' ? 'Previous' : 'Next'} surah: ${to.name}` : dir === 'prev' ? 'No earlier surah from this reciter' : 'No later surah from this reciter'
-  return (
-    <button className="pl-surah press" disabled={!to} onClick={() => to && onGo(to.surah)} aria-label={label} title={label}>
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={dir === 'next' ? { transform: 'scaleX(-1)' } : undefined}>
-        <path d="M6 5h2v14H6zM20 5v14L9.5 12z" />
-      </svg>
-    </button>
   )
 }
