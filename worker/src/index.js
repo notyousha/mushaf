@@ -1,5 +1,5 @@
 import { byPrayer, dateOk, latestDate, monthOf, monthOk, prayersOn } from './salah.js'
-import { STREAMS, fetchRecent, mergePrayers, recsToPrayers, withLastGood } from './haramain.js'
+import { STREAMS, fetchRecent, mergePrayers, recsToPrayers, recsToVideos, withLastGood } from './haramain.js'
 /**
  * CORS proxy for two mushafs the browser cannot fetch directly.
  *
@@ -1196,9 +1196,9 @@ export default {
         const live = Date.now() - new Date(`${date}T00:00:00Z`).getTime() < 9 * 86400e3
         const body = await memo(`salah/v4/${date}`, live ? 120 : 30 * 86400, ctx, async () => {
           const feed = await prayersOn(date)
-          let recs = []
-          if (live) recs = recsToPrayers(JSON.parse(await haramainRecent(ctx).catch(() => '{"recs":[]}')).recs, date)
-          return JSON.stringify({ date, prayers: mergePrayers(feed, recs).sort(byPrayer) })
+          const recent = live ? JSON.parse(await haramainRecent(ctx).catch(() => '{"recs":[]}')).recs : []
+          // videos: the silent prayers (Dhuhr, Asr), posted as video only.
+          return JSON.stringify({ date, prayers: mergePrayers(feed, recsToPrayers(recent, date)).sort(byPrayer), videos: recsToVideos(recent, date).sort(byPrayer) })
         })
         return new Response(body, {
           headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': `max-age=${live ? 60 : 86400}` },

@@ -12,6 +12,7 @@ import people from '../../data/haramain.json' with { type: 'json' }
 
 export const API = 'https://haramain.info/api/recent/'
 export const STREAMS = 'https://haramain.info/data/streams.json'
+export const HOME = 'https://haramain.info/'
 export const AUDIO_BASE = 'https://mirrors.quranicaudio.com/haramain/'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -81,7 +82,50 @@ export async function fetchRecent(fetchImpl = fetch) {
       // The first answer stands.
     }
   }
+  if (!body.recs.length) {
+    try {
+      const page = await fetchImpl(HOME, { headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 (compatible; mushaf-audio-worker)' } })
+      const home = page.ok ? clean(recentFromHome(await page.text())) : null
+      if (home?.recs.length) body = { ...home, weeks: body.weeks.length ? body.weeks : home.weeks }
+    } catch {
+      // Nothing more to try; the last good copy stands in (withLastGood).
+    }
+  }
   return body
+}
+
+/** The JSON value starting at text[i] (an object or array), by matching brackets outside strings. */
+function jsonAt(text, i) {
+  let depth = 0
+  let str = false
+  for (let j = i; j < text.length; j++) {
+    const ch = text[j]
+    if (str) {
+      if (ch === '\\') j++
+      else if (ch === '"') str = false
+    } else if (ch === '"') str = true
+    else if (ch === '{' || ch === '[') depth++
+    else if (ch === '}' || ch === ']') {
+      if (--depth === 0) return JSON.parse(text.slice(i, j + 1))
+    }
+  }
+  return null
+}
+
+/**
+ * The same feed as the home page carries it, in the React Server Components payload of its HTML. When the
+ * API answers with no recordings (it did for hours on 20 Dec 2026), the page still has them.
+ */
+export function recentFromHome(html) {
+  for (const m of html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)) {
+    if (!m[1].includes('\\"recent\\":{')) continue
+    const text = JSON.parse(m[1])
+    const i = text.indexOf('"recent":{')
+    const r = i >= 0 ? jsonAt(text, i + 9) : null
+    // The page calls the weeks "schedule".
+    if (r) return { ...r, weeks: r.weeks ?? r.schedule }
+  }
+  return null
 }
 
 /**
@@ -126,6 +170,16 @@ export function recsToPrayers(recs, date) {
     })
   }
   return out
+}
+
+/**
+ * Prayers posted as video only: Dhuhr and Asr are prayed silently, and haramain.info posts them as a YouTube
+ * video with no audio file. Listed so the day is complete; the app shows them as videos.
+ */
+export function recsToVideos(recs, date) {
+  return recs
+    .filter((r) => r.d === date && r.yt && !recsToPrayers([r], date).length)
+    .map((r) => ({ date: r.d, place: CITY[r.c], prayer: r.p, imam: imamTitle(r.im[0]), imamId: r.im[0] ?? null, yt: r.yt }))
 }
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error plain JS module of the Worker
-import { clean, fetchRecent, mergePrayers, recsToPrayers, withLastGood } from '../worker/src/haramain.js'
+import { clean, fetchRecent, mergePrayers, recentFromHome, recsToPrayers, recsToVideos, withLastGood } from '../worker/src/haramain.js'
 // @ts-expect-error plain JS module of the Worker
 import { nightDate, parseNight, parsePost } from '../worker/src/salah.js'
 
@@ -62,6 +62,16 @@ describe('/haramain (worker/src/haramain.js)', () => {
     expect(once.asked).toHaveLength(1)
   })
 
+  it('falls back to the feed in the home page when the API has no recordings', async () => {
+    const payload = JSON.stringify(`0:["$","$Le",null,{"recent":{"recs":${JSON.stringify([REC, ADHAN])},"streams":{},"schedule":${JSON.stringify([WEEK])}},"children":[]}]`)
+    const html = `<html><script>self.__next_f.push([1,"0:hello"])</script><script>self.__next_f.push([1,${payload}])</script></html>`
+    expect(recentFromHome(html).weeks).toHaveLength(1)
+    const { f, asked } = stub(reply({ recs: [], weeks: [] }), reply({ recs: [] }), new Response(html))
+    const out = await fetchRecent(f)
+    expect(asked[2]).toBe('https://haramain.info/')
+    expect([out.recs.length, out.videos.length, out.weeks.length]).toEqual([1, 1, 1])
+  })
+
   it('an empty answer does not wipe the days: the last good one stands, with the newer schedule', () => {
     const last = clean({ recs: [REC], weeks: [] })
     const fresh = clean({ recs: [], weeks: [WEEK] })
@@ -89,6 +99,9 @@ describe('/haramain (worker/src/haramain.js)', () => {
     const out = mergePrayers(feed, live)
     const keys = out.map((p: { place: string; prayer: string; n?: number }) => `${p.place}-${p.prayer}${p.n ? `#${p.n}` : ''}`).sort()
     expect(keys).toEqual(['madinah-isha', 'makkah-dhuhr', 'makkah-fajr', 'makkah-isha', 'makkah-taraweeh#1', 'makkah-taraweeh#2'])
+    const silent = clean({ recs: [{ id: 'mk-2026-12-20-dhuhr', c: 'mk', p: 'dhuhr', d: '2026-12-20', im: ['turki'], s: [], parts: [], yt: '_QWkoVqjNQs' }] }).recs
+    expect(recsToPrayers(silent, '2026-12-20')).toEqual([])
+    expect(recsToVideos(silent, '2026-12-20')).toEqual([{ date: '2026-12-20', place: 'makkah', prayer: 'dhuhr', imam: 'Sheikh Badr Al Turki', imamId: 'turki', yt: '_QWkoVqjNQs' }])
     const isha = out.find((p: { place: string; prayer: string }) => p.place === 'makkah' && p.prayer === 'isha')
     expect(isha.imamId).toBe('turki')
     expect(isha.url).toBe('https://mirrors.quranicaudio.com/haramain/2026/12/makkah/SheikhBadr_al_Turki_Isha-2026-12-20.mp3')
