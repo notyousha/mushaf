@@ -49,6 +49,27 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 - The Mushaf bubble follows a recitation only where timings exist: word timings for Muhammad Burhaji and the Makkah years aligned so far (the alignment campaign is still running), ayah timings for the nine mp3quran reciters. Untimed reciters get no listen button on the page rather than a wrong bubble.
 - A Mushaf page is 15 lines of 42 px; in Safari with its toolbars the last lines sit under the floating tools and the page scrolls a little. Installed (full screen) it fits.
 
+### The Haramain pages (haramain.info), 20 December
+
+On the owner's request ("everything", with Haramain Recordings' permission: LICENCES.md). Routes on `#/2`:
+
+- `#/2/haramain` (and `/makkah`, `/madinah`): Makkah | Madinah toggle with the sliding thumb; the page's gold and green are registered colours (`@property`), so the switch animates them over 1.4 s and swings the glow across (`--dir`); title swap with blur; Play the latest recording; Watch Live; today's strip (five prayers, Saudi time, who leads, progress lines, next prayer counting down, past prayers playable once posted); the serving imams as arch portraits; "Earlier This Week" (who led each prayer each day, each cell playable); Jumu'ah, Taraweeh, Tahajjud and other prayers of the last nine days; link to the day archive.
+- `#/2/haramain/imams`, `#/2/haramain/muadhins`: arch grids, serving and former imams, by mosque.
+- `#/2/imam/<haramain id>`: arch portrait, names in both scripts, Play the Latest, Complete Quran (when the app has his studio mushaf), biography card with source and facts, his prayers this week (with Watch for the video), his Ramadans and studio recordings from the existing person page. The app's person pages link here ("Biography and this week's prayers").
+- `#/2/muadhin/<id>`: portrait, names, his adhan videos of the last nine days.
+- `#/2/live/makkah|madinah`: the Saudi Broadcasting Authority's stream in a `youtube-nocookie` frame (the video haramain.info finds live, else the channel's live stream), with an Open in YouTube link and an offline message.
+- Home: a "Today in the Haramain" card.
+
+Data: `data/haramain.json` (33 imams, 41 muadhins) and `public/haramain/` (74 portraits, 360 px WebP, 944 kB, runtime-cached, not precached) from `scripts/build-haramain-people.py`. The scraped `lead` lines were a 404 message and are dropped. 24 imams link to people the app already had (`roster`); ids stay stable.
+
+Prayer times are worked out on the device exactly as haramain.info does (Umm al-Qura, Fajr 18.5°, Isha 90 min after Maghrib or 120 in Ramadan, their per-mosque minute offsets, rounded up): Makkah on 21 Dec 2026 gives 05:33, 12:20, 15:23, 17:45, 19:14, as their site (`tests/haramain.test.ts`).
+
+Freshness: the Worker's `/haramain` (deployed 20 Dec, version df5cb751) asks haramain.info's `/api/recent/`, again with `?again` when it is STALE or empty, then the home page's embedded copy (the API answered with no recordings for hours on 20 Dec), and keeps the last answer with recordings for 14 days so an empty answer cannot wipe the days; cached 2 minutes. The app asks every 3 minutes while a Haramain or day page is open, and again on coming to the front (over 90 s since the last) and on going back online. Worst case from haramain.info posting to the app showing it: their cache (about 20 s) + 2 min Worker + 3 min app poll, so about 5.5 minutes with the app open; at once on opening. The Saudi day turns at 21:00 UTC everywhere.
+
+`/salah` (the day archive) now merges the live feed (Dhuhr, Asr, Jumu'ah, Taraweeh, Tahajjud, Eid; one per mosque, day and prayer, the live feed's version winning) into the Blogger posts, and the Blogger path reads Ramadan nights (Taraweeh and Tahajjud, one prayer a part with its own imam), Hijri-titled posts and short month names. Recent days are cached 2 minutes (was 15).
+
+Limits: a Jumu'ah khutbah, and a prayer posted with no surah named (all of Ramadan 1446's daily posts on the Blogger feed have blank passages), are not listed, because the player names a recording by its surah. The live feed covers nine days; older days come from the Blogger feed only (Fajr, Maghrib, Isha, Jumu'ah, Ramadan nights). Not yet tried on a real iPhone or in the Play app.
+
 ### Reading page, 9-10 December
 
 - Catalogue at 45 reciters; gaps and the ear checks still open are listed in `scripts/refresh-catalog.mjs` overrides.
