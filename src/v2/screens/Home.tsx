@@ -1,3 +1,4 @@
+import { HaramainScene } from '../HaramainScene'
 import { useRef, useState, type CSSProperties } from 'react'
 import { HOME_RECITERS } from '../../catalog/home'
 import { PLACES, surahSeconds, type Place } from '../../catalog/mosques'
@@ -282,6 +283,7 @@ export function Home({
       </div>
 
       <a className="h-day h-haramain press" href="#/2/haramain">
+        <HaramainScene city="mk" place="card" />
         <span className="h-day-text">
           <span className="h-eyebrow">
             <i className="h-live-dot" aria-hidden="true" /> TODAY IN THE HARAMAIN

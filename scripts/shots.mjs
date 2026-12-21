@@ -58,7 +58,7 @@ const PAGES = [
   ['mic', '#/lab/mic'],
 ]
 
-const report = { bubble: {}, frames: {}, errors: {} }
+const report = { bubble: {}, frames: {}, errors: {}, scene: {} }
 
 async function run(name, browserType, device, pages = PAGES) {
   const browser = await browserType.launch()
@@ -118,6 +118,20 @@ async function run(name, browserType, device, pages = PAGES) {
       await page.screenshot({ path: `${OUT}/${name}-${id}-full.png`, fullPage: true })
     }
     await page.screenshot({ path: `${OUT}/${name}-${id}.png` })
+    // The point cloud: is WebGL drawing it, and how it looks mid-change and settled after switching to Madinah.
+    if (id === 'v2-haramain') {
+      report.scene[name] = await page.evaluate(() => {
+        const c = document.querySelector('.hr-canvas')
+        return c ? { canvas: true, width: c.width, height: c.height } : { canvas: false }
+      })
+      await page.click('.hr-toggle button:nth-of-type(2)').catch(() => {})
+      await page.waitForTimeout(700)
+      await page.screenshot({ path: `${OUT}/${name}-${id}-morphing.png` })
+      await page.waitForTimeout(1500)
+      await page.screenshot({ path: `${OUT}/${name}-${id}-morphed.png` })
+      // Put the stored mosque back for the next page.
+      await page.click('.hr-toggle button:nth-of-type(1)').catch(() => {})
+    }
     if (id === 'lab') {
       await page.screenshot({ path: `${OUT}/${name}-lab-full.png`, fullPage: true })
       // Bubble fit: for several words, how far the bubble's centre sits from the word's ink box centre.
@@ -155,7 +169,7 @@ async function run(name, browserType, device, pages = PAGES) {
     if (page.isClosed()) await fresh()
     const cdp = await ctx.newCDPSession(page)
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
-    for (const [id, hash] of [['app', ''], ['v2-reciter', '#/2/reciter/dosari'], ['lab', '#/lab']]) {
+    for (const [id, hash] of [['app', ''], ['v2-reciter', '#/2/reciter/dosari'], ['lab', '#/lab'], ['v2-haramain', '#/2/haramain']]) {
       await page.goto('about:blank')
       // Paper colour for the themed Mushaf shots; every other page gets the default.
     const paper = id.startsWith('v2-mushaf-') ? id.slice(10) : 'cream'
@@ -190,7 +204,7 @@ async function run(name, browserType, device, pages = PAGES) {
 await run('iphone', webkit, devices['iPhone 14'])
 await run('android', chromium, devices['Pixel 7'])
 // A laptop browser window, for the wide layout: the main screens only.
-const WIDE = ['v2-home', 'v2-library', 'v2-studio', 'v2-person', 'v2-player', 'v2-mushaf', 'v2-mushaf-dark', 'v2-recite', 'v2-search', 'v2-surah67']
+const WIDE = ['v2-haramain', 'v2-haramain-md', 'v2-imam', 'v2-live', 'v2-home', 'v2-library', 'v2-studio', 'v2-person', 'v2-player', 'v2-mushaf', 'v2-mushaf-dark', 'v2-recite', 'v2-search', 'v2-surah67']
 await run('desktop', chromium, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, PAGES.filter(([id]) => WIDE.includes(id)))
 // A foldable opened out (Galaxy Z Fold inner screen, about 673 x 841 CSS px): the Mushaf as an open book.
 await run('fold', chromium, { viewport: { width: 673, height: 841 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true }, PAGES.filter(([id]) => ['v2-mushaf', 'v2-mushaf-dark', 'v2-home', 'v2-recite'].includes(id)))

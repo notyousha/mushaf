@@ -32,6 +32,8 @@ import type { Person } from '../people'
 import { prayerName, prayerReciter } from '../salah'
 import { Chevron, PauseIcon, PlayIcon, ramadans, type Player } from './common'
 import { fullest, ramadanHref, usePhotos } from './Find'
+import { HaramainScene } from '../HaramainScene'
+import { prayerPulse } from '../sceneGeometry'
 import '../haramain.css'
 
 /**
@@ -182,13 +184,16 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
   const nowClock = hhmm(Math.floor(strip.minute))
   const shelf = Object.entries(IMAMS).filter(([, v]) => v.mosque === city && v.current)
   const table = weekTable(feed, city, strip.date)
+  const lastBegan = [...strip.slots].reverse().find((x) => x.state === 'past')
+  const sinceLast = lastBegan ? strip.minute - lastBegan.time : 99
   // Dhuhr and Asr are prayed silently and posted as video only: they open here, under the strip or the table.
   const [watch, setWatch] = useState<{ yt: string; title: string; at: 'today' | 'week' } | null>(null)
   const open = (r: Rec, title: string, at: 'today' | 'week') => setWatch(watch?.yt === r.yt ? null : { yt: r.yt!, title, at })
 
   return (
     <Frame city={city} label="Haramain">
-      <section className="hr-hero">
+      <section className="hr-hero hr-hero-scene">
+        <HaramainScene city={city} place="hero" playing={player.playing} pulse={(t) => prayerPulse(strip.next.wait, sinceLast, t)} />
         <Toggle city={city} onChange={setCity} />
         <h1 className="hr-title">
           Every Prayer From <Swap city={city} mk="Masjid Al Haram" md="Masjid An Nabawi" />
@@ -566,12 +571,15 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
 
       {person && person.seasons.length > 0 && (
         <section id="hr-ramadans">
-          <h2 className="hr-h2">Ramadans</h2>
+          <h2 className="hr-h2">Ramadans He Led</h2>
+          <p className="hr-note">Hijri year, with the Gregorian year it fell in. Each opens that Ramadan's recordings.</p>
           <ul className="hr-chips">
             {person.seasons.map((s) => (
               <li key={`${s.place}-${s.year}`}>
                 <a className="press" href={ramadanHref(s.place, s.year, { imam: person.id })}>
-                  {s.year} AH{s.ce ? ` · ${s.ce}` : ''} · {s.place === 'makkah' ? 'Makkah' : 'Madinah'}
+                  {s.year}
+                  {s.ce ? <small> {s.ce}</small> : null}
+                  {person.seasons.some((x) => x.place !== s.place) ? ` · ${s.place === 'makkah' ? 'Makkah' : 'Madinah'}` : ''}
                 </a>
               </li>
             ))}

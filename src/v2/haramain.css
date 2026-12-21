@@ -42,6 +42,7 @@
   --on-tint: #1d1606;
   position: relative;
   isolation: isolate;
+  overflow: clip;
   min-height: 100dvh;
   background: var(--ground);
   color: var(--ink);
@@ -98,6 +99,54 @@
 .hr-links a:hover {
   color: var(--ink);
   background: #e2f0e80f;
+}
+
+/* ——— The point cloud (scene.ts) ——— */
+.hr-scene {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.hr-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hr-hero-scene {
+  position: relative;
+}
+.hr-scene-hero {
+  left: 50%;
+  top: -96px;
+  bottom: -24px;
+  width: 100vw;
+  translate: -50% 0;
+  /* Fades out at the foot, and on the text's side on a wide screen; --dir swings it for Madinah. */
+  mask-image: linear-gradient(#000 55%, transparent 96%);
+}
+@media (min-width: 900px) {
+  .hr-scene-hero {
+    mask-image:
+      linear-gradient(#000 55%, transparent 96%),
+      linear-gradient(calc(90deg * var(--dir)), transparent 22%, #000 58%);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+  }
+}
+@media (max-width: 899px) {
+  /* On a phone the scene sits under the title; the words keep a dark ground to read on. */
+  .hr-scene-hero {
+    opacity: 0.85;
+  }
+  .hr-hero-scene .hr-title,
+  .hr-hero-scene .hr-sub {
+    text-shadow: 0 1px 14px var(--ground);
+  }
+}
+.hr-scene-card {
+  inset: 0;
+  left: 30%;
+  mask-image: linear-gradient(90deg, transparent, #000 45%);
 }
 
 /* ——— Hero ——— */
@@ -504,8 +553,9 @@ a:hover > .hr-arch img {
 .hr-chips a {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 40px;
-  padding: 0 16px;
+  padding: 8px 16px;
   border-radius: 99px;
   box-shadow: inset 0 0 0 1px var(--line-2);
   color: var(--ink-2);
@@ -516,6 +566,10 @@ a:hover > .hr-arch img {
   background: var(--ink);
   color: var(--on-ink);
   box-shadow: none;
+}
+.hr-chips small {
+  color: var(--ink-3);
+  font-weight: 500;
 }
 .hr-chips {
   display: flex;
@@ -818,9 +872,6 @@ a:hover > .hr-arch img {
   }
   .hr-slot > * {
     padding-top: 12px;
-  }
-  .hr-today-head > span:first-child > span:last-child {
-    display: none;
   }
   .hr-latest {
     flex: 1 1 100%;

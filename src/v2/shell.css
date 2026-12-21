@@ -2875,6 +2875,16 @@ button.fd-clear {
   box-shadow: inset 0 0 0 1px #e2b54a40;
   color: #eef4f0;
 }
+.h-haramain {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 92px;
+}
+.h-haramain .h-day-text {
+  position: relative;
+  max-width: 70%;
+}
 .h-haramain .h-eyebrow {
   display: inline-flex;
   align-items: center;
