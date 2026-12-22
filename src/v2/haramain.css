@@ -984,8 +984,9 @@ a:hover > .hr-arch img {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: clamp(540px, 82svh, 780px);
-  padding-bottom: 20px;
+  /* What the header and the dock leave, so the play button is never under the dock. */
+  min-height: clamp(430px, 100svh - 212px, 820px);
+  padding-bottom: 8px;
   /* A sideways finger carries the scene to the next place; up and down stay the page's. */
   touch-action: pan-y;
 }
@@ -1057,6 +1058,7 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
 }
 .hs-toggle {
   grid-template-columns: repeat(3, 1fr);
+  background: color-mix(in srgb, var(--raise-2) 92%, transparent);
 }
 .hs-toggle .hr-thumb {
   width: calc((100% - 8px) / 3);
@@ -1096,9 +1098,20 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 18px;
+}
+@media (max-width: 599px) {
+  /* Play and Live share one row. */
+  .hs-do {
+    flex-wrap: nowrap;
+  }
+  .hs-do .hr-live {
+    flex: none;
+    padding: 0 16px;
+  }
 }
 .hs-hear {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1151,6 +1164,7 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   font-variant-numeric: tabular-nums;
 }
 .hs-num {
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .hs-sec {
@@ -1545,7 +1559,6 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   flex-wrap: wrap;
   align-content: flex-start;
   gap: 8px;
-  min-height: 98px;
   margin: 0 0 14px;
   padding: 0;
   list-style: none;
@@ -1575,6 +1588,22 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   color: var(--tint);
   font-weight: 600;
   object-fit: cover;
+}
+@media (max-width: 899px) {
+  /* One row to flick through, so the page does not jump as the years change. */
+  .rg-who {
+    flex-wrap: nowrap;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding: 20px;
+  }
+  .rg-who li {
+    flex: none;
+    scroll-snap-align: start;
+  }
 }
 .rg-open {
   display: inline-flex;
@@ -1628,9 +1657,8 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
     grid-template-columns: 1.5fr 1fr;
     align-items: center;
   }
-  .rg input,
-  .rg-ends {
-    grid-column: 1 / -1;
+  .rg-year {
+    grid-area: 1 / 2 / 4;
   }
 }
 
@@ -1698,6 +1726,10 @@ body:has(.v2 .hr) {
   background: transparent;
   overflow-x: visible;
   overflow-y: clip;
+}
+/* Home's sky reaches up behind the header. */
+.v2 .hr.hs {
+  overflow-y: visible;
 }
 .hr-glow {
   left: 50%;

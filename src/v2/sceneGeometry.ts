@@ -26,6 +26,9 @@ export const DOMEP = [1, 0.994, 0.978, 0.945, 0.89, 0.805, 0.69, 0.555, 0.41, 0.
 
 export type World = 'mk' | 'md' | 'st'
 
+/** A place on the open mushaf: which side, across it and up it. */
+const page = (side: number, u: number, v: number): [number, number, number] => [side * (0.04 + u * 1.15), 1.62 + 0.24 * Math.sin(u * Math.PI * 0.86) + u * 0.16 + v * 0.62, 0.62 - v * 1.28]
+
 /** Every point of a world, thinned to `k` of the full count. The same on every load. */
 export function buildWorld(name: World, k = 1): { data: Float32Array; count: number } {
   const c = rng({ mk: 8287, md: 9264, st: 7310 }[name])
@@ -225,9 +228,8 @@ export function buildWorld(name: World, k = 1): { data: Float32Array; count: num
   }
   if (name === 'st') {
     // An open mushaf on its stand. The lines are rules of dots, never letters.
-    const page = (side: number, u: number, v: number): [number, number, number] => { const x = side * (0.04 + u * 1.15), y = 1.62 + 0.24 * Math.sin(u * Math.PI * 0.86) + u * 0.16 + v * 0.62, z = 0.62 - v * 1.28; return [x, y, z] }
     sect(BODY, () => pick([
-      [0.44, () => { const s = c() < 0.5 ? -1 : 1, l = (13 * c()) | 0, u = rnd(0.16, 0.86), p = page(s, u, 0.12 + (l / 12) * 0.76); if (Math.sin(u * 60 + l * 9.7) > 0.93) return; put(...p, [1, 0.96, 0.86], 0.5) }],
+      [0.44, () => { const s = c() < 0.5 ? -1 : 1, l = (13 * c()) | 0, u = rnd(0.16, 0.86), p = page(s, u, 0.12 + (l / 12) * 0.76); if (Math.sin(u * 60 + l * 9.7) > 0.93) return; put(...p, [1, 0.96, 0.86], 0.6, G.solid, 0, 0.66) }],
       [0.17, () => { const s = c() < 0.5 ? -1 : 1, e = (4 * c()) | 0, t = c(); const [u, v] = e === 0 ? [0.09, 0.05 + t * 0.9] : e === 1 ? [0.93, 0.05 + t * 0.9] : e === 2 ? [0.09 + t * 0.84, 0.05] : [0.09 + t * 0.84, 0.95]; put(...page(s, u, v), GOLD, 0.75) }],
       [0.08, () => { const s = c() < 0.5 ? -1 : 1; put(...page(s, c(), c()), CREAM, 0.16) }],
       [0.05, () => { const s = c() < 0.5 ? -1 : 1, e = c(); put(...(c() < 0.5 ? page(s, 1, e) : page(s, e, c() < 0.5 ? 0 : 1)), CREAM, 0.5) }],
@@ -264,7 +266,17 @@ export const body: Record<World, () => number[]> = {
     const q = 0.37, x = 2.75, z = Z - 0.5; tri([x - q, 0.9, z + q], [x + q, 0.9, z + q], [x + q, 2.75, z + q], [x - q, 2.75, z + q], 20.9); tri([x - q, 0.9, z - q], [x - q, 0.9, z + q], [x - q, 2.75, z + q], [x - q, 2.75, z - q], 20.4); lathe([[0.25, 2.75], [0.25, 3.6], [0.21, 3.65], [0.21, 4.3], [0.15, 4.35], [0.14, 4.95], [0.05, 5.1]], x, z, 2, 20)
     return v
   },
-  st: () => [],
+  // The pages themselves, white, just under their points.
+  st() {
+    const v: number[] = []
+    for (const s of [-1, 1])
+      for (let i = 0; i < 10; i++)
+        for (const [u, t] of [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]) {
+          const [x, y, z] = page(s, u / 10, t)
+          v.push(x, y - 0.02, z, 11)
+        }
+    return v
+  },
 }
 
 /**

@@ -128,6 +128,7 @@ export function Sanctuary({
           place="hero"
           player={player}
           handle={scene}
+          foot={330}
           pulse={(t) => (isStudio ? 0 : prayerPulse(strip.next.wait, sinceLast, t))}
           shade={() => strip.minute >= sun.fajr && strip.minute < sun.maghrib}
         />
@@ -168,9 +169,9 @@ export function Sanctuary({
                   />
                 )}
             {!isStudio && (
-              <a className="hr-live press" href={`#/2/live/${place}`}>
+              <a className="hr-live press" href={`#/2/live/${place}`} aria-label={`Watch ${CITY_NAME[city]} live`}>
                 <i className="hr-dot" aria-hidden="true" />
-                Watch Live
+                Live
               </a>
             )}
           </div>
@@ -321,11 +322,13 @@ function Filling({ player, byId, resume, onResume }: { player: Player; byId: Map
   const d = (live && player.time.d) || (place && year ? surahSeconds(place, year, surah) : null) || 0
   const who = place ? (r.surahs.find((s) => s.surah === surah)?.voiceEn ?? r.nameEn) : r.nameEn
   const part = d ? Math.min(1, t / d) : 0
+  // As a headline the name goes without its vowel marks, as on a cover.
+  const plain = m.name.normalize('NFC').replace(/[\u064b-\u0652\u0670]/g, '').replace(/\u0671/g, '\u0627')
   return (
     <button className="hs-fill press" onClick={() => (live ? player.toggle() : onResume(r, surah, t))}>
       {/* With no length known there is nothing to measure against, so the name stands whole. */}
-      <span className="hs-fill-ar" lang="ar" dir="rtl" data-name={m.name} style={{ '--left': d ? `${(1 - part) * 100}%` : '0%' } as CSSProperties}>
-        {m.name}
+      <span className="hs-fill-ar" lang="ar" dir="rtl" data-name={plain} style={{ '--left': d ? `${(1 - part) * 100}%` : '0%' } as CSSProperties}>
+        {plain}
       </span>
       <b>
         {live && player.playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
@@ -358,7 +361,7 @@ function Arches({ city, slots, player }: { city: City; slots: Slot[]; player: Pl
                 {rec && <span className="hs-arch-play">{on && player.playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}</span>}
               </span>
               <b>{s.name}</b>
-              <span className="hs-num">{s.state === 'next' ? `in ${until(s.wait)}` : hhmm(s.time)}</span>
+              <span className="hs-num">{s.state === 'next' ? until(s.wait) : hhmm(s.time)}</span>
               {localTime(s.time) && <span className="hs-num hs-here">{localTime(s.time)} here</span>}
               <span className="hs-arch-who">{im ? shortName(im) : 'Not announced'}</span>
             </>

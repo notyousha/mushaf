@@ -53,11 +53,11 @@ const LOOK: Record<World, Look> = {
   md: { d: 10.6, at: [0.25, 2.1, -2.6], sx: 0.36, sy: -0.02, py: 0.04, pit: 9, yaw: 5 },
   st: { d: 9.6, at: [0, 1.2, 0], sx: 0.4, sy: 0.06, py: 0.12, pit: 25, yaw: 12 },
 }
-/** The bodies' own colour by night and by day, and how solid they are. */
-const FILL: Record<World, [number[], number[], number]> = {
-  mk: [[0.03, 0.033, 0.04], [0.075, 0.068, 0.06], 1],
-  md: [[0.02, 0.1, 0.05], [0.2, 0.42, 0.26], 0.92],
-  st: [[0, 0, 0], [0, 0, 0], 0],
+/** The bodies' own colour by night and by day, and how solid they are by each. The mushaf's pages are paper by day, light by night. */
+const FILL: Record<World, [number[], number[], number, number]> = {
+  mk: [[0.03, 0.033, 0.04], [0.075, 0.068, 0.06], 1, 1],
+  md: [[0.02, 0.1, 0.05], [0.2, 0.42, 0.26], 0.92, 0.92],
+  st: [[0, 0, 0], [0, 0, 0], 0, 1],
 }
 
 export type SceneOptions = {
@@ -74,8 +74,8 @@ export type SceneOptions = {
   shade?: () => boolean
   /** The light theme: ink points on paper. */
   day?: boolean
-  /** On an upright screen, how far to set the subject lower (a share of half the height), clear of a title over it. */
-  drop?: number
+  /** On an upright screen, how many pixels at the foot are words: the subject stands in the middle of what is left above them. */
+  foot?: number
 }
 
 export type Scene = {
@@ -249,7 +249,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const d = mix(a.d, b.d, e)
     const dist = wide ? d : Math.max(d * 0.92, (3.15 * (d / 10.4)) / (tan * aspect))
     const sx = wide ? mix(a.sx, b.sx, e) * dir : 0
-    const sy = opts.place === 'card' ? 0.02 : wide ? mix(a.sy, b.sy, e) : mix(a.py, b.py, e) - (opts.drop ?? 0)
+    const sy = opts.place === 'card' ? 0.02 : wide ? mix(a.sy, b.sy, e) : mix(a.py, b.py, e) + (opts.foot ? 0.76 - (h - opts.foot + 32) / h : 0)
     const yaw = ((-mix(a.yaw, b.yaw, e) * (wide ? 1 : 0.6) + (opts.still ? 0 : 4 * Math.sin(time * 0.07))) * Math.PI) / 180
     const pit = ((mix(a.pit, b.pit, e) + 14 * tilt) * Math.PI) / 180
     const eye = [at[0] + Math.sin(yaw) * Math.cos(pit) * dist, at[1] + Math.sin(pit) * dist, at[2] + Math.cos(yaw) * Math.cos(pit) * dist]
@@ -282,7 +282,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const gathered = Math.max(0, Math.min(1, (intro - 0.72) / 0.25))
     const show: [World, number][] = from === to ? [[to, 1]] : [[from, Math.max(0, 1 - morph * 4)], [to, Math.max(0, (morph - 0.75) * 4)]]
     for (const [n, k] of show) {
-      const al = k * gathered * FILL[n][2]
+      const al = k * gathered * FILL[n][day ? 3 : 2]
       const s = world(n)
       if (al < 0.02 || !s.corners) continue
       gl.depthMask(al > 0.45)

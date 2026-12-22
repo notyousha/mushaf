@@ -17,7 +17,7 @@ export function HaramainScene({
   player,
   pulse,
   shade,
-  drop,
+  foot,
   day: lit,
   handle,
 }: {
@@ -26,7 +26,7 @@ export function HaramainScene({
   player?: Player
   pulse?: (t: number) => number
   shade?: () => boolean
-  drop?: number
+  foot?: number
   /** Lit by day or night regardless of the theme (a recording's own prayer time). */
   day?: boolean
   /** For a finger that drags the scene from one place to the next. */
@@ -50,7 +50,7 @@ export function HaramainScene({
       scene.current = mountScene(host.current, {
         world: first.current,
         day: firstDay.current,
-        drop,
+        foot,
         still,
         place,
         sound: ear

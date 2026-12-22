@@ -135,9 +135,16 @@ async function run(name, browserType, device, pages = PAGES) {
       await page.waitForSelector('.hs-arches li.past, .hs-studio li, .rg', { timeout: 15000 }).catch(() => {})
       // The scene gathers over 2.8 s of its own clock, which runs slowly here.
       await page.waitForTimeout(9000)
+      await page.screenshot({ path: `${OUT}/${name}-${id}.png` })
+      // The rings as they are when scrolled to; then the whole page with the scroll-tied panels simply there.
+      await page.evaluate(() => document.querySelector('.rg')?.scrollIntoView({ block: 'center' }))
+      await page.waitForTimeout(1500)
+      await page.screenshot({ path: `${OUT}/${name}-${id}-rings.png` })
+      await page.evaluate(() => scrollTo(0, 0))
+      await page.addStyleTag({ content: '.hs-sec,.hs-bento{animation:none!important}' })
       await page.screenshot({ path: `${OUT}/${name}-${id}-full.png`, fullPage: true })
     }
-    await page.screenshot({ path: `${OUT}/${name}-${id}.png` })
+    else await page.screenshot({ path: `${OUT}/${name}-${id}.png` })
     // Does the scene hear the recitation? The stretch of the file it asks for, and what the host answered.
     if (id === 'v2-home-st-night') {
       const asked = []
