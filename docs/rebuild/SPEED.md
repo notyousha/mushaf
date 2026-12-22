@@ -31,3 +31,11 @@ Launch: the preview's main script was 1,044 KB (223 KB gzipped), the whole old a
 8. **Fonts.** Subset Amiri Quran to the glyphs the mushaf uses; preload the one face the first screen needs.
 
 Each step needs the iPhone to confirm: none of these can be timed from the laptop, which has no Safari.
+
+## Done (22 Dec)
+
+- Step 1, touch-down: a recording's host and first seconds are opened while the finger is still down (`data-warm`, `playTime.ts` `warm`). Data Saver turns it off.
+- Step 3, part: the next surah is warmed 20 seconds before the end. The swap still goes through the one player, so a short gap is possible.
+- The playing clock is outside the shell's state: a tick (four a second) redraws the bar and the ring, not the whole of Home.
+- Home's pictures no longer compete with the app's code for the first load.
+- Not measured on a phone: no figures are claimed.

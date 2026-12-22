@@ -1,5 +1,18 @@
 # Progress
 
+## 22 December, second night: recitation, reader, exam, settings, scenes
+
+**Built** (branch `rebuild`)
+- Recite: a new judge (`src/recite/judge.ts`, how and how well in `RECITE_JUDGE.md`), a soft sound on a mistake, an opening sound.
+- Reader, Recite and Hifz redesigned; Large ayahs; Exam; Settings page with streak, language, theme, accent, paper.
+- Studio scenes: the Makkah Gate by night, the Cave of Hira, a sky of 114 stars. Night scenes drawn at full resolution and less white. Lanterns in Ramadan.
+- State of the 100 ideas: `IDEAS.md`. Speed: `SPEED.md`. Decisions: end of `DECISIONS.md`.
+
+**Known limits**
+- Vowel slips are caught about one time in five (one in two inside a word, rarely at the end of one); a dropped shadda is not marked. Measured on professional reciters with edited audio, not on learners.
+- Nothing was checked on a real phone: microphone, sounds, tilt, pinch, hold to hear, heat, smoothness.
+
+
 ## 22 December: Home redesigned to the owner's picks
 
 **Built** (branch `rebuild`, not `master`)

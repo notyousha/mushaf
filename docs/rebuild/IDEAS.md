@@ -1,6 +1,6 @@
 # The 100 ideas
 
-The owner chose all of them on 21 December 2026, with seven layout picks (DECISIONS.md). State on 22 December, read from the code: 73 done, 15 part done, 11 not yet, 1 not being done.
+The owner chose all of them on 21 December 2026, with seven layout picks (DECISIONS.md). State on 22 December, read from the code: 74 done, 15 part done, 6 not yet, 5 not being done.
 
 ## The scene
 
@@ -28,7 +28,7 @@ The owner chose all of them on 21 December 2026, with seven layout picks (DECISI
 | 15 | Home opens on one thing: the action you most likely want now. | Done |  |
 | 16 | Before a prayer that is the countdown; after it, the new recording. | Part | The countdown now names who leads next; the button is always the newest recording |
 | 17 | The city you pick tints the whole app gold, green or blue. | Part | Home and the Haramain pages, not the whole app |
-| 18 | Pull down on the scene to open the live stream. | Not yet |  |
+| 18 | Pull down on the scene to open the live stream. | Not doing | Pulling down already refreshes the page on Android; Live is one tap |
 | 19 | The big title shrinks into the top bar as you scroll. | Not yet |  |
 | 20 | Panels rise into place once, on opening, never again on return. | Done |  |
 | 21 | A Friday card for Surah Al-Kahf. | Done |  |
@@ -75,14 +75,14 @@ The owner chose all of them on 21 December 2026, with seven layout picks (DECISI
 | | Idea | State | Note |
 |---|---|---|---|
 | 49 | Every Ramadan is a ring of dots; the oldest is at the centre. | Done |  |
-| 50 | Walk along a gallery of arches, one for each year. | Not yet | The rings were chosen instead |
+| 50 | Walk along a gallery of arches, one for each year. | Not doing | The rings were chosen instead |
 | 51 | One giant Hijri year that changes as you slide. | Done |  |
 | 52 | A chart of who led in which years, over 32 Ramadans. | Done | "Who led, year by year", under the rings |
 | 53 | Compare the same surah in two years, one tap to swap. | Part | One surah across every year has its own page; no one-tap swap |
 | 54 | Follow one imam through the years, from his first Ramadan. | Done |  |
 | 55 | Khatm playlist: a whole Ramadan from Al-Fatihah to An-Nas. | Done | "Play the khatm from Al-Fatihah" on a Ramadan with all 114 |
 | 56 | Mark a year you have heard in full with a gold crescent. | Done | Counted from today on |
-| 57 | “This night, years ago” during Ramadan, once nights are known. | Not yet | The recordings do not say which night they are from |
+| 57 | “This night, years ago” during Ramadan, once nights are known. | Not doing | The recordings do not say which night they are from |
 | 58 | Year covers drawn from the scene, each slightly different. | Not yet |  |
 | 59 | Filter by voice: tap a face and only his years stay lit. | Done |  |
 | 60 | Makkah and Madinah for the same year, side by side. | Part | One tap to the same Ramadan in the other mosque, not side by side |
@@ -94,10 +94,10 @@ The owner chose all of them on 21 December 2026, with seven layout picks (DECISI
 | | Idea | State | Note |
 |---|---|---|---|
 | 63 | A third choice beside Makkah and Madinah, with its own scene. | Done |  |
-| 64 | A studio microphone built of dots, with the sound moving outward. | Not yet | The Makkah Gate was chosen instead |
+| 64 | A studio microphone built of dots, with the sound moving outward. | Not doing | The Makkah Gate, cave and stars were chosen instead |
 | 65 | An open mushaf on its stand, with the sound moving outward. | Done | As the Makkah Gate, itself an open mushaf on its stand |
 | 66 | Reciters as large arches, ordered by what you play most. | Done | The most recently played come first |
-| 67 | Hear ten seconds by holding a reciter’s photo. | Not yet |  |
+| 67 | Hear ten seconds by holding a reciter’s photo. | Done | On the studio wall, while nothing else is playing. Untested on a phone |
 | 68 | Word by word recordings marked clearly. | Done | On the four reciters who have word timings |
 | 69 | Murattal, mujawwad and teaching styles as three shelves. | Done | As filters. Only what a publisher calls mujawwad or teaching is filed there |
 | 70 | Haramain imams’ studio recordings beside their Taraweeh. | Part | Both are on the imam’s pages, not side by side |
@@ -109,7 +109,7 @@ The owner chose all of them on 21 December 2026, with seven layout picks (DECISI
 | | Idea | State | Note |
 |---|---|---|---|
 | 73 | A full-height portrait that slides under the name as you scroll. | Not yet |  |
-| 74 | His name in Cairo, large, behind his shoulder. | Not yet |  |
+| 74 | His name in Cairo, large, behind his shoulder. | Not yet | Needs each photo cut out from its background |
 | 75 | His Ramadans as a row of dots, one per year. | Done |  |
 | 76 | What he led this week, playable from the top of the page. | Done | Play the Latest, at the top |
 | 77 | Swipe between imams without going back to the list. | Done | Swipe his portrait, or Previous and Next at the foot |

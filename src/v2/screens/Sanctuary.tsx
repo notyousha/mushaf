@@ -229,7 +229,7 @@ export function Sanctuary({
           </h2>
           <ul className="hs-studio">
             {studio.slice(0, 18).map((r) => (
-              <StudioCard key={r.id} r={r} />
+              <StudioCard key={r.id} r={r} quiet={!player.playing} />
             ))}
           </ul>
         </section>
@@ -549,14 +549,14 @@ function Bento({ city, feed, player }: { city: City; feed: ReturnType<typeof use
   )
 }
 
-function StudioCard({ r }: { r: Reciter }) {
+function StudioCard({ r, quiet }: { r: Reciter; quiet: boolean }) {
   const photos = usePhotos()
   const prof = profileOfReciter(r.id)
   const src = prof ? imamPhoto(prof) : r.photo ? `${import.meta.env.BASE_URL}${r.photo}` : null
   const n = r.surahs.filter((s) => s.url).length
   return (
     <li>
-      <a className="press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
+      <a className="press" href={`#/2/reciter/${encodeURIComponent(r.id)}`} data-taste={(quiet && r.surahs.find((s) => s.url)?.url) || undefined}>
         <span className="hr-arch">
           {photos && src ? (
             <img src={src} alt="" loading="lazy" decoding="async" />

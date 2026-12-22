@@ -1524,6 +1524,16 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
 .hs-studio a > span:last-child {
   color: var(--ink-2);
 }
+.hs-studio a {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Held to hear him (taste.ts) */
+.hs-studio .tasting .hr-arch {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tint) 45%, transparent);
+  transition: box-shadow 300ms ease;
+}
 .hs-noface {
   display: grid;
   place-items: center;

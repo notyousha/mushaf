@@ -49,3 +49,12 @@ Chosen from the prototypes: Home opens as an open sky; the scene arrives ring by
 - The scene hears the recitation by fetching and measuring 20 seconds of the playing file at a time (`listen.ts`), not by routing the player through Web Audio. Data Saver turns it off. Files that cannot be read leave the scene calm; nothing is made up.
 - 22 Dec, the owner's request: the studio scene is now the Makkah Gate, the open Quran on its stand over the Jeddah road, in place of the plain mushaf on a stand. The voice's reaction at night was too white; it is dimmer and keeps its colour.
 - Cairo is for Arabic names and headings only. Quran text and its ayah numbers keep their faces.
+
+## 22 Dec 2026: reading, reciting, exam and settings, at the owner's request
+
+- The page has one row above and, in Recite and Hifz, one row below; nothing lies over the text. The tab bar stays in reading (owner, 10 Dec) and is gone in Recite and Hifz, where it covered the controls.
+- "Large ayahs" is a second way to read every mode: type of 26 to 48 px that wraps, with a meaning under each ayah if one is chosen. The printed page stays the default.
+- The exam (3, 5, 10 or 20 questions) is taken on its own page: a random ayah, recited on from there, marked, then the next.
+- The recitation judge scores the model's own sound probabilities against the ayah (`RECITE_JUDGE.md`). It prefers silence to a false mark: it finds most skipped words and only some wrong vowels.
+- Menus come in English, Arabic, Urdu, French and Hindi for the tabs, reader, exam and settings. The rest is still English, and the layout stays left to right. The Arabic, Urdu, French and Hindi were written by Claude and need a speaker's check.
+- Screenshots are also taken on a Mac in CI: Linux WebKit misplaces some Quran marks and ignores the tajweed palettes; the Mac shows both correctly.

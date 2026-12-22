@@ -12,6 +12,7 @@ import { setNavAvailability, updateMetadata } from '../player/mediaSession'
 import { Dock, type DockTab } from './Dock'
 import { Glass, GlassProvider } from './glass'
 import { ReciterPage, SurahPage } from './screens/Browse'
+import { installTaste } from './taste'
 import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, notePlayed, type LibTab } from './screens/Find'
 import { buildPeople } from './people'
 import { Exam } from './screens/Exam'
@@ -453,6 +454,7 @@ function ShellInner() {
   const onPage = route.name === 'page'
   const barred = docked || (route.name === 'page' && route.mode === 'read')
   useEffect(() => publishChrome(!barred), [barred])
+  useEffect(installTaste, [])
   // Apple's selection tick, once, for every control that picks: tabs, segments, switches, options and slider detents.
   useEffect(() => {
     const PICK = '[role="tab"], [role="switch"], [role="radio"], [aria-pressed], input[type="checkbox"]:not([data-tick]), input[type="radio"]'
