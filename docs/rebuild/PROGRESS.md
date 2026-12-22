@@ -1,5 +1,10 @@
 # Progress
 
+## 22 December 2026, sixth batch: sounds, a clean Makkah scene, Al-Juhany complete
+- Press sounds on Recite and Hifz links and the microphone button; a fuller opening sound. A browser that blocks sound before a touch (iPhone) plays a short chime at the first touch within 12 s of opening instead (`sounds.ts`).
+- Makkah and Madinah: loose dust unlit, so no stray discs. The Kiswah and every other body rise from the ground with their lights instead of appearing (`scene.ts`, `uEdge`).
+- Al-Juhany, Ad-Duri: At-Tahrim (66) found on archive.org, so 114 of 114. How it was checked: `scripts/refresh-catalog.mjs`.
+
 ## 22 December 2026, fifth batch: mistakes turn red at once
 - A wrong or missed word is called about 0.4 s after the reader stops; before, it waited for the next word (`judge.ts`).
 - Changed vowels: a small network of ours on the model's fourth layer (`vowel.ts`) catches about half, endings included (one in fifteen before).

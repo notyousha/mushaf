@@ -34,6 +34,10 @@ describe('the scene geometry', () => {
     }
   })
 
+  it('has no loose lights in the air over Makkah or Madinah', () => {
+    for (const w of ['mk', 'md'] as const) expect(pointsOf(w).filter((p) => p[7] === G.dust && p[6] > 0)).toEqual([])
+  })
+
   it('stands the Kaaba as it is: the door left of centre, the Black Stone at the left corner, the Hijr to the right of the door', () => {
     const P = pointsOf('mk').filter((p) => p[7] === G.solid)
     // Gold low on the door face: the door and its curtain, never right of centre.

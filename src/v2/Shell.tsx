@@ -43,7 +43,7 @@ import { Opening } from './Opening'
 import { holdUpdatesWhile } from '../pwa'
 import { createListenMeter, finish } from './finished'
 import { noteEnded, noteListening } from './history'
-import { unlockSounds } from './sounds'
+import { hushSounds, pressSound, unlockSounds } from './sounds'
 import './glass.css'
 import './shell.css'
 import './transitions.css'
@@ -190,8 +190,14 @@ function ShellInner() {
   useEffect(() => {
     // A new build waits while something plays, a reader recites or sits an exam (and, in pwa.ts, until the app is out of sight).
     holdUpdatesWhile(() => busy.current || downloading() || mic.on || location.hash.startsWith('#/2/challenge'))
-    addEventListener('pointerdown', unlockSounds, { once: true })
-    return () => removeEventListener('pointerdown', unlockSounds)
+    // A click, not a pointerdown: iOS lets sound start only from a finished tap. In capture, so it runs before the button's own.
+    addEventListener('click', unlockSounds, { once: true, capture: true })
+    const press = (e: MouseEvent) => (e.target as Element | null)?.closest?.('a[href^="#/2/recite"]:not([href^="#/2/reciter"]), a[href^="#/2/hifz"], .h-practice') && pressSound()
+    addEventListener('click', press)
+    return () => {
+      removeEventListener('click', unlockSounds, { capture: true })
+      removeEventListener('click', press)
+    }
   }, [])
 
   useEffect(() => {
@@ -335,6 +341,7 @@ function ShellInner() {
   const play = useCallback(async (reciter: Reciter, surah: number, startAt = 0) => {
     const view = buildView(reciter, surahMeta).find((v) => v.surah === surah)
     if (!view || !view.released) return
+    hushSounds()
     if (!reciter.id.startsWith('salah-')) notePlayed(reciter.id)
     setError('')
     setNow({ reciter, view })

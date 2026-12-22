@@ -212,6 +212,11 @@ if (id === 'v2-settings') await page.screenshot({ path: `${OUT}/${name}-${id}-fu
       await page.screenshot({ path: `${OUT}/${name}-${id}-morphed.png` })
       // Put the stored mosque back for the next page.
       await page.click('.hr-toggle button:nth-of-type(1)').catch(() => {})
+      // The Kaaba arriving, frame by frame: its black must rise with its lights, not appear.
+      for (let i = 1; i <= 5; i++) {
+        await page.waitForTimeout(900)
+        await page.screenshot({ path: `${OUT}/${name}-${id}-rising${i}.png` })
+      }
     }
     if (id === 'lab') {
       await page.screenshot({ path: `${OUT}/${name}-lab-full.png`, fullPage: true })

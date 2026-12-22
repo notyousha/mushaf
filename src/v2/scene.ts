@@ -38,6 +38,7 @@ if(gg.x>.5&&gg.x<1.5)b*=1.+uS*uOn*mix(.06+.6*sat,.25+1.1*sat,uDay);
 if(gg.x>4.5&&gg.x<5.5)b*=1.+uOn*(2.2*smoothstep(.12,-.05,gg.z-uS*1.6+.55*clamp(abs(p.x)/11.,0.,1.))-.25);
 if(gg.x>5.5&&gg.x<6.5)b*=mix(1.,.35+1.9*band(gg.z),uOn);
 b*=1.+ht*mix(.35,1.4,uDay);
+if(du>.5)b*=smoothstep(5.,9.,-v.z);
 vec3 lit=mix(c.rgb,pow(c.rgb/max(hi,.01),vec3(2.4))*hi,min(1.,ht*1.2)*(1.-uDay));
 // By night plain white is held back and warmed, so lines read as lamplight and only what is coloured shines.
 lit*=mix(vec3(.84,.74,.58),vec3(1.),max(sat,uDay));
@@ -49,7 +50,7 @@ void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q),a=mix(.8*smoothstep(.13,.04
 gl_FragColor=vec4(vC.rgb*a,mix(a*max(vC.r,max(vC.g,vC.b)),a,uDay));}`
 // aS is the light on a face, plus ten times its material: 0 the world's own, 1 white, 2 stone
 const MV = `precision highp float;attribute vec3 aP;attribute float aS;uniform mat4 uP,uV;varying float s,h,m;void main(){m=floor(aS/10.+.01);s=aS-m*10.;h=aP.y;gl_Position=uP*uV*vec4(aP,1.);}`
-const MF = `precision mediump float;varying float s,h,m;uniform float uA,uDay;uniform vec3 uC;void main(){vec3 k=m<.5?uC:m<1.5?mix(vec3(.5,.54,.55),vec3(.99,.98,.94),uDay):mix(vec3(.05,.05,.045),vec3(.86,.76,.64),uDay);if(m>2.5)k=mix(vec3(.13,.15,.21),vec3(.99,.97,.93),uDay);if(m>3.5)k=mix(vec3(.05,.058,.085),vec3(.9,.84,.75),uDay);vec3 c=k*(.55+.45*s)*(m<.5?.8+.12*h:1.);gl_FragColor=vec4(c*uA,uA);}`
+const MF = `precision mediump float;varying float s,h,m;uniform float uA,uDay,uEdge;uniform vec3 uC;void main(){float r=1.-smoothstep(uEdge-.3,uEdge,h);if(r<.02)discard;vec3 k=m<.5?uC:m<1.5?mix(vec3(.5,.54,.55),vec3(.99,.98,.94),uDay):mix(vec3(.05,.05,.045),vec3(.86,.76,.64),uDay);if(m>2.5)k=mix(vec3(.13,.15,.21),vec3(.99,.97,.93),uDay);if(m>3.5)k=mix(vec3(.05,.058,.085),vec3(.9,.84,.75),uDay);vec3 c=k*(.55+.45*s)*(m<.5?.8+.12*h:1.);gl_FragColor=vec4(c*uA*r,uA*r);}`
 
 type Look = { d: number; at: [number, number, number]; sx: number; sy: number; py: number; pit: number; yaw: number }
 /** Distance, what is looked at, and how far the picture sits from the centre: aside on a wide screen, up on a phone. */
@@ -144,7 +145,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const mesh = program(MV, MF)
   const names = (p: WebGLProgram, list: string) => Object.fromEntries(list.split(' ').map((n) => [n, gl.getUniformLocation(p, n)]))
   const U = names(points, 'uH uB uHo uS uOn uCz uTurn uDim uP uV uT uM uI uPR uK uDay uOpen uLvl')
-  const MU = names(mesh, 'uP uV uA uC uDay')
+  const MU = names(mesh, 'uP uV uA uC uDay uEdge')
 
   const buffer = (d: Float32Array) => {
     const b = gl.createBuffer()!
@@ -154,7 +155,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   }
   // A phone gets three points in four; a card is small, so half.
   const density = opts.place === 'card' ? 0.5 : Math.min(screen.width, screen.height) < 700 ? 0.72 : 1
-  const worlds: Partial<Record<World, { b: WebGLBuffer; solid: WebGLBuffer; corners: number }>> = {}
+  const worlds: Partial<Record<World, { b: WebGLBuffer; solid: WebGLBuffer; corners: number; top: number }>> = {}
   let count = 0
   const world = (w: World) => {
     const had = worlds[w]
@@ -162,7 +163,9 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const built = buildWorld(w, density, opts.finished?.(), !!opts.lanterns && (w === 'mk' || w === 'md'))
     count = built.count
     const solid = body[w]()
-    return (worlds[w] = { b: buffer(built.data), solid: buffer(new Float32Array(solid)), corners: solid.length / 4 })
+    let top = 0
+    for (let i = 1; i < solid.length; i += 4) top = Math.max(top, solid[i])
+    return (worlds[w] = { b: buffer(built.data), solid: buffer(new Float32Array(solid)), corners: solid.length / 4, top })
   }
   world(opts.world)
   const r = rng(5)
@@ -333,7 +336,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     gl.depthMask(true)
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-    // The bodies first. They fill in only once their points have gathered, so an arrival is all light.
+    // The bodies first. Each rises from the ground, slowly, once its points have begun to gather, and sinks as they leave:
+    // faded in all at once, the Kiswah's black simply appeared over the lights.
     gl.useProgram(mesh)
     attrsOff()
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
@@ -341,12 +345,15 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     gl.uniformMatrix4fv(MU.uV, false, V)
     gl.uniform1f(MU.uDay, day)
     const fade = dim
-    const gathered = Math.max(0, Math.min(1, (intro - 0.72) / 0.25))
-    const show: [World, number][] = from === to ? [[to, 1]] : [[from, Math.max(0, 1 - morph * 4)], [to, Math.max(0, (morph - 0.75) * 4)]]
+    const ease = (k: number) => k * k * (3 - 2 * k)
+    const part = (k: number, a: number, b: number) => ease(Math.max(0, Math.min(1, (k - a) / (b - a))))
+    const gathered = part(intro, 0.3, 1)
+    const show: [World, number][] = from === to ? [[to, 1]] : [[from, 1 - part(morph, 0, 0.45)], [to, part(morph, 0.5, 1)]]
     for (const [n, k] of show) {
-      const al = k * gathered * fade * FILL[n][day ? 3 : 2]
+      const al = fade * FILL[n][day ? 3 : 2]
       const s = world(n)
-      if (al < 0.02 || !s.corners) continue
+      if (al < 0.02 || !s.corners || k * gathered < 0.005) continue
+      gl.uniform1f(MU.uEdge, (s.top + 0.35) * k * gathered)
       gl.depthMask(al > 0.45)
       gl.uniform1f(MU.uA, al)
       gl.uniform3fv(MU.uC, FILL[n][day ? 1 : 0])

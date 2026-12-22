@@ -329,11 +329,11 @@
   "Sons",
   "आवाज़ें"
  ],
- "Opening and mistake sounds": [
-  "صوت الافتتاح والتنبيه على الخطأ",
-  "آغاز اور غلطی کی آواز",
-  "Sons d’ouverture et d’erreur",
-  "शुरुआत और ग़लती की आवाज़"
+ "Opening, button and mistake sounds": [
+  "أصوات الافتتاح والأزرار والتنبيه على الخطأ",
+  "آغاز، بٹن اور غلطی کی آوازیں",
+  "Sons d’ouverture, des boutons et d’erreur",
+  "शुरुआत, बटन और ग़लती की आवाज़ें"
  ],
  "Open on": [
   "يفتح على",

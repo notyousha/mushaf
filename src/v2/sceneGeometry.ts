@@ -354,7 +354,8 @@ export function buildWorld(name: World, k = 1, finished: ReadonlySet<number> = n
     if (h > 0.9) put(x, y + 0.2 + 0.6 * c(), z, GOLD, 0.35, G.solid)
     else put(x + r * Math.cos(a), y - 0.2 + 0.4 * h, z + r * Math.sin(a), LAMP, 0.9, G.lamp, 0, (n * 5) % 16)
   }
-  for (let i = hung; i < DUST; i++) put(rnd(-15, 15), rnd(0.4, 9), rnd(-11, 8), CREAM, 0.13, G.dust)
+  // Unlit: loose dust near the eye showed as stray discs over the picture. The points stay, so every world keeps one count.
+  for (let i = hung; i < DUST; i++) put(rnd(-15, 15), rnd(0.4, 9), rnd(-11, 8), CREAM, 0, G.dust)
   const data = new Float32Array(out.length * STRIDE)
   out.forEach((p, i) => data.set(p, i * STRIDE))
   return { data, count: out.length }

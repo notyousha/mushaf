@@ -287,11 +287,14 @@ const SOURCES = {
     exclude: [],
     /*
      * Al-Hadid is the exact link his own Ad-Duri page gives; its pace and encoding match
-     * 58-65. It was never on top4top, just not in the Worker's index. At-Tahrim (66) is
-     * still missing: the item his pages point to has been deleted from archive.org.
+     * 58-65. It was never on top4top, just not in the Worker's index. The At-Tahrim (66)
+     * item his pages point to has been deleted; this is another upload of the same mushaf.
+     * Checked: all 249 words are recited, 66:5 has yubaddilahu (Abu Amr, not Hafs), and the
+     * uploader's Al-Mulk is the same recording as ours.
      */
     urls: {
       57: 'https://archive.org/download/20231128_20231128_0335/%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%AD%D8%AF%D9%8A%D8%AF%20%D9%A0%D9%A0.mp3',
+      66: 'https://archive.org/download/066_20230430_202304/066%20%20%D8%B3%D9%88%D8%B1%D8%A9%20%20%20%D8%A7%D9%84%D8%AA%D8%AD%D8%B1%D9%8A%D9%85%20%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%AC%D9%87%D9%86%D9%8A%20%20%D8%B1%D9%88%D8%A7%D9%8A%D8%A9%20%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A%20%D8%B9%D9%86%20%D8%A3%D8%A8%D9%8A%20%D8%B9%D9%85%D8%B1%D9%88.mp3',
     },
   },
   /**

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRecognizer, type Recognizer } from '../recite/client'
 import type { ReciteEvent } from '../recite/events'
 import { NS, lsKey } from '../storage/ns'
+import { pressSound } from './sounds'
 import { requestPersistence } from '../storage/quota'
 
 /** Set once the model has loaded on this device: from then on it is read from the phone, so it may preload. */
@@ -124,6 +125,7 @@ export function useRecitation(enabled: boolean) {
   /** Call straight from the tap: the microphone has to open inside it. */
   const toggle = useCallback(
     async (passage: Passage) => {
+      pressSound(phase === 'listening' ? 'stop' : phase === 'ready' ? 'start' : 'tap')
       if (phase === 'listening') {
         rec.current?.stop()
         levelEl.current?.style.setProperty('--lvl', '0')
