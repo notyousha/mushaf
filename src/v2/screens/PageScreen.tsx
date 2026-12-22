@@ -15,7 +15,12 @@ import { GoTo } from './GoTo'
 import { useRecitation } from '../useRecitation'
 import { awayFrom, vowelSlip, voiceMarks } from '../voiceMarks'
 import { goBack } from '../nav'
-import { EyeOffIcon, MicIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
+import { EyeOffIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
+import { PAPERS, PAPER_KEY, VERSE_SIZES, setReader, useReader, type PaperId } from '../readerPrefs'
+import { TRANSLATIONS } from '../../mushaf/translations'
+import { Verses, versesOf } from '../Verses'
+import '../reader.css'
+import { t } from '../words'
 import { wrongSound } from '../sounds'
 import { haptic, publishChrome } from '../../native/shell'
 
@@ -23,7 +28,6 @@ export type Mode = 'read' | 'recite' | 'hifz'
 
 const SIZE_KEY = lsKey('v2-quran-size')
 const SIZES = [20, 22, 24]
-const PAPER_KEY = lsKey('v2-paper')
 const COLOURS_KEY = lsKey('v2-mistake-colours')
 /** Where the reader last recited or practised, for Home's "Continue reciting". */
 export const LAST_PRACTICE_KEY = lsKey('v2-last-practice')
@@ -46,16 +50,7 @@ const readStreak = (): Streak => {
     return { now: 0, best: 0 }
   }
 }
-/** Page colours, light to dark. The swatch shows each paper with its own ink. */
-const PAPERS = [
-  { id: 'white', label: 'White', bg: '#ffffff', ink: '#141210', dim: false },
-  { id: 'cream', label: 'Cream', bg: '#f5efe4', ink: '#1e1912', dim: false },
-  { id: 'gold', label: 'Gold', bg: '#eedfbb', ink: '#2b2012', dim: false },
-  { id: 'grey', label: 'Grey', bg: '#2c2d31', ink: '#e8e4dc', dim: true },
-  { id: 'dark', label: 'Dark', bg: '#17181b', ink: '#ece6db', dim: true },
-  { id: 'black', label: 'Black', bg: '#000000', ink: '#e3ded4', dim: true },
-] as const
-type PaperId = (typeof PAPERS)[number]['id']
+
 
 // Wide enough for two pages side by side: a desktop window, a tablet in landscape, or a foldable opened out
 // (its inner screen is near-square, about 670 to 880 px wide), or any device that reports a hinge.
@@ -118,20 +113,8 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
     setSize(n)
   }
   const [shown, setShown] = useState<Set<string>>(() => new Set())
-  // The honest caveat appears briefly (on opening hidden mode, or when the mic starts), then gets out of the way.
-  const [note, setNote] = useState(mode === 'hifz')
-  const noteTimer = useRef(0)
-  const flash = () => {
-    setNote(true)
-    clearTimeout(noteTimer.current)
-    noteTimer.current = window.setTimeout(() => setNote(false), 4500)
-  }
-  useEffect(() => {
-    if (mode === 'hifz') flash()
-    else setNote(false)
-    return () => clearTimeout(noteTimer.current)
-  }, [mode])
-
+  const reader = useReader()
+  const pageEl = useRef<HTMLDivElement>(null)
   useEffect(() => {
     void loadLayout().then(setLayout)
   }, [])
@@ -304,14 +287,10 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   // Mistakes the reader has undone on this page (tapped, read, and cleared).
   const [undone, setUndone] = useState<Set<string>>(() => new Set())
   const [why, setWhy] = useState<string | null>(null)
+  /** The word asked about is low on the page: its card opens at the top, and the other way round. */
+  const [high, setHigh] = useState(false)
   // Hifz: holding the eye button shows the page for as long as it is held.
   const [peek, setPeek] = useState(false)
-  const peekTimer = useRef(0)
-  const peeked = useRef(false)
-  const endPeek = () => {
-    clearTimeout(peekTimer.current)
-    setPeek(false)
-  }
   // Reading: a long press on a word opens its ayah, to copy or share.
   const [ayah, setAyah] = useState<{ s: number; a: number } | null>(null)
   const [copied, setCopied] = useState(false)
@@ -435,18 +414,16 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   }
 
   const name = firstSurah ? meta(lastSurah ?? firstSurah).nameEn : ''
-  const status =
+  const warning =
     voice.error ||
     (away && `You are reciting ${meta(away.s).nameEn} ${away.s}:${away.a}, not this page. Go back to the marked word, or turn to that page.`) ||
-    (voice.phase === 'idle' && mode !== 'read'
-      ? voice.stored === false
-        ? 'Tap the microphone to download the recognition model, about 48 MB, once. It runs on this phone; your voice is never recorded or sent.'
-        : ''
-      : voice.phase === 'loading'
-        ? voice.cached || !voice.progress
-          ? 'Loading the recognition model…'
-          : `Downloading the recognition model: ${Math.round(voice.progress * 100)}%`
-        : '')
+    ''
+  const verses = useMemo(() => {
+    if (reader.view !== 'verses' || !layout) return null
+    // The words of the page shown, from our layout: the King Fahd and IndoPak prints break some pages a line or more away.
+    const want = new Set(keys)
+    return versesOf(layout.pages.slice(Math.max(0, page - 3), page + 2).flat()).map((x) => ({ ...x, w: x.w.filter(([, k]) => want.has(k)) })).filter((x) => x.w.length)
+  }, [reader.view, layout, keys, page])
   const dim = PAPERS.find((x) => x.id === paper)!.dim
 
   // The counts under the page: this page live, the session's other pages as they were left.
@@ -460,7 +437,6 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   const pages = others.length + (recited ? 1 : 0)
   const totalMistakes = others.reduce((a, v) => a + v.mistakes, 0) + slipped.length
   const totalWords = others.reduce((a, v) => a + v.words, 0) + recited
-  const perPage = pages ? Math.round((totalMistakes / pages) * 10) / 10 : 0
   const accuracy = totalWords ? Math.round(100 * (1 - totalMistakes / totalWords)) : 100
   const done = mode !== 'read' && keys.length > 0 && recited === keys.length
   const [streak, setStreak] = useState(readStreak)
@@ -621,7 +597,11 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   const pageMarks = useMemo(() => (colours ? marks : Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== 'mistake' && v !== 'harakat'))), [colours, marks])
   const onWord = useCallback(
     (k: string) => {
-      if (marks[k] === 'mistake' || marks[k] === 'harakat') setWhy(k)
+      if (marks[k] === 'mistake' || marks[k] === 'harakat') {
+        const el = pageEl.current?.querySelector(`[data-k="${k}"]`)
+        setHigh(!!el && el.getBoundingClientRect().top > innerHeight * 0.5)
+        setWhy(k)
+      }
       else if (mode === 'recite') {
         const s = Number(k.split(':')[0])
         if (s !== passage?.surah && pageSurahs.includes(s)) follow(s)
@@ -632,7 +612,61 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   useEffect(() => setZoom(null), [page, mode])
 
   return (
-    <div className={`pg pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}`} data-paper={paper}>
+    <div className={`pg rd pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}${reader.focus ? ' rd-focus' : ''}`} data-paper={paper}>
+      <header className="rd-top">
+        <a className="rd-ico press" href={mode === 'read' ? '#/2' : `#/2/mushaf/${page}`} onClick={goBack} aria-label="Back">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M14.5 5.5 8 12l6.5 6.5" />
+          </svg>
+        </a>
+        {mode !== 'read' ? (
+          <ReciteModes mode={mode} page={page} />
+        ) : detached && followKey && player.now && !keys.includes(followKey) ? (
+          <button
+            className="rd-title back press"
+            onClick={() => {
+              setDetached(false)
+              turning.current = ''
+            }}
+          >
+            <b>{t('Back to {name}', { name: player.now.reciter.nameEn })}</b>
+            <span>{t('Page {n}', { n: shownPage })}</span>
+          </button>
+        ) : (
+          <button className="rd-title press" onClick={() => setGoTo(true)} aria-label={`${name}, page ${page}. Go to another surah, juz, page or bookmark`}>
+            <b>{name}</b>
+            <span>
+              {(follows || ayahNow) && <i className="pg-live" />}
+              {partnerLines ? `Pages ${Math.min(page, partner)}–${Math.max(page, partner)}` : t('Page {n}', { n: shownPage })}
+              {follows || ayahNow ? ` · ${player.now!.reciter.nameEn}` : ''}
+            </span>
+          </button>
+        )}
+        <div className="rd-acts">
+          {/* Only for a recitation this page can follow (word or ayah timings for this surah): elsewhere it would play unseen. */}
+          {mode === 'read' && player.now && (schedule.length > 0 || ayahStarts.length > 0) ? (
+            <button className="rd-ico press" onClick={player.toggle} aria-label={player.playing ? 'Pause recitation' : 'Play recitation'}>
+              {player.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
+            </button>
+          ) : (
+            mode === 'read' && (
+              <a className="rd-ico press" href="#/2/search" aria-label="Search">
+                <SearchIcon />
+              </a>
+            )
+          )}
+          <button className="rd-ico press" aria-label="Display: view, text size and page colour" aria-expanded={panel === 'open'} onClick={() => setPanel((p) => (p === 'open' ? 'closing' : 'open'))}>
+            Aa
+          </button>
+          {mode === 'read' && (
+            <button className="rd-ico press" aria-label={bookmarkOn ? 'Remove bookmark' : 'Bookmark this page'} aria-pressed={bookmarkOn} onClick={() => toggleBookmark(page)}>
+              <svg width="21" height="21" viewBox="0 0 24 24" fill={bookmarkOn ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6.5 4h11v16l-5.5-4-5.5 4z" />
+              </svg>
+            </button>
+          )}
+        </div>
+      </header>
       {mode === 'read' && (
         <div className="pg-edges" aria-hidden="true">
           {/* The book's thickness: pages already read gather on the right, as in a mushaf opened from the right. */}
@@ -648,9 +682,10 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
         </button>
       )}
       <div
-        className={`pg-page${partnerLines ? ' pg-spread' : ''}`}
-        dir={partnerLines ? 'rtl' : undefined}
-        style={partnerLines ? { flexDirection: page % 2 ? 'row' : 'row-reverse' } : undefined}
+        ref={pageEl}
+        className={`rd-page pg-page${partnerLines && !verses ? ' pg-spread' : ''}`}
+        dir={partnerLines && !verses ? 'rtl' : undefined}
+        style={partnerLines && !verses ? { flexDirection: page % 2 ? 'row' : 'row-reverse' } : undefined}
         onPointerDown={(e) => {
           swipe.current = { x: e.clientX, y: e.clientY }
           wasBusy.current = panel === 'open' || !!why || !!ayah || !!zoom
@@ -663,6 +698,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
               const [s, a] = k.split(':').map(Number)
               swipe.current = null
               setCopied(false)
+              setHigh(e.clientY > innerHeight * 0.5)
               setAyah({ s, a })
               haptic('medium')
             }, 480)
@@ -682,7 +718,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
           const dy = e.clientY - s.y
           if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx > 0 ? 1 : -1)
           // Only at the top of the page, so a drag that scrolls up never uncovers a line.
-          else if (mode === 'hifz' && dy > 60 && dy > Math.abs(dx) * 1.5 && (document.scrollingElement?.scrollTop ?? 0) < 4) nextLine()
+          else if (mode === 'hifz' && dy > 60 && dy > Math.abs(dx) * 1.5 && (pageEl.current?.scrollTop ?? 0) < 4) nextLine()
           else if (mode === 'read') {
             const el = (e.target as Element).closest<HTMLElement>('[data-k]')
             const k = el?.dataset.k
@@ -721,7 +757,20 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             ))}
           </div>
         )}
-        {lines && qfEd && (qfEd === 'v4' || ip) && (
+        {verses && (
+          <Verses
+            ayahs={verses}
+            size={reader.verseSize}
+            marks={pageMarks}
+            shown={peek ? null : shownAll}
+            current={current}
+            ayahNow={ayahNow}
+            meaning={reader.meaning}
+            heading={(n) => `Surah ${meta(n).nameEn}`}
+            onWord={mode === 'read' ? undefined : onWord}
+          />
+        )}
+        {!verses && lines && qfEd && (qfEd === 'v4' || ip) && (
           <QfPage
             ed={qfEd}
             n={qfEd === 'indopak' ? (ip ?? 0) : page}
@@ -738,7 +787,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             onFail={onQfFail}
           />
         )}
-        {lines && qfEd === 'v4' && partner >= 1 && partner <= 604 && (
+        {!verses && lines && qfEd === 'v4' && partner >= 1 && partner <= 604 && (
           <QfPage
             ed="v4"
             n={partner}
@@ -751,7 +800,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             onFail={onQfFail}
           />
         )}
-        {lines && !qfEd && (
+        {!verses && lines && !qfEd && (
           <ReadingPage
             key={`${page}-${size}`}
             page={lines}
@@ -769,7 +818,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             onWord={mode === 'read' ? undefined : onWord}
           />
         )}
-        {lines && partnerLines && !qfEd && (
+        {!verses && lines && partnerLines && !qfEd && (
           <ReadingPage
             key={`${partner}-${size}`}
             page={partnerLines}
@@ -799,7 +848,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
           // From our layout, never the King Fahd data: this page and its neighbours, as the 1441 print moves some ayahs a page.
           const text = new Map((layout?.pages.slice(Math.max(0, page - 2), page + 1) ?? []).flat().flatMap((l) => l.w).filter((x) => x[1]).map((x) => [x[1]!, x[0]] as [string, string]))
           return (
-            <div className="pg-why pglass" role="dialog" aria-label={`${title}, ${sa}:${aa}`} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+            <div className={`pg-why pglass${high ? ' high' : ''}`} role="dialog" aria-label={`${title}, ${sa}:${aa}`} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
               <div className="pg-why-head">
                 <span className="pg-why-ref">
                   {sa}:{aa}
@@ -835,7 +884,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             </div>
           )
         })())
-        : leaving && lastCard.current && cloneElement(lastCard.current, { className: 'pg-why pglass out', 'aria-hidden': true })}
+        : leaving && lastCard.current && cloneElement(lastCard.current, { className: `pg-why pglass out${high ? ' high' : ''}`, 'aria-hidden': true })}
 
       {ayah &&
         (() => {
@@ -843,7 +892,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
           const ref = `${meta(ayah.s).nameEn} ${ayah.s}:${ayah.a}`
           const full = `${text}\n(${ref})`
           return (
-            <div className="pg-why pglass pg-ayah" role="dialog" aria-label={ref} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+            <div className={`pg-why pglass pg-ayah${high ? ' high' : ''}`} role="dialog" aria-label={ref} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
               <div className="pg-why-head">
                 <span className="pg-why-ref">
                   {ayah.s}:{ayah.a}
@@ -913,115 +962,22 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
 
       {goTo && <GoTo page={page} onClose={() => setGoTo(false)} />}
 
-      <div className={`pg-bar ${night ? 'g g-B' : 'pglass'}`}>
-        <a className="pg-ico press" href={mode === 'read' ? '#/2' : mode === 'recite' ? `#/2/mushaf/${page}` : `#/2/recite/${page}`} onClick={goBack} aria-label="Back">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M14.5 5.5 8 12l6.5 6.5" />
-          </svg>
-        </a>
-        <div className="pg-title">
-          {mode === 'read' && (
-            <button className="pg-title-go" onClick={() => setGoTo(true)} aria-label={`${name}, page ${page}. Go to another surah, juz, page or bookmark`}>
-              <b>{name}</b>
-              <span>
-                {(follows || ayahNow) && <i className="pg-live" />}
-                {partnerLines ? `Pages ${Math.min(page, partner)}–${Math.max(page, partner)}` : `Page ${shownPage}`}
-                {follows || ayahNow ? ` · following ${player.now!.reciter.nameEn}` : ''}
-              </span>
-            </button>
-          )}
-          {mode === 'recite' && (
-            <>
-              <ReciteModes mode="recite" page={page} />
-              <span>
-                {/* Tajweed joins the key when something marks it; listing it now would promise a colour that never appears. */}
-                <em className="k-mistake">Mistake</em> · <em className="k-harakat">Tashkeel</em> · <em className="k-unsure">Unsure</em> · Page {shownPage}
-              </span>
-            </>
-          )}
-          {mode === 'hifz' && (
-            <>
-              <ReciteModes mode="hifz" page={page} />
-              <span>
-                Page {shownPage} · {keys.filter((k) => shownAll?.has(k)).length} of {keys.length} words shown
-              </span>
-            </>
-          )}
-        </div>
-        {mode === 'read' && (
-          <button
-            className={`pg-ico press${bookmarkOn ? ' on' : ''}`}
-            aria-label={bookmarkOn ? 'Remove bookmark' : 'Bookmark this page'}
-            aria-pressed={bookmarkOn}
-            onClick={() => toggleBookmark(page)}
-          >
-            <svg width="21" height="21" viewBox="0 0 24 24" fill={bookmarkOn ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-              <path d="M6.5 4h11v16l-5.5-4-5.5 4z" />
-            </svg>
-          </button>
-        )}
-        {mode === 'recite' && (
-          <a className="pg-ico press" href={`#/2/hifz/${page}`} aria-label="Switch to hidden mode">
-            <EyeOffIcon />
-          </a>
-        )}
-        {mode === 'hifz' && (
-          <a className="pg-ico press" href="#/2/challenge" aria-label="Middle-ayah challenge">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-              <path d="M4 7h4l8 10h4M4 17h4l2-2.5M14 9.5 16 7h4M17 4l3 3-3 3M17 14l3 3-3 3" />
-            </svg>
-          </a>
-        )}
-      </div>
-
-      {mode === 'read' && detached && followKey && player.now && !keys.includes(followKey) && (
-        <button
-          className="pg-back pglass press"
-          onClick={() => {
-            setDetached(false)
-            turning.current = ''
-          }}
-        >
-          Back to {player.now.reciter.nameEn}
-        </button>
-      )}
-      {mode === 'read' && (
-        <div className="pg-tools pglass">
-          <a className="pg-tool press" href="#/2/search" aria-label="Search">
-            <SearchIcon />
-          </a>
-          <button
-            className="pg-tool pg-aa press"
-            aria-label="Page colour and text size"
-            aria-expanded={panel === 'open'}
-            onClick={() => setPanel((p) => (p === 'open' ? 'closing' : 'open'))}
-          >
-            Aa
-          </button>
-          {/* Only for a recitation this page can follow (word or ayah timings for this surah): elsewhere it would play unseen. */}
-          {player.now && (schedule.length > 0 || ayahStarts.length > 0) && (
-            <button className="pg-tool press" onClick={player.toggle} aria-label={player.playing ? 'Pause recitation' : 'Play recitation'}>
-              {player.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
-            </button>
-          )}
-          <a className="pg-tool press" href={`#/2/hifz/${page}`} aria-label="Hide verses for hifz">
-            <EyeOffIcon />
-          </a>
-          <a className="pg-recite press" href={`#/2/recite/${page}`}>
-            <MicIcon size={18} />
-            Recite
-          </a>
-        </div>
-      )}
-
-      {mode === 'read' && panel !== 'closed' && (
+      {panel !== 'closed' && (
         <div
           className={`pg-pop pglass${panel === 'closing' ? ' closing' : ''}`}
           role="dialog"
           aria-label="Page colour and text size"
           onAnimationEnd={() => panel === 'closing' && setPanel('closed')}
         >
-          {mode === 'read' && (
+          <div className="rd-two" role="group" aria-label="View">
+            <button aria-pressed={reader.view === 'page'} onClick={() => setReader({ view: 'page' })}>
+              {t('Printed page')}
+            </button>
+            <button aria-pressed={reader.view === 'verses'} onClick={() => setReader({ view: 'verses' })}>
+              {t('Large ayahs')}
+            </button>
+          </div>
+          {reader.view === 'page' && (
             <div className="pg-scripts" role="group" aria-label="Script">
               {SCRIPTS.map((x) => (
                 <button key={x.id} className="press" aria-pressed={script === x.id} onClick={() => setScript(x.id)}>
@@ -1033,11 +989,38 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
           )}
           {/* The printed pages (King Fahd, Tajweed, IndoPak) are sized to fill the screen whole, so a size
               control there would do nothing; only Classic reflows. Two testers found the dead buttons. */}
-          {qfEd ? (
+          {reader.view === 'verses' ? (
+            <>
+              <div className="pg-pop-size">
+                <button className="press" style={{ fontSize: 16 }} disabled={reader.verseSize === VERSE_SIZES[0]} onClick={() => setReader({ verseSize: VERSE_SIZES[VERSE_SIZES.indexOf(reader.verseSize) - 1] })} aria-label="Smaller text">
+                  A
+                </button>
+                <span className="pg-pop-dots" aria-label={`Text size ${VERSE_SIZES.indexOf(reader.verseSize) + 1} of ${VERSE_SIZES.length}`}>
+                  {VERSE_SIZES.map((n) => (
+                    <i key={n} className={n === reader.verseSize ? 'on' : ''} />
+                  ))}
+                </span>
+                <button className="press" style={{ fontSize: 24 }} disabled={reader.verseSize === VERSE_SIZES[VERSE_SIZES.length - 1]} onClick={() => setReader({ verseSize: VERSE_SIZES[VERSE_SIZES.indexOf(reader.verseSize) + 1] })} aria-label="Larger text">
+                  A
+                </button>
+              </div>
+              <label className="rd-row">
+                {t('Meaning')}
+                <select value={reader.meaning} onChange={(e) => setReader({ meaning: e.target.value })}>
+                  <option value="">{t('Off')}</option>
+                  {TRANSLATIONS.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          ) : qfEd ? (
             <p className="pg-credit pg-size-note">
               The printed page always fills the screen.{' '}
-              <button className="pg-size-go press" onClick={() => setScript('amiri')}>
-                For larger text, use Classic
+              <button className="pg-size-go press" onClick={() => setReader({ view: 'verses' })}>
+                For larger text, use Large ayahs
               </button>
             </p>
           ) : (
@@ -1055,6 +1038,25 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
             </button>
           </div>
           )}
+          <div className="rd-row">
+            <span id="rd-focus">{t('Dim all but the line being read')}</span>
+            <button className="rd-switch" role="switch" aria-checked={reader.focus} aria-labelledby="rd-focus" onClick={() => setReader({ focus: !reader.focus })} />
+          </div>
+          {mode !== 'read' && (
+            <div className="rd-row">
+              <span id="rd-colours">{t('Colour mistakes on the page')}</span>
+              <button
+                className="rd-switch"
+                role="switch"
+                aria-checked={colours}
+                aria-labelledby="rd-colours"
+                onClick={() => {
+                  localStorage.setItem(COLOURS_KEY, colours ? '0' : '1')
+                  setColours(!colours)
+                }}
+              />
+            </div>
+          )}
           <button
             className={`pg-auto press${auto ? ' on' : ''}`}
             aria-pressed={auto}
@@ -1063,7 +1065,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
               setAuto(!auto)
             }}
           >
-            Automatic: cream by day, dark at night
+            {t('Automatic: cream by day, dark at night')}
           </button>
           <div className="pg-papers" role="group" aria-label="Page colour">
             {PAPERS.map((x) => (
@@ -1080,7 +1082,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
                 <span className="pg-swatch press" style={{ background: x.bg, color: x.ink }} aria-hidden="true">
                   ب
                 </span>
-                {x.label}
+                {t(x.label)}
               </button>
             ))}
           </div>
@@ -1088,132 +1090,106 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
       )}
 
       {mode !== 'read' && (
-        <div className="pg-ctl">
-          {status ? (
-            <p className={`pg-note pg-status${!voice.error && !away && voice.phase === 'idle' ? ' pg-hint' : ''}`} role="status">
-              {status}
-            </p>
-          ) : (
-            summary ? (
-              <span className="pg-note pg-done pg-summary" role="status">
-                <b>
-                  {pages} {pages === 1 ? 'page' : 'pages'} · {totalWords} words · {accuracy}% right · {Math.max(1, Math.round(listened.current.ms / 60000))} min
-                </b>
-                {worst ? (
-                  <span>
-                    {mode === 'hifz' ? 'Recite again from' : 'Hear'}:{' '}
-                    {slipAyahs.slice(0, 4).map((r) => (
-                      <button key={r} className="pg-hear" onClick={() => practise(r)}>
-                        {r}
-                      </button>
-                    ))}
-                  </span>
-                ) : (
-                  <span>No slips this session.</span>
-                )}
-                <button className="press" onClick={() => setSummary(false)}>
-                  Done
-                </button>
-              </span>
+        <footer className="rd-foot">
+          <div className="rd-info">
+            {warning ? (
+              <p className="warn" role="alert">
+                {warning}
+              </p>
+            ) : voice.phase === 'idle' && voice.stored === false ? (
+              <p role="status">{t('Tap the microphone to get voice following, a 48 MB download, once. Your voice stays on this phone.')}</p>
+            ) : voice.phase === 'loading' ? (
+              <p role="status">{voice.cached || !voice.progress ? t('Getting voice following ready…') : t('Downloading voice following: {n}%', { n: Math.round(voice.progress * 100) })}</p>
             ) : testFrom && !recited ? (
-              <p className="pg-note" role="status">
-                Test: the text stops at {testFrom}. Recite on from there.
-              </p>
+              <p role="status">{t('Test: the text stops at {ref}. Recite on from there.', { ref: testFrom })}</p>
             ) : done ? (
-              <p className="pg-note pg-done" role="status">
+              <p role="status">
                 {slipped.length
-                  ? `Page ${shownPage} done, ${accuracy}% right. Tap a red word to see what slipped.`
-                  : `Page ${shownPage} done without a mistake.${streak.now > 1 ? ` ${streak.now} pages in a row${streak.best > streak.now ? `, best ${streak.best}` : ', your best'}.` : ''}`}
+                  ? t('Page finished. Tap a red word to see what slipped.')
+                  : `${t('Page finished without a mistake.')}${streak.now > 1 ? ` ${streak.now} pages in a row${streak.best > streak.now ? `, best ${streak.best}` : ', your best'}.` : ''}`}
               </p>
-            ) : !colours && slipped.length ? (
-              <p className="pg-note">
-                {slipped.length} {slipped.length === 1 ? 'mistake is' : 'mistakes are'} not coloured. Tap the pen to show them on the page.
-              </p>
-            ) : note && <p className="pg-note">{mode === 'recite' ? (pageSurahs.length > 1 ? `Following ${meta(followed).nameEn}, then the next surah. Tap a word to recite another surah on this page.` : 'Recite from any ayah on this page. The words follow your voice.') : 'Recite from memory and each word appears as you say it. Or tap the page for the next word.'}</p>
-          )}
-          <div className={`pg-ctl-row${listening ? ' listening' : ''}`}>
-            <div className="pg-ctl-tools">
-              <div className="pg-ctl-stats">
-                <span className="pg-chip" aria-label={`${totalMistakes} ${totalMistakes === 1 ? 'mistake' : 'mistakes'} this session`}>
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 3a8 8 0 0 0-8 8c0 2.4 1 4.2 2.6 5.6V21h7v-2.5h2.2a2 2 0 0 0 2-2V14l2-.6-1.6-3.2A8 8 0 0 0 12 3z" />
-                    <path d="m8.8 10.6 2 2 3.6-3.8" />
-                  </svg>
-                  <span key={totalMistakes} className={totalMistakes ? 'pg-tick' : undefined}>
-                    {totalMistakes}
-                  </span>
-                </span>
-                <span className="pg-chip" aria-label={`${perPage} mistakes a page, ${accuracy}% accurate`}>
-                  {perPage} /pg
-                  <i aria-hidden="true" />
-                  <span key={accuracy} className={accuracy < 100 ? 'pg-tick' : undefined}>
-                    {accuracy}%
-                  </span>
-                </span>
-              </div>
-              <div className="pg-ctl-btns">
-                <a className="pg-round press" href={`#/2/mushaf/${page}`} aria-label="Read in the Mushaf" title="Read in the Mushaf">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" />
-                  </svg>
-                </a>
-                <a
-                  className={`pg-round press${peek ? ' on' : ''}`}
-                  href={mode === 'recite' ? `#/2/hifz/${page}` : `#/2/recite/${page}`}
-                  aria-label={mode === 'recite' ? 'Hide the text' : 'Show the text. Hold to peek.'}
-                  title={mode === 'recite' ? 'Hide the text' : 'Tap to show the text, hold to peek'}
-                  onPointerDown={() => {
-                    if (mode !== 'hifz') return
-                    peeked.current = false
-                    peekTimer.current = window.setTimeout(() => {
-                      peeked.current = true
+            ) : (
+              <button className="rd-place press" onClick={() => setGoTo(true)} aria-label={`${name}, page ${shownPage}. Go to another surah, juz, page or bookmark`}>
+                {name} <span>· {t('page {n}', { n: shownPage })}</span>
+              </button>
+            )}
+            {(recited > 0 || totalMistakes > 0) && (
+              <span className={`rd-count${totalMistakes ? ' has' : ''}`} aria-label={`${totalMistakes} ${totalMistakes === 1 ? 'mistake' : 'mistakes'} this session, ${accuracy}% right`}>
+                <b key={totalMistakes} className={totalMistakes ? 'pg-tick' : undefined}>
+                  {totalMistakes === 1 ? t('{n} mistake', { n: 1 }) : t('{n} mistakes', { n: totalMistakes })}
+                </b>{' '}
+                · {accuracy}%
+              </span>
+            )}
+          </div>
+          <div className="rd-ctl">
+            <div>
+              <button className="rd-btn press" onClick={startOver} disabled={!recited && !keys.some((k) => shown.has(k))} aria-label="Start this page over" title="Start this page over">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6" />
+                  <path d="M4 4v4.6h4.6" />
+                </svg>
+              </button>
+            </div>
+            <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={() => passage && void voice.toggle(passage)} flowRef={(el) => (voice.levelEl.current = el)} />
+            <div>
+              {mode === 'hifz' ? (
+                <>
+                  <button className="rd-btn press" onClick={nextLine} disabled={keys.every((k) => shownAll?.has(k))} aria-label="Show the next line" title="Show the next line">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 6h16M12 10v9M8 15.5l4 3.5 4-3.5" />
+                    </svg>
+                  </button>
+                  <button
+                    className={`rd-btn press${peek ? ' on' : ''}`}
+                    aria-label="Hold to see the page"
+                    title="Hold to see the page"
+                    aria-pressed={peek}
+                    onPointerDown={(e) => {
+                      e.currentTarget.setPointerCapture(e.pointerId)
                       setPeek(true)
-                    }, 280)
-                  }}
-                  onPointerUp={endPeek}
-                  onPointerLeave={endPeek}
-                  onPointerCancel={endPeek}
-                  onContextMenu={(e) => e.preventDefault()}
-                  onClick={(e) => {
-                    // A hold was a peek, not a tap: stay in Hifz.
-                    if (peeked.current) e.preventDefault()
-                    peeked.current = false
-                  }}
-                >
-                  {mode === 'recite' ? (
-                    <EyeOffIcon />
-                  ) : (
+                    }}
+                    onPointerUp={() => setPeek(false)}
+                    onPointerCancel={() => setPeek(false)}
+                    onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && setPeek(true)}
+                    onKeyUp={() => setPeek(false)}
+                    onBlur={() => setPeek(false)}
+                    onContextMenu={(e) => e.preventDefault()}
+                  >
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
                       <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
                       <circle cx="12" cy="12" r="3" />
                     </svg>
-                  )}
+                  </button>
+                </>
+              ) : (
+                <a className="rd-btn press" href={`#/2/hifz/${page}`} aria-label="Hide the text and recite from memory" title="Hide the text">
+                  <EyeOffIcon />
                 </a>
-                <button
-                  className={`pg-round press${colours ? ' on' : ''}`}
-                  aria-pressed={colours}
-                  aria-label="Colour mistakes on the page"
-                  title={colours ? 'Mistakes are coloured. Tap to stop colouring them.' : 'Mistakes are not coloured. Tap to colour them.'}
-                  onClick={() => {
-                    localStorage.setItem(COLOURS_KEY, colours ? '0' : '1')
-                    setColours(!colours)
-                  }}
-                >
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="m14.5 4.5 5 5-7.5 7.5H7v-5zM7 17l-2.5 2.5H9" />
-                    {!colours && <path d="M3.5 3.5l17 17" />}
-                  </svg>
-                </button>
-                <button className="pg-round press" onClick={startOver} disabled={!recited && !keys.some((k) => shown.has(k))} aria-label="Start this page over" title="Start this page over">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6" />
-                    <path d="M4 4v4.6h4.6" />
-                  </svg>
-                </button>
-              </div>
+              )}
             </div>
-            <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={() => passage && void voice.toggle(passage)} flowRef={(el) => (voice.levelEl.current = el)} />
           </div>
+        </footer>
+      )}
+      {summary && mode !== 'read' && (
+        <div className="rd-card" role="dialog" aria-label="This session">
+          <h2>{t('{n}% right', { n: accuracy })}</h2>
+          <p>
+            {pages} {pages === 1 ? 'page' : 'pages'}, {totalWords} words, {totalMistakes} {totalMistakes === 1 ? 'mistake' : 'mistakes'}, {Math.max(1, Math.round(listened.current.ms / 60000))} min.
+            {worst ? ` ${mode === 'hifz' ? t('Recite again from:') : t('Hear it:')}` : ` ${t('No slips this session.')}`}
+          </p>
+          {worst && (
+            <div className="rd-chips">
+              {slipAyahs.slice(0, 4).map((r) => (
+                <button key={r} className="press" onClick={() => practise(r)}>
+                  {r}
+                </button>
+              ))}
+            </div>
+          )}
+          <button className="rd-main press" onClick={() => setSummary(false)}>
+            {t('Done')}
+          </button>
         </div>
       )}
     </div>

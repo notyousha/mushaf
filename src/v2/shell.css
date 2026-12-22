@@ -877,12 +877,6 @@ a.h-count {
   background: #101114;
   color: #eee8dd;
 }
-.pg-page {
-  padding: calc(env(safe-area-inset-top) + 86px) 18px calc(env(safe-area-inset-bottom) + 120px);
-  max-width: 520px;
-  margin: 0 auto;
-  touch-action: pan-y;
-}
 .pglass {
   position: relative;
   background: rgba(252, 248, 240, 0.62);
@@ -902,319 +896,11 @@ a.h-count {
   mask-composite: exclude;
   pointer-events: none;
 }
-.pg-bar {
-  position: fixed;
-  top: calc(env(safe-area-inset-top) + 18px);
-  left: 14px;
-  right: 14px;
-  max-width: 532px;
-  margin: 0 auto;
-  height: 50px;
-  border-radius: 25px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 4px;
-  z-index: 5;
-  color: #3a3026;
-}
-.pg-night .pg-bar {
-  color: #e6e0d6;
-}
-.pg-ico {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 22px;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-.pg-title {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.15;
-  min-width: 0;
-}
-.pg-title b {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--paper-ink);
-}
-.pg-night .pg-title b {
-  color: #eee8dd;
-}
-.pg-title span {
-  font-size: 12px;
-  color: var(--paper-ink-2);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.pg-night .pg-title span {
-  color: var(--ink-sub);
-}
-.pg-title em {
-  font-style: normal;
-}
-.k-mistake {
-  color: var(--mistake);
-}
-.k-tajweed {
-  color: #965600;
-}
-.k-harakat {
-  color: var(--harakat);
-}
-.k-unsure {
-  color: #6b655c;
-}
 .pg-live {
   width: 6px;
   height: 6px;
   border-radius: 3px;
   background: #3a3026;
-}
-.pg-tools {
-  position: fixed;
-  bottom: calc(env(safe-area-inset-bottom) + 30px);
-  left: 50%;
-  transform: translateX(-50%);
-  height: 58px;
-  border-radius: 29px;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0 6px;
-  z-index: 5;
-  color: #2e261d;
-}
-.pg-tool {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 24px;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-.pg-aa {
-  font: 22px var(--font-serif);
-}
-.pg-recite {
-  height: 44px;
-  border-radius: 22px;
-  padding: 0 16px 0 12px;
-  margin-left: 4px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  background: var(--paper-ink);
-  color: var(--paper);
-  font-size: 15px;
-  font-weight: 500;
-}
-.pg-pill {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(env(safe-area-inset-bottom) + 34px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  z-index: 5;
-  pointer-events: none;
-}
-.pg-pill > * {
-  pointer-events: auto;
-}
-.pg-note {
-  max-width: 300px;
-  margin: 0 0 10px;
-  padding: 8px 14px;
-  border-radius: 16px;
-  font-size: 12px;
-  line-height: 1.4;
-  text-align: center;
-  color: var(--paper-ink-2);
-  background: rgba(245, 239, 228, 0.82);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  animation: pg-note 4.5s ease both;
-}
-@keyframes pg-note {
-  0% {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  8%,
-  85% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-.pg-night .pg-note {
-  color: var(--ink-sub);
-  background: rgba(16, 17, 20, 0.82);
-}
-.pg-restart {
-  position: fixed;
-  right: 20px;
-  bottom: calc(env(safe-area-inset-bottom) + 46px);
-  height: 40px;
-  border-radius: 20px;
-  border: 0;
-  padding: 0 14px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #cfc8bd;
-  font: 500 14px var(--font-ui);
-  cursor: pointer;
-  z-index: 6;
-}
-.pg-restart:disabled {
-  opacity: 0.4;
-}
-
-/* Middle-ayah challenge */
-.ch {
-  min-height: 100dvh;
-  background: radial-gradient(90% 50% at 50% 30%, #18202a, var(--bg) 70%);
-  padding-bottom: calc(env(safe-area-inset-bottom) + 110px);
-}
-.ch-head {
-  padding: calc(env(safe-area-inset-top) + 18px) 20px 0;
-}
-.ch-head .h-eyebrow {
-  display: block;
-  margin-top: 6px;
-  letter-spacing: 0.14em;
-}
-.ch-head h1 {
-  margin: 4px 0 14px;
-  font: 400 34px/1.1 var(--font-serif);
-}
-.ch-chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.ch-chip {
-  height: 36px;
-  border-radius: 18px;
-  padding: 0 14px;
-  border: 0;
-  background: rgba(var(--fg-rgb), 0.08);
-  color: #dad3c8;
-  font: 500 14px var(--font-ui);
-  cursor: pointer;
-}
-.ch-chip.on {
-  background: var(--ink);
-  color: var(--on-ink, #15120c);
-}
-.ch-card {
-  margin: 28px 16px 0;
-  padding: 26px 22px 22px;
-}
-.ch-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--ink-sub);
-}
-.ch-ayah {
-  margin: 18px 0 0;
-  font: 25px/2.05 var(--font-quran);
-  text-align: justify;
-  color: var(--ink);
-}
-.ch-num {
-  display: inline-grid;
-  place-items: center;
-  min-width: 28px;
-  height: 28px;
-  border-radius: 14px;
-  border: 1px solid rgba(216, 197, 158, 0.5);
-  font: 14px/1 var(--font-ar);
-  color: var(--accent);
-  vertical-align: middle;
-}
-.ch-rule {
-  height: 1px;
-  background: rgba(var(--fg-rgb), 0.08);
-  margin: 18px 0;
-}
-.ch-ask,
-.ch-done {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
-  color: #dad3c8;
-}
-.ch-rate {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
-}
-.ch-rate button,
-.ch-again {
-  flex: 1;
-  height: 44px;
-  border-radius: 22px;
-  border: 0;
-  background: rgba(var(--fg-rgb), 0.1);
-  color: var(--ink);
-  font: 500 14px var(--font-ui);
-  cursor: pointer;
-}
-.ch-rate button.on,
-.ch-again {
-  background: var(--accent);
-  color: #17140e;
-}
-.ch-again {
-  margin-top: 14px;
-  width: 100%;
-}
-.ch-actions {
-  position: fixed;
-  left: 16px;
-  right: 16px;
-  bottom: calc(env(safe-area-inset-bottom) + 30px);
-  max-width: 528px;
-  margin: 0 auto;
-  display: flex;
-  gap: 10px;
-}
-.ch-recite,
-.ch-show {
-  flex: 1;
-  height: 58px;
-  border-radius: 29px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font: 500 16px var(--font-ui);
-}
-.ch-show {
-  border: 0;
-  background: var(--ink);
-  color: var(--on-ink, #15120c);
-  cursor: pointer;
-}
-.ch-show:disabled {
-  opacity: 0.5;
 }
 
 /* Browse: reciters, a reciter's surahs, one surah's recordings, search */
@@ -1617,13 +1303,6 @@ a.h-count {
 .pg-dim .pglass::before {
   background: linear-gradient(140deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.08) 35%, rgba(255, 255, 255, 0.02) 70%, rgba(255, 255, 255, 0.12));
 }
-.pg-dim .pg-bar,
-.pg-dim .pg-tools {
-  color: var(--paper-ink);
-}
-.pg-dim .pg-note {
-  background: rgba(40, 40, 44, 0.82);
-}
 /* On a dark page (and always in Hifz) the lens is dark glass with a bright rim, so white ink reads inside it. */
 .pg-dim .bubble,
 .pg-night .bubble {
@@ -1767,31 +1446,6 @@ a.h-count {
 .shell.docked.has-mini::after {
   height: calc(env(safe-area-inset-bottom) + 200px);
 }
-/* And under the Mushaf's floating bars, in the page's own colour. */
-.pg-mode-read::after,
-.pg-mode-recite::after {
-  content: '';
-  position: fixed;
-  left: -40px;
-  right: -40px;
-  bottom: 0;
-  height: calc(env(safe-area-inset-bottom) + 110px);
-  z-index: 4;
-  pointer-events: none;
-  background: linear-gradient(to top, var(--paper) 30%, transparent);
-}
-.pg-mode-read::before,
-.pg-mode-recite::before {
-  content: '';
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: calc(env(safe-area-inset-top) + 84px);
-  z-index: 4;
-  pointer-events: none;
-  background: linear-gradient(to bottom, var(--paper) 40%, transparent);
-}
 /* The page panel holds text and controls: the thicker material, so the page never reads through it. */
 /* Solid, as in Apple Books' theme panel: a see-through panel let the Quran text read through its controls.
    Lifted a touch off the page so it still reads as a layer above it. */
@@ -1854,26 +1508,6 @@ a.h-count {
 }
 .fd-note {
   margin: calc(var(--s-3) * -1) 0 var(--s-3);
-}
-
-/* Recognition status (downloading, ready, errors): stays until the state changes, unlike the passing hint. */
-.pg-note.pg-status {
-  animation: none;
-  /* A note over the page never swallows a tap meant for the word under it. */
-  pointer-events: none;
-}
-/* The one-off download hint has been read after a few seconds; it fades so the lines under it come back. */
-.pg-note.pg-status.pg-hint {
-  animation: pg-hint 9s ease both;
-}
-@keyframes pg-hint {
-  0% { opacity: 0; translate: 0 6px; }
-  5%, 85% { opacity: 1; translate: none; }
-  100% { opacity: 0; visibility: hidden; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pg-note.pg-status.pg-hint { animation-name: pg-hint-fade; }
-  @keyframes pg-hint-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 }
 
 /*
@@ -2026,113 +1660,6 @@ a.h-count {
   .pg-why { animation: none; }
 }
 
-/* Page turns move the page only: the bars and buttons over it hold still. */
-.pg-bar { view-transition-name: pg-bar; }
-.pg-tools { view-transition-name: pg-tools; }
-.pg-ctl { view-transition-name: pg-pill; }
-
-/* Recite and hifz: the session's counts and the page's tools at the left, the microphone at the right. */
-.pg-ctl {
-  position: fixed;
-  z-index: 5;
-  left: 0;
-  right: 0;
-  bottom: calc(env(safe-area-inset-bottom) + 18px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0 14px;
-  pointer-events: none;
-}
-.pg-ctl > *,
-.pg-ctl-row > * {
-  pointer-events: auto;
-}
-.pg-ctl-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  max-width: 532px;
-  pointer-events: none;
-}
-.pg-ctl-tools {
-  display: grid;
-  gap: 10px;
-}
-.pg-ctl-stats,
-.pg-ctl-btns {
-  display: flex;
-  gap: 8px;
-}
-.pg-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 16px;
-  font: 500 14px var(--font-ui);
-  font-variant-numeric: tabular-nums;
-  color: var(--paper-ink);
-  background: color-mix(in srgb, var(--paper) 80%, var(--paper-ink) 10%);
-}
-.pg-chip i {
-  align-self: stretch;
-  width: 1px;
-  margin: 7px 2px;
-  background: currentColor;
-  opacity: 0.3;
-}
-.pg-round {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  color: var(--paper-ink);
-  background: color-mix(in srgb, var(--paper) 80%, var(--paper-ink) 10%);
-  cursor: pointer;
-}
-/* On is filled in the mistake colour: a thin ring was too easy to miss, and with it off nothing on the page turns red. */
-.pg-round.on {
-  color: #fff;
-  background: var(--mistake);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--mistake) 45%, transparent);
-}
-.pg-round:disabled {
-  cursor: default;
-}
-/* Dimmed by its icon only: the button itself stays solid, so the page never shows through it. */
-.pg-round:disabled svg {
-  opacity: 0.35;
-}
-.pg-ctl .listen-pill {
-  flex: none;
-  width: 124px;
-}
-
-/* Room under the last line for the taller recite and hifz bar, with the page's colour fading in beneath it. */
-.pg-mode-recite .pg-page,
-.pg-mode-hifz .pg-page {
-  --pg-bottom: 140px;
-  padding-bottom: calc(env(safe-area-inset-bottom) + 140px);
-}
-.pg-mode-recite::after,
-.pg-mode-hifz::after {
-  content: '';
-  position: fixed;
-  left: -40px;
-  right: -40px;
-  bottom: 0;
-  z-index: 4;
-  pointer-events: none;
-  background: linear-gradient(to top, var(--paper) 55%, transparent);
-  height: calc(env(safe-area-inset-bottom) + 150px);
-}
-
 /* The card leaves the way it came, quicker than it arrived. */
 .pg-why.out {
   pointer-events: none;
@@ -2149,29 +1676,9 @@ a.h-count {
 @keyframes pg-tick {
   from { transform: scale(1.4); color: var(--mistake); }
 }
-.pg-round {
-  transition:
-    background-color 240ms ease,
-    color 240ms ease,
-    box-shadow 240ms ease,
-    transform var(--dur-press) var(--spring-press);
-}
 @media (prefers-reduced-motion: reduce) {
   .pg-why.out { animation: none; opacity: 0; }
   .pg-tick { animation: none; }
-}
-
-/* The page is finished: the note arrives with a soft rise and a warm edge, once. */
-.pg-note.pg-done {
-  color: var(--paper-ink);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent, #c9a96e) 55%, transparent), 0 6px 22px color-mix(in srgb, var(--accent, #c9a96e) 28%, transparent);
-  animation: pg-done 600ms var(--spring-move) both;
-}
-@keyframes pg-done {
-  from { opacity: 0; transform: translateY(10px) scale(0.96); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pg-note.pg-done { animation: none; }
 }
 
 /* The year that is playing: its timeline dot becomes three moving bars while the sound plays. */
@@ -2275,11 +1782,6 @@ a.h-count {
     -webkit-touch-callout: none;
   }
 }
-.pg-round {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
-}
 .pg-ayah-text {
   max-height: 40vh;
   overflow-y: auto;
@@ -2382,38 +1884,6 @@ button.fd-clear {
     max-width: none;
     gap: calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw) + 32px);
   }
-  .pg-bar,
-  .pg-ctl {
-    left: calc(env(viewport-segment-left 1 0, 50vw) + 14px);
-    right: 14px;
-  }
-  .pg-tools {
-    left: calc((env(viewport-segment-left 1 0, 50vw) + 100vw) / 2);
-  }
-}
-
-/* The session summary, in the note's place above the bar. */
-.pg-summary {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  max-width: 320px;
-}
-.pg-summary b {
-  font-weight: 600;
-}
-.pg-summary button {
-  margin-top: 6px;
-  height: 36px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--paper-ink);
-  color: var(--paper);
-  font: 600 14px var(--font-ui);
-  cursor: pointer;
-  pointer-events: auto;
 }
 
 /* Home: today's practice. A ring toward the daily goal, the weakest ayahs, and a test from a finished page. */
@@ -2480,21 +1950,6 @@ button.fd-clear {
 .pg-auto.on {
   background: var(--paper-ink);
   color: var(--paper);
-}
-
-/* The page title opens Go to. */
-.pg-title-go {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  max-width: 100%;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  padding: 0;
 }
 .gt-page {
   display: flex;
@@ -2650,8 +2105,7 @@ button.fd-clear {
 .mm-cell.slip {
   background: rgba(var(--fg-rgb), 0.2);
 }
-.h-maplink,
-.pg-summary .pg-hear {
+.h-maplink {
   all: unset;
   color: var(--accent);
   font: inherit;
@@ -2660,8 +2114,7 @@ button.fd-clear {
   text-underline-offset: 3px;
   pointer-events: auto;
 }
-.h-maplink:focus-visible,
-.pg-summary .pg-hear:focus-visible {
+.h-maplink:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -2774,27 +2227,6 @@ button.fd-clear {
   .pl-ayah-text {
     animation: none;
   }
-}
-
-/* Back to the reciter: above the tools, when the reader has turned away from the page being recited. */
-.pg-back {
-  position: fixed;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 92px);
-  transform: translateX(-50%);
-  z-index: 6;
-  height: 40px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 20px;
-  color: var(--paper-ink);
-  font: 600 14px var(--font-ui);
-  cursor: pointer;
-  white-space: nowrap;
-  animation: pg-back 380ms var(--spring-move) both;
-}
-.pg-back:active {
-  transform: translateX(-50%) scale(0.96);
 }
 @keyframes pg-back {
   from {
@@ -2974,15 +2406,6 @@ button.fd-clear {
 .h-day,
 .sh-mini {
   --press-scale: 0.975;
-}
-
-/* Review fixes, 10 December (apple-design pass). */
-
-/* The status note floats over the page's last lines: it reads as its own layer, not as a smudge over the text. */
-.pg-note {
-  font-size: 13px;
-  background: rgba(250, 246, 238, 0.95);
-  box-shadow: 0 0 0 0.5px rgba(60, 45, 20, 0.14), 0 6px 18px rgba(40, 30, 10, 0.12);
 }
 
 /* Rows that open another screen carry a disclosure chevron; rows that play in place do not. */
@@ -3263,40 +2686,6 @@ html.is-native .shell .sh-main {
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--native-bottom, 0px));
 }
 
-/* Tap the page and read with nothing else on screen (Apple Books): the bars glide off on the
-   sheet spring and come back the same way. `translate` stacks on .pg-tools' own centring transform. */
-.pg-bar,
-.pg-tools {
-  transition:
-    translate var(--dur-sheet) var(--spring-sheet),
-    opacity 220ms ease,
-    visibility 0s;
-}
-.is-bare .pg-bar,
-.is-bare .pg-tools {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    translate 380ms cubic-bezier(0.4, 0, 0.9, 0.4),
-    opacity 200ms ease 120ms,
-    visibility 0s 380ms;
-}
-.is-bare .pg-bar {
-  translate: 0 calc(-100% - 24px - env(safe-area-inset-top));
-}
-.is-bare .pg-tools {
-  translate: 0 calc(100% + 36px + env(safe-area-inset-bottom));
-}
-@media (prefers-reduced-motion: reduce) {
-  .pg-bar,
-  .pg-tools,
-  .is-bare .pg-bar,
-  .is-bare .pg-tools {
-    translate: none;
-  }
-}
-
 /* iOS's grabbable scroll indicator (ScrollThumb.tsx): a thin bar while a long page moves,
    a glass capsule once pressed. The hit area is wider than the bar it draws. */
 .sthumb {
@@ -3367,16 +2756,6 @@ html.is-native .shell .sh-main {
   }
 }
 
-/* Hifz and Recite under 360 px: four round tools and the microphone pill do not fit one row (the
-   pill ran 30 px off a zoomed iPhone SE). The pill wraps onto a line of its own above, still on the right. */
-@media (max-width: 359px) {
-  .pg-ctl-row {
-    flex-wrap: wrap-reverse;
-    justify-content: flex-end;
-    row-gap: 10px;
-  }
-}
-
 /* In place of the size buttons on a printed page: why, and the way to larger text. */
 .pg-size-note {
   margin: 6px 8px 8px;
@@ -3391,29 +2770,6 @@ html.is-native .shell .sh-main {
   font: 600 13px/32px var(--font-ui);
   color: inherit;
   background: color-mix(in srgb, currentColor 12%, transparent);
-}
-
-/* The Mushaf keeps the tab bar (owner, 10 Dec): the page's own tools and its last lines sit above it. */
-.shell.on-page .pg-tools,
-.shell.on-page .pg-ctl {
-  bottom: calc(env(safe-area-inset-bottom) + 90px);
-}
-.shell.on-page .pg-page {
-  --pg-bottom: 160px;
-  padding-bottom: calc(env(safe-area-inset-bottom) + 160px);
-}
-.shell.on-page .pg-mode-recite .pg-page,
-.shell.on-page .pg-mode-hifz .pg-page {
-  --pg-bottom: 214px;
-  padding-bottom: calc(env(safe-area-inset-bottom) + 214px);
-}
-/* Narrow phones put the microphone on its own line above the tools. */
-@media (max-width: 359px) {
-  .shell.on-page .pg-mode-recite .pg-page,
-  .shell.on-page .pg-mode-hifz .pg-page {
-    --pg-bottom: 280px;
-    padding-bottom: calc(env(safe-area-inset-bottom) + 280px);
-  }
 }
 /* Tap to read: the tab bar goes down with the page's tools and comes back with them. */
 .shell.on-page .sh-dock {
@@ -3463,47 +2819,6 @@ html.is-native .shell .sh-main {
   box-shadow:
     inset 1px 1px 0 rgba(255, 255, 255, calc(0.7 + 0.3 * var(--lift))),
     0 calc(10px * var(--lift)) calc(24px * var(--lift)) rgba(60, 44, 20, calc(0.25 * var(--lift)));
-}
-
-/* Listening (the owner's reference video): the tools blur away and the pill glides to the middle of the
-   bar, a little wider; stopping brings the tools back and the pill home. cqw is the row's own width. */
-.pg-ctl-row {
-  container-type: inline-size;
-}
-.pg-ctl-tools {
-  transition:
-    opacity 260ms ease,
-    filter 320ms ease,
-    scale var(--dur-sheet) var(--spring-sheet);
-}
-.pg-ctl-row.listening .pg-ctl-tools {
-  opacity: 0;
-  filter: blur(8px);
-  scale: 0.9;
-  pointer-events: none;
-}
-.pg-ctl .listen-pill {
-  transition:
-    translate var(--dur-sheet) var(--spring-sheet),
-    width var(--dur-sheet) var(--spring-sheet),
-    scale var(--dur-press) var(--spring-press);
-}
-.pg-ctl-row.listening .listen-pill {
-  width: 170px;
-  translate: calc(85px - 50cqw) 0;
-}
-[dir='rtl'] .pg-ctl-row.listening .listen-pill {
-  translate: calc(50cqw - 85px) 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pg-ctl-tools,
-  .pg-ctl .listen-pill {
-    transition: opacity 200ms ease;
-  }
-  .pg-ctl-tools {
-    filter: none !important;
-    scale: none !important;
-  }
 }
 
 /* A sheet of settings is read, not glanced at: the thick material, so photos behind never cross its labels
@@ -3571,33 +2886,8 @@ html.is-native .shell .sh-main {
   .shell.on-page .pg {
     padding-left: var(--rail);
   }
-  .shell.on-page .pg-bar {
-    left: calc(var(--rail) + 14px);
-  }
-  .shell.on-page .pg-tools,
   .shell.on-page .pg-pop {
     left: calc(50% + var(--rail) / 2);
-  }
-  .shell.on-page .pg-tools {
-    bottom: calc(env(safe-area-inset-bottom) + 24px);
-  }
-  .shell.on-page .pg-ctl {
-    left: var(--rail);
-    bottom: calc(env(safe-area-inset-bottom) + 16px);
-  }
-  .shell.on-page .pg-page {
-    --pg-bottom: 110px;
-    padding-bottom: calc(env(safe-area-inset-bottom) + 110px);
-  }
-  .shell.on-page .pg-mode-recite .pg-page,
-  .shell.on-page .pg-mode-hifz .pg-page {
-    --pg-bottom: 140px;
-    padding-bottom: calc(env(safe-area-inset-bottom) + 140px);
-  }
-  /* A phone on its side has room for about 200 pt of page: fifteen lines there are too small to read, so
-     the printed page keeps a readable height and scrolls, as Books does on its side. */
-  .shell.on-page .qf {
-    --qf-h: max(540px, calc(100dvh - env(safe-area-inset-top) - 86px - env(safe-area-inset-bottom) - var(--pg-bottom, 120px)));
   }
 }
 
@@ -3643,9 +2933,6 @@ html[data-v2-theme='light'] .v2 .h-mark {
 html[data-v2-theme='light'] .v2 .pl {
   background: radial-gradient(120% 70% at 50% 18%, #ead8b0 0%, #f0e6d2 55%, var(--bg) 100%);
 }
-html[data-v2-theme='light'] .v2 .ch {
-  background: radial-gradient(90% 50% at 50% 30%, #e9e2d3, var(--bg) 70%);
-}
 
 /* Recite, Hifz and Challenge: one tab, three modes (ReciteModes.tsx). The current mode is a tinted pill. */
 .rm-seg {
@@ -3676,20 +2963,6 @@ html[data-v2-theme='light'] .v2 .ch {
   background: color-mix(in srgb, currentColor 16%, transparent);
   font-weight: 650;
   opacity: 1;
-}
-.pg-title .rm-seg {
-  margin-bottom: 3px;
-  color: var(--paper-ink);
-}
-.pg-night .pg-title .rm-seg {
-  color: #eee8dd;
-}
-.ch-head .rm-seg {
-  display: grid;
-  width: fit-content;
-  margin-top: 10px;
-  margin-bottom: 14px;
-  color: var(--ink);
 }
 
 /* Player, Round 5: the artwork follows a horizontal drag, the next surah's name peeking at the edge. */
@@ -4052,9 +3325,6 @@ html[data-v2-theme='light'] .sh-sheet.g-B {
 /* With the ayah stage the artwork gives up height, so the controls stay above the bar on a phone. */
 .pl:has(.pl-ayah) .pl-art {
   width: min(250px, 64vw, 27svh);
-}
-.pg-summary .pg-hear + .pg-hear {
-  margin-inline-start: 10px;
 }
 /* Memory calendar, Round 7: the last four weeks by Hijri day, then the 604 pages; due pages carry a ring. */
 .mm-cal {

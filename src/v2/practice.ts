@@ -30,6 +30,46 @@ const subscribe = (f: () => void) => {
 }
 const today = () => new Date().toLocaleDateString('en-CA')
 
+/**
+ * The days the reader opened the Quran here: a page read in order or recited, an exam question answered, a surah
+ * heard to its end. As "2026-12-22", oldest first. Days before this was kept come from the pages' own records.
+ */
+const DAYS_KEY = lsKey('v2-days')
+export function activeDays(): string[] {
+  const days = new Set(read<string[]>(DAYS_KEY, []))
+  for (const m of Object.values(pageMemory())) days.add(new Date(m.at).toLocaleDateString('en-CA'))
+  return [...days].sort()
+}
+export function markToday() {
+  const days = read<string[]>(DAYS_KEY, [])
+  if (days.includes(today())) return
+  localStorage.setItem(DAYS_KEY, JSON.stringify([...days, today()].slice(-800)))
+  changed()
+}
+const before = (day: string, n: number) => {
+  const [y, m, d] = day.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d - n)).toISOString().slice(0, 10)
+}
+/** Days in a row up to now (today still counts as open until it ends), and the longest run there has been. */
+export function dayStreak(days: string[], now = today()): { now: number; best: number } {
+  const has = new Set(days)
+  let run = 0
+  for (let d = has.has(now) ? now : before(now, 1); has.has(d); d = before(d, 1)) run++
+  let best = 0
+  for (const d of has) {
+    if (has.has(before(d, 1))) continue
+    let n = 1
+    while (has.has(before(d, -n))) n++
+    best = Math.max(best, n)
+  }
+  return { now: run, best }
+}
+/** The last `n` days, oldest first, and whether each was active. */
+export const lastDays = (days: string[], n: number, now = today()) => {
+  const has = new Set(days)
+  return Array.from({ length: n }, (_, i) => before(now, n - 1 - i)).map((day) => ({ day, on: has.has(day) }))
+}
+
 export const finishedPages = (): number[] => read<number[]>(FINISHED_KEY, [])
 export const todayPages = (): number[] => {
   const t = read<{ date: string; pages: number[] }>(TODAY_KEY, { date: '', pages: [] })
@@ -52,6 +92,7 @@ export const duePages = (now = Date.now()): number[] =>
 
 /** A page recited to its last word. */
 export function recordFinished(page: number, clean = false) {
+  markToday()
   const mem = pageMemory()
   mem[page] = { at: Date.now(), clean }
   localStorage.setItem(MEMORY_KEY, JSON.stringify(mem))
@@ -92,6 +133,7 @@ export function readInOrder(page: number) {
   const k = khatm()
   if (k === 0 ? page !== 1 : page <= k || page > k + 2) return
   localStorage.setItem(KHATM_KEY, String(page))
+  markToday()
   changed()
 }
 export function resetKhatm() {

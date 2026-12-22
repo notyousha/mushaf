@@ -6,6 +6,7 @@ import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import type { Person } from '../people'
 import { juzOfPage, surahOfPage, surahPage } from '../../mushaf/divisions'
+import { t } from '../words'
 import { TEST_KEY, finishedPages, resetKhatm, usePractice } from '../practice'
 import { MemoryMap } from './MemoryMap'
 import { LAST_PRACTICE_KEY } from './PageScreen'
@@ -43,7 +44,6 @@ export function Home({
   people,
   resume,
   onResume,
-  onSettings,
   player,
 }: {
   reciters: Reciter[]
@@ -51,7 +51,6 @@ export function Home({
   people: Person[]
   resume: Position | null
   onResume: (r: Reciter, surah: number, seconds: number) => void
-  onSettings: () => void
   player: Player
 }) {
   const prac = usePractice()
@@ -95,13 +94,13 @@ export function Home({
           <a className="h-icon press" href="#/2/search" aria-label="Search">
             <SearchIcon />
           </a>
-          <button className="h-icon press" onClick={onSettings} aria-label="Settings">
+          <a className="h-icon press" href="#/2/settings" aria-label={t('Settings')}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
               <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
               <circle cx="15" cy="7" r="2" />
               <circle cx="9" cy="17" r="2" />
             </svg>
-          </button>
+          </a>
         </div>
       </header>
 
@@ -134,7 +133,7 @@ export function Home({
             </svg>
           </span>
           <span className="h-practice-text">
-            <b>{practice.mode === 'hifz' ? 'Continue Hifz' : 'Continue reciting'}</b>
+            <b>{practice.mode === 'hifz' ? t('Continue Hifz') : t('Continue reciting')}</b>
             <span>
               {meta(surahOfPage(practice.page)).nameEn} · page {practice.page}
             </span>
@@ -195,7 +194,7 @@ export function Home({
           </span>
           {prac.finished > 0 && (
             <button className="h-test press" onClick={testMe}>
-              Test me
+              {t('Test me')}
             </button>
           )}
         </div>
@@ -231,9 +230,9 @@ export function Home({
       {world !== 'st' && (
         <>
           <div className="h-h2row">
-            <h2 className="h-h2">Studio recordings</h2>
+            <h2 className="h-h2">{t('Studio recordings')}</h2>
             <a className="h-count" href="#/2/library/studio">
-              See all
+              {t('See all')}
             </a>
           </div>
           <div className="h-row">

@@ -234,6 +234,7 @@ export const ReadingPage = memo(function ReadingPage({ page, basmala, current, m
             key={r.n}
             className={`rp-line${short ? ' rp-short' : ''}${shown && r.kind === 'text' ? ' rp-ruled' : ''}`}
             data-line={r.n}
+            data-now={(r.kind === 'text' && r.w.some((w) => w[1] && (w[1] === current || (ayahNow && w[1].startsWith(`${ayahNow}:`))))) || undefined}
             style={{ height: LINE, lineHeight: `${LINE}px`, fontSize: size, marginTop: above(r.n) }}
             dir="rtl"
           >

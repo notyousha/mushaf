@@ -1,0 +1,668 @@
+{
+ "Mushaf": [
+  "المصحف",
+  "مصحف",
+  "Mushaf",
+  "मुस्हफ़"
+ ],
+ "Listen": [
+  "استماع",
+  "سنیں",
+  "Écouter",
+  "सुनें"
+ ],
+ "Home": [
+  "الرئيسية",
+  "ہوم",
+  "Accueil",
+  "होम"
+ ],
+ "Haramain": [
+  "الحرمان",
+  "حرمین",
+  "Haramain",
+  "हरमैन"
+ ],
+ "Recite": [
+  "تلاوة",
+  "تلاوت",
+  "Réciter",
+  "तिलावत"
+ ],
+ "Settings": [
+  "الإعدادات",
+  "ترتیبات",
+  "Réglages",
+  "सेटिंग्स"
+ ],
+ "Continue Hifz": [
+  "متابعة الحفظ",
+  "حفظ جاری رکھیں",
+  "Continuer le hifz",
+  "हिफ़्ज़ जारी रखें"
+ ],
+ "Continue reciting": [
+  "متابعة التلاوة",
+  "تلاوت جاری رکھیں",
+  "Continuer la récitation",
+  "तिलावत जारी रखें"
+ ],
+ "Test me": [
+  "اختبرني",
+  "میرا امتحان لیں",
+  "Teste-moi",
+  "मेरा इम्तिहान लें"
+ ],
+ "Studio recordings": [
+  "تسجيلات الأستوديو",
+  "اسٹوڈیو ریکارڈنگ",
+  "Enregistrements studio",
+  "स्टूडियो रिकॉर्डिंग"
+ ],
+ "See all": [
+  "عرض الكل",
+  "سب دیکھیں",
+  "Tout voir",
+  "सब देखें"
+ ],
+ "Your record": [
+  "سجلّك",
+  "آپ کا ریکارڈ",
+  "Votre suivi",
+  "आपका रिकॉर्ड"
+ ],
+ "day in a row": [
+  "يوم متتالٍ",
+  "دن مسلسل",
+  "jour de suite",
+  "दिन लगातार"
+ ],
+ "days in a row": [
+  "أيام متتالية",
+  "دن مسلسل",
+  "jours de suite",
+  "दिन लगातार"
+ ],
+ "Best: {n}": [
+  "الأفضل: {n}",
+  "بہترین: {n}",
+  "Record : {n}",
+  "सर्वश्रेष्ठ: {n}"
+ ],
+ "Read, recite or finish a surah to start one": [
+  "اقرأ أو اتلُ أو أكمل سورة لتبدأ",
+  "شروع کرنے کے لیے پڑھیں، تلاوت کریں یا ایک سورت مکمل سنیں",
+  "Lisez, récitez ou terminez une sourate pour commencer",
+  "शुरू करने के लिए पढ़ें, तिलावत करें या एक सूरह पूरी सुनें"
+ ],
+ "{n} of the last 35 days": [
+  "{n} من آخر 35 يومًا",
+  "پچھلے 35 دنوں میں سے {n}",
+  "{n} des 35 derniers jours",
+  "पिछले 35 दिनों में से {n}"
+ ],
+ "Pages recited": [
+  "صفحات متلوّة",
+  "تلاوت شدہ صفحات",
+  "Pages récitées",
+  "पढ़े गए पन्ने"
+ ],
+ "Surahs heard": [
+  "سور مسموعة",
+  "سنی گئی سورتیں",
+  "Sourates écoutées",
+  "सुनी गई सूरतें"
+ ],
+ "Best exam": [
+  "أفضل اختبار",
+  "بہترین امتحان",
+  "Meilleur examen",
+  "सर्वश्रेष्ठ इम्तिहान"
+ ],
+ "Memorisation map": [
+  "خريطة الحفظ",
+  "حفظ کا نقشہ",
+  "Carte de mémorisation",
+  "हिफ़्ज़ का नक़्शा"
+ ],
+ "Language": [
+  "اللغة",
+  "زبان",
+  "Langue",
+  "भाषा"
+ ],
+ "Menus and buttons": [
+  "القوائم والأزرار",
+  "مینو اور بٹن",
+  "Menus et boutons",
+  "मेन्यू और बटन"
+ ],
+ "Some screens are still in English": [
+  "بعض الشاشات ما زالت بالإنجليزية",
+  "کچھ اسکرینیں ابھی انگریزی میں ہیں",
+  "Certains écrans sont encore en anglais",
+  "कुछ स्क्रीन अभी अंग्रेज़ी में हैं"
+ ],
+ "Meaning of the Quran": [
+  "معاني القرآن",
+  "قرآن کا ترجمہ",
+  "Sens du Coran",
+  "क़ुरआन का अर्थ"
+ ],
+ "Shown under each ayah in Large ayahs": [
+  "تظهر تحت كل آية في عرض الآيات الكبيرة",
+  "بڑی آیات میں ہر آیت کے نیچے",
+  "Sous chaque verset, en grands versets",
+  "बड़ी आयतों में हर आयत के नीचे"
+ ],
+ "Off": [
+  "إيقاف",
+  "بند",
+  "Non",
+  "बंद"
+ ],
+ "Colours": [
+  "الألوان",
+  "رنگ",
+  "Couleurs",
+  "रंग"
+ ],
+ "Theme": [
+  "المظهر",
+  "تھیم",
+  "Thème",
+  "थीम"
+ ],
+ "Automatic": [
+  "تلقائي",
+  "خودکار",
+  "Automatique",
+  "स्वचालित"
+ ],
+ "Auto": [
+  "تلقائي",
+  "خودکار",
+  "Auto",
+  "ऑटो"
+ ],
+ "Light": [
+  "فاتح",
+  "روشن",
+  "Clair",
+  "हल्का"
+ ],
+ "Dark": [
+  "داكن",
+  "گہرا",
+  "Sombre",
+  "गहरा"
+ ],
+ "Accent": [
+  "اللون المميز",
+  "نمایاں رنگ",
+  "Accent",
+  "ख़ास रंग"
+ ],
+ "Gold": [
+  "ذهبي",
+  "سنہری",
+  "Or",
+  "सुनहरा"
+ ],
+ "Emerald": [
+  "زمردي",
+  "زمردی",
+  "Émeraude",
+  "पन्ना"
+ ],
+ "Sapphire": [
+  "ياقوتي أزرق",
+  "نیلم",
+  "Saphir",
+  "नीलम"
+ ],
+ "Rose": [
+  "وردي",
+  "گلابی",
+  "Rose",
+  "गुलाबी"
+ ],
+ "Mushaf page": [
+  "صفحة المصحف",
+  "مصحف کا صفحہ",
+  "Page du mushaf",
+  "मुस्हफ़ का पन्ना"
+ ],
+ "White": [
+  "أبيض",
+  "سفید",
+  "Blanc",
+  "सफ़ेद"
+ ],
+ "Cream": [
+  "كريمي",
+  "کریم",
+  "Crème",
+  "क्रीम"
+ ],
+ "Grey": [
+  "رمادي",
+  "سرمئی",
+  "Gris",
+  "स्लेटी"
+ ],
+ "Black": [
+  "أسود",
+  "سیاہ",
+  "Noir",
+  "काला"
+ ],
+ "Glass": [
+  "الزجاج",
+  "شیشہ",
+  "Verre",
+  "काँच"
+ ],
+ "Solid": [
+  "معتم",
+  "ٹھوس",
+  "Opaque",
+  "ठोस"
+ ],
+ "Reading": [
+  "القراءة",
+  "مطالعہ",
+  "Lecture",
+  "पढ़ना"
+ ],
+ "Open the page as": [
+  "عرض الصفحة",
+  "صفحہ کیسے کھلے",
+  "Ouvrir la page en",
+  "पन्ना ऐसे खुले"
+ ],
+ "Printed page": [
+  "صفحة مطبوعة",
+  "چھپا ہوا صفحہ",
+  "Page imprimée",
+  "छपा पन्ना"
+ ],
+ "Large ayahs": [
+  "آيات كبيرة",
+  "بڑی آیات",
+  "Grands versets",
+  "बड़ी आयतें"
+ ],
+ "Script": [
+  "الخط",
+  "رسم الخط",
+  "Écriture",
+  "लिपि"
+ ],
+ "Size of large ayahs": [
+  "حجم الآيات الكبيرة",
+  "بڑی آیات کا سائز",
+  "Taille des grands versets",
+  "बड़ी आयतों का आकार"
+ ],
+ "Dim all but the line being read": [
+  "تعتيم ما عدا السطر المقروء",
+  "پڑھی جانے والی سطر کے سوا سب مدھم",
+  "Estomper sauf la ligne lue",
+  "पढ़ी जा रही पंक्ति के सिवा सब धुंधला"
+ ],
+ "Practice": [
+  "التدريب",
+  "مشق",
+  "Pratique",
+  "अभ्यास"
+ ],
+ "Daily goal, pages recited": [
+  "الهدف اليومي، صفحات متلوّة",
+  "روزانہ ہدف، تلاوت کے صفحات",
+  "Objectif du jour, pages récitées",
+  "रोज़ का लक्ष्य, पढ़े पन्ने"
+ ],
+ "Sounds": [
+  "الأصوات",
+  "آوازیں",
+  "Sons",
+  "आवाज़ें"
+ ],
+ "Opening and mistake sounds": [
+  "صوت الافتتاح والتنبيه على الخطأ",
+  "آغاز اور غلطی کی آواز",
+  "Sons d’ouverture et d’erreur",
+  "शुरुआत और ग़लती की आवाज़"
+ ],
+ "Open on": [
+  "يفتح على",
+  "کھلے",
+  "Ouvrir sur",
+  "खुले"
+ ],
+ "Makkah": [
+  "مكة",
+  "مکہ",
+  "La Mecque",
+  "मक्का"
+ ],
+ "Madinah": [
+  "المدينة",
+  "مدینہ",
+  "Médine",
+  "मदीना"
+ ],
+ "Cards move with the phone": [
+  "البطاقات تتحرك مع الهاتف",
+  "کارڈ فون کے ساتھ ہلیں",
+  "Les cartes bougent avec le téléphone",
+  "कार्ड फ़ोन के साथ हिलें"
+ ],
+ "Photos of the reciters": [
+  "صور القراء",
+  "قراء کی تصاویر",
+  "Photos des récitateurs",
+  "क़ारियों की तस्वीरें"
+ ],
+ "Downloads": [
+  "التنزيلات",
+  "ڈاؤن لوڈز",
+  "Téléchargements",
+  "डाउनलोड"
+ ],
+ "About": [
+  "حول التطبيق",
+  "ایپ کے بارے میں",
+  "À propos",
+  "ऐप के बारे में"
+ ],
+ "Privacy": [
+  "الخصوصية",
+  "رازداری",
+  "Confidentialité",
+  "निजता"
+ ],
+ "Open the current app": [
+  "فتح التطبيق الحالي",
+  "موجودہ ایپ کھولیں",
+  "Ouvrir l’appli actuelle",
+  "मौजूदा ऐप खोलें"
+ ],
+ "Read": [
+  "قراءة",
+  "پڑھیں",
+  "Lire",
+  "पढ़ें"
+ ],
+ "Hifz": [
+  "حفظ",
+  "حفظ",
+  "Hifz",
+  "हिफ़्ज़"
+ ],
+ "Exam": [
+  "اختبار",
+  "امتحان",
+  "Examen",
+  "इम्तिहान"
+ ],
+ "Page {n}": [
+  "صفحة {n}",
+  "صفحہ {n}",
+  "Page {n}",
+  "पन्ना {n}"
+ ],
+ "page {n}": [
+  "صفحة {n}",
+  "صفحہ {n}",
+  "page {n}",
+  "पन्ना {n}"
+ ],
+ "Back to {name}": [
+  "العودة إلى {name}",
+  "{name} پر واپس",
+  "Revenir à {name}",
+  "{name} पर वापस"
+ ],
+ "{n} mistake": [
+  "{n} خطأ",
+  "{n} غلطی",
+  "{n} erreur",
+  "{n} ग़लती"
+ ],
+ "{n} mistakes": [
+  "{n} أخطاء",
+  "{n} غلطیاں",
+  "{n} erreurs",
+  "{n} ग़लतियाँ"
+ ],
+ "Tap the microphone to get voice following, a 48 MB download, once. Your voice stays on this phone.": [
+  "اضغط الميكروفون لتنزيل متابعة الصوت، 48 ميغابايت، مرة واحدة. يبقى صوتك على هاتفك.",
+  "آواز کی پیروی کے لیے مائیک دبائیں، ایک بار 48 MB ڈاؤن لوڈ۔ آپ کی آواز اسی فون پر رہتی ہے۔",
+  "Touchez le micro pour le suivi vocal, 48 Mo, une seule fois. Votre voix reste sur ce téléphone.",
+  "आवाज़ के साथ चलने के लिए माइक दबाएँ, एक बार 48 MB डाउनलोड। आपकी आवाज़ इसी फ़ोन पर रहती है।"
+ ],
+ "Getting voice following ready…": [
+  "جارٍ تجهيز متابعة الصوت…",
+  "آواز کی پیروی تیار ہو رہی ہے…",
+  "Préparation du suivi vocal…",
+  "आवाज़ की तैयारी हो रही है…"
+ ],
+ "Downloading voice following: {n}%": [
+  "تنزيل متابعة الصوت: {n}%",
+  "آواز کی پیروی ڈاؤن لوڈ: {n}%",
+  "Téléchargement du suivi vocal : {n} %",
+  "आवाज़ डाउनलोड हो रही है: {n}%"
+ ],
+ "Test: the text stops at {ref}. Recite on from there.": [
+  "اختبار: يتوقف النص عند {ref}. أكمل من هناك.",
+  "امتحان: متن {ref} پر رکتا ہے۔ وہاں سے آگے پڑھیں۔",
+  "Test : le texte s’arrête à {ref}. Récitez la suite.",
+  "इम्तिहान: पाठ {ref} पर रुकता है। वहाँ से आगे पढ़ें।"
+ ],
+ "Page finished. Tap a red word to see what slipped.": [
+  "انتهت الصفحة. اضغط كلمة حمراء لترى الخطأ.",
+  "صفحہ مکمل۔ غلطی دیکھنے کے لیے سرخ لفظ دبائیں۔",
+  "Page terminée. Touchez un mot rouge pour voir l’erreur.",
+  "पन्ना पूरा। ग़लती देखने के लिए लाल शब्द दबाएँ।"
+ ],
+ "Page finished without a mistake.": [
+  "انتهت الصفحة بلا خطأ.",
+  "صفحہ بغیر غلطی کے مکمل۔",
+  "Page terminée sans erreur.",
+  "पन्ना बिना ग़लती के पूरा।"
+ ],
+ "{n}% right": [
+  "{n}% صحيح",
+  "{n}% درست",
+  "{n} % juste",
+  "{n}% सही"
+ ],
+ "Recite again from:": [
+  "أعد التلاوة من:",
+  "دوبارہ پڑھیں:",
+  "Réciter de nouveau depuis :",
+  "फिर से पढ़ें:"
+ ],
+ "Hear it:": [
+  "استمع:",
+  "سنیں:",
+  "Écouter :",
+  "सुनें:"
+ ],
+ "No slips this session.": [
+  "لا أخطاء في هذه الجلسة.",
+  "اس نشست میں کوئی غلطی نہیں۔",
+  "Aucune erreur cette fois.",
+  "इस बार कोई ग़लती नहीं।"
+ ],
+ "Done": [
+  "تم",
+  "ہو گیا",
+  "Terminé",
+  "हो गया"
+ ],
+ "Colour mistakes on the page": [
+  "تلوين الأخطاء على الصفحة",
+  "صفحے پر غلطیاں رنگین کریں",
+  "Colorer les erreurs sur la page",
+  "पन्ने पर ग़लतियाँ रंगें"
+ ],
+ "Meaning": [
+  "المعنى",
+  "ترجمہ",
+  "Sens",
+  "अर्थ"
+ ],
+ "Automatic: cream by day, dark at night": [
+  "تلقائي: كريمي نهارًا وداكن ليلًا",
+  "خودکار: دن میں کریم، رات میں گہرا",
+  "Automatique : crème le jour, sombre la nuit",
+  "स्वचालित: दिन में क्रीम, रात में गहरा"
+ ],
+ "You are given an ayah at random. Recite on from it, here, and each answer is marked.": [
+  "تُعطى آية عشوائية، فأكمل التلاوة منها هنا، وتُقيَّم كل إجابة.",
+  "آپ کو کوئی ایک آیت دی جائے گی۔ یہیں اس سے آگے پڑھیں، ہر جواب پر نمبر ملیں گے۔",
+  "On vous donne un verset au hasard. Récitez la suite, ici, et chaque réponse est notée.",
+  "आपको कोई एक आयत दी जाएगी। यहीं उससे आगे पढ़ें, हर जवाब पर अंक मिलेंगे।"
+ ],
+ "Take questions from": [
+  "الأسئلة من",
+  "سوالات کہاں سے",
+  "Questions tirées de",
+  "सवाल कहाँ से"
+ ],
+ "One surah": [
+  "سورة واحدة",
+  "ایک سورت",
+  "Une sourate",
+  "एक सूरह"
+ ],
+ "One juz": [
+  "جزء واحد",
+  "ایک پارہ",
+  "Un juz",
+  "एक पारा"
+ ],
+ "Pages I have recited": [
+  "صفحات تلوتها",
+  "میرے تلاوت کردہ صفحات",
+  "Mes pages récitées",
+  "मेरे पढ़े पन्ने"
+ ],
+ "Whole Quran": [
+  "القرآن كله",
+  "پورا قرآن",
+  "Tout le Coran",
+  "पूरा क़ुरआन"
+ ],
+ "Questions": [
+  "عدد الأسئلة",
+  "سوالات",
+  "Questions",
+  "सवाल"
+ ],
+ "Ayahs to recite for each": [
+  "آيات لكل سؤال",
+  "ہر سوال پر آیات",
+  "Versets à réciter par question",
+  "हर सवाल पर आयतें"
+ ],
+ "Start": [
+  "ابدأ",
+  "شروع کریں",
+  "Commencer",
+  "शुरू करें"
+ ],
+ "Recite on from here.": [
+  "أكمل من هنا.",
+  "یہاں سے آگے پڑھیں۔",
+  "Récitez la suite.",
+  "यहाँ से आगे पढ़ें।"
+ ],
+ "Next question": [
+  "السؤال التالي",
+  "اگلا سوال",
+  "Question suivante",
+  "अगला सवाल"
+ ],
+ "See your result": [
+  "اعرض نتيجتك",
+  "نتیجہ دیکھیں",
+  "Voir le résultat",
+  "नतीजा देखें"
+ ],
+ "How did it go?": [
+  "كيف كانت؟",
+  "کیسا رہا؟",
+  "Comment c’était ?",
+  "कैसा रहा?"
+ ],
+ "Could not": [
+  "لم أستطع",
+  "نہیں آیا",
+  "Pas su",
+  "नहीं आया"
+ ],
+ "Stumbled": [
+  "تعثرت",
+  "اٹک گیا",
+  "Hésité",
+  "अटक गया"
+ ],
+ "Knew it": [
+  "أتقنتها",
+  "یاد تھا",
+  "Su",
+  "याद था"
+ ],
+ "Show a word": [
+  "أظهر كلمة",
+  "ایک لفظ دکھائیں",
+  "Montrer un mot",
+  "एक शब्द दिखाएँ"
+ ],
+ "Finish": [
+  "إنهاء",
+  "ختم کریں",
+  "Terminer",
+  "ख़त्म करें"
+ ],
+ "Show answer": [
+  "أظهر الإجابة",
+  "جواب دکھائیں",
+  "Voir la réponse",
+  "जवाब दिखाएँ"
+ ],
+ "Listening. Your score comes when you finish the last ayah.": [
+  "أستمع. تظهر درجتك عند إتمام آخر آية.",
+  "سن رہا ہوں۔ آخری آیت مکمل ہونے پر نمبر آئیں گے۔",
+  "J’écoute. Votre note arrive à la fin du dernier verset.",
+  "सुन रहा हूँ। आख़िरी आयत पूरी होने पर अंक आएँगे।"
+ ],
+ "Tap the microphone and recite.": [
+  "اضغط الميكروفون واتلُ.",
+  "مائیک دبائیں اور تلاوت کریں۔",
+  "Touchez le micro et récitez.",
+  "माइक दबाएँ और तिलावत करें।"
+ ],
+ "Another exam": [
+  "اختبار آخر",
+  "ایک اور امتحان",
+  "Un autre examen",
+  "एक और इम्तिहान"
+ ],
+ "Change the questions": [
+  "تغيير الأسئلة",
+  "سوالات بدلیں",
+  "Changer les questions",
+  "सवाल बदलें"
+ ],
+ "Every word right": [
+  "كل الكلمات صحيحة",
+  "ہر لفظ درست",
+  "Tous les mots justes",
+  "हर शब्द सही"
+ ]
+}

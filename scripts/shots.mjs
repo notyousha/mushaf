@@ -51,7 +51,12 @@ const PAGES = [
   ['v2-search', '#/2/search'],
   ['v2-search-surah', '#/2/search'],
   ['v2-search-isha', '#/2/search'],
-  ['v2-settings', '#/2'],
+  ['v2-settings', '#/2/settings'],
+  ['v2-verses', '#/2/mushaf/106'],
+  ['v2-exam', '#/2/challenge'],
+  ['v2-exam-answer', '#/2/challenge'],
+  ['v2-hifz-line', '#/2/hifz/106'],
+  ['v2-recite-pop', '#/2/recite/106'],
   ['v2-surah67', '#/2/surah/67'],
   ['v2-haramain', '#/2/haramain'],
   ['v2-haramain-md', '#/2/haramain/madinah'],
@@ -118,9 +123,14 @@ async function run(name, browserType, device, pages = PAGES) {
     // Search is shot with a query typed, the way a reader uses it.
     if (id.startsWith('v2-salah')) await page.waitForSelector('.sh-surah', { timeout: 15000 }).catch(() => {})
     if (id === 'v2-salah-cal') await page.click('text=Find a date').then(() => page.waitForSelector('.sl-day:not([disabled])', { timeout: 15000 })).catch(() => {})
-    if (id === 'v2-settings') await page.getByRole('button', { name: 'Settings' }).first().click().then(() => page.waitForTimeout(900)).catch(() => {})
+if (id === 'v2-settings') await page.screenshot({ path: `${OUT}/${name}-${id}-full.png`, fullPage: true })
+    if (id === 'v2-verses') await page.click('.rd-ico[aria-expanded]').then(() => page.click('text=Large ayahs')).then(() => page.mouse.click(200, 560)).then(() => page.waitForTimeout(900)).catch(() => {})
+    if (id.startsWith('v2-exam')) await page.click('.ex .rd-main').then(() => page.waitForTimeout(900)).catch(() => {})
+    if (id === 'v2-exam-answer') await page.click('text=Show answer').then(() => page.click('text=Stumbled')).then(() => page.waitForTimeout(900)).catch(() => {})
+    if (id === 'v2-hifz-line') await page.click('[aria-label="Show the next line"]', { clickCount: 3 }).then(() => page.waitForTimeout(900)).catch(() => {})
+    if (id === 'v2-recite-pop') await page.click('.rd-ico[aria-expanded]').then(() => page.waitForTimeout(700)).catch(() => {})
     if (id === 'v2-sweep') await page.click('.th-btn').then(() => page.waitForTimeout(480)).catch(() => {})
-    if (id === 'v2-mushaf-gold') await page.click('.pg-aa').then(() => page.waitForTimeout(700)).catch(() => {})
+    if (id === 'v2-mushaf-gold') await page.click('.rd-ico[aria-expanded]').then(() => page.waitForTimeout(700)).catch(() => {})
     if (id.startsWith('v2-search')) {
       await page.fill('.sh-input', id === 'v2-search' ? 'sudais 2019' : id === 'v2-search-isha' ? 'isha' : 'mulk 2019')
       await page.waitForTimeout(400)

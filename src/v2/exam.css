@@ -1,0 +1,214 @@
+/* Exam: the same column as the reading screens (reader.css), in the app's own colours. */
+.ex {
+  --paper: var(--bg);
+  --paper-ink: var(--ink);
+  --paper-ink-2: var(--ink-sub);
+  --rd-foot: calc(env(safe-area-inset-bottom) + 10px);
+  height: calc(100dvh - var(--native-bottom, 0px));
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  padding-bottom: var(--rd-foot);
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+}
+.ex .rd-top {
+  max-width: 640px;
+}
+.ex-n {
+  min-width: 44px;
+  text-align: center;
+  font: 500 14px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-sub);
+}
+.ex-steps {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+}
+.ex-steps i {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(var(--fg-rgb), 0.14);
+  transition: background-color 300ms ease;
+}
+.ex-steps .now { background: rgba(var(--fg-rgb), 0.5); }
+.ex-steps .good { background: #3aa76d; }
+.ex-steps .fair { background: #d19a2c; }
+.ex-steps .poor { background: var(--mistake); }
+.ex-body {
+  grid-row: 2 / 4;
+  overflow-y: auto;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 14px 20px 24px;
+  box-sizing: border-box;
+}
+.ex-body h1 {
+  margin: 0;
+  font: 600 32px/1.2 var(--font-ui);
+}
+.ex-lead {
+  margin: 6px 0 0;
+  font: 400 16px/1.5 var(--font-ui);
+  color: var(--ink-sub);
+  text-wrap: pretty;
+}
+.ex-body h2 {
+  margin: 24px 0 10px;
+  font: 600 16px var(--font-ui);
+}
+.ex-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ex-opts.three { grid-template-columns: repeat(3, 1fr); }
+.ex-opts.four { grid-template-columns: repeat(4, 1fr); }
+.ex-opts button,
+.ex-self button {
+  min-height: 50px;
+  padding: 6px 10px;
+  border: 1.5px solid rgba(var(--fg-rgb), 0.16);
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  font: 500 16px/1.25 var(--font-ui);
+  cursor: pointer;
+}
+.ex-opts button.on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+.ex-opts button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ex-select {
+  width: 100%;
+  height: 50px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(var(--fg-rgb), 0.16);
+  border-radius: 16px;
+  background: var(--bg);
+  color: inherit;
+  font: 500 16px var(--font-ui);
+}
+.ex .rd-main {
+  height: 54px;
+  margin-top: 26px;
+  font-size: 17px;
+}
+.ex .rd-main:disabled {
+  opacity: 0.4;
+}
+.ex-past {
+  margin: 14px 0 0;
+  text-align: center;
+  font: 400 15px var(--font-ui);
+  color: var(--ink-sub);
+}
+.ex-page {
+  container-type: size;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 4px 14px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ex-cue {
+  margin: 8px 8px 0;
+  font: 500 15px var(--font-ui);
+  color: var(--ink-sub);
+}
+.ex-page .vs {
+  padding-bottom: 0;
+}
+.ex-page .vs:last-child {
+  padding-bottom: 20cqh;
+}
+/* What is asked for keeps its place on the line, so the eye knows how much is left. */
+.ex-page .vs:last-child .vs-ar {
+  background: linear-gradient(rgba(var(--fg-rgb), 0.12), rgba(var(--fg-rgb), 0.12)) 0 calc(var(--vs) * 2.05) / 100% 1px repeat-x;
+  background-size: 100% 1px;
+}
+.ex-word {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 24px;
+  background: rgba(var(--fg-rgb), 0.08);
+  color: inherit;
+  font: 500 14px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+.ex-score {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 0 4px;
+  font: 400 15px var(--font-ui);
+  color: var(--ink-sub);
+  animation: rd-card 420ms var(--spring-move) both;
+}
+.ex-score b {
+  font: 600 34px/1.1 var(--font-ui);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.ex-score .rd-main { margin-top: 10px; }
+.ex-self {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+.ex-end { text-align: center; }
+.ex-total {
+  margin: 10px 0 0;
+  font: 600 84px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.ex-total small { font-size: 0.42em; }
+.ex-list {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.ex-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 60px;
+  border-bottom: 1px solid rgba(var(--fg-rgb), 0.1);
+  font: 400 14px/1.4 var(--font-ui);
+  color: var(--ink-sub);
+}
+.ex-list b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ex-list strong {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.ex-end .ex-word { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .ex-score { animation: none; }
+}

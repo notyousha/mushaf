@@ -50,3 +50,16 @@ describe('meaning search words', () => {
     expect(meaningWords('1440')).toEqual([])
   })
 })
+
+describe('days in a row', () => {
+  it('counts back from today, or from yesterday while today is still open', async () => {
+    const { dayStreak, lastDays } = await import('../src/v2/practice')
+    const days = ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-20', '2026-12-21']
+    expect(dayStreak(days, '2026-12-21')).toEqual({ now: 2, best: 4 })
+    expect(dayStreak(days, '2026-12-22')).toEqual({ now: 2, best: 4 })
+    expect(dayStreak(days, '2026-12-23')).toEqual({ now: 0, best: 4 })
+    expect(dayStreak([], '2026-12-23')).toEqual({ now: 0, best: 0 })
+    expect(dayStreak(['2026-02-28', '2026-03-01'], '2026-03-01').now).toBe(2)
+    expect(lastDays(days, 3, '2026-12-22')).toEqual([{ day: '2026-12-20', on: true }, { day: '2026-12-21', on: true }, { day: '2026-12-22', on: false }])
+  })
+})

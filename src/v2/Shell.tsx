@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSwipe } from './swipe'
 import { reciteHref } from './ReciteModes'
-import { setThemePref, useThemePref } from './theme'
 import { flushSync } from 'react-dom'
 import { buildView, getReciters, loadCatalog, surahMeta } from '../catalog/load'
 import type { Reciter } from '../catalog/types'
@@ -11,14 +10,14 @@ import { surahPage } from '../mushaf/divisions'
 import { PlayerEngine } from '../player/engine'
 import { setNavAvailability, updateMetadata } from '../player/mediaSession'
 import { Dock, type DockTab } from './Dock'
-import { Glass, GlassProvider, useGlass } from './glass'
-import { Sheet } from './Sheet'
+import { Glass, GlassProvider } from './glass'
 import { ReciterPage, SurahPage } from './screens/Browse'
-import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, notePlayed, setPhotos, usePhotos, type LibTab } from './screens/Find'
+import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, notePlayed, type LibTab } from './screens/Find'
 import { buildPeople } from './people'
-import { setTilt, useTiltSetting } from './tilt'
-import { setDailyGoal, usePractice } from './practice'
-import { Challenge } from './screens/Challenge'
+import { Exam } from './screens/Exam'
+import { SettingsPage } from './screens/SettingsPage'
+import { t, useLang } from './words'
+import './accent'
 import { Back, FitAr, ICONS, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { surahArtwork } from './nowPlayingArt'
 import { applyNativeInsets, haptic, isNativeShell, publishChrome, publishNowPlaying, publishTab } from '../native/shell'
@@ -28,10 +27,7 @@ import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
 import { PlayerScreen } from './screens/PlayerScreen'
 import { SalahPage } from './screens/Salah'
-import { HaramainHub, HaramainPeople, ImamPage, LivePage, MuadhinPage, cityOf, useCity } from './screens/Haramain'
-import { listDownloaded, type SavedEntry } from '../db/audio'
-import { getQuota } from '../storage/quota'
-import { removeDownload, useDownloads } from './downloads'
+import { HaramainHub, HaramainPeople, ImamPage, LivePage, MuadhinPage, cityOf } from './screens/Haramain'
 import type { City } from './haramain'
 import { isPrayer } from './salah'
 import type { Place } from '../catalog/mosques'
@@ -40,7 +36,7 @@ import './opening.css'
 import { Opening } from './Opening'
 import { holdUpdatesWhile } from '../pwa'
 import { createListenMeter } from './finished'
-import { setSounds, soundsOn, unlockSounds } from './sounds'
+import { unlockSounds } from './sounds'
 import './glass.css'
 import './shell.css'
 import './transitions.css'
@@ -60,6 +56,7 @@ type Route =
   | { name: 'player' }
   | { name: 'page'; mode: Mode; page: number }
   | { name: 'challenge' }
+  | { name: 'settings' }
   | { name: 'reciter'; id: string }
   | { name: 'surah'; n: number }
   | { name: 'search' }
@@ -91,6 +88,7 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   if (p[0] === 'player') return { name: 'player' }
   if (p[0] === 'mushaf' || p[0] === 'recite' || p[0] === 'hifz')
     return { name: 'page', mode: p[0] === 'mushaf' ? 'read' : (p[0] as Mode), page: pageOk(n) ? n : fallbackPage }
+  if (p[0] === 'settings') return { name: 'settings' }
   if (p[0] === 'challenge') return { name: 'challenge' }
   if (p[0] === 'reciters') return { name: 'hub', tab: 'studio' }
   if (p[0] === 'reciter' && p[1]) return { name: 'reciter', id: decodeURIComponent(p[1]) }
@@ -114,6 +112,7 @@ const DEPTH: Record<string, number> = {
   surah: 1,
   search: 1,
   challenge: 1,
+  settings: 1,
   library: 1,
   reciter: 2,
   haramain: 1,
@@ -180,7 +179,6 @@ function ShellInner() {
     sleepRef.current = s
     setSleepState(s)
   }
-  const [settings, setSettings] = useState(false)
   const busy = useRef(false)
   busy.current = playing
   useEffect(() => {
@@ -199,7 +197,6 @@ function ShellInner() {
       const apply = () => {
         flushSync(() => {
           setHash(next)
-          setSettings(false)
         })
         scrollTo({ top: 0 })
       }
@@ -353,7 +350,6 @@ function ShellInner() {
   const current = useRef(now)
   current.current = now
   const onResume = useCallback((r: Reciter, s: number, sec: number) => void play(r, s, sec), [play])
-  const openSettings = useCallback(() => setSettings(true), [])
   // The mini player swipes to the next (left) or previous (right) surah, as the arrows in the player do.
   const miniSwipe = useSwipe((d) => {
     const to = d < 0 ? player.near.next : player.near.prev
@@ -391,12 +387,13 @@ function ShellInner() {
   }
 
   // Home in the middle (redesign brief, Round 1). Hifz is a mode of Recite, reached from its header.
-  const tabs: DockTab[] = [
-    { label: 'Mushaf', href: `#/2/mushaf/${lastPage}`, d: ICONS.Mushaf },
-    { label: 'Listen', href: '#/2/library', d: ICONS.Listen },
-    { label: 'Home', href: '#/2', d: ICONS.Home },
-    { label: 'Haramain', href: '#/2/haramain', d: ICONS.Haramain },
-    { label: 'Recite', href: reciteHref(lastPage), d: ICONS.Recite },
+  const lang = useLang()
+  const tabs: (DockTab & { id: string })[] = [
+    { label: t('Mushaf'), id: 'mushaf', href: `#/2/mushaf/${lastPage}`, d: ICONS.Mushaf },
+    { label: t('Listen'), id: 'listen', href: '#/2/library', d: ICONS.Listen },
+    { label: t('Home'), id: 'home', href: '#/2', d: ICONS.Home },
+    { label: t('Haramain'), id: 'haramain', href: '#/2/haramain', d: ICONS.Haramain },
+    { label: t('Recite'), id: 'recite', href: reciteHref(lastPage), d: ICONS.Recite },
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
   const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge')
@@ -415,7 +412,7 @@ function ShellInner() {
   const native = isNativeShell()
   useEffect(() => applyNativeInsets(), [])
   useEffect(() => {
-    if (isNativeShell()) publishTab(tabs[active].label.toLowerCase())
+    if (isNativeShell()) publishTab(tabs[active].id)
   }, [active, tabs])
   useEffect(() => {
     if (!isNativeShell()) return
@@ -448,9 +445,9 @@ function ShellInner() {
   return (
     <div className={`v2 shell${docked ? ' docked' : ''}${onPage ? ' on-page' : ''}${now && docked ? ' has-mini' : ''}`}>
       <Opening />
-      <main className="sh-main">
+      <main className="sh-main" key={lang} lang={lang}>
         {route.name === 'home' && (
-          <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} onSettings={openSettings} player={player} />
+          <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} player={player} />
         )}
         {route.name === 'library' && <Library key={route.surah + (route.place ?? '')} reciters={reciters} surah={route.surah} place={route.place} player={player} />}
         {route.name === 'hub' && <LibraryHubM tab={route.tab} imam={route.imam} people={people} byId={byId} />}
@@ -466,7 +463,8 @@ function ShellInner() {
         {route.name === 'live' && <LivePage city={route.city} />}
         {route.name === 'player' && <PlayerScreen player={player} reciters={reciters} pageOf={(s) => firstPage.get(s) ?? null} />}
         {route.name === 'page' && <PageScreen mode={route.mode} page={route.page} player={player} model={byId.get('budair')} />}
-        {route.name === 'challenge' && <Challenge surah={lastSurah} />}
+        {route.name === 'challenge' && <Exam surah={lastSurah} />}
+        {route.name === 'settings' && <SettingsPage byId={byId} />}
         {route.name === 'reciter' && byId.get(route.id) && (
           <div className="sh-pad">
             <Back to="#/2/library/studio" />
@@ -506,7 +504,6 @@ function ShellInner() {
       {/* Kept mounted so the lens can glide to the tab just tapped while the bar slides away, and back again. A native wrapper draws its own glass dock instead. */}
       {!native && <Dock tabs={tabs} active={active} className={`sh-dock${docked || onPage ? '' : ' away'}`} />}
       {route.name !== 'page' && <ScrollThumb />}
-      {settings && <Settings byId={byId} onClose={() => setSettings(false)} />}
     </div>
   )
 }
@@ -519,141 +516,3 @@ const HomeM = memo(Home)
 const LibraryHubM = memo(LibraryHub)
 const PersonPageM = memo(PersonPage)
 const SearchAllM = memo(SearchAll)
-
-/** A titled group of rows, as iOS's inset grouped lists. */
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="st-group">
-      <h3 className="st-h">{title}</h3>
-      <div className="st-list">{children}</div>
-    </section>
-  )
-}
-function Seg<T extends string | number | boolean>({ label, value, options, onPick }: { label: string; value: T; options: readonly (readonly [T, string])[]; onPick: (v: T) => void }) {
-  return (
-    <div className="st-row">
-      <span className="st-label">{label}</span>
-      <div className="sh-seg2" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-        {options.map(([v, text]) => (
-          <button key={String(v)} className={`press${value === v ? ' on' : ''}`} aria-pressed={value === v} onClick={() => onPick(v)}>
-            {text}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-const mb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`)
-
-/** Saved recitations on this device: a storage meter, then each reciter with what he takes and a way to remove it. */
-function Downloads({ byId }: { byId: Map<string, Reciter> }) {
-  const gen = useDownloads()
-  const [list, setList] = useState<SavedEntry[] | null>(null)
-  const [free, setFree] = useState(0)
-  const [err, setErr] = useState('')
-  const [again, setAgain] = useState(0)
-  useEffect(() => {
-    let on = true
-    setErr('')
-    Promise.all([listDownloaded(), getQuota()]).then(
-      ([l, q]) => {
-        if (!on) return
-        setList(l.filter((x) => !x.partial))
-        setFree(q.free)
-      },
-      () => on && setErr("Could not read this device's storage."),
-    )
-    return () => {
-      on = false
-    }
-  }, [gen, again])
-  if (err)
-    return (
-      <div className="st-row">
-        <span className="st-note" role="alert">
-          {err}{' '}
-          <button className="fd-clear press" onClick={() => setAgain((n) => n + 1)}>
-            Try again
-          </button>
-        </span>
-      </div>
-    )
-  if (!list)
-    return (
-      <div className="st-row" role="status" aria-label="Checking downloads">
-        <span className="st-skel" />
-        <span className="st-skel short" />
-      </div>
-    )
-  const by = new Map<string, SavedEntry[]>()
-  for (const e of list) by.set(e.reciterId, [...(by.get(e.reciterId) ?? []), e])
-  const used = list.reduce((n, e) => n + e.bytes, 0)
-  return (
-    <>
-      <div className="st-row">
-        <span className="st-label">
-          {list.length ? `${mb(used)} in ${list.length} ${list.length === 1 ? 'surah' : 'surahs'}` : 'Nothing saved yet'}
-          {free > 0 && <span className="st-sub"> · {mb(free)} free</span>}
-        </span>
-        <span className="st-meter" role="meter" aria-label="Space used by saved recitations" aria-valuenow={used} aria-valuemin={0} aria-valuemax={used + free}>
-          <i style={{ width: `${used + free ? Math.max(used ? 1.5 : 0, (used / (used + free)) * 100) : 0}%` }} />
-        </span>
-        {!list.length && <span className="st-note">In the player, the arrow at the top right saves a surah for listening offline.</span>}
-      </div>
-      {[...by].map(([id, es]) => (
-        <div key={id} className="st-row st-line">
-          <span className="st-label">
-            {byId.get(id)?.nameEn ?? id}
-            <span className="st-sub">
-              {es.length} {es.length === 1 ? 'surah' : 'surahs'} · {mb(es.reduce((n, e) => n + e.bytes, 0))}
-            </span>
-          </span>
-          <button
-            className="st-remove press"
-            onClick={() => {
-              if (confirm(`Remove ${es.length} saved ${es.length === 1 ? 'surah' : 'surahs'} by ${byId.get(id)?.nameEn ?? id}?`)) void Promise.all(es.map((e) => removeDownload(id, e.surah)))
-            }}
-          >
-            Remove
-          </button>
-        </div>
-      ))}
-    </>
-  )
-}
-
-function Settings({ onClose, byId }: { onClose: () => void; byId: Map<string, Reciter> }) {
-  const { mode, setMode } = useGlass()
-  const photos = usePhotos()
-  const tilt = useTiltSetting()
-  const { goal } = usePractice()
-  const themePref = useThemePref()
-  const [sounds, setSoundsShown] = useState(soundsOn)
-  const [city, setCity] = useCity()
-  return (
-    <Sheet label="Settings" onClose={onClose}>
-      <h2 className="h-h2">Settings</h2>
-      <Group title="Appearance">
-        <Seg label="Theme" value={themePref} options={[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']] as const} onPick={setThemePref} />
-        <Seg label="Glass" value={mode === 'auto' ? 'auto' : 'C'} options={[['auto', 'Automatic'], ['C', 'Solid']] as const} onPick={(m) => setMode(m)} />
-        <Seg label="Reciter photos" value={photos} options={[[true, 'Show'], [false, 'Hide']] as const} onPick={setPhotos} />
-      </Group>
-      <Group title="Sounds">
-        <Seg label="Opening and mistake sounds" value={sounds} options={[[true, 'On'], [false, 'Off']] as const} onPick={(on) => (setSounds(on), setSoundsShown(on))} />
-      </Group>
-      <Group title="Haramain">
-        <Seg label="Home and the Haramain tab open on" value={city} options={[['mk', 'Makkah'], ['md', 'Madinah']] as const} onPick={setCity} />
-        <Seg label="Haramain cards move with the phone" value={tilt} options={[[true, 'On'], [false, 'Off']] as const} onPick={(on) => void setTilt(on)} />
-      </Group>
-      <Group title="Practice">
-        <Seg label="Daily goal, pages recited" value={goal} options={[[0, 'Off'], [1, '1'], [2, '2'], [5, '5']] as const} onPick={setDailyGoal} />
-      </Group>
-      <Group title="Downloads">
-        <Downloads byId={byId} />
-      </Group>
-      <a className="sh-sheet-link press" href={import.meta.env.BASE_URL}>
-        Open the current app
-      </a>
-    </Sheet>
-  )
-}

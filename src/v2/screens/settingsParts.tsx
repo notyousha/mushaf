@@ -1,0 +1,107 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import type { Reciter } from '../../catalog/types'
+import { listDownloaded, type SavedEntry } from '../../db/audio'
+import { getQuota } from '../../storage/quota'
+import { removeDownload, useDownloads } from '../downloads'
+
+/** A titled group of rows, as iOS's inset grouped lists. */
+export function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="st-group">
+      <h3 className="st-h">{title}</h3>
+      <div className="st-list">{children}</div>
+    </section>
+  )
+}
+export function Seg<T extends string | number | boolean>({ label, value, options, onPick }: { label: string; value: T; options: readonly (readonly [T, string])[]; onPick: (v: T) => void }) {
+  return (
+    <div className="st-row">
+      <span className="st-label">{label}</span>
+      <div className="sh-seg2" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+        {options.map(([v, text]) => (
+          <button key={String(v)} className={`press${value === v ? ' on' : ''}`} aria-pressed={value === v} onClick={() => onPick(v)}>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+const mb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`)
+
+/** Saved recitations on this device: a storage meter, then each reciter with what he takes and a way to remove it. */
+export function Downloads({ byId }: { byId: Map<string, Reciter> }) {
+  const gen = useDownloads()
+  const [list, setList] = useState<SavedEntry[] | null>(null)
+  const [free, setFree] = useState(0)
+  const [err, setErr] = useState('')
+  const [again, setAgain] = useState(0)
+  useEffect(() => {
+    let on = true
+    setErr('')
+    Promise.all([listDownloaded(), getQuota()]).then(
+      ([l, q]) => {
+        if (!on) return
+        setList(l.filter((x) => !x.partial))
+        setFree(q.free)
+      },
+      () => on && setErr("Could not read this device's storage."),
+    )
+    return () => {
+      on = false
+    }
+  }, [gen, again])
+  if (err)
+    return (
+      <div className="st-row">
+        <span className="st-note" role="alert">
+          {err}{' '}
+          <button className="fd-clear press" onClick={() => setAgain((n) => n + 1)}>
+            Try again
+          </button>
+        </span>
+      </div>
+    )
+  if (!list)
+    return (
+      <div className="st-row" role="status" aria-label="Checking downloads">
+        <span className="st-skel" />
+        <span className="st-skel short" />
+      </div>
+    )
+  const by = new Map<string, SavedEntry[]>()
+  for (const e of list) by.set(e.reciterId, [...(by.get(e.reciterId) ?? []), e])
+  const used = list.reduce((n, e) => n + e.bytes, 0)
+  return (
+    <>
+      <div className="st-row">
+        <span className="st-label">
+          {list.length ? `${mb(used)} in ${list.length} ${list.length === 1 ? 'surah' : 'surahs'}` : 'Nothing saved yet'}
+          {free > 0 && <span className="st-sub"> · {mb(free)} free</span>}
+        </span>
+        <span className="st-meter" role="meter" aria-label="Space used by saved recitations" aria-valuenow={used} aria-valuemin={0} aria-valuemax={used + free}>
+          <i style={{ width: `${used + free ? Math.max(used ? 1.5 : 0, (used / (used + free)) * 100) : 0}%` }} />
+        </span>
+        {!list.length && <span className="st-note">In the player, the arrow at the top right saves a surah for listening offline.</span>}
+      </div>
+      {[...by].map(([id, es]) => (
+        <div key={id} className="st-row st-line">
+          <span className="st-label">
+            {byId.get(id)?.nameEn ?? id}
+            <span className="st-sub">
+              {es.length} {es.length === 1 ? 'surah' : 'surahs'} · {mb(es.reduce((n, e) => n + e.bytes, 0))}
+            </span>
+          </span>
+          <button
+            className="st-remove press"
+            onClick={() => {
+              if (confirm(`Remove ${es.length} saved ${es.length === 1 ? 'surah' : 'surahs'} by ${byId.get(id)?.nameEn ?? id}?`)) void Promise.all(es.map((e) => removeDownload(id, e.surah)))
+            }}
+          >
+            Remove
+          </button>
+        </div>
+      ))}
+    </>
+  )
+}
