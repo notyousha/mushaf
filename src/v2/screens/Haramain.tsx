@@ -1,4 +1,6 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { useSwipe } from '../swipe'
+import { yearRows } from '../../catalog/mosques'
 import { lsKey } from '../../storage/ns'
 import {
   CITY_NAME,
@@ -490,20 +492,36 @@ export function Embed({ yt, title }: { yt: string; title: string }) {
   )
 }
 
+/** Moving along the row of imams replaces the page, so Back still leads to where the row was entered. */
+const swap = (e: MouseEvent<HTMLAnchorElement>) => {
+  if (e.metaKey || e.ctrlKey) return
+  e.preventDefault()
+  location.replace(e.currentTarget.getAttribute('href')!)
+}
+
 export function ImamPage({ id, player, people }: { id: string; player: Player; people: Person[] }) {
   const v = IMAMS[id]
   const [city] = useState<City>(v?.mosque ?? 'mk')
   const { feed, error, retry } = useHaramain()
   const rp = usePlayRec(player)
   const [watching, setWatching] = useState<string | null>(null)
+  // A swipe across his portrait turns to the next imam of the same mosque, without going back to the list.
+  const swipe = useSwipe((d) => {
+    const all = Object.keys(IMAMS).filter((k) => IMAMS[k].mosque === v?.mosque && IMAMS[k].current === v?.current)
+    const to = all[(all.indexOf(id) - d + all.length) % all.length]
+    if (to && to !== id) location.replace(`#/2/imam/${to}`)
+  })
   if (!v) return <Missing what="imam" />
   const person = v.roster ? people.find((p) => p.id === v.roster) : undefined
   const recs = recsBy(feed, id).filter((r) => recPrayers(r).length)
   const latest = recs[0]
   const studio = person?.studio.length ? fullest(person.studio) : null
+  const peers = Object.keys(IMAMS).filter((k) => IMAMS[k].mosque === v.mosque && IMAMS[k].current === v.current)
+  const near = (d: number) => peers[(peers.indexOf(id) + d + peers.length) % peers.length]
+  const places = person ? [...new Set(person.seasons.map((s) => s.place))] : []
   return (
     <Frame city={city} label={v.title}>
-      <section className="hr-profile">
+      <section className="hr-profile" {...swipe.handlers} style={{ translate: `${swipe.dx * 0.5}px 0` }}>
         <Face kind="imam" id={id} name={v.title} arch />
         <div className="hr-profile-head">
           <a className="hr-crumb" href="#/2/haramain/imams">
@@ -602,6 +620,22 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
       {person && person.seasons.length > 0 && (
         <section id="hr-ramadans">
           <h2 className="hr-h2">Ramadans He Led</h2>
+          {places.map((pl) => {
+            const led = new Set(person.seasons.filter((s) => s.place === pl).map((s) => s.year))
+            const rows = yearRows(pl)
+              .map((r) => r.year)
+              .sort((a, b) => a - b)
+            return (
+              <p key={pl} className="hr-years" role="img" aria-label={`Led ${led.size} of the ${rows.length} Ramadans on record in ${pl === 'makkah' ? 'Makkah' : 'Madinah'}`}>
+                {rows.map((y) => (
+                  <i key={y} className={led.has(y) ? 'on' : ''} />
+                ))}
+                <span>
+                  {rows[0]} to {rows[rows.length - 1]}, {pl === 'makkah' ? 'Makkah' : 'Madinah'}
+                </span>
+              </p>
+            )
+          })}
           <p className="hr-note">Hijri year, with the Gregorian year it fell in. Each opens that Ramadan's recordings.</p>
           <ul className="hr-chips">
             {person.seasons.map((s) => (
@@ -629,6 +663,18 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
             ))}
           </ul>
         </section>
+      )}
+      {peers.length > 1 && (
+        <nav className="hr-peers" aria-label="Other imams">
+          <a className="press" href={`#/2/imam/${near(-1)}`} onClick={swap}>
+            <small>Previous</small>
+            {IMAMS[near(-1)].title}
+          </a>
+          <a className="press" href={`#/2/imam/${near(1)}`} onClick={swap}>
+            <small>Next</small>
+            {IMAMS[near(1)].title}
+          </a>
+        </nav>
       )}
     </Frame>
   )

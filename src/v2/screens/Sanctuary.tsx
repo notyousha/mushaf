@@ -1,3 +1,4 @@
+import { usePlayTime } from '../playTime'
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type PointerEvent, type ReactNode } from 'react'
 import { surahSeconds } from '../../catalog/mosques'
 import { placeRoute } from '../people'
@@ -27,11 +28,11 @@ import {
   shortName,
   skyOf,
   todayStrip,
+  dayStrip,
   until,
   useHaramain,
   useMinute,
   type City,
-  type Slot,
 } from '../haramain'
 import { HaramainScene } from '../HaramainScene'
 import { isPrayer, prayerName } from '../salah'
@@ -43,6 +44,8 @@ import { readPlayed, usePhotos } from './Find'
 import { FitAr, fmt, meta, Name, plainAr, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
 import { LAST_READ_KEY } from './PageScreen'
 import { Rings } from './Rings'
+import { KeptSurahs, RamadanNights, TwoCities } from './HomePanels'
+import { useHiddenPanels } from '../homePanels'
 import '../haramain.css'
 
 const WORLDS: World[] = ['mk', 'md', 'st']
@@ -134,6 +137,7 @@ export function Sanctuary({
   const isStudio = world === 'st'
   const sun = prayerTimes(strip.date, 'md')
   const place = CITY_PLACE[city]
+  const hidden = useHiddenPanels()
 
   return (
     <div className={`hr hs${rise ? ' hs-rise' : ''}`} data-city={world} style={{ '--dir': 1 } as CSSProperties}>
@@ -170,14 +174,13 @@ export function Sanctuary({
           <div className="hs-do">
             {isStudio
               ? first && (
-                  <Hear on={firstOn && player.playing} player={player} heard={firstOn} onClick={() => (firstOn ? player.toggle() : void player.play(first, 1))} title={`Play ${meta(1).nameEn}`} sub={<Name text={first.nameEn} />} />
+                  <Hear on={firstOn && player.playing} heard={firstOn} onClick={() => (firstOn ? player.toggle() : void player.play(first, 1))} title={`Play ${meta(1).nameEn}`} sub={<Name text={first.nameEn} />} />
                 )
               : latest && (
                   <Hear
                     key={latest.id}
                     on={rp.on(latest) && player.playing}
                     heard={rp.on(latest)}
-                    player={player}
                     onClick={() => {
                       if (!rp.on(latest)) scene.current?.ring()
                       rp.play(latest)
@@ -209,12 +212,14 @@ export function Sanctuary({
           {!isStudio && (
             <p className="hs-now">
               {strip.next.name} in <Countdown wait={strip.next.wait} time={strip.slots.find((s) => s.state === 'next')?.time} /> · {hijriLabel(strip.date)}
+              {strip.next.imam && IMAMS[strip.next.imam] && <> · {shortName(strip.next.imam)} leads</>}
             </p>
           )}
         </div>
       </section>
 
       <Filling player={player} byId={byId} resume={resume} onResume={onResume} />
+      {!hidden.has('kept') && <KeptSurahs byId={byId} player={player} except={resume ? `${resume.reciterId}:${resume.surah}` : ''} onResume={onResume} />}
 
       {isStudio ? (
         <section className="hs-sec" aria-label="Studio recordings">
@@ -229,14 +234,16 @@ export function Sanctuary({
         </section>
       ) : (
         <>
-          <Arches city={city} slots={strip.slots} player={player} />
-          <Bento city={city} feed={feed} player={player} />
-          <section className="hs-sec" aria-label="Taraweeh archive">
+          <RamadanNights key={city} city={city} place={place} />
+          {!hidden.has('prayers') && <Arches city={city} feed={feed} now={now} player={player} />}
+          {!hidden.has('cities') && <TwoCities date={strip.date} />}
+          {!hidden.has('latest') && <Bento city={city} feed={feed} player={player} />}
+          {!hidden.has('taraweeh') && <section className="hs-sec" aria-label="Taraweeh archive">
             <h2 className="hs-h2">
               Taraweeh in {CITY_NAME[city]} <a href={`#/2/library/${place}`}>The archive</a>
             </h2>
             <Rings key={place} place={place} has={(y) => byId.has(`${placeRoute(place)}-${y}`)} />
-          </section>
+          </section>}
         </>
       )}
     </div>
@@ -288,8 +295,9 @@ function studioOf(reciters: Reciter[]): Reciter[] {
 }
 
 /** The hero's one large action. While its recording is on, the ring round the button is how far it has got. */
-function Hear({ on, heard, player, onClick, title, sub }: { on: boolean; heard: boolean; player: Player; onClick: () => void; title: string; sub: ReactNode }) {
-  const part = heard && player.time.d > 0 ? player.time.t / player.time.d : 0
+function Hear({ on, heard, onClick, title, sub }: { on: boolean; heard: boolean; onClick: () => void; title: string; sub: ReactNode }) {
+  const time = usePlayTime()
+  const part = heard && time.d > 0 ? time.t / time.d : 0
   return (
     <button className={`hs-hear press${heard ? ' on' : ''}`} onClick={onClick} aria-label={on ? 'Pause' : undefined}>
       <span className="hs-disc" style={{ '--p': `${part * 100}%` } as CSSProperties}>
@@ -307,9 +315,41 @@ function Hear({ on, heard, player, onClick, title, sub }: { on: boolean; heard: 
  * A finger drawn sideways across the scene carries its points towards the next place and lets them go there, or
  * back. Vertical movement stays the page's.
  */
+/** Two fingers walk closer to the subject; let go and the scene steps back. */
+function usePinch(scene: MutableRefObject<Scene | null>) {
+  const at = useRef(new Map<number, [number, number]>())
+  const start = useRef(0)
+  const span = () => {
+    const [a, b] = [...at.current.values()]
+    return a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : 0
+  }
+  const end = (e: PointerEvent<HTMLElement>) => {
+    at.current.delete(e.pointerId)
+    if (start.current) scene.current?.near(0)
+    start.current = 0
+  }
+  return {
+    /** True while two fingers are down, when the scene is not being dragged sideways. */
+    down: (e: PointerEvent<HTMLElement>) => {
+      at.current.set(e.pointerId, [e.clientX, e.clientY])
+      start.current = at.current.size === 2 ? span() : 0
+      return at.current.size > 1
+    },
+    move: (e: PointerEvent<HTMLElement>) => {
+      if (!at.current.has(e.pointerId)) return false
+      at.current.set(e.pointerId, [e.clientX, e.clientY])
+      if (start.current) scene.current?.near(Math.max(0, Math.min(1, (span() / start.current - 1) / 1.4)))
+      return at.current.size > 1
+    },
+    end,
+  }
+}
+
 function useDrag(world: World, onWorld: (w: World) => void, scene: MutableRefObject<Scene | null>, sceneOf: (w: World) => World) {
   const at = useRef<{ x: number; y: number; to: World | null; k: number } | null>(null)
+  const pinch = usePinch(scene)
   const end = (e: PointerEvent<HTMLElement>) => {
+    pinch.end(e)
     const d = at.current
     at.current = null
     // A plain touch on the scene sends one ring of light out over the floor.
@@ -321,9 +361,15 @@ function useDrag(world: World, onWorld: (w: World) => void, scene: MutableRefObj
   }
   return {
     onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      if (e.pointerType !== 'mouse' && pinch.down(e)) {
+        if (at.current?.to) scene.current?.drop(false)
+        at.current = null
+        return
+      }
       if (e.pointerType !== 'mouse' && !(e.target as Element).closest('button, a')) at.current = { x: e.clientX, y: e.clientY, to: null, k: 0 }
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
+      if (pinch.move(e)) return
       const d = at.current
       if (!d) return
       const dx = e.clientX - d.x
@@ -345,15 +391,16 @@ function useDrag(world: World, onWorld: (w: World) => void, scene: MutableRefObj
 
 /** The surah left half heard: its Arabic name is the progress bar, filling from the right as it is listened to. */
 function Filling({ player, byId, resume, onResume }: { player: Player; byId: Map<string, Reciter>; resume: Position | null; onResume: (r: Reciter, surah: number, seconds: number) => void }) {
+  const time = usePlayTime()
   const live = player.now && !isPrayer(player.now.reciter.id) ? player.now : null
   const r = live ? live.reciter : resume ? byId.get(resume.reciterId) : undefined
   const surah = live ? live.view.surah : resume?.surah
   if (!r || !surah) return null
   const m = meta(surah)
-  const t = live ? player.time.t : (resume?.seconds ?? 0)
+  const t = live ? time.t : (resume?.seconds ?? 0)
   const place = placeOf(r.id)
   const year = yearOf(r.id)
-  const d = (live && player.time.d) || (place && year ? surahSeconds(place, year, surah) : null) || 0
+  const d = (live && time.d) || (place && year ? surahSeconds(place, year, surah) : null) || 0
   const who = place ? (r.surahs.find((s) => s.surah === surah)?.voiceEn ?? r.nameEn) : r.nameEn
   const part = d ? Math.min(1, t / d) : 0
   // As a headline the name goes without its vowel marks, as on a cover.
@@ -376,14 +423,23 @@ function Filling({ player, byId, resume, onResume }: { player: Player; byId: Map
 }
 
 /** The day's five prayers as five arches with the imam of each. The next one stands taller and lit; those already prayed play. */
-function Arches({ city, slots, player }: { city: City; slots: Slot[]; player: Player }) {
+function Arches({ city, feed, now, player }: { city: City; feed: ReturnType<typeof useHaramain>['feed']; now: number; player: Player }) {
   const rp = usePlayRec(player)
+  const [off, setOff] = useState<-1 | 0 | 1>(0)
+  const { slots } = dayStrip(feed, city, off, now)
   return (
     <section className="hs-sec" aria-label={`Today's prayers in ${CITY_NAME[city]}, Saudi time`}>
       <h2 className="hs-h2">
-        Today in {CITY_NAME[city]} <a href="#/2/salah">Every day since 2006</a>
+        {off < 0 ? 'Yesterday' : off ? 'Tomorrow' : 'Today'} in {CITY_NAME[city]} <a href="#/2/salah">Every day since 2006</a>
       </h2>
-      <ul className="hs-arches">
+      <div className="hp-days" role="radiogroup" aria-label="Day">
+        {([-1, 0, 1] as const).map((d) => (
+          <button key={d} role="radio" aria-checked={off === d} className="press" onClick={() => setOff(d)}>
+            {d < 0 ? 'Yesterday' : d ? 'Tomorrow' : 'Today'}
+          </button>
+        ))}
+      </div>
+      <ul className="hs-arches" key={off}>
         {slots.map((s, i) => {
           const im = s.imam && IMAMS[s.imam] ? s.imam : null
           const rec = s.rec && recPrayers(s.rec).length ? s.rec : null
@@ -398,6 +454,7 @@ function Arches({ city, slots, player }: { city: City; slots: Slot[]; player: Pl
               <span className="hs-num">{s.state === 'next' ? until(s.wait) : hhmm(s.time)}</span>
               {localTime(s.time) && <span className="hs-num hs-here">{localTime(s.time)} here</span>}
               <span className="hs-arch-who">{im ? shortName(im) : 'Not announced'}</span>
+              {s.spare && s.spare !== im && <span className="hs-arch-who hp-spare">or {shortName(s.spare)}</span>}
             </>
           )
           return (

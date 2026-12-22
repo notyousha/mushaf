@@ -19,9 +19,16 @@ type Phase = 'idle' | 'loading' | 'ready' | 'listening' | 'error'
  * that the model loads from the phone as soon as the screen opens.
  * Audio never leaves the device (src/recite/client.ts).
  */
+/** Whether a reader is being listened to now: a new build waits for them. */
+export const mic = { on: false }
+
 export function useRecitation(enabled: boolean) {
   const rec = useRef<Recognizer | null>(null)
   const [phase, setPhase] = useState<Phase>('idle')
+  useEffect(() => {
+    mic.on = phase === 'listening'
+    return () => void (mic.on = false)
+  }, [phase])
   const [progress, setProgress] = useState(0)
   const [cached, setCached] = useState(false)
   const [pos, setPos] = useState<VoicePos | null>(null)

@@ -4,6 +4,7 @@ import { TRANSLATIONS } from '../../mushaf/translations'
 import { ACCENTS, setAccent, useAccent } from '../accent'
 import { examsTaken } from '../exam'
 import { useFinished } from '../finished'
+import { PANELS, showPanel, useHiddenPanels } from '../homePanels'
 import { useGlass } from '../glass'
 import { activeDays, dayStreak, lastDays, setDailyGoal, usePractice } from '../practice'
 import { SCRIPTS, setScript, useScript } from '../qf'
@@ -87,6 +88,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
   const [city, setCity] = useCity()
   const reader = useReader()
   const script = useScript()
+  const hidden = useHiddenPanels()
   const [sounds, setSoundsShown] = useState(soundsOn)
   const [paper, setPaper] = useState(() => localStorage.getItem(PAPER_KEY) ?? 'auto')
   const pickPaper = (id: string) => {
@@ -164,6 +166,12 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         <Seg label={t('Glass')} value={mode === 'auto' ? 'auto' : 'C'} options={[['auto', t('Automatic')], ['C', t('Solid')]] as const} onPick={(m) => setMode(m)} />
       </Group>
 
+      <Group title={t('On Home')}>
+        {PANELS.map((p) => (
+          <Switch key={p.id} label={t(p.label)} on={!hidden.has(p.id)} onChange={(on) => showPanel(p.id, on)} />
+        ))}
+      </Group>
+
       <Group title={t('Reading')}>
         <Seg label={t('Open the page as')} value={reader.view} options={[['page', t('Printed page')], ['verses', t('Large ayahs')]] as const} onPick={(view) => setReader({ view })} />
         <Seg label={t('Script')} value={script} options={SCRIPTS.map((x) => [x.id, x.label] as const)} onPick={setScript} />
@@ -189,7 +197,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
 
       <Group title={t('Haramain')}>
         <Seg label={t('Open on')} value={city} options={[['mk', t('Makkah')], ['md', t('Madinah')]] as const} onPick={setCity} />
-        <Switch label={t('Cards move with the phone')} on={tilt} onChange={(on) => void setTilt(on)} />
+        <Switch label={t('Scene and cards move with the phone')} on={tilt} onChange={(on) => void setTilt(on)} />
         <Switch label={t('Photos of the reciters')} on={photos} onChange={setPhotos} />
       </Group>
 

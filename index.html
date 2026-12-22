@@ -84,6 +84,9 @@
       every @font-face here is font-display: swap, so that is a beat of
       fallback type rather than a line of missing text.
 
+      Low priority: the 2.0 shell at #/2 never shows them, and they were
+      sharing the pipe with its bundle.
+
       The list is HOME_RECITERS in src/catalog/home.ts, spelled out again
       because a <link> cannot import, and it has already grown once. A face
       added there and not here loses its head start; one left here after being
@@ -91,12 +94,12 @@
 
       Absolute, so the base is prepended at build time, same as the icons.
     -->
-    <link rel="preload" as="image" href="/sheikh.jpg" />
-    <link rel="preload" as="image" href="/imam-burhaji.webp" type="image/webp" />
-    <link rel="preload" as="image" href="/imam-sudais.webp" type="image/webp" />
-    <link rel="preload" as="image" href="/imam-muaiqly.webp" type="image/webp" />
-    <link rel="preload" as="image" href="/turki.webp" type="image/webp" />
-    <link rel="preload" as="image" href="/afasy.webp" type="image/webp" />
+    <link rel="preload" as="image" fetchpriority="low" href="/sheikh.jpg" />
+    <link rel="preload" as="image" fetchpriority="low" href="/imam-burhaji.webp" type="image/webp" />
+    <link rel="preload" as="image" fetchpriority="low" href="/imam-sudais.webp" type="image/webp" />
+    <link rel="preload" as="image" fetchpriority="low" href="/imam-muaiqly.webp" type="image/webp" />
+    <link rel="preload" as="image" fetchpriority="low" href="/turki.webp" type="image/webp" />
+    <link rel="preload" as="image" fetchpriority="low" href="/afasy.webp" type="image/webp" />
     <!--
       The theme, stamped before anything is drawn.
 

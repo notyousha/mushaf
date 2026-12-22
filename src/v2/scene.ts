@@ -35,7 +35,7 @@ gl_PointSize=clamp((.5+aR.y*.8)*sz*(1.+ht*mix(.2,.5,uDay))*uPR*uK/-v.z,1.2,14.*u
 float b=c.a*(1.+wv*uLvl*1.1)*i*(du>.5?.6+.4*sin(uT*1.3+d*60.):1.);
 float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),sat=smoothstep(.16,.4,hi-lo);
 if(gg.x>.5&&gg.x<1.5)b*=1.+uS*uOn*mix(.06+.6*sat,.25+1.1*sat,uDay);
-if(gg.x>4.5&&gg.x<5.5)b*=1.+uOn*(2.2*smoothstep(.12,-.05,gg.z-uS*1.05)-.25);
+if(gg.x>4.5&&gg.x<5.5)b*=1.+uOn*(2.2*smoothstep(.12,-.05,gg.z-uS*1.6+.55*clamp(abs(p.x)/11.,0.,1.))-.25);
 if(gg.x>5.5&&gg.x<6.5)b*=mix(1.,.35+1.9*band(gg.z),uOn);
 b*=1.+ht*mix(.35,1.4,uDay);
 vec3 lit=mix(c.rgb,pow(c.rgb/max(hi,.01),vec3(2.4))*hi,min(1.,ht*1.2)*(1.-uDay));
@@ -84,6 +84,8 @@ export type SceneOptions = {
   pulse?: (t: number) => number
   /** Are the courtyard's umbrellas open? They are from Fajr to Maghrib. */
   shade?: () => boolean
+  /** How the phone is held, -1 to 1 each way: the eye leans with it. */
+  lean?: () => readonly [number, number]
   /** Surahs heard to their end: their stars are lit (world 'sk'). */
   finished?: () => ReadonlySet<number>
   /** The light theme: ink points on paper. */
@@ -97,6 +99,8 @@ export type Scene = {
   /** Under a finger: part of the way (0-1) towards another world, then let go, there or back. */
   drag: (w: World, k: number) => void
   drop: (there: boolean) => void
+  /** Closer to the subject, 0 to 1; 0 steps back. */
+  near: (k: number) => void
   /** One ring of light from the subject outward. */
   ring: () => void
   /** One leaf of the gate's open Quran turns over. */
@@ -180,6 +184,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   let lag = 0
   let flash = 0
   let tilt = 0
+  let close = 0
+  let closeTo = 0
   let turn = 1
   /** The drive under the gate, 0 to 1 once a play begins; 1 is home again. */
   let drive = 1
@@ -264,6 +270,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       const shade = to === 'md' && intro > 0.8 && morph > 0.7 && (opts.shade?.() ?? true) ? 1 : 0
       open += (shade - open) * Math.min(1, dt * 1.4)
       hear(dt)
+      close += (closeTo - close) * Math.min(1, dt * (closeTo ? 9 : 2.2))
       if (turn < 1) turn = Math.min(1, turn + dt / 1.5)
       // The drive ends early if the scene is changed under it.
       if (drive < 1) drive = to === 'st' ? Math.min(1, drive + dt / 17) : 1
@@ -278,11 +285,14 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const at = [0, 1, 2].map((i) => mix(a.at[i], b.at[i], e))
     const tan = Math.tan((20 * Math.PI) / 180)
     const d = mix(a.d, b.d, e)
-    const dist = wide ? d : Math.max(d * 0.92, (3.15 * (d / 10.4)) / (tan * aspect))
+    const dist = (wide ? d : Math.max(d * 0.92, (3.15 * (d / 10.4)) / (tan * aspect))) * (1 - 0.62 * close)
+    const lean = opts.lean?.() ?? [0, 0]
+    // Close to the Kaaba the eye rises to the band of gold script.
+    if (to === 'mk') at[1] += 0.55 * close
     const sx = wide ? mix(a.sx, b.sx, e) * dir : 0
     const sy = opts.place === 'card' ? 0.02 : wide ? mix(a.sy, b.sy, e) : mix(a.py, b.py, e) + (opts.foot ? 0.76 - (h - opts.foot + 32) / h : 0)
-    const yaw = ((-mix(a.yaw, b.yaw, e) * (wide ? 1 : 0.6) + (opts.still ? 0 : 4 * Math.sin(time * 0.07))) * Math.PI) / 180
-    const pit = ((mix(a.pit, b.pit, e) + 14 * tilt) * Math.PI) / 180
+    const yaw = ((-mix(a.yaw, b.yaw, e) * (wide ? 1 : 0.6) + (opts.still ? 0 : 4 * Math.sin(time * 0.07) + 7 * lean[0])) * Math.PI) / 180
+    const pit = ((mix(a.pit, b.pit, e) + 14 * tilt + 4 * lean[1]) * Math.PI) / 180
     const eye = [at[0] + Math.sin(yaw) * Math.cos(pit) * dist, at[1] + Math.sin(pit) * dist, at[2] + Math.cos(yaw) * Math.cos(pit) * dist]
     let dim = 1
     if (drive < 1) {
@@ -448,6 +458,9 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       to = n
       morph = 1 - morph
       back = true
+    },
+    near: (k) => {
+      if (!opts.still) closeTo = k
     },
     ring: () => {
       flash = 1

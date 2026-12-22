@@ -64,3 +64,24 @@ export function useTilt(ref: RefObject<HTMLElement | null>) {
     }
   }, [on, ref])
 }
+
+const held: [number, number] = [0, 0]
+/** How the phone is held now, eased, -1 to 1 each way; nothing until the reader turns tilt on. For the scene. */
+export const tiltNow = (): readonly [number, number] => held
+export function useTilting() {
+  const on = useTiltSetting()
+  useEffect(() => {
+    if (!on) return
+    const clamp = (v: number) => Math.max(-1, Math.min(1, v))
+    const read = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return
+      held[0] += (clamp(e.gamma / 30) - held[0]) * 0.15
+      held[1] += (clamp((e.beta - 45) / 30) - held[1]) * 0.15
+    }
+    addEventListener('deviceorientation', read)
+    return () => {
+      removeEventListener('deviceorientation', read)
+      held[0] = held[1] = 0
+    }
+  }, [on])
+}

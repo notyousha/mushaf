@@ -21,6 +21,7 @@ import { TRANSLATIONS } from '../../mushaf/translations'
 import { Verses, versesOf } from '../Verses'
 import '../reader.css'
 import { t } from '../words'
+import { usePlayTime } from '../playTime'
 import { wrongSound } from '../sounds'
 import { haptic, publishChrome } from '../../native/shell'
 
@@ -82,8 +83,9 @@ function useBoundaryClock(bounds: number[], player: Player): number {
       setAt(-1)
     }
   }, [playing, bounds, clock])
+  const time = usePlayTime()
   // Paused, or before the first frame: the coarse time is exact enough (pause and seek both report it).
-  return playing && at >= 0 ? bounds[at] : player.time.t * 1000
+  return playing && at >= 0 ? bounds[at] : time.t * 1000
 }
 
 /**
@@ -195,7 +197,8 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   const surah = player.now?.view.surah ?? null
   const follows = mode === 'read' && !!rid && !!timings && timingGranularity(rid, surah) === 'word'
   const schedule = useMemo(() => (follows ? wordSchedule(timings, surah) : []), [follows, timings, surah])
-  const ms = player.time.t * 1000
+  const playT = usePlayTime()
+  const ms = playT.t * 1000
   // When words and ayahs change, read off the audio every frame (as lyric and Quran players do) rather than the
   // ~4 Hz timeupdate, which left the bubble up to a quarter second behind before it even began to glide.
   const ayahStarts = useMemo(() => {
@@ -923,7 +926,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
                   const i = ayahStarts.findIndex((x) => x.a === ayah.a)
                   if (i < 0) return null
                   const from = ayahStarts[i].at
-                  const to = ayahStarts[i + 1]?.at ?? player.time.d * 1000
+                  const to = ayahStarts[i + 1]?.at ?? playT.d * 1000
                   return (
                     <>
                       <button

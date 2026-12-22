@@ -6,6 +6,7 @@ import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import type { Person } from '../people'
 import { juzOfPage, surahOfPage, surahPage } from '../../mushaf/divisions'
+import { useHiddenPanels } from '../homePanels'
 import { t } from '../words'
 import { TEST_KEY, finishedPages, resetKhatm, usePractice } from '../practice'
 import { MemoryMap } from './MemoryMap'
@@ -56,6 +57,7 @@ export function Home({
   const prac = usePractice()
   const [world, city, setWorld] = useWorld()
   const season = seasonOf(new Date())
+  const hidden = useHiddenPanels()
   const [map, setMap] = useState(false)
   const testMe = () => {
     const all = finishedPages()
@@ -121,7 +123,7 @@ export function Home({
 
       <Sanctuary player={player} reciters={reciters} byId={byId} resume={resume} onResume={onResume} world={world} city={city} onWorld={setWorld} />
 
-      {practice && (
+      {practice && !hidden.has('practice') && (
         <a className="h-practice press" href={`#/2/${practice.mode}/${practice.page}`}>
           <span className="h-practice-icon" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -144,7 +146,7 @@ export function Home({
         </a>
       )}
 
-      {(prac.goal > 0 || prac.finished > 0) && (
+      {(prac.goal > 0 || prac.finished > 0) && !hidden.has('practice') && (
         <div className="h-today">
           {prac.goal > 0 && (
             <span className="h-ring" role="img" aria-label={`${prac.today} of ${prac.goal} pages today`}>
@@ -201,7 +203,7 @@ export function Home({
       )}
 
       {map && <MemoryMap onClose={() => setMap(false)} />}
-      {prac.khatm > 0 && (
+      {prac.khatm > 0 && !hidden.has('practice') && (
         <div className="h-khatm">
           <span className="h-khatm-text">
             <b>{prac.khatm >= 604 ? 'Khatm complete' : `Khatm · juz ${juzOfPage(prac.khatm)} of 30`}</b>
@@ -216,7 +218,7 @@ export function Home({
           </span>
         </div>
       )}
-      {ofDay && (
+      {ofDay && !hidden.has('day') && (
         <a className="h-day press" href={`#/2/reciter/${encodeURIComponent(ofDay.id)}`}>
           <Avatar person={{ id: ofDay.id, name: ofDay.name, photo: ofDay.photo ?? null, frame: ofDay.frames?.card ?? null }} size={52} />
           <span className="h-day-text">

@@ -19,6 +19,8 @@ import { SettingsPage } from './screens/SettingsPage'
 import { t, useLang } from './words'
 import './accent'
 import { Back, FitAr, ICONS, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
+import { mic } from './useRecitation'
+import { cool, playTime, setPlayTime, usePlayTime, warm } from './playTime'
 import { surahArtwork } from './nowPlayingArt'
 import { applyNativeInsets, haptic, isNativeShell, publishChrome, publishNowPlaying, publishTab } from '../native/shell'
 import { ScrollThumb } from './ScrollThumb'
@@ -31,11 +33,13 @@ import { HaramainHub, HaramainPeople, ImamPage, LivePage, MuadhinPage, cityOf } 
 import type { City } from './haramain'
 import { isPrayer } from './salah'
 import type { Place } from '../catalog/mosques'
+import { HOME_RECITERS } from '../catalog/home'
 import './tokens.css'
 import './opening.css'
 import { Opening } from './Opening'
 import { holdUpdatesWhile } from '../pwa'
-import { createListenMeter } from './finished'
+import { createListenMeter, finish } from './finished'
+import { noteEnded, noteListening } from './history'
 import { unlockSounds } from './sounds'
 import './glass.css'
 import './shell.css'
@@ -169,7 +173,6 @@ function ShellInner() {
   const engine = useRef<PlayerEngine | null>(null)
   const [now, setNow] = useState<Now | null>(null)
   const [playing, setPlaying] = useState(false)
-  const [time, setTime] = useState({ t: 0, d: 0 })
   const [error, setError] = useState('')
   const [rate, setRateState] = useState(1)
   const [loop, setLoopState] = useState(false)
@@ -182,8 +185,8 @@ function ShellInner() {
   const busy = useRef(false)
   busy.current = playing
   useEffect(() => {
-    // A new build waits while something plays (and, in pwa.ts, until the app is out of sight).
-    holdUpdatesWhile(() => busy.current)
+    // A new build waits while something plays, a reader recites or sits an exam (and, in pwa.ts, until the app is out of sight).
+    holdUpdatesWhile(() => busy.current || mic.on || location.hash.startsWith('#/2/challenge'))
     addEventListener('pointerdown', unlockSounds, { once: true })
     return () => removeEventListener('pointerdown', unlockSounds)
   }, [])
@@ -224,6 +227,8 @@ function ShellInner() {
     setFirstPage(new Map(Array.from({ length: 114 }, (_, i) => [i + 1, surahPage(i + 1)])))
     // The layout is wanted the moment a finger lands on anything that opens a page, not before.
     const intent = (e: PointerEvent) => {
+      // A recording's row: its host is reached while the finger is still down.
+      warm((e.target as Element | null)?.closest?.<HTMLElement>('[data-warm]')?.dataset.warm)
       if ((e.target as Element | null)?.closest?.('a[href^="#/2/mushaf"], a[href^="#/2/recite"], a[href^="#/2/hifz"], .h-practice, .h-today')) void loadLayout()
     }
     addEventListener('pointerdown', intent, { capture: true, passive: true })
@@ -243,12 +248,25 @@ function ShellInner() {
   const getEngine = () => {
     if (engine.current) return engine.current
     const e = new PlayerEngine()
-    const meter = createListenMeter()
+    const meter = createListenMeter((n) => {
+      finish(n)
+      const c = current.current
+      if (c && !isPrayer(c.reciter.id)) noteEnded(c.reciter.id, n)
+    })
+    const note = (atOnce: boolean) => {
+      const c = current.current
+      // Only once the element holds this surah, or a change of track would file the old one's time under the new name.
+      if (c && !isPrayer(c.reciter.id) && e.isReady(c.reciter.id, c.view.surah)) noteListening(c.reciter.id, c.view.surah, el.currentTime, el.duration, atOnce)
+    }
     const el = e.el
     el.addEventListener('play', () => setPlaying(true))
-    el.addEventListener('pause', () => setPlaying(false))
+    el.addEventListener('pause', () => {
+      setPlaying(false)
+      note(true)
+    })
     el.addEventListener('timeupdate', () => {
-      setTime({ t: el.currentTime, d: el.duration })
+      setPlayTime(el.currentTime, el.duration)
+      if (!el.paused) note(false)
       if (current.current) meter.tick(current.current.view.surah, el.currentTime)
       // Twenty seconds before the end, open the connection to the next surah and fetch its first bytes,
       // so the follow-on starts without waiting on a cold request.
@@ -257,7 +275,7 @@ function ShellInner() {
         warmedNext.current = c.view
         const n = neighbour(c.reciter, c.view.surah, 1)
         const v = n ? buildView(c.reciter, surahMeta).find((x) => x.surah === n) : null
-        if (v?.url) void fetch(v.url, { headers: { Range: 'bytes=0-262143' } }).catch(() => {})
+        warm(v?.url)
       }
       // The sleep timer is checked against the clock on every tick, so a throttled background timer cannot miss it.
       const s = sleepRef.current
@@ -267,7 +285,7 @@ function ShellInner() {
         e.pause()
       }
     })
-    el.addEventListener('loadedmetadata', () => setTime({ t: el.currentTime, d: el.duration }))
+    el.addEventListener('loadedmetadata', () => setPlayTime(el.currentTime, el.duration))
     // Follow on to the reciter's next released surah, as the current app does.
     el.addEventListener('ended', () => {
       const c = current.current
@@ -316,6 +334,8 @@ function ShellInner() {
     const e = getEngine()
     e.onError = setError
     // Already warmed (the Continue card): play what is on the element instead of loading it again.
+    // The player asks for the bytes itself now; the spare would only compete.
+    cool()
     const r = e.isReady(reciter.id, surah) && e.el.paused ? ({ ok: true } as const) : await e.load(reciter.id, surah, view.url, view.fallbackUrl, startAt)
     if (!r.ok) {
       if (!r.superseded) setError(r.reason)
@@ -350,6 +370,15 @@ function ShellInner() {
   const current = useRef(now)
   current.current = now
   const onResume = useCallback((r: Reciter, s: number, sec: number) => void play(r, s, sec), [play])
+  /** A surah named without a reciter: by the one playing or last played, or else the first on Home who has it. */
+  const playSurah = useCallback(
+    (n: number) => {
+      const has = (r?: Reciter) => !!r && !isPrayer(r.id) && r.surahs.some((x) => x.surah === n && x.url)
+      const r = [current.current?.reciter, resume ? byId.get(resume.reciterId) : undefined, ...HOME_RECITERS.map((id) => byId.get(id))].find(has)
+      if (r) void play(r, n)
+    },
+    [play, byId, resume],
+  )
   // The mini player swipes to the next (left) or previous (right) surah, as the arrows in the player do.
   const miniSwipe = useSwipe((d) => {
     const to = d < 0 ? player.near.next : player.near.prev
@@ -357,10 +386,10 @@ function ShellInner() {
   })
   const clock = useCallback(() => engine.current?.el.currentTime ?? 0, [])
 
-  const player: Player = {
+  // Stable between ticks and turns, so the memoised screens below truly rest while a recording plays.
+  const player: Player = useMemo(() => ({
     now,
     playing,
-    time,
     clock,
     error,
     play,
@@ -384,7 +413,7 @@ function ShellInner() {
     sleep,
     setSleep,
     near: now ? nearOf(now.reciter, now.view.surah) : { prev: null, next: null },
-  }
+  }), [now, playing, error, rate, loop, sleep, play, clock])
 
   // Home in the middle (redesign brief, Round 1). Hifz is a mode of Recite, reached from its header.
   const lang = useLang()
@@ -417,7 +446,7 @@ function ShellInner() {
   useEffect(() => {
     if (!isNativeShell()) return
     // Progress is a snapshot at each track or play/pause change, not pushed every frame (as v1 does).
-    publishNowPlaying(now ? { surah: now.view.surah, title: now.view.nameEn, reciter: whoOf(now), artwork: null, playing, progress: time.d ? time.t / time.d : 0 } : null)
+    publishNowPlaying(now ? { surah: now.view.surah, title: now.view.nameEn, reciter: whoOf(now), artwork: null, playing, progress: playTime().d ? playTime().t / playTime().d : 0 } : null)
   }, [now, playing])
   // The player and the challenge own the whole screen; the native bar sinks away as the web one does.
   // The Mushaf keeps the bar (owner, 10 Dec): only tap-to-read hides it, from PageScreen.
@@ -477,7 +506,7 @@ function ShellInner() {
             <SurahPage n={route.n} reciters={reciters} now={now} onPlay={(r) => void play(r, route.n)} />
           </div>
         )}
-        {route.name === 'search' && <SearchAllM people={people} />}
+        {route.name === 'search' && <SearchAllM people={people} onPlay={playSurah} />}
       </main>
 
       {now && docked && !native && (
@@ -492,12 +521,9 @@ function ShellInner() {
             </span>
           </a>
           <button className="sh-mini-btn" onClick={player.toggle} aria-label={playing ? 'Pause' : 'Play'}>
-            <svg className="sh-mini-ring" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
-              <circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" strokeOpacity="0.16" strokeWidth="2.5" />
-              <circle cx="22" cy="22" r="20" fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray={`${(time.d ? Math.min(1, time.t / time.d) : 0) * 125.66} 125.66`} transform="rotate(-90 22 22)" />
-            </svg>
             {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
           </button>
+          <MiniEdge />
         </Glass>
       )}
 
@@ -516,3 +542,13 @@ const HomeM = memo(Home)
 const LibraryHubM = memo(LibraryHub)
 const PersonPageM = memo(PersonPage)
 const SearchAllM = memo(SearchAll)
+
+/** How far the recording has got: the mini player's own edge fills round from the top left. */
+function MiniEdge() {
+  const { t, d } = usePlayTime()
+  return (
+    <svg className="sh-mini-edge" aria-hidden="true">
+      <rect rx="28.75" pathLength={100} strokeDasharray={`${d ? Math.min(100, (100 * t) / d) : 0} 100`} />
+    </svg>
+  )
+}

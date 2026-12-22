@@ -40,7 +40,7 @@ export function createListenMeter(done: (surah: number) => void = finish) {
     },
   }
 }
-function finish(n: number) {
+export function finish(n: number) {
   markToday()
   if (now.has(n)) return
   now = new Set([...now, n])

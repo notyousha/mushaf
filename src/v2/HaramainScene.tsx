@@ -1,3 +1,5 @@
+import { tiltNow, useTilting } from './tilt'
+import { playTime } from './playTime'
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { listener } from './listen'
 import { mountScene, type Scene } from './scene'
@@ -44,6 +46,7 @@ export function HaramainScene({
   const day = lit ?? theme
   const firstDay = useRef(day)
   const [picture, setPicture] = useState(false)
+  useTilting()
 
   useEffect(() => {
     if (!host.current) return
@@ -61,12 +64,13 @@ export function HaramainScene({
               read: () => {
                 const p = live.current.player
                 const playing = !!p?.playing
-                return { playing, ...ear.read(p?.now?.view.url, playing, p?.clock() ?? 0, p?.time.d ?? 0) }
+                return { playing, ...ear.read(p?.now?.view.url, playing, p?.clock() ?? 0, playTime().d || 0) }
               },
               rest: () => {},
             }
           : undefined,
         pulse: (t) => live.current.pulse?.(t) ?? 0,
+        lean: tiltNow,
         finished: () => live.current.finished ?? new Set(),
         shade: () => live.current.shade?.() ?? true,
       })

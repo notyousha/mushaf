@@ -353,7 +353,7 @@
   "Médine",
   "मदीना"
  ],
- "Cards move with the phone": [
+ "Scene and cards move with the phone": [
   "البطاقات تتحرك مع الهاتف",
   "کارڈ فون کے ساتھ ہلیں",
   "Les cartes bougent avec le téléphone",
@@ -664,5 +664,53 @@
   "ہر لفظ درست",
   "Tous les mots justes",
   "हर शब्द सही"
+ ],
+ "On Home": [
+  "في الرئيسية",
+  "ہوم پر",
+  "Sur l’accueil",
+  "होम पर"
+ ],
+ "Surahs you left half heard": [
+  "سور لم تكمل سماعها",
+  "ادھوری سنی سورتیں",
+  "Sourates commencées",
+  "अधूरी सुनी सूरतें"
+ ],
+ "Today’s prayers": [
+  "صلوات اليوم",
+  "آج کی نمازیں",
+  "Prières du jour",
+  "आज की नमाज़ें"
+ ],
+ "Prayer times side by side": [
+  "أوقات الصلاة في المدينتين",
+  "دونوں شہروں کے اوقات",
+  "Horaires côte à côte",
+  "दोनों शहरों के समय"
+ ],
+ "Latest, live and reading": [
+  "الأحدث والبث والقراءة",
+  "تازہ، براہ راست اور مطالعہ",
+  "Récent, direct et lecture",
+  "ताज़ा, लाइव और पढ़ना"
+ ],
+ "Taraweeh archive": [
+  "أرشيف التراويح",
+  "تراویح آرکائیو",
+  "Archives du tarawih",
+  "तरावीह संग्रह"
+ ],
+ "Practice and khatm": [
+  "التدريب والختمة",
+  "مشق اور ختم",
+  "Pratique et khatm",
+  "अभ्यास और ख़त्म"
+ ],
+ "Reciter of the day": [
+  "قارئ اليوم",
+  "آج کے قاری",
+  "Récitateur du jour",
+  "आज के क़ारी"
  ]
 }

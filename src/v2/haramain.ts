@@ -154,6 +154,8 @@ export type Slot = {
   time: number
   state: 'past' | 'next' | 'later'
   imam: string | null
+  /** Who stands in if he cannot, where the week's schedule names one. */
+  spare: string | null
   rec: Rec | null
   /** How much of the time from this prayer to the next has gone, 0 to 1. */
   fill: number
@@ -179,6 +181,7 @@ export function todayStrip(feed: Pick<Feed, 'recs' | 'weeks'> | null, c: City, n
       time: t[p],
       state: i === nextIdx ? 'next' : minute >= t[p] ? 'past' : 'later',
       imam: rec?.im[0] ?? scheduled(week, p),
+      spare: rec || !week?.[p]?.[0] ? null : (week[p][1] ?? null),
       rec,
       fill: Math.max(0, Math.min(1, (minute - t[p]) / (end - t[p]))),
       wait: Math.ceil(t[p] - minute),
@@ -189,6 +192,21 @@ export function todayStrip(feed: Pick<Feed, 'recs' | 'weeks'> | null, c: City, n
       ? { p: FIVE[nextIdx], name: slots[nextIdx].name, wait: slots[nextIdx].wait, imam: slots[nextIdx].imam }
       : { p: 'fajr' as Five, name: 'Fajr', wait: Math.ceil(24 * 60 + prayerTimes(shiftDay(date, 1), c).fajr - minute), imam: scheduled(weekFor(feed?.weeks ?? [], c, shiftDay(date, 1)), 'fajr') }
   return { date, minute, slots, next }
+}
+
+/** The same strip for the day before (-1) or after (1): what was prayed, or who is due. */
+export function dayStrip(feed: Pick<Feed, 'recs' | 'weeks'> | null, c: City, off: -1 | 0 | 1, now = Date.now()): { date: string; slots: Slot[] } {
+  const { date, slots } = todayStrip(feed, c, now + off * 86_400_000)
+  return { date, slots: off ? slots.map((s) => ({ ...s, state: off < 0 ? 'past' : 'later' })) : slots }
+}
+
+/** Which night of Ramadan it is in a city, 1 to 30, or null outside it. The night comes before its day, so it begins at Maghrib. */
+export function ramadanNight(c: City, now = Date.now()): number | null {
+  const { date, minute } = saudiNow(now)
+  const of = minute >= prayerTimes(date, c).maghrib ? shiftDay(date, 1) : date
+  const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', timeZone: 'UTC' }).formatToParts(new Date(`${of}T12:00:00Z`))
+  const get = (k: string) => Number(parts.find((x) => x.type === k)?.value)
+  return get('month') === 9 ? get('day') : null
 }
 
 /** How far through its month the moon is: 0 new, 0.5 full. Counted from the new moon of 6 January 2000, right to within a day. */

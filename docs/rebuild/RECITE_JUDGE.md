@@ -2,12 +2,12 @@
 
 22 December 2026. The engine (`@tilawa/core` 2.5.1, v3 lite, 24 MB model, on the phone) follows a reader well but paints a
 skipped word as heard (tilawa issues [#68](https://github.com/yazinsai/tilawa/issues/68), [#79](https://github.com/yazinsai/tilawa/issues/79))
-and has no reliable tashkeel. No larger open model with published phoneme output was found that would run on a phone, so
+and has no reliable tashkeel. A larger model was not tried on a phone, so
 the model is unchanged and its sound probabilities are read a second time, with no second run of the model.
 
 ## Measured
 
-155 recordings, 67 minutes: ten reciters, 13 surahs, plus the same recordings with words cut out, and with a word's vowel swapped
+155 recordings, 67 minutes: nine reciters, 12 surahs, plus the same recordings with words cut out, and with a word's vowel swapped
 by splicing. The passage is known, as in the app.
 
 | | |

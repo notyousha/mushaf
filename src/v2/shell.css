@@ -260,6 +260,11 @@ a.h-count {
   margin: 0 -20px;
   padding: 0 20px;
   scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 20px;
+}
+.h-row > * {
+  scroll-snap-align: start;
 }
 .h-row::-webkit-scrollbar {
   display: none;
@@ -3507,4 +3512,91 @@ html[data-v2-theme='light'] .sh-sheet.g {
 .fit-ar {
   display: inline-block;
   white-space: nowrap;
+}
+
+/* The mini player's edge is the progress line. */
+.sh-mini-edge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sh-mini-edge rect {
+  x: 1.25px;
+  y: 1.25px;
+  width: calc(100% - 2.5px);
+  height: calc(100% - 2.5px);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  transition: stroke-dasharray 260ms linear;
+}
+/* The sleep timer: a candle as tall as the time left. */
+.pl-candle {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 22px;
+  margin-right: 8px;
+  vertical-align: -5px;
+}
+.pl-candle::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(4px + 12px * var(--left));
+  border-radius: 2px 2px 1px 1px;
+  background: currentColor;
+  transition: height 1s linear;
+}
+.pl-candle::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  bottom: calc(5px + 12px * var(--left));
+  width: 4px;
+  height: 6px;
+  border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  background: #f2a93b;
+  transition: bottom 1s linear;
+}
+/* Search and the archive */
+.fd mark {
+  background: none;
+  color: var(--accent);
+  font-weight: 700;
+}
+.fd-playable {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fd-playable > a {
+  flex: 1;
+  min-width: 0;
+}
+.fd-play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(var(--fg-rgb), 0.08);
+  color: inherit;
+  cursor: pointer;
+}
+.fd-crescent {
+  margin-inline-start: 10px;
+  color: #c9a45c;
+  vertical-align: -2px;
+}
+.fd-khatm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 10px;
 }

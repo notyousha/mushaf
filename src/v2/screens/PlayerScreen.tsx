@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { playTime, usePlayTime } from '../playTime'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { PLACES, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, type Layout, type Timings } from '../../mushaf/data'
@@ -97,7 +98,8 @@ const at = (min: number): Sleep => ({ kind: 'time', min, until: Date.now() + min
 const sleepLabel = (s: Sleep) => (!s ? 'Sleep' : s.kind === 'surah' ? 'Surah end' : `${Math.max(1, Math.ceil((s.until - Date.now()) / 60_000))} min`)
 
 export function PlayerScreen({ player, pageOf, reciters }: { player: Player; pageOf: (surah: number) => number | null; reciters: Reciter[] }) {
-  const { now, playing, time } = player
+  const { now, playing } = player
+  const time = usePlayTime()
   // The keyboard, for the website: space plays and pauses, the arrows go to the previous and next surah, and
   // with Shift they skip 10 s. Not while typing, and not with Ctrl, Alt or Cmd (the browser's own shortcuts).
   const keys = useRef(player)
@@ -113,7 +115,7 @@ export function PlayerScreen({ player, pageOf, reciters }: { player: Player; pag
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         const back = e.key === 'ArrowLeft'
         e.preventDefault()
-        if (e.shiftKey) p.seek(Math.max(0, Math.min(p.time.d || 0, p.time.t + (back ? -10 : 10))))
+        if (e.shiftKey) p.seek(Math.max(0, Math.min(playTime().d || 0, playTime().t + (back ? -10 : 10))))
         else {
           const to = back ? p.near.prev : p.near.next
           if (to) void p.play(p.now.reciter, to.surah)
@@ -157,7 +159,8 @@ export function PlayerScreen({ player, pageOf, reciters }: { player: Player; pag
 
 function Playing({ player, page, place, ce, p, reciters }: { player: Player; page: number | null; place: ReturnType<typeof placeOf>; year: number | null; ce: ReturnType<typeof ceYear>; p: number; reciters: Reciter[] }) {
   const now = player.now!
-  const { playing, time } = player
+  const { playing } = player
+  const time = usePlayTime()
   const { verses, layout } = useVerses(now.reciter.id, now.view.surah)
   const [drag, setDrag] = useState<number | null>(null)
   const [queue, setQueue] = useState(false)
@@ -324,6 +327,9 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           {repeatLabel}
         </button>
         <button className={`press${player.sleep ? ' on' : ''}`} onClick={() => player.setSleep(nextSleep(player.sleep))} aria-label={`Sleep timer: ${sleepLabel(player.sleep)}`}>
+          {player.sleep?.kind === 'time' && (
+            <i className="pl-candle" style={{ '--left': Math.max(0, Math.min(1, (player.sleep.until - Date.now()) / 60_000 / player.sleep.min)) } as CSSProperties} aria-hidden="true" />
+          )}
           {sleepLabel(player.sleep)}
         </button>
       </Glass>

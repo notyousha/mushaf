@@ -69,7 +69,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
           const on = now?.reciter.id === reciter.id && now.view.surah === v.surah
           return (
             <li key={v.surah}>
-              <button className={`sh-item sh-surah press${on ? ' on' : ''}`} disabled={!v.released} onClick={() => onPlay(v.surah)}>
+              <button className={`sh-item sh-surah press${on ? ' on' : ''}`} disabled={!v.released} data-warm={v.url ?? undefined} onClick={() => onPlay(v.surah)}>
                 <span className="sh-num">{v.surah}</span>
                 <span className="sh-surah-text">
                   <b>{v.nameEn}</b>
@@ -98,7 +98,7 @@ export function SurahPage({ n, reciters, now, onPlay }: { n: number; reciters: R
     const on = now?.reciter.id === r.id && now.view.surah === n
     return (
       <li>
-        <button className={`sh-item press${on ? ' on' : ''}`} onClick={() => onPlay(r)}>
+        <button className={`sh-item press${on ? ' on' : ''}`} data-warm={r.surahs.find((x) => x.surah === n)?.url ?? undefined} onClick={() => onPlay(r)}>
           <b>{placeOf(r.id) ? `${PLACES.find((p) => p.place === placeOf(r.id))!.en} · ${yearOf(r.id)}` : r.nameEn}</b>
           <span className="sh-sub">{placeOf(r.id) ? 'Taraweeh' : (r.tagEn ?? r.mushafEn ?? '')}</span>
         </button>

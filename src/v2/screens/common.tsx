@@ -9,8 +9,7 @@ export type Now = { reciter: Reciter; view: SurahView }
 export type Player = {
   now: Now | null
   playing: boolean
-  time: { t: number; d: number }
-  /** The audio's position in seconds, read now: `time` only updates about four times a second. Stable identity. */
+  /** The audio's position in seconds, read now. Stable identity. To draw it, `usePlayTime`. */
   clock: () => number
   /** The released surahs either side of the one playing, by this reciter. */
   near: { prev: { surah: number; name: string } | null; next: { surah: number; name: string } | null }
