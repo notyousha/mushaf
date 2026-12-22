@@ -372,7 +372,7 @@ await run('fold', chromium, { viewport: { width: 673, height: 841 }, deviceScale
 // The still pictures shown where WebGL is missing (public/scene-*.webp, converted from these).
 {
   const browser = await chromium.launch()
-  for (const w of ['mk', 'md', 'st'])
+  for (const w of ['mk', 'md', 'st', 'hi', 'sk'])
     for (const t of ['night', 'day']) {
       const ctx = await browser.newContext({ viewport: { width: 900, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
       const page = await ctx.newPage()
@@ -380,7 +380,8 @@ await run('fold', chromium, { viewport: { width: 673, height: 841 }, deviceScale
       await page.evaluate(([w, t]) => {
         localStorage.setItem('mushaf-preview:v2-theme', t === 'day' ? 'light' : 'dark')
         localStorage.setItem('mushaf-preview:v2-haramain-city', w)
-        localStorage.setItem('mushaf-preview:v2-home-studio', w === 'st' ? '1' : '0')
+        localStorage.setItem('mushaf-preview:v2-home-studio', w === 'mk' || w === 'md' ? '0' : '1')
+        localStorage.setItem('mushaf-preview:v2-studio-scene', w)
       }, [w, t])
       await page.goto('about:blank')
       await page.goto(origin + '#/2', { waitUntil: 'networkidle' }).catch(() => {})
