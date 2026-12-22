@@ -9,6 +9,7 @@ import * as ort from 'onnxruntime-web/wasm'
 import { MODEL_REGISTRY, REFERENCE, createEngine, fetchModel, loadReferenceIndex, ortBackend, withBase, type Engine, type ModelStorage } from '@tilawa/core'
 import phrases from '@tilawa/core/assets/phrases-v1.json'
 import { createEars, type Ears } from './ears'
+import { withLayer } from './vowel'
 import { createFollower, type Follower } from './follow'
 import type { ReciteCommand, ReciteEvent } from './events'
 
@@ -92,7 +93,7 @@ async function load(base: string, cache: string) {
   post({ type: 'progress', stage: 'warmup', loaded: 0, total: 1, fromCache: fetched.fromCache })
   ort.env.wasm.wasmPaths = `${base}runtime/`
   ort.env.wasm.numThreads = 1
-  const backend = await ortBackend(ort as never, fetched.bytes, 'onnxruntime-web/wasm', { executionProviders: ['wasm'] })
+  const backend = await ortBackend(ort as never, withLayer(fetched.bytes), 'onnxruntime-web/wasm', { executionProviders: ['wasm'] })
   const m = fetched.tier.manifest
   const feeds: Record<string, { type: string; data: Float32Array | BigInt64Array; dims: number[] }> = {
     x: { type: 'float32', data: new Float32Array(m.window * m.fbank.mels).fill(m.fbank.padValue), dims: [1, m.window, m.fbank.mels] },

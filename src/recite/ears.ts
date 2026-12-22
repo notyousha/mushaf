@@ -1,4 +1,5 @@
 import type { InferenceBackend } from '@tilawa/core'
+import { createVowel, LAYER } from './vowel'
 import { createJudge, formsOf, type Judge, type JudgeWord } from './judge'
 import { toKey } from './keys'
 import type { ReciteEvent } from './events'
@@ -29,6 +30,7 @@ export function createEars(real: InferenceBackend, reference: unknown) {
     .map((v) => v.char)
     .join('')
   const ayahs = new Map(ref.ayahs.map((x) => [`${x.s}:${x.a}`, x]))
+  const vowel = createVowel()
   let judge: Judge | null = null
   let place: Place | null = null
   const run: Run = async (feeds) => {
@@ -38,7 +40,10 @@ export function createEars(real: InferenceBackend, reference: unknown) {
     // A fault here must never stop the recognition itself.
     if (judge && last instanceof Float32Array && early instanceof Float32Array)
       try {
-        judge.push(last, early)
+        // Two 20 ms steps to a frame, three scores to a step: silence, speech, other sound.
+        const deep = out[LAYER]?.data
+        const state = out.speech_state?.data
+        judge.push(last, early, state instanceof Float32Array ? (f) => state[f * 6] > state[f * 6 + 1] : undefined, deep instanceof Float32Array ? deep : undefined)
       } catch (err) {
         console.error('judge', err)
         judge = null
@@ -76,7 +81,7 @@ export function createEars(real: InferenceBackend, reference: unknown) {
           say('harakat', 'resolved', e.key, e.frame)
           say('wrong', 'resolved', e.key, e.frame)
         }
-      })
+      }, { vowel })
       return mine
     },
     /** The session is over: decide what was still open. */

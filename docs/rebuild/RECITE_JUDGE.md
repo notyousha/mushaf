@@ -70,10 +70,54 @@ Recordings kept out of the fitting gave the same shares (88%, 61%). The "before"
 The readers' clips: RetaSy/quranic_audio_dataset (no licence stated) and sobolev210/quran-recitation-errors (MIT). Both were
 only listened to on the bench; nothing from them is in the app or the repository.
 
+## Red at once, and the vowels (22 December, the owner's third report)
+
+**Why a wrong word stayed black.** A word was judged only once the next one had been read. A reader who says a wrong word on purpose
+and stops to look never reads the next one. The bench never stopped, so it never saw this. New test: 450 clips that end on a word, with
+1.6 s of quiet and the microphone still open (`stopv.py`, `sbench.mjs`).
+
+| The reader stops after | Before: red | Now: red | Delay after the voice stops |
+| --- | --- | --- | --- |
+| A different word (90) | 0% (of the first 68) | 76% | 0.4 s median, 0.5 s nine in ten |
+| A word that sounds close (80) | not measured | 55% | 0.4 s, 0.5 s |
+| A word left out, then the next (60) | not measured | 63% | 0.3 s, 0.5 s |
+| The right word (150) | not measured | 0% | |
+| Half of a right word (70) | not measured | 1% | |
+
+- `pause`: after 0.32 s of silence (the model's own speech output) the last word is judged without waiting.
+- `astray()`: sound after the last word that is not the word due, nor a word near it, is a wrong word. It needs two words in a row first.
+- `hasty`: a word that is plainly wrong is called as it ends. Reading on, the red came 3.5 s after the word before it; now 2.6 s
+  (slow professional recitation; the time holds the wrong word itself).
+- A word the session closed on is not judged: moving to the next surah cut the last word short and marked 113:5:5 and 112:4:5.
+
+**Why a changed vowel stayed black.** The last layers have learnt the text and write the vowel they expect. On changed vowels the last
+layer had the vowel that was said in 35% inside a word and 21% at its end, the early one in 48% and 56%. A small network of ours reading
+the fourth layer (`vowel.ts`) has it in 87% and 77%, on voices kept out of its training. The model's file is unchanged: `withLayer`
+names one more output in memory, so nobody downloads it again.
+
+| | Before | Now |
+| --- | --- | --- |
+| Changed vowel inside a word: marked | 13 of 32 | 20 of 32 |
+| Changed vowel at the end of a word: marked | 5 of 74 | 35 of 74 |
+| Professional words marked for a vowel | 0 of 2999 | 0 of 2999 |
+| Unseen readers, words of clips labelled correct, marked for a vowel | 0 of 1325 | 3 of 1325 |
+
+The "now" row uses the shipped network, which was trained on the right words of these voices (never on the changed ones). With each voice
+kept out in turn, at about the same threshold, the shares were 0.58 to 0.71 inside and 0.52 to 0.59 at the end.
+Trained on: right words from the nine professional reciters of the bench and sobolev210/quran-recitation-errors (MIT). Not on
+RetaSy/quranic_audio_dataset, which states no licence: that set is the unseen test. The changed vowels are edited audio, not real slips.
+
+**The bigger model** (`full`, 68 MB against 25) was measured on 168 clips: no better on swapped words (63% against 65%) or vowels, no
+quicker to the place, and 1.5 times the computing. Not used.
+
+**A quiet microphone** (the same 50 clips at a tenth and at 3% of their level): same words heard, place within 0.1 s.
+
 ## What it does not do
 
-- Most changed vowels are missed, the ending ones above all: a reader who stops drops them, and the model leans to the
-  text it learnt. It is set to stay silent when unsure, since a false red on the Quran is worse than a missed slip.
+- About half of changed vowels are missed. A reader who stops drops the ending, so there is nothing to hear. It is set to stay
+  silent when unsure, since a false red on the Quran is worse than a missed slip.
+- The first vowel of an ayah's first word is not judged: joined to the ayah before, it is not said (نَسْتَعِينُ ٱهْدِنَا).
+- A word before said again in place of the word due is taken as going back, not as a mistake.
 - The vowels of the first word after the microphone opens are not judged: the Basmala before it can be taken for it.
 - A dropped shadda is not marked. The engine's own check for it marked words read rightly on page 604 (113:1:1, 114:1:4, 114:3:2,
   112:1:3), so it is off.

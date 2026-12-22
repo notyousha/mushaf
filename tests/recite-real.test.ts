@@ -17,6 +17,7 @@ import { MODEL_REGISTRY, createEngine, loadReferenceIndex, ortBackend, type Engi
 import phrases from '@tilawa/core/assets/phrases-v1.json'
 import { createFollower, type Passage } from '../src/recite/follow'
 import { createEars, type Ears } from '../src/recite/ears'
+import { LAYER, withLayer } from '../src/recite/vowel'
 import type { ReciteEvent } from '../src/recite/events'
 
 const MODEL = 'node_modules/.cache/recite/model.onnx'
@@ -46,8 +47,15 @@ async function loadEngine(): Promise<{ engine: Engine; ears: Ears }> {
   ort.env.wasm.wasmPaths = pathToFileURL(resolve('node_modules/onnxruntime-web/dist')).href + '/'
   ort.env.wasm.numThreads = 1
   const tier = MODEL_REGISTRY.tiers.find((t) => t.tier === 'lite')!
-  const backend = await ortBackend(ort as never, new Uint8Array(readFileSync(MODEL)), 'onnxruntime-web/wasm', { executionProviders: ['wasm'] })
+  const backend = await ortBackend(ort as never, withLayer(new Uint8Array(readFileSync(MODEL))), 'onnxruntime-web/wasm', { executionProviders: ['wasm'] })
   const reference = JSON.parse(readFileSync('node_modules/@tilawa/core/assets/ref-v3.json', 'utf8'))
+  const run = backend.run.bind(backend)
+  backend.run = async (feeds) => {
+    const out = await run(feeds)
+    // The lower layer the vowel listener reads: eight frames of 256.
+    if (out[LAYER]?.data.length !== 8 * 256) throw new Error('The model does not give out its fourth layer')
+    return out
+  }
   const ears = createEars(backend, reference)
   return { ears, engine: createEngine({ reference: loadReferenceIndex(reference), phrases: phrases as never, model: { manifest: tier.manifest as never, backend: ears.backend, supported: tier.supported as never } }) }
 }
@@ -62,6 +70,8 @@ type Report = {
   heard: Record<number, { of: number; heard: number; missed: string[] }>
   mistakes: { id: string; key: string; kind: string; expected?: string; observed?: string }[]
   errors: string[]
+  /** Words marked while the microphone was still open. */
+  live: string[]
 }
 
 /** One listening run, as the page drives it: start on the first surah, move on when its last word is heard. */
@@ -109,6 +119,7 @@ async function listen({ engine, ears }: { engine: Engine; ears: Ears }, id: stri
     if (due > 0) await new Promise((r) => setTimeout(r, due))
   }
   await f.idle()
+  const live = [...new Set([...mistakes.values()].map((m) => m.key))]
   await f.stop()
   const bySurah: Report['heard'] = {}
   for (const k of keys) {
@@ -118,7 +129,7 @@ async function listen({ engine, ears }: { engine: Engine; ears: Ears }, id: stri
     if (heard.has(k)) bySurah[s].heard++
     else bySurah[s].missed.push(k)
   }
-  return { id, holdMaxS, seconds: +(pcm.length / 16000).toFixed(1), moved, heard: bySurah, mistakes: [...mistakes.values()], errors }
+  return { id, holdMaxS, seconds: +(pcm.length / 16000).toFixed(1), moved, heard: bySurah, mistakes: [...mistakes.values()], errors, live }
 }
 
 describe.skipIf(!runs.length)('real engine on page 604, three surahs back to back', () => {
@@ -137,8 +148,8 @@ describe.skipIf(!runs.length)('real engine on page 604, three surahs back to bac
     for (const r of reports) console.log(JSON.stringify(r))
     for (const r of reports.filter((r) => r.holdMaxS > 0)) {
       expect(r.errors, r.id).toEqual([])
-      // A clean recitation shows no missed word and no wrong vowel.
-      expect(r.mistakes.filter((m) => m.kind === 'omitted' || m.kind === 'harakat'), r.id).toEqual([])
+      // A clean recitation shows no mistake of any kind.
+      expect(r.mistakes, r.id).toEqual([])
       expect(r.moved.map((m) => m.surah), r.id).toEqual([113, 114])
       for (const [s, h] of Object.entries(r.heard)) expect(h.heard / h.of, `${r.id} surah ${s}`).toBeGreaterThanOrEqual(0.9)
     }
@@ -166,6 +177,21 @@ describe.skipIf(!runs.length)('real engine on page 604, three surahs back to bac
     const r = await listen(engine, 'husary, 112:3:2 swapped', swapped, 20)
     console.log(JSON.stringify(r))
     expect([...new Set(r.mistakes.map((m) => m.key))]).toEqual(['112:3:2'])
+  })
+
+  // The owner's test: say a wrong word (here one from 113:5), stop, and watch. A second of quiet, the microphone still open.
+  it.runIf(runs.includes('husary-604.f32'))('marks a wrong word when the reader stops on it', { timeout: 10 * 60_000 }, async () => {
+    const engine = await loadEngine()
+    const b = readFileSync(join(AUDIO, 'husary-604.f32'))
+    const pcm = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4)
+    const at = (a: number, z: number) => pcm.subarray(a * 16000, z * 16000)
+    const quiet = Float32Array.from({ length: 16000 }, (_, i) => Math.sin(i * i) * 3e-4)
+    const wrong = await listen(engine, 'husary, stops on a wrong word', new Float32Array([...at(0, 19.7), ...at(73.3, 75.9), ...quiet]), 20)
+    console.log(JSON.stringify(wrong))
+    expect(wrong.live).toEqual(['112:3:2'])
+    const right = await listen(engine, 'husary, stops on a right word', new Float32Array([...at(0, 20.7), ...quiet]), 20)
+    console.log(JSON.stringify(right))
+    expect(right.live).toEqual([])
   })
 })
 

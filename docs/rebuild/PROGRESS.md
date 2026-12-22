@@ -1,5 +1,10 @@
 # Progress
 
+## 22 December 2026, fifth batch: mistakes turn red at once
+- A wrong or missed word is called about 0.4 s after the reader stops; before, it waited for the next word (`judge.ts`).
+- Changed vowels: a small network of ours on the model's fourth layer (`vowel.ts`) catches about half, endings included (one in fifteen before).
+- Figures, and what is still missed: `RECITE_JUDGE.md`. Not checked on a phone.
+
 ## 22 December 2026, fourth batch: translation view, offline, downloads, biographies
 
 - **Translation view** (`src/v2/TranslationView.tsx`): the Mushaf as one long page, each ayah with its reference, menu and meaning. Button in the reader's top row; also in the display panel and Settings.
@@ -25,7 +30,7 @@
 - State of the 100 ideas: `IDEAS.md`. Speed: `SPEED.md`. Decisions: end of `DECISIONS.md`.
 
 **Known limits**
-- Vowel slips are caught about one time in five (one in two inside a word, rarely at the end of one); a dropped shadda is not marked. Measured on professional reciters with edited audio, not on learners.
+- (Vowels: see the fifth batch.) A dropped shadda is not marked. Measured on professional reciters with edited audio, not on learners.
 - Nothing was checked on a real phone: microphone, sounds, tilt, pinch, hold to hear, heat, smoothness.
 
 
