@@ -37,8 +37,8 @@ export const placeOf = (id: string): Place | null => {
 }
 export const yearOf = (id: string) => Number(id.split('-')[1]) || null
 
-/** "Masjid al-Haram" and "An-Nabawi", as the prototype names them. */
-export const PLACE_NAME: Record<Place, string> = { makkah: 'Masjid al-Haram', madinah: 'An-Nabawi' }
+/** The mosques, as Home names them. */
+export const PLACE_NAME: Record<Place, string> = { makkah: 'Masjid Al Haram', madinah: 'Masjid An Nabawi' }
 export const PLACE_SHORT: Record<Place, string> = { makkah: 'Makkah', madinah: 'Madinah' }
 
 export const fmt = (s: number) => (isFinite(s) && s >= 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '–:––')

@@ -1453,7 +1453,8 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   z-index: -1;
   background: linear-gradient(transparent 30%, #04100ccc);
 }
-.hs-livetile b {
+.hs-tile.hs-livetile b {
+  color: #fff;
   display: flex;
   align-items: center;
   gap: 9px;

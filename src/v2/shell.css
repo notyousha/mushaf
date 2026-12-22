@@ -140,7 +140,7 @@ body:has(.v2.shell) {
   gap: 4px;
 }
 .h-resume-title {
-  font: 400 26px/1.05 var(--font-serif);
+  font: 600 23px/1.15 var(--font-ui);
 }
 .h-resume-bar {
   display: flex;
@@ -524,7 +524,7 @@ a.h-count {
 }
 .tm-title h1 {
   margin: 4px 0 0;
-  font: 400 38px/1 var(--font-serif);
+  font: 600 33px/1.15 var(--font-ui);
 }
 .tm-title p {
   margin: 6px 0 0;
@@ -631,7 +631,7 @@ a.h-count {
   align-items: baseline;
 }
 .tm-year-name {
-  font: 400 24px var(--font-serif);
+  font: 600 21px/1.15 var(--font-ui);
 }
 .tm-ce {
   font-size: 13px;
@@ -720,7 +720,7 @@ a.h-count {
 }
 .pl-body h1 {
   margin: 0;
-  font: 400 34px/1.1 var(--font-serif);
+  font: 600 30px/1.15 var(--font-ui);
 }
 .pl-body p {
   margin: 2px 0 0;
@@ -912,7 +912,7 @@ a.h-count {
 /* Browse: reciters, a reciter's surahs, one surah's recordings, search */
 .sh-h1 {
   margin: var(--s-2) 0 var(--s-1);
-  font: 400 38px/1 var(--font-serif);
+  font: 600 33px/1.15 var(--font-ui);
 }
 .sh-h2 {
   margin: var(--s-7) 0 var(--s-3);
@@ -1153,7 +1153,7 @@ a.h-count {
   min-height: 44px;
 }
 .fd-year b {
-  font: 400 26px/1 var(--font-serif);
+  font: 600 23px/1.15 var(--font-ui);
 }
 .fd-year span {
   font-size: 12px;
@@ -1372,7 +1372,7 @@ a.h-count {
   border-radius: 22px;
   background: color-mix(in srgb, var(--paper-ink) 8%, transparent);
   color: inherit;
-  font-family: var(--font-serif);
+  font-family: var(--font-ui);
   cursor: pointer;
 }
 .pg-pop-size button:disabled {

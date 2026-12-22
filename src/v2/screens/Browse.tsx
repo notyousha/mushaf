@@ -1,13 +1,12 @@
 import { buildView, surahMeta } from '../../catalog/load'
-import { PLACES } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
-import { Back, placeOf, plainAr, yearOf, type Now } from './common'
+import { Back, PLACE_NAME, placeOf, plainAr, yearOf, type Now } from './common'
 import { Avatar, photoVt } from './Find'
 import { IMAMS, profileOfReciter } from '../haramain'
 
 function subtitle(r: Reciter): string {
   const place = placeOf(r.id)
-  if (place) return `${PLACES.find((p) => p.place === place)!.en} · Ramadan ${yearOf(r.id)}`
+  if (place) return `${PLACE_NAME[place]} · Ramadan ${yearOf(r.id)}`
   return r.nameEn
 }
 
@@ -99,7 +98,7 @@ export function SurahPage({ n, reciters, now, onPlay }: { n: number; reciters: R
     return (
       <li>
         <button className={`sh-item press${on ? ' on' : ''}`} data-warm={r.surahs.find((x) => x.surah === n)?.url ?? undefined} onClick={() => onPlay(r)}>
-          <b>{placeOf(r.id) ? `${PLACES.find((p) => p.place === placeOf(r.id))!.en} · ${yearOf(r.id)}` : r.nameEn}</b>
+          <b>{placeOf(r.id) ? `${PLACE_NAME[placeOf(r.id)!]} · ${yearOf(r.id)}` : r.nameEn}</b>
           <span className="sh-sub">{placeOf(r.id) ? 'Taraweeh' : (r.tagEn ?? r.mushafEn ?? '')}</span>
         </button>
       </li>
