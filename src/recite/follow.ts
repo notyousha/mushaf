@@ -5,13 +5,12 @@ import type { Ears } from './ears'
 
 export type Passage = { surah: number; fromAyah: number; toAyah: number }
 
-const KIND = { wrong_word: 'wrong', omitted_word: 'omitted', added_word: 'added', skipped_passage: 'skipped', short_vowel: 'harakat', missing_shadda: 'harakat' } as const
+const KIND = { wrong_word: 'wrong', omitted_word: 'omitted', added_word: 'added', skipped_passage: 'skipped' } as const
 /*
- * Tashkeel: the engine's Pronunciation Mode, limited to a changed short vowel and a dropped shadda. Off by
- * default in the engine; on a clean Al-Husary Al-Mulk 1-5 it raised nothing (checked 10 Dec 2026), and a
- * judgment on unclear audio ends `uncertain`, which is never shown.
+ * Tashkeel is the second listener's (judge.ts). The engine's own Pronunciation Mode is off: on clean recitations of
+ * page 604 by Al-Afasy, Al-Husary and As-Sudais it marked 113:1:1, 114:1:4, 114:3:2 and 112:1:3, words read rightly
+ * (22 Dec 2026, recite.yml). A dropped shadda is therefore not marked at all.
  */
-const POLICY = { pronunciation: { classes: ['short_vowel', 'missing_shadda'] } } as const
 
 /** Audio heard while one surah's session closes and the next opens: kept and given to the next, never dropped. */
 const HOLD_MAX_S = 20
@@ -68,7 +67,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
   }
 
   function open(p: Passage) {
-    const s = engine.startMemorization({ surah: p.surah, fromAyah: p.fromAyah, toAyah: p.toAyah }, POLICY)
+    const s = engine.startMemorization({ surah: p.surah, fromAyah: p.fromAyah, toAyah: p.toAyah })
     const g = ++gen
     // A session being closed may still settle mistakes, which are worth keeping; its positions would pull the bubble back.
     s.subscribe((e) => (e.type !== 'position' || session === s) && relay(e, g))

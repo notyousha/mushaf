@@ -269,7 +269,8 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
       const gone = p.w - from
       // A long leap needs more proof: other words, or talk, can sound like one word further on, so the next ones must
       // be heard in order too. Until they are, this and all after it wait.
-      const run = gone > o.leap ? o.proof : 0
+      // So does a gap before the first word heard: the Basmala said before a surah can sound like its second word.
+      const run = gone > o.leap || (gone > 0 && !prev) ? o.proof : 0
       let follows = 0
       while (follows < run && ps[i + follows + 1]?.w === p.w + follows + 1) follows++
       if (follows < run) break

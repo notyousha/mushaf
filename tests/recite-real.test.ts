@@ -11,6 +11,7 @@
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { MODEL_REGISTRY, createEngine, loadReferenceIndex, ortBackend, type Engine } from '@tilawa/core'
 import phrases from '@tilawa/core/assets/phrases-v1.json'
@@ -42,7 +43,7 @@ function pageKeys(page: number): string[] {
 
 async function loadEngine(): Promise<{ engine: Engine; ears: Ears }> {
   const ort = await import('onnxruntime-web/wasm')
-  ort.env.wasm.wasmPaths = resolve('node_modules/onnxruntime-web/dist') + '/'
+  ort.env.wasm.wasmPaths = pathToFileURL(resolve('node_modules/onnxruntime-web/dist')).href + '/'
   ort.env.wasm.numThreads = 1
   const tier = MODEL_REGISTRY.tiers.find((t) => t.tier === 'lite')!
   const backend = await ortBackend(ort as never, new Uint8Array(readFileSync(MODEL)), 'onnxruntime-web/wasm', { executionProviders: ['wasm'] })
@@ -59,7 +60,7 @@ type Report = {
   moved: { surah: number; atS: number }[]
   /** Share of each surah's words on the page heard (locked) by the end. */
   heard: Record<number, { of: number; heard: number; missed: string[] }>
-  mistakes: { key: string; kind: string }[]
+  mistakes: { id: string; key: string; kind: string; expected?: string; observed?: string }[]
   errors: string[]
 }
 
@@ -71,7 +72,7 @@ async function listen({ engine, ears }: { engine: Engine; ears: Ears }, id: stri
     return { surah: s, fromAyah: Number(first.split(':')[1]), toAyah: Math.max(...keys.filter((k) => k.startsWith(`${s}:`)).map((k) => Number(k.split(':')[1]))) }
   }
   const heard = new Set<string>()
-  const mistakes = new Map<string, { key: string; kind: string }>()
+  const mistakes = new Map<string, Report['mistakes'][number]>()
   const errors: string[] = []
   const moved: Report['moved'] = []
   let followed = Number(keys[0].split(':')[0])
@@ -91,7 +92,7 @@ async function listen({ engine, ears }: { engine: Engine; ears: Ears }, id: stri
         }
       } else if (e.type === 'heard') heard.add(e.key)
       else if (e.type === 'mistake') {
-        if (e.status === 'confirmed') mistakes.set(e.id, { key: e.key, kind: e.kind })
+        if (e.status === 'confirmed') mistakes.set(e.id, { id: e.id, key: e.key, kind: e.kind, expected: e.expected, observed: e.observed })
         else if (e.status === 'resolved' || e.status === 'uncertain') mistakes.delete(e.id)
       } else if (e.type === 'error') errors.push(e.message)
     },
@@ -148,9 +149,10 @@ describe.skipIf(!runs.length)('real engine on page 604, three surahs back to bac
     const engine = await loadEngine()
     const b = readFileSync(join(AUDIO, 'husary-604.f32'))
     const pcm = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4)
-    const cut = new Float32Array([...pcm.subarray(0, 12 * 16000), ...pcm.subarray(13.03 * 16000, 40 * 16000)])
+    const cut = new Float32Array([...pcm.subarray(0, 19.7 * 16000), ...pcm.subarray(20.7 * 16000, 40 * 16000)])
     const r = await listen(engine, 'husary, 112:3:2 cut out', cut, 20)
     console.log(JSON.stringify(r))
-    expect(r.mistakes.filter((m) => m.kind === 'omitted').map((m) => m.key)).toEqual(['112:3:2'])
+    // Once or twice: the engine and the second listener may each find it.
+    expect([...new Set(r.mistakes.map((m) => m.key))]).toEqual(['112:3:2'])
   })
 })
