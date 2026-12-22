@@ -47,4 +47,5 @@ Chosen from the prototypes: Home opens as an open sky; the scene arrives ring by
 
 - Studio recordings are a third choice beside Makkah and Madinah on Home. It is stored apart (`v2-home-studio`), so the shared mosque setting is unchanged.
 - The scene hears the recitation by fetching and measuring 20 seconds of the playing file at a time (`listen.ts`), not by routing the player through Web Audio. Data Saver turns it off. Files that cannot be read leave the scene calm; nothing is made up.
+- 22 Dec, the owner's request: the studio scene is now the Makkah Gate, the open Quran on its stand over the Jeddah road, in place of the plain mushaf on a stand. The voice's reaction at night was too white; it is dimmer and keeps its colour.
 - Cairo is for Arabic names and headings only. Quran text and its ayah numbers keep their faces.

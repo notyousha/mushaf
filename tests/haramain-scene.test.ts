@@ -17,7 +17,7 @@ describe('the scene geometry', () => {
       expect(new Set(n).size).toBe(1)
     }
     expect(buildWorld('md').data).toEqual(buildWorld('md').data)
-    const floor = WORLDS.map((w) => pointsOf(w).findIndex((p) => p[7] !== G.floor))
+    const floor = WORLDS.map((w) => pointsOf(w).findIndex((p) => p[7] !== G.floor && p[7] !== G.road))
     expect(floor[0]).toBeGreaterThan(13000)
     expect(new Set(floor).size).toBe(1)
   })
@@ -43,6 +43,19 @@ describe('the scene geometry', () => {
     // The rings of worshippers go round it, not through it.
     const inner = Math.min(...pointsOf('mk').filter((p) => p[7] === G.floor).map((p) => Math.hypot(p[0], p[2])))
     expect(inner).toBeGreaterThan(Math.max(...wall.map((p) => Math.hypot(p[0], p[2]))))
+  })
+
+  it('stands the Makkah Gate over its road, high enough for the traffic, with a page to each side', () => {
+    const P = pointsOf('st')
+    const road = P.filter((p) => p[7] === G.road)
+    expect(road.length).toBeGreaterThan(1500)
+    expect(road.every((p) => Math.abs(p[0]) < 1.72 && p[1] < 0.1)).toBe(true)
+    // Traffic keeps to the right: towards the viewer on the left of the picture, away on the right.
+    expect(road.filter((p) => p[9]).every((p) => Math.sign(p[9]) === -Math.sign(p[0]))).toBe(true)
+    const gate = P.filter((p) => p[7] === G.solid && Math.abs(p[0]) < 1.6 && Math.abs(p[2]) < 1.2)
+    expect(Math.min(...gate.map((p) => p[1]))).toBeGreaterThan(0.6)
+    const book = gate.filter((p) => p[1] > 1.75)
+    expect(book.filter((p) => p[0] < 0).length / book.length).toBeCloseTo(0.5, 1)
   })
 
   it('draws the Green Dome green over a white base, narrowing all the way to its point', () => {

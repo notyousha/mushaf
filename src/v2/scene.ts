@@ -17,6 +17,7 @@ vec3 live(vec3 p, vec4 g){
 if(g.y!=0.){float r=uT*g.y,c=cos(r),s=sin(r);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}
 if(abs(g.x-3.)<.5){vec3 o=p-vec3(g.z,1.15,g.w);float r=length(o.xz);p=vec3(g.z,1.15,g.w)+mix(vec3(o.x*.08,-r*.8,o.z*.08),o,uOpen);}
 if(abs(g.x-4.)<.5){float a=atan(p.z,p.x);p.y*=mix(.62+.38*sin(a*4.-uT*.8),.12+1.25*band(abs(mod(g.z,30.)-15.)),uOn);}
+if(g.x>6.5&&g.z!=0.)p.z=mod(p.z+uT*g.z+9.,18.)-9.;
 return p;}
 void main(){
 float d=aR.x,e=ez(clamp((uM-d*.38)/.62,0.,1.));
@@ -29,35 +30,36 @@ if(du>.5)p+=vec3(sin(uT*.13+d*40.),sin(uT*.11+d*20.)*.6,cos(uT*.12+d*30.))*.35;
 float q=clamp(length(p.xz)/12.,0.,1.),i=ez(clamp((uI-q*.62-d*.05)/.33,0.,1.));p=mix(vec3(p.x*.9,p.y-.7,p.z*.9),p,i);
 vec4 v=uV*vec4(p,1.),c=mix(cA,cB,e); gl_Position=uP*v;
 vec4 gg=e<.5?gA:gB; float sz=gg.x>.5&&gg.x<1.5&&gg.z>0.?gg.z:1.;
-gl_PointSize=clamp((.5+aR.y*.8)*sz*(1.+ht*.5)*uPR*uK/-v.z,1.2,14.*uPR);
+gl_PointSize=clamp((.5+aR.y*.8)*sz*(1.+ht*mix(.2,.5,uDay))*uPR*uK/-v.z,1.2,14.*uPR);
 float b=c.a*(1.+wv*uLvl*1.1)*i*(du>.5?.6+.4*sin(uT*1.3+d*60.):1.);
 float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),sat=smoothstep(.16,.4,hi-lo);
-if(gg.x>.5&&gg.x<1.5)b*=1.+uS*uOn*(.25+1.1*sat);
+if(gg.x>.5&&gg.x<1.5)b*=1.+uS*uOn*mix(.06+.6*sat,.25+1.1*sat,uDay);
 if(gg.x>4.5&&gg.x<5.5)b*=1.+uOn*(2.2*smoothstep(.12,-.05,gg.z-uS*1.05)-.25);
-if(gg.x>5.5)b*=mix(1.,.35+1.9*band(gg.z),uOn);
-b*=1.+ht*1.4;
+if(gg.x>5.5&&gg.x<6.5)b*=mix(1.,.35+1.9*band(gg.z),uOn);
+b*=1.+ht*mix(.35,1.4,uDay);
+vec3 lit=mix(c.rgb,pow(c.rgb/max(hi,.01),vec3(2.4))*hi,min(1.,ht*1.2)*(1.-uDay));
 vec3 ink=mix(vec3(.2,.165,.115),c.rgb*vec3(.66,.56,.42),sat);
 if(c.b>c.r+.15)ink=c.rgb*vec3(.32,.42,.62);
-vC=vec4(mix(c.rgb,ink,uDay),mix(b,min(1.,b*(du>.5?.5:1.45)),uDay));}`
+vC=vec4(mix(lit,ink,uDay),mix(b,min(1.,b*(du>.5?.5:1.45)),uDay));}`
 const FS = `precision mediump float; varying vec4 vC; uniform float uDay;
 void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q),a=mix(exp(-r*12.8)-.04,smoothstep(.2,.09,r),uDay)*vC.a;if(a<=0.)discard;
 gl_FragColor=vec4(vC.rgb*a,mix(a*max(vC.r,max(vC.g,vC.b)),a,uDay));}`
 // aS is the light on a face, plus ten times its material: 0 the world's own, 1 white, 2 stone
 const MV = `precision highp float;attribute vec3 aP;attribute float aS;uniform mat4 uP,uV;varying float s,h,m;void main(){m=floor(aS/10.+.01);s=aS-m*10.;h=aP.y;gl_Position=uP*uV*vec4(aP,1.);}`
-const MF = `precision mediump float;varying float s,h,m;uniform float uA,uDay;uniform vec3 uC;void main(){vec3 k=m<.5?uC:m<1.5?mix(vec3(.5,.54,.55),vec3(.99,.98,.94),uDay):mix(vec3(.05,.05,.045),vec3(.86,.76,.64),uDay);vec3 c=k*(.55+.45*s)*(m<.5?.8+.12*h:1.);gl_FragColor=vec4(c*uA,uA);}`
+const MF = `precision mediump float;varying float s,h,m;uniform float uA,uDay;uniform vec3 uC;void main(){vec3 k=m<.5?uC:m<1.5?mix(vec3(.5,.54,.55),vec3(.99,.98,.94),uDay):mix(vec3(.05,.05,.045),vec3(.86,.76,.64),uDay);if(m>2.5)k=mix(vec3(.13,.15,.21),vec3(.99,.97,.93),uDay);vec3 c=k*(.55+.45*s)*(m<.5?.8+.12*h:1.);gl_FragColor=vec4(c*uA,uA);}`
 
 type Look = { d: number; at: [number, number, number]; sx: number; sy: number; py: number; pit: number; yaw: number }
 /** Distance, what is looked at, and how far the picture sits from the centre: aside on a wide screen, up on a phone. */
 const LOOK: Record<World, Look> = {
   mk: { d: 9.7, at: [0.1, 1, 0], sx: 0.4, sy: 0.08, py: 0.14, pit: 15, yaw: -24 },
   md: { d: 10.6, at: [0.25, 2.1, -2.6], sx: 0.36, sy: -0.02, py: 0.04, pit: 9, yaw: 5 },
-  st: { d: 9.6, at: [0, 1.2, 0], sx: 0.4, sy: 0.06, py: 0.02, pit: 25, yaw: 12 },
+  st: { d: 9, at: [0, 1.1, 0], sx: 0.36, sy: 0.08, py: 0.08, pit: 22, yaw: 20 },
 }
-/** The bodies' own colour by night and by day, and how solid they are by each. The mushaf's pages are paper by day, light by night. */
+/** The bodies' own colour by night and by day, and how solid they are by each. */
 const FILL: Record<World, [number[], number[], number, number]> = {
   mk: [[0.03, 0.033, 0.04], [0.075, 0.068, 0.06], 1, 1],
   md: [[0.02, 0.1, 0.05], [0.2, 0.42, 0.26], 0.92, 0.92],
-  st: [[0, 0, 0], [0, 0, 0], 0, 1],
+  st: [[0, 0, 0], [0, 0, 0], 1, 1],
 }
 
 export type SceneOptions = {

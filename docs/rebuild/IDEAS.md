@@ -94,8 +94,8 @@ The owner chose all of them on 21 December 2026, with seven layout picks (DECISI
 | | Idea | State | Note |
 |---|---|---|---|
 | 63 | A third choice beside Makkah and Madinah, with its own scene. | Done |  |
-| 64 | A studio microphone built of dots, with the sound moving outward. | Not yet | The open mushaf was chosen instead |
-| 65 | An open mushaf on its stand, with the sound moving outward. | Done |  |
+| 64 | A studio microphone built of dots, with the sound moving outward. | Not yet | The Makkah Gate was chosen instead |
+| 65 | An open mushaf on its stand, with the sound moving outward. | Done | As the Makkah Gate, itself an open mushaf on its stand |
 | 66 | Reciters as large arches, ordered by what you play most. | Done | The most recently played come first |
 | 67 | Hear ten seconds by holding a reciter’s photo. | Not yet |  |
 | 68 | Word by word recordings marked clearly. | Done | On the four reciters who have word timings |

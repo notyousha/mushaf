@@ -1,6 +1,6 @@
 /*
- * The Haramain scene in points of light: the Kaaba in its mataf, the Green Dome over the courtyard, and an open
- * mushaf on its stand for the studio recordings. One unit is half the Kaaba's door face, about 5.8 m. The
+ * The Haramain scene in points of light: the Kaaba in its mataf, the Green Dome over the courtyard, and
+ * the Makkah Gate, the open Quran on its stand over the Jeddah road, for the studio recordings. One unit is half the Kaaba's door face, about 5.8 m. The
  * proportions were read off photographs (docs/rebuild/LICENCES.md names them); none of a photograph is shipped.
  *
  * Every world gives the same number of points in the same order: the floor first, then the subject, then what
@@ -12,7 +12,7 @@ type RGB = readonly number[]
 const GOLD: RGB = [1, 0.78, 0.38], CREAM = [0.98, 0.9, 0.74], CLOTH = [0.5, 0.5, 0.62], MARBLE = [0.97, 0.95, 0.9], SILVER = [0.86, 0.9, 0.96]
 const LAMP = [1, 0.8, 0.42], GREEN = [0.3, 0.95, 0.34], GREENHI = [0.6, 1, 0.62], PALE = [0.74, 0.92, 0.8], WHITE = [0.95, 0.98, 1], STONE = [0.93, 0.8, 0.68], ROSE = [0.92, 0.6, 0.45], LAPIS = [0.45, 0.66, 1], ICE = [0.8, 0.88, 1]
 /** What a point belongs to; the shader moves and lights each kind its own way. */
-export const G = { dust: 0, solid: 1, floor: 2, umbrella: 3, bar: 4, tower: 5, lamp: 6 }
+export const G = { dust: 0, solid: 1, floor: 2, umbrella: 3, bar: 4, tower: 5, lamp: 6, road: 7 }
 /** One point: x y z, r g b a, group, spin, and two values the group reads (see scene.ts). */
 export const STRIDE = 11
 
@@ -26,8 +26,14 @@ export const DOMEP = [1, 0.994, 0.978, 0.945, 0.89, 0.805, 0.69, 0.555, 0.41, 0.
 
 export type World = 'mk' | 'md' | 'st'
 
-/** A place on the open mushaf: which side, across it and up it. */
-const page = (side: number, u: number, v: number): [number, number, number] => [side * (0.04 + u * 1.15), 1.62 + 0.24 * Math.sin(u * Math.PI * 0.86) + u * 0.16 + v * 0.62, 0.62 - v * 1.28]
+/*
+ * The Makkah Gate, off photographs: two legs climb from either side of the road, narrow to where they cross, and
+ * open again under the pages they hold. Its height is drawn half as much again as it is, to read on a phone.
+ */
+/** A leg's middle line and half-width: side (-1 left, 1 right), then from its foot (0) to the crossing (1). */
+const leg = (s: number, t: number): [number, number, number] => [s * 3.7 * (1 - t), 0.3 + 1.2 * t, 0.36 + 0.84 * (1 - t) ** 1.3]
+/** A place on the open book: which page, out from the spine (0-1) and along it (-1 to 1). */
+const page = (side: number, u: number, v: number): [number, number, number] => [side * (0.03 + 1.5 * u), 1.58 + 0.66 * u + 0.2 * Math.sin(u * 2.9), v * (0.74 + 0.36 * u)]
 
 /** Every point of a world, thinned to `k` of the full count. The same on every load. */
 export function buildWorld(name: World, k = 1): { data: Float32Array; count: number } {
@@ -221,27 +227,54 @@ export function buildWorld(name: World, k = 1): { data: Float32Array; count: num
 
   if (name === 'st') {
     // The rings return as sound: they swell outward from the voice.
+    // Rings of sound over the ground, and through them the road: four lanes each way, lamps in moving streaks.
     for (let r = 0; r < RINGS; r++) {
       const R = 1.35 + 0.34 * r, d = r / (RINGS - 1)
-      for (let i = 0; i < PER; i++) { const t = ((i + 0.5 * c()) / PER) * TAU, q = R + (c() - 0.5) * 0.045; put(Math.cos(t) * q, 0.02 + 0.02 * c(), Math.sin(t) * q, [0.72 + 0.1 * d, 0.84, 1], 0.54 - 0.28 * d, G.floor, 0) }
+      for (let i = 0; i < PER; i++) {
+        const t = ((i + 0.5 * c()) / PER) * TAU, q = R + (c() - 0.5) * 0.045, x = Math.cos(t) * q
+        if (Math.abs(x) > 1.72) { put(x, 0.02 + 0.02 * c(), Math.sin(t) * q, [0.66 + 0.1 * d, 0.8, 1], 0.5 - 0.26 * d, G.floor, 0); continue }
+        const away = c() < 0.5 ? -1 : 1, lane = (4 * c()) | 0, edge = c() < 0.16
+        if (edge) { put(away * (c() < 0.5 ? 0.17 : 1.66), 0.02, rnd(-9, 9), WHITE, 0.4, G.road); continue }
+        // a streak: bright at the lamp, thinning behind it
+        const car = (5 * c()) | 0, tail = c() ** 1.6, dir = away > 0 ? -1 : 1
+        put(away * (0.36 + lane * 0.36) + rnd(-0.03, 0.03), 0.05 + 0.02 * c(), -9 + car * 3.6 + lane * 1.27 - dir * tail * 1.15, away > 0 ? [1, 0.36, 0.26] : [1, 0.93, 0.78], 0.85 * (1 - 0.8 * tail), G.road, 0, dir * (0.9 + 0.13 * lane))
+      }
     }
-  }
-  if (name === 'st') {
-    // An open mushaf on its stand. The lines are rules of dots, never letters.
+    const slab = (t: number) => 0.13 + 0.15 * (1 - t)
+    const BLUE = [0.42, 0.62, 1]
     sect(BODY, () => pick([
-      [0.44, () => { const s = c() < 0.5 ? -1 : 1, l = (13 * c()) | 0, u = rnd(0.16, 0.86), p = page(s, u, 0.12 + (l / 12) * 0.76); if (Math.sin(u * 60 + l * 9.7) > 0.93) return; put(...p, [1, 0.96, 0.86], 0.6, G.solid, 0, 0.66) }],
-      [0.17, () => { const s = c() < 0.5 ? -1 : 1, e = (4 * c()) | 0, t = c(); const [u, v] = e === 0 ? [0.09, 0.05 + t * 0.9] : e === 1 ? [0.93, 0.05 + t * 0.9] : e === 2 ? [0.09 + t * 0.84, 0.05] : [0.09 + t * 0.84, 0.95]; put(...page(s, u, v), GOLD, 0.75) }],
-      [0.08, () => { const s = c() < 0.5 ? -1 : 1; put(...page(s, c(), c()), CREAM, 0.16) }],
-      [0.05, () => { const s = c() < 0.5 ? -1 : 1, e = c(); put(...(c() < 0.5 ? page(s, 1, e) : page(s, e, c() < 0.5 ? 0 : 1)), CREAM, 0.5) }],
-      // the crossed wooden leaves of the rehal
-      [0.26, () => { const s = c() < 0.5 ? -1 : 1, t = c(), edge = c() < 0.5, z = edge ? (c() < 0.5 ? 0.5 : -0.5) : rnd(-0.5, 0.5); const x = s * (-0.86 + t * 1.95), y = 0.06 + t * 1.66; if (!edge && Math.sin(t * 40) * Math.sin(z * 26) < 0) return; put(x, y, z, LAMP, edge ? 0.6 : 0.3) }],
+      // the four long edges of each leg
+      [0.13, () => { const s = c() < 0.5 ? -1 : 1, t = c(), [x, y, w] = leg(s, t), z = c() < 0.68 ? 1 : -1; put(x, y + (c() < 0.6 ? 0 : -slab(t)), z * w, WHITE, z > 0 ? 0.6 : 0.3) }],
+      // the blue lamps along them
+      [0.055, () => { const s = c() < 0.5 ? -1 : 1, t = (((20 * c()) | 0) + 0.5) / 20, [x, y, w] = leg(s, t), a = c() * TAU, q = 0.035 * c(); put(x + Math.cos(a) * q, y + 0.045 + Math.sin(a) * q, (c() < 0.6 ? 1 : -1) * w, BLUE, 0.55) }],
+      // the front face: a band of chevrons between two lines
+      [0.07, () => { const s = c() < 0.5 ? -1 : 1, t = c(), h = c(), [x, y, w] = leg(s, t); if (Math.abs(((t * 34 + Math.abs(h - 0.5) * 2) % 1) - 0.5) > 0.2) return; put(x, y - (0.14 + 0.72 * h) * slab(t), w + 0.004, SILVER, 0.34) }],
+      // the top of each leg, tiled, with its long skylight
+      [0.14, () => { const s = c() < 0.5 ? -1 : 1, t = c() * 0.97, v = rnd(-0.94, 0.94), [x, y, w] = leg(s, t); const sky = t > 0.3 && t < 0.72 && Math.abs(v) < 0.42; if (sky ? Math.min((t * 46) % 1, ((v + 1) * 9) % 1) > 0.2 : Math.sin(t * 74) * Math.sin(v * w * 30) < 0.25) return; put(x, y + 0.004, v * w, sky ? BLUE : CREAM, sky ? 0.7 : 0.26) }],
+      // the glass of its underside: green, blue and gold panes
+      [0.07, () => { const s = c() < 0.5 ? -1 : 1, i = (15 * c()) | 0, j = (9 * c()) | 0, t = 0.14 + (i + rnd(0.12, 0.88)) / 15 * 0.5, v = ((j + rnd(0.12, 0.88)) / 9 - 0.5) * 1.5, [x, y, w] = leg(s, t), n = (i * 7 + j * 5) % 6; put(x, y - slab(t) - 0.012, v * w, n < 2 ? GREEN : n < 4 ? BLUE : n < 5 ? LAMP : PALE, 0.8) }],
+      // the halls the legs stand on, with their lit windows
+      [0.08, () => { const s = c() < 0.5 ? -1 : 1, x = 3.7 + 0.45 * c(), z = rnd(-1.18, 1.18); if (c() < 0.45) { const n = (9 * c()) | 0; put(s * rnd(3.72, 4.14), rnd(0.1, 0.2), -1.05 + n * 0.262 + rnd(-0.07, 0.07), LAMP, 0.7) } else if (c() < 0.5) put(s * x, c() < 0.5 ? 0.32 : 0.02, c() < 0.7 ? 1.2 : -1.2, WHITE, 0.5); else put(s * (c() < 0.5 ? 3.7 : 4.15), c() < 0.5 ? 0.32 : 0.02, z, WHITE, 0.45) }],
+      // the stand opening again under the book
+      [0.06, () => { const s = c() < 0.5 ? -1 : 1, u = c(), e = c() < 0.55, z = e ? (c() < 0.7 ? 1 : -1) : rnd(-1, 1), [x, y, w] = page(s, u, z); if (!e && Math.sin(u * 40) * Math.sin(z * 24) < 0.2) return; put(x * 0.92, y - 0.11, w * 0.94, e ? WHITE : SILVER, e ? 0.5 : 0.22) }],
+      // the pages: ruled lines of dots, never letters
+      [0.24, () => { const s = c() < 0.5 ? -1 : 1, l = (11 * c()) | 0, v = rnd(-0.8, 0.8), u = 0.17 + (l / 10) * 0.68; if (Math.sin(v * 31 + l * 9.7) > 0.93) return; put(...page(s, u, v), CREAM, 0.44, G.solid, 0, 0.7) }],
+      // their gold border, and the white lamps round the rim
+      [0.075, () => { const s = c() < 0.5 ? -1 : 1, e = (4 * c()) | 0, t = c(); put(...page(s, e === 0 ? 0.09 : e === 1 ? 0.93 : 0.09 + 0.84 * t, e < 2 ? -0.9 + 1.8 * t : e === 2 ? -0.9 : 0.9), GOLD, 0.75) }],
+      [0.06, () => { const s = c() < 0.5 ? -1 : 1, e = c(), n = (((14 * c()) | 0) + 0.5) / 14, lamp = c() < 0.45, k = lamp ? n : e, [x, y, z] = c() < 0.4 ? page(s, 1, k * 2 - 1) : page(s, k, c() < 0.6 ? 1 : -1); put(x, y + (lamp ? 0.03 * c() : 0), z, WHITE, lamp ? 0.8 : 0.35) }],
+    ]))
+    sect(AROUND, () => pick([
+      // a calm crown of light on the horizon; while something plays each bar is one band of the voice
+      [0.55, () => { const n = 120, i = (n * c()) | 0, t = (i / n) * TAU, R = 9.6, h = 0.9 + 0.7 * Math.sin(t * 5) * Math.sin(t * 3 + 1); put(Math.cos(t) * R, c() * h * 1.7, Math.sin(t) * R, c() < 0.5 ? LAPIS : ICE, 0.3, G.bar, 0, i) }],
+      // palms down the middle of the road and along both sides
+      [0.45, () => {
+        const row = (3 * c()) | 0, i = (9 * c()) | 0, x = [-2.02, 0, 2.02][row], z = -7.6 + i * 1.8 + (row === 1 ? 0.9 : 0), h = 0.62 + 0.13 * Math.sin(i * 5.1 + row * 2)
+        if (Math.abs(z) < 1.5 || z > 3.4) return
+        if (c() < 0.25) return put(x + rnd(-0.018, 0.018), c() * h, z, STONE, 0.4)
+        const f = (11 * c()) | 0, a = (f / 11) * TAU + i, q = c() ** 0.7; put(x + Math.cos(a) * q * 0.32, h + 0.13 * Math.sin(q * 2.5) - 0.2 * q * q, z + Math.sin(a) * q * 0.32, GREENHI, 0.34)
+      }],
     ]))
   }
-  if (name === 'st') sect(AROUND, () => {
-    // a calm crown of light round the room, moving as one slow wave
-    const n = 120, i = (n * c()) | 0, t = (i / n) * TAU, R = 9.6, h = 0.9 + 0.7 * Math.sin(t * 5) * Math.sin(t * 3 + 1)
-    put(Math.cos(t) * R, c() * h * 2.1, Math.sin(t) * R, c() < 0.5 ? LAPIS : ICE, 0.3, G.bar, 0, i)
-  })
 
   const want = PER * RINGS + Math.round(BODY * k) + Math.round(AROUND * k)
   while (out.length < want) out.push(out[(out.length * c()) | 0].slice())
@@ -266,15 +299,23 @@ export const body: Record<World, () => number[]> = {
     const q = 0.37, x = 2.75, z = Z - 0.5; tri([x - q, 0.9, z + q], [x + q, 0.9, z + q], [x + q, 2.75, z + q], [x - q, 2.75, z + q], 20.9); tri([x - q, 0.9, z - q], [x - q, 0.9, z + q], [x - q, 2.75, z + q], [x - q, 2.75, z - q], 20.4); lathe([[0.25, 2.75], [0.25, 3.6], [0.21, 3.65], [0.21, 4.3], [0.15, 4.35], [0.14, 4.95], [0.05, 5.1]], x, z, 2, 20)
     return v
   },
-  // The pages themselves, white, just under their points.
+  // The gate's own body (material 3: white by day, moonlit by night), so the far leg is hidden by the near one.
   st() {
-    const v: number[] = []
-    for (const s of [-1, 1])
-      for (let i = 0; i < 10; i++)
-        for (const [u, t] of [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]) {
-          const [x, y, z] = page(s, u / 10, t)
-          v.push(x, y - 0.02, z, 11)
+    const v: number[] = [], quad = (a: number[], b: number[], c: number[], d: number[], s: number) => [a, b, c, a, c, d].forEach((p) => v.push(...p, 30 + s))
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 10; i++) {
+        const ring = (t: number) => { const [x, y, w] = leg(s, t), h = 0.13 + 0.15 * (1 - t), o = 0.012; return [[x, y - o, w - o], [x, y - o, o - w], [x, y - h + o, o - w], [x, y - h + o, w - o]] }
+        const a = ring(i / 10), b = ring((i + 1) / 10)
+        quad(a[0], b[0], b[1], a[1], 0.95); quad(a[1], b[1], b[2], a[2], 0.3); quad(a[2], b[2], b[3], a[3], 0.15); quad(a[3], b[3], b[0], a[0], 0.6)
+        for (const [dy, k, l] of [[-0.02, 1, 1], [-0.12, 0.93, 0.25]]) {
+          const at = (u: number, z: number) => { const [x, y, w] = page(s, u, z); return [x * k, y + dy, w * k] }
+          quad(at(i / 10, 1), at((i + 1) / 10, 1), at((i + 1) / 10, -1), at(i / 10, -1), l)
         }
+      }
+      const x0 = s * 3.71, x1 = s * 4.14
+      quad([x0, 0, 1.19], [x1, 0, 1.19], [x1, 0.31, 1.19], [x0, 0.31, 1.19], 0.6); quad([x0, 0.31, 1.19], [x1, 0.31, 1.19], [x1, 0.31, -1.19], [x0, 0.31, -1.19], 0.9)
+      quad([x1, 0, 1.19], [x1, 0, -1.19], [x1, 0.31, -1.19], [x1, 0.31, 1.19], 0.4); quad([x0, 0, 1.19], [x0, 0, -1.19], [x0, 0.31, -1.19], [x0, 0.31, 1.19], 0.35)
+    }
     return v
   },
 }
