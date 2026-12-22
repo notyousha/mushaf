@@ -13,6 +13,7 @@ import { CITY_NAME, IMAMS, MOSQUE_NAME, imamPhoto, profileOf, profileOfReciter, 
 import { useHistory } from '../history'
 import { PRAYER_NAME } from '../salah'
 import { Rings } from './Rings'
+import { WhoLed } from './WhoLed'
 import '../haramain.css'
 import { imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
 import { Back, FitAr, Name, PlayIcon, plainAr, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
@@ -139,6 +140,7 @@ function Mosque({ place, imam, people, byId }: { place: Place; imam?: string; pe
     <>
       <div className="hr rg-lib" data-city={place === 'makkah' ? 'mk' : 'md'}>
         <Rings key={place} place={place} has={(y) => byId.has(`${placeRoute(place)}-${y}`)} led={chosen ? led : undefined} imam={chosen?.id} />
+        {!chosen && <WhoLed key={`who-${place}`} place={place} people={people} has={(y) => byId.has(`${placeRoute(place)}-${y}`)} />}
       </div>
       <h2 className="sh-h2">The imams</h2>
       <div className="fd-strip">

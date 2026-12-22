@@ -18,6 +18,8 @@ describe('the scene geometry', () => {
       expect(new Set(n).size).toBe(1)
     }
     expect(buildWorld('md').data).toEqual(buildWorld('md').data)
+    // Ramadan's lanterns take the place of dust: every world must keep one count, or the points cannot fly between them.
+    expect(buildWorld('mk', 1, undefined, true).count).toBe(buildWorld('st').count)
     const floor = WORLDS.map((w) => pointsOf(w).findIndex((p) => p[7] !== G.floor && p[7] !== G.road))
     expect(floor[0]).toBeGreaterThan(13000)
     expect(new Set(floor).size).toBe(1)

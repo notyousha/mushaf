@@ -1,3 +1,4 @@
+import { ramadanNight } from './haramain'
 import { tiltNow, useTilting } from './tilt'
 import { playTime } from './playTime'
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
@@ -71,6 +72,7 @@ export function HaramainScene({
           : undefined,
         pulse: (t) => live.current.pulse?.(t) ?? 0,
         lean: tiltNow,
+        lanterns: ramadanNight('mk') !== null,
         finished: () => live.current.finished ?? new Set(),
         shade: () => live.current.shade?.() ?? true,
       })

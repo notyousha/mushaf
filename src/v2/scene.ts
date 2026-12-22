@@ -88,6 +88,8 @@ export type SceneOptions = {
   lean?: () => readonly [number, number]
   /** Surahs heard to their end: their stars are lit (world 'sk'). */
   finished?: () => ReadonlySet<number>
+  /** Ramadan: lanterns hang over the courtyard. */
+  lanterns?: boolean
   /** The light theme: ink points on paper. */
   day?: boolean
   /** On an upright screen, how many pixels at the foot are words: the subject stands in the middle of what is left above them. */
@@ -157,7 +159,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const world = (w: World) => {
     const had = worlds[w]
     if (had) return had
-    const built = buildWorld(w, density, opts.finished?.())
+    const built = buildWorld(w, density, opts.finished?.(), !!opts.lanterns && (w === 'mk' || w === 'md'))
     count = built.count
     const solid = body[w]()
     return (worlds[w] = { b: buffer(built.data), solid: buffer(new Float32Array(solid)), corners: solid.length / 4 })

@@ -1,7 +1,7 @@
 import { usePlayTime } from '../playTime'
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type PointerEvent, type ReactNode } from 'react'
 import { surahSeconds } from '../../catalog/mosques'
-import { placeRoute } from '../people'
+import { placeRoute, voicesOf } from '../people'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import { surahOfPage, surahPage } from '../../mushaf/divisions'
@@ -22,6 +22,7 @@ import {
   moonPhase,
   passageOf,
   prayerTimes,
+  profileOf,
   profileOfReciter,
   recPrayers,
   secondsTo,
@@ -403,6 +404,7 @@ function Filling({ player, byId, resume, onResume }: { player: Player; byId: Map
   const d = (live && time.d) || (place && year ? surahSeconds(place, year, surah) : null) || 0
   const who = place ? (r.surahs.find((s) => s.surah === surah)?.voiceEn ?? r.nameEn) : r.nameEn
   const part = d ? Math.min(1, t / d) : 0
+  const together = place && year ? voicesOf(place, year, surah).filter((id) => profileOf(id)) : []
   // As a headline the name goes without its vowel marks, as on a cover.
   const plain = plainAr(m.name)
   return (
@@ -418,6 +420,14 @@ function Filling({ player, byId, resume, onResume }: { player: Player; byId: Map
       <span>
         <Name text={who} /> · {d ? `${fmt(d - t)} left` : `from ${fmt(t)}`}
       </span>
+      {/* Where several imams shared the surah that night, they stand together. */}
+      {together.length > 1 && (
+        <span className="hs-fill-who">
+          {together.map((id) => (
+            <Face key={id} kind="imam" id={profileOf(id)!} name={IMAMS[profileOf(id)!].title} />
+          ))}
+        </span>
+      )}
     </button>
   )
 }

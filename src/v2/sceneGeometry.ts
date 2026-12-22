@@ -52,7 +52,7 @@ export function starAt(n: number): [number, number, number] {
 }
 
 /** Every point of a world, thinned to `k` of the full count. The same on every load. `finished` lights those surahs' stars. */
-export function buildWorld(name: World, k = 1, finished: ReadonlySet<number> = new Set()): { data: Float32Array; count: number } {
+export function buildWorld(name: World, k = 1, finished: ReadonlySet<number> = new Set(), lanterns = false): { data: Float32Array; count: number } {
   const c = rng({ mk: 8287, md: 9264, st: 7310, hi: 6105, sk: 1140 }[name])
   const out: number[][] = []
   const put = (x: number, y: number, z: number, col: RGB, a: number, g: number = G.solid, spin = 0, px = 0, pz = 0) => void out.push([x, y, z, col[0], col[1], col[2], a, g, spin, px, pz])
@@ -347,7 +347,14 @@ export function buildWorld(name: World, k = 1, finished: ReadonlySet<number> = n
 
   const want = PER * RINGS + Math.round(BODY * k) + Math.round(AROUND * k)
   while (out.length < want) out.push(out[(out.length * c()) | 0].slice())
-  for (let i = 0; i < DUST; i++) put(rnd(-15, 15), rnd(0.4, 9), rnd(-11, 8), CREAM, 0.13, G.dust)
+  // In Ramadan nine lanterns hang over the courtyard, in place of most of the dust, so the count stays the same.
+  const hung = lanterns ? 432 : 0
+  for (let i = 0; i < hung; i++) {
+    const n = i % 9, x = (n - 4) * 1.35, y = 3.5 + 0.05 * (n - 4) ** 2 - 0.28 * (n % 2), z = 1.5 - 0.09 * (n - 4) ** 2, h = c(), a = (Math.floor(6 * c()) / 6) * TAU, r = 0.13 * Math.sin(Math.PI * (0.16 + 0.72 * h))
+    if (h > 0.9) put(x, y + 0.2 + 0.6 * c(), z, GOLD, 0.35, G.solid)
+    else put(x + r * Math.cos(a), y - 0.2 + 0.4 * h, z + r * Math.sin(a), LAMP, 0.9, G.lamp, 0, (n * 5) % 16)
+  }
+  for (let i = hung; i < DUST; i++) put(rnd(-15, 15), rnd(0.4, 9), rnd(-11, 8), CREAM, 0.13, G.dust)
   const data = new Float32Array(out.length * STRIDE)
   out.forEach((p, i) => data.set(p, i * STRIDE))
   return { data, count: out.length }
