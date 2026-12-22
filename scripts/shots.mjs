@@ -319,6 +319,11 @@ if (id === 'v2-settings') await page.screenshot({ path: `${OUT}/${name}-${id}-fu
   await browser.close()
 }
 
+// On a Mac, WebKit draws text as an iPhone does (Core Text, colour palettes): the reading pages only, then stop.
+if (process.env.MAC) {
+  await run('mac', webkit, devices['iPhone 14'], PAGES.filter(([id]) => /v2-(mushaf|verses|recite|hifz|exam|settings|home-night|home-st-night|imam)/.test(id)))
+  process.exit(0)
+}
 await run('iphone', webkit, devices['iPhone 14'])
 await run('android', chromium, devices['Pixel 7'])
 // A laptop browser window, for the wide layout: the main screens only.

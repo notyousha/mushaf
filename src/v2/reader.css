@@ -503,3 +503,23 @@ html.is-native .rd.pg-mode-read {
   .rd-card { animation: none; }
   .rd-top, .rd-switch::after, .vs-ayah { transition: none; }
 }
+/* No tab bar in Recite and Hifz: no side rail kept for it either. */
+@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
+  .v2.shell.no-bar {
+    --rail: env(safe-area-inset-left);
+  }
+}
+/* On dark paper in the light theme the bar is dark glass, not the light one seen through. */
+.shell.on-page:has(.pg-dim) .sh-dock {
+  background: rgba(30, 31, 35, 0.86);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.shell.on-page:has(.pg-dim) .sh-dock .dock-tab {
+  color: rgba(255, 255, 255, 0.78);
+}
+.shell.on-page:has(.pg-dim) .sh-dock .dock-tab.on {
+  color: #fff;
+}
+.shell.on-page:has(.pg-dim) .sh-dock .dock-lens {
+  background: rgba(255, 255, 255, 0.13);
+}

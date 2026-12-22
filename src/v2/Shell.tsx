@@ -449,9 +449,10 @@ function ShellInner() {
     publishNowPlaying(now ? { surah: now.view.surah, title: now.view.nameEn, reciter: whoOf(now), artwork: null, playing, progress: playTime().d ? playTime().t / playTime().d : 0 } : null)
   }, [now, playing])
   // The player and the challenge own the whole screen; the native bar sinks away as the web one does.
-  // The Mushaf keeps the bar (owner, 10 Dec): only tap-to-read hides it, from PageScreen.
+  // The Mushaf keeps the bar (owner, 10 Dec): only tap-to-read hides it, from PageScreen. Recite and Hifz have their own row there.
   const onPage = route.name === 'page'
-  useEffect(() => publishChrome(!docked && !onPage), [docked, onPage])
+  const barred = docked || (route.name === 'page' && route.mode === 'read')
+  useEffect(() => publishChrome(!barred), [barred])
   // Apple's selection tick, once, for every control that picks: tabs, segments, switches, options and slider detents.
   useEffect(() => {
     const PICK = '[role="tab"], [role="switch"], [role="radio"], [aria-pressed], input[type="checkbox"]:not([data-tick]), input[type="radio"]'
@@ -472,7 +473,7 @@ function ShellInner() {
   }, [])
 
   return (
-    <div className={`v2 shell${docked ? ' docked' : ''}${onPage ? ' on-page' : ''}${now && docked ? ' has-mini' : ''}`}>
+    <div className={`v2 shell${docked ? ' docked' : ''}${onPage ? ' on-page' : ''}${barred ? '' : ' no-bar'}${now && docked ? ' has-mini' : ''}`}>
       <Opening />
       <main className="sh-main" key={lang} lang={lang}>
         {route.name === 'home' && (
@@ -528,7 +529,7 @@ function ShellInner() {
       )}
 
       {/* Kept mounted so the lens can glide to the tab just tapped while the bar slides away, and back again. A native wrapper draws its own glass dock instead. */}
-      {!native && <Dock tabs={tabs} active={active} className={`sh-dock${docked || onPage ? '' : ' away'}`} />}
+      {!native && <Dock tabs={tabs} active={active} className={`sh-dock${barred ? '' : ' away'}`} />}
       {route.name !== 'page' && <ScrollThumb />}
     </div>
   )
