@@ -34,7 +34,8 @@
 import { useEffect, useRef } from 'react'
 
 import { drawAround } from './dom-snapshot'
-import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
+import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, type GlassView, type Rgb, type Spring } from './engine'
+import { under } from './under'
 
 /** One option is designed 80 units tall; the optics are scaled to the slider's 120-unit lens. */
 const OPTION_UNITS = 80
@@ -455,7 +456,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       if (b.width < 2 || b.height < 2) return null
       const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
       color = [c[0], c[1], c[2]]
-      const s = engine.resolveColor(surfaceColorOf(root.parentElement))
+      const s = under(root.parentElement, engine.resolveColor)
       surface = [s[0], s[1], s[2]]
       const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
       track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]

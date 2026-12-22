@@ -153,7 +153,7 @@ if (id === 'v2-settings') await page.screenshot({ path: `${OUT}/${name}-${id}-fu
       await page.screenshot({ path: `${OUT}/${name}-${id}-full.png`, fullPage: true })
     }
     if (id.startsWith('v2-home') || id === 'v2-library') {
-      await page.waitForSelector('.hs-arches li.past, .hs-studio li, .rg', { timeout: 15000 }).catch(() => {})
+      await page.waitForSelector('.hs-studio li, .rg', { timeout: 15000 }).catch(() => {})
       // The scene gathers over 2.8 s of its own clock, which runs slowly here.
       await page.waitForTimeout(9000)
       await page.screenshot({ path: `${OUT}/${name}-${id}.png` })

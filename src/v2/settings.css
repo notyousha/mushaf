@@ -22,10 +22,17 @@
 .st-select {
   max-width: 46vw;
   height: 44px;
-  padding: 0 10px;
+  padding: 0 34px 0 14px;
   border: 1px solid rgba(var(--fg-rgb), 0.2);
-  border-radius: 14px;
-  background: var(--bg);
+  border-radius: 22px;
+  appearance: none;
+  -webkit-appearance: none;
+  text-overflow: ellipsis;
+  /* Its own arrow: each phone drew a different one. */
+  background:
+    linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 19px) 55% / 6px 6px no-repeat,
+    linear-gradient(-45deg, transparent 50%, currentColor 50%) calc(100% - 13px) 55% / 6px 6px no-repeat,
+    var(--bg);
   color: inherit;
   font: 500 16px var(--font-ui);
 }

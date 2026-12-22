@@ -389,16 +389,29 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
   height: 10px;
   border-radius: 50%;
   background: var(--live);
-  animation: hr-air 2.4s ease-out infinite;
+  position: relative;
   vertical-align: middle;
+}
+/* The ring grows as a layer of its own: a growing shadow was repainted on every frame. */
+.hr-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--live);
+  animation: hr-air 2.4s ease-out infinite;
+}
+.hr-title .hr-dot {
+  margin-inline: 5px 8px;
 }
 @keyframes hr-air {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 60%, transparent);
+    opacity: 0.6;
   }
   70%,
   to {
-    box-shadow: 0 0 0 9px #0000;
+    opacity: 0;
+    transform: scale(2.8);
   }
 }
 
@@ -424,76 +437,8 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
   color: var(--ink);
   font-weight: 600;
 }
-.hr-strip {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.hr-slot > * {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding: 18px 4px 12px 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-}
-.hr-slot > button {
-  cursor: pointer;
-}
-.hr-line {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--line-2);
-}
-.hr-line i {
-  position: absolute;
-  inset: 0;
-  transform-origin: 0 50%;
-  border-radius: 2px;
-  background: var(--tint);
-  transition: transform 1.2s var(--ease);
-}
-.hr-slot-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.hr-slot-text {
-  display: grid;
-  min-width: 0;
-}
-.hr-slot-text > span {
-  overflow: hidden;
-  color: var(--ink-2);
-  font-size: 0.9375rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.hr-slot-text b {
-  margin-inline-end: 6px;
-  color: var(--ink);
-  font-weight: 600;
-}
 .hr-tint {
   color: var(--tint) !important;
-}
-.hr-slot.past .hr-face img,
-.hr-slot.later .hr-face img {
-  filter: grayscale(1);
-  opacity: 0.55;
-}
-.hr-slot > button:hover .hr-face img {
-  filter: none;
-  opacity: 1;
 }
 .hr-fine {
   margin: 12px 0 0;
@@ -938,13 +883,6 @@ a:hover > .hr-arch img {
   .hr-links {
     display: none;
   }
-  .hr-strip {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-  .hr-slot > * {
-    padding-top: 12px;
-  }
   .hr-latest {
     flex: 1 1 100%;
   }
@@ -990,7 +928,7 @@ a:hover > .hr-arch img {
   flex-direction: column;
   justify-content: flex-end;
   /* What the header and the dock leave, so the play button is never under the dock. */
-  min-height: clamp(430px, 100svh / var(--zoom, 1) - 212px, 820px);
+  min-height: clamp(430px, (100svh - var(--dock-h, 66px)) / var(--zoom, 1) - 160px, 820px);
   padding-bottom: 8px;
   /* A sideways finger carries the scene to the next place; up and down stay the page's. */
   touch-action: pan-y;
@@ -1057,6 +995,19 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   position: absolute;
   inset: 0;
   background: linear-gradient(transparent 48%, var(--ground) 86%);
+}
+/* Behind the wordmark and the header's icons the scene thins out, so they read over the Kaaba. */
+@media (max-width: 599px) {
+  .hs-stage .hr-scene-hero::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 170px;
+    background: linear-gradient(var(--ground) 76px, transparent);
+    opacity: 0.86;
+    pointer-events: none;
+  }
 }
 .hs-words {
   max-width: 620px;
@@ -1153,6 +1104,11 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+@media (max-width: 599px) {
+  .hs-psg {
+    display: none;
+  }
 }
 .hs-hear-text > span {
   overflow: hidden;
@@ -1861,6 +1817,7 @@ body:has(.v2 .hr) {
 }
 .hp-days {
   display: flex;
+  width: max-content;
   gap: 6px;
   margin: -6px 0 16px;
 }
@@ -1874,8 +1831,10 @@ body:has(.v2 .hr) {
   font: 500 0.9375rem var(--font-ui);
   cursor: pointer;
 }
+.hp-days .lens-on {
+  background: color-mix(in srgb, var(--ink) 12%, var(--ground, var(--bg)));
+}
 .hp-days [aria-checked='true'] {
-  background: rgba(var(--fg-rgb), 0.09);
   color: var(--ink);
 }
 .hp-spare {
@@ -1985,7 +1944,11 @@ body:has(.v2 .hr) {
   width: 104px;
   margin: 0;
 }
+.wl summary::-webkit-details-marker {
+  display: none;
+}
 .wl summary {
+  list-style: none;
   min-height: 48px;
   display: flex;
   align-items: center;

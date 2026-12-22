@@ -1,3 +1,4 @@
+import { replaceHash } from '../nav'
 import { Lens, LensOn } from '../Lens'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { buildView, surahMeta } from '../../catalog/load'
@@ -110,7 +111,7 @@ export function LibraryHub({ tab, imam, people, byId }: { tab: LibTab; imam?: st
     <div className="sh-pad fd">
       <div className="fd-top">
         <Back />
-        <h1 className="sh-h1">Library</h1>
+        <h1 className="sh-h1">Listen</h1>
         <a className="fd-search press" href="#/2/search">
           <SearchIcon />
           Reciter, year or surah
@@ -119,7 +120,7 @@ export function LibraryHub({ tab, imam, people, byId }: { tab: LibTab; imam?: st
       <Glass radius={23} className="tm-seg fd-seg" data-glass-host="" role="tablist" aria-label="Where">
         <Lens value={tab} />
         {TABS.map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => location.replace(`#/2/library/${t}`)}>
+          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => replaceHash(`#/2/library/${t}`)}>
             {tab === t && <LensOn />}
             {t === 'studio' ? 'Studio' : PLACE_SHORT[t]}
           </button>
@@ -306,7 +307,7 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
   const started = player.now?.reciter.id === reciter.id
   const imamIds = [...new Set([...row.imams, ...views.flatMap((v) => voicesOf(place, year, v.surah))])]
   const imams = imamIds.map((id) => people.find((p) => p.id === id)).filter((p): p is Person => !!p)
-  const setImam = (id?: string) => location.replace(ramadanHref(place, year, { imam: id }))
+  const setImam = (id?: string) => replaceHash(ramadanHref(place, year, { imam: id }))
   // Filtering by imam needs per-surah voices; a year without them names its imams only on the header.
   const perSurah = views.some((v) => voicesOf(place, year, v.surah).length)
   let list = imam && perSurah ? views.filter((v) => voicesOf(place, year, v.surah).includes(imam)) : views

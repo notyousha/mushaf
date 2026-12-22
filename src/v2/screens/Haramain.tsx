@@ -1,6 +1,9 @@
+import { replaceHash } from '../nav'
 import { Lens, LensOn } from '../Lens'
-import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { quiet } from '../playTime'
 import { useSwipe } from '../swipe'
+import { TwoCities } from './HomePanels'
 import { yearRows } from '../../catalog/mosques'
 import { lsKey } from '../../storage/ns'
 import {
@@ -11,11 +14,13 @@ import {
   MOSQUE_NAME,
   MUADHINS,
   adhansBy,
+  dayStrip,
   hhmm,
   hijriLabel,
   imamPhoto,
   latestOf,
   liveEmbed,
+  localTime,
   muadhinPhoto,
   passageOf,
   recPrayers,
@@ -220,9 +225,9 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
   const table = weekTable(feed, city, strip.date)
   const lastBegan = [...strip.slots].reverse().find((x) => x.state === 'past')
   const sinceLast = lastBegan ? strip.minute - lastBegan.time : 99
-  // Dhuhr and Asr are prayed silently and posted as video only: they open here, under the strip or the table.
-  const [watch, setWatch] = useState<{ yt: string; title: string; at: 'today' | 'week' } | null>(null)
-  const open = (r: Rec, title: string, at: 'today' | 'week') => setWatch(watch?.yt === r.yt ? null : { yt: r.yt!, title, at })
+  // Dhuhr and Asr are prayed silently and posted as video only: they open here, under the table.
+  const [watch, setWatch] = useState<{ yt: string; title: string } | null>(null)
+  const open = (r: Rec, title: string) => setWatch(watch?.yt === r.yt ? null : { yt: r.yt!, title })
 
   return (
     <Frame city={city} label="Haramain">
@@ -259,7 +264,7 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
       <section className="hr-today" aria-label="Today's prayers">
         <div className="hr-today-head">
           <span>
-            <b>Today</b> <span>{dayLong(strip.date)}</span> <span>{hijriLabel(strip.date)}</span>
+            <span>{dayLong(strip.date)}</span> <span>{hijriLabel(strip.date)}</span>
           </span>
           <span>
             {nowClock} in Saudi Arabia,{' '}
@@ -268,49 +273,11 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
             </b>
           </span>
         </div>
-        <ol className="hr-strip">
-          {strip.slots.map((s) => {
-            const who = s.imam ? shortName(s.imam) : ''
-            const playable = s.state === 'past' && s.rec && recPrayers(s.rec).length > 0
-            const video = s.state === 'past' && s.rec && !playable && s.rec.yt
-            const body = (
-              <>
-                <span className="hr-line" aria-hidden="true">
-                  <i style={{ transform: `scaleX(${s.fill})` }} />
-                </span>
-                <span className="hr-slot-row">
-                  {s.imam && IMAMS[s.imam] ? <Face kind="imam" id={s.imam} name={IMAMS[s.imam].title} /> : <PrayerIcon p={s.p} />}
-                  <span className="hr-slot-text">
-                    <span>
-                      <b>{s.name}</b> {hhmm(s.time)}
-                    </span>
-                    <span className={s.state === 'next' ? 'hr-tint' : ''}>
-                      {s.state === 'next' ? `in ${until(s.wait)}${who ? ` · ${who}` : ''}` : who || (feed ? 'Imam not announced' : '')}
-                    </span>
-                  </span>
-                </span>
-              </>
-            )
-            return (
-              <li key={s.p} className={`hr-slot ${s.state}`}>
-                {playable ? (
-                  <button className="press" onClick={() => rp.play(s.rec!)} aria-label={`Play ${s.name} today, ${who}`}>
-                    {body}
-                  </button>
-                ) : video ? (
-                  <button className="press" onClick={() => open(s.rec!, `${s.name} today`, 'today')} aria-expanded={watch?.yt === s.rec!.yt} aria-label={`Watch ${s.name} today, ${who}`}>
-                    {body}
-                  </button>
-                ) : (
-                  <div>{body}</div>
-                )}
-              </li>
-            )
-          })}
-        </ol>
-        {watch?.at === 'today' && <Embed yt={watch.yt} title={watch.title} />}
+        <Arches key={city} city={city} feed={feed} now={now} player={player} />
         <p className="hr-fine">Times are worked out on this device by the Umm al-Qura method, in Saudi time. A prayer can be played once it is posted; Dhuhr and Asr, prayed silently, are posted as video.</p>
       </section>
+
+      <TwoCities date={strip.date} />
 
       <section>
         <div className="hr-h2row">
@@ -360,7 +327,7 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
                             {shortName(c.rec.im[0])}
                           </button>
                         ) : c.rec?.yt ? (
-                          <button className={`press hr-vid${watch?.yt === c.rec.yt ? ' on' : ''}`} onClick={() => open(c.rec!, `${c.name}, ${dayShort(row.date)}`, 'week')} aria-label={`Watch ${c.name}, ${dayShort(row.date)}, ${shortName(c.rec.im[0])}`}>
+                          <button className={`press hr-vid${watch?.yt === c.rec.yt ? ' on' : ''}`} onClick={() => open(c.rec!, `${c.name}, ${dayShort(row.date)}`)} aria-label={`Watch ${c.name}, ${dayShort(row.date)}, ${shortName(c.rec.im[0])}`}>
                             {shortName(c.rec.im[0])}
                           </button>
                         ) : c.rec ? (
@@ -375,7 +342,7 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
               </tbody>
             </table>
           </div>
-          {watch?.at === 'week' && <Embed yt={watch.yt} title={watch.title} />}
+          {watch && <Embed yt={watch.yt} title={watch.title} />}
         </section>
       )}
 
@@ -386,6 +353,70 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
         <span>Find any day's prayers in the archive.</span>
       </a>
     </Frame>
+  )
+}
+
+/** The five prayers of yesterday, today or tomorrow, each under the imam who leads it. */
+function Arches({ city, feed, now, player }: { city: City; feed: Feed | null; now: number; player: Player }) {
+  const rp = usePlayRec(player)
+  const [off, setOff] = useState<-1 | 0 | 1>(0)
+  const { slots } = dayStrip(feed, city, off, now)
+  // Dhuhr and Asr are prayed silently and posted as video only: they open under the row.
+  const [watch, setWatch] = useState<{ yt: string; title: string } | null>(null)
+  return (
+    <section className="hs-sec" aria-label={`Today's prayers in ${CITY_NAME[city]}, Saudi time`}>
+      <h2 className="hs-h2">
+        {off < 0 ? 'Yesterday' : off ? 'Tomorrow' : 'Today'} in {CITY_NAME[city]} <a href="#/2/salah">Every day since 2006</a>
+      </h2>
+      <div className="hp-days" data-glass-host="" role="radiogroup" aria-label="Day">
+        <Lens value={off} />
+        {([-1, 0, 1] as const).map((d) => (
+          <button key={d} role="radio" aria-checked={off === d} className="press" onClick={() => (setOff(d), setWatch(null))}>
+            {off === d && <LensOn />}
+            {d < 0 ? 'Yesterday' : d ? 'Tomorrow' : 'Today'}
+          </button>
+        ))}
+      </div>
+      <ul className="hs-arches" key={off}>
+        {slots.map((s, i) => {
+          const im = s.imam && IMAMS[s.imam] ? s.imam : null
+          const rec = s.rec && recPrayers(s.rec).length ? s.rec : null
+          const on = !!rec && rp.on(rec)
+          const yt = !rec && s.state !== 'later' ? s.rec?.yt : undefined
+          const inner = (
+            <>
+              <span className="hs-arch">
+                {im ? <Face kind="imam" id={im} name={IMAMS[im].title} arch /> : <PrayerIcon p={s.p} />}
+                {(rec || yt) && <span className="hs-arch-play">{on && player.playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}</span>}
+              </span>
+              <b>{s.name}</b>
+              <span className="hs-num">{s.state === 'next' ? until(s.wait) : hhmm(s.time)}</span>
+              {localTime(s.time) && <span className="hs-num hs-here">{localTime(s.time)} here</span>}
+              <span className="hs-arch-who">{im ? shortName(im) : 'Not announced'}</span>
+              {s.spare && s.spare !== im && <span className="hs-arch-who hp-spare">or {shortName(s.spare)}</span>}
+            </>
+          )
+          return (
+            <li key={s.p} className={`${s.state}${on ? ' on' : ''}`} style={{ '--i': i } as CSSProperties}>
+              {rec ? (
+                <button className="press" onClick={() => rp.play(rec)} aria-label={`${on && player.playing ? 'Pause' : 'Play'} ${s.name}, ${im ? IMAMS[im].title : ''}`}>
+                  {inner}
+                </button>
+              ) : yt ? (
+                <button className="press" onClick={() => setWatch(watch?.yt === yt ? null : { yt, title: `${s.name}, ${CITY_NAME[city]}` })} aria-expanded={watch?.yt === yt} aria-label={`Watch ${s.name}, ${im ? IMAMS[im].title : ''}`}>
+                  {inner}
+                </button>
+              ) : (
+                <a className="press" href={im ? `#/2/imam/${im}` : `#/2/haramain/imams`}>
+                  {inner}
+                </a>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {watch && <Embed yt={watch.yt} title={watch.title} />}
+    </section>
   )
 }
 
@@ -481,6 +512,8 @@ export function HaramainPeople({ kind }: { kind: 'imams' | 'muadhins' }) {
 // ——— One imam: #/2/imam/<id> ———
 
 export function Embed({ yt, title }: { yt: string; title: string }) {
+  // A video has its own sound: the recitation makes way.
+  useEffect(() => quiet.now(), [])
   return (
     <div className="hr-video">
       <iframe
@@ -498,7 +531,7 @@ export function Embed({ yt, title }: { yt: string; title: string }) {
 const swap = (e: MouseEvent<HTMLAnchorElement>) => {
   if (e.metaKey || e.ctrlKey) return
   e.preventDefault()
-  location.replace(e.currentTarget.getAttribute('href')!)
+  replaceHash(e.currentTarget.getAttribute('href')!)
 }
 
 export function ImamPage({ id, player, people }: { id: string; player: Player; people: Person[] }) {
@@ -511,7 +544,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
   const swipe = useSwipe((d) => {
     const all = Object.keys(IMAMS).filter((k) => IMAMS[k].mosque === v?.mosque && IMAMS[k].current === v?.current)
     const to = all[(all.indexOf(id) - d + all.length) % all.length]
-    if (to && to !== id) location.replace(`#/2/imam/${to}`)
+    if (to && to !== id) replaceHash(`#/2/imam/${to}`)
   })
   if (!v) return <Missing what="imam" />
   const person = v.roster ? people.find((p) => p.id === v.roster) : undefined
@@ -736,6 +769,7 @@ export function MuadhinPage({ id }: { id: string }) {
 export function LivePage({ city }: { city: City }) {
   const { feed } = useHaramain()
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+  useEffect(() => quiet.now(), [])
   return (
     <Frame city={city} label="Live">
       <section className="hr-hero hr-hero-small">

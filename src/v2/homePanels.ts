@@ -4,8 +4,6 @@ import { lsKey } from '../storage/ns'
 /** Home's panels, each of which a reader may put away in Settings. */
 export const PANELS = [
   { id: 'kept', label: 'Surahs you left half heard' },
-  { id: 'prayers', label: 'Today’s prayers' },
-  { id: 'cities', label: 'Prayer times side by side' },
   { id: 'latest', label: 'Latest, live and reading' },
   { id: 'taraweeh', label: 'Taraweeh archive' },
   { id: 'practice', label: 'Practice and khatm' },

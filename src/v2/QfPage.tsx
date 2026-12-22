@@ -207,7 +207,8 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
               ))}
             </div>
           )
-        const text = r.words.map((w) => w.t).filter(Boolean).join(' ')
+        // Hifz: a screen reader hears only what is uncovered.
+        const text = r.words.filter((w) => !shown || !w.k || shown.has(w.k)).map((w) => w.t).filter(Boolean).join(' ')
         return (
           <div key={i} data-row={i} data-now={r.words.some((w) => w.k && (w.k === current || (ayahNow && w.k.startsWith(`${ayahNow}:`)))) || undefined} className={`qf-row qf-line${short.includes(i) ? ' qf-centre' : ''}${shown ? ' qf-ruled' : ''}`} style={fam(n)}>
             <span style={SPOKEN}>{text}</span>

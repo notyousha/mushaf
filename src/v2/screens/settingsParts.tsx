@@ -4,7 +4,7 @@ import type { Reciter } from '../../catalog/types'
 import { listDownloaded, type SavedEntry } from '../../db/audio'
 import { getQuota } from '../../storage/quota'
 import { TRANSLATIONS } from '../../mushaf/translations'
-import { pauseDownloads, removeDownload, resumeDownloads, stopAll, useDownloads, useQueue } from '../downloads'
+import { pauseDownloads, removeDownload, queued, resumeDownloads, stopAll, useDownloads, useQueue } from '../downloads'
 import { useOfflineReading } from '../offline'
 import { mb } from '../SaveAll'
 import { t } from '../words'
@@ -115,6 +115,8 @@ function Waiting({ byId }: { byId: Map<string, Reciter> }) {
 export function Downloads({ byId }: { byId: Map<string, Reciter> }) {
   const gen = useDownloads()
   const [list, setList] = useState<SavedEntry[] | null>(null)
+  /** Downloads that stopped part way: their space counts too. */
+  const [half, setHalf] = useState<SavedEntry[]>([])
   const [free, setFree] = useState(0)
   const [err, setErr] = useState('')
   const [again, setAgain] = useState(0)
@@ -125,6 +127,7 @@ export function Downloads({ byId }: { byId: Map<string, Reciter> }) {
       ([l, q]) => {
         if (!on) return
         setList(l.filter((x) => !x.partial))
+        setHalf(l.filter((x) => x.partial && !queued(x.reciterId, x.surah)))
         setFree(q.free)
       },
       () => on && setErr("Could not read this device's storage."),
@@ -185,6 +188,19 @@ export function Downloads({ byId }: { byId: Map<string, Reciter> }) {
           </button>
         </div>
       ))}
+      {half.length > 0 && (
+        <div className="st-row st-line">
+          <span className="st-label">
+            Unfinished downloads
+            <span className="st-sub">
+              {half.length} {half.length === 1 ? 'surah' : 'surahs'} · {mb(half.reduce((n, e) => n + e.bytes, 0))}
+            </span>
+          </span>
+          <button className="st-remove press" onClick={() => void Promise.all(half.map((e) => removeDownload(e.reciterId, e.surah)))}>
+            Remove
+          </button>
+        </div>
+      )}
     </>
   )
 }

@@ -6,6 +6,15 @@ import type { Mark } from './ReadingPage'
 import { t } from './words'
 import './reading.css'
 
+/*
+ * A zero-width non-joiner after each word. In 5,842 words (ٱللَّهُ, عَلَىٰ, وَلَهُۥٓ...) the first glyph WebKit
+ * draws is a mark with a large vertical offset, and WebKit carried that offset to the whole word, which
+ * dropped below the line. With the ZWNJ the first glyph has no offset. It joins nothing at a word's end,
+ * Chromium draws the same either way (public/lab-offsets.html), and copying strips it (onCopy).
+ * The same offset sent a pause sign at a word's end (ۚ) up into the line above.
+ */
+export const END = '\u200c'
+
 export type VerseAyah = { s: number; a: number; w: [string, string][] }
 
 /** The ayahs of some printed lines, their words in order, from the layout: never typed. */
@@ -83,7 +92,17 @@ export const Verses = memo(function Verses({
   const [cs, ca, cw] = (current ?? '').split(':').map(Number)
   const lang = meaning ? translationById(meaning)?.lang : undefined
   return (
-    <div className="vs" ref={root} style={{ ['--vs' as string]: `${size}px` }}>
+    <div
+      className="vs"
+      ref={root}
+      style={{ ['--vs' as string]: `${size}px` }}
+      onCopy={(e) => {
+        const text = getSelection()?.toString() ?? ''
+        if (!text.includes(END)) return
+        e.preventDefault()
+        e.clipboardData.setData('text/plain', text.replaceAll(END, ''))
+      }}
+    >
       {ayahs.map((x, i) => (
         <section key={`${x.s}:${x.a}`} className={`vs-ayah${(current ? cs === x.s && ca === x.a : ayahNow === `${x.s}:${x.a}`) ? ' on' : ''}`}>
           {heading && x.a === 1 && (i === 0 || ayahs[i - 1].s !== x.s) && <h2 className="vs-surah">{heading(x.s)}</h2>}
@@ -117,6 +136,7 @@ export const Verses = memo(function Verses({
                     onClick={onWord ? () => onWord(k) : undefined}
                   >
                     {word}
+                    {END}
                   </span>{' '}
                 </span>
               )

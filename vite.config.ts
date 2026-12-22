@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
  * published sha256, and cached under node_modules/.cache so it is never committed.
  * None of these are precached by the service worker; the recogniser keeps its own copy.
  */
+const ORT = JSON.parse(readFileSync('node_modules/onnxruntime-web/package.json', 'utf8')).version as string
 const RECITE_MODEL = {
   url: 'https://github.com/yazinsai/tilawa/releases/download/models-v3/tilawa-v3-lite-c16-l256-int8-1.onnx',
   sha256: '532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a',
@@ -203,6 +204,12 @@ export default defineConfig({
           '**/app-cairo-*.png',
         ],
         runtimeCaching: [
+          {
+            // What runs the recitation model: Recite has to open with no internet once the model is on the phone.
+            urlPattern: /\/recite\/v3\/runtime\//,
+            handler: 'CacheFirst',
+            options: { cacheName: cn(`recite-runtime-${ORT}`), cacheableResponse: { statuses: [200] } },
+          },
           {
             urlPattern: /\/assets\/(mushaf-layout|layout|timings|forks)-[\w-]+\.js$/,
             handler: 'CacheFirst',

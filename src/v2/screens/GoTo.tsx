@@ -8,13 +8,13 @@ import { meta, plainAr } from './common'
 type Tab = 'surah' | 'juz' | 'bookmarks'
 
 /** Go to any surah, juz, page or bookmark, from the page title in the Mushaf. */
-export function GoTo({ page, onClose }: { page: number; onClose: () => void }) {
+export function GoTo({ page, route, onClose }: { page: number; route: string; onClose: () => void }) {
   const [tab, setTab] = useState<Tab>('surah')
   const [n, setN] = useState('')
   const marks = useBookmarks()
   const go = (p: number) => {
     onClose()
-    location.hash = `#/2/mushaf/${Math.min(604, Math.max(1, p))}`
+    location.hash = `#/2/${route}/${Math.min(604, Math.max(1, p))}`
   }
   return (
     <Sheet label="Go to" onClose={onClose}>

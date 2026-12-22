@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Reciter } from '../catalog/types'
-import { listDownloaded, type SavedEntry } from '../db/audio'
-import { deleteDownload, dlKey, getManifest } from '../db/downloads'
+import { deleteAudio, listDownloaded, type SavedEntry } from '../db/audio'
+import { dlKey, getManifest } from '../db/downloads'
 import { OutOfSpaceError } from '../download/chunked'
 import { DownloadQueue, type Job } from '../download/queue'
 import { loadSurahTimings } from '../mushaf/data'
@@ -167,10 +167,16 @@ export const stopAll = (reciterId: string) => {
   const s = q.state()
   for (const k of [...s.pending, ...s.active]) if (k.startsWith(`${reciterId}:`)) q.cancel(reciterId, Number(k.slice(reciterId.length + 1)))
 }
+/** Whether a surah is downloading or waiting its turn. */
+export const queued = (reciterId: string, surah: number) => {
+  const s = q.state()
+  return [...s.pending, ...s.active].includes(`${reciterId}:${surah}`)
+}
 export const downloading = () => q.state().active.length > 0
 
 export async function removeDownload(reciterId: string, surah: number) {
-  await deleteDownload(dlKey(reciterId, surah))
+  // Also the copies saved whole by earlier versions, and imported files.
+  await deleteAudio(reciterId, surah)
   finished++
   ping()
 }

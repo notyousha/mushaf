@@ -60,6 +60,9 @@ export class PlayerEngine {
   private lastT = -1
   mode: PlaybackMode = 'streaming'
   onError: ((message: string) => void) | null = null
+  /** The surah started by `startPrepared` could not be opened: the caller loads it the long way, with its fallback. */
+  onFollowFailed: (() => void) | null = null
+  private following = false
   /** Read by the media session handlers, which are registered once. */
   readonly handlers: { current: MediaHandlers | null } = { current: null }
   private rate = 1
@@ -158,7 +161,15 @@ export class PlayerEngine {
     })
     // A stall during a seek must not leave the lock screen frozen.
     this.el.addEventListener('stalled', () => setSeeking(false))
-    this.el.addEventListener('error', () => setSeeking(false))
+    this.el.addEventListener('error', () => {
+      setSeeking(false)
+      // While a surah loads, `load` answers for the failure itself. After that it is a stream that died under way.
+      if (this.currentSurah === null || !this.el.error) return
+      this.el.pause()
+      if (this.following && this.onFollowFailed) this.onFollowFailed()
+      else this.onError?.(this.describeError())
+      this.following = false
+    })
     // The moment sound actually starts is when the OS most needs an anchor.
     this.el.addEventListener('playing', () => setPosition(this.el, true))
     this.el.addEventListener('loadedmetadata', () => {
@@ -166,6 +177,7 @@ export class PlayerEngine {
       // silently dropped the listener's chosen speed back to 1x on every
       // surah change. Reassert it here as well as setting both on change.
       this.el.playbackRate = this.rate
+      this.following = false
       sync()
     })
     // A new duration changes the whole scale, so it is worth saying at once.
@@ -266,7 +278,8 @@ export class PlayerEngine {
       superseded: true,
     })
 
-    const saved = await getAudio(reciterId, surah)
+    // Without its database the browser can still stream.
+    const saved = await getAudio(reciterId, surah).catch(() => null)
     if (token !== this.loadToken) return superseded()
     this.discardPending()
     this.releaseObjectUrl()
@@ -308,6 +321,10 @@ export class PlayerEngine {
      * A captive portal reports online, and the timeout still covers that.
      */
     if (!saved && typeof navigator !== 'undefined' && navigator.onLine === false) {
+      // The surah before this one stops too, or it would play on under the new one's name.
+      this.el.pause()
+      this.el.removeAttribute('src')
+      this.el.load()
       return { ok: false, reason: 'offline and not saved', code: 'offline' }
     }
 
@@ -353,7 +370,7 @@ export class PlayerEngine {
     fallbackUrl: string | null = null,
   ): Promise<boolean> {
     if (this.pending?.reciterId === reciterId && this.pending.surah === surah) return true
-    const saved = await getAudio(reciterId, surah)
+    const saved = await getAudio(reciterId, surah).catch(() => null)
     const src = saved ? URL.createObjectURL(saved) : (streamUrl ?? fallbackUrl)
     if (!src) return false
     this.discardPending()
@@ -373,6 +390,9 @@ export class PlayerEngine {
   }
 
   /** What is queued up, so the caller can check its own bookkeeping agrees. */
+  isPrepared(reciterId: string, surah: number): boolean {
+    return this.pending?.reciterId === reciterId && this.pending.surah === surah
+  }
   get preparedSurah(): number | null {
     return this.pending?.surah ?? null
   }
@@ -397,6 +417,7 @@ export class PlayerEngine {
     this.currentReciter = p.reciterId
     this.lastSaved = 0
     this.mode = p.mode
+    this.following = true
     this.el.src = p.src
     this.el.playbackRate = this.rate
     void this.el.play().catch(() => {
@@ -436,7 +457,7 @@ export class PlayerEngine {
 
   /** Whether this surah is already on the element, loaded far enough to start at once. */
   isReady(reciterId: string, surah: number): boolean {
-    return this.currentReciter === reciterId && this.currentSurah === surah && this.el.readyState >= HTMLMediaElement.HAVE_METADATA
+    return this.currentReciter === reciterId && this.currentSurah === surah && !this.el.error && this.el.readyState >= HTMLMediaElement.HAVE_METADATA
   }
 
   async play() {
@@ -472,6 +493,8 @@ export class PlayerEngine {
       registerMediaHandlers(this.handlers)
       return true
     } catch (e) {
+      // Paused, or given another surah, before the sound began: nothing failed.
+      if (e instanceof Error && e.name === 'AbortError') return false
       // Autoplay policy, or the source failed. Surface it rather than
       // leaving a play button that silently does nothing.
       this.onError?.(

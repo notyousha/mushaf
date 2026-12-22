@@ -1,3 +1,4 @@
+import { replaceHash } from '../nav'
 import { useId, useState } from 'react'
 import { buildView, surahMeta } from '../../catalog/load'
 import type { Reciter } from '../../catalog/types'
@@ -92,7 +93,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
           {siblings.map((r) => {
             const n = r.surahs.filter((s) => s.url).length
             return (
-              <button key={r.id} className="rc-take press" aria-pressed={r.id === reciter.id} onClick={() => location.replace(`#/2/reciter/${encodeURIComponent(r.id)}`)}>
+              <button key={r.id} className="rc-take press" aria-pressed={r.id === reciter.id} onClick={() => replaceHash(`#/2/reciter/${encodeURIComponent(r.id)}`)}>
                 <b>{r.tagEn ?? r.mushafEn ?? 'Full mushaf'}</b>
                 <span>{n >= 114 ? 'All 114 surahs' : `${n} of 114 surahs`}</span>
               </button>

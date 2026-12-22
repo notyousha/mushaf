@@ -16,6 +16,9 @@ export function setPlayTime(t: number, d: number) {
 const subscribe = (f: () => void) => (subs.add(f), () => void subs.delete(f))
 export const usePlayTime = () => useSyncExternalStore(subscribe, playTime)
 
+/** Pauses the recitation, for whatever else is about to sound or listen: a video, the live stream, the microphone. Set by the shell. */
+export const quiet = { now: () => {} }
+
 let ahead: HTMLAudioElement | null = null
 /** Opens the way to a recording that is likely next (the finger is on it, or this surah is ending): its host, and its first seconds. */
 export function warm(url: string | null | undefined) {

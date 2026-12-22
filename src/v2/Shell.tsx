@@ -23,7 +23,7 @@ import { useKeepReading } from './offline'
 import './accent'
 import { Back, FitAr, ICONS, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { mic } from './useRecitation'
-import { cool, playTime, setPlayTime, usePlayTime, warm } from './playTime'
+import { cool, playTime, quiet, setPlayTime, usePlayTime, warm } from './playTime'
 import { surahArtwork } from './nowPlayingArt'
 import { applyNativeInsets, haptic, isNativeShell, publishChrome, publishNowPlaying, publishTab } from '../native/shell'
 import { ScrollThumb } from './ScrollThumb'
@@ -182,8 +182,14 @@ function ShellInner() {
   const [sleep, setSleepState] = useState<Sleep>(null)
   const sleepRef = useRef<Sleep>(null)
   const setSleep = (s: Sleep) => {
+    // A surah on repeat never ends, so the two cannot both be on.
+    if (s?.kind === 'surah') setLoop(false)
     sleepRef.current = s
     setSleepState(s)
+  }
+  const setLoop = (on: boolean) => {
+    if (engine.current) engine.current.el.loop = on
+    setLoopState(on)
   }
   const busy = useRef(false)
   busy.current = playing
@@ -277,13 +283,19 @@ function ShellInner() {
       if (c && !isPrayer(c.reciter.id) && e.isReady(c.reciter.id, c.view.surah)) noteListening(c.reciter.id, c.view.surah, el.currentTime, el.duration, atOnce)
     }
     const el = e.el
-    el.addEventListener('play', () => setPlaying(true))
+    el.addEventListener('play', () => {
+      setPlaying(true)
+      // A timer that ran out while paused is over: it must not stop what has just been started.
+      const s = sleepRef.current
+      if (s?.kind === 'time' && Date.now() >= s.until) setSleep(null)
+    })
     el.addEventListener('pause', () => {
       setPlaying(false)
       note(true)
     })
     el.addEventListener('timeupdate', () => {
       setPlayTime(el.currentTime, el.duration)
+      if (current.current && e.isReady(current.current.reciter.id, current.current.view.surah)) place.current = el.currentTime
       if (!el.paused) note(false)
       if (current.current) meter.tick(current.current.view.surah, el.currentTime)
       // Twenty seconds before the end, open the connection to the next surah and fetch its first bytes,
@@ -294,6 +306,7 @@ function ShellInner() {
         const n = neighbour(c.reciter, c.view.surah, 1)
         const v = n ? buildView(c.reciter, surahMeta).find((x) => x.surah === n) : null
         warm(v?.url)
+        if (v) void e.prepareNext(c.reciter.id, v.surah, v.url, v.fallbackUrl)
       }
       // The sleep timer is checked against the clock on every tick, so a throttled background timer cannot miss it.
       const s = sleepRef.current
@@ -315,8 +328,22 @@ function ShellInner() {
         return
       }
       const n = neighbour(c.reciter, c.view.surah, 1)
-      if (n) void playRef.current(c.reciter, n)
+      if (!n) return
+      const view = buildView(c.reciter, surahMeta).find((v) => v.surah === n)
+      if (!view || !e.isPrepared(c.reciter.id, n)) return void playRef.current(c.reciter, n)
+      // Nothing awaited before the sound: a locked iPhone suspends the page in the silence between two surahs.
+      e.startPrepared()
+      cool()
+      current.current = { reciter: c.reciter, view }
+      place.current = 0
+      setError('')
+      setNow(current.current)
+      void announce(e, c.reciter, view)
     })
+    e.onFollowFailed = () => {
+      const c = current.current
+      if (c) void playRef.current(c.reciter, c.view.surah)
+    }
     // The lock screen, headphones and car: the engine registered these actions once; this fills them in.
     e.handlers.current = {
       next: () => {
@@ -333,7 +360,7 @@ function ShellInner() {
         else void playRef.current(c.reciter, p)
       },
       step: (d) => e.seek(Math.max(0, el.currentTime + d * 10)),
-      play: () => void e.play(),
+      play: () => goOn(),
       pause: () => e.pause(),
       stop: () => e.pause(),
       seek: (sec, fast) => e.seek(sec, fast),
@@ -343,25 +370,20 @@ function ShellInner() {
     return e
   }
 
-  const play = useCallback(async (reciter: Reciter, surah: number, startAt = 0) => {
-    const view = buildView(reciter, surahMeta).find((v) => v.surah === surah)
-    if (!view || !view.released) return
-    hushSounds()
-    if (!reciter.id.startsWith('salah-')) notePlayed(reciter.id)
-    setError('')
-    setNow({ reciter, view })
-    const e = getEngine()
-    e.onError = setError
-    // Already warmed (the Continue card): play what is on the element instead of loading it again.
-    // The player asks for the bytes itself now; the spare would only compete.
-    cool()
-    const r = e.isReady(reciter.id, surah) && e.el.paused ? ({ ok: true } as const) : await e.load(reciter.id, surah, view.url, view.fallbackUrl, startAt)
-    if (!r.ok) {
-      if (!r.superseded) setError(r.reason)
-      return
-    }
-    e.el.loop = loop
-    await e.play()
+  /** Where the surah on screen was last heard, to go back to if its stream dies. */
+  const place = useRef(0)
+  /** Plays on from where it stopped; a surah that never loaded, or whose stream died, is loaded again. */
+  const goOn = () => {
+    const e = engine.current
+    const c = current.current
+    if (!e) return
+    if (c && !e.isReady(c.reciter.id, c.view.surah)) void playRef.current(c.reciter, c.view.surah, place.current)
+    else void e.play()
+  }
+  quiet.now = () => engine.current?.el.paused === false && engine.current.pause()
+  /** Tells the lock screen what is playing. */
+  const announce = async (e: PlayerEngine, reciter: Reciter, view: Now['view']) => {
+    const surah = view.surah
     const artist = view.voiceEn ?? reciter.nameEn
     const place = placeOf(reciter.id)
     const album = place ? `${PLACE_NAME[place]} · Ramadan ${yearOf(reciter.id)}` : (isPrayer(reciter.id) && reciter.mushafEn) || view.nameEn
@@ -370,6 +392,32 @@ function ShellInner() {
     const art = await surahArtwork(view, place ? `SURAH ${surah} · RAMADAN ${yearOf(reciter.id)}` : `SURAH ${surah}`)
     // Only if this is still the track playing: a quick skip must not get the previous surah's art.
     if (art && current.current?.view === view) updateMetadata(view, artist, import.meta.env.BASE_URL, [{ src: art, sizes: '512x512', type: 'image/png' }], album)
+  }
+  const play = useCallback(async (reciter: Reciter, surah: number, startAt = 0) => {
+    const view = buildView(reciter, surahMeta).find((v) => v.surah === surah)
+    if (!view || !view.released) return
+    hushSounds()
+    if (!isPrayer(reciter.id)) notePlayed(reciter.id)
+    // A prayer takes the player: Continue offers the surah it interrupted, where it was left.
+    else if (current.current && !isPrayer(current.current.reciter.id)) void loadPosition().then(setResume)
+    place.current = startAt
+    setError('')
+    setNow({ reciter, view })
+    const e = getEngine()
+    e.onError = setError
+    // Already warmed (the Continue card): play what is on the element instead of loading it again.
+    // The player asks for the bytes itself now; the spare would only compete.
+    cool()
+    const ready = e.isReady(reciter.id, surah) && e.el.paused
+    if (ready && startAt > 0 && Math.abs(e.el.currentTime - startAt) > 1) e.seek(startAt)
+    const r = ready ? ({ ok: true } as const) : await e.load(reciter.id, surah, view.url, view.fallbackUrl, startAt)
+    if (!r.ok) {
+      if (!r.superseded) setError(r.reason)
+      return
+    }
+    e.el.loop = loop
+    await e.play()
+    void announce(e, reciter, view)
   }, [loop])
   const playRef = useRef(play)
   playRef.current = play
@@ -388,6 +436,8 @@ function ShellInner() {
   }, [resume, now, byId])
   const current = useRef(now)
   current.current = now
+  /** A row in a list: tapped again, the one playing pauses. */
+  const playOrPause = (r: Reciter, s: number) => (now?.reciter.id === r.id && now.view.surah === s ? player.toggle() : void play(r, s))
   const onResume = useCallback((r: Reciter, s: number, sec: number) => void play(r, s, sec), [play])
   /** A surah named without a reciter: by the one playing or last played, or else the first on Home who has it. */
   const playSurah = useCallback(
@@ -415,7 +465,7 @@ function ShellInner() {
     toggle: () => {
       const e = engine.current
       if (!e) return
-      if (e.el.paused) void e.play()
+      if (e.el.paused) goOn()
       else e.pause()
     },
     seek: (s) => engine.current?.seek(s),
@@ -426,8 +476,8 @@ function ShellInner() {
     },
     loop,
     setLoop: (on) => {
-      if (engine.current) engine.current.el.loop = on
-      setLoopState(on)
+      setLoop(on)
+      if (on && sleepRef.current?.kind === 'surah') setSleep(null)
     },
     sleep,
     setSleep,
@@ -518,13 +568,13 @@ function ShellInner() {
         {route.name === 'reciter' && byId.get(route.id) && (
           <div className="sh-pad">
             <Back to="#/2/library/studio" />
-            <ReciterPage reciter={byId.get(route.id)!} siblings={people.find((p) => p.studio.some((r) => r.id === route.id))?.studio} now={now} playing={playing} onPlay={(s) => void play(byId.get(route.id)!, s)} />
+            <ReciterPage reciter={byId.get(route.id)!} siblings={people.find((p) => p.studio.some((r) => r.id === route.id))?.studio} now={now} playing={playing} onPlay={(s) => playOrPause(byId.get(route.id)!, s)} />
           </div>
         )}
         {route.name === 'surah' && (
           <div className="sh-pad">
             <Back />
-            <SurahPage n={route.n} reciters={reciters} now={now} onPlay={(r) => void play(r, route.n)} />
+            <SurahPage n={route.n} reciters={reciters} now={now} onPlay={(r) => playOrPause(r, route.n)} />
           </div>
         )}
         {route.name === 'search' && <SearchAllM people={people} onPlay={playSurah} />}

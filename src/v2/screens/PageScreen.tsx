@@ -14,7 +14,7 @@ import { TEST_KEY, readInOrder, recordFinished, recordSlip } from '../practice'
 import { GoTo } from './GoTo'
 import { useRecitation } from '../useRecitation'
 import { awayFrom, vowelSlip, voiceMarks } from '../voiceMarks'
-import { goBack } from '../nav'
+import { replaceHash, replaceQuietly, goBack } from '../nav'
 import { EyeOffIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
 import { PAPERS, PAPER_KEY, VERSE_SIZES, setReader, useReader, type PaperId } from '../readerPrefs'
 import { TRANSLATIONS } from '../../mushaf/translations'
@@ -286,8 +286,12 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   )
   const followed = picked !== null && pageSurahs.includes(picked) ? picked : pageSurahs[0]
   const passage = useMemo(() => (followed === undefined ? null : passageOf(followed)), [followed, passageOf])
+  /** The surah the judge holds, and whether the voice has just turned the page. */
+  const judged = useRef(0)
+  const turned = useRef(false)
   const follow = useCallback(
     (s: number) => {
+      judged.current = s
       setPicked(s)
       voice.retarget(passageOf(s))
     },
@@ -301,7 +305,10 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     if (next !== undefined && last && voice.heard.has(last)) follow(next)
   }, [listening, passage, pageSurahs, keys, voice.heard, follow])
   const voiceKey = listening && voice.pos && voice.pos.state !== 'lost' ? voice.pos.key : null
-  const away = listening ? awayFrom(passage, voice.pos) : null
+  // "Not this page" is said only once the voice has been on this page: one turned to by hand is just being looked at.
+  const settled = useRef(0)
+  if (voiceKey && keys.includes(voiceKey)) settled.current = page
+  const away = listening && settled.current === page ? awayFrom(passage, voice.pos) : null
   if (mode !== 'read') current = voiceKey
   const isAway = !!away
   // The highlighter: mistake colours on the page, on by default. Off, they are still counted and still tappable nowhere.
@@ -370,12 +377,12 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       .then((p) => {
         ipPin.current = { ip: n, page: p }
         const href = `#/2/${route}/${p}`
-        if (p && p !== page) replace ? location.replace(href) : (location.hash = href)
+        if (p && p !== page) replace ? replaceHash(href) : (location.hash = href)
       }, onQfFail)
   }
   const reach = (p: number) => {
     setScrolled(p)
-    history.replaceState(history.state, '', `#/2/mushaf/${p}`)
+    replaceQuietly(`#/2/mushaf/${p}`)
   }
   const onScrolled = (p: number) => {
     reach(p)
@@ -394,13 +401,22 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       : qfEd === 'indopak'
       ? qfPageOf('indopak', k, ip ?? Math.round((page * PAGES.indopak) / 604)).then((n) => n !== ip && goIp(n, true), onQfFail)
       : pageOf(k).then((p) => {
-          if (p && p !== page) location.replace(`#/2/${route}/${p}`)
+          if (p && p !== page) replaceHash(`#/2/${route}/${p}`)
         })
   // The voice reads on past this page: turn to where it is.
   useEffect(() => {
     if (!voiceKey || keys.includes(voiceKey)) return
+    turned.current = true
     void turnTo(voiceKey)
-  }, [voiceKey, keys])
+    // On each new word only: a page turned by hand stays until the reader recites on.
+  }, [voiceKey])
+  // The turn led into another surah: judge that one from here, or its slips would go unmarked.
+  useEffect(() => {
+    if (!turned.current || !voiceKey || !keys.includes(voiceKey)) return
+    turned.current = false
+    const s = Number(voiceKey.split(':')[0])
+    if (s !== judged.current) follow(s)
+  }, [voiceKey, keys, follow])
 
   // Turn the page when the recitation moves past it.
   const turning = useRef('')
@@ -434,6 +450,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const swipe = useRef<{ x: number; y: number } | null>(null)
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
+      // Typing, or moving a slider: the arrows are theirs.
+      if ((e.target as Element | null)?.closest?.('input, textarea, select, [role="dialog"]')) return
       if (e.key === 'ArrowLeft') turn(1)
       if (e.key === 'ArrowRight') turn(-1)
     }
@@ -784,6 +802,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
               lastTap.current = { k, t }
               setZoom(null)
               clearTimeout(bareTimer.current)
+              setRepeat(null)
               player.seek(seekFor(startOf.get(k)!))
               if (!player.playing) player.toggle()
             } else {
@@ -930,12 +949,13 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
                   const i = ayahStarts.findIndex((x) => x.a === ayah.a)
                   if (i < 0) return null
                   const from = ayahStarts[i].at
-                  const to = ayahStarts[i + 1]?.at ?? playT.d * 1000
+                  const to = ayahStarts[i + 1]?.at ?? playT.d * 1000 - 250
                   return (
                     <>
                       <button
                         className="press"
                         onClick={() => {
+                          setRepeat(null)
                           player.seek(from / 1000)
                           if (!player.playing) player.toggle()
                           setAyah(null)
@@ -967,7 +987,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           )
         })()}
 
-      {goTo && <GoTo page={page} onClose={() => setGoTo(false)} />}
+      {goTo && <GoTo page={page} route={route} onClose={() => setGoTo(false)} />}
 
       {panel !== 'closed' && (
         <div
@@ -1116,7 +1136,11 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
                 </svg>
               </button>
             </div>
-            <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={() => passage && void voice.toggle(passage)} flowRef={(el) => (voice.levelEl.current = el)} />
+            <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={() => {
+              if (!passage) return
+              judged.current = passage.surah
+              void voice.toggle(passage)
+            }} flowRef={(el) => (voice.levelEl.current = el)} />
             <div>
               {mode === 'hifz' ? (
                 <>

@@ -14,20 +14,32 @@ export function createRecognizer(onEvent: (e: ReciteEvent) => void) {
   const send = (c: ReciteCommand, t: Transferable[] = []) => worker.postMessage(c, t)
   const base = new URL(`${import.meta.env.BASE_URL}recite/`, location.href).href
   let teardown: (() => void) | null = null
+  /** Goes up on every stop: a start still waiting on the permission prompt then lets go of the microphone it is given. */
+  let turn = 0
 
   return {
     load: () => send({ type: 'load', base: `${base}v3/`, cache: `${NS}-recite-models` }),
 
-    /** Call from a tap: iOS only lets audio start inside the gesture, so the context is made before any await. */
-    async start(passage: { surah: number; fromAyah: number; toAyah: number }) {
+    /** Call from a tap: iOS only lets audio start inside the gesture, so the context is made before any await. False when it was stopped before it began. */
+    async start(passage: { surah: number; fromAyah: number; toAyah: number }): Promise<boolean> {
+      const mine = ++turn
       const ctx = new AudioContext()
       void ctx.resume()
+      let stream: MediaStream | null = null
+      const letGo = () => {
+        stream?.getTracks().forEach((t) => t.stop())
+        void ctx.close()
+      }
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
+        stream = await navigator.mediaDevices.getUserMedia({
           // Browser processing distorts recitation more than it helps a phoneme model.
           audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
         })
         await ctx.audioWorklet.addModule(`${base}tap-worklet.js`)
+        if (mine !== turn) {
+          letGo()
+          return false
+        }
         const src = ctx.createMediaStreamSource(stream)
         const tap = new AudioWorkletNode(ctx, 'recite-tap', { numberOfInputs: 1, numberOfOutputs: 0, channelCount: 1, channelCountMode: 'explicit' })
         const ch = new MessageChannel()
@@ -37,11 +49,11 @@ export function createRecognizer(onEvent: (e: ReciteEvent) => void) {
         teardown = () => {
           src.disconnect()
           tap.disconnect()
-          stream.getTracks().forEach((t) => t.stop())
-          void ctx.close()
+          letGo()
         }
+        return true
       } catch (err) {
-        void ctx.close()
+        letGo()
         throw err
       }
     },
@@ -51,12 +63,14 @@ export function createRecognizer(onEvent: (e: ReciteEvent) => void) {
     },
 
     stop() {
+      turn++
       teardown?.()
       teardown = null
       send({ type: 'stop' })
     },
 
     dispose() {
+      turn++
       teardown?.()
       teardown = null
       worker.terminate()

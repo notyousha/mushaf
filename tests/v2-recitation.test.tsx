@@ -9,7 +9,7 @@ const calls: string[] = []
 vi.mock('../src/recite/client', () => ({
   createRecognizer: (on: (e: ReciteEvent) => void) => {
     emit = on
-    return { load: () => calls.push('load'), start: async () => void calls.push('start'), stop: () => calls.push('stop'), retarget: (p: { surah: number }) => calls.push(`retarget ${p.surah}`), dispose: () => calls.push('dispose') }
+    return { load: () => calls.push('load'), start: async () => (calls.push('start'), true), stop: () => calls.push('stop'), retarget: (p: { surah: number }) => calls.push(`retarget ${p.surah}`), dispose: () => calls.push('dispose') }
   },
 }))
 const { useRecitation } = await import('../src/v2/useRecitation')

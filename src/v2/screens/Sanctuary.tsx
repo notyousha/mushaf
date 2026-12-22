@@ -19,7 +19,6 @@ import {
   imamPhoto,
   isFriday,
   latestOf,
-  localTime,
   passageOf,
   prayerTimes,
   profileOf,
@@ -29,7 +28,6 @@ import {
   shortName,
   skyOf,
   todayStrip,
-  dayStrip,
   until,
   useHaramain,
   useMinute,
@@ -40,12 +38,12 @@ import { isPrayer, prayerName } from '../salah'
 import type { Scene } from '../scene'
 import { prayerPulse, type World } from '../sceneGeometry'
 import { useFinished } from '../finished'
-import { Face, PrayerIcon, dayShort, useCity, usePlayRec } from './Haramain'
+import { Face, dayShort, useCity, usePlayRec } from './Haramain'
 import { readPlayed, usePhotos } from './Find'
 import { FitAr, fmt, meta, Name, plainAr, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
 import { LAST_READ_KEY } from './PageScreen'
 import { Rings } from './Rings'
-import { KeptSurahs, RamadanNights, TwoCities } from './HomePanels'
+import { KeptSurahs, RamadanNights } from './HomePanels'
 import { useHiddenPanels } from '../homePanels'
 import '../haramain.css'
 
@@ -175,7 +173,7 @@ export function Sanctuary({
           <div className="hs-do">
             {isStudio
               ? first && (
-                  <Hear on={firstOn && player.playing} heard={firstOn} onClick={() => (firstOn ? player.toggle() : void player.play(first, 1))} title={`Play ${meta(1).nameEn}`} sub={<Name text={first.nameEn} />} />
+                  <Hear on={firstOn && player.playing} heard={firstOn} onClick={() => (firstOn ? player.toggle() : void player.play(first, 1))} title={meta(1).nameEn} sub={<Name text={first.nameEn} />} />
                 )
               : latest && (
                   <Hear
@@ -186,8 +184,13 @@ export function Sanctuary({
                       if (!rp.on(latest)) scene.current?.ring()
                       rp.play(latest)
                     }}
-                    title={`Play ${prayerName(latest.p)}, ${dayShort(latest.d)}`}
-                    sub={`${shortName(latest.parts[0]?.im ?? latest.im[0])} · ${passageOf(latest.s)}`}
+                    title={`${prayerName(latest.p)}, ${dayShort(latest.d)}`}
+                    sub={
+                      <>
+                        {shortName(latest.parts[0]?.im ?? latest.im[0])}
+                        <span className="hs-psg"> · {passageOf(latest.s)}</span>
+                      </>
+                    }
                   />
                 )}
             {!isStudio && (
@@ -236,8 +239,6 @@ export function Sanctuary({
       ) : (
         <>
           <RamadanNights key={city} city={city} place={place} />
-          {!hidden.has('prayers') && <Arches city={city} feed={feed} now={now} player={player} />}
-          {!hidden.has('cities') && <TwoCities date={strip.date} />}
           {!hidden.has('latest') && <Bento city={city} feed={feed} player={player} />}
           {!hidden.has('taraweeh') && <section className="hs-sec" aria-label="Taraweeh archive">
             <h2 className="hs-h2">
@@ -288,7 +289,7 @@ function Hear({ on, heard, onClick, title, sub }: { on: boolean; heard: boolean;
   const time = usePlayTime()
   const part = heard && time.d > 0 ? time.t / time.d : 0
   return (
-    <button className={`hs-hear press${heard ? ' on' : ''}`} onClick={onClick} aria-label={on ? 'Pause' : undefined}>
+    <button className={`hs-hear press${heard ? ' on' : ''}`} onClick={onClick} aria-label={`${on ? 'Pause' : 'Play'} ${title}`}>
       <span className="hs-disc" style={{ '--p': `${part * 100}%` } as CSSProperties}>
         {on ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
       </span>
@@ -417,60 +418,6 @@ function Filling({ player, byId, resume, onResume }: { player: Player; byId: Map
         </span>
       )}
     </button>
-  )
-}
-
-/** The day's five prayers as five arches with the imam of each. The next one stands taller and lit; those already prayed play. */
-function Arches({ city, feed, now, player }: { city: City; feed: ReturnType<typeof useHaramain>['feed']; now: number; player: Player }) {
-  const rp = usePlayRec(player)
-  const [off, setOff] = useState<-1 | 0 | 1>(0)
-  const { slots } = dayStrip(feed, city, off, now)
-  return (
-    <section className="hs-sec" aria-label={`Today's prayers in ${CITY_NAME[city]}, Saudi time`}>
-      <h2 className="hs-h2">
-        {off < 0 ? 'Yesterday' : off ? 'Tomorrow' : 'Today'} in {CITY_NAME[city]} <a href="#/2/salah">Every day since 2006</a>
-      </h2>
-      <div className="hp-days" role="radiogroup" aria-label="Day">
-        {([-1, 0, 1] as const).map((d) => (
-          <button key={d} role="radio" aria-checked={off === d} className="press" onClick={() => setOff(d)}>
-            {d < 0 ? 'Yesterday' : d ? 'Tomorrow' : 'Today'}
-          </button>
-        ))}
-      </div>
-      <ul className="hs-arches" key={off}>
-        {slots.map((s, i) => {
-          const im = s.imam && IMAMS[s.imam] ? s.imam : null
-          const rec = s.rec && recPrayers(s.rec).length ? s.rec : null
-          const on = !!rec && rp.on(rec)
-          const inner = (
-            <>
-              <span className="hs-arch">
-                {im ? <Face kind="imam" id={im} name={IMAMS[im].title} arch /> : <PrayerIcon p={s.p} />}
-                {rec && <span className="hs-arch-play">{on && player.playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}</span>}
-              </span>
-              <b>{s.name}</b>
-              <span className="hs-num">{s.state === 'next' ? until(s.wait) : hhmm(s.time)}</span>
-              {localTime(s.time) && <span className="hs-num hs-here">{localTime(s.time)} here</span>}
-              <span className="hs-arch-who">{im ? shortName(im) : 'Not announced'}</span>
-              {s.spare && s.spare !== im && <span className="hs-arch-who hp-spare">or {shortName(s.spare)}</span>}
-            </>
-          )
-          return (
-            <li key={s.p} className={`${s.state}${on ? ' on' : ''}`} style={{ '--i': i } as CSSProperties}>
-              {rec ? (
-                <button className="press" onClick={() => rp.play(rec)} aria-label={`${on && player.playing ? 'Pause' : 'Play'} ${s.name}, ${im ? IMAMS[im].title : ''}`}>
-                  {inner}
-                </button>
-              ) : (
-                <a className="press" href={im ? `#/2/imam/${im}` : `#/2/haramain/${CITY_PLACE[city]}`}>
-                  {inner}
-                </a>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-    </section>
   )
 }
 

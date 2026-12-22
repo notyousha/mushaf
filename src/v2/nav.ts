@@ -21,7 +21,27 @@ export function walk(t: string[], next: string): string[] {
   return at === t.length - 1 && at >= 0 ? t : [...t, next]
 }
 
-if (typeof addEventListener !== 'undefined') addEventListener('hashchange', () => trail.splice(0, trail.length, ...walk(trail, location.hash)))
+/** Addresses put in place of the present one, whose `hashchange` is still to come. */
+const swaps: string[] = []
+if (typeof addEventListener !== 'undefined')
+  addEventListener('hashchange', () => {
+    const at = swaps.indexOf(location.hash)
+    if (at < 0) return void trail.splice(0, trail.length, ...walk(trail, location.hash))
+    swaps.splice(0, at + 1)
+    trail[trail.length - 1] = location.hash
+  })
+
+/** Changes the address without a step in the browser's history, and keeps the trail in step: Back would overshoot otherwise. */
+export function replaceHash(href: string) {
+  if (new URL(href, location.href).hash === location.hash) return
+  swaps.push(new URL(href, location.href).hash)
+  location.replace(href)
+}
+/** The same, with no `hashchange`: the page a long scroll has reached. */
+export function replaceQuietly(href: string) {
+  history.replaceState(history.state, '', href)
+  trail[trail.length - 1] = location.hash
+}
 
 /** For a back link: the previous screen when there is one in the app, else the link's own address. */
 export function goBack(e: MouseEvent) {

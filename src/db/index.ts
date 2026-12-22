@@ -27,7 +27,10 @@ export function getDB(): Promise<IDBPDatabase> {
         // on nearly every screen.
         if (!db.objectStoreNames.contains('faces')) db.createObjectStore('faces')
       },
+      // Closed by the browser: the next call opens it again.
+      terminated: () => (dbPromise = null),
     })
+    dbPromise.catch(() => (dbPromise = null))
   }
   return dbPromise
 }

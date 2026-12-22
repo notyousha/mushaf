@@ -543,13 +543,20 @@ html.is-native .rd.pg-mode-read {
   border-radius: 13px;
   background: #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-  transition: translate 260ms var(--spring-move);
+  transition: translate 260ms var(--spring-move), width 260ms var(--spring-move);
 }
 .rd-switch[aria-checked='true'] {
-  background: #2f8f5b;
+  background: var(--accent);
 }
 .rd-switch[aria-checked='true']::after {
   translate: 20px 0;
+}
+/* Held, the knob stretches towards the side it will go to, as on iOS. */
+.rd-switch:active::after {
+  width: 32px;
+}
+.rd-switch[aria-checked='true']:active::after {
+  translate: 14px 0;
 }
 .rd-card {
   position: fixed;

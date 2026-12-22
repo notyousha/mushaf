@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
+import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, type GlassView, type Rgb, type Spring } from './engine'
+import { under } from './under'
 import { zoomOf } from './glass-lens'
 
 /**
@@ -60,7 +61,7 @@ export default function ScrubLens() {
         const pad = 34 * z
         const hx = lerp(knob.offsetWidth / 2, knob.offsetWidth / 2 + 11, p) * z
         const hy = lerp(knob.offsetHeight / 2, knob.offsetHeight / 2 + 7, p) * z
-        const surface = engine.resolveColor(getComputedStyle(root).getPropertyValue('--under').trim() || surfaceColorOf(root.parentElement))
+        const surface = under(root, engine.resolveColor)
         return {
           left: -pad,
           top: -pad,

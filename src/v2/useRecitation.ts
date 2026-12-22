@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRecognizer, type Recognizer } from '../recite/client'
 import type { ReciteEvent } from '../recite/events'
 import { NS, lsKey } from '../storage/ns'
+import { quiet } from './playTime'
 import { pressSound } from './sounds'
 import { requestPersistence } from '../storage/quota'
 
@@ -42,6 +43,9 @@ export function useRecitation(enabled: boolean) {
   const levelEl = useRef<HTMLElement | null>(null)
   const smooth = useRef(0)
 
+  /** Slips from before the microphone was last started. */
+  const carried = useRef(new Set<string>())
+  const opening = useRef(false)
   const onEvent = useCallback((e: ReciteEvent) => {
     if (e.type === 'progress') {
       setCached(e.fromCache)
@@ -66,6 +70,14 @@ export function useRecitation(enabled: boolean) {
       }
     } else if (e.type === 'heard') {
       setHeard((h) => (h.has(e.key) ? h : new Set(h).add(e.key)))
+      // Read again after the microphone was stopped and started: that word's old slip is mended.
+      setMistakes((m) => {
+        const mended = Object.keys(m).filter((id) => carried.current.has(id) && m[id].key === e.key)
+        if (!mended.length) return m
+        const next = { ...m }
+        for (const id of mended) delete next[id]
+        return next
+      })
     } else if (e.type === 'mistake') {
       setMistakes((m) => {
         const next = { ...m }
@@ -134,12 +146,16 @@ export function useRecitation(enabled: boolean) {
       }
       if (phase === 'idle' || phase === 'error') return load()
       if (phase !== 'ready' || !rec.current) return
+      if (opening.current) return
+      opening.current = true
+      const mine = rec.current
       setPos(null)
-      setMistakes({})
+      carried.current = new Set(Object.keys(mistakes))
       setError('')
+      // Or it would hear the reciter and credit the reader with it.
+      quiet.now()
       try {
-        await rec.current.start(passage)
-        setPhase('listening')
+        if ((await mine.start(passage)) && rec.current === mine) setPhase('listening')
       } catch (err) {
         setError(
           err instanceof DOMException && err.name === 'NotAllowedError'
@@ -148,9 +164,11 @@ export function useRecitation(enabled: boolean) {
               ? 'No microphone was found. Connect one, or use a phone, then tap the microphone again.'
               : 'The microphone could not be opened. Close other apps using it, then tap the microphone again.',
         )
+      } finally {
+        opening.current = false
       }
     },
-    [phase, load],
+    [phase, load, mistakes],
   )
 
   /** While listening, follow another surah (mistakes and words heard so far are kept). */

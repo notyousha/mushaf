@@ -624,6 +624,10 @@ a.h-count {
 .gr[data-lens] .gr-knob {
   opacity: 0;
 }
+/* Glass sheets: what their lenses lie on. */
+.sh-sheet {
+  --under: var(--bg);
+}
 /* A slider as iOS draws it (GlassRange.tsx). */
 .gr-row {
   display: flex;
@@ -724,7 +728,7 @@ a.h-count {
   top: 36px;
   bottom: 12px;
   width: 1px;
-  background: rgba(216, 197, 158, 0.22);
+  background: rgba(var(--fg-rgb), 0.14);
 }
 .tm-empty {
   color: var(--ink-sub);
@@ -760,7 +764,7 @@ a.h-count {
   width: 11px;
   height: 11px;
   border-radius: 6px;
-  background: rgba(216, 197, 158, 0.35);
+  background: color-mix(in srgb, var(--ink) 34%, var(--bg));
   box-shadow: 0 0 0 4px var(--bg);
 }
 .tm-year.on .tm-dot::before {
@@ -787,7 +791,7 @@ a.h-count {
 }
 .tm-who {
   font-size: 15px;
-  color: #dad3c8;
+  color: var(--ink-2);
 }
 .tm-len {
   font-size: 13px;
@@ -902,22 +906,26 @@ a.h-count {
   right: 0;
   top: 7.5px;
   height: 5px;
+  container-type: inline-size;
   border-radius: 3px;
   background: rgba(var(--fg-rgb), 0.14);
 }
 .pl-track i {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(var(--p) * 100%);
-  transition: width 260ms linear;
+  inset: 0;
+  transform: scaleX(var(--p));
+  transform-origin: 0 50%;
+  transition: transform 260ms linear;
   border-radius: 3px;
   background: var(--ink);
 }
 .pl-track b {
   position: absolute;
   top: -7.5px;
-  left: calc(var(--p) * 100% - 15px);
-  transition: left 260ms linear;
+  left: -15px;
+  /* Moved as a layer: this glides all the while a surah plays. 100cqw is the track's width. */
+  transform: translateX(calc(var(--p) * 100cqw));
+  transition: transform 260ms linear;
   width: 30px;
   height: 20px;
   border-radius: 10px;
@@ -1400,6 +1408,15 @@ a.h-count {
   flex-direction: row;
   align-items: center;
   gap: 14px;
+}
+/* On a phone the English name keeps its line; the Arabic one takes what is left. */
+@media (max-width: 480px) {
+  .fd-person .sh-item-ar {
+    max-width: 34%;
+    font-size: 17px;
+    line-height: 1.5;
+    text-align: left;
+  }
 }
 .fd-surahs {
   padding: 0 20px;
@@ -1955,7 +1972,7 @@ a.h-count {
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: rgba(216, 197, 158, 0.12);
+  background: rgba(var(--fg-rgb), 0.08);
   color: var(--accent);
 }
 .h-practice-text {

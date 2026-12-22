@@ -1,3 +1,4 @@
+import { END } from './Verses'
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import lineGaps from '../../data/line-gaps.json'
 import surahMeta from '../../data/surahs.json'
@@ -38,13 +39,6 @@ type Props = {
 const META = surahMeta as { surah: number; name: string }[]
 const BASE = 20 // px, matches --t-quran
 const GAP = 6 // minimum px between words, so harakat never touch
-/*
- * A zero-width non-joiner after each word. In 5,842 words (ٱللَّهُ, عَلَىٰ, وَلَهُۥٓ...) the first glyph WebKit
- * draws is a mark with a large vertical offset, and WebKit carried that offset to the whole word, which
- * dropped below the line. With the ZWNJ the first glyph has no offset. It joins nothing at a word's end,
- * Chromium draws the same either way (public/lab-offsets.html), and copying strips it (onCopy below).
- */
-const END = '\u200c'
 /** Where each quarter-hizb begins, by its first word, and the ayahs of prostration. */
 const RUB_AT = new Map(rubs.map((r) => [`${r.start}:1`, r]))
 const SAJDAH = new Set(sajdas.map((s) => s.key))

@@ -12,7 +12,7 @@ export async function films(page, go, dir, name, say) {
   const run = async (id, sel, to) => {
     try {
       const host = page.locator(sel).first()
-      await host.scrollIntoViewIfNeeded()
+      await host.evaluate((e) => e.scrollIntoView({ block: 'center' }))
       await wait(1500)
       await clip(sel, `${id}-rest`)
       const o = await host.locator(':scope > button, :scope > a').nth(to).boundingBox()
@@ -37,7 +37,7 @@ export async function films(page, go, dir, name, say) {
   const hold = async (id, sel) => {
     try {
       const el = page.locator(sel).first()
-      await el.scrollIntoViewIfNeeded()
+      await el.evaluate((e) => e.scrollIntoView({ block: 'center' }))
       await wait(1500)
       await clip(sel, `${id}-rest`)
       const b = await el.boundingBox()
