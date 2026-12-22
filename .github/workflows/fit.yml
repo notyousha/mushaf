@@ -1,0 +1,35 @@
+name: Page fit
+
+# Is the printed page as wide as its frame after every switch, and when its font arrives late? (scripts/fit.mjs)
+on:
+  push:
+    branches: [rebuild]
+    paths: ['src/v2/QfPage.tsx', 'src/v2/qf.ts', 'src/v2/reading.css', 'scripts/fit.mjs', '.github/workflows/fit.yml']
+  workflow_dispatch:
+
+jobs:
+  fit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps webkit
+      # Temporary: the build online, from before the fix.
+      - run: node scripts/fit.mjs https://notyousha.github.io/mushaf-preview/; mv shots shots-old
+        continue-on-error: true
+      - run: node scripts/fit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fit
+          path: shots*/
+          retention-days: 7

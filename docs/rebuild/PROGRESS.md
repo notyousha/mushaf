@@ -1,5 +1,11 @@
 # Progress
 
+## 22 December, after the owner tried it on an iPhone
+
+- Hifz came back from Recite with its lines narrow and cut off: the page was measured before its font was in use. It now measures again when the font arrives (`QfPage.tsx`, `scripts/fit.mjs`).
+- The place shows from the first telling sounds, and a wrong word turns red (`judge.ts`; figures in `RECITE_JUDGE.md`).
+- Not checked: the new build on a phone, and how long a phone takes to compute.
+
 ## 22 December, second night: recitation, reader, exam, settings, scenes
 
 **Built** (branch `rebuild`)

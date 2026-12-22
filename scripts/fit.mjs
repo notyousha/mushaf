@@ -3,13 +3,15 @@
 // `node scripts/fit.mjs [address]`: dist/ by default, or a build already online.
 import { devices, webkit } from 'playwright'
 import { spawn } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
 
 const at = process.argv[2] ?? 'http://localhost:4174/mushaf-preview/'
 const server = process.argv[2] ? null : spawn('npx', ['vite', 'preview', '--port', '4174', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
+mkdirSync('shots', { recursive: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 if (server) await wait(4000)
 const browser = await webkit.launch()
-const page = await (await browser.newContext({ ...devices['iPhone 14'], serviceWorkers: 'block' })).newPage()
+let page = await (await browser.newContext({ ...devices['iPhone 14'], serviceWorkers: 'block' })).newPage()
 /** The page's worst line: how far its words' printed width is from the row they sit in (1 is right). */
 const worst = () =>
   page.evaluate(() => {
@@ -51,6 +53,16 @@ for (const n of [24, 516]) {
     await look(`${n} style sheet added ${i + 1}`)
   }
 }
+// The font said to be ready when it is not, and arriving two seconds later: what a dropped font looks like to the page.
+const late = await browser.newContext({ ...devices['iPhone 14'], serviceWorkers: 'block' })
+await late.addInitScript(() => (document.fonts.load = () => Promise.resolve([1])))
+await late.route(/\.woff2/, async (r) => (await wait(2000), r.continue()))
+page = await late.newPage()
+await page.goto(`${at}#/2/hifz/24`)
+await page.waitForSelector('.qf-line[data-row]', { timeout: 20000 }).catch(() => {})
+await wait(3500)
+await look('24 font arriving late')
+await page.screenshot({ path: 'shots/fit-late.png' })
 await browser.close()
 if (server) process.kill(-server.pid)
 console.log(`${seen} pages looked at, ${bad} wrong`)

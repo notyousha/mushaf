@@ -42,6 +42,34 @@ Husary's page 604 with 112:3:2 cut out is flagged on that word alone, through th
 
 The other figures above are unchanged. A leap to a later ayah is found in 103 of 115 (81 before).
 
+## Quicker place, and wrong words (22 December, the owner's second report)
+
+**Place.** It used to wait for a whole word and the one after it. Now the place shows part way through a word, as soon as the sounds
+fit nowhere else by a clear margin (`spot`). Words that open several ayahs still wait for the sound that differs.
+
+| Time from the first sound to the place | Median | 3 in 4 | 9 in 10 |
+| --- | --- | --- | --- |
+| Ordinary readers, clips labelled correct (350) | 0.5 s | 0.7 s | 1.4 s |
+| Ordinary readers, second set (317) | 0.7 s | 1.3 s | 2.0 s |
+
+Slow professional recitation, from the start of the clip: median 1.3 s (2.2 s before), nine in ten 3.5 s (4.2 s), right in 419 of 419.
+These are times in the audio. A phone's own computing time comes on top and has not been measured.
+
+**Wrong words.** The model's last layer writes the word it expects over the one that was said; its early layer hears more honestly.
+`another()` asks both, and a four-number rule (`JUDGE.wrong`) decides. Test words were swapped for others of the same reciter.
+
+| | Before | After |
+| --- | --- | --- |
+| A different word said: marked red | 64% | 88% (394 words) |
+| A word that sounds close: marked red | 33% | 61% (323 words) |
+| Professional words wrongly marked | 0 of 2999 | 0 of 2999 |
+| Ordinary readers, words of clips labelled correct, marked | 0 of 1325 | 6 of 1325 |
+| Second set of readers, not used in fitting | | 5 of 1605 |
+
+Recordings kept out of the fitting gave the same shares (88%, 61%). The "before" shares are from the first 40 recordings. 50 words beside a swap were marked too, over 85 recordings.
+The readers' clips: RetaSy/quranic_audio_dataset (no licence stated) and sobolev210/quran-recitation-errors (MIT). Both were
+only listened to on the bench; nothing from them is in the app or the repository.
+
 ## What it does not do
 
 - Most changed vowels are missed, the ending ones above all: a reader who stops drops them, and the model leans to the
@@ -49,7 +77,7 @@ The other figures above are unchanged. A leap to a later ayah is found in 103 of
 - The vowels of the first word after the microphone opens are not judged: the Basmala before it can be taken for it.
 - A dropped shadda is not marked. The engine's own check for it marked words read rightly on page 604 (113:1:1, 114:1:4, 114:3:2,
   112:1:3), so it is off.
-- Everything above is professional recitation. Learners, children, noise and phone microphones are untested.
+- Letters mispronounced (ص as س) are mostly missed: 1 of 42 such clips was marked, for its vowel. Children, noise and the app on a phone are untested.
 - Audio lost because a phone falls behind real time can read as a skipped word (seen only at 8 times real time).
 
 Better tashkeel needs a model trained on learners' mistakes: a labelled set of real slips, then a fine-tune. That is a

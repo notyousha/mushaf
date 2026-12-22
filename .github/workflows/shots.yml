@@ -48,12 +48,6 @@ jobs:
         run: npx vite build
       - run: npm i --no-save playwright@latest && npx playwright install webkit
       - run: MAC=1 node scripts/shots.mjs
-      - run: node scripts/fit.mjs
-        if: always()
-      # Temporary: the build online before the fix, to see the fault.
-      - run: node scripts/fit.mjs https://notyousha.github.io/mushaf-preview/
-        if: always()
-        continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
