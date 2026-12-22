@@ -187,6 +187,10 @@ html.is-native .rd.pg-mode-read {
   opacity: 0.32;
 }
 
+/* A waiting line is dimmed once, not again word by word. */
+.rd-focus .qf:has([data-now]) > .qf-row:not([data-now]) > .qf-ahead {
+  opacity: 1;
+}
 /* An open mushaf dims as one: the facing page waits with the lines around the one being read. */
 .pg-spread > .qf {
   transition: opacity 320ms ease;

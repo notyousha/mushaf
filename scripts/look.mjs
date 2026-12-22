@@ -91,7 +91,7 @@ for (const focus of [false, true])
     await go('#/2/mushaf/1', 5000)
     const ink = await page.evaluate(() => {
       const row = document.querySelector('.qf-row:not([data-now])')
-      return `words ahead ${[...new Set([...document.querySelectorAll('.qf-ahead')].map((e) => getComputedStyle(e).opacity))]}, other lines ${row && getComputedStyle(row).opacity}`
+      return `words ahead ${[...new Set([...document.querySelectorAll('.qf-row:not([data-now]) > .qf-ahead')].map((e) => +getComputedStyle(e).opacity * +getComputedStyle(e.parentElement).opacity))]}, other lines ${row && getComputedStyle(row).opacity}`
     })
     console.log('LOOK follow, focus', focus, await spread(page), ink)
     await shot('playing')

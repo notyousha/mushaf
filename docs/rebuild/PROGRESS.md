@@ -7,6 +7,8 @@
 - The Classic page is removed at the owner's request; a stored choice of it reads as King Fahd. It was also the offline page: with no internet the page now shows as Large ayahs, from the app's own text.
 - From 1200 px the screens take the window (1440 px of layout), and grow 1.15 to 1.6 times on larger monitors; the player has two columns.
 - `scripts/look.mjs` (workflow Look) takes stills of all this in about two minutes.
+- Those stills caught a page drawn without its stylesheet after `ReadingPage` left the reader; `QfPage` and `Verses` now import `reading.css` themselves.
+- Six solid logo ideas are with the owner (not in the repo); no icon changes until one is picked.
 
 ## 22 December 2026, seventh batch: the owner's phone notes
 - Reader: the strip behind the clock takes the paper's colour (`tintEdge`).

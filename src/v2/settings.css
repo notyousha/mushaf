@@ -160,6 +160,10 @@
 .st-remove.st-do {
   color: var(--ink);
 }
+/* The app's ink, not the page's: the paper can be light while the app is dark. */
+.st-page .rd-switch:not([aria-checked='true']) {
+  background: rgba(var(--fg-rgb), 0.24);
+}
 /* A computer's window: the groups stand in two columns. */
 @media (min-width: 1200px) {
   .st-page {
