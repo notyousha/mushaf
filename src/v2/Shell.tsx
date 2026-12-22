@@ -39,6 +39,7 @@ import './tokens.css'
 import './opening.css'
 import { Opening } from './Opening'
 import { holdUpdatesWhile } from '../pwa'
+import { createListenMeter } from './finished'
 import { setSounds, soundsOn, unlockSounds } from './sounds'
 import './glass.css'
 import './shell.css'
@@ -245,11 +246,13 @@ function ShellInner() {
   const getEngine = () => {
     if (engine.current) return engine.current
     const e = new PlayerEngine()
+    const meter = createListenMeter()
     const el = e.el
     el.addEventListener('play', () => setPlaying(true))
     el.addEventListener('pause', () => setPlaying(false))
     el.addEventListener('timeupdate', () => {
       setTime({ t: el.currentTime, d: el.duration })
+      if (current.current) meter.tick(current.current.view.surah, el.currentTime)
       // Twenty seconds before the end, open the connection to the next surah and fetch its first bytes,
       // so the follow-on starts without waiting on a cold request.
       const c = current.current
@@ -271,6 +274,7 @@ function ShellInner() {
     // Follow on to the reciter's next released surah, as the current app does.
     el.addEventListener('ended', () => {
       const c = current.current
+      if (c) meter.end(c.view.surah, el.duration)
       if (!c || el.loop) return
       if (sleepRef.current?.kind === 'surah') {
         sleepRef.current = null

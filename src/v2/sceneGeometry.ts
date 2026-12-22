@@ -12,7 +12,7 @@ type RGB = readonly number[]
 const GOLD: RGB = [1, 0.78, 0.38], CREAM = [0.98, 0.9, 0.74], CLOTH = [0.5, 0.5, 0.62], MARBLE = [0.97, 0.95, 0.9], SILVER = [0.86, 0.9, 0.96]
 const LAMP = [1, 0.8, 0.42], GREEN = [0.3, 0.95, 0.34], GREENHI = [0.6, 1, 0.62], PALE = [0.74, 0.92, 0.8], WHITE = [0.95, 0.98, 1], STONE = [0.93, 0.8, 0.68], ROSE = [0.92, 0.6, 0.45], LAPIS = [0.45, 0.66, 1], ICE = [0.8, 0.88, 1]
 /** What a point belongs to; the shader moves and lights each kind its own way. */
-export const G = { dust: 0, solid: 1, floor: 2, umbrella: 3, bar: 4, tower: 5, lamp: 6, road: 7 }
+export const G = { dust: 0, solid: 1, floor: 2, umbrella: 3, bar: 4, tower: 5, lamp: 6, road: 7, leaf: 8 }
 /** One point: x y z, r g b a, group, spin, and two values the group reads (see scene.ts). */
 export const STRIDE = 11
 
@@ -24,7 +24,8 @@ export function rng(seed: number) {
 // half-width of the Green Dome from its foot (1) to its point, read off the photograph at even heights
 export const DOMEP = [1, 0.994, 0.978, 0.945, 0.89, 0.805, 0.69, 0.555, 0.41, 0.255, 0.1]
 
-export type World = 'mk' | 'md' | 'st'
+/** The Kaaba, the Green Dome, and the three studio scenes: the Makkah Gate, the Cave of Hira, a star for each surah. */
+export type World = 'mk' | 'md' | 'st' | 'hi' | 'sk'
 
 /*
  * The Makkah Gate, off photographs: two legs climb from either side of the road, narrow to where they cross, and
@@ -35,9 +36,24 @@ const leg = (s: number, t: number): [number, number, number] => [s * 3.7 * (1 - 
 /** A place on the open book: which page, out from the spine (0-1) and along it (-1 to 1). */
 const page = (side: number, u: number, v: number): [number, number, number] => [side * (0.03 + 1.5 * u), 1.58 + 0.66 * u + 0.2 * Math.sin(u * 2.9), v * (0.74 + 0.36 * u)]
 
-/** Every point of a world, thinned to `k` of the full count. The same on every load. */
-export function buildWorld(name: World, k = 1): { data: Float32Array; count: number } {
-  const c = rng({ mk: 8287, md: 9264, st: 7310 }[name])
+/** Jabal an-Nur: how high the rock stands at a place, a steep cone with ribs and a bare broken summit. */
+export function rock(x: number, z: number): number {
+  const r = Math.hypot(x * 0.92, z * 1.08), a = Math.atan2(z, x)
+  const cone = 2.9 * Math.max(0, 1 - r / 3.9) ** 1.35 + 0.5 * Math.exp(-((r / 0.62) ** 2))
+  const rib = 0.16 * Math.sin(a * 7 + r * 1.7) + 0.09 * Math.sin(a * 13 - r * 3.1) + 0.05 * Math.sin(x * 9.1 + z * 7.3) + 0.035 * Math.sin(x * 17 - z * 13)
+  return Math.max(0, cone + rib * Math.min(1, cone))
+}
+/** The cave's mouth, a little under the summit on the viewer's side. */
+export const CAVE: [number, number] = [-0.34, 0.62]
+/** Where surah n's star hangs: a spiral that opens outward from al-Fatihah. */
+export function starAt(n: number): [number, number, number] {
+  const a = (n - 1) * 2.39996, r = 2.75 * Math.sqrt((n - 0.4) / 114)
+  return [r * Math.cos(a) * 1.12, 2.45 + r * Math.sin(a) * 0.86, -0.12 * r * r]
+}
+
+/** Every point of a world, thinned to `k` of the full count. The same on every load. `finished` lights those surahs' stars. */
+export function buildWorld(name: World, k = 1, finished: ReadonlySet<number> = new Set()): { data: Float32Array; count: number } {
+  const c = rng({ mk: 8287, md: 9264, st: 7310, hi: 6105, sk: 1140 }[name])
   const out: number[][] = []
   const put = (x: number, y: number, z: number, col: RGB, a: number, g: number = G.solid, spin = 0, px = 0, pz = 0) => void out.push([x, y, z, col[0], col[1], col[2], a, g, spin, px, pz])
   const sect = (n: number, fn: () => void) => { const end = out.length + Math.round(n * k); let guard = 0; while (out.length < end && guard++ < n * 6) fn(); out.length = Math.min(out.length, end) }
@@ -226,7 +242,6 @@ export function buildWorld(name: World, k = 1): { data: Float32Array; count: num
   }
 
   if (name === 'st') {
-    // The rings return as sound: they swell outward from the voice.
     // Rings of sound over the ground, and through them the road: four lanes each way, lamps in moving streaks.
     for (let r = 0; r < RINGS; r++) {
       const R = 1.35 + 0.34 * r, d = r / (RINGS - 1)
@@ -241,27 +256,29 @@ export function buildWorld(name: World, k = 1): { data: Float32Array; count: num
       }
     }
     const slab = (t: number) => 0.13 + 0.15 * (1 - t)
-    const BLUE = [0.42, 0.62, 1]
+    const BLUE = [0.42, 0.62, 1], LIME = [1, 0.88, 0.66]
     sect(BODY, () => pick([
       // the four long edges of each leg
-      [0.13, () => { const s = c() < 0.5 ? -1 : 1, t = c(), [x, y, w] = leg(s, t), z = c() < 0.68 ? 1 : -1; put(x, y + (c() < 0.6 ? 0 : -slab(t)), z * w, WHITE, z > 0 ? 0.6 : 0.3) }],
+      [0.13, () => { const s = c() < 0.5 ? -1 : 1, t = c(), [x, y, w] = leg(s, t), z = c() < 0.68 ? 1 : -1; put(x, y + (c() < 0.6 ? 0 : -slab(t)), z * w, LIME, z > 0 ? 0.5 : 0.25) }],
       // the blue lamps along them
       [0.055, () => { const s = c() < 0.5 ? -1 : 1, t = (((20 * c()) | 0) + 0.5) / 20, [x, y, w] = leg(s, t), a = c() * TAU, q = 0.035 * c(); put(x + Math.cos(a) * q, y + 0.045 + Math.sin(a) * q, (c() < 0.6 ? 1 : -1) * w, BLUE, 0.55) }],
       // the front face: a band of chevrons between two lines
       [0.07, () => { const s = c() < 0.5 ? -1 : 1, t = c(), h = c(), [x, y, w] = leg(s, t); if (Math.abs(((t * 34 + Math.abs(h - 0.5) * 2) % 1) - 0.5) > 0.2) return; put(x, y - (0.14 + 0.72 * h) * slab(t), w + 0.004, SILVER, 0.34) }],
       // the top of each leg, tiled, with its long skylight
-      [0.14, () => { const s = c() < 0.5 ? -1 : 1, t = c() * 0.97, v = rnd(-0.94, 0.94), [x, y, w] = leg(s, t); const sky = t > 0.3 && t < 0.72 && Math.abs(v) < 0.42; if (sky ? Math.min((t * 46) % 1, ((v + 1) * 9) % 1) > 0.2 : Math.sin(t * 74) * Math.sin(v * w * 30) < 0.25) return; put(x, y + 0.004, v * w, sky ? BLUE : CREAM, sky ? 0.7 : 0.26) }],
+      [0.14, () => { const s = c() < 0.5 ? -1 : 1, t = c() * 0.97, v = rnd(-0.94, 0.94), [x, y, w] = leg(s, t); const sky = t > 0.3 && t < 0.72 && Math.abs(v) < 0.42; if (sky ? Math.min((t * 46) % 1, ((v + 1) * 9) % 1) > 0.2 : Math.sin(t * 74) * Math.sin(v * w * 30) < 0.25) return; put(x, y + 0.004, v * w, sky ? BLUE : CREAM, sky ? 0.7 : 0.24, sky ? G.lamp : G.solid, 0, sky ? ((t - 0.3) * 38) | 0 : 0) }],
       // the glass of its underside: green, blue and gold panes
-      [0.07, () => { const s = c() < 0.5 ? -1 : 1, i = (15 * c()) | 0, j = (9 * c()) | 0, t = 0.14 + (i + rnd(0.12, 0.88)) / 15 * 0.5, v = ((j + rnd(0.12, 0.88)) / 9 - 0.5) * 1.5, [x, y, w] = leg(s, t), n = (i * 7 + j * 5) % 6; put(x, y - slab(t) - 0.012, v * w, n < 2 ? GREEN : n < 4 ? BLUE : n < 5 ? LAMP : PALE, 0.8) }],
+      [0.07, () => { const s = c() < 0.5 ? -1 : 1, i = (15 * c()) | 0, j = (9 * c()) | 0, t = 0.14 + (i + rnd(0.12, 0.88)) / 15 * 0.5, v = ((j + rnd(0.12, 0.88)) / 9 - 0.5) * 1.5, [x, y, w] = leg(s, t), n = (i * 7 + j * 5) % 6; put(x, y - slab(t) - 0.012, v * w, n < 2 ? GREEN : n < 4 ? BLUE : n < 5 ? LAMP : PALE, 0.8, G.lamp, 0, i) }],
       // the halls the legs stand on, with their lit windows
       [0.08, () => { const s = c() < 0.5 ? -1 : 1, x = 3.7 + 0.45 * c(), z = rnd(-1.18, 1.18); if (c() < 0.45) { const n = (9 * c()) | 0; put(s * rnd(3.72, 4.14), rnd(0.1, 0.2), -1.05 + n * 0.262 + rnd(-0.07, 0.07), LAMP, 0.7) } else if (c() < 0.5) put(s * x, c() < 0.5 ? 0.32 : 0.02, c() < 0.7 ? 1.2 : -1.2, WHITE, 0.5); else put(s * (c() < 0.5 ? 3.7 : 4.15), c() < 0.5 ? 0.32 : 0.02, z, WHITE, 0.45) }],
       // the stand opening again under the book
-      [0.06, () => { const s = c() < 0.5 ? -1 : 1, u = c(), e = c() < 0.55, z = e ? (c() < 0.7 ? 1 : -1) : rnd(-1, 1), [x, y, w] = page(s, u, z); if (!e && Math.sin(u * 40) * Math.sin(z * 24) < 0.2) return; put(x * 0.92, y - 0.11, w * 0.94, e ? WHITE : SILVER, e ? 0.5 : 0.22) }],
+      [0.06, () => { const s = c() < 0.5 ? -1 : 1, u = c(), e = c() < 0.55, z = e ? (c() < 0.7 ? 1 : -1) : rnd(-1, 1), [x, y, w] = page(s, u, z); if (!e && Math.sin(u * 40) * Math.sin(z * 24) < 0.2) return; put(x * 0.92, y - 0.11, w * 0.94, e ? LIME : SILVER, e ? 0.42 : 0.2) }],
       // the pages: ruled lines of dots, never letters
-      [0.24, () => { const s = c() < 0.5 ? -1 : 1, l = (11 * c()) | 0, v = rnd(-0.8, 0.8), u = 0.17 + (l / 10) * 0.68; if (Math.sin(v * 31 + l * 9.7) > 0.93) return; put(...page(s, u, v), CREAM, 0.44, G.solid, 0, 0.7) }],
+      // one loose leaf lies on the left page and turns over to the right when the surah changes
+      [0.06, () => { const l = (11 * c()) | 0, edge = c() < 0.3, v = edge ? (c() < 0.5 ? -1 : 1) * 0.93 : rnd(-0.8, 0.8), u = edge ? rnd(0.09, 0.95) : 0.17 + (l / 10) * 0.68; put(...page(-1, u, v), edge ? GOLD : CREAM, edge ? 0.5 : 0.3, G.leaf) }],
+      [0.2, () => { const s = c() < 0.5 ? -1 : 1, l = (11 * c()) | 0, v = rnd(-0.8, 0.8), u = 0.17 + (l / 10) * 0.68; if (Math.sin(v * 31 + l * 9.7) > 0.93) return; put(...page(s, u, v), CREAM, 0.44, G.solid, 0, 0.7) }],
       // their gold border, and the white lamps round the rim
       [0.075, () => { const s = c() < 0.5 ? -1 : 1, e = (4 * c()) | 0, t = c(); put(...page(s, e === 0 ? 0.09 : e === 1 ? 0.93 : 0.09 + 0.84 * t, e < 2 ? -0.9 + 1.8 * t : e === 2 ? -0.9 : 0.9), GOLD, 0.75) }],
-      [0.06, () => { const s = c() < 0.5 ? -1 : 1, e = c(), n = (((14 * c()) | 0) + 0.5) / 14, lamp = c() < 0.45, k = lamp ? n : e, [x, y, z] = c() < 0.4 ? page(s, 1, k * 2 - 1) : page(s, k, c() < 0.6 ? 1 : -1); put(x, y + (lamp ? 0.03 * c() : 0), z, WHITE, lamp ? 0.8 : 0.35) }],
+      [0.06, () => { const s = c() < 0.5 ? -1 : 1, e = c(), n = (((14 * c()) | 0) + 0.5) / 14, lamp = c() < 0.45, k = lamp ? n : e, [x, y, z] = c() < 0.4 ? page(s, 1, k * 2 - 1) : page(s, k, c() < 0.6 ? 1 : -1); put(x, y + (lamp ? 0.03 * c() : 0), z, lamp ? WHITE : LIME, lamp ? 0.7 : 0.3) }],
     ]))
     sect(AROUND, () => pick([
       // a calm crown of light on the horizon; while something plays each bar is one band of the voice
@@ -276,6 +293,58 @@ export function buildWorld(name: World, k = 1): { data: Float32Array; count: num
     ]))
   }
 
+  if (name === 'hi' || name === 'sk') {
+    // The ground answers the voice ring by ring, as in the other scenes.
+    for (let r = 0; r < RINGS; r++) {
+      const R = 1.6 + 0.36 * r, d = r / (RINGS - 1)
+      for (let i = 0; i < PER; i++) { const t = ((i + 0.5 * c()) / PER) * TAU, q = R + (c() - 0.5) * 0.05; put(Math.cos(t) * q, 0.02, Math.sin(t) * q, name === 'hi' ? [1, 0.86, 0.64] : [0.62, 0.74, 1], 0.4 - 0.24 * d, G.floor) }
+    }
+  }
+  if (name === 'hi') {
+    const [cx, cz] = CAVE, cy = rock(cx, cz)
+    sect(BODY, () => pick([
+      // The rock, lit by the moon from the upper right; along its ribs a little brighter.
+      [0.76, () => {
+        const a = c() * TAU, r = 4 * c() ** 0.62, x = r * Math.cos(a), z = r * Math.sin(a), y = rock(x, z), e = 0.04
+        if (y < 0.03) return
+        const nx = (rock(x - e, z) - rock(x + e, z)) / (2 * e), nz = (rock(x, z - e) - rock(x, z + e)) / (2 * e), n = Math.hypot(nx, nz, 1), moon = Math.max(0, (0.62 * nx + 0.5 + 0.35 * nz) / n)
+        // The light of the cave falls on the rock before it.
+        const near = Math.exp(-(((x - cx) / 0.5) ** 2 + ((z - cz - 0.45) / 0.55) ** 2)) * (z > cz ? 1 : 0)
+        if (near > c()) return put(x, y + 0.01, z, LAMP, 0.25 + 0.5 * near, G.lamp, 0, 3)
+        put(x, y + 0.008, z, [0.8, 0.8, 0.84], 0.08 + 0.62 * moon * moon)
+      }],
+      // The mouth: two slabs leaning together, and the one light inside.
+      [0.06, () => { const t = c(), s = c() < 0.5 ? -1 : 1; put(cx + s * 0.15 * (1 - t) + rnd(-0.012, 0.012), cy + 0.36 * t, cz + 0.05, [1, 0.86, 0.62], 0.7) }],
+      [0.04, () => { const t = c() ** 1.5, w = 0.13 * (1 - t); put(cx + rnd(-w, w), cy + 0.33 * t, cz + 0.03 + 0.03 * c(), LAMP, 0.4, G.lamp, 0, (4 * c()) | 0) }],
+      // The way up.
+      [0.06, () => { const t = c(), n = 7, k = t * n, leg = k | 0, f = k - leg, w = 1.25 * (1 - t) + 0.12, x = cx + (leg % 2 ? 1 - 2 * f : 2 * f - 1) * w, z = cz + 0.1 + 2.7 * (1 - t); if (((k * 9) % 1) > 0.45) return; put(x, rock(x, z) + 0.03, z, CREAM, 0.42) }],
+    ]))
+    sect(AROUND, () => pick([
+      [0.6, () => { const t = c() * TAU, R = rnd(8.2, 9.6), h = 0.5 + 0.35 * Math.sin(t * 5 + 1) + 0.22 * Math.sin(t * 11); put(Math.cos(t) * R, Math.max(0, h) * c() ** 0.4, Math.sin(t) * R, [0.6, 0.68, 0.86], 0.2) }],
+      [0.4, () => { const t = c() * TAU, y = 1.6 + 7 * c(), R = rnd(9, 14); put(Math.cos(t) * R, y, Math.sin(t) * R, c() < 0.8 ? ICE : GOLD, 0.2 + 0.5 * c() ** 4, G.dust) }],
+    ]))
+  }
+  if (name === 'sk') {
+    sect(BODY, () => {
+      const n = 1 + ((114 * c()) | 0), [x, y, z] = starAt(n), on = finished.has(n), a = c() * TAU
+      if (!on) return put(x + Math.cos(a) * 0.035, y + Math.sin(a) * 0.035, z, ICE, 0.028)
+      const u = c()
+      if (u < 0.35) { const r = 0.035 * c(); return put(x + r * Math.cos(a), y + r * Math.sin(a), z, [1, 0.94, 0.78], 0.8, G.lamp, 0, n % 16) }
+      if (u < 0.8) { const q = (4 * c()) | 0, r = 0.17 * c() ** 1.7, b = (q * Math.PI) / 2; return put(x + r * Math.cos(b), y + r * Math.sin(b), z, GOLD, 0.75 * (1 - r / 0.19), G.lamp, 0, n % 16) }
+      // A thread to the next finished surah.
+      let m = n + 1
+      while (m <= 114 && !finished.has(m)) m++
+      if (m > 114) return put(x + 0.05 * Math.cos(a), y + 0.05 * Math.sin(a), z, GOLD, 0.3)
+      const [p, q, r] = starAt(m), t = c()
+      put(x + (p - x) * t, y + (q - y) * t, z + (r - z) * t, LAPIS, 0.22)
+    })
+    sect(AROUND, () => pick([
+      [0.3, () => { const t = c() * TAU, R = rnd(8.2, 9.6), h = 0.42 + 0.3 * Math.sin(t * 4) + 0.2 * Math.sin(t * 9 + 2); put(Math.cos(t) * R, Math.max(0, h) * c() ** 0.4, Math.sin(t) * R, LAPIS, 0.22) }],
+      // A river of faint stars across the sky.
+      [0.7, () => { const t = rnd(-1, 1), w = (c() + c() + c() - 1.5) * 1.5; put(t * 11, Math.max(0.6 * c(), 3.4 + t * 2.6 + w), -9 + rnd(-1, 1), c() < 0.85 ? ICE : ROSE, 0.1 + 0.3 * c() ** 3, G.dust) }],
+    ]))
+  }
+
   const want = PER * RINGS + Math.round(BODY * k) + Math.round(AROUND * k)
   while (out.length < want) out.push(out[(out.length * c()) | 0].slice())
   for (let i = 0; i < DUST; i++) put(rnd(-15, 15), rnd(0.4, 9), rnd(-11, 8), CREAM, 0.13, G.dust)
@@ -285,7 +354,7 @@ export function buildWorld(name: World, k = 1): { data: Float32Array; count: num
 }
 
 /** The solid bodies behind the points, so nothing is see-through: x y z and the light on it, plus ten times its
- *  material (0 the world's own colour, 1 white, 2 stone). */
+ *  material (0 the world's own colour, 1 white, 2 stone, 3 the gate, 4 rock). */
 export const body: Record<World, () => number[]> = {
   mk() { const v: number[] = [], w = 0.985, d = 0.855, h = 2.235, q = (a: number[][], s: number) => [0, 1, 2, 0, 2, 3].forEach((i) => v.push(...a[i], s))
     q([[-w, 0, d], [w, 0, d], [w, h, d], [-w, h, d]], 0.9); q([[w, 0, -d], [-w, 0, -d], [-w, h, -d], [w, h, -d]], 0.2); q([[w, 0, d], [w, 0, -d], [w, h, -d], [w, h, d]], 0.45); q([[-w, 0, -d], [-w, 0, d], [-w, h, d], [-w, h, -d]], 0.6); q([[-w, h, d], [w, h, d], [w, h, -d], [-w, h, -d]], 0.1); return v },
@@ -297,6 +366,18 @@ export const body: Record<World, () => number[]> = {
     lathe([[0.75, 0.9], [0.75, 1.13], ...dome(0.72, 1.13, 0.79)], -2.85, Z, 1)
     const F = Z + 1.79, X = 12, Y = 0.92; tri([-X, 0, F], [X, 0, F], [X, Y, F], [-X, Y, F], 20.6); tri([-X, Y, F], [X, Y, F], [X, Y, F - 4], [-X, Y, F - 4], 20.2)
     const q = 0.37, x = 2.75, z = Z - 0.5; tri([x - q, 0.9, z + q], [x + q, 0.9, z + q], [x + q, 2.75, z + q], [x - q, 2.75, z + q], 20.9); tri([x - q, 0.9, z - q], [x - q, 0.9, z + q], [x - q, 2.75, z + q], [x - q, 2.75, z - q], 20.4); lathe([[0.25, 2.75], [0.25, 3.6], [0.21, 3.65], [0.21, 4.3], [0.15, 4.35], [0.14, 4.95], [0.05, 5.1]], x, z, 2, 20)
+    return v
+  },
+  // Nothing hides behind a star.
+  sk: () => [],
+  hi() {
+    const v: number[] = [], n = 46, S = 4.2, at = (i: number, j: number) => { const x = (i / n) * 2 * S - S, z = (j / n) * 2 * S - S; return [x, rock(x, z) - 0.02, z] }
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1)
+      if (Math.max(a[1], b[1], c[1], d[1]) < 0) continue
+      const s = 40 + Math.max(0, Math.min(1, 0.45 + ((a[1] - b[1]) * 0.62 + (a[1] - d[1]) * 0.35) / ((2 * S) / n) / 2))
+      for (const p of [a, d, c, a, c, b]) v.push(...p, s)
+    }
     return v
   },
   // The gate's own body (material 3: white by day, moonlit by night), so the far leg is hidden by the near one.

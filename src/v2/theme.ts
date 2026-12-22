@@ -42,7 +42,9 @@ const apply = (change: () => void) => {
   if (before === after || !has) return emit()
   const root = document.documentElement
   const vt = (document as Document & { startViewTransition?: (f: () => void) => { finished: Promise<void> } }).startViewTransition
-  if (!vt || matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.nav) {
+  // WebKit photographs the live scene as blank, so the sweep opened with a flash (filmed, 22 Dec 2026): there the colours simply change.
+  const webkit = typeof navigator !== 'undefined' && /Apple/.test(navigator.vendor)
+  if (!vt || webkit || matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.nav) {
     paint()
     return emit()
   }

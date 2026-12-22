@@ -1801,3 +1801,35 @@ body:has(.v2 .hr) {
   width: 100vw;
   translate: -50% 0;
 }
+
+/* The studio's scene: its name, and which of the three it is. */
+.hs-scene button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: -12px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.hs-scene button span {
+  display: inline-flex;
+  gap: 5px;
+}
+.hs-scene i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.35;
+  transition: width 0.35s var(--ease), opacity 0.35s;
+}
+.hs-scene i.on {
+  width: 18px;
+  background: var(--tint);
+  opacity: 1;
+}

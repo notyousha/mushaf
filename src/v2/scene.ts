@@ -9,7 +9,7 @@ import { STRIDE, body, buildWorld, rng, type World } from './sceneGeometry'
 
 const VS = `precision highp float;
 attribute vec3 aA,aB; attribute vec4 cA,cB,gA,gB; attribute vec2 aR;
-uniform mat4 uP,uV; uniform float uT,uM,uI,uPR,uK,uOpen,uLvl; uniform float uH[32],uB[16],uHo,uS,uOn,uCz; uniform mediump float uDay; varying vec4 vC;
+uniform mat4 uP,uV; uniform float uT,uM,uI,uPR,uK,uOpen,uLvl; uniform float uH[32],uB[16],uHo,uS,uOn,uCz,uTurn,uDim; uniform mediump float uDay; varying vec4 vC;
 float band(float i){return uB[int(clamp(i,0.,15.))];}
 float past(float x){x=clamp(x,0.,30.);int i=int(x);return mix(uH[i],uH[i+1],fract(x));}
 float ez(float t){return t<.5?4.*t*t*t:1.-pow(-2.*t+2.,3.)/2.;}
@@ -17,7 +17,8 @@ vec3 live(vec3 p, vec4 g){
 if(g.y!=0.){float r=uT*g.y,c=cos(r),s=sin(r);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}
 if(abs(g.x-3.)<.5){vec3 o=p-vec3(g.z,1.15,g.w);float r=length(o.xz);p=vec3(g.z,1.15,g.w)+mix(vec3(o.x*.08,-r*.8,o.z*.08),o,uOpen);}
 if(abs(g.x-4.)<.5){float a=atan(p.z,p.x);p.y*=mix(.62+.38*sin(a*4.-uT*.8),.12+1.25*band(abs(mod(g.z,30.)-15.)),uOn);}
-if(g.x>6.5&&g.z!=0.)p.z=mod(p.z+uT*g.z+9.,18.)-9.;
+if(abs(g.x-8.)<.5&&uTurn>0.){float t=3.14159*uTurn,r=-p.x;p=mix(vec3(mix(p.x,r,uTurn),p.yz),vec3(-r*cos(t),1.62+r*sin(t)*.92,p.z),sin(t));}
+if(abs(g.x-7.)<.5&&g.z!=0.)p.z=mod(p.z+uT*g.z+9.,18.)-9.;
 return p;}
 void main(){
 float d=aR.x,e=ez(clamp((uM-d*.38)/.62,0.,1.));
@@ -38,21 +39,25 @@ if(gg.x>4.5&&gg.x<5.5)b*=1.+uOn*(2.2*smoothstep(.12,-.05,gg.z-uS*1.05)-.25);
 if(gg.x>5.5&&gg.x<6.5)b*=mix(1.,.35+1.9*band(gg.z),uOn);
 b*=1.+ht*mix(.35,1.4,uDay);
 vec3 lit=mix(c.rgb,pow(c.rgb/max(hi,.01),vec3(2.4))*hi,min(1.,ht*1.2)*(1.-uDay));
+// By night plain white is held back and warmed, so lines read as lamplight and only what is coloured shines.
+lit*=mix(vec3(.84,.74,.58),vec3(1.),max(sat,uDay));
 vec3 ink=mix(vec3(.2,.165,.115),c.rgb*vec3(.66,.56,.42),sat);
 if(c.b>c.r+.15)ink=c.rgb*vec3(.32,.42,.62);
-vC=vec4(mix(lit,ink,uDay),mix(b,min(1.,b*(du>.5?.5:1.45)),uDay));}`
+vC=vec4(mix(lit,ink,uDay),uDim*mix(b,min(1.,b*(du>.5?.5:1.45)),uDay));}`
 const FS = `precision mediump float; varying vec4 vC; uniform float uDay;
-void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q),a=mix(exp(-r*12.8)-.04,smoothstep(.2,.09,r),uDay)*vC.a;if(a<=0.)discard;
+void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q),a=mix(.8*smoothstep(.13,.045,r)+.26*max(0.,exp(-r*11.)-.064),smoothstep(.2,.09,r),uDay)*vC.a;if(a<=0.)discard;
 gl_FragColor=vec4(vC.rgb*a,mix(a*max(vC.r,max(vC.g,vC.b)),a,uDay));}`
 // aS is the light on a face, plus ten times its material: 0 the world's own, 1 white, 2 stone
 const MV = `precision highp float;attribute vec3 aP;attribute float aS;uniform mat4 uP,uV;varying float s,h,m;void main(){m=floor(aS/10.+.01);s=aS-m*10.;h=aP.y;gl_Position=uP*uV*vec4(aP,1.);}`
-const MF = `precision mediump float;varying float s,h,m;uniform float uA,uDay;uniform vec3 uC;void main(){vec3 k=m<.5?uC:m<1.5?mix(vec3(.5,.54,.55),vec3(.99,.98,.94),uDay):mix(vec3(.05,.05,.045),vec3(.86,.76,.64),uDay);if(m>2.5)k=mix(vec3(.13,.15,.21),vec3(.99,.97,.93),uDay);vec3 c=k*(.55+.45*s)*(m<.5?.8+.12*h:1.);gl_FragColor=vec4(c*uA,uA);}`
+const MF = `precision mediump float;varying float s,h,m;uniform float uA,uDay;uniform vec3 uC;void main(){vec3 k=m<.5?uC:m<1.5?mix(vec3(.5,.54,.55),vec3(.99,.98,.94),uDay):mix(vec3(.05,.05,.045),vec3(.86,.76,.64),uDay);if(m>2.5)k=mix(vec3(.13,.15,.21),vec3(.99,.97,.93),uDay);if(m>3.5)k=mix(vec3(.05,.058,.085),vec3(.9,.84,.75),uDay);vec3 c=k*(.55+.45*s)*(m<.5?.8+.12*h:1.);gl_FragColor=vec4(c*uA,uA);}`
 
 type Look = { d: number; at: [number, number, number]; sx: number; sy: number; py: number; pit: number; yaw: number }
 /** Distance, what is looked at, and how far the picture sits from the centre: aside on a wide screen, up on a phone. */
 const LOOK: Record<World, Look> = {
   mk: { d: 9.7, at: [0.1, 1, 0], sx: 0.4, sy: 0.08, py: 0.14, pit: 15, yaw: -24 },
   md: { d: 10.6, at: [0.25, 2.1, -2.6], sx: 0.36, sy: -0.02, py: 0.04, pit: 9, yaw: 5 },
+  hi: { d: 9.4, at: [0, 1.55, 0], sx: 0.38, sy: 0.06, py: 0.02, pit: 9, yaw: 14 },
+  sk: { d: 9, at: [0, 2.3, 0], sx: 0.36, sy: 0.02, py: 0, pit: 4, yaw: 0 },
   st: { d: 9, at: [0, 1.1, 0], sx: 0.36, sy: 0.08, py: 0.08, pit: 22, yaw: 20 },
 }
 /** The bodies' own colour by night and by day, and how solid they are by each. */
@@ -60,7 +65,12 @@ const FILL: Record<World, [number[], number[], number, number]> = {
   mk: [[0.03, 0.033, 0.04], [0.075, 0.068, 0.06], 1, 1],
   md: [[0.02, 0.1, 0.05], [0.2, 0.42, 0.26], 0.92, 0.92],
   st: [[0, 0, 0], [0, 0, 0], 1, 1],
+  hi: [[0, 0, 0], [0, 0, 0], 1, 1],
+  sk: [[0, 0, 0], [0, 0, 0], 0, 0],
 }
+
+/** The way under the gate, from the wide view (null): where the eye is, and what it looks at. */
+const ROAD: (number[] | null)[] = [null, [1.0, 1.35, 6.6, 0.1, 1.2, 0], [0.98, 0.62, 3.6, 0.35, 1.05, -1.5], [0.98, 0.46, 0.9, 0.7, 0.75, -5], [0.98, 0.5, -2.2, 0.6, 1.0, -9], [0.98, 0.8, -5.2, 0.2, 1.7, -12]]
 
 export type SceneOptions = {
   world: World
@@ -74,6 +84,8 @@ export type SceneOptions = {
   pulse?: (t: number) => number
   /** Are the courtyard's umbrellas open? They are from Fajr to Maghrib. */
   shade?: () => boolean
+  /** Surahs heard to their end: their stars are lit (world 'sk'). */
+  finished?: () => ReadonlySet<number>
   /** The light theme: ink points on paper. */
   day?: boolean
   /** On an upright screen, how many pixels at the foot are words: the subject stands in the middle of what is left above them. */
@@ -87,6 +99,10 @@ export type Scene = {
   drop: (there: boolean) => void
   /** One ring of light from the subject outward. */
   ring: () => void
+  /** One leaf of the gate's open Quran turns over. */
+  turn: () => void
+  /** A surah was just finished: hang its star. */
+  relight: () => void
   setDay: (on: boolean) => void
   destroy: () => void
 }
@@ -121,7 +137,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const points = program(VS, FS)
   const mesh = program(MV, MF)
   const names = (p: WebGLProgram, list: string) => Object.fromEntries(list.split(' ').map((n) => [n, gl.getUniformLocation(p, n)]))
-  const U = names(points, 'uH uB uHo uS uOn uCz uP uV uT uM uI uPR uK uDay uOpen uLvl')
+  const U = names(points, 'uH uB uHo uS uOn uCz uTurn uDim uP uV uT uM uI uPR uK uDay uOpen uLvl')
   const MU = names(mesh, 'uP uV uA uC uDay')
 
   const buffer = (d: Float32Array) => {
@@ -137,7 +153,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const world = (w: World) => {
     const had = worlds[w]
     if (had) return had
-    const built = buildWorld(w, density)
+    const built = buildWorld(w, density, opts.finished?.())
     count = built.count
     const solid = body[w]()
     return (worlds[w] = { b: buffer(built.data), solid: buffer(new Float32Array(solid)), corners: solid.length / 4 })
@@ -164,6 +180,10 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   let lag = 0
   let flash = 0
   let tilt = 0
+  let turn = 1
+  /** The drive under the gate, 0 to 1 once a play begins; 1 is home again. */
+  let drive = 1
+  let wasPlaying = false
   const hist = new Float32Array(32)
   const bands = new Float32Array(16)
   let w = 0
@@ -180,7 +200,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     w = host.clientWidth
     h = host.clientHeight
     if (!w || !h) return
-    pr = Math.min(devicePixelRatio || 1, 2) * sharp
+    // The screen's own sharpness, within what a phone's GPU fills every frame.
+    pr = Math.min(devicePixelRatio || 1, 3, Math.sqrt(3.2e6 / (w * h))) * sharp
     canvas.width = Math.round(w * pr)
     canvas.height = Math.round(h * pr)
     draw(performance.now(), true)
@@ -189,6 +210,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   /** What is heard, eased: up quickly, down slowly. The floor keeps the last two and a half seconds of it. */
   const hear = (dt: number) => {
     const got = opts.sound?.read(dt)
+    if (got?.playing && !wasPlaying && to === 'st' && morph === 1 && intro === 1 && opts.place === 'hero' && drive === 1) drive = 0
+    wasPlaying = !!got?.playing
     const pulse = opts.pulse?.(time) ?? 0
     flash = Math.max(0, flash - dt * 1.6)
     // Playing but not heard (a host that will not let its audio be read): the floor's own slow wave carries on, no made-up level.
@@ -223,10 +246,12 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const dt = once || !last ? 0 : Math.min(0.05, (now - last) / 1000)
     if (!once) last = now
     if (dt) {
-      // Slow frames: lower the resolution by a fifth, down to 60% at most.
+      // Slow frames: a little less resolution, once or twice. Not in the first seconds, when the app itself is loading:
+      // that used to leave the scene blurred for good.
       slow = slow * 0.95 + dt * 1000 * 0.05
-      if (++slowFrames > 90 && slow > 24 && sharp > 0.6) {
-        sharp *= 0.8
+      if (time < 6) slow = 16
+      if (++slowFrames > 150 && slow > 30 && sharp > 0.75) {
+        sharp *= 0.85
         slowFrames = 0
         slow = 16
         resize()
@@ -239,6 +264,9 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       const shade = to === 'md' && intro > 0.8 && morph > 0.7 && (opts.shade?.() ?? true) ? 1 : 0
       open += (shade - open) * Math.min(1, dt * 1.4)
       hear(dt)
+      if (turn < 1) turn = Math.min(1, turn + dt / 1.5)
+      // The drive ends early if the scene is changed under it.
+      if (drive < 1) drive = to === 'st' ? Math.min(1, drive + dt / 17) : 1
     }
 
     const aspect = w / h
@@ -256,6 +284,24 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const yaw = ((-mix(a.yaw, b.yaw, e) * (wide ? 1 : 0.6) + (opts.still ? 0 : 4 * Math.sin(time * 0.07))) * Math.PI) / 180
     const pit = ((mix(a.pit, b.pit, e) + 14 * tilt) * Math.PI) / 180
     const eye = [at[0] + Math.sin(yaw) * Math.cos(pit) * dist, at[1] + Math.sin(pit) * dist, at[2] + Math.cos(yaw) * Math.cos(pit) * dist]
+    let dim = 1
+    if (drive < 1) {
+      // Down to the road, under the book and out the other side, then a breath of dark and the wide view again.
+      const s = Math.min(1, drive / 0.92) * (ROAD.length - 1)
+      const i = Math.min(ROAD.length - 2, Math.floor(s))
+      const u = s - i
+      const at4 = (n: number, j: number) => {
+        const q = ROAD[Math.max(0, Math.min(ROAD.length - 1, n))]
+        return q ? q[j] : j < 3 ? eye[j] : at[j - 3]
+      }
+      const go = Array.from({ length: 6 }, (_, j) => {
+        const [p0, p1, p2, p3] = [at4(i - 1, j), at4(i, j), at4(i + 1, j), at4(i + 2, j)]
+        return p1 + 0.5 * u * (p2 - p0 + u * (2 * p0 - 5 * p1 + 4 * p2 - p3 + u * (3 * (p1 - p2) + p3 - p0)))
+      })
+      const back = drive > 0.92
+      if (!back) for (let j = 0; j < 3; j++) (eye[j] = go[j]), (at[j] = go[j + 3])
+      dim = drive > 0.84 ? Math.min(1, back ? (drive - 0.92) / 0.08 : (0.92 - drive) / 0.08) : 1
+    }
     const f = 1 / tan
     const N = 0.1
     const F = 120
@@ -282,10 +328,11 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     gl.uniformMatrix4fv(MU.uP, false, P)
     gl.uniformMatrix4fv(MU.uV, false, V)
     gl.uniform1f(MU.uDay, day)
+    const fade = dim
     const gathered = Math.max(0, Math.min(1, (intro - 0.72) / 0.25))
     const show: [World, number][] = from === to ? [[to, 1]] : [[from, Math.max(0, 1 - morph * 4)], [to, Math.max(0, (morph - 0.75) * 4)]]
     for (const [n, k] of show) {
-      const al = k * gathered * FILL[n][day ? 3 : 2]
+      const al = k * gathered * fade * FILL[n][day ? 3 : 2]
       const s = world(n)
       if (al < 0.02 || !s.corners) continue
       gl.depthMask(al > 0.45)
@@ -318,6 +365,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     gl.uniform1f(U.uK, (h / (2 * tan)) * 0.07 * (density < 1 ? 1.12 : 1))
     gl.uniform1f(U.uDay, day)
     gl.uniform1f(U.uOpen, open)
+    gl.uniform1f(U.uTurn, turn < 1 ? (turn < 0.5 ? 2 * turn * turn : 1 - (-2 * turn + 2) ** 2 / 2) : 0)
+    gl.uniform1f(U.uDim, dim)
     gl.uniform1f(U.uLvl, 0.35)
     gl.uniform1fv(U.uH, hist)
     gl.uniform1fv(U.uB, bands)
@@ -325,7 +374,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     gl.uniform1f(U.uS, voice)
     gl.uniform1f(U.uOn, on)
     gl.uniform1f(U.uCz, mix(from === 'md' ? -3.7 : 0, to === 'md' ? -3.7 : 0, e))
-    gl.blendFunc(gl.ONE, day ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE)
+    // By night light adds up but never past the colour of the lamp itself (a screen blend), so crossings do not burn white.
+    gl.blendFunc(day ? gl.ONE : gl.ONE_MINUS_DST_COLOR, day ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE)
     gl.drawArrays(gl.POINTS, 0, count)
   }
 
@@ -401,6 +451,13 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     },
     ring: () => {
       flash = 1
+    },
+    turn: () => {
+      if (!opts.still && to === 'st') turn = 0
+    },
+    relight: () => {
+      delete worlds.sk
+      if (to === 'sk') flash = 1
     },
     // At once and drawn now, so the theme sweep's new snapshot already holds the recoloured scene.
     setDay: (lit) => {

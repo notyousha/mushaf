@@ -20,6 +20,7 @@ export function HaramainScene({
   foot,
   day: lit,
   handle,
+  finished,
 }: {
   world: World
   place: 'hero' | 'card'
@@ -29,13 +30,15 @@ export function HaramainScene({
   foot?: number
   /** Lit by day or night regardless of the theme (a recording's own prayer time). */
   day?: boolean
+  /** Surahs heard to their end, for the sky of stars. */
+  finished?: ReadonlySet<number>
   /** For a finger that drags the scene from one place to the next. */
   handle?: MutableRefObject<Scene | null>
 }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
-  const live = useRef({ player, pulse, shade })
-  live.current = { player, pulse, shade }
+  const live = useRef({ player, pulse, shade, finished })
+  live.current = { player, pulse, shade, finished }
   const first = useRef(world)
   const theme = useTheme() === 'light'
   const day = lit ?? theme
@@ -64,6 +67,7 @@ export function HaramainScene({
             }
           : undefined,
         pulse: (t) => live.current.pulse?.(t) ?? 0,
+        finished: () => live.current.finished ?? new Set(),
         shade: () => live.current.shade?.() ?? true,
       })
     } catch (e) {
@@ -80,6 +84,15 @@ export function HaramainScene({
   }, [place, handle])
   useEffect(() => scene.current?.setWorld(world), [world])
   useEffect(() => scene.current?.setDay(day), [day])
+  const stars = finished?.size
+  useEffect(() => scene.current?.relight(), [stars])
+  // Another surah: a leaf of the gate's Quran turns.
+  const surah = player?.now?.view.surah
+  const was = useRef(surah)
+  useEffect(() => {
+    if (was.current && surah && was.current !== surah) scene.current?.turn()
+    was.current = surah
+  }, [surah])
 
   return (
     <div

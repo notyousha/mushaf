@@ -37,6 +37,7 @@ import { HaramainScene } from '../HaramainScene'
 import { isPrayer, prayerName } from '../salah'
 import type { Scene } from '../scene'
 import { prayerPulse, type World } from '../sceneGeometry'
+import { useFinished } from '../finished'
 import { Face, PrayerIcon, dayShort, useCity, usePlayRec } from './Haramain'
 import { readPlayed, usePhotos } from './Find'
 import { FitAr, fmt, meta, Name, plainAr, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
@@ -45,9 +46,16 @@ import { Rings } from './Rings'
 import '../haramain.css'
 
 const WORLDS: World[] = ['mk', 'md', 'st']
-const WORLD_NAME: Record<World, string> = { mk: 'Makkah', md: 'Madinah', st: 'Studio' }
-const WORLD_AR: Record<World, string> = { ...MOSQUE_AR, st: 'تسجيلات الأستوديو' }
+const WORLD_NAME: Partial<Record<World, string>> = { mk: 'Makkah', md: 'Madinah', st: 'Studio' }
+const WORLD_AR: Partial<Record<World, string>> = { ...MOSQUE_AR, st: 'تسجيلات الأستوديو' }
 const STUDIO_KEY = lsKey('v2-home-studio')
+/** The three scenes the studio can stand before. */
+const SCENES: { id: Extract<World, 'st' | 'hi' | 'sk'>; name: string }[] = [
+  { id: 'st', name: 'The Makkah Gate' },
+  { id: 'hi', name: 'The Cave of Hira' },
+  { id: 'sk', name: 'A star for each surah' },
+]
+const SCENE_KEY = lsKey('v2-studio-scene')
 
 /** Makkah, Madinah or the studio recordings: the mosque is shared with the Haramain pages, the studio is Home's own. */
 export function useWorld(): [World, City, (w: World) => void] {
@@ -59,7 +67,7 @@ export function useWorld(): [World, City, (w: World) => void] {
     (w) => {
       localStorage.setItem(STUDIO_KEY, w === 'st' ? '1' : '0')
       setStudio(w === 'st')
-      if (w !== 'st') setCity(w)
+      if (w === 'mk' || w === 'md') setCity(w)
     },
   ]
 }
@@ -104,7 +112,16 @@ export function Sanctuary({
     if (w !== world) navigator.vibrate?.(8)
     onWorld(w)
   }
-  const drag = useDrag(world, pick, scene)
+  const [studioScene, setStudioScene] = useState(() => SCENES.find((s) => s.id === localStorage.getItem(SCENE_KEY)) ?? SCENES[0])
+  const shown = world === 'st' ? studioScene.id : world
+  const finished = useFinished()
+  const nextScene = () => {
+    const s = SCENES[(SCENES.indexOf(studioScene) + 1) % SCENES.length]
+    localStorage.setItem(SCENE_KEY, s.id)
+    navigator.vibrate?.(8)
+    setStudioScene(s)
+  }
+  const drag = useDrag(world, pick, scene, (w) => (w === 'st' ? studioScene.id : w))
   const sky = skyOf(strip.date, strip.minute, city)
   const [rise] = useState(() => !risen)
   useEffect(() => {
@@ -124,7 +141,8 @@ export function Sanctuary({
         {!isStudio && <span className="hs-sky" data-sky={sky} aria-hidden="true" />}
         {!isStudio && sky === 'night' && <Moon phase={moonPhase(now)} />}
         <HaramainScene
-          world={world}
+          world={shown}
+          finished={finished}
           place="hero"
           player={player}
           handle={scene}
@@ -175,6 +193,19 @@ export function Sanctuary({
               </a>
             )}
           </div>
+          {isStudio && (
+            <p className="hs-now hs-scene">
+              <button className="press" onClick={nextScene} aria-label={`Scene: ${studioScene.name}. Show the next one`}>
+                <span aria-hidden="true">
+                  {SCENES.map((x) => (
+                    <i key={x.id} className={x === studioScene ? 'on' : ''} />
+                  ))}
+                </span>
+                {studioScene.name}
+                {studioScene.id === 'sk' && ` · ${finished.size} of 114 lit`}
+              </button>
+            </p>
+          )}
           {!isStudio && (
             <p className="hs-now">
               {strip.next.name} in <Countdown wait={strip.next.wait} time={strip.slots.find((s) => s.state === 'next')?.time} /> · {hijriLabel(strip.date)}
@@ -276,7 +307,7 @@ function Hear({ on, heard, player, onClick, title, sub }: { on: boolean; heard: 
  * A finger drawn sideways across the scene carries its points towards the next place and lets them go there, or
  * back. Vertical movement stays the page's.
  */
-function useDrag(world: World, onWorld: (w: World) => void, scene: MutableRefObject<Scene | null>) {
+function useDrag(world: World, onWorld: (w: World) => void, scene: MutableRefObject<Scene | null>, sceneOf: (w: World) => World) {
   const at = useRef<{ x: number; y: number; to: World | null; k: number } | null>(null)
   const end = (e: PointerEvent<HTMLElement>) => {
     const d = at.current
@@ -305,7 +336,7 @@ function useDrag(world: World, onWorld: (w: World) => void, scene: MutableRefObj
       }
       const towards = WORLDS.indexOf(d.to) > WORLDS.indexOf(world) ? -dx : dx
       d.k = Math.max(0, towards / e.currentTarget.clientWidth)
-      scene.current?.drag(d.to, d.k)
+      scene.current?.drag(sceneOf(d.to), d.k)
     },
     onPointerUp: end,
     onPointerCancel: end,

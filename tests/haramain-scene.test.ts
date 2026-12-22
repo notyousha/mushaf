@@ -3,8 +3,9 @@ import { ringAt } from '../src/v2/screens/Rings'
 import { FPS, bytesFor, fft, measure, tagLength } from '../src/v2/listen'
 import { localTime, moonPhase, secondsTo, skyOf } from '../src/v2/haramain'
 import { DOMEP, G, STRIDE, body, buildWorld, prayerPulse, type World } from '../src/v2/sceneGeometry'
+import { createListenMeter } from '../src/v2/finished'
 
-const WORLDS: World[] = ['mk', 'md', 'st']
+const WORLDS: World[] = ['mk', 'md', 'st', 'hi', 'sk']
 const pointsOf = (w: World, k = 1) => {
   const { data, count } = buildWorld(w, k)
   return Array.from({ length: count }, (_, i) => Array.from(data.subarray(i * STRIDE, (i + 1) * STRIDE)))
@@ -138,5 +139,28 @@ describe('the Taraweeh rings', () => {
     expect(ringAt(0, 1, 34)).toBe(33)
     expect(ringAt(-3, 0, 34)).toBe(33)
     expect(ringAt(0.58, 0, 34)).toBe(17)
+  })
+})
+
+describe('the sky of 114 stars', () => {
+  it('lights only the surahs heard to their end', () => {
+    const lit = (done: Set<number>) => {
+      const { data } = buildWorld('sk', 0.5, done)
+      let n = 0
+      for (let i = 0; i < data.length; i += STRIDE) if (data[i + 7] === G.lamp) n++
+      return n
+    }
+    expect(lit(new Set())).toBe(0)
+    expect(lit(new Set([1, 112]))).toBeGreaterThan(50)
+  })
+  it('counts a surah only when it was really listened to', () => {
+    const done: number[] = []
+    const m = createListenMeter((n) => done.push(n))
+    for (let t = 0; t <= 10; t += 0.25) m.tick(112, t)
+    m.end(112, 10)
+    m.tick(113, 0)
+    m.tick(113, 9.8)
+    m.end(113, 10)
+    expect(done).toEqual([112])
   })
 })
