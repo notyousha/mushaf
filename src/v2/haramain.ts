@@ -209,9 +209,6 @@ export function ramadanNight(c: City, now = Date.now()): number | null {
   return get('month') === 9 ? get('day') : null
 }
 
-/** How far through its month the moon is: 0 new, 0.5 full. Counted from the new moon of 6 January 2000, right to within a day. */
-export const moonPhase = (now = Date.now()) => ((((now - Date.UTC(2000, 0, 6, 18, 14)) / 86_400_000 / 29.530588853) % 1) + 1) % 1
-
 /** The light over the mosque now, from its own prayer times. */
 export function skyOf(date: string, minute: number, c: City): 'night' | 'dawn' | 'day' | 'dusk' {
   const t = prayerTimes(date, c)

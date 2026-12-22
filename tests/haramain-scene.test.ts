@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ringAt } from '../src/v2/screens/Rings'
 import { FPS, bytesFor, fft, measure, tagLength } from '../src/v2/listen'
-import { localTime, moonPhase, secondsTo, skyOf } from '../src/v2/haramain'
+import { localTime, secondsTo, skyOf } from '../src/v2/haramain'
 import { DOMEP, G, STRIDE, body, buildWorld, prayerPulse, type World } from '../src/v2/sceneGeometry'
 import { createListenMeter } from '../src/v2/finished'
 
@@ -122,11 +122,6 @@ describe('the prayer pulse', () => {
 })
 
 describe('the sky over the scene', () => {
-  it('knows the moon: new on 9 December 2026, full on 24 December', () => {
-    const near = (a: number, b: number) => Math.min(Math.abs(a - b), 1 - Math.abs(a - b))
-    expect(near(moonPhase(Date.UTC(2026, 11, 9, 1)), 0)).toBeLessThan(0.035)
-    expect(near(moonPhase(Date.UTC(2026, 11, 24, 1)), 0.5)).toBeLessThan(0.035)
-  })
   it('follows the prayer times of the day', () => {
     expect([60, 400, 720, 1060, 1300].map((m) => skyOf('2026-12-21', m, 'mk'))).toEqual(['night', 'dawn', 'day', 'dusk', 'night'])
   })

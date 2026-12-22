@@ -2,8 +2,8 @@
 
 ## 22 December 2026, sixth batch: sounds, a clean Makkah scene, Al-Juhany complete
 - Press sounds on Recite and Hifz links and the microphone button; a fuller opening sound. A browser that blocks sound before a touch (iPhone) plays a short chime at the first touch within 12 s of opening instead (`sounds.ts`).
-- Makkah and Madinah: loose dust unlit, so no stray discs. The Kiswah and every other body rise from the ground with their lights instead of appearing (`scene.ts`, `uEdge`).
-- The dawn and dusk sweep is back on iPhone: a picture stands in for the live scene while it runs, so it no longer flashes (`theme.ts`).
+- Makkah and Madinah: the moon disc, the loose dust and the near side of the arcade no longer hang in the picture. The Kiswah and every other body gather in grains with their lights instead of appearing (`scene.ts`, `uGrow`).
+- The dawn and dusk sweep is back on iPhone: pictures stand in for the live scene while it runs (`theme.ts`).
 - Al-Juhany, Ad-Duri: At-Tahrim (66) found on archive.org, so 114 of 114. How it was checked: `scripts/refresh-catalog.mjs`.
 
 ## 22 December 2026, fifth batch: mistakes turn red at once

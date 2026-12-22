@@ -47,13 +47,13 @@ const apply = (change: () => void) => {
     emit()
   }
   if (!vt || matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.nav) return now()
-  const sweep = (stills: Still[]) => {
+  const sweep = (swap?: () => void) => {
     if (root.dataset.nav) return now()
     const mine = (root.dataset.sweep = after === 'light' ? 'dawn' : 'dusk')
-    const t = vt.call(document, async () => {
+    // At once, not after a wait: WebKit goes on showing the page meanwhile, so the new theme flashed up before its own sweep.
+    const t = vt.call(document, () => {
       now()
-      // The scene recolours in an effect of that render; then its picture is taken again.
-      if (stills.length) await new Promise((r) => setTimeout(r)).then(() => Promise.all(stills.map((x) => x.take()))).catch(() => {})
+      swap?.()
     })
     return t.finished
       .catch(() => {})
@@ -61,45 +61,54 @@ const apply = (change: () => void) => {
         if (root.dataset.sweep === mine) delete root.dataset.sweep
       })
   }
-  // WebKit photographs the live scene as blank, a flash as the sweep opens (filmed, 22 Dec 2026): a picture of it stands in meanwhile.
-  if (!/Apple/.test(navigator.vendor)) return void sweep([])
-  const stills = [...document.querySelectorAll<HTMLCanvasElement>('.hr-canvas')].map(stillOf)
-  void Promise.all(stills.map((x) => x.take()))
-    .then(() => sweep(stills), now)
-    .finally(() => stills.forEach((x) => x.done()))
+  // WebKit photographs the live scene as blank, a flash as the sweep opens (filmed, 22 Dec 2026): two pictures of it, one in
+  // each theme, stand in meanwhile.
+  if (!/Apple/.test(navigator.vendor) || !liveScenes.size) return void sweep()
+  const stills: { host: HTMLElement; was: HTMLImageElement; next: HTMLImageElement }[] = []
+  const prepare = async (show: LiveScene) => {
+    const [was, next] = [show(before === 'light'), show(after === 'light')]
+    if (was && next) stills.push({ host: was.host, was: await imageOf(was.picture), next: await imageOf(next.picture) })
+  }
+  void Promise.all([...liveScenes].map(prepare))
+    .then(
+      () => {
+        for (const { host, was, next } of stills) {
+          next.style.opacity = '0'
+          host.append(was, next)
+          host.dataset.held = ''
+        }
+        return sweep(() => {
+          for (const { was, next } of stills) {
+            next.style.opacity = ''
+            was.remove()
+          }
+        })
+      },
+      now,
+    )
+    .finally(() => {
+      for (const { host, was, next } of stills) {
+        delete host.dataset.held
+        for (const i of [was, next]) {
+          i.remove()
+          URL.revokeObjectURL(i.src)
+        }
+      }
+    })
 }
 
-type Still = { take: () => Promise<void>; done: () => void }
-/** A picture laid exactly over a live canvas, which hides until `done`. */
-function stillOf(canvas: HTMLCanvasElement): Still {
+type LiveScene = (light: boolean) => { host: HTMLElement; picture: HTMLCanvasElement } | null
+/** The live scenes on the page, each able to give a picture of itself in either theme (HaramainScene). */
+export const liveScenes = new Set<LiveScene>()
+async function imageOf(c: HTMLCanvasElement) {
+  const blob = await new Promise<Blob | null>((r) => c.toBlob(r))
+  if (!blob) throw new Error('no picture')
   const img = new Image()
   img.alt = ''
-  img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
-  const copy = document.createElement('canvas')
-  // A little over half the sharpness: it shows for a second, moving, and is quick to encode.
-  copy.width = Math.max(1, Math.round(canvas.width * 0.6))
-  copy.height = Math.max(1, Math.round(canvas.height * 0.6))
-  const c = copy.getContext('2d')
-  return {
-    take: async () => {
-      if (!c) throw new Error('no 2d canvas')
-      c.clearRect(0, 0, copy.width, copy.height)
-      c.drawImage(canvas, 0, 0, copy.width, copy.height)
-      const blob = await new Promise<Blob | null>((r) => copy.toBlob(r))
-      if (!blob) throw new Error('no picture')
-      const old = img.src
-      img.src = URL.createObjectURL(blob)
-      await img.decode()
-      if (old) URL.revokeObjectURL(old)
-      if (!img.isConnected) canvas.after(img)
-      canvas.style.visibility = 'hidden'
-    },
-    done: () => {
-      canvas.style.visibility = ''
-      img.remove()
-      URL.revokeObjectURL(img.src)
-    },
-  }
+  img.className = 'hr-held'
+  img.src = URL.createObjectURL(blob)
+  await img.decode()
+  return img
 }
 
 export function setThemePref(p: ThemePref) {

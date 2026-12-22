@@ -6,7 +6,7 @@ import { listener } from './listen'
 import { mountScene, type Scene } from './scene'
 import type { World } from './sceneGeometry'
 import type { Player } from './screens/common'
-import { useTheme } from './theme'
+import { liveScenes, useTheme } from './theme'
 
 /**
  * The live scene behind a hero or a card (scene.ts). Where WebGL is missing it shows a still picture of the same
@@ -90,6 +90,12 @@ export function HaramainScene({
   }, [place, handle])
   useEffect(() => scene.current?.setWorld(world), [world])
   useEffect(() => scene.current?.setDay(day), [day])
+  // For the theme sweep in WebKit, which cannot photograph the live scene.
+  useEffect(() => {
+    const show = (light: boolean) => (host.current && scene.current ? { host: host.current, picture: scene.current.picture(lit ?? light) } : null)
+    liveScenes.add(show)
+    return () => void liveScenes.delete(show)
+  }, [lit])
   const stars = finished?.size
   useEffect(() => scene.current?.relight(), [stars])
   // Another surah: a leaf of the gate's Quran turns.

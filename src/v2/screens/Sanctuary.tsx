@@ -19,7 +19,6 @@ import {
   isFriday,
   latestOf,
   localTime,
-  moonPhase,
   passageOf,
   prayerTimes,
   profileOf,
@@ -144,7 +143,6 @@ export function Sanctuary({
     <div className={`hr hs${rise ? ' hs-rise' : ''}`} data-city={world} style={{ '--dir': 1 } as CSSProperties}>
       <section className="hs-stage hr-hero-scene" aria-label={isStudio ? 'Studio recordings' : `${CITY_NAME[city]} now`} {...drag}>
         {!isStudio && <span className="hs-sky" data-sky={sky} aria-hidden="true" />}
-        {!isStudio && sky === 'night' && <Moon phase={moonPhase(now)} />}
         <HaramainScene
           world={shown}
           finished={finished}
@@ -268,18 +266,6 @@ function Countdown({ wait, time }: { wait: number; time?: number }) {
         <span key={`${i}${d}`}>{d}</span>
       ))}
     </b>
-  )
-}
-
-/** Tonight's moon, lit as far as it really is (the northern hemisphere's way round). */
-function Moon({ phase }: { phase: number }) {
-  const waning = phase > 0.5
-  const p = waning ? 1 - phase : phase
-  return (
-    <svg className="hs-moon" viewBox="-11 -11 22 22" aria-hidden="true">
-      <circle r="10" fill="currentColor" opacity="0.1" />
-      <path d={`M0-10A10 10 0 0 1 0 10A${Math.abs(Math.cos(2 * Math.PI * p) * 10).toFixed(2)} 10 0 0 ${p < 0.25 ? 0 : 1} 0-10Z`} fill="currentColor" transform={waning ? 'scale(-1 1)' : undefined} />
-    </svg>
   )
 }
 

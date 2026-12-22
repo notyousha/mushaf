@@ -9,7 +9,7 @@ import { STRIDE, body, buildWorld, rng, type World } from './sceneGeometry'
 
 const VS = `precision highp float;
 attribute vec3 aA,aB; attribute vec4 cA,cB,gA,gB; attribute vec2 aR;
-uniform mat4 uP,uV; uniform float uT,uM,uI,uPR,uK,uOpen,uLvl; uniform float uH[32],uB[16],uHo,uS,uOn,uCz,uTurn,uDim; uniform mediump float uDay; varying vec4 vC;
+uniform mat4 uP,uV; uniform float uT,uM,uI,uPR,uK,uOpen,uLvl; uniform float uH[32],uB[16],uHo,uS,uOn,uCz,uTurn,uDim,uNear; uniform mediump float uDay; varying vec4 vC;
 float band(float i){return uB[int(clamp(i,0.,15.))];}
 float past(float x){x=clamp(x,0.,30.);int i=int(x);return mix(uH[i],uH[i+1],fract(x));}
 float ez(float t){return t<.5?4.*t*t*t:1.-pow(-2.*t+2.,3.)/2.;}
@@ -38,7 +38,8 @@ if(gg.x>.5&&gg.x<1.5)b*=1.+uS*uOn*mix(.06+.6*sat,.25+1.1*sat,uDay);
 if(gg.x>4.5&&gg.x<5.5)b*=1.+uOn*(2.2*smoothstep(.12,-.05,gg.z-uS*1.6+.55*clamp(abs(p.x)/11.,0.,1.))-.25);
 if(gg.x>5.5&&gg.x<6.5)b*=mix(1.,.35+1.9*band(gg.z),uOn);
 b*=1.+ht*mix(.35,1.4,uDay);
-if(du>.5)b*=smoothstep(5.,9.,-v.z);
+// What stands beside the eye (the near side of the arcade) would hang in the picture as blurred discs.
+if(fl<.5)b*=smoothstep(.3,.45,-v.z/uNear);
 vec3 lit=mix(c.rgb,pow(c.rgb/max(hi,.01),vec3(2.4))*hi,min(1.,ht*1.2)*(1.-uDay));
 // By night plain white is held back and warmed, so lines read as lamplight and only what is coloured shines.
 lit*=mix(vec3(.84,.74,.58),vec3(1.),max(sat,uDay));
@@ -49,8 +50,14 @@ const FS = `precision mediump float; varying vec4 vC; uniform float uDay;
 void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q),a=mix(.8*smoothstep(.13,.045,r)+.26*max(0.,exp(-r*11.)-.064),smoothstep(.2,.09,r),uDay)*vC.a;if(a<=0.)discard;
 gl_FragColor=vec4(vC.rgb*a,mix(a*max(vC.r,max(vC.g,vC.b)),a,uDay));}`
 // aS is the light on a face, plus ten times its material: 0 the world's own, 1 white, 2 stone
-const MV = `precision highp float;attribute vec3 aP;attribute float aS;uniform mat4 uP,uV;varying float s,h,m;void main(){m=floor(aS/10.+.01);s=aS-m*10.;h=aP.y;gl_Position=uP*uV*vec4(aP,1.);}`
-const MF = `precision mediump float;varying float s,h,m;uniform float uA,uDay,uEdge;uniform vec3 uC;void main(){float r=1.-smoothstep(uEdge-.3,uEdge,h);if(r<.02)discard;vec3 k=m<.5?uC:m<1.5?mix(vec3(.5,.54,.55),vec3(.99,.98,.94),uDay):mix(vec3(.05,.05,.045),vec3(.86,.76,.64),uDay);if(m>2.5)k=mix(vec3(.13,.15,.21),vec3(.99,.97,.93),uDay);if(m>3.5)k=mix(vec3(.05,.058,.085),vec3(.9,.84,.75),uDay);vec3 c=k*(.55+.45*s)*(m<.5?.8+.12*h:1.);gl_FragColor=vec4(c*uA*r,uA*r);}`
+// A body gathers grain by grain from the ground up as uGrow goes 0 to 1, as its points do.
+const MV = `precision highp float;attribute vec3 aP;attribute float aS;uniform mat4 uP,uV;varying float s,h,m;varying vec3 q;void main(){q=aP;m=floor(aS/10.+.01);s=aS-m*10.;h=aP.y;gl_Position=uP*uV*vec4(aP,1.);}`
+const MF = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying float s,h,m;varying vec3 q;uniform float uA,uDay,uGrow,uTop;uniform vec3 uC;void main(){if(uGrow<1.&&fract(sin(dot(floor(q*34.+.37),vec3(12.99,78.23,37.72)))*4375.85)>=uGrow*1.7-.7*clamp(h/uTop,0.,1.))discard;vec3 k=m<.5?uC:m<1.5?mix(vec3(.5,.54,.55),vec3(.99,.98,.94),uDay):mix(vec3(.05,.05,.045),vec3(.86,.76,.64),uDay);if(m>2.5)k=mix(vec3(.13,.15,.21),vec3(.99,.97,.93),uDay);if(m>3.5)k=mix(vec3(.05,.058,.085),vec3(.9,.84,.75),uDay);vec3 c=k*(.55+.45*s)*(m<.5?.8+.12*h:1.);gl_FragColor=vec4(c*uA,uA);}`
 
 type Look = { d: number; at: [number, number, number]; sx: number; sy: number; py: number; pit: number; yaw: number }
 /** Distance, what is looked at, and how far the picture sits from the centre: aside on a wide screen, up on a phone. */
@@ -111,6 +118,8 @@ export type Scene = {
   /** A surah was just finished: hang its star. */
   relight: () => void
   setDay: (on: boolean) => void
+  /** A copy of the scene as it stands now, by day or by night. Nothing on screen changes. */
+  picture: (day: boolean) => HTMLCanvasElement
   destroy: () => void
 }
 
@@ -144,8 +153,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const points = program(VS, FS)
   const mesh = program(MV, MF)
   const names = (p: WebGLProgram, list: string) => Object.fromEntries(list.split(' ').map((n) => [n, gl.getUniformLocation(p, n)]))
-  const U = names(points, 'uH uB uHo uS uOn uCz uTurn uDim uP uV uT uM uI uPR uK uDay uOpen uLvl')
-  const MU = names(mesh, 'uP uV uA uC uDay uEdge')
+  const U = names(points, 'uH uB uHo uS uOn uCz uTurn uDim uNear uP uV uT uM uI uPR uK uDay uOpen uLvl')
+  const MU = names(mesh, 'uP uV uA uC uDay uGrow uTop')
 
   const buffer = (d: Float32Array) => {
     const b = gl.createBuffer()!
@@ -336,7 +345,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     gl.depthMask(true)
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-    // The bodies first. Each rises from the ground, slowly, once its points have begun to gather, and sinks as they leave:
+    // The bodies first. Each gathers in grains from the ground up once its points have begun to, and scatters as they leave:
     // faded in all at once, the Kiswah's black simply appeared over the lights.
     gl.useProgram(mesh)
     attrsOff()
@@ -353,7 +362,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       const al = fade * FILL[n][day ? 3 : 2]
       const s = world(n)
       if (al < 0.02 || !s.corners || k * gathered < 0.005) continue
-      gl.uniform1f(MU.uEdge, (s.top + 0.35) * k * gathered)
+      gl.uniform1f(MU.uGrow, k * gathered)
+      gl.uniform1f(MU.uTop, s.top)
       gl.depthMask(al > 0.45)
       gl.uniform1f(MU.uA, al)
       gl.uniform3fv(MU.uC, FILL[n][day ? 1 : 0])
@@ -386,6 +396,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     gl.uniform1f(U.uOpen, open)
     gl.uniform1f(U.uTurn, turn < 1 ? (turn < 0.5 ? 2 * turn * turn : 1 - (-2 * turn + 2) ** 2 / 2) : 0)
     gl.uniform1f(U.uDim, dim)
+    // On the drive the eye does pass close to things.
+    gl.uniform1f(U.uNear, drive < 1 ? 0.01 : dist)
     gl.uniform1f(U.uLvl, 0.35)
     gl.uniform1fv(U.uH, hist)
     gl.uniform1fv(U.uB, bands)
@@ -485,6 +497,19 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     setDay: (lit) => {
       day = lit ? 1 : 0
       draw(performance.now(), true)
+    },
+    picture: (lit) => {
+      const was = day
+      day = lit ? 1 : 0
+      draw(performance.now(), true)
+      const copy = document.createElement('canvas')
+      // A little over half the sharpness: it shows for a second, moving, and is quick to encode.
+      copy.width = Math.max(1, Math.round(canvas.width * 0.6))
+      copy.height = Math.max(1, Math.round(canvas.height * 0.6))
+      copy.getContext('2d')?.drawImage(canvas, 0, 0, copy.width, copy.height)
+      day = was
+      draw(performance.now(), true)
+      return copy
     },
     destroy: () => {
       cancelAnimationFrame(raf)

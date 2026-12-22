@@ -178,6 +178,11 @@ html[data-sweep] .v2 *::before,
 html[data-sweep] .v2 *::after {
   transition: none !important;
 }
+/* One picture of the whole screen: the dock photographed by itself came out as a bare grey bar in WebKit. */
+html[data-sweep] .v2,
+html[data-sweep] .v2 * {
+  view-transition-name: none !important;
+}
 html[data-sweep]::view-transition-old(root),
 html[data-sweep]::view-transition-new(root) {
   animation: none;
