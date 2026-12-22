@@ -16,7 +16,7 @@ type Props = {
   ayahNow?: string | null
   /** Where the reading began on this page: words from here to the bubble take the read colour, the rest grey (as ReadingPage). */
   trail?: string | null
-  /** Recite and Hifz, as on the Classic page: marked words, the words shown (null: all), and a tap on a word. */
+  /** Recite and Hifz: marked words, the words shown (null: all), and a tap on a word. */
   marks?: Record<string, Mark>
   shown?: Set<string> | null
   onWord?: (key: string) => void
@@ -43,7 +43,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
   // Lines well short of the widest (a surah's last line, the opening pages) sit centred, as printed.
   const [short, setShort] = useState<number[]>([])
   const [bubble, setBubble] = useState<{ x: number; y: number; w: number; h: number; jump: number; jumped: boolean } | null>(null)
-  // The read colour of the Classic page, here as a palette: the V4 letters are colour glyphs that CSS colour cannot reach.
+  // The read colour, as a palette: the V4 letters are colour glyphs that CSS colour cannot reach.
   const readInk = tone === 'dark' ? '#b7b8f4' : '#3140b0'
   const order = useMemo(
     () => new Map((data?.page.rows ?? []).flatMap((r) => (r.kind === 'words' ? r.words : [])).filter((w) => w.k).map((w, i) => [w.k!, i])),
@@ -101,7 +101,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
     return () => ro.disconnect()
   }, [data])
 
-  // The same glass bubble as the Classic page, sized from the word's ink and centred on it.
+  // The glass bubble, sized from the word's ink and centred on it.
   useLayoutEffect(() => {
     const root = box.current
     const el = current && fs && root ? root.querySelector<HTMLElement>(`[data-k="${current}"]`) : null

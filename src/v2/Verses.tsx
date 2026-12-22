@@ -34,6 +34,7 @@ export const Verses = memo(function Verses({
   ayahNow = null,
   onWord,
   meaning = '',
+  cue = false,
   text: given,
   onMenu,
   heading,
@@ -47,6 +48,8 @@ export const Verses = memo(function Verses({
   onWord?: (key: string) => void
   /** A translation's id; empty for none. */
   meaning?: string
+  /** The meaning stays in view while its ayah is hidden. */
+  cue?: boolean
   /** The translation's text when the screen has already loaded it. */
   text?: TranslationText | null
   /** Shows each ayah's reference and a menu button above it. `low`: it was tapped in the lower half of the screen. */
@@ -121,7 +124,7 @@ export const Verses = memo(function Verses({
               {arabicDigits(x.a)}
             </span>
           </p>
-          {text?.[x.s]?.[x.a - 1] && !(shown && x.w.some(([, k]) => !shown.has(k))) && (
+          {text?.[x.s]?.[x.a - 1] && (cue || !(shown && x.w.some(([, k]) => !shown.has(k)))) && (
             <p className="vs-tr" lang={lang} dir="auto">
               {text[x.s][x.a - 1]}
             </p>

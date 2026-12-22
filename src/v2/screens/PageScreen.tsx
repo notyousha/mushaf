@@ -6,7 +6,6 @@ import { tintEdge, useTheme } from '../theme'
 import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
-import { ReadingPage } from '../ReadingPage'
 import { QfPage } from '../QfPage'
 import { PAGES, SCRIPTS, loadQf, qfPageOf, setScript, useScript, type QfPage as QfData } from '../qf'
 import { toggleBookmark, useBookmarks } from '../bookmarks'
@@ -30,8 +29,6 @@ import { haptic, publishChrome } from '../../native/shell'
 
 export type Mode = 'read' | 'recite' | 'hifz'
 
-const SIZE_KEY = lsKey('v2-quran-size')
-const SIZES = [20, 22, 24]
 const COLOURS_KEY = lsKey('v2-mistake-colours')
 /** Where the reader last recited or practised, for Home's "Continue reciting". */
 export const LAST_PRACTICE_KEY = lsKey('v2-last-practice')
@@ -111,7 +108,6 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const page = scrolled ?? opened
   const [layout, setLayout] = useState<Layout | null>(null)
   const [timings, setTimings] = useState<Timings | null>(null)
-  const [size, setSize] = useState(() => Number(localStorage.getItem(SIZE_KEY)) || 20)
   const marked = useBookmarks()
   const [goTo, setGoTo] = useState(false)
   // Never chosen: follow the phone's light or dark setting. Reading, Recite and Hifz all share the one paper.
@@ -126,14 +122,11 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
 
   const [panel, setPanel] = useState<'closed' | 'open' | 'closing'>('closed')
   const closePanel = () => setPanel((p) => (p === 'open' ? 'closing' : p))
-  const pickSize = (n: number) => {
-    localStorage.setItem(SIZE_KEY, String(n))
-    setSize(n)
-  }
   const [shown, setShown] = useState<Set<string>>(() => new Set())
   const reader = useReader()
-  /** Ayahs with their meaning, in the Mushaf only: Recite and Hifz keep the printed page. */
-  const tv = mode === 'read' && reader.view === 'translation'
+  /** Ayahs with their meaning: one long scroll in the Mushaf (`tv`), this page's ayahs in Recite and Hifz. */
+  const translated = reader.view === 'translation'
+  const tv = mode === 'read' && translated
   const meaning = meaningOf(reader.meaning, useLang())
   const pageEl = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -157,9 +150,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     readInOrder(page)
     if (partner) readInOrder(Math.max(page, partner))
   }, [mode, page, partner])
-  const partnerLines = partner >= 1 && partner <= 604 ? (layout?.pages[partner - 1] ?? null) : null
 
-  // The script the Mushaf is read in. The King Fahd faces load online; a page that cannot load shows the app's own.
+  // The script the Mushaf is read in. The faces load online; a page that cannot load shows its ayahs large, from the app's own text.
   const script = useScript()
   const [qfFail, setQfFail] = useState(false)
   useEffect(() => setQfFail(false), [script, page])
@@ -170,7 +162,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     addEventListener('online', on)
     return () => removeEventListener('online', on)
   }, [])
-  const qfEd = script !== 'amiri' && !tv && !qfFail ? (script === 'indopak' ? 'indopak' : 'v4') : null
+  const qfEd = !tv && !qfFail ? (script === 'indopak' ? 'indopak' : 'v4') : null
   // IndoPak paginates in 610 pages: it keeps its own page, and the app's page follows the ayah at its top.
   const [ip, setIp] = useState<number | null>(null)
   const ipPin = useRef<{ ip: number; page: number } | null>(null)
@@ -190,7 +182,6 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       live = false
     }
   }, [qfEd, topAyah, page])
-  const basmala = useMemo(() => (layout ? layout.pages[0].flatMap((l) => l.w).filter((w) => w[1]?.startsWith('1:1:')).map((w) => w[0]) : []), [layout])
   // The words on the page shown, line by line: the King Fahd print's own on its page (37 of its pages break differently
   // from our layout), so Recite, Hifz and following expect exactly the words in front of the reader.
   const [qfData, setQfData] = useState<QfData | null>(null)
@@ -214,6 +205,10 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     [qfEd, qfData, qfN, lines],
   )
   const keys = useMemo(() => keyLines?.flat() ?? [], [keyLines])
+  /** As ayahs in large type: chosen, or with their meaning while practising, or because the print could not load. */
+  const large = !tv && (reader.view === 'verses' || translated || qfFail)
+  /** The page across the spine, in the numbering of the print shown. Both prints open with 1 on the right and 2 on the left. */
+  const facing = !spread || large || !qfN ? 0 : qfEd === 'indopak' ? (qfN % 2 ? qfN + 1 : qfN - 1) : partner
   const pageOf = useCallback((k: string) => pageForKey(k).then((p) => (qfEd === 'v4' && p ? qfPageOf('v4', k, p) : p)), [qfEd])
   const firstSurah = keys.length ? Number(keys[0].split(':')[0]) : null
   const lastSurah = keys.length ? Number(keys[keys.length - 1].split(':')[0]) : null
@@ -238,9 +233,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     const at = lastAtOrBefore(scheduleAt, fine)
     current = at >= 0 ? schedule[at].key : null
   }
-  // A tap on a word while its recitation is followed: play from that word. The bubble jumps there rather than
-  // gliding from the word it was on (`leap`), and the seek lands just past the word's start (follow.ts).
-  const [leap, setLeap] = useState(0)
+  // A tap on a word while its recitation is followed: play from that word; the seek lands just past its start (follow.ts).
   const startOf = useMemo(() => new Map(schedule.map((x) => [x.key, x.at])), [schedule])
   // A recitation timed per ayah (the most there is for most reciters, and all the Taraweeh we align): the ayah
   // being recited is coloured instead of a word being boxed.
@@ -426,7 +419,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   // Page turning: swipe as in a printed mushaf (the next page lies to the left), or arrow keys.
   const turn = (d: number) => {
     if (qfEd === 'indopak' && ip) {
-      const n = Math.min(PAGES.indopak, Math.max(1, ip + d))
+      const n = Math.min(PAGES.indopak, Math.max(1, facing ? (ip % 2 ? ip : ip - 1) + d * 2 : ip + d))
       if (n !== ip) goIp(n)
       if (mode === 'read' && followKey && player.playing) setDetached(true)
       return
@@ -463,11 +456,11 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     (away && `You are reciting ${meta(away.s).nameEn} ${away.s}:${away.a}, not this page. Go back to the marked word, or turn to that page.`) ||
     ''
   const verses = useMemo(() => {
-    if (reader.view !== 'verses' || !layout) return null
+    if (!large || !layout) return null
     // The words of the page shown, from our layout: the King Fahd and IndoPak prints break some pages a line or more away.
     const want = new Set(keys)
     return versesOf(layout.pages.slice(Math.max(0, page - 3), page + 2).flat()).map((x) => ({ ...x, w: x.w.filter(([, k]) => want.has(k)) })).filter((x) => x.w.length)
-  }, [reader.view, layout, keys, page])
+  }, [large, layout, keys, page])
   const dim = PAPERS.find((x) => x.id === paper)!.dim
 
   // The counts under the page: this page live, the session's other pages as they were left.
@@ -658,6 +651,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     [marks, mode, passage, pageSurahs, follow],
   )
   useEffect(() => setZoom(null), [page, mode])
+  const { ink, bg } = PAPERS.find((x) => x.id === paper)!
+  const print = { ed: qfEd ?? 'v4', tajweed: script === 'tajweed', tone: dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light', ink, bg, current, ayahNow, onFail: onQfFail } as const
 
   return (
     <div className={`pg rd pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}${reader.focus ? ' rd-focus' : ''}`} data-paper={paper}>
@@ -685,7 +680,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
             <b>{name}</b>
             <span>
               {(follows || ayahNow) && <i className="pg-live" />}
-              {partnerLines ? `Pages ${Math.min(page, partner)}–${Math.max(page, partner)}` : tv ? `${t('Page {n}', { n: page })} · ${t('Juz {n}', { n: juzOfPage(page) })}` : t('Page {n}', { n: shownPage })}
+              {facing && qfN ? `Pages ${Math.min(qfN, facing)}–${Math.max(qfN, facing)}` : tv ? `${t('Page {n}', { n: page })} · ${t('Juz {n}', { n: juzOfPage(page) })}` : t('Page {n}', { n: shownPage })}
               {(follows || ayahNow) && !tv ? ` · ${player.now!.reciter.nameEn}` : ''}
             </span>
           </button>
@@ -739,9 +734,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       )}
       <div
         ref={pageEl}
-        className={`rd-page pg-page${partnerLines && !verses ? ' pg-spread' : ''}`}
-        dir={partnerLines && !verses ? 'rtl' : undefined}
-        style={partnerLines && !verses ? { flexDirection: page % 2 ? 'row' : 'row-reverse' } : undefined}
+        className={`rd-page pg-page${facing ? ' pg-spread' : ''}${trail ? ' pg-follow' : ''}`}
+        dir={facing ? 'rtl' : undefined}
+        style={facing ? { flexDirection: qfN! % 2 ? 'row' : 'row-reverse' } : undefined}
         onPointerDown={(e) => {
           swipe.current = { x: e.clientX, y: e.clientY }
           wasBusy.current = panel === 'open' || !!why || !!ayah || !!zoom
@@ -789,7 +784,6 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
               setZoom(null)
               clearTimeout(bareTimer.current)
               player.seek(seekFor(startOf.get(k)!))
-              setLeap((n) => n + 1)
               if (!player.playing) player.toggle()
             } else {
               lastTap.current = k ? { k, t } : null
@@ -824,74 +818,16 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
             shown={peek ? null : shownAll}
             current={current}
             ayahNow={ayahNow}
-            meaning={reader.meaning}
+            meaning={translated ? meaning : reader.view === 'verses' ? reader.meaning : ''}
+            // In Hifz the meaning is the cue the ayah is recalled from, so it stays while the words are hidden.
+            cue={translated}
             heading={(n) => `Surah ${meta(n).nameEn}`}
             onWord={mode === 'read' ? undefined : onWord}
           />
         )}
-        {!verses && lines && qfEd && (qfEd === 'v4' || ip) && (
-          <QfPage
-            ed={qfEd}
-            n={qfEd === 'indopak' ? (ip ?? 0) : page}
-            tajweed={script === 'tajweed'}
-            tone={dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light'}
-            ink={PAPERS.find((x) => x.id === paper)!.ink}
-            bg={PAPERS.find((x) => x.id === paper)!.bg}
-            current={current}
-            ayahNow={ayahNow}
-            trail={trail}
-            marks={pageMarks}
-            shown={peek ? null : shownAll}
-            onWord={mode === 'read' ? undefined : onWord}
-            onFail={onQfFail}
-          />
-        )}
-        {!verses && lines && qfEd === 'v4' && partnerLines && partner >= 1 && partner <= 604 && (
-          <QfPage
-            ed="v4"
-            n={partner}
-            tajweed={script === 'tajweed'}
-            tone={dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light'}
-            ink={PAPERS.find((x) => x.id === paper)!.ink}
-            bg={PAPERS.find((x) => x.id === paper)!.bg}
-            current={current}
-            ayahNow={ayahNow}
-            onFail={onQfFail}
-          />
-        )}
-        {!verses && !tv && lines && !qfEd && (
-          <ReadingPage
-            key={`${page}-${size}`}
-            page={lines}
-            basmala={basmala}
-            ayahNow={ayahNow}
-            current={current}
-            marks={pageMarks}
-            shown={peek ? null : shownAll}
-            night={night}
-            base={size}
-            // The short glide everywhere: the reader asked for the bubble to land as the word is heard.
-            quick
-            leap={leap}
-            trail={trail}
-            onWord={mode === 'read' ? undefined : onWord}
-          />
-        )}
-        {!verses && lines && partnerLines && !qfEd && (
-          <ReadingPage
-            key={`${partner}-${size}`}
-            page={partnerLines}
-            basmala={basmala}
-            ayahNow={ayahNow}
-            current={current}
-            shown={null}
-            night={night}
-            base={size}
-            quick
-            // The trail belongs to the page it began on; the partner page only shows the word being read, if it is there.
-            trail={current && partnerLines.some((l) => l.w.some((w) => w[1] === current)) ? (partnerLines.flatMap((l) => l.w).find((w) => w[1]?.startsWith(`${current.split(':')[0]}:`))?.[1] ?? current) : null}
-          />
-        )}
+        {/* Keyed by page, so when the recitation crosses the spine the two pages swap roles without loading again. */}
+        {!verses && qfEd && !!qfN && <QfPage key={`${qfEd}-${qfN}`} n={qfN} {...print} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={mode === 'read' ? undefined : onWord} />}
+        {!!facing && qfEd && <QfPage key={`${qfEd}-${facing}`} n={facing} {...print} />}
       </div>
 
       {why
@@ -1039,32 +975,29 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           aria-label="Page colour and text size"
           onAnimationEnd={() => panel === 'closing' && setPanel('closed')}
         >
-          <div className={`rd-two${mode === 'read' ? ' three' : ''}`} role="group" aria-label="View">
-            <button aria-pressed={reader.view !== 'verses' && !tv} onClick={() => setReader({ view: 'page' })}>
+          <div className="rd-two three" role="group" aria-label="View">
+            <button aria-pressed={reader.view === 'page'} onClick={() => setReader({ view: 'page' })}>
               {t('Printed page')}
             </button>
             <button aria-pressed={reader.view === 'verses'} onClick={() => setReader({ view: 'verses' })}>
               {t('Large ayahs')}
             </button>
-            {mode === 'read' && (
-              <button aria-pressed={tv} onClick={() => setReader({ view: 'translation' })}>
-                {t('Translation')}
-              </button>
-            )}
+            <button aria-pressed={translated} onClick={() => setReader({ view: 'translation' })}>
+              {t('Translation')}
+            </button>
           </div>
-          {reader.view !== 'verses' && !tv && (
+          {reader.view === 'page' && (
             <div className="pg-scripts" role="group" aria-label="Script">
               {SCRIPTS.map((x) => (
                 <button key={x.id} className="press" aria-pressed={script === x.id} onClick={() => setScript(x.id)}>
                   {x.label}
                 </button>
               ))}
-              {script !== 'amiri' && <p className="pg-credit">Quran fonts and page data provided by the Quran Foundation. With no internet, the Classic page shows instead.</p>}
+              <p className="pg-credit">Quran fonts and page data provided by the Quran Foundation. With no internet, the page shows as Large ayahs.</p>
             </div>
           )}
-          {/* The printed pages (King Fahd, Tajweed, IndoPak) are sized to fill the screen whole, so a size
-              control there would do nothing; only Classic reflows. Two testers found the dead buttons. */}
-          {reader.view === 'verses' || tv ? (
+          {/* The printed pages are sized to fill the screen whole, so a size control there would do nothing. */}
+          {reader.view !== 'page' ? (
             <>
               <div className="pg-pop-size">
                 <button className="press" style={{ fontSize: 16 }} disabled={reader.verseSize === VERSE_SIZES[0]} onClick={() => setReader({ verseSize: VERSE_SIZES[VERSE_SIZES.indexOf(reader.verseSize) - 1] })} aria-label="Smaller text">
@@ -1081,8 +1014,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
               </div>
               <label className="rd-row">
                 {t('Meaning')}
-                <select value={tv ? meaning : reader.meaning} onChange={(e) => setReader({ meaning: e.target.value })}>
-                  {!tv && <option value="">{t('Off')}</option>}
+                <select value={translated ? meaning : reader.meaning} onChange={(e) => setReader({ meaning: e.target.value })}>
+                  {!translated && <option value="">{t('Off')}</option>}
                   {TRANSLATIONS.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.name}
@@ -1091,27 +1024,13 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
                 </select>
               </label>
             </>
-          ) : qfEd ? (
+          ) : (
             <p className="pg-credit pg-size-note">
               The printed page always fills the screen.{' '}
               <button className="pg-size-go press" onClick={() => setReader({ view: 'verses' })}>
                 For larger text, use Large ayahs
               </button>
             </p>
-          ) : (
-          <div className="pg-pop-size">
-            <button className="press" style={{ fontSize: 16 }} disabled={size === SIZES[0]} onClick={() => pickSize(SIZES[SIZES.indexOf(size) - 1])} aria-label="Smaller text">
-              A
-            </button>
-            <span className="pg-pop-dots" aria-label={`Text size ${SIZES.indexOf(size) + 1} of ${SIZES.length}`}>
-              {SIZES.map((n) => (
-                <i key={n} className={n === size ? 'on' : ''} />
-              ))}
-            </span>
-            <button className="press" style={{ fontSize: 24 }} disabled={size === SIZES[SIZES.length - 1]} onClick={() => pickSize(SIZES[SIZES.indexOf(size) + 1])} aria-label="Larger text">
-              A
-            </button>
-          </div>
           )}
           <div className="rd-row">
             <span id="rd-focus">{t('Dim all but the line being read')}</span>

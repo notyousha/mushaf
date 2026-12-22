@@ -3852,3 +3852,62 @@ html[data-v2-theme='light'] .sh-sheet.g {
   font: 500 15px var(--font-ui);
   text-align: center;
 }
+
+/* A computer's window. The screens were laid out for 1120 px and sat in the middle of a monitor with a third of it empty:
+   they now take the window, and grow with it, type and pictures alike. The mushaf page sizes itself. */
+@media (min-width: 1200px) {
+  .shell.docked:not(.on-page) .sh-main {
+    max-width: 1440px;
+  }
+  .shell.docked:not(.on-page) .hr-in {
+    max-width: none;
+  }
+}
+@media (min-width: 1500px) {
+  .shell.docked:not(.on-page) .sh-main {
+    zoom: 1.15;
+  }
+}
+@media (min-width: 1800px) {
+  .shell.docked:not(.on-page) .sh-main {
+    zoom: 1.25;
+  }
+}
+@media (min-width: 2400px) {
+  .shell.docked:not(.on-page) .sh-main {
+    zoom: 1.6;
+  }
+}
+/* The player: the artwork on one side, what is being recited and its controls on the other. */
+@media (min-width: 1100px) and (min-height: 560px) {
+  .pl:not(.pl-empty) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto auto minmax(0, 0.35fr) / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 5vw;
+    padding-inline: 5vw;
+  }
+  .pl-top {
+    grid-column: 1 / -1;
+  }
+  .pl:not(.pl-empty) > .pl-art {
+    grid-area: 2 / 1 / -1 / 2;
+    place-self: center;
+    width: min(38vw, 64svh);
+    margin: 0;
+  }
+  .pl > .pl-ayah {
+    grid-area: 2 / 2;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .pl > .pl-body {
+    grid-area: 3 / 2;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+  .pl > .pl-bar {
+    grid-area: 4 / 2;
+    width: 100%;
+    max-width: 564px;
+  }
+}

@@ -7,16 +7,16 @@ import { lsKey } from '../storage/ns'
  * Online only, for now: the word data and fonts load from the Quran Foundation's API and CDN each time
  * (their Developer Terms allow it; caching or bundling the fonts needs a Developer Console account,
  * which the owner will set up). Nothing here is stored by the app; the browser keeps what the CDN's own
- * headers allow. When a page cannot load, the reader falls back to the app's own Amiri page.
+ * headers allow. When a page cannot load, the reader shows its ayahs large, from the app's own text.
  */
 
-export type Script = 'amiri' | 'kfgqpc' | 'tajweed' | 'indopak'
+export type Script = 'kfgqpc' | 'tajweed' | 'indopak'
 export const SCRIPTS: { id: Script; label: string }[] = [
   { id: 'kfgqpc', label: 'King Fahd' },
   { id: 'tajweed', label: 'Tajweed' },
   { id: 'indopak', label: 'IndoPak' },
-  { id: 'amiri', label: 'Classic' },
 ]
+// 'amiri' may still be stored: the Classic page, removed at the owner's request. It reads as King Fahd.
 const SCRIPT_KEY = lsKey('v2-script')
 const listeners = new Set<() => void>()
 export const scriptNow = (): Script => (SCRIPTS.find((s) => s.id === localStorage.getItem(SCRIPT_KEY))?.id ?? 'kfgqpc')
@@ -31,7 +31,7 @@ export const useScript = () =>
     () => 'kfgqpc' as Script,
   )
 
-/** A connection that hangs is as good as none: after nine seconds the app's own page shows instead. */
+/** A connection that hangs is as good as none: after nine seconds the large ayahs show instead. */
 const SOON = (): RequestInit => (typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? { signal: AbortSignal.timeout(9000) } : {})
 const API = 'https://api.qurancdn.com/api/qdc'
 const FONTS = 'https://verses.quran.foundation/fonts/quran'

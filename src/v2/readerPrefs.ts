@@ -13,7 +13,7 @@ export type ReaderPrefs = {
   meaning: string
 }
 export const VERSE_SIZES = [26, 30, 34, 40, 48]
-/** The mushaf page's colour, and the Classic page's type size: read by PageScreen when it opens. */
+/** The mushaf page's colour: read by PageScreen when it opens. */
 export const PAPER_KEY = lsKey('v2-paper')
 export const PAPERS = [
   { id: 'white', label: 'White', bg: '#ffffff', ink: '#141210', dim: false },

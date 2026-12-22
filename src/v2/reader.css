@@ -35,7 +35,7 @@ html.is-native .rd.pg-mode-read {
   align-items: center;
   gap: 4px;
   width: 100%;
-  max-width: 1180px;
+  max-width: 1560px;
   margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + 4px) 6px 2px;
   box-sizing: border-box;
@@ -169,7 +169,7 @@ html.is-native .rd.pg-mode-read {
   padding: 0 8px;
 }
 .rd .rd-page.pg-spread {
-  max-width: 1240px;
+  max-width: 1560px;
   padding: 2px clamp(12px, 2.5vw, 40px) 8px;
 }
 .rd .rd-page.pg-spread > .rp {
@@ -185,6 +185,17 @@ html.is-native .rd.pg-mode-read {
 }
 .rd-focus .vs:has(.on) > .vs-ayah:not(.on) {
   opacity: 0.32;
+}
+
+/* An open mushaf dims as one: the facing page waits with the lines around the one being read. */
+.pg-spread > .qf {
+  transition: opacity 320ms ease;
+}
+.pg-spread.pg-follow > .qf:not(:has([data-now])) {
+  opacity: 0.46;
+}
+.rd-focus .pg-spread:has([data-now]) > .qf:not(:has([data-now])) {
+  opacity: 0.3;
 }
 
 /* Ayah by ayah, large */
@@ -630,4 +641,11 @@ html .v2.shell.on-page:has(.pg-dim) .sh-dock.g {
 }
 .shell.on-page:has(.pg-dim) .sh-dock .dock-lens {
   background: rgba(255, 255, 255, 0.13);
+}
+/* A computer's window: the ayahs and their meaning take a wider measure. */
+@media (min-width: 1200px) {
+  .vs,
+  .tv {
+    max-width: 1000px;
+  }
 }

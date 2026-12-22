@@ -1,0 +1,32 @@
+name: Look
+
+# Stills of the wide layout and the reader, with measurements in the log. Quick: one browser.
+on:
+  push:
+    branches: [rebuild]
+    paths: ['src/v2/**', 'src/pwa.ts', 'index.html', 'scripts/look.mjs', '.github/workflows/look.yml']
+  workflow_dispatch:
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      - run: node scripts/look.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: look
+          path: look/
+          retention-days: 14

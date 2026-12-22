@@ -67,7 +67,7 @@ export function OfflineReading() {
         )}
       </div>
       <div className="st-row">
-        <span className="st-note">{t('The King Fahd and IndoPak prints need the internet. Without it, the same page opens in the Classic script.')}</span>
+        <span className="st-note">{t('The printed pages need the internet. Without it, the same page opens as Large ayahs.')}</span>
       </div>
     </>
   )
