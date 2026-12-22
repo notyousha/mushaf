@@ -35,7 +35,7 @@ float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),sat=smoothstep(.16,.4,hi
 if(gg.x>.5&&gg.x<1.5)b*=1.+uS*uOn*(.25+1.1*sat);
 if(gg.x>4.5&&gg.x<5.5)b*=1.+uOn*(2.2*smoothstep(.12,-.05,gg.z-uS*1.05)-.25);
 if(gg.x>5.5)b*=mix(1.,.35+1.9*band(gg.z),uOn);
-b*=1.+ht*2.;
+b*=1.+ht*1.4;
 vec3 ink=mix(vec3(.2,.165,.115),c.rgb*vec3(.66,.56,.42),sat);
 if(c.b>c.r+.15)ink=c.rgb*vec3(.32,.42,.62);
 vC=vec4(mix(c.rgb,ink,uDay),mix(b,min(1.,b*(du>.5?.5:1.45)),uDay));}`
@@ -51,7 +51,7 @@ type Look = { d: number; at: [number, number, number]; sx: number; sy: number; p
 const LOOK: Record<World, Look> = {
   mk: { d: 9.7, at: [0.1, 1, 0], sx: 0.4, sy: 0.08, py: 0.14, pit: 15, yaw: -24 },
   md: { d: 10.6, at: [0.25, 2.1, -2.6], sx: 0.36, sy: -0.02, py: 0.04, pit: 9, yaw: 5 },
-  st: { d: 9.6, at: [0, 1.2, 0], sx: 0.4, sy: 0.06, py: 0.12, pit: 25, yaw: 12 },
+  st: { d: 9.6, at: [0, 1.2, 0], sx: 0.4, sy: 0.06, py: 0.02, pit: 25, yaw: 12 },
 }
 /** The bodies' own colour by night and by day, and how solid they are by each. The mushaf's pages are paper by day, light by night. */
 const FILL: Record<World, [number[], number[], number, number]> = {

@@ -38,7 +38,7 @@ import { isPrayer, prayerName } from '../salah'
 import type { Scene } from '../scene'
 import { prayerPulse, type World } from '../sceneGeometry'
 import { Face, PrayerIcon, dayShort, useCity, usePlayRec } from './Haramain'
-import { usePhotos } from './Find'
+import { readPlayed, usePhotos } from './Find'
 import { fmt, meta, Name, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
 import { LAST_READ_KEY } from './PageScreen'
 import { Rings } from './Rings'
@@ -244,9 +244,12 @@ function Moon({ phase }: { phase: number }) {
   )
 }
 
-/** The reciters of the studio tab: Home's own six first, then the imams of the two mosques, then everyone else. */
+/** The reciters of the studio tab: the last ones played, Home's own six, the imams of the two mosques, then everyone else. */
 function studioOf(reciters: Reciter[]): Reciter[] {
+  const played = readPlayed()
   const rank = (r: Reciter) => {
+    const p = played.indexOf(r.id)
+    if (p >= 0) return p - 50
     const i = HOME_RECITERS.indexOf(r.id)
     return i >= 0 ? i : profileOfReciter(r.id) ? 100 : 200
   }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ringAt } from '../src/v2/screens/Rings'
 import { FPS, bytesFor, fft, measure, tagLength } from '../src/v2/listen'
 import { localTime, moonPhase, secondsTo, skyOf } from '../src/v2/haramain'
 import { DOMEP, G, STRIDE, body, buildWorld, prayerPulse, type World } from '../src/v2/sceneGeometry'
@@ -115,5 +116,14 @@ describe('the sky over the scene', () => {
     expect(localTime(17 * 60 + 40, 300)).toBe('09:40')
     expect(localTime(60, 300)).toBe('17:00')
     expect(localTime(60, -180)).toBeNull()
+  })
+})
+
+describe('the Taraweeh rings', () => {
+  it('finds the ring under a finger: the centre is the oldest year, the rim the newest', () => {
+    expect(ringAt(0, 0, 34)).toBe(0)
+    expect(ringAt(0, 1, 34)).toBe(33)
+    expect(ringAt(-3, 0, 34)).toBe(33)
+    expect(ringAt(0.58, 0, 34)).toBe(17)
   })
 })

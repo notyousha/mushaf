@@ -40,3 +40,11 @@ Not done, for the owner: Makkah 1443 stays withheld. Mecca1443 matches the Madin
 - Madinah 1441's data came from the trtel item since 9 Dec, but the app still built `Nabawi1441` URLs (the Makkah audio). It now goes through the Worker, whose ITEM_OVERRIDES already serves the trtel item (checked: 206, 39,954,815 bytes for Al-Baqarah).
 - The Worker's `haram` skip list no longer names 1443: `/haram/1443/{n}.mp3` serves MakkahTaraweeh1443 through `ITEM_OVERRIDES` (deployed 10 Dec). The app still streams that year directly from archive.org.
 - YouTube was not used: ripping it breaks YouTube's terms, and the app needs plain MP3 files on Range-capable hosts.
+
+## 21 Dec 2026: the owner's seven picks and the 100 ideas
+
+Chosen from the prototypes: Home opens as an open sky; the scene arrives ring by ring; the studio scene is an open mushaf on its stand; the Taraweeh archive is rings, one a year; Continue is the surah's name filling up; prayer times are five arches; the panels are one large and four small. All 100 ideas were ticked: state in IDEAS.md.
+
+- Studio recordings are a third choice beside Makkah and Madinah on Home. It is stored apart (`v2-home-studio`), so the shared mosque setting is unchanged.
+- The scene hears the recitation by fetching and measuring 20 seconds of the playing file at a time (`listen.ts`), not by routing the player through Web Audio. Data Saver turns it off. Files that cannot be read leave the scene calm; nothing is made up.
+- Cairo is for Arabic names and headings only. Quran text and its ayah numbers keep their faces.

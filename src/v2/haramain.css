@@ -1048,7 +1048,7 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   background: linear-gradient(transparent 48%, var(--ground) 86%);
 }
 .hs-words {
-  max-width: 560px;
+  max-width: 620px;
 }
 .hs-pick {
   display: flex;
@@ -1528,10 +1528,47 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
 .rg-rings {
   display: block;
   width: 100%;
-  aspect-ratio: 1.45;
-  color: var(--ink);
+  height: auto;
+  overflow: visible;
+  /* Further off is fainter. */
+  mask-image: linear-gradient(#0008, #000 75%);
   cursor: pointer;
   touch-action: pan-y;
+}
+/* Each ring is a dotted line: dashes of no length with round ends. */
+.rg-rings ellipse {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 2.9;
+  opacity: 0.42;
+  transition:
+    stroke 0.3s,
+    stroke-width 0.35s var(--ease),
+    opacity 0.3s,
+    translate 0.45s var(--ease);
+}
+.rg-rings .off {
+  opacity: 0.12;
+}
+/* No recording of that year. */
+.rg-rings .gone {
+  stroke-dasharray: 0.01 8.7;
+  opacity: 0.3;
+}
+.rg-rings .on {
+  stroke: var(--tint);
+  stroke-width: 2.5;
+  stroke-dasharray: 0.01 4.35;
+  opacity: 1;
+  translate: 0 -5px;
+  animation: rg-spin 40s linear infinite;
+}
+@keyframes rg-spin {
+  to {
+    stroke-dashoffset: -436;
+  }
 }
 .rg-num {
   display: flex;

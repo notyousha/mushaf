@@ -1,5 +1,18 @@
 # Progress
 
+## 22 December: Home redesigned to the owner's picks
+
+**Built** (branch `rebuild`, not `master`)
+- New scene (`scene.ts`, `sceneGeometry.ts`): Kaaba, Green Dome on its white base, open mushaf. It answers the reciter's voice, on iPhone too in WebKit.
+- Home: three-way switch, name that fills, five arches, large and small panels, Taraweeh rings, studio reciters. Rings also in the Library's mosque tabs.
+- Sky, moon phase and last-ten-minutes seconds follow the mosque's real time.
+- Fixed: dock labels too pale by day, the next ayah's letters cut off in the player, a name off-centre in small round avatars, a blank Home without WebGL (still pictures in `public/scene-*.webp`).
+
+**Not done**
+- IDEAS.md lists the ideas still part done or not started.
+- Known faults left: Recite shows 100% before reciting; mosque names differ between screens; Listen opens a page titled Library; the surah page has no back link; the desktop player is sparse.
+- Nothing was checked on a real phone. Frame rate, sound reaction and heat need a real iPhone and a cheap Android.
+
 ## Morning summary for the owner (night of 21 to 22 December)
 
 **Built overnight**
