@@ -68,7 +68,8 @@
   place-items: center;
   min-width: 30px;
   height: 34px;
-  font-family: var(--font-ar);
+  /* The ayah number stands in the Quran text: the text's own face. */
+  font-family: 'Amiri', 'Traditional Arabic', serif;
   font-size: 12.5px;
   line-height: 1;
   color: var(--paper-mark);

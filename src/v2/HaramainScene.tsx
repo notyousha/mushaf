@@ -1,60 +1,92 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { listener } from './listen'
 import { mountScene, type Scene } from './scene'
+import type { World } from './sceneGeometry'
 import type { Player } from './screens/common'
 import { useTheme } from './theme'
 
 /**
- * The Haramain scene behind a hero or a card (scene.ts). Where WebGL is missing it draws nothing and the
- * page's own gradient shows. Still, one frame, under Reduce Motion and on cards.
+ * The live scene behind a hero or a card (scene.ts). Where WebGL is missing it shows a still picture of the same
+ * scene. One frame, no motion, under Reduce Motion.
  *
- * Given the player, the hero answers the recitation: with its real level and beats when the audio comes from
- * our own Worker (listen.ts explains the copy it reads), and otherwise only with the fact that it is playing.
+ * Given the player, the scene answers the recitation with its real loudness and pitch (listen.ts).
  */
-export function HaramainScene({ city, place, player, pulse, lift, day: lit }: { city: 'mk' | 'md'; place: 'hero' | 'card'; player?: Player; pulse?: (t: number) => number; lift?: number; /** Lit by day or night regardless of the theme (a recording's own prayer time). */ day?: boolean }) {
+export function HaramainScene({
+  world,
+  place,
+  player,
+  pulse,
+  shade,
+  drop,
+  day: lit,
+  handle,
+}: {
+  world: World
+  place: 'hero' | 'card'
+  player?: Player
+  pulse?: (t: number) => number
+  shade?: () => boolean
+  drop?: number
+  /** Lit by day or night regardless of the theme (a recording's own prayer time). */
+  day?: boolean
+  /** For a finger that drags the scene from one place to the next. */
+  handle?: RefObject<Scene | null>
+}) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
-  const live = useRef({ player, pulse })
-  live.current = { player, pulse }
-  const first = useRef(city)
+  const live = useRef({ player, pulse, shade })
+  live.current = { player, pulse, shade }
+  const first = useRef(world)
   const theme = useTheme() === 'light'
   const day = lit ?? theme
   const firstDay = useRef(day)
+  const [picture, setPicture] = useState(false)
 
   useEffect(() => {
     if (!host.current) return
-    const still = place === 'card' || matchMedia('(prefers-reduced-motion: reduce)').matches
-    const ear = place === 'hero' ? listener() : null
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const ear = still ? null : listener()
     try {
       scene.current = mountScene(host.current, {
-        city: first.current,
+        world: first.current,
         day: firstDay.current,
-        lift,
+        drop,
         still,
         place,
         sound: ear
           ? {
-              read: (dt) => {
+              read: () => {
                 const p = live.current.player
                 const playing = !!p?.playing
-                return { playing, ...ear.read(p?.now?.view.url, playing, p?.clock() ?? 0, p?.rate ?? 1, dt) }
+                return { playing, ...ear.read(p?.now?.view.url, playing, p?.clock() ?? 0, p?.time.d ?? 0) }
               },
-              rest: ear.rest,
+              rest: () => {},
             }
           : undefined,
         pulse: (t) => live.current.pulse?.(t) ?? 0,
+        shade: () => live.current.shade?.() ?? true,
       })
     } catch (e) {
       console.warn('Haramain scene', e)
     }
+    setPicture(!scene.current)
+    if (handle) handle.current = scene.current
     return () => {
       scene.current?.destroy()
       scene.current = null
+      if (handle) handle.current = null
       ear?.close()
     }
-  }, [place])
-  useEffect(() => scene.current?.setCity(city), [city])
+  }, [place, handle])
+  useEffect(() => scene.current?.setWorld(world), [world])
   useEffect(() => scene.current?.setDay(day), [day])
 
-  return <div ref={host} className={`hr-scene hr-scene-${place}`} aria-hidden="true" />
+  return (
+    <div
+      ref={host}
+      className={`hr-scene hr-scene-${place}${picture ? ' hr-scene-still' : ''}`}
+      style={picture ? { backgroundImage: `url(${import.meta.env.BASE_URL}scene-${world}-${day ? 'day' : 'night'}.webp)` } : undefined}
+      aria-hidden="true"
+    />
+  )
 }

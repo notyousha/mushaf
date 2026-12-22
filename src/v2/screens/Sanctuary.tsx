@@ -1,33 +1,93 @@
-import { useState, type CSSProperties } from 'react'
-import { HaramainScene } from '../HaramainScene'
-import { CITY_NAME, CITY_PLACE, FIVE, IMAMS, MOSQUE_AR, hhmm, latestOf, passageOf, recPrayers, shortName, todayStrip, until, useHaramain, useMinute, weekFor, type City, type Slot } from '../haramain'
-import { prayerPulse } from '../sceneGeometry'
-import { prayerName } from '../salah'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { surahSeconds } from '../../catalog/mosques'
+import { placeRoute } from '../people'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
-import { surahOfPage } from '../../mushaf/divisions'
-import { Face, NoFace, PrayerIcon, Toggle, dayShort, useCity, usePlayRec } from './Haramain'
-import { fmt, meta, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
+import { surahOfPage, surahPage } from '../../mushaf/divisions'
+import { HOME_RECITERS } from '../../catalog/home'
+import { lsKey } from '../../storage/ns'
+import {
+  CITY_NAME,
+  CITY_PLACE,
+  IMAMS,
+  MOSQUE_AR,
+  MOSQUE_NAME,
+  hhmm,
+  hijriLabel,
+  imamPhoto,
+  isFriday,
+  latestOf,
+  passageOf,
+  prayerTimes,
+  profileOfReciter,
+  recPrayers,
+  shortName,
+  todayStrip,
+  until,
+  useHaramain,
+  useMinute,
+  type City,
+  type Slot,
+} from '../haramain'
+import { HaramainScene } from '../HaramainScene'
+import { isPrayer, prayerName } from '../salah'
+import type { Scene } from '../scene'
+import { prayerPulse, type World } from '../sceneGeometry'
+import { Face, PrayerIcon, dayShort, useCity, usePlayRec } from './Haramain'
+import { usePhotos } from './Find'
+import { fmt, meta, Name, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
 import { LAST_READ_KEY } from './PageScreen'
+import { Rings } from './Rings'
 import '../haramain.css'
 
+const WORLDS: World[] = ['mk', 'md', 'st']
+const WORLD_NAME: Record<World, string> = { mk: 'Makkah', md: 'Madinah', st: 'Studio' }
+const WORLD_AR: Record<World, string> = { ...MOSQUE_AR, st: 'تسجيلات الأستوديو' }
+const STUDIO_KEY = lsKey('v2-home-studio')
 
-const inRamadan = (d: Date) => {
-  try {
-    return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric' }).formatToParts(d).find((p) => p.type === 'month')?.value === '9'
-  } catch {
-    return false
-  }
+/** Makkah, Madinah or the studio recordings: the mosque is shared with the Haramain pages, the studio is Home's own. */
+export function useWorld(): [World, City, (w: World) => void] {
+  const [city, setCity] = useCity()
+  const [studio, setStudio] = useState(() => localStorage.getItem(STUDIO_KEY) === '1')
+  return [
+    studio ? 'st' : city,
+    city,
+    (w) => {
+      localStorage.setItem(STUDIO_KEY, w === 'st' ? '1' : '0')
+      setStudio(w === 'st')
+      if (w !== 'st') setCity(w)
+    },
+  ]
 }
 
+// The panels rise into place the first time Home opens, and are simply there on every return.
+let risen = false
+
 /**
- * Home's top, "the Sanctuary": the live scene of the chosen mosque, then one tap to each thing worth doing
- * now, then the day as a 24-hour dial and the week's imams. Everything comes from the same feed and
- * computed prayer times as the Haramain tab; a card with nothing real to show is left out.
+ * Home's top: the live scene of the chosen place with what is worth hearing now, then the surah left half heard,
+ * the day's five prayers and who leads them, the latest recording and the live streams, and the Taraweeh archive.
+ * Everything comes from the same feed and computed prayer times as the Haramain tab; a panel with nothing real to
+ * show is left out.
  */
-export function Sanctuary({ player, reciters, byId, resume, onResume }: { player: Player; reciters: Reciter[]; byId: Map<string, Reciter>; resume: Position | null; onResume: (r: Reciter, surah: number, seconds: number) => void }) {
-  const [city, setCity] = useCity()
+export function Sanctuary({
+  player,
+  reciters,
+  byId,
+  resume,
+  onResume,
+  world,
+  city,
+  onWorld,
+}: {
+  player: Player
+  reciters: Reciter[]
+  byId: Map<string, Reciter>
+  resume: Position | null
+  onResume: (r: Reciter, surah: number, seconds: number) => void
+  world: World
+  city: City
+  onWorld: (w: World) => void
+}) {
   const { feed } = useHaramain()
   const now = useMinute()
   const strip = todayStrip(feed, city, now)
@@ -35,267 +95,332 @@ export function Sanctuary({ player, reciters, byId, resume, onResume }: { player
   const rp = usePlayRec(player)
   const lastBegan = [...strip.slots].reverse().find((x) => x.state === 'past')
   const sinceLast = lastBegan ? strip.minute - lastBegan.time : 99
-  const next = strip.slots.find((s) => s.state === 'next')
-  const nextImam = strip.next.imam && IMAMS[strip.next.imam] ? strip.next.imam : null
+  const scene = useRef<Scene | null>(null)
+  const drag = useDrag(world, onWorld, scene)
+  const [rise] = useState(() => !risen)
+  useEffect(() => {
+    risen = true
+  }, [])
 
-  const rr = resume ? byId.get(resume.reciterId) : undefined
-  const m = resume && rr ? meta(resume.surah) : null
-  const dur = resume && rr && placeOf(rr.id) && yearOf(rr.id) ? surahSeconds(placeOf(rr.id)!, yearOf(rr.id)!, resume.surah) : null
-  const read = Number(localStorage.getItem(LAST_READ_KEY)) || 0
-
+  const studio = studioOf(reciters)
+  const first = studio.find((r) => r.surahs.some((s) => s.surah === 1 && s.url))
+  const firstOn = !!first && player.now?.reciter.id === first.id
+  const isStudio = world === 'st'
+  const sun = prayerTimes(strip.date, 'md')
   const place = CITY_PLACE[city]
-  const years = reciters.filter((r) => placeOf(r.id) === place).map((r) => yearOf(r.id) ?? 0)
-  const lastYear = years.length ? Math.max(...years) : 0
-  const ramadan = inRamadan(new Date())
-  const taraweeh = ramadan ? (feed?.recs.filter((r) => r.c === city && r.p === 'taraweeh' && recPrayers(r).length).sort((a, b) => b.d.localeCompare(a.d))[0] ?? null) : null
 
   return (
-    <div className="hr hs" data-city={city} style={{ '--dir': city === 'mk' ? 1 : -1 } as CSSProperties}>
-      <section className="hs-stage hr-hero-scene" aria-label={`${CITY_NAME[city]} now`}>
-        <HaramainScene city={city} place="hero" player={player} pulse={(t) => prayerPulse(strip.next.wait, sinceLast, t)} />
-        <div className="hs-stage-foot">
-          <Toggle city={city} onChange={setCity} />
-          <p className="hs-time">
-            <b>{hhmm(Math.floor(strip.minute))}</b> in {CITY_NAME[city]}
-          </p>
+    <div className={`hr hs${rise ? ' hs-rise' : ''}`} data-city={world} style={{ '--dir': 1 } as CSSProperties}>
+      <section className="hs-stage hr-hero-scene" aria-label={isStudio ? 'Studio recordings' : `${CITY_NAME[city]} now`} {...drag}>
+        <HaramainScene
+          world={world}
+          place="hero"
+          player={player}
+          handle={scene}
+          pulse={(t) => (isStudio ? 0 : prayerPulse(strip.next.wait, sinceLast, t))}
+          shade={() => strip.minute >= sun.fajr && strip.minute < sun.maghrib}
+        />
+        <div className="hs-words">
+          <div className="hs-pick">
+            <div className="hr-toggle hs-toggle" role="radiogroup" aria-label="Recordings from">
+              <span className="hr-thumb" aria-hidden="true" />
+              {WORLDS.map((w) => (
+                <button key={w} role="radio" aria-checked={world === w} className={world === w ? 'on' : ''} onClick={() => onWorld(w)}>
+                  {WORLD_NAME[w]}
+                </button>
+              ))}
+            </div>
+            <span className="hr-ar" dir="rtl" lang="ar" key={world}>
+              {WORLD_AR[world]}
+            </span>
+          </div>
+          <h1 className="hs-title" key={world}>
+            {isStudio ? 'The Whole Quran, Recorded in the Studio' : `Every Prayer From ${MOSQUE_NAME[city]}`}
+          </h1>
+          <div className="hs-do">
+            {isStudio
+              ? first && (
+                  <Hear on={firstOn && player.playing} player={player} heard={firstOn} onClick={() => (firstOn ? player.toggle() : void player.play(first, 1))} title={`Play ${meta(1).nameEn}`} sub={<Name text={first.nameEn} />} />
+                )
+              : latest && (
+                  <Hear
+                    key={latest.id}
+                    on={rp.on(latest) && player.playing}
+                    heard={rp.on(latest)}
+                    player={player}
+                    onClick={() => {
+                      if (!rp.on(latest)) scene.current?.ring()
+                      rp.play(latest)
+                    }}
+                    title={`Play ${prayerName(latest.p)}, ${dayShort(latest.d)}`}
+                    sub={`${shortName(latest.parts[0]?.im ?? latest.im[0])} · ${passageOf(latest.s)}`}
+                  />
+                )}
+            {!isStudio && (
+              <a className="hr-live press" href={`#/2/live/${place}`}>
+                <i className="hr-dot" aria-hidden="true" />
+                Watch Live
+              </a>
+            )}
+          </div>
+          {!isStudio && (
+            <p className="hs-now">
+              {strip.next.name} in {until(strip.next.wait)} · {hijriLabel(strip.date)}
+            </p>
+          )}
         </div>
       </section>
 
-      <div className="hs-grid">
-        {resume && rr && m && (
-          <button className="hs-card hs-wide press" onClick={() => onResume(rr, resume.surah, resume.seconds)}>
-            <Mataf part={dur ? Math.min(1, resume.seconds / dur) : 0} />
-            <span className="hs-text">
-              <b>Continue {m.nameEn}</b>
-              <span>
-                {placeOf(rr.id) ? (rr.surahs.find((s) => s.surah === resume.surah)?.voiceEn ?? rr.nameEn) : rr.nameEn} · {dur ? `${fmt(dur - resume.seconds)} left` : `from ${fmt(resume.seconds)}`}
-              </span>
-            </span>
-          </button>
-        )}
+      <Filling player={player} byId={byId} resume={resume} onResume={onResume} />
 
-        <a className="hs-card press" href={`#/2/haramain/${place}`}>
-          <PrayerIcon p={strip.next.p} size={44} />
-          <span className="hs-text">
-            <b className="hs-num">
-              {strip.next.name} in {until(strip.next.wait)}
-            </b>
-            <span>{next ? `${hhmm(next.time)}${nextImam ? ` · ${shortName(nextImam)}` : ''}` : `Tomorrow${nextImam ? ` · ${shortName(nextImam)}` : ''} in ${CITY_NAME[city]}`}</span>
-          </span>
-        </a>
-
-        {latest && (
-          <button className={`hs-card press${rp.on(latest) ? ' on' : ''}`} onClick={() => rp.play(latest)}>
-            <span className="hs-play" aria-hidden="true">
-              {rp.on(latest) && player.playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
-            </span>
-            <span className="hs-text">
-              <b>
-                {prayerName(latest.p)}, {dayShort(latest.d)}
-              </b>
-              <span>
-                {shortName(latest.parts[0]?.im ?? latest.im[0])} · {passageOf(latest.s)}
-              </span>
-            </span>
-          </button>
-        )}
-
-        <div className="hs-card hs-live">
-          <span className="hs-text">
-            <b>
-              <i className="hr-dot" aria-hidden="true" /> Watch live
-            </b>
-          </span>
-          <span className="hs-live-row">
-            <a className="press" href="#/2/live/makkah">
-              Makkah
-            </a>
-            <a className="press" href="#/2/live/madinah">
-              Madinah
-            </a>
-          </span>
-        </div>
-
-        {taraweeh ? (
-          <button className={`hs-card press${rp.on(taraweeh) ? ' on' : ''}`} onClick={() => rp.play(taraweeh)}>
-            <span className="hs-play" aria-hidden="true">
-              {rp.on(taraweeh) && player.playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
-            </span>
-            <span className="hs-text">
-              <b>Taraweeh, {dayShort(taraweeh.d)}</b>
-              <span>{shortName(taraweeh.parts[0]?.im ?? taraweeh.im[0])}</span>
-            </span>
-          </button>
-        ) : (
-          lastYear > 0 && (
-            <a className="hs-card press" href={`#/2/library/${place}`}>
-              <span className="hs-moon" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M15.5 3.2A9 9 0 1 0 20.8 15a7.2 7.2 0 0 1-5.3-11.8z" />
-                </svg>
-              </span>
-              <span className="hs-text">
-                <b>Taraweeh archive</b>
-                <span>
-                  {years.length} Ramadans in {CITY_NAME[city]}, to {lastYear}
-                </span>
-              </span>
-            </a>
-          )
-        )}
-
-        <a className="hs-card press" href={`#/2/mushaf/${read || 1}`}>
-          <span className="hs-moon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
-              <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" />
-            </svg>
-          </span>
-          <span className="hs-text">
-            <b>{read ? 'Continue reading' : 'Open the Mushaf'}</b>
-            <span>{read ? `${meta(surahOfPage(read)).nameEn} · page ${read}` : 'Al-Fatihah · page 1'}</span>
-          </span>
-        </a>
-      </div>
-
-      <Dial city={city} slots={strip.slots} minute={strip.minute} player={player} />
-
-      <Week city={city} feed={feed} date={strip.date} />
+      {isStudio ? (
+        <section className="hs-sec" aria-label="Studio recordings">
+          <h2 className="hs-h2">
+            Every reciter <a href="#/2/library/studio">See all {studio.length}</a>
+          </h2>
+          <ul className="hs-studio">
+            {studio.slice(0, 18).map((r) => (
+              <StudioCard key={r.id} r={r} />
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <>
+          <Arches city={city} slots={strip.slots} player={player} />
+          <Bento city={city} feed={feed} player={player} />
+          <section className="hs-sec" aria-label="Taraweeh archive">
+            <h2 className="hs-h2">
+              Taraweeh in {CITY_NAME[city]} <a href={`#/2/library/${place}`}>The archive</a>
+            </h2>
+            <Rings key={place} place={place} has={(y) => byId.has(`${placeRoute(place)}-${y}`)} />
+          </section>
+        </>
+      )}
     </div>
   )
 }
 
-/** The Continue card's ring, drawn as the mataf: the Kaaba at the centre and the circuit filling round it. */
-function Mataf({ part }: { part: number }) {
-  const c = 2 * Math.PI * 20
+/** The reciters of the studio tab: Home's own six first, then the imams of the two mosques, then everyone else. */
+function studioOf(reciters: Reciter[]): Reciter[] {
+  const rank = (r: Reciter) => {
+    const i = HOME_RECITERS.indexOf(r.id)
+    return i >= 0 ? i : profileOfReciter(r.id) ? 100 : 200
+  }
+  return reciters.filter((r) => !placeOf(r.id) && r.surahs.some((s) => s.url)).sort((a, b) => rank(a) - rank(b) || a.nameEn.localeCompare(b.nameEn))
+}
+
+/** The hero's one large action. While its recording is on, the ring round the button is how far it has got. */
+function Hear({ on, heard, player, onClick, title, sub }: { on: boolean; heard: boolean; player: Player; onClick: () => void; title: string; sub: ReactNode }) {
+  const part = heard && player.time.d > 0 ? player.time.t / player.time.d : 0
   return (
-    <span className="hs-mataf" role="img" aria-label={part ? `${Math.round(part * 100)}% heard` : 'Where you stopped'}>
-      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
-        <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" strokeOpacity="0.22" strokeWidth="3" strokeDasharray="1 3.2" strokeLinecap="round" />
-        <circle cx="24" cy="24" r="20" fill="none" stroke="var(--tint)" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${part * c} ${c}`} transform="rotate(-90 24 24)" />
-        <rect x="20" y="20" width="8" height="8" rx="1" fill="currentColor" transform="rotate(-12 24 24)" />
-      </svg>
-    </span>
+    <button className={`hs-hear press${heard ? ' on' : ''}`} onClick={onClick} aria-label={on ? 'Pause' : undefined}>
+      <span className="hs-disc" style={{ '--p': `${part * 100}%` } as CSSProperties}>
+        {on ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
+      </span>
+      <span className="hs-hear-text">
+        <b>{title}</b>
+        <span>{sub}</span>
+      </span>
+    </button>
   )
 }
 
-const angle = (min: number) => (min / 1440) * 2 * Math.PI - Math.PI / 2
-const at = (min: number, r: number): [number, number] => [120 + r * Math.cos(angle(min)), 120 + r * Math.sin(angle(min))]
-
 /**
- * The Salah dial: the Saudi day as a 24-hour ring, midnight at the top. The five prayers are beads at their
- * computed times, the hand is the time in Saudi Arabia now, and the arc from the last prayer to the next is
- * filled. A bead opens who leads that prayer and its recording once posted.
+ * A finger drawn sideways across the scene carries its points towards the next place and lets them go there, or
+ * back. Vertical movement stays the page's.
  */
-function Dial({ city, slots, minute, player }: { city: City; slots: Slot[]; minute: number; player: Player }) {
-  const [pick, setPick] = useState<number | null>(null)
-  const rp = usePlayRec(player)
-  const nextI = slots.findIndex((s) => s.state === 'next')
-  const lastI = nextI < 0 ? 4 : nextI - 1
-  const from = lastI >= 0 ? slots[lastI].time : 0
-  const arc = (() => {
-    const [x0, y0] = at(from, 100)
-    const [x1, y1] = at(minute, 100)
-    const span = (minute - from + 1440) % 1440
-    return span < 1 ? '' : `M${x0} ${y0}A100 100 0 ${span > 720 ? 1 : 0} 1 ${x1} ${y1}`
-  })()
-  const [hx, hy] = at(minute, 84)
-  const sel = pick !== null ? slots[pick] : null
-  const selRec = sel?.rec && recPrayers(sel.rec).length ? sel.rec : null
+function useDrag(world: World, onWorld: (w: World) => void, scene: React.RefObject<Scene | null>) {
+  const at = useRef<{ x: number; y: number; to: World | null; k: number } | null>(null)
+  const end = () => {
+    const d = at.current
+    at.current = null
+    if (!d?.to) return
+    const there = d.k > 0.22
+    scene.current?.drop(there)
+    if (there) onWorld(d.to)
+  }
+  return {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      if (e.pointerType !== 'mouse' && !(e.target as Element).closest('button, a')) at.current = { x: e.clientX, y: e.clientY, to: null, k: 0 }
+    },
+    onPointerMove: (e: PointerEvent<HTMLElement>) => {
+      const d = at.current
+      if (!d) return
+      const dx = e.clientX - d.x
+      if (!d.to && (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(e.clientY - d.y) * 1.4)) return
+      if (!d.to) {
+        const next = WORLDS[WORLDS.indexOf(world) + (dx < 0 ? 1 : -1)]
+        if (!next) return void (at.current = null)
+        d.to = next
+        e.currentTarget.setPointerCapture(e.pointerId)
+      }
+      const towards = WORLDS.indexOf(d.to) > WORLDS.indexOf(world) ? -dx : dx
+      d.k = Math.max(0, towards / e.currentTarget.clientWidth)
+      scene.current?.drag(d.to, d.k)
+    },
+    onPointerUp: end,
+    onPointerCancel: end,
+  }
+}
 
+/** The surah left half heard: its Arabic name is the progress bar, filling from the right as it is listened to. */
+function Filling({ player, byId, resume, onResume }: { player: Player; byId: Map<string, Reciter>; resume: Position | null; onResume: (r: Reciter, surah: number, seconds: number) => void }) {
+  const live = player.now && !isPrayer(player.now.reciter.id) ? player.now : null
+  const r = live ? live.reciter : resume ? byId.get(resume.reciterId) : undefined
+  const surah = live ? live.view.surah : resume?.surah
+  if (!r || !surah) return null
+  const m = meta(surah)
+  const t = live ? player.time.t : (resume?.seconds ?? 0)
+  const place = placeOf(r.id)
+  const year = yearOf(r.id)
+  const d = (live && player.time.d) || (place && year ? surahSeconds(place, year, surah) : null) || 0
+  const who = place ? (r.surahs.find((s) => s.surah === surah)?.voiceEn ?? r.nameEn) : r.nameEn
+  const part = d ? Math.min(1, t / d) : 0
   return (
-    <section className="hs-dial-wrap" aria-label="Today's prayers in Saudi time">
-      <div className="hs-dial">
-        <svg viewBox="0 0 240 240" aria-hidden="true">
-          <circle cx="120" cy="120" r="100" fill="none" stroke="var(--line-2)" strokeWidth="2" />
-          {Array.from({ length: 24 }, (_, h) => {
-            const [a, b] = at(h * 60, h % 6 ? 94 : 90)
-            const [c, d] = at(h * 60, 100)
-            return <line key={h} x1={a} y1={b} x2={c} y2={d} stroke="var(--line-2)" strokeWidth={h % 6 ? 1 : 2} />
-          })}
-          {arc && <path d={arc} fill="none" stroke="var(--tint)" strokeWidth="4" strokeLinecap="round" />}
-          <line x1="120" y1="120" x2={hx} y2={hy} stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="120" cy="120" r="3" fill="currentColor" />
-          {city === 'mk' ? (
-            <rect x="111" y="132" width="18" height="18" rx="1.5" fill="currentColor" opacity="0.85" />
-          ) : (
-            <path d="M110 152v-8a10 10 0 0 1 20 0v8zM120 129v5" fill="var(--tint)" stroke="var(--tint)" strokeWidth="1.5" />
-          )}
-        </svg>
+    <button className="hs-fill press" onClick={() => (live ? player.toggle() : onResume(r, surah, t))}>
+      {/* With no length known there is nothing to measure against, so the name stands whole. */}
+      <span className="hs-fill-ar" lang="ar" dir="rtl" data-name={m.name} style={{ '--left': d ? `${(1 - part) * 100}%` : '0%' } as CSSProperties}>
+        {m.name}
+      </span>
+      <b>
+        {live && player.playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+        {live ? (player.playing ? `Playing ${m.nameEn}` : `Paused at ${fmt(t)}`) : `Continue ${m.nameEn}`}
+      </b>
+      <span>
+        <Name text={who} /> · {d ? `${fmt(d - t)} left` : `from ${fmt(t)}`}
+      </span>
+    </button>
+  )
+}
+
+/** The day's five prayers as five arches with the imam of each. The next one stands taller and lit; those already prayed play. */
+function Arches({ city, slots, player }: { city: City; slots: Slot[]; player: Player }) {
+  const rp = usePlayRec(player)
+  return (
+    <section className="hs-sec" aria-label={`Today's prayers in ${CITY_NAME[city]}, Saudi time`}>
+      <h2 className="hs-h2">
+        Today in {CITY_NAME[city]} <a href="#/2/salah">Every day since 2006</a>
+      </h2>
+      <ul className="hs-arches">
         {slots.map((s, i) => {
-          const [x, y] = at(s.time, 100)
+          const im = s.imam && IMAMS[s.imam] ? s.imam : null
+          const rec = s.rec && recPrayers(s.rec).length ? s.rec : null
+          const on = !!rec && rp.on(rec)
+          const inner = (
+            <>
+              <span className="hs-arch">
+                {im ? <Face kind="imam" id={im} name={IMAMS[im].title} arch /> : <PrayerIcon p={s.p} />}
+                {rec && <span className="hs-arch-play">{on && player.playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}</span>}
+              </span>
+              <b>{s.name}</b>
+              <span className="hs-num">{s.state === 'next' ? `in ${until(s.wait)}` : hhmm(s.time)}</span>
+              <span className="hs-arch-who">{im ? shortName(im) : 'Not announced'}</span>
+            </>
+          )
           return (
-            <button
-              key={s.p}
-              className={`hs-bead ${s.state}${pick === i ? ' sel' : ''}`}
-              style={{ left: `${(x / 240) * 100}%`, top: `${(y / 240) * 100}%` }}
-              aria-pressed={pick === i}
-              aria-label={`${s.name} ${hhmm(s.time)}`}
-              onClick={() => setPick(pick === i ? null : i)}
-            />
+            <li key={s.p} className={`${s.state}${on ? ' on' : ''}`} style={{ '--i': i } as CSSProperties}>
+              {rec ? (
+                <button className="press" onClick={() => rp.play(rec)} aria-label={`${on && player.playing ? 'Pause' : 'Play'} ${s.name}, ${im ? IMAMS[im].title : ''}`}>
+                  {inner}
+                </button>
+              ) : (
+                <a className="press" href={im ? `#/2/imam/${im}` : `#/2/haramain/${CITY_PLACE[city]}`}>
+                  {inner}
+                </a>
+              )}
+            </li>
           )
         })}
-      </div>
-      <p className="hs-dial-now hs-num">
-        <b>{hhmm(Math.floor(minute))}</b> Saudi time · the arc runs from the last prayer to now
-      </p>
-      <ol className="hs-dial-list">
-        {slots.map((s, i) => (
-          <li key={s.p}>
-            <button className={`press${pick === i ? ' on' : ''}${s.state === 'next' ? ' next' : ''}`} onClick={() => setPick(pick === i ? null : i)} aria-pressed={pick === i}>
-              <b>{s.name}</b> <span className="hs-num">{hhmm(s.time)}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      {sel && (
-        <div className="hs-dial-pick" aria-live="polite">
-          {sel.imam && IMAMS[sel.imam] ? (
-            <a className="hs-who press" href={`#/2/imam/${sel.imam}`}>
-              <Face kind="imam" id={sel.imam} name={IMAMS[sel.imam].title} size={40} />
-              <span>
-                <b>{sel.name}</b> {IMAMS[sel.imam].title}
-              </span>
-            </a>
-          ) : (
-            <span className="hs-who">
-              <b>{sel.name}</b> Imam not announced
+      </ul>
+    </section>
+  )
+}
+
+/** One large panel for the latest recording; the live streams, the page being read and Friday's or Ramadan's own beside it. */
+function Bento({ city, feed, player }: { city: City; feed: ReturnType<typeof useHaramain>['feed']; player: Player }) {
+  const photos = usePhotos()
+  const rp = usePlayRec(player)
+  const taraweeh = feed?.recs.filter((r) => r.c === city && r.p === 'taraweeh' && recPrayers(r).length).sort((a, b) => b.d.localeCompare(a.d))[0]
+  const latest = latestOf(feed, city)
+  const read = Number(localStorage.getItem(LAST_READ_KEY)) || 0
+  const im = latest ? (latest.parts[0]?.im ?? latest.im[0]) : null
+  const base = import.meta.env.BASE_URL
+  const kahf = isFriday(new Date().toISOString().slice(0, 10))
+  return (
+    <section className="hs-bento" aria-label="Latest, live and reading">
+      {latest && (
+        <button key={latest.id} className={`hs-tile hs-latest press${rp.on(latest) ? ' on' : ''}`} onClick={() => rp.play(latest)}>
+          {im && IMAMS[im] && photos && <img src={imamPhoto(im)} alt="" decoding="async" />}
+          <span className="hs-disc">{rp.on(latest) && player.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}</span>
+          <b>
+            {prayerName(latest.p)}, {dayShort(latest.d)}
+          </b>
+          <span>{shortName(im)}</span>
+          <span>{passageOf(latest.s)}</span>
+        </button>
+      )}
+      {(['makkah', 'madinah'] as const).map((p) => (
+        <a key={p} className="hs-tile hs-livetile press" href={`#/2/live/${p}`}>
+          <img src={`${base}place-${p}.webp`} alt="" loading="lazy" decoding="async" />
+          <b>
+            <i className="hr-dot" aria-hidden="true" />
+            {p === 'makkah' ? 'Makkah' : 'Madinah'} live
+          </b>
+        </a>
+      ))}
+      <a className={`hs-tile press${taraweeh || kahf ? '' : ' hs-full'}`} href={`#/2/mushaf/${read || 1}`}>
+        <span className="hs-big" aria-hidden="true">
+          {read || 1}
+        </span>
+        <b>{read ? 'Continue reading' : 'Open the Mushaf'}</b>
+        <span>
+          {meta(surahOfPage(read || 1)).nameEn}, page {read || 1}
+        </span>
+      </a>
+      {taraweeh ? (
+        <button className={`hs-tile press${rp.on(taraweeh) ? ' on' : ''}`} onClick={() => rp.play(taraweeh)}>
+          <b>Last night's Taraweeh</b>
+          <span>
+            {shortName(taraweeh.parts[0]?.im ?? taraweeh.im[0])}, {dayShort(taraweeh.d)}
+          </span>
+        </button>
+      ) : (
+        kahf && (
+          <a className="hs-tile press" href={`#/2/mushaf/${surahPage(18)}`}>
+            <span className="hs-big" lang="ar" aria-hidden="true">
+              {meta(18).name}
             </span>
-          )}
-          {selRec ? (
-            <button className="hr-btn2 press" onClick={() => rp.play(selRec)}>
-              {rp.on(selRec) && player.playing ? 'Pause' : 'Play'}
-            </button>
-          ) : (
-            <span className="hs-soft">{sel.state === 'past' ? 'Recording not posted yet' : `At ${hhmm(sel.time)}`}</span>
-          )}
-        </div>
+            <b>Friday</b>
+            <span>Read {meta(18).nameEn}</span>
+          </a>
+        )
       )}
     </section>
   )
 }
 
-/** "This week in the Haramain": who the schedule names for each prayer, as faces. */
-function Week({ city, feed, date }: { city: City; feed: ReturnType<typeof useHaramain>['feed']; date: string }) {
-  const w = weekFor(feed?.weeks ?? [], city, date)
-  if (!w) return null
-  const rows = FIVE.map((p) => ({ p, id: w[p]?.[0] || w[p]?.[1] || null })).filter((r) => r.id)
-  if (!rows.length) return null
+function StudioCard({ r }: { r: Reciter }) {
+  const photos = usePhotos()
+  const prof = profileOfReciter(r.id)
+  const src = prof ? imamPhoto(prof) : r.photo ? `${import.meta.env.BASE_URL}${r.photo}` : null
+  const n = r.surahs.filter((s) => s.url).length
   return (
-    <section className="hs-week" aria-label="This week in the Haramain">
-      <h2 className="hs-h2">
-        This week in <span dir="rtl" lang="ar">{MOSQUE_AR[city]}</span>
-      </h2>
-      <ul>
-        {rows.map(({ p, id }) => (
-          <li key={p}>
-            <a className="press" href={`#/2/imam/${id}`}>
-              {IMAMS[id!] ? <Face kind="imam" id={id!} name={IMAMS[id!].title} size={64} /> : <NoFace size={64} />}
-              <b>{prayerName(p)}</b>
-              <span>{shortName(id)}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <li>
+      <a className="press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
+        <span className="hr-arch">
+          {photos && src ? (
+            <img src={src} alt="" loading="lazy" decoding="async" />
+          ) : (
+            <span className="hs-noface" lang="ar" dir="rtl">
+              {r.name}
+            </span>
+          )}
+        </span>
+        <b>
+          <Name text={r.nameEn} />
+        </b>
+        <span>{n >= 114 ? (r.tagEn ?? 'All 114 surahs') : `${n} of 114 surahs`}</span>
+      </a>
+    </li>
   )
 }

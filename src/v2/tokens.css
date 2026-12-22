@@ -1,3 +1,12 @@
+/* Cairo (Arabic names and headings), SIL Open Font License 1.1 (docs/rebuild/LICENCES.md). */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('./fonts/cairo-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
 /* Figtree (interface) and Newsreader (display, optical sizes 6-72), SIL Open Font License 1.1 (docs/rebuild/LICENCES.md). */
 @font-face {
   font-family: 'Figtree';
@@ -69,7 +78,8 @@
   /* Type. UI Latin is the system face (SF on Apple, Roboto on Android): no download, no licence. */
   --font-ui: 'Figtree', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Newsreader', Georgia, serif;
-  --font-ar: 'Amiri', 'Traditional Arabic', serif;
+  /* Arabic names and headings only; Quran text is --font-quran. */
+  --font-ar: 'Cairo', 'Amiri', 'Traditional Arabic', sans-serif;
   --font-quran: 'Amiri Quran', 'Amiri', serif;
   --t-xs: 12px;
   --t-sm: 15px;

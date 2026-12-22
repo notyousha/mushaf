@@ -1,543 +1,270 @@
-/**
- * The points of the Haramain hero scene, in metres, y up, the Kaaba (Makkah) or the Green Dome (Madinah) at
- * the origin. Ported from the prototype the owner approved (docs/rebuild/scene-prototype/scene2.js); the
- * renderer is scene.ts.
+/*
+ * The Haramain scene in points of light: the Kaaba in its mataf, the Green Dome over the courtyard, and an open
+ * mushaf on its stand for the studio recordings. One unit is half the Kaaba's door face, about 5.8 m. The
+ * proportions were read off photographs (docs/rebuild/LICENCES.md names them); none of a photograph is shipped.
  *
- * Every point has two homes: one in the Makkah scene and one in the Madinah scene, and moves between them
- * when the mosque changes. Each home carries a group, which tells the shader how the point behaves:
+ * Every world gives the same number of points in the same order: the floor first, then the subject, then what
+ * surrounds it. So the mataf's rings straighten into rows of prayer and open again into rings of sound.
  */
-export const G = {
-  dust: 0,
-  structure: 1,
-  /** People circling the Kaaba counter-clockwise; p1 is the angular speed. */
-  tawaf: 2,
-  floorMakkah: 3,
-  floorMadinah: 4,
-  /** The courtyard umbrellas, folded until a recitation plays; p1, p2 are the pole's x and z. */
-  umbrella: 5,
-  /** Worshippers sitting in rows in the Madinah courtyard. */
-  rows: 6,
-  /** Light rising from the Kaaba or the dome while a recitation plays. */
-  noor: 7,
-} as const
+export const TAU = Math.PI * 2
+const FLOOR = 13200, BODY = 17000, AROUND = 12500, DUST = 500
+type RGB = readonly number[]
+const GOLD: RGB = [1, 0.78, 0.38], CREAM = [0.98, 0.9, 0.74], CLOTH = [0.5, 0.5, 0.62], MARBLE = [0.97, 0.95, 0.9], SILVER = [0.86, 0.9, 0.96]
+const LAMP = [1, 0.8, 0.42], GREEN = [0.3, 0.95, 0.34], GREENHI = [0.6, 1, 0.62], PALE = [0.74, 0.92, 0.8], WHITE = [0.95, 0.98, 1], STONE = [0.93, 0.8, 0.68], ROSE = [0.92, 0.6, 0.45], LAPIS = [0.45, 0.66, 1], ICE = [0.8, 0.88, 1]
+/** What a point belongs to; the shader moves and lights each kind its own way. */
+export const G = { dust: 0, solid: 1, floor: 2, umbrella: 3, bar: 4, tower: 5, lamp: 6 }
+/** One point: x y z, r g b a, group, spin, and two values the group reads (see scene.ts). */
+export const STRIDE = 11
 
-/** One point: position, colour, alpha, group and two values the group uses. */
-export type Pt = [x: number, y: number, z: number, r: number, g: number, b: number, a: number, group: number, p1: number, p2: number]
-type RGB = [number, number, number]
-type V3 = [number, number, number]
+export function rng(seed: number) {
+  let b = seed
+  return () => { let a = (b = (b + 0x6d2b79f5) >>> 0); a = Math.imul(a ^ (a >>> 15), 1 | a); a ^= a + Math.imul(a ^ (a >>> 7), 61 | a); return ((a ^ (a >>> 14)) >>> 0) / 4294967296 }
+}
 
-const C = {
-  cloth: [0.3, 0.29, 0.28],
-  gold: [0.96, 0.76, 0.34],
-  goldDim: [0.55, 0.42, 0.18],
-  marble: [0.93, 0.91, 0.87],
-  cream: [0.93, 0.88, 0.78],
-  silver: [0.82, 0.84, 0.87],
-  white: [0.96, 0.95, 0.92],
-  dark: [0.26, 0.25, 0.27],
-  green: [0.3, 0.68, 0.36],
-  greenHi: [0.56, 0.86, 0.5],
-  lamp: [1, 0.82, 0.5],
-  clockGreen: [0.45, 0.95, 0.55],
-} satisfies Record<string, RGB>
+// half-width of the Green Dome from its foot (1) to its point, read off the photograph at even heights
+export const DOMEP = [1, 0.994, 0.978, 0.945, 0.89, 0.805, 0.69, 0.555, 0.41, 0.255, 0.1]
 
-// The Kaaba, after the measured walls: 11.03 m along the door face, 12.86 m deep, 13.1 m high.
-export const KW = 11.03 / 2
-export const KD = 12.86 / 2
-export const KH = 13.1
-// The Green Dome: roof level, drum radius and top, and the pointed (two-centred) profile, whose arcs have a
-// radius 1.8 times the drum's, so the dome rises upright from the drum and meets at a point.
-export const RY = 13
-export const DR = 7.2
-export const D0 = RY + 7
-export const RHO = DR * 1.8
-const THM = Math.acos((RHO - DR) / RHO)
-export const DH = RHO * Math.sin(THM)
+export type World = 'mk' | 'md' | 'st'
 
-/** The dome's outline as [radius, height] from the drum (theta 0) to the tip (theta THM). */
-export function domeProfile(steps = 24): [number, number][] {
-  return Array.from({ length: steps + 1 }, (_, i) => {
-    const th = (i / steps) * THM
-    return [Math.max(0, DR - RHO + RHO * Math.cos(th)), D0 + RHO * Math.sin(th)]
+/** Every point of a world, thinned to `k` of the full count. The same on every load. */
+export function buildWorld(name: World, k = 1): { data: Float32Array; count: number } {
+  const c = rng({ mk: 8287, md: 9264, st: 7310 }[name])
+  const out: number[][] = []
+  const put = (x: number, y: number, z: number, col: RGB, a: number, g: number = G.solid, spin = 0, px = 0, pz = 0) => void out.push([x, y, z, col[0], col[1], col[2], a, g, spin, px, pz])
+  const sect = (n: number, fn: () => void) => { const end = out.length + Math.round(n * k); let guard = 0; while (out.length < end && guard++ < n * 6) fn(); out.length = Math.min(out.length, end) }
+  const pick = (list: [number, () => void][]) => { let u = c() * list.reduce((t, l) => t + l[0], 0); for (const [p, fn] of list) { if (u < p) return fn(); u -= p } return list[0][1]() }
+  const rnd = (a: number, b: number) => a + (b - a) * c()
+  // light from the upper right, and the far side of anything round falls back
+  const lit = (nx: number, ny: number, nz: number) => (0.42 + 0.58 * Math.max(0, 0.42 * nx + 0.58 * ny + 0.7 * nz)) * (nz < -0.25 ? 0.3 : 1)
+  const crescent = (x: number, y: number, z: number, s: number) => { let u: number, v: number; do { u = rnd(-s, s); v = rnd(-s, s) } while (u * u + v * v > s * s || u * u + (v - 0.42 * s) ** 2 < s * s * 0.7); put(x + u, y + v, z, GOLD, 1) }
+  // a point on the outline of a pointed arch: width w, springing height h, tip at top
+  const arch = (w: number, foot: number, h: number, top: number): [number, number] => {
+    const e = (top - h) * 1.25, t = c() * (2 * (h - foot) + 2 * e)
+    if (t < h - foot) return [-w / 2, foot + t]
+    if (t < h - foot + e) { const q = (t - h + foot) / e; return [-(w / 2) * (1 - q * q * 0.9 - q * 0.1), h + (top - h) * (1 - (1 - q) ** 1.6)] }
+    if (t < h - foot + 2 * e) { const q = (t - h + foot - e) / e; return [(w / 2) * (1 - (1 - q) ** 2 * 0.9 - (1 - q) * 0.1), h + (top - h) * (1 - q ** 1.6)] }
+    return [w / 2, foot + (t - (h - foot) - 2 * e)]
+  }
+  const RINGS = 24, PER = Math.round((FLOOR * k) / RINGS)
+
+  if (name === 'mk') {
+    // The mataf: 24 even rings, turning counter-clockwise, the inner ones faster.
+    for (let r = 0; r < RINGS; r++) {
+      const R = 2.72 + 0.285 * r, d = r / (RINGS - 1), spin = r < 11 ? 0.16 * (1 - r / 15) : 0.03
+      for (let i = 0; i < PER; i++) {
+        const t = ((i + 0.6 * c()) / PER) * TAU, q = R + (c() - 0.5) * 0.06
+        put(Math.cos(t) * q, 0.02 + 0.03 * c(), Math.sin(t) * q, [1, 0.94 - 0.08 * d, 0.82 - 0.15 * d], 0.56 - 0.26 * d, G.floor, spin)
+      }
+    }
+    // The door face is the wide one (11.7 m by 9.9), measured from photographs: x runs -1 to 1, one unit 5.8 m.
+    const w = 1, D = 0.87, H = 2.25, S = 0.6
+    const face = (f: number, s: number, o = 0): [number, number] => (f === 0 ? [s * w, D + o] : f === 1 ? [-s * w, -D - o] : f === 2 ? [w + o, -s * D] : [-w - o, s * D])
+    const on = (f: number, s: number, y: number, col: RGB, a: number, o = 0.008) => { const [x, z] = face(f, s, o); put(x, y, z, col, a, G.solid, 0, S) }
+    // embroidery is a woven texture of strokes, never letters
+    const weave = (a: number, b: number) => Math.sin(a * 61 + Math.sin(b * 90) * 1.6) * Math.sin(b * 150 + Math.sin(a * 37) * 2) + Math.sin(a * 23 + b * 61) * 0.7
+    const box = (f: number, x0: number, x1: number, y0: number, y1: number, col: RGB, a: number) => { const h = c() < (x1 - x0) / (x1 - x0 + y1 - y0); on(f, h ? rnd(x0, x1) : c() < 0.5 ? x0 : x1, h ? (c() < 0.5 ? y0 : y1) : rnd(y0, y1), col, a) }
+    const fill = (f: number, x0: number, x1: number, y0: number, y1: number, col: RGB, a: number) => { const x = rnd(x0, x1), y = rnd(y0, y1); if (weave(x, y) > 0) on(f, x, y, col, a) }
+    const lampion = (f: number, x: number, y: number) => { const t = c() * TAU, q = c() < 0.6 ? 1 : c(); on(f, x + Math.sin(t) * 0.042 * q * (1 - 0.35 * Math.cos(t)), y + Math.cos(t) * 0.075 * q, GOLD, 0.85) }
+    const DX = -0.475, gap = (y: number) => (y < 0.7 ? 0.15 * (1 - (y - 0.13) / 0.57) : 0)
+    const curtain = (): void => {
+      const L = DX - 0.285, Rr = DX + 0.285, B = 0.15, T = 1.37, l = L + 0.075, r = Rr - 0.075, u = c()
+      const clear = (x: number, y: number, col: RGB, a: number) => { if (Math.abs(x - DX) > gap(y) + 0.012) on(0, x, y, col, a, 0.014) }
+      const edge = (x0: number, x1: number, y0: number, y1: number, a = 0.85) => { const h = c() < (x1 - x0) / (x1 - x0 + y1 - y0); clear(h ? rnd(x0, x1) : c() < 0.5 ? x0 : x1, h ? (c() < 0.5 ? y0 : y1) : rnd(y0, y1), GOLD, a) }
+      if (u < 0.17) return c() < 0.55 ? edge(L, Rr, B, T) : edge(l, r, B, T - 0.07, 0.7)
+      if (u < 0.25) { const n = (13 * c()) | 0, t = c() * TAU; return clear((c() < 0.5 ? L : Rr - 0.075) + 0.0375 + Math.cos(t) * 0.024, B + 0.05 + n * 0.096 + Math.sin(t) * 0.032, GOLD, 0.75) } // medallions down both borders
+      if (u < 0.32) return clear(rnd(l, r), [1.26, 1.19, 1.02, 0.95, 0.74, 0.69, 0.52, 0.43, 0.34, 0.25][(10 * c()) | 0], GOLD, 0.7)
+      if (u < 0.43) { const n = (4 * c()) | 0, [a, y] = arch(0.085, 0, 0.07, 0.13), q = c() < 0.55 ? 1 : c(); return clear(DX - 0.153 + n * 0.102 + a * q, 1.04 + y * q, SILVER, 0.9) } // four silver arches
+      if (u < 0.57) { const x = rnd(-0.185, 0.185), y = rnd(0.775, 0.925); if (c() < 0.4) { const t = c() * TAU, k = 0.11 * Math.sign(Math.cos(t)); return clear(DX + k + Math.cos(t) * 0.085, 0.85 + Math.sin(t) * 0.078, SILVER, 0.8) } if (weave(x * 1.3, y) > 0.1) clear(DX + x * 0.93, y, SILVER, 0.95); return }
+      if (u < 0.69) { const t = c() * TAU, q = [1, 0.68, 0.3][(3 * c()) | 0]; return clear(DX + (c() < 0.5 ? -0.132 : 0.132) + Math.cos(t) * 0.066 * q, 0.605 + Math.sin(t) * 0.07 * q, q < 0.7 ? SILVER : GOLD, 0.9) } // the two roundels
+      if (u < 0.77) { const y = rnd(B, 0.7), k = c() < 0.5 ? -1 : 1; return on(0, DX + k * (gap(y) + 0.006), y, GOLD, 0.95, 0.014) } // the curtain parts
+      const [y0, y1] = [[1.27, 1.33], [1.2, 1.25], [0.955, 1.01], [0.7, 0.735], [0.44, 0.51], [0.35, 0.42], [0.26, 0.33], [0.165, 0.24]][(8 * c()) | 0], x = rnd(l, r), y = rnd(y0, y1)
+      if (weave(x, y) > -0.1) clear(x, y, y0 < 0.2 ? SILVER : GOLD, 0.7)
+    }
+    sect(BODY, () => pick([
+      // the kiswa: black cloth with its woven chevrons only just showing
+      [0.12, () => { const f = (4 * c()) | 0, s = rnd(-1, 1), row = Math.floor(c() * 22), y = (row + 0.5 + 0.32 * (Math.abs(((s * 16) % 1 + 1) % 1 - 0.5) * 2)) * (H / 22.6); on(f, s, y, CLOTH, 0.2, 0) }],
+      [0.13, () => { const e = (12 * c()) | 0, t = c()
+        if (e < 4) put(e & 1 ? w : -w, t * H, e & 2 ? D : -D, CREAM, 0.5, G.solid, 0, 0.8)
+        else if (e < 6) put(rnd(-w, w), H, e === 4 ? D : -D, CREAM, 0.5, G.solid, 0, 0.8)
+        else if (e < 8) put(e === 6 ? w : -w, H, rnd(-D, D), CREAM, 0.5, G.solid, 0, 0.8)
+        else { const f = e - 8, [x, z] = face(f, rnd(-1.02, 1.02), c() < 0.5 ? 0.09 : 0.03); put(x, z ? 0.03 + 0.06 * (c() < 0.5) : 0, z, MARBLE, 0.45, G.solid, 0, 0.8) } }],
+      // the hizam: ruled borders, four long panels to a face, strokes of gold between
+      [0.24, () => { const f = (4 * c()) | 0, s = rnd(-1, 1), u = c()
+        if (u < 0.3) return on(f, s, [1.42, 1.44, 1.6, 1.62][(4 * c()) | 0], GOLD, 0.85)
+        if (u < 0.36) { const t = c() * TAU; return on(f, -1 + 0.5 * ((5 * c()) | 0) + Math.cos(t) * 0.022, 1.52 + Math.sin(t) * 0.07, GOLD, 0.9) }
+        fill(f, -1, 1, 1.452, 1.588, GOLD, 0.8) }],
+      [0.25, curtain],
+      // under the band: lamps, a long panel, and squares that turn the corners
+      [0.1, () => { const f = (4 * c()) | 0, u = c()
+        if (f === 0) { if (u < 0.22) return lampion(0, [-0.86, -0.1, 0.875][(3 * c()) | 0], 1.27); if (u < 0.45) return box(0, 0, 0.8, 1.19, 1.345, GOLD, 0.8); if (u < 0.86) return fill(0, 0.015, 0.785, 1.205, 1.33, GOLD, 0.75) }
+        else { if (u < 0.22) return lampion(f, [-0.33, 0.33][(2 * c()) | 0], 1.27); const k = [-0.62, 0, 0.62][(3 * c()) | 0]; if (u < 0.45) return box(f, k - 0.2, k + 0.2, 1.19, 1.345, GOLD, 0.7); if (u < 0.86) return fill(f, k - 0.19, k + 0.19, 1.205, 1.33, GOLD, 0.65) }
+        const k = c() < 0.5 ? -1 : 0.93; c() < 0.5 ? box(f, k, k + 0.07, 1.18, 1.34, GOLD, 0.85) : fill(f, k, k + 0.07, 1.18, 1.34, GOLD, 0.8) }],
+      // the pendants that run down the corner of the Black Stone
+      [0.02, () => { const n = (5 * c()) | 0, t = rnd(-Math.PI / 2, Math.PI / 2), q = c() < 0.7 ? 1 : c(); const f = c() < 0.7 ? 0 : 3; on(f, (f ? -1 : 1) * (-1 + Math.cos(t) * 0.04 * q), 1.02 - n * 0.195 + Math.sin(t) * 0.062 * q, GOLD, 0.85) }],
+      // the golden door, two leaves with their panels and ring
+      [0.05, () => { const y = rnd(0.13, 0.69), g = gap(y); if (c() < 0.3) return on(0, DX + (c() < 0.4 ? 0 : (c() < 0.5 ? -1 : 1) * g * 0.55), y, GOLD, 1, 0.01); if (c() < 0.25) return on(0, DX + rnd(-1, 1) * 0.19, c() < 0.5 ? 0.1 : 0.13, GOLD, 0.9, 0.02); on(0, DX + rnd(-1, 1) * g, y, GOLD, 0.55 + 0.35 * (Math.sin(y * 70) > 0), 0.01) }],
+      [0.012, () => { const t = c() * TAU, r = 0.05 + 0.022 * c(), k = Math.cos(t) * r; put(-w - 0.012 + Math.max(0, k), 0.27 + Math.sin(t) * r * 1.15, D + 0.012 + Math.min(0, k), SILVER, 1, G.solid, 0, S) }],
+      // Hijr Ismail curves out from the wall to the right of the door; the Mizab, the gold spout, is above it
+      [0.05, () => { const t = rnd(-1.45, 1.45), u = c(), q = u < 0.45 ? 1 : u < 0.8 ? 0.9 : 1; put(w + 0.3 + 1.16 * q * Math.cos(t), u < 0.8 ? 0.25 : 0.25 * c(), 0.9 * q * Math.sin(t), MARBLE, u < 0.8 ? 0.6 : 0.3, G.solid, 0, 0.8) }],
+      [0.01, () => { const t = c(); put(w + 0.24 * t, H - 0.07 - 0.04 * t + (c() < 0.5 ? 0.04 : 0), rnd(-0.035, 0.035), GOLD, 1, G.solid, 0, S) }],
+      // Maqam Ibrahim: eight gilded sides, a sloping roof, a drum, a dome, a crescent
+      [0.05, () => { const x0 = 0.92, z0 = D + 1.02, u = c(), k = 0.92; let y: number, r: number, t = c() * TAU, col = GOLD, a = 0.85
+        const side = (q: number) => { const f = Math.floor(t / (TAU / 8)) * (TAU / 8) + TAU / 16; return (q * Math.cos(TAU / 16)) / Math.cos(t - f) }
+        if (u < 0.2) { t = (Math.floor(c() * 8) / 8) * TAU; y = 0.05 + 0.3 * c(); r = 0.17 } else if (u < 0.42) { y = rnd(0.09, 0.32); r = side(0.168); if (weave(t * 0.3, y) < 0.1) return; a = 0.6 } else if (u < 0.56) { y = [0.05, 0.35, 0.36][(3 * c()) | 0]; r = side(0.178) }
+        else if (u < 0.72) { const h = c(); y = 0.36 + 0.09 * h; t = c() < 0.5 ? t : (Math.floor(t / (TAU / 8)) / 8) * TAU; r = side(0.178 - 0.105 * h); col = CREAM; a = 0.7 } else if (u < 0.82) { y = 0.45 + 0.07 * c(); r = 0.062 } else if (u < 0.94) { const h = c(); y = 0.52 + 0.075 * h; r = 0.062 * Math.sqrt(1 - h * h) } else if (u < 0.97) { y = 0.595 + 0.07 * c(); r = 0.004 } else { r = 0.022; const q = rnd(0.5, 5.8) + Math.PI / 2; return put(x0 + Math.cos(q) * r, (0.69 + Math.sin(q) * r) * k, z0, GOLD, 1, G.solid, 0, S) }
+        put(x0 + Math.cos(t) * r, y * k, z0 + Math.sin(t) * r, col, a * (Math.sin(t) < -0.2 ? 0.3 : 1), G.solid, 0, S) }],
+      [0.02, () => put(rnd(-w, w), H, rnd(-D, D), CLOTH, 0.14, G.solid, 0, S)],
+    ]))
+    sect(AROUND, () => pick([
+      // the galleries: three storeys of 64 arches, fainter as they rise
+      [0.6, () => { const R = 10.6, n = 64, i = (n * c()) | 0, st = Math.min(2, (3.4 * c() * c()) | 0), y0 = st * 1.32
+        if (c() < 0.1) { const t = ((i + 0.5) / n) * TAU; return put(Math.cos(t) * R, y0 + 0.72, Math.sin(t) * R, LAMP, 0.9 - st * 0.2, G.lamp, 0, i % 16) }
+        if (c() < 0.16) { const t = c() * TAU; return put(Math.cos(t) * R, y0 + 1.22, Math.sin(t) * R, MARBLE, 0.24) }
+        const [s, y] = arch(0.8, 0, 0.62, 1.04), t = ((i + 0.5 + s / 1.02) / n) * TAU; put(Math.cos(t) * R, y0 + y, Math.sin(t) * R, st ? MARBLE : GOLD, 0.26 - st * 0.06) }],
+      // the minarets of the Haram, in pairs
+      [0.33, () => { const m = (6 * c()) | 0, t = [-0.42, -0.62, -1.24, -1.5, -2.1, -2.62][m], R = 14, x = Math.cos(t) * R, z = Math.sin(t) * R, a = c() * TAU, u = c()
+        if (u < 0.6) { const h = c(); put(x + Math.cos(a) * 0.22, 7.2 * h, z + Math.sin(a) * 0.22, MARBLE, 0.2, G.tower, 0, h * 0.8) }
+        else if (u < 0.86) { const b = [4.1, 5.6, 7.2][(3 * c()) | 0]; put(x + Math.cos(a) * 0.36, b + 0.1 * c(), z + Math.sin(a) * 0.36, GOLD, 0.5, G.tower, 0, b / 9) }
+        else if (u < 0.96) { const h = c(); put(x + Math.cos(a) * 0.18 * (1 - h), 7.2 + 1.1 * h, z + Math.sin(a) * 0.18 * (1 - h), GOLD, 0.6) } else crescent(x, 8.5, z, 0.12) }],
+      [0.07, () => { const t = c() * TAU, r = Math.sqrt(rnd(100, 210)); put(Math.cos(t) * r, 0.02, Math.sin(t) * r, MARBLE, 0.1) }],
+    ]))
+  }
+
+  if (name === 'md') {
+    // The rings straighten into rows of worshippers facing the dome.
+    for (let r = 0; r < RINGS; r++) {
+      const z = -1.5 + 0.29 * r, d = r / (RINGS - 1)
+      for (let i = 0; i < PER; i++) put(((i + 0.5) / PER - 0.5) * 15 + (c() - 0.5) * 0.02, 0.02 + 0.03 * c(), z + (c() - 0.5) * 0.045, [0.86, 1, 0.92], 0.5 - 0.18 * d, G.floor)
+    }
+    // The dome as it stands, measured from a photograph taken level with it: a white base, a green
+    // sixteen-sided drum with a blind arch on each side, a band of paired arches, a scalloped band, then the
+    // ribbed lead dome coming to a cone, and the gilded finial.
+    const Z = -3.7, S = 0.62, R = 1.14, YB = 0.93, Y1 = YB + 0.52, Y2 = Y1 + 0.42, Y3 = Y2 + 0.28, Y4 = Y3 + 0.22
+    const PROF = DOMEP, prof = (h: number) => { const q = Math.min(0.9999, h) * (PROF.length - 1), i = q | 0; return PROF[i] + (PROF[i + 1] - PROF[i]) * (q - i) }, HD = 1.145 * R
+    const lay = (r: number, y: number, a: number, ny: number, col: RGB, al: number, size = S) => put(r * Math.cos(a), y, Z + r * Math.sin(a), col, al * lit(Math.cos(a), ny, Math.sin(a)), G.solid, 0, size)
+    const N16 = TAU / 16, flat = (r: number, a: number) => (r * Math.cos(N16 / 2)) / Math.cos(a - Math.floor(a / N16) * N16 - N16 / 2)
+    // round-headed arch outline, centred at 0: width w, straight sides to h, then a half circle
+    const round = (wd: number, h: number): [number, number] => { const e = (Math.PI * wd) / 2, t = c() * (2 * h + e); if (t < h) return [-wd / 2, t]; if (t < h + e) { const q = Math.PI - ((t - h) / e) * Math.PI; return [(wd / 2) * Math.cos(q), h + (wd / 2) * Math.sin(q)] } return [wd / 2, t - h - e] }
+    const a16 = () => N16 / 2 + Math.floor(16 * c()) * N16
+    sect(BODY, () => pick([
+      [0.17, () => { let h: number; do h = c(); while (c() > prof(h)); lay(R * prof(h), Y4 + HD * h, c() * TAU, 0.2 + 0.7 * h, GREEN, 0.4) }],
+      // the seams of the lead sheets, thinning out towards the point
+      [0.24, () => { const h = c() ** 1.15 * 0.985, n = h > 0.8 ? 24 : 48; lay(R * prof(h) + 0.006, Y4 + HD * h, (Math.floor(n * c()) / n) * TAU, 0.2 + 0.7 * h, GREENHI, 0.72) }],
+      // scalloped band
+      [0.075, () => { const a0 = Math.floor(56 * c()) / 56 * TAU, t = c() * Math.PI, q = 0.5 * (TAU / 56); c() < 0.7 ? lay(R * 1.045, Y3 + 0.09 + 0.075 * Math.sin(t), a0 + q * Math.cos(t), 0, GREENHI, 0.85) : lay(R * 1.045, Y3 + 0.09 * c(), a0 + q, 0, GREENHI, 0.55) }],
+      // paired arches
+      [0.085, () => { const [s, y] = round(0.085, 0.1); lay(R * 1.07 + 0.006, Y2 + 0.07 + y, a16() + ((c() < 0.5 ? -0.078 : 0.078) + s) / R, 0, GREENHI, 0.95) }],
+      // the drum's sixteen blind arches, a warm light inside each
+      [0.085, () => { const [s, y] = round(0.17, 0.13), a = a16() + s / 1.33; lay(flat(1.345, a), Y1 + 0.09 + y, a, 0, GREENHI, 1) }],
+      [0.03, () => { const a0 = a16(), a = a0 + (rnd(-1, 1) * 0.065) / 1.33; put(flat(1.34, a) * Math.cos(a), Y1 + 0.1 + 0.17 * c(), Z + flat(1.34, a) * Math.sin(a), LAMP, 0.75 * lit(Math.cos(a), 0, Math.sin(a)), G.lamp, 0, ((a0 / N16) | 0) % 16) }],
+      [0.035, () => { const a = c() < 0.45 ? Math.floor(16 * c()) * N16 : c() * TAU; lay(flat(1.335, a), rnd(Y1, Y2), a, 0, GREEN, 0.5) }],
+      // green walls of the two bands
+      [0.05, () => lay(R * 1.05, rnd(Y2, Y4), c() * TAU, 0, GREEN, 0.38)],
+      // the mouldings between them
+      [0.085, () => { const a = c() * TAU, [r, y] = [[R * 1.01, Y4 + 0.012], [R * 1.055, Y3 + 0.2], [R * 1.08, Y3], [1.345, Y2]][(4 * c()) | 0]; lay(r === 1.345 ? flat(r, a) : r, y, a, 0.4, GREENHI, 0.9) }],
+      // the green ledge, then white
+      [0.035, () => { const a = c() * TAU; lay(flat(1.52 - 0.05 * c(), a), Y1 - 0.015 - (c() < 0.4 ? 0.035 : 0), a, 0.3, GREENHI, 0.85) }],
+      [0.1, () => { const a = c() < 0.3 ? Math.floor(16 * c()) * N16 : c() * TAU; lay(flat(1.47, a), c() < 0.35 ? Y1 - 0.075 : rnd(YB, Y1 - 0.07), a, 0.3, WHITE, 0.85) }],
+      // the small white pyramids that stand round the base
+      [0.09, () => { const n = (10 * c()) | 0, a0 = (n + 0.5) * (TAU / 10), h = c(), edge = c() < 0.6, e = (Math.floor(c() * 5) / 5) * TAU, q = 0.23 * (h < 0.45 ? 1 : 1 - (h - 0.45) / 0.55), t = edge ? e : c() * TAU; put(1.53 * Math.cos(a0) + q * Math.cos(t), YB + 0.42 * h, Z + 1.53 * Math.sin(a0) + q * Math.sin(t), WHITE, (edge ? 1 : 0.6) * lit(Math.cos(a0), 0.3, Math.sin(a0)), G.solid, 0, S) }],
+      // the round green grille, facing us
+      [0.012, () => { const t = c() * TAU, q = c() < 0.6 ? 1 : c(), sp = q === 1 ? t : (Math.floor((t / TAU) * 12) / 12) * TAU; put(0.115 * q * Math.cos(sp), YB + 0.2 + 0.115 * q * Math.sin(sp), Z + 1.5, GREENHI, 1, G.solid, 0, S) }],
+      // the finial: a fluted gold cap, five orbs growing smaller, the crescent
+      [0.045, () => { const u = c(), T = Y4 + HD, a = c() * TAU; if (u < 0.35) { const h = c(); return put(0.115 * Math.cos(h * 1.45) * Math.cos((Math.floor((a / TAU) * 12) / 12) * TAU), T - 0.045 + 0.13 * Math.sin(h * 1.45), Z + 0.115 * Math.cos(h * 1.45) * Math.sin((Math.floor((a / TAU) * 12) / 12) * TAU), GOLD, 0.95, G.solid, 0, S) }
+        if (u < 0.75) { const o = (4 * c()) | 0, r = [0.045, 0.036, 0.03, 0.024][o], b = Math.acos(rnd(-1, 1)); return put(Math.sin(b) * Math.cos(a) * r, T + [0.13, 0.225, 0.31, 0.385][o] + Math.cos(b) * r, Z + Math.sin(b) * Math.sin(a) * r, GOLD, 0.95, G.solid, 0, S) }
+        if (u < 0.83) return put(0, T + 0.08 + 0.38 * c(), Z, GOLD, 0.8, G.solid, 0, S); const q = rnd(0.55, 5.73) + Math.PI / 2; put(Math.cos(q) * 0.07, T + 0.52 + Math.sin(q) * 0.07, Z, GOLD, 1, G.solid, 0, S) }],
+    ]))
+    const umb: [number, number][] = [], F = Z + 1.8
+    for (const x of [3.1, 4.75, 6.4, 8.05]) umb.push([x, -1.05], [-x, -1.05])
+    // a minaret of the mosque: square foot, muqarnas balcony, the chevron band, two more balconies, lantern, bulb
+    const minaret = (x: number, y0: number, z: number, k: number): void => {
+      const u = c(), a = c() * TAU, P = (r: number, y: number, col: RGB, al: number, t = a) => put(x + k * r * Math.cos(t), y0 + k * y, z + k * r * Math.sin(t), col, al * lit(Math.cos(t), 0, Math.sin(t)), G.tower, 0, y / 5.2)
+      const sq = (q: number, y: number, col: RGB, al: number) => { const f = (4 * c()) | 0, e = c() < 0.35 ? (c() < 0.5 ? -q : q) : rnd(-q, q); put(x + k * (f < 2 ? e : f === 2 ? q : -q), y0 + k * y, z + k * (f < 2 ? (f ? -q : q) : e), col, al * (f === 1 || f === 3 ? 0.35 : 1), G.tower, 0, y / 5.2) }
+      const o8 = (r: number, t: number) => (r * Math.cos(TAU / 16)) / Math.cos(t - Math.floor(t / (TAU / 8)) * (TAU / 8) - TAU / 16)
+      if (u < 0.13) return sq(0.41, rnd(0, 1.62), STONE, 0.42)
+      if (u < 0.19) { const [s, y] = arch(0.24, 0, 0.5, 0.72); return put(x + k * s, y0 + k * (0.7 + y), z + k * 0.42, CREAM, 0.8, G.tower, 0, 0.2) }
+      if (u < 0.29) { const h = (4 * c()) | 0; return sq(0.42 + 0.02 * h, 1.62 + 0.06 * h + 0.03 * Math.abs(Math.sin(c() * 40)), CREAM, 0.75) }
+      if (u < 0.33) return sq(0.48, rnd(1.86, 2.02), STONE, 0.5)
+      if (u < 0.36) return P(o8(0.29, a), rnd(2.02, 2.1), STONE, 0.6)
+      if (u < 0.55) { const row = (7 * c()) | 0, zz = Math.abs(((a / TAU) * 18) % 1 - 0.5) * 2; return P(0.285, 2.12 + row * 0.082 + zz * 0.06, row % 2 ? ROSE : CREAM, 0.85) }
+      if (u < 0.65) { const h = (3 * c()) | 0; return P(0.29 + 0.03 * h, 2.76 + 0.06 * h, CREAM, 0.75) }
+      if (u < 0.69) return P(0.375, rnd(2.95, 3.06), c() < 0.5 ? LAMP : STONE, 0.7)
+      if (u < 0.76) return P(o8(0.25, a), rnd(3.0, 3.55), STONE, 0.5, c() < 0.4 ? (Math.floor(8 * c()) / 8) * TAU : a)
+      if (u < 0.83) { const h = (3 * c()) | 0; return P(0.25 + 0.028 * h, 3.55 + 0.05 * h, CREAM, 0.75) }
+      if (u < 0.86) return P(0.32, rnd(3.7, 3.79), c() < 0.5 ? LAMP : STONE, 0.7)
+      if (u < 0.91) return P(0.2, rnd(3.74, 4.05), c() < 0.4 ? LAMP : CREAM, 0.75, (Math.floor(8 * c()) / 8) * TAU + rnd(-0.12, 0.12))
+      if (u < 0.93) return P(0.22, 4.07, CREAM, 0.8)
+      if (u < 0.98) { const h = c(); return P(0.165 * (h < 0.6 ? 1 : Math.sqrt(Math.max(0, 1 - ((h - 0.6) / 0.4) ** 2)) * 0.8 + 0.2), 4.08 + 0.5 * h, STONE, 0.6) }
+      if (c() < 0.4) return P(0.012, 4.58 + 0.24 * c(), GOLD, 0.9); const q = rnd(0.55, 5.73) + Math.PI / 2; put(x + k * Math.cos(q) * 0.075, y0 + k * (4.9 + Math.sin(q) * 0.075), z, GOLD, 1, G.tower, 0, 0.98)
+    }
+    sect(AROUND, () => pick([
+      // the courtyard umbrellas, kept from our scene; they open as you arrive
+      [0.2, () => { const [x, z] = umb[(umb.length * c()) | 0], u = c()
+        if (u < 0.12) return put(x, 1.15 * c(), z, SILVER, 0.5)
+        let a = rnd(-1, 1), b = rnd(-1, 1); if (u < 0.5) { const s = (4 * c()) | 0; a = s < 2 ? a : s === 2 ? 1 : -1; b = s < 2 ? (s ? 1 : -1) : b } else if (u < 0.72) b = c() < 0.5 ? a : -a
+        const m = Math.max(Math.abs(a), Math.abs(b)); put(x + a * 0.7, 1.15 + 0.26 * m ** 1.6, z + b * 0.7, u < 0.72 ? MARBLE : PALE, u < 0.5 ? 0.5 : u < 0.72 ? 0.3 : 0.2, G.umbrella, 0, x, z) }],
+      // the wall: a row of small merlons, two ruled courses, and round arches filled with lattice
+      [0.07, () => { const i = Math.floor(rnd(-52, 52)), t = c() * TAU; put(i * 0.17 + 0.05 * Math.cos(t) * (Math.sin(t) > 0 ? 1 - 0.6 * Math.sin(t) : 1), YB + 0.05 + 0.055 * Math.sin(t), F, WHITE, 0.62 * Math.exp(-Math.abs(i) / 46), G.solid, 0, S) }],
+      [0.06, () => { const x = rnd(-9, 9); put(x, [YB - 0.02, 0.74, 0.7][(3 * c()) | 0], F, STONE, 0.5 * Math.exp(-Math.abs(x) / 8), G.solid, 0, S) }],
+      [0.17, () => { const i = Math.floor(rnd(-14, 14)) + 0.5, x = i * 0.62, k = Math.exp(-Math.abs(x) / 8); if (c() < 0.55) { const [s, y] = round(c() < 0.6 ? 0.46 : 0.38, 0.34); return put(x + s, y, F + 0.01, CREAM, 0.7 * k, G.solid, 0, S) }
+        const s = rnd(-0.18, 0.18), y = rnd(0.24, 0.52); if (Math.hypot(s, Math.max(0, y - 0.34)) < 0.18 && (Math.abs(((s + y) * 18) % 1) < 0.3 || Math.abs(((s - y) * 18) % 1) < 0.3)) put(x + s, y, F + 0.01, LAMP, 0.7 * k, G.lamp, 0, (i + 32) % 16 | 0) }],
+      // the silver dome beside it, ribbed, on its low white drum
+      [0.09, () => { const h = c(), a = c() < 0.6 ? (Math.floor(32 * c()) / 32) * TAU : c() * TAU, u = c(), X = -2.85, r = 0.74; if (u < 0.2) { const y = c() < 0.4 ? YB + 0.2 : rnd(YB, YB + 0.2); return put(X + r * 1.05 * Math.cos(a), y, Z + r * 1.05 * Math.sin(a), WHITE, 0.6 * lit(Math.cos(a), 0, Math.sin(a)), G.solid, 0, S) } if (u < 0.25) return put(X, YB + 0.2 + 0.86 * R * 0.72 + 0.18 * c(), Z, GOLD, 0.9, G.solid, 0, S)
+        put(X + r * prof(h) * Math.cos(a), YB + 0.2 + 0.8 * h, Z + r * prof(h) * Math.sin(a), SILVER, 0.72 * lit(Math.cos(a), h, Math.sin(a)), G.solid, 0, S) }],
+      [0.27, () => minaret(2.75, YB, Z - 0.5, 0.92)],
+      [0.14, () => { const m = [[-1.75, 0.9, -8.2, 0.72], [-5.4, 0.9, -7.4, 0.78], [6.6, 0.9, -7.6, 0.78], [9.4, 0.9, -6.5, 0.85]][(4 * c()) | 0]; minaret(m[0], m[1], m[2], m[3]) }],
+    ]))
+  }
+
+  if (name === 'st') {
+    // The rings return as sound: they swell outward from the voice.
+    for (let r = 0; r < RINGS; r++) {
+      const R = 1.35 + 0.34 * r, d = r / (RINGS - 1)
+      for (let i = 0; i < PER; i++) { const t = ((i + 0.5 * c()) / PER) * TAU, q = R + (c() - 0.5) * 0.045; put(Math.cos(t) * q, 0.02 + 0.02 * c(), Math.sin(t) * q, [0.72 + 0.1 * d, 0.84, 1], 0.54 - 0.28 * d, G.floor, 0) }
+    }
+  }
+  if (name === 'st') {
+    // An open mushaf on its stand. The lines are rules of dots, never letters.
+    const page = (side: number, u: number, v: number): [number, number, number] => { const x = side * (0.04 + u * 1.15), y = 1.62 + 0.24 * Math.sin(u * Math.PI * 0.86) + u * 0.16 + v * 0.62, z = 0.62 - v * 1.28; return [x, y, z] }
+    sect(BODY, () => pick([
+      [0.44, () => { const s = c() < 0.5 ? -1 : 1, l = (13 * c()) | 0, u = rnd(0.16, 0.86), p = page(s, u, 0.12 + (l / 12) * 0.76); if (Math.sin(u * 60 + l * 9.7) > 0.93) return; put(...p, [1, 0.96, 0.86], 0.5) }],
+      [0.17, () => { const s = c() < 0.5 ? -1 : 1, e = (4 * c()) | 0, t = c(); const [u, v] = e === 0 ? [0.09, 0.05 + t * 0.9] : e === 1 ? [0.93, 0.05 + t * 0.9] : e === 2 ? [0.09 + t * 0.84, 0.05] : [0.09 + t * 0.84, 0.95]; put(...page(s, u, v), GOLD, 0.75) }],
+      [0.08, () => { const s = c() < 0.5 ? -1 : 1; put(...page(s, c(), c()), CREAM, 0.16) }],
+      [0.05, () => { const s = c() < 0.5 ? -1 : 1, e = c(); put(...(c() < 0.5 ? page(s, 1, e) : page(s, e, c() < 0.5 ? 0 : 1)), CREAM, 0.5) }],
+      // the crossed wooden leaves of the rehal
+      [0.26, () => { const s = c() < 0.5 ? -1 : 1, t = c(), edge = c() < 0.5, z = edge ? (c() < 0.5 ? 0.5 : -0.5) : rnd(-0.5, 0.5); const x = s * (-0.86 + t * 1.95), y = 0.06 + t * 1.66; if (!edge && Math.sin(t * 40) * Math.sin(z * 26) < 0) return; put(x, y, z, LAMP, edge ? 0.6 : 0.3) }],
+    ]))
+  }
+  if (name === 'st') sect(AROUND, () => {
+    // a calm crown of light round the room, moving as one slow wave
+    const n = 120, i = (n * c()) | 0, t = (i / n) * TAU, R = 9.6, h = 0.9 + 0.7 * Math.sin(t * 5) * Math.sin(t * 3 + 1)
+    put(Math.cos(t) * R, c() * h * 2.1, Math.sin(t) * R, c() < 0.5 ? LAPIS : ICE, 0.3, G.bar, 0, i)
   })
+
+  const want = PER * RINGS + Math.round(BODY * k) + Math.round(AROUND * k)
+  while (out.length < want) out.push(out[(out.length * c()) | 0].slice())
+  for (let i = 0; i < DUST; i++) put(rnd(-15, 15), rnd(0.4, 9), rnd(-11, 8), CREAM, 0.13, G.dust)
+  const data = new Float32Array(out.length * STRIDE)
+  out.forEach((p, i) => data.set(p, i * STRIDE))
+  return { data, count: out.length }
 }
 
-/** Park-Miller, so the scene is the same on every load and in the tests. */
-function seeded(seed: number) {
-  let s = seed
-  return () => (s = (s * 16807) % 2147483647) / 2147483647
-}
-
-/** Builds one mosque's points with the drawing helpers the generators share. */
-function painter(rnd: () => number) {
-  const P: Pt[] = []
-  const add = (x: number, y: number, z: number, c: RGB, a: number, g: number, p1 = 0, p2 = 0) => P.push([x, y, z, c[0], c[1], c[2], a, g, p1, p2])
-  const line = (a: V3, b: V3, n: number, c: RGB, al: number) => {
-    for (let i = 0; i < n; i++) {
-      const t = rnd()
-      add(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, c, al, G.structure)
-    }
-  }
-  const ring = (cx: number, y: number, cz: number, r: number, n: number, c: RGB, al: number) => {
-    for (let i = 0; i < n; i++) {
-      const t = rnd() * 6.2832
-      add(cx + Math.cos(t) * r, y, cz + Math.sin(t) * r, c, al, G.structure)
-    }
-  }
-  const cyl = (cx: number, cz: number, r: number, y0: number, y1: number, n: number, c: RGB, al: number) => {
-    for (let i = 0; i < n; i++) {
-      const t = rnd() * 6.2832
-      add(cx + Math.cos(t) * r, y0 + rnd() * (y1 - y0), cz + Math.sin(t) * r, c, al, G.structure)
-    }
-  }
-  const crescent = (cx: number, y: number, cz: number, s: number, n: number, c: RGB) => {
-    for (let i = 0; i < n; i++) {
-      const t = -0.4 + rnd() * 3.94
-      const k = rnd() < 0.5 ? 1 : 0.72
-      add(cx + Math.cos(t) * s * k, y + Math.sin(t) * s * k + (k < 1 ? s * 0.18 : 0), cz, c, 1, G.structure)
-    }
-  }
-  return { P, add, line, ring, cyl, crescent }
-}
-
-// ——— Makkah ———
-
-/** Where the door's centre is along the door face: left of centre as you face it. */
-export const DOOR = -2.35
-
-/** A point on a Kaaba face. Face 0 is +z (the door face), 1 is -z (towards Hijr Ismail), 2 is +x, 3 is -x; s runs along the face. */
-function kaabaFacePoint(face: number, s: number, y: number): V3 {
-  if (face === 0) return [s, y, KD + 0.03]
-  if (face === 1) return [-s, y, -KD - 0.03]
-  if (face === 2) return [KW + 0.03, y, -s]
-  return [-KW - 0.03, y, s]
-}
-
-/** What the kiswa shows at a point: the hizam's script, the door and sitara, the lamp motifs, or the black cloth. */
-function kaabaColour(face: number, s: number, y: number): [RGB, number] {
-  const half = face < 2 ? KW : KD
-  // The hizam: the gold band of Quranic script two thirds of the way up.
-  if (y > 8.55 && y < 9.75) {
-    if (y < 8.66 || y > 9.64) return [C.gold, 1]
-    const script = Math.sin(s * 6.3) * Math.sin(y * 15) + Math.sin(s * 2.7 + y * 9) * 0.8 + Math.sin(s * 13.1) * 0.35
-    return script > -0.15 ? [C.gold, 1] : [C.goldDim, 0.55]
-  }
-  // The door and its curtain, the sitara, on the north-east face: left of centre as you face it, nearer the
-  // Black Stone corner, which is also on the left (face 0 is seen from +z, +x to the right).
-  if (face === 0) {
-    const dx = Math.abs(s - DOOR)
-    if (dx < 0.95 && y > 2.2 && y < 5.55) return [C.gold, 1]
-    if (dx < 1.7 && y > 1.85 && y < 7.9) return Math.sin(s * 9) * Math.sin(y * 7) + Math.sin((s + y) * 4) > 0 ? [C.gold, 0.95] : [C.goldDim, 0.7]
-  }
-  // Lamp motifs (qanadil) under the band.
-  if (y > 6.05 && y < 7.95) {
-    for (const cx of [-half * 0.62, 0, half * 0.62]) {
-      if (face === 0 && Math.abs(cx - DOOR) < 2.2) continue
-      const dx = s - cx
-      if (Math.hypot(dx, (y - 7.25) * 1.15) < 0.42 || (Math.abs(dx) < 0.07 && y < 6.85) || (Math.abs(dx) < 0.3 && Math.abs(y - 6.82) < 0.06)) return [C.gold, 1]
-    }
-  }
-  // The cloth: black with the faint woven script; the folds catch a little light.
-  const weave = 0.75 + 0.25 * Math.sin(s * 11 + Math.sin(y * 3) * 2) * Math.sin(y * 17)
-  return [[C.cloth[0] * weave + 0.05, C.cloth[1] * weave + 0.05, C.cloth[2] * weave + 0.055], 0.9]
-}
-
-/** The Maqam Ibrahim, in front of the door. */
-export const MAQAM = { x: DOOR, z: KD + 10.5 }
-
-export function makkah(rnd: () => number): Pt[] {
-  const { P, add, line, ring, cyl, crescent } = painter(rnd)
-  // The walls, with extra points in the band and on the door, so the script and the door read.
-  for (let i = 0; i < 7600; i++) {
-    const face = i % 4
-    const half = face < 2 ? KW : KD
-    let s = (rnd() * 2 - 1) * half
-    let y = 0.35 + rnd() * (KH - 0.35)
-    if (i % 3 === 0) y = 8.55 + rnd() * 1.2
-    if (i % 7 === 0 && face === 0) {
-      s = DOOR + (rnd() * 2 - 1) * 1.7
-      y = 1.85 + rnd() * 6.05
-    }
-    const [x, yy, z] = kaabaFacePoint(face, s, y)
-    const [c, a] = kaabaColour(face, s, y)
-    add(x, yy, z, c, a, G.structure)
-  }
-  // The roof edge and the roof.
-  for (let i = 0; i < 380; i++) {
-    const t = rnd() * 4
-    const f = Math.floor(t)
-    const [x, , z] = kaabaFacePoint(f, ((t - f) * 2 - 1) * (f < 2 ? KW : KD), 0)
-    add(x, KH, z, C.cream, 0.55, G.structure)
-  }
-  for (let i = 0; i < 160; i++) add((rnd() * 2 - 1) * KW, KH, (rnd() * 2 - 1) * KD, C.cloth, 0.5, G.structure)
-  // The corner edges, so the cube holds its shape.
-  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) line([sx * KW, 0.3, sz * KD], [sx * KW, KH, sz * KD], 70, [0.42, 0.4, 0.38], 0.9)
-  // The shadharwan: the sloping marble skirt at the foot of the walls.
-  for (let i = 0; i < 520; i++) {
-    const t = rnd() * 4
-    const f = Math.floor(t)
-    const out = rnd() * 0.45
-    const [x, , z] = kaabaFacePoint(f, ((t - f) * 2 - 1) * (f < 2 ? KW : KD), 0)
-    const nx = f === 2 ? 1 : f === 3 ? -1 : 0
-    const nz = f === 0 ? 1 : f === 1 ? -1 : 0
-    add(x + nx * out, 0.35 - out * 0.7, z + nz * out, C.marble, 0.75, G.structure)
-  }
-  // The Black Stone in its silver frame, on the eastern corner: left of the door face as you face it.
-  for (let i = 0; i < 70; i++) {
-    const t = rnd() * 6.2832
-    const r = 0.34 + rnd() * 0.06
-    add(-KW - 0.1 - Math.cos(t) * r * 0.7, 1.5 + Math.sin(t) * r, KD + 0.1 + Math.cos(t) * r * 0.7, C.silver, 1, G.structure)
-  }
-  // The golden rain spout, the Mizab, over Hijr Ismail.
-  line([0, KH - 0.15, -KD], [0, KH - 0.4, -KD - 1.1], 50, C.gold, 1)
-  // Hijr Ismail: the low semicircular marble wall.
-  for (let i = 0; i < 1200; i++) {
-    const phi = Math.PI * (0.08 + rnd() * 0.84)
-    const w = (rnd() * 2 - 1) * 0.75
-    const top = rnd() < 0.35
-    add(Math.cos(phi) * (5.4 + w), top ? 1.32 : rnd() * 1.3, -KD - 0.4 - Math.sin(phi) * (8.2 + w), C.marble, top ? 0.95 : 0.6, G.structure)
-  }
-  // The Maqam Ibrahim: the gilded cage with its small dome.
-  const { x: mx, z: mz } = MAQAM
-  cyl(mx, mz, 0.95, 0, 0.35, 70, C.marble, 0.8)
-  for (let k = 0; k < 10; k++) {
-    const t = (k / 10) * 6.2832
-    line([mx + Math.cos(t) * 0.62, 0.35, mz + Math.sin(t) * 0.62], [mx + Math.cos(t) * 0.62, 2.0, mz + Math.sin(t) * 0.62], 12, C.gold, 1)
-  }
-  for (const y of [0.4, 1.2, 2.0]) ring(mx, y, mz, 0.64, 40, C.gold, 1)
-  for (let i = 0; i < 120; i++) {
-    const t = rnd() * 6.2832
-    const h = rnd()
-    const r = 0.64 * Math.sqrt(1 - h * h)
-    add(mx + Math.cos(t) * r, 2.0 + h * 0.6, mz + Math.sin(t) * r, C.gold, 1, G.structure)
-  }
-  line([mx, 2.6, mz], [mx, 3.0, mz], 14, C.gold, 1)
-  // The mataf floor: white marble, faint.
-  for (let i = 0; i < 2400; i++) {
-    const r = Math.sqrt(rnd() * (48 * 48 - 7 * 7) + 49)
-    const t = rnd() * 6.2832
-    add(Math.cos(t) * r, 0, Math.sin(t) * r, C.marble, 0.1, G.floorMakkah)
-  }
-  // Tawaf: people circling counter-clockwise, slower further out. Three points each: feet, body, head.
-  for (let n = 0; n < 2500; n++) {
-    const r = 8.6 + 35 * Math.pow(rnd(), 1.5)
-    const t = rnd() * 6.2832
-    const x = Math.cos(t) * r
-    const z = Math.sin(t) * r
-    if (z < -KD && Math.abs(x) < 6.2 && z > -KD - 9.4) continue // inside Hijr Ismail
-    if (Math.hypot(x - mx, z - mz) < 1.8) continue // the Maqam
-    const speed = (0.62 / Math.pow(r, 0.72)) * (0.85 + rnd() * 0.3)
-    const dark = rnd() < 0.2
-    for (const y of [0.3, 0.95, 1.55]) add(x + (rnd() - 0.5) * 0.25, y + (rnd() - 0.5) * 0.15, z + (rnd() - 0.5) * 0.25, dark ? C.dark : C.white, dark ? 0.45 : 0.78, G.tawaf, speed)
-  }
-  // The mataf galleries: three levels of 64 arches in a ring, a lamp glowing under each.
-  const bays = 64
-  const R = 53
-  const at = (t: number): [number, number] => [Math.cos(t) * R, Math.sin(t) * R]
-  for (let b = 0; b < bays; b++) {
-    const t0 = (b / bays) * 6.2832
-    const t1 = ((b + 1) / bays) * 6.2832
-    for (const y0 of [0, 9, 18]) {
-      const [x0, z0] = at(t0)
-      line([x0, y0, z0], [x0, y0 + 6, z0], 9, C.cream, 0.6)
-      for (let i = 0; i < 13; i++) {
-        const u = rnd()
-        const [x, z] = at(t0 + (t1 - t0) * u)
-        add(x, y0 + 6 + 2.6 * Math.pow(Math.sin(Math.PI * u), 0.6), z, C.cream, 0.55, G.structure)
-      }
-      for (let i = 0; i < 6; i++) {
-        const [x, z] = at(t0 + (t1 - t0) * rnd())
-        add(x, y0 + 8.7, z, C.cream, 0.4, G.structure)
-      }
-      const [lx, lz] = at((t0 + t1) / 2)
-      add(lx * 0.985, y0 + 4.8, lz * 0.985, C.lamp, 1, G.structure)
-    }
-  }
-  // The six minarets of the Haram (drawn shorter than life, so they fit the frame).
-  for (let k = 0; k < 6; k++) {
-    const t = (k / 6) * 6.2832 + 0.26
-    const cx = Math.cos(t) * 80
-    const cz = Math.sin(t) * 80
-    for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) line([cx + sx * 3, 0, cz + sz * 3], [cx + sx * 3, 18, cz + sz * 3], 14, C.cream, 0.6)
-    cyl(cx, cz, 2.3, 18, 62, 110, C.cream, 0.6)
-    for (const y of [32, 47, 62]) {
-      ring(cx, y, cz, 3.3, 30, C.gold, 0.95)
-      ring(cx, y + 1.2, cz, 3.3, 18, C.cream, 0.7)
-    }
-    cyl(cx, cz, 1.5, 63, 69, 24, C.cream, 0.7)
-    for (let i = 0; i < 30; i++) {
-      const h = rnd()
-      const a = rnd() * 6.2832
-      const r = 1.5 * (1 - h)
-      add(cx + Math.cos(a) * r, 69 + h * 6, cz + Math.sin(a) * r, C.gold, 1, G.structure)
-    }
-    crescent(cx, 77, cz, 0.9, 16, C.gold)
-  }
-  // The clock tower behind the Haram: the shaft with its lit floors, four clock faces, the spire and crescent.
-  const tx = -74
-  const tz = -152
-  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) line([tx + sx * 14, 0, tz + sz * 14], [tx + sx * 13, 150, tz + sz * 13], 90, C.cream, 0.5)
-  for (let i = 0; i < 340; i++) {
-    const f = (rnd() * 4) | 0
-    const u = rnd() * 2 - 1
-    const y = rnd() * 150
-    const s = 14 - y / 150
-    const x = f < 2 ? u * s : f === 2 ? s : -s
-    const z = f < 2 ? (f ? s : -s) : u * s
-    if (Math.floor(y / 4) % 2 === 0 && rnd() < 0.6) add(tx + x, y, tz + z, C.lamp, 0.45, G.structure)
-  }
-  for (const [nx, nz] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
-    const cx = tx + nx * 13.2
-    const cz = tz + nz * 13.2
-    const side = [nz, -nx]
-    for (let i = 0; i < 160; i++) {
-      const t = rnd() * 6.2832
-      const r = rnd() < 0.7 ? 10.5 : 9.6
-      add(cx + side[0] * Math.cos(t) * r, 128 + Math.sin(t) * r, cz + side[1] * Math.cos(t) * r, C.white, 0.9, G.structure)
-    }
-    for (let h = 0; h < 12; h++) {
-      const t = (h / 12) * 6.2832
-      for (let j = 0; j < 4; j++) {
-        const r = 8 + j * 0.4
-        add(cx + side[0] * Math.cos(t) * r, 128 + Math.sin(t) * r, cz + side[1] * Math.cos(t) * r, C.clockGreen, 1, G.structure)
-      }
-    }
-  }
-  for (let i = 0; i < 160; i++) {
-    const h = rnd()
-    const a = rnd() * 6.2832
-    const r = 6 * Math.pow(1 - h, 1.4)
-    add(tx + Math.cos(a) * r, 150 + h * 38, tz + Math.sin(a) * r, C.gold, 0.95, G.structure)
-  }
-  crescent(tx, 193, tz, 3.2, 40, C.gold)
-  // Noor: while the recitation plays, a ring of light circles the Kaaba along the top floor of the galleries
-  // (their roof at y 27, radius 53); scene.ts turns it and sends a brighter arc round it.
-  for (let i = 0; i < 800; i++) {
-    const t = rnd() * 6.2832
-    const r = R - 1 + (rnd() - 0.5) * 2.2
-    add(Math.cos(t) * r, 27.4 + (rnd() - 0.5) * 1.4 + Math.pow(rnd(), 3) * 3, Math.sin(t) * r, rnd() < 0.6 ? C.gold : C.cream, 0.9, G.noor)
-  }
-  return P
-}
-
-// ——— Madinah ———
-
-export function madinah(rnd: () => number): Pt[] {
-  const { P, add, line, ring, cyl, crescent } = painter(rnd)
-  // The Green Dome over the Prophet's chamber, peace be upon him. First its square base on the roof.
-  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) line([sx * 9, RY, sz * 9], [sx * 9, RY + 2, sz * 9], 12, C.cream, 0.7)
-  for (let i = 0; i < 260; i++) {
-    const f = (rnd() * 4) | 0
-    const u = (rnd() * 2 - 1) * 9
-    add(f < 2 ? u : f === 2 ? 9 : -9, RY + rnd() * 2, f < 2 ? (f ? 9 : -9) : u, C.green, 0.85, G.structure)
-  }
-  // The drum: octagonal, with tall arched windows lit from inside.
-  for (let i = 0; i < 900; i++) {
-    const k = rnd() * 8
-    const f = Math.floor(k)
-    const u = k - f
-    const a0 = (f / 8) * 6.2832
-    const a1 = ((f + 1) / 8) * 6.2832
-    const R = DR + 0.05
-    const x = Math.cos(a0) * R * (1 - u) + Math.cos(a1) * R * u
-    const z = Math.sin(a0) * R * (1 - u) + Math.sin(a1) * R * u
-    const y = RY + 2 + rnd() * (D0 - RY - 2)
-    const wy = y - (RY + 3.2)
-    const win = Math.abs(u - 0.5) < 0.13 && wy > 0 && (wy < 2.2 || Math.hypot((u - 0.5) / 0.13, (wy - 2.2) / 0.9) < 1)
-    add(x, y, z, win ? C.lamp : C.green, win ? 1 : 0.85, G.structure)
-  }
-  ring(0, D0, 0, DR + 0.25, 160, C.gold, 0.9)
-  // The dome itself, on the pointed profile, lit from one side, with 24 lighter ribs.
-  for (let i = 0; i < 3800; i++) {
-    const th = Math.sqrt(rnd()) * THM
-    const a = rnd() * 6.2832
-    const r = DR - RHO + RHO * Math.cos(th)
-    const y = D0 + RHO * Math.sin(th)
-    const lit = 0.72 + 0.28 * Math.max(0, Math.cos(a - 0.8)) * (0.6 + 0.4 * Math.cos(th))
-    const rib = Math.abs((((a / 6.2832) * 24) % 1) - 0.5) > 0.47
-    const c: RGB = rib ? [C.green[0] * 1.25, C.green[1] * 1.2, C.green[2] * 1.2] : [C.green[0] * lit, C.green[1] * lit, C.green[2] * lit]
-    add(Math.cos(a) * (r + 0.04), y, Math.sin(a) * (r + 0.04), c, 0.95, G.structure)
-  }
-  // The finial: a gold rod with two orbs and the crescent.
-  const TOP = D0 + DH
-  line([0, TOP, 0], [0, TOP + 4.2, 0], 40, C.gold, 1)
-  for (const [y, r] of [
-    [TOP + 1.3, 0.5],
-    [TOP + 2.6, 0.38],
-  ])
-    for (let i = 0; i < 40; i++) {
-      const a = rnd() * 6.2832
-      const b = Math.acos(rnd() * 2 - 1)
-      add(Math.cos(a) * Math.sin(b) * r, y + Math.cos(b) * r, Math.sin(a) * Math.sin(b) * r, C.gold, 1, G.structure)
-    }
-  crescent(0, TOP + 4.9, 0, 0.75, 30, C.gold)
-  // The silver dome beside it.
-  cyl(-15, -2, 4, RY, RY + 2.2, 120, C.silver, 0.6)
-  for (let i = 0; i < 700; i++) {
-    const t = rnd()
-    const a = rnd() * 6.2832
-    const r = 4 * Math.pow(1 - t, 0.55)
-    add(-15 + Math.cos(a) * r, RY + 2.2 + t * 5.5, -2 + Math.sin(a) * r, C.silver, 0.75, G.structure)
-  }
-  line([-15, RY + 7.7, -2], [-15, RY + 9.2, -2], 14, C.gold, 1)
-  // The roof, faint, with rows of the small sliding domes.
-  for (let i = 0; i < 1300; i++) add(-52 + rnd() * 70, RY, -48 + rnd() * 57.5, C.cream, 0.08, G.floorMadinah)
-  for (let gx = -46; gx <= -22; gx += 8)
-    for (let gz = -42; gz <= -10; gz += 8)
-      for (let i = 0; i < 46; i++) {
-        const a = rnd() * 6.2832
-        const h = rnd()
-        const r = 3 * Math.sqrt(1 - h * h)
-        add(gx + Math.cos(a) * r, RY + h * 2, gz + Math.sin(a) * r, C.silver, 0.6, G.structure)
-      }
-  // The parapet's stepped crenellations along the front and the side.
-  const merlon = (x: number, z: number, alongX: boolean) => {
-    for (let i = 0; i < 9; i++) {
-      const u = rnd() - 0.5
-      const h = 1.4 * (1 - Math.abs(u) * 1.8) * (Math.abs(u) < 0.18 ? 1 : 0.62)
-      add(x + (alongX ? u * 1.4 : 0), RY + rnd() * h, z + (alongX ? 0 : u * 1.4), C.cream, 0.75, G.structure)
-    }
-  }
-  for (let x = -52; x <= 18; x += 1.6) merlon(x, 9.5, true)
-  for (let z = -48; z <= 9.5; z += 1.6) merlon(18.5, z, false)
-  // The front facade: two tiers of pointed arches, a lamp in each.
-  for (let bx = -52; bx < 18; bx += 6) {
-    line([bx, 0, 9.5], [bx, 6, 9.5], 12, C.cream, 0.6)
-    for (let i = 0; i < 22; i++) {
-      const u = rnd()
-      add(bx + 6 * u, 6 + 2.2 * Math.pow(Math.sin(Math.PI * u), 0.55), 9.5, C.cream, 0.6, G.structure)
-    }
-    for (let i = 0; i < 10; i++) {
-      const u = rnd()
-      add(bx + 1.5 + 3 * u, 10.6 + Math.pow(Math.sin(Math.PI * u), 0.5), 9.5, C.cream, 0.5, G.structure)
-    }
-    line([bx, 9, 9.5], [bx + 6, 9, 9.5], 10, C.cream, 0.4)
-    add(bx + 3, 4.6, 9.3, C.lamp, 1, G.structure)
-    add(bx + 3, 10.4, 9.3, C.lamp, 0.8, G.structure)
-  }
-  // Four minarets: square base, octagonal shaft, three balconies, a slim top and the gold crescent (shorter than life).
-  for (const [cx, cz] of [
-    [12, -15],
-    [-52, 9.5],
-    [18.5, 9.5],
-    [-30, -48],
-  ]) {
-    for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) line([cx + sx * 2.6, 0, cz + sz * 2.6], [cx + sx * 2.6, 17, cz + sz * 2.6], 14, C.cream, 0.7)
-    for (let i = 0; i < 120; i++) {
-      const k = rnd() * 8
-      const f = Math.floor(k)
-      const u = k - f
-      const a0 = (f / 8) * 6.2832
-      const a1 = ((f + 1) / 8) * 6.2832
-      add(cx + (Math.cos(a0) * (1 - u) + Math.cos(a1) * u) * 2.2, 17 + rnd() * 23, cz + (Math.sin(a0) * (1 - u) + Math.sin(a1) * u) * 2.2, C.cream, 0.65, G.structure)
-    }
-    for (const [y, r] of [
-      [40, 3.4],
-      [54, 3],
-      [62, 2.4],
-    ]) {
-      ring(cx, y, cz, r, 34, C.gold, 0.95)
-      ring(cx, y + 1.1, cz, r, 20, C.cream, 0.75)
-    }
-    cyl(cx, cz, 1.9, 41, 54, 44, C.cream, 0.65)
-    cyl(cx, cz, 1.5, 55, 62, 26, C.cream, 0.65)
-    cyl(cx, cz, 1.1, 63, 66.5, 16, C.cream, 0.7)
-    for (let i = 0; i < 40; i++) {
-      const h = rnd()
-      const a = rnd() * 6.2832
-      const r = 1.25 * Math.sqrt(1 - h * h)
-      add(cx + Math.cos(a) * r, 66.5 + h * 2.4, cz + Math.sin(a) * r, C.cream, 0.9, G.structure)
-    }
-    line([cx, 68.9, cz], [cx, 71, cz], 10, C.gold, 1)
-    crescent(cx, 71.8, cz, 0.7, 16, C.gold)
-  }
-  // The courtyard umbrellas, drawn open; the shader folds them round their poles until a recitation plays.
-  for (const cz of [22, 36, 50])
-    for (const cx of [-42, -28, -14, 0, 14]) {
-      line([cx, 0, cz], [cx, 13.5, cz], 26, C.silver, 0.7)
-      for (let i = 0; i < 230; i++) {
-        const u = (rnd() * 2 - 1) * 9
-        let v = (rnd() * 2 - 1) * 9
-        const rib = rnd() < 0.3
-        if (rib) v = rnd() < 0.5 ? u * (rnd() < 0.5 ? 1 : -1) : 0
-        const m = Math.max(Math.abs(u), Math.abs(v)) / 9
-        add(cx + u, 14 + 2.6 * Math.pow(m, 1.35), cz + v, rib ? C.white : C.cream, rib ? 0.85 : 0.5, G.umbrella, cx, cz)
-      }
-    }
-  // Worshippers sitting in straight rows across the courtyard.
-  for (let z = 13; z < 58; z += 1.3)
-    for (let i = 0; i < 34; i++) {
-      const x = -52 + rnd() * 74
-      if (rnd() < 0.15) continue
-      add(x, 0.35, z, C.white, 0.6, G.rows)
-      add(x, 0.85, z, C.white, 0.7, G.rows)
-    }
-  // Noor rising from the Green Dome while the recitation plays.
-  for (let i = 0; i < 800; i++) {
-    const t = rnd() * 6.2832
-    const r = Math.sqrt(rnd()) * 8
-    add(Math.cos(t) * r, D0 + DH + rnd() * 30, Math.sin(t) * r, rnd() < 0.5 ? C.greenHi : C.cream, 0.85, G.noor)
-  }
-  return P
-}
-
-function dust(rnd: () => number, n: number): Pt[] {
-  return Array.from({ length: n }, () => [(rnd() - 0.5) * 220, rnd() * 110, (rnd() - 0.5) * 220, ...C.cream, 0.28, G.dust, 0, 0] as Pt)
-}
-
-/** The two scenes, paired point by point: the shorter is filled with dust, and Madinah is shuffled so each point travels. */
-export function pairs(seed = 11): { A: Pt[]; B: Pt[] } {
-  const rnd = seeded(seed)
-  const A = makkah(rnd)
-  const B = madinah(rnd)
-  const n = Math.max(A.length, B.length) + 1200
-  A.push(...dust(rnd, n - A.length))
-  B.push(...dust(rnd, n - B.length))
-  for (let i = n - 1; i > 0; i--) {
-    const j = (rnd() * (i + 1)) | 0
-    ;[B[i], B[j]] = [B[j], B[i]]
-  }
-  return { A, B }
-}
-
-/** Dust and the faint floors go first when a phone gets fewer points; the buildings and people stay. */
-const THIN: number[] = [G.dust, G.floorMakkah, G.floorMadinah]
-const thin = (g: number) => THIN.includes(g)
-
-/** Picks `budget` of the `n` pairs: every pair when it fits; otherwise the thin pairs (down to a fifth of them) then the rest, each evenly spread. */
-export function choose(groupsA: number[], groupsB: number[], budget: number): number[] {
-  const n = groupsA.length
-  if (budget >= n) return Array.from({ length: n }, (_, i) => i)
-  const low: number[] = []
-  const high: number[] = []
-  for (let i = 0; i < n; i++) (thin(groupsA[i]) && thin(groupsB[i]) ? low : high).push(i)
-  const lowKeep = Math.min(low.length, Math.max(Math.ceil(low.length * 0.2), budget - high.length))
-  const highKeep = Math.min(high.length, budget - lowKeep)
-  const every = (list: number[], k: number) => Array.from({ length: k }, (_, i) => list[Math.floor((i * list.length) / k)])
-  return [...every(low, lowKeep), ...every(high, highKeep)]
-}
-
-// Per point, packed for the GPU: aA xyz, aB xyz, colour A rgba, colour B rgba, aR (delay, size, group A,
-// group B), aX (A's p1, 0, B's p1, B's p2).
-export const STRIDE = 22
-
-/** The whole cloud, at most `budget` points, ready for the GPU. */
-export function buildScene(budget = Infinity, seed = 11): { data: Float32Array; count: number; total: number } {
-  const { A, B } = pairs(seed)
-  const keep = choose(
-    A.map((p) => p[7]),
-    B.map((p) => p[7]),
-    budget,
-  )
-  const rnd = seeded(seed + 1)
-  const data = new Float32Array(keep.length * STRIDE)
-  keep.forEach((k, i) => {
-    const a = A[k]
-    const b = B[k]
-    const d = rnd()
-    data.set([a[0], a[1], a[2], b[0], b[1], b[2], a[3], a[4], a[5], a[6], b[3], b[4], b[5], b[6], d, (d * 7.31) % 1, a[7], b[7], a[8], 0, b[8], b[9]], i * STRIDE)
-  })
-  return { data, count: keep.length, total: A.length }
+/** The solid bodies behind the points, so nothing is see-through: x y z and the light on it, plus ten times its
+ *  material (0 the world's own colour, 1 white, 2 stone). */
+export const body: Record<World, () => number[]> = {
+  mk() { const v: number[] = [], w = 0.985, d = 0.855, h = 2.235, q = (a: number[][], s: number) => [0, 1, 2, 0, 2, 3].forEach((i) => v.push(...a[i], s))
+    q([[-w, 0, d], [w, 0, d], [w, h, d], [-w, h, d]], 0.9); q([[w, 0, -d], [-w, 0, -d], [-w, h, -d], [w, h, -d]], 0.2); q([[w, 0, d], [w, 0, -d], [w, h, -d], [w, h, d]], 0.45); q([[-w, 0, -d], [-w, 0, d], [-w, h, d], [-w, h, -d]], 0.6); q([[-w, h, d], [w, h, d], [w, h, -d], [-w, h, -d]], 0.1); return v },
+  md() {
+    const v: number[] = [], Z = -3.7, Y4 = 2.37, tri = (a: number[], b: number[], c: number[], d: number[], s: number) => [a, b, c, a, c, d].forEach((p) => v.push(...p, s))
+    const lathe = (pr: number[][], x: number, z: number, mat: number, n = 48) => { for (let i = 0; i < pr.length - 1; i++) for (let k = 0; k < n; k++) { const a = (k / n) * TAU, b = ((k + 1) / n) * TAU, P = (j: number, t: number) => [x + pr[j][0] * Math.cos(t), pr[j][1], z + pr[j][0] * Math.sin(t)], S = (t: number) => mat * 10 + Math.max(0, Math.min(1, 0.42 * Math.cos(t) + 0.6 * Math.sin(t) + 0.3)); for (const [j, t] of [[i, a], [i + 1, a], [i + 1, b], [i, a], [i + 1, b], [i, b]] as const) v.push(...P(j, t), S(t)) } }
+    const dome = (r: number, y: number, h: number) => DOMEP.map((p, i) => [r * p, y + (h * i) / (DOMEP.length - 1)]).concat([[0, y + h * 1.01]])
+    lathe([[1.43, 0.9], [1.43, 1.42]], 0, Z, 1); lathe([[1.48, 1.39], [1.5, 1.44], [1.29, 1.45], [1.29, 1.87], [1.19, 1.88], [1.19, 2.15], [1.165, 2.16], [1.165, 2.36], ...dome(1.12, Y4, 1.29)], 0, Z, 0)
+    lathe([[0.75, 0.9], [0.75, 1.13], ...dome(0.72, 1.13, 0.79)], -2.85, Z, 1)
+    const F = Z + 1.79, X = 12, Y = 0.92; tri([-X, 0, F], [X, 0, F], [X, Y, F], [-X, Y, F], 20.6); tri([-X, Y, F], [X, Y, F], [X, Y, F - 4], [-X, Y, F - 4], 20.2)
+    const q = 0.37, x = 2.75, z = Z - 0.5; tri([x - q, 0.9, z + q], [x + q, 0.9, z + q], [x + q, 2.75, z + q], [x - q, 2.75, z + q], 20.9); tri([x - q, 0.9, z - q], [x - q, 0.9, z + q], [x - q, 2.75, z + q], [x - q, 2.75, z - q], 20.4); lathe([[0.25, 2.75], [0.25, 3.6], [0.21, 3.65], [0.21, 4.3], [0.15, 4.35], [0.14, 4.95], [0.05, 5.1]], x, z, 2, 20)
+    return v
+  },
+  st: () => [],
 }
 
 /**

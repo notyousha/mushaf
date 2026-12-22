@@ -133,7 +133,7 @@ export function saudiNow(now = Date.now()): { date: string; minute: number } {
   const t = new Date(now + 3 * 3600e3)
   return { date: makkahToday(now), minute: t.getUTCHours() * 60 + t.getUTCMinutes() + t.getUTCSeconds() / 60 }
 }
-const isFriday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay() === 5
+export const isFriday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay() === 5
 
 // ——— The schedule and today's strip ———
 

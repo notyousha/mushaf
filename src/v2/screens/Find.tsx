@@ -11,6 +11,8 @@ import { useDownloads } from '../downloads'
 import { Glass } from '../glass'
 import { IMAMS, MOSQUE_NAME, imamPhoto, profileOf, profileOfReciter } from '../haramain'
 import { PRAYER_NAME } from '../salah'
+import { Rings } from './Rings'
+import '../haramain.css'
 import { imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
 import { Chevron, Name, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
 
@@ -133,6 +135,9 @@ function Mosque({ place, imam, people, byId }: { place: Place; imam?: string; pe
   const rows = yearRows(place).filter((r) => byId.has(`${placeRoute(place)}-${r.year}`) && (!chosen || led.has(r.year)))
   return (
     <>
+      <div className="hr rg-lib" data-city={place === 'makkah' ? 'mk' : 'md'}>
+        <Rings key={place} place={place} has={(y) => byId.has(`${placeRoute(place)}-${y}`)} led={chosen ? led : undefined} imam={chosen?.id} />
+      </div>
       <h2 className="sh-h2">The imams</h2>
       <div className="fd-strip">
         {imams.map((p) => (

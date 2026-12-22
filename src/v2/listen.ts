@@ -1,102 +1,168 @@
-import { WORKER } from './salah'
-
 /**
- * The real loudness of the recitation that is playing, for the Haramain scene, where that can be read.
+ * The real loudness and pitch of the recitation that is playing, for the Haramain scene.
  *
- * The player's own element is left alone. Routing it through Web Audio (createMediaElementSource) is for
- * life: every later surah would go through the graph too, and one from a host that sends no CORS headers
- * (archive.org's redirects, most reciter hosts) would play as silence. On an iPhone the graph can also stop
- * when the phone locks. So, only for audio served by our own mushaf-audio Worker, which does send CORS
- * headers, a second element plays the same file at the same place into an analyser that goes nowhere: the
- * listener hears the player, the scene reads this copy.
+ * The player's own element is left alone: routing it through Web Audio is for life, a host without CORS headers
+ * would then play as silence, and on an iPhone it can stop when the phone locks. Instead a short stretch of the
+ * same file around the place being played is fetched, decoded in memory and measured. Nothing is played twice, so
+ * this works on an iPhone too, and a downloaded surah (a blob) is read from the device.
  *
- * shortcut: the copy downloads the stream a second time while the scene is on screen; only Worker audio
- * qualifies and Save-Data turns it off. Upgrade if the Worker ever serves audio levels itself.
+ * Where the file cannot be read (no CORS, no ranges, Data Saver) the level is null and the scene keeps its calm.
+ *
+ * shortcut: a stretch is found by its share of the file's bytes, exact for a constant bit rate and a little out on
+ * a variable one; upgrade by serving the levels from the Worker.
  */
 
-const HOST = new URL(WORKER).host
-/** Audio from the Worker only. Blob copies of downloads are left out: their URL says nothing of the source. */
-export const canHear = (url: string | null | undefined) => {
-  try {
-    return !!url && new URL(url).host === HOST
-  } catch {
-    return false
+export type Heard = { level: number | null; bands: Float32Array | null }
+const NOTHING: Heard = { level: null, bands: null }
+
+/** Measurements a second, and seconds to a stretch. */
+export const FPS = 30
+const STRETCH = 20
+const RATE = 16000
+const N = 1024
+
+const saveData = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+
+/** In-place radix-2 FFT. */
+export function fft(re: Float32Array, im: Float32Array) {
+  const n = re.length
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1
+    for (; j & bit; bit >>= 1) j ^= bit
+    j ^= bit
+    if (i < j) {
+      ;[re[i], re[j]] = [re[j], re[i]]
+      ;[im[i], im[j]] = [im[j], im[i]]
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const wr = Math.cos((-2 * Math.PI) / len)
+    const wi = Math.sin((-2 * Math.PI) / len)
+    for (let i = 0; i < n; i += len) {
+      let cr = 1
+      let ci = 0
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k
+        const b = a + len / 2
+        const tr = re[b] * cr - im[b] * ci
+        const ti = re[b] * ci + im[b] * cr
+        re[b] = re[a] - tr
+        im[b] = im[a] - ti
+        re[a] += tr
+        im[a] += ti
+        const next = cr * wr - ci * wi
+        ci = cr * wi + ci * wr
+        cr = next
+      }
+    }
   }
 }
 
-// iPhone and iPad: a second playing element there can take the lock screen's controls from the player.
-const ios = () => typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))
-const saveData = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+const EDGES = Array.from({ length: 17 }, (_, i) => Math.round((110 * (4200 / 110) ** (i / 16) * N) / RATE))
+const HANN = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N))
+const db = (v: number) => 20 * Math.log10(v + 1e-6)
 
-export type Heard = { level: number | null; beat: boolean }
-const NOTHING: Heard = { level: null, beat: false }
+/** Loudness and 16 pitch bands (110 Hz to 4.2 kHz) from 0 to 1, FPS times a second: 17 numbers to a frame. */
+export function measure(x: Float32Array, rate = RATE): Float32Array {
+  const frames = Math.floor((x.length / rate) * FPS)
+  const out = new Float32Array(frames * 17)
+  const re = new Float32Array(N)
+  const im = new Float32Array(N)
+  for (let f = 0; f < frames; f++) {
+    const at = Math.round((f * rate) / FPS) - N / 2
+    for (let i = 0; i < N; i++) re[i] = (x[at + i] ?? 0) * HANN[i]
+    im.fill(0)
+    fft(re, im)
+    let sum = 0
+    for (let b = 0; b < 16; b++) {
+      let top = 0
+      for (let k = EDGES[b]; k <= Math.max(EDGES[b], EDGES[b + 1] - 1); k++) {
+        const p = re[k] * re[k] + im[k] * im[k]
+        sum += p
+        if (p > top) top = p
+      }
+      out[f * 17 + 1 + b] = db(Math.sqrt(top))
+    }
+    out[f * 17] = db(Math.sqrt(sum))
+  }
+  // Each against its own loud moments, so a quiet recording moves the scene as much as a loud one. True silence stays dark.
+  for (let c = 0; c < 17 && frames; c++) {
+    const all = Array.from({ length: frames }, (_, f) => out[f * 17 + c]).sort((a, b) => a - b)
+    const loud = Math.max(-20, all[Math.floor(frames * 0.97)])
+    for (let f = 0; f < frames; f++) out[f * 17 + c] = Math.max(0, Math.min(1, (out[f * 17 + c] - loud + 27) / 27)) ** 1.35
+  }
+  return out
+}
+
+/** The byte range that holds seconds `from` to `to` of a file: the audio starts after its tag (`head` bytes). */
+export function bytesFor(from: number, to: number, seconds: number, size: number, head: number): [number, number] {
+  const per = (size - head) / seconds
+  return [Math.max(0, Math.floor(head + from * per)), Math.min(size - 1, Math.ceil(head + to * per))]
+}
+
+/** An ID3v2 tag's length from its first ten bytes, or 0. */
+export const tagLength = (b: Uint8Array) => (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33 ? 10 + ((b[6] & 127) << 21) + ((b[7] & 127) << 14) + ((b[8] & 127) << 7) + (b[9] & 127) : 0)
 
 export function listener() {
-  let ctx: AudioContext | null = null
-  let el: HTMLAudioElement | null = null
-  let an: AnalyserNode | null = null
-  let buf: Float32Array<ArrayBuffer> | null = null
-  let heard = false
-  let avg = 0.02
-  let since = 9
+  let url = ''
+  let size: Promise<{ size: number; head: number }> | null = null
+  let stretches = new Map<number, Float32Array | null>()
+  let stop = new AbortController()
 
-  const rest = () => {
-    if (el && !el.paused) el.pause()
+  const reset = (next: string) => {
+    stop.abort()
+    stop = new AbortController()
+    url = next
+    size = null
+    stretches = new Map()
   }
 
-  /** Called each frame: what the player is playing, where it is, and the seconds since the last frame. */
-  const read = (url: string | null | undefined, playing: boolean, at: number, rate: number, dt: number): Heard => {
-    if (!playing || !canHear(url) || ios() || saveData() || typeof AudioContext === 'undefined') {
-      rest()
-      return NOTHING
+  const part = async (from: number, to: number, signal: AbortSignal) => {
+    const r = await fetch(url, { headers: { Range: `bytes=${from}-${to}` }, signal })
+    // A host that ignores ranges would send the whole surah: leave it.
+    if (r.status !== 206) {
+      void r.body?.cancel()
+      throw new Error('no ranges')
     }
+    return r
+  }
+  const about = async (signal: AbortSignal) => {
+    const first = await part(0, 9, signal)
+    const head = tagLength(new Uint8Array(await first.arrayBuffer()))
+    // Content-Range is not readable everywhere; the length of the whole file is.
+    const total = Number(first.headers.get('Content-Range')?.split('/')[1]) || Number((await fetch(url, { method: 'HEAD', signal })).headers.get('Content-Length'))
+    if (!(total > head)) throw new Error('no length')
+    return { size: total, head }
+  }
+
+  const load = async (k: number, seconds: number) => {
+    stretches.set(k, null)
+    const mine = stretches
+    const signal = stop.signal
     try {
-      if (!ctx) {
-        ctx = new AudioContext()
-        an = ctx.createAnalyser()
-        an.fftSize = 1024
-        buf = new Float32Array(an.fftSize)
-        el = new Audio()
-        el.crossOrigin = 'anonymous'
-        el.preload = 'auto'
-        const mute = ctx.createGain()
-        mute.gain.value = 0
-        ctx.createMediaElementSource(el).connect(an)
-        an.connect(mute).connect(ctx.destination)
-      }
-      // Started without a tap of its own, the context waits; the tap on Play lets it resume.
-      if (ctx.state === 'suspended') void ctx.resume().catch(() => {})
-      if (el!.src !== url) {
-        el!.src = url!
-        heard = false
-      }
-      if (Math.abs(el!.currentTime - at) > 0.3) el!.currentTime = at
-      el!.playbackRate = rate
-      if (el!.paused) void el!.play().catch(() => {})
-      an!.getFloatTimeDomainData(buf!)
+      const { size: total, head } = await (size ??= about(signal))
+      const [a, b] = bytesFor(k * STRETCH, (k + 1) * STRETCH, seconds, total, head)
+      const audio = await (await part(a, b, signal)).arrayBuffer()
+      // Decoding in an offline context needs no tap and makes no sound.
+      const heard = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(audio)
+      mine.set(k, measure(heard.getChannelData(0)))
     } catch {
-      return NOTHING
+      // Not readable: this stretch stays null, and the scene keeps its calm.
     }
-    let s = 0
-    for (const v of buf!) s += v * v
-    const rms = Math.sqrt(s / buf!.length)
-    // All zeros until the copy is playing (or forever, if CORS refuses it): no level, rather than a made-up one.
-    if (rms > 0) heard = true
-    if (!heard) return NOTHING
-    avg += (rms - avg) * Math.min(1, dt * 0.8)
-    since += dt
-    const beat = rms > avg * 1.45 && rms > 0.03 && since > 0.45
-    if (beat) since = 0
-    return { level: Math.min(1, rms * 6), beat }
   }
 
-  const close = () => {
-    rest()
-    if (el) el.removeAttribute('src')
-    void ctx?.close().catch(() => {})
-    ctx = null
-    el = null
+  /** Called each frame: what the player is playing, whether it is, where it is and how long the file runs. */
+  const read = (next: string | null | undefined, playing: boolean, at: number, seconds: number): Heard => {
+    if (!playing || !next || !(seconds > 0) || saveData() || typeof OfflineAudioContext === 'undefined') return NOTHING
+    if (next !== url) reset(next)
+    const k = Math.floor(at / STRETCH)
+    if (!stretches.has(k)) void load(k, seconds)
+    else if (at % STRETCH > STRETCH - 8 && (k + 1) * STRETCH < seconds && !stretches.has(k + 1)) void load(k + 1, seconds)
+    const m = stretches.get(k)
+    const o = Math.floor((at - k * STRETCH) * FPS) * 17
+    if (!m || o + 17 > m.length) return NOTHING
+    return { level: m[o], bands: m.subarray(o + 1, o + 17) }
   }
 
-  return { read, rest, close }
+  return { read, close: () => reset('') }
 }

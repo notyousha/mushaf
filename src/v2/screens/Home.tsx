@@ -1,8 +1,7 @@
 import { ThemeButton } from '../ThemeButton'
-import { Sanctuary } from './Sanctuary'
+import { Sanctuary, useWorld } from './Sanctuary'
 import { useState } from 'react'
 import { HOME_RECITERS } from '../../catalog/home'
-import { surahSeconds } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import type { Person } from '../people'
@@ -11,17 +10,10 @@ import { TEST_KEY, finishedPages, resetKhatm, usePractice } from '../practice'
 import { MemoryMap } from './MemoryMap'
 import { LAST_PRACTICE_KEY } from './PageScreen'
 import { Avatar, photoVt } from './Find'
-import { fmt, meta, Name, type Player, placeOf, SearchIcon, yearOf } from './common'
+import { meta, Name, type Player, placeOf, SearchIcon } from './common'
 
 // The prototype's studio tiles: one quiet tint each, in turn.
 const TINTS = ['#1E2430', '#2A231B', '#1C2824', '#2A1E24']
-
-/** The duration of a surah where the catalogue knows it (the Haramain years publish theirs). */
-function secondsOf(r: Reciter, surah: number): number | null {
-  const place = placeOf(r.id)
-  const y = yearOf(r.id)
-  return place && y ? surahSeconds(place, y, surah) : null
-}
 
 /**
  * The greeting through the year: Ramadan, the ten days of Dhul Hijjah, Eid, and Friday's Al-Kahf.
@@ -63,6 +55,7 @@ export function Home({
   player: Player
 }) {
   const prac = usePractice()
+  const [world, city, setWorld] = useWorld()
   const season = seasonOf(new Date())
   const [map, setMap] = useState(false)
   const testMe = () => {
@@ -86,7 +79,6 @@ export function Home({
   const ofDay = complete.length ? complete[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000) % complete.length] : null
   const rr = resume ? byId.get(resume.reciterId) : undefined
   const m = resume && rr ? meta(resume.surah) : null
-  const dur = resume && rr ? secondsOf(rr, resume.surah) : null
 
   return (
     <div className="h-wrap">
@@ -128,7 +120,7 @@ export function Home({
         )}
       </p>
 
-      <Sanctuary player={player} reciters={reciters} byId={byId} resume={resume} onResume={onResume} />
+      <Sanctuary player={player} reciters={reciters} byId={byId} resume={resume} onResume={onResume} world={world} city={city} onWorld={setWorld} />
 
       {practice && (
         <a className="h-practice press" href={`#/2/${practice.mode}/${practice.page}`}>
@@ -225,12 +217,6 @@ export function Home({
           </span>
         </div>
       )}
-      <a className="h-day press" href="#/2/salah">
-        <span className="h-day-text">
-          <span className="h-eyebrow">DAILY PRAYERS</span>
-          <b>Every prayer in the Haramain, any day since 2006</b>
-        </span>
-      </a>
       {ofDay && (
         <a className="h-day press" href={`#/2/reciter/${encodeURIComponent(ofDay.id)}`}>
           <Avatar person={{ id: ofDay.id, name: ofDay.name, photo: ofDay.photo ?? null, frame: ofDay.frames?.card ?? null }} size={52} />
@@ -242,27 +228,31 @@ export function Home({
           </span>
         </a>
       )}
-      <div className="h-h2row">
-        <h2 className="h-h2">Studio recordings</h2>
-        <a className="h-count" href="#/2/library/studio">
-          See all
-        </a>
-      </div>
-      <div className="h-row">
-        {studio.map((r, i) => {
-          const n = r.surahs.filter((s) => s.url).length
-          const count = n >= 114 ? '114' : `${n} of 114 surahs so far`
-          return (
-            <a key={r.id} className="h-studio press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
-              <Avatar person={{ id: r.id, name: r.name, photo: r.photo ?? null, frame: r.frames?.card ?? null }} size={136} round={false} tint={TINTS[i % TINTS.length]} vt={photoVt(r.id)} />
-              <span className="h-studio-text">
-                <b><Name text={r.nameEn} /></b>
-                <span>{r.tagEn ? `${r.tagEn} · ${count}` : n >= 114 ? 'Complete · 114' : count}</span>
-              </span>
+      {world !== 'st' && (
+        <>
+          <div className="h-h2row">
+            <h2 className="h-h2">Studio recordings</h2>
+            <a className="h-count" href="#/2/library/studio">
+              See all
             </a>
-          )
-        })}
-      </div>
+          </div>
+          <div className="h-row">
+            {studio.map((r, i) => {
+              const n = r.surahs.filter((s) => s.url).length
+              const count = n >= 114 ? '114' : `${n} of 114 surahs so far`
+              return (
+                <a key={r.id} className="h-studio press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
+                  <Avatar person={{ id: r.id, name: r.name, photo: r.photo ?? null, frame: r.frames?.card ?? null }} size={136} round={false} tint={TINTS[i % TINTS.length]} vt={photoVt(r.id)} />
+                  <span className="h-studio-text">
+                    <b><Name text={r.nameEn} /></b>
+                    <span>{r.tagEn ? `${r.tagEn} · ${count}` : n >= 114 ? 'Complete · 114' : count}</span>
+                  </span>
+                </a>
+              )
+            })}
+          </div>
+        </>
+      )}
     </div>
   )
 }

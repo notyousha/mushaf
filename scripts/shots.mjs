@@ -25,6 +25,10 @@ const origin = 'http://localhost:4173' + BASE
 const PAGES = [
   ['app', ''],
   ['v2-home', '#/2'],
+  ['v2-home-md', '#/2'],
+  ['v2-home-md-night', '#/2'],
+  ['v2-home-st', '#/2'],
+  ['v2-home-st-night', '#/2'],
   ['v2-library', '#/2/library/makkah'],
   ['v2-studio', '#/2/library/studio'],
   ['v2-ramadan', '#/2/ramadan/makkah/1440'],
@@ -84,11 +88,11 @@ async function run(name, browserType, device, pages = PAGES) {
    console.log(`${name} ${id} start`)
    try {
     if (page.isClosed()) await fresh()
-    // One page must not hold up the rest: past 45 s it is recorded as hung and closed.
+    // One page must not hold up the rest: past 75 s it is recorded as hung and closed.
     let timer
     await Promise.race([
       shoot(id, hash),
-      new Promise((_, no) => (timer = setTimeout(() => no(new Error('hung for 45 s')), 45000))),
+      new Promise((_, no) => (timer = setTimeout(() => no(new Error('hung for 75 s')), 75000))),
     ]).finally(() => clearTimeout(timer))
     console.log(`${name} ${id} done in ${Date.now() - t0} ms`)
    } catch (e) {
@@ -108,7 +112,7 @@ async function run(name, browserType, device, pages = PAGES) {
     const paper = id.startsWith('v2-mushaf-') ? id.slice(10) : 'cream'
     await page.goto(origin, { waitUntil: 'domcontentloaded' }).catch(() => {})
     const theme = id.endsWith('-night') ? 'dark' : 'light'
-    await page.evaluate(([p, t]) => Object.keys({ mushaf: 1, 'mushaf-preview': 1 }).forEach((ns) => (localStorage.setItem(ns + ':v2-paper', p), localStorage.setItem(ns + ':v2-theme', t))), [paper, theme]).catch(() => {})
+    await page.evaluate(([p, t, c]) => Object.keys({ mushaf: 1, 'mushaf-preview': 1 }).forEach((ns) => (localStorage.setItem(ns + ':v2-paper', p), localStorage.setItem(ns + ':v2-theme', t), localStorage.setItem(ns + ':v2-haramain-city', c === 'md' ? 'md' : 'mk'), localStorage.setItem(ns + ':v2-home-studio', c === 'st' ? '1' : '0'))), [paper, theme, /^v2-home-(md|st)/.exec(id)?.[1] ?? 'mk']).catch(() => {})
     await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
     await page.waitForTimeout(1500)
     // Search is shot with a query typed, the way a reader uses it.
@@ -127,7 +131,24 @@ async function run(name, browserType, device, pages = PAGES) {
       await page.waitForTimeout(1600)
       await page.screenshot({ path: `${OUT}/${name}-${id}-full.png`, fullPage: true })
     }
+    if (id.startsWith('v2-home') || id === 'v2-library') {
+      await page.waitForSelector('.hs-arches li.past, .hs-studio li, .rg', { timeout: 15000 }).catch(() => {})
+      // The scene gathers over 2.8 s of its own clock, which runs slowly here.
+      await page.waitForTimeout(9000)
+      await page.screenshot({ path: `${OUT}/${name}-${id}-full.png`, fullPage: true })
+    }
     await page.screenshot({ path: `${OUT}/${name}-${id}.png` })
+    // Does the scene hear the recitation? The stretch of the file it asks for, and what the host answered.
+    if (id === 'v2-home-st-night') {
+      const asked = []
+      const note = (q) => q.request().resourceType() === 'fetch' && q.request().headers().range && asked.push([q.request().headers().range, q.status()])
+      page.on('response', note)
+      await page.click('.hs-hear').catch(() => {})
+      await page.waitForTimeout(12000)
+      page.off('response', note)
+      report.scene[`${name}-heard`] = asked
+      await page.screenshot({ path: `${OUT}/${name}-v2-home-playing.png` })
+    }
     // The point cloud: is WebGL drawing it, and how it looks mid-change and settled after switching to Madinah.
     if (id === 'v2-haramain') {
       report.scene[name] = await page.evaluate(() => {
@@ -263,7 +284,7 @@ async function run(name, browserType, device, pages = PAGES) {
 await run('iphone', webkit, devices['iPhone 14'])
 await run('android', chromium, devices['Pixel 7'])
 // A laptop browser window, for the wide layout: the main screens only.
-const WIDE = ['v2-home-night', 'v2-haramain-night', 'v2-sweep', 'v2-haramain', 'v2-haramain-md', 'v2-imam', 'v2-live', 'v2-home', 'v2-library', 'v2-studio', 'v2-person', 'v2-player', 'v2-mushaf', 'v2-mushaf-dark', 'v2-recite', 'v2-search', 'v2-surah67']
+const WIDE = ['v2-home-md', 'v2-home-md-night', 'v2-home-st', 'v2-home-st-night', 'v2-home-night', 'v2-haramain-night', 'v2-sweep', 'v2-haramain', 'v2-haramain-md', 'v2-imam', 'v2-live', 'v2-home', 'v2-library', 'v2-studio', 'v2-person', 'v2-player', 'v2-mushaf', 'v2-mushaf-dark', 'v2-recite', 'v2-search', 'v2-surah67']
 await run('desktop', chromium, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, PAGES.filter(([id]) => WIDE.includes(id)))
 // A foldable opened out (Galaxy Z Fold inner screen, about 673 x 841 CSS px): the Mushaf as an open book.
 // The website at a small laptop and a large monitor (1440 is the desktop run above).
@@ -310,6 +331,31 @@ report.keys = {}
   await browser.close()
 }
 await run('fold', chromium, { viewport: { width: 673, height: 841 }, deviceScaleFactor: 2.6, isMobile: true, hasTouch: true }, PAGES.filter(([id]) => ['v2-mushaf', 'v2-mushaf-dark', 'v2-home', 'v2-recite'].includes(id)))
+// The still pictures shown where WebGL is missing (public/scene-*.webp, converted from these).
+{
+  const browser = await chromium.launch()
+  for (const w of ['mk', 'md', 'st'])
+    for (const t of ['night', 'day']) {
+      const ctx = await browser.newContext({ viewport: { width: 900, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
+      const page = await ctx.newPage()
+      await page.goto(origin, { waitUntil: 'domcontentloaded' }).catch(() => {})
+      await page.evaluate(([w, t]) => {
+        localStorage.setItem('mushaf-preview:v2-theme', t === 'day' ? 'light' : 'dark')
+        localStorage.setItem('mushaf-preview:v2-haramain-city', w)
+        localStorage.setItem('mushaf-preview:v2-home-studio', w === 'st' ? '1' : '0')
+      }, [w, t])
+      await page.goto('about:blank')
+      await page.goto(origin + '#/2', { waitUntil: 'networkidle' }).catch(() => {})
+      await page.addStyleTag({
+        content: `*,*::before,*::after{visibility:hidden!important;background:none!important;mask:none!important;-webkit-mask:none!important}
+        .hr-scene-hero{position:fixed!important;inset:0!important;width:900px!important;height:900px!important;translate:none!important}.hr-scene-hero,.hr-canvas{visibility:visible!important}`,
+      })
+      await page.waitForTimeout(1500)
+      await page.screenshot({ path: `${OUT}/scene-${w}-${t}.png`, omitBackground: true })
+      await ctx.close()
+    }
+  await browser.close()
+}
 writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2))
 console.log(JSON.stringify(report, null, 2))
 server.close()

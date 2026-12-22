@@ -210,7 +210,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
       <div className={`pl-art${playing ? '' : ' paused'}${swipe.dx ? ' dragging' : ''}${hp ? ' pl-art-hr' : ''}`} data-city={hp?.city} style={{ translate: `${swipe.dx}px 0` }} {...swipe.handlers}>
         {hp && (
           <div className="pl-art-scene">
-            <HaramainScene key={hp.city + hp.day} city={hp.city} place="card" day={hp.day} />
+            <HaramainScene key={hp.city + hp.day} world={hp.city} place="card" day={hp.day} player={player} />
           </div>
         )}
         {swipe.dx !== 0 && (
