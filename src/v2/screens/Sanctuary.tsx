@@ -39,7 +39,7 @@ import type { Scene } from '../scene'
 import { prayerPulse, type World } from '../sceneGeometry'
 import { Face, PrayerIcon, dayShort, useCity, usePlayRec } from './Haramain'
 import { readPlayed, usePhotos } from './Find'
-import { fmt, meta, Name, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
+import { FitAr, fmt, meta, Name, plainAr, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
 import { LAST_READ_KEY } from './PageScreen'
 import { Rings } from './Rings'
 import '../haramain.css'
@@ -326,12 +326,12 @@ function Filling({ player, byId, resume, onResume }: { player: Player; byId: Map
   const who = place ? (r.surahs.find((s) => s.surah === surah)?.voiceEn ?? r.nameEn) : r.nameEn
   const part = d ? Math.min(1, t / d) : 0
   // As a headline the name goes without its vowel marks, as on a cover.
-  const plain = m.name.normalize('NFC').replace(/[\u064b-\u0652\u0670]/g, '').replace(/\u0671/g, '\u0627')
+  const plain = plainAr(m.name)
   return (
     <button className="hs-fill press" onClick={() => (live ? player.toggle() : onResume(r, surah, t))}>
       {/* With no length known there is nothing to measure against, so the name stands whole. */}
-      <span className="hs-fill-ar" lang="ar" dir="rtl" data-name={plain} style={{ '--left': d ? `${(1 - part) * 100}%` : '0%' } as CSSProperties}>
-        {plain}
+      <span className="hs-fill-ar" lang="ar" dir="rtl" style={{ '--left': d ? `${(1 - part) * 100}%` : '0%' } as CSSProperties}>
+        <FitAr text={plain} />
       </span>
       <b>
         {live && player.playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
@@ -440,7 +440,7 @@ function Bento({ city, feed, player }: { city: City; feed: ReturnType<typeof use
         kahf && (
           <a className="hs-tile press" href={`#/2/mushaf/${surahPage(18)}`}>
             <span className="hs-big" lang="ar" aria-hidden="true">
-              {meta(18).name}
+              {plainAr(meta(18).name)}
             </span>
             <b>Friday</b>
             <span>Read {meta(18).nameEn}</span>

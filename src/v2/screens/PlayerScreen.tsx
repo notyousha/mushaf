@@ -7,7 +7,7 @@ import { Glass } from '../glass'
 import { profileOf } from '../haramain'
 import { HaramainScene } from '../HaramainScene'
 import { isPrayer, prayerName } from '../salah'
-import { Chevron, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, PLACE_NAME, yearOf, type Now, type Player, type Sleep } from './common'
+import { Chevron, FitAr, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, plainAr, PLACE_NAME, yearOf, type Now, type Player, type Sleep } from './common'
 import { usePhotos } from './Find'
 import { Sheet } from '../Sheet'
 import { useSwipe } from '../swipe'
@@ -219,7 +219,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           </span>
         )}
         <span className="pl-art-ar" dir="rtl">
-          {now.view.name}
+          <FitAr text={plainAr(now.view.name)} />
         </span>
         {hp ? (
           <span className="pl-art-cap">

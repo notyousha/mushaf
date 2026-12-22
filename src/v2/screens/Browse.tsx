@@ -1,7 +1,7 @@
 import { buildView, surahMeta } from '../../catalog/load'
 import { PLACES } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
-import { placeOf, yearOf, type Now } from './common'
+import { Back, placeOf, plainAr, yearOf, type Now } from './common'
 import { Avatar, photoVt } from './Find'
 import { IMAMS, profileOfReciter } from '../haramain'
 
@@ -76,7 +76,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
                   <span className="sh-sub">{v.released ? (v.voiceEn ?? v.translation) : 'Not recorded yet'}</span>
                 </span>
                 <span className="sh-item-ar" dir="rtl">
-                  {v.name}
+                  {plainAr(v.name)}
                 </span>
                 {on && <span className="sh-eq" aria-label={playing ? 'Playing' : 'Paused'} data-on={playing} />}
               </button>
@@ -116,7 +116,7 @@ export function SurahPage({ n, reciters, now, onPlay }: { n: number; reciters: R
           </p>
         </div>
         <span className="sh-surah-ar" dir="rtl">
-          {meta.name}
+          {plainAr(meta.name)}
         </span>
       </div>
       <a className="sh-link" href={`#/2/library/${n}`}>

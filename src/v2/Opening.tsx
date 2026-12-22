@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react'
 
+import { openingSound } from './sounds'
+
 /**
  * The opening: once per launch, gold points drift in from a scattered field and gather into a ring (the
  * Haramain scene's own language), the Al Mauiza wordmark warms up inside it like a neon sign, then the whole veil lifts
@@ -31,13 +33,16 @@ export function Opening() {
   useLayoutEffect(() => document.getElementById('boot')?.remove(), [])
   useEffect(() => {
     if (!on) return
-    shownAt ??= performance.now()
+    if (shownAt === null) {
+      shownAt = performance.now()
+      openingSound(shownAt + 1200)
+    }
     const t = setTimeout(() => setOn(false), Math.max(0, LENGTH - (performance.now() - shownAt)))
     return () => clearTimeout(t)
   }, [on])
   if (!on) return null
   return (
-    <div className="op" aria-hidden="true" onClick={() => setOn(false)}>
+    <div className="op" aria-hidden="true" onClick={() => (openingSound(performance.now() + 500), setOn(false))}>
       <div className="op-ring">
         {Array.from({ length: DOTS }, (_, i) => {
           const a = (i / DOTS) * Math.PI * 2

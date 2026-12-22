@@ -1,3 +1,5 @@
+import { stepsBack, walk } from '../src/v2/nav'
+import { meta, plainAr } from '../src/v2/screens/common'
 import { describe, expect, it } from 'vitest'
 import { navDirection } from '../src/v2/Shell'
 
@@ -20,5 +22,24 @@ describe('screen transitions', () => {
     expect(navDirection('#/2/mushaf/11', '#/2/mushaf/10')).toBe('prev')
     expect(navDirection('#/2/mushaf/11', '#/2/recite/11')).toBe('fade')
     expect(navDirection('#/2', '#/2/library')).toBe('fade')
+  })
+})
+
+describe('the back arrow', () => {
+  it('goes to the screen before, past every page turned in the mushaf', () => {
+    let t = ['#/2']
+    for (const h of ['#/2/library', '#/2/mushaf/1', '#/2/mushaf/2', '#/2/recite/2']) t = walk(t, h)
+    expect(stepsBack(t)).toBe(3)
+    t = walk(t, '#/2/library')
+    expect(t).toEqual(['#/2', '#/2/library'])
+    expect(stepsBack(t)).toBe(1)
+  })
+  it('has nowhere to go when the app opened on this screen', () => expect(stepsBack(['#/2/search'])).toBe(0))
+})
+
+describe('names as headings', () => {
+  it('leave nothing Cairo cannot draw', () => {
+    expect(plainAr('آلِ عِمۡرَانَ')).toBe('آل عمران')
+    for (let n = 1; n <= 114; n++) expect(plainAr(meta(n).name)).toMatch(/^[ء-غف-ي\s]+$/)
   })
 })

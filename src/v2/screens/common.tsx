@@ -1,6 +1,8 @@
+import { useLayoutEffect, useRef } from 'react'
 import { PLACES, ceOf, type Place } from '../../catalog/mosques'
 import { surahMeta } from '../../catalog/load'
 import type { Reciter, SurahView } from '../../catalog/types'
+import { goBack } from '../nav'
 
 export type Now = { reciter: Reciter; view: SurahView }
 
@@ -44,6 +46,40 @@ export const fmt = (s: number) => (isFinite(s) && s >= 0 ? `${Math.floor(s / 60)
 
 export const meta = (n: number) => surahMeta.find((m) => m.surah === n)!
 
+/**
+ * A name as a heading: without vowel marks, as on a cover. Cairo has no glyph for the Uthmani sukun, so a marked name
+ * fell back to another font halfway through a word. For titles only; Quran text is never passed through this.
+ */
+export const plainAr = (s: string) => s.normalize('NFC').replace(/[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, '').replace(/\u0671/g, '\u0627')
+
+/** An Arabic name that shrinks until it fits its box, down to 45% of its set size. */
+export function FitAr({ text, className }: { text: string; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    const box = el?.parentElement
+    if (!el || !box) return
+    const fit = () => {
+      el.style.fontSize = ''
+      const cs = getComputedStyle(box)
+      const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      const wide = el.scrollWidth
+      if (room > 0 && wide > room) el.style.fontSize = `${Math.max(0.45, room / wide)}em`
+    }
+    fit()
+    void document.fonts?.ready.then(fit)
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(fit)
+    ro.observe(box)
+    return () => ro.disconnect()
+  }, [text])
+  return (
+    <span ref={ref} className={`fit-ar${className ? ` ${className}` : ''}`} dir="rtl" lang="ar">
+      {text}
+    </span>
+  )
+}
+
 /** "Badr Al-Turki · Makkah 1447" for the mini player; the imam of that surah where the year names one. */
 export function whoOf(now: Now): string {
   const place = placeOf(now.reciter.id)
@@ -68,6 +104,13 @@ export const Chevron = ({ dir = 'left' }: { dir?: 'left' | 'down' }) => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={dir === 'left' ? 'M14.5 5.5 8 12l6.5 6.5' : 'M6 9.5 12 15.5 18 9.5'} />
   </svg>
+)
+/** The way back at the top of a screen: to the screen before, or to `to` when this one was opened first. */
+export const Back = ({ to = '#/2' }: { to?: string }) => (
+  <a className="tm-back press" href={to} onClick={goBack}>
+    <Chevron />
+    Back
+  </a>
 )
 export const PlayIcon = ({ size = 22 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

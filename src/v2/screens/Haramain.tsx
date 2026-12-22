@@ -31,7 +31,7 @@ import {
 } from '../haramain'
 import type { Person } from '../people'
 import { prayerName, prayerReciter } from '../salah'
-import { Chevron, PauseIcon, PlayIcon, ramadans, type Player } from './common'
+import { Back, Chevron, PauseIcon, PlayIcon, ramadans, type Player } from './common'
 import { fullest, ramadanHref, usePhotos } from './Find'
 import { HaramainScene } from '../HaramainScene'
 import { prayerPulse } from '../sceneGeometry'
@@ -68,10 +68,7 @@ function Frame({ city, children, label }: { city: City; children: ReactNode; lab
       <div className="hr-glow" aria-hidden="true" />
       <div className="hr-in sh-pad">
         <nav className="hr-nav" aria-label={label}>
-          <a className="tm-back" href="#/2">
-            <Chevron />
-            Home
-          </a>
+          <Back to="#/2" />
           <span className="hr-links">
             <a href="#/2/haramain">Today</a>
             <a href="#/2/haramain/imams">Imams</a>
@@ -731,10 +728,7 @@ export function LivePage({ city }: { city: City }) {
 function Missing({ what }: { what: string }) {
   return (
     <div className="sh-pad">
-      <a className="tm-back" href="#/2/haramain">
-        <Chevron />
-        The Haramain
-      </a>
+      <Back to="#/2/haramain" />
       <p className="tm-empty">There is no {what} at this address.</p>
     </div>
   )

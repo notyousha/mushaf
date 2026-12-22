@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { juz, surahOfPage, surahPage } from '../../mushaf/divisions'
 import { setNote, toggleBookmark, useBookmarks } from '../bookmarks'
 import { Sheet } from '../Sheet'
-import { meta } from './common'
+import { meta, plainAr } from './common'
 
 type Tab = 'surah' | 'juz' | 'bookmarks'
 
@@ -54,7 +54,7 @@ export function GoTo({ page, onClose }: { page: number; onClose: () => void }) {
                 <span className="gt-num">{s}</span>
                 <b>{meta(s).nameEn}</b>
                 <span className="gt-ar" dir="rtl">
-                  {meta(s).name}
+                  {plainAr(meta(s).name)}
                 </span>
                 <span className="gt-pg">{surahPage(s)}</span>
               </button>

@@ -98,7 +98,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const canvas = document.createElement('canvas')
   canvas.className = 'hr-canvas'
   canvas.setAttribute('aria-hidden', 'true')
-  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, depth: true, powerPreference: 'low-power' })
+  // The buffer is kept: a screen change photographs the page between frames, and an unkept one comes out blank, a flash.
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true, depth: true, powerPreference: 'low-power', preserveDrawingBuffer: true })
   if (!gl) return null
 
   const program = (vs: string, fs: string) => {

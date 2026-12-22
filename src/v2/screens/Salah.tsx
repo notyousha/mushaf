@@ -4,7 +4,7 @@ import { PLACES } from '../../catalog/mosques'
 import { whenFresh } from '../haramain'
 import { Embed } from './Haramain'
 import { FIRST_MONTH, prayerName, loadMonth, loadPrayers, makkahToday, prayerReciter, shiftDay, type Day } from '../salah'
-import { Chevron, PLACE_NAME, go, type Player } from './common'
+import { Back, PLACE_NAME, go, plainAr, type Player } from './common'
 
 const hijri = (d: string, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura', { ...opts, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`))
@@ -148,10 +148,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
   return (
     <div className="fd sh-pad">
       <div className="sl-head">
-        <a className="tm-back" href="#/2">
-          <Chevron />
-          Home
-        </a>
+        <Back to="#/2" />
         <span className="h-eyebrow">THE HARAMAIN · DAILY PRAYERS</span>
         <h1 className="sh-h1">{shown ? longDate(shown) : 'Today'}</h1>
         <p className="sh-sub">{shown ? `${hijri(shown, { day: 'numeric', month: 'long', year: 'numeric' })} · ` : ''}Every prayer posted from Makkah and Madinah.</p>
@@ -217,7 +214,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
                         </span>
                         {first && (
                           <span className="sh-item-ar" dir="rtl">
-                            {first.name}
+                            {plainAr(first.name)}
                           </span>
                         )}
                         {on && <span className="sh-eq" aria-label={player.playing ? 'Playing' : 'Paused'} data-on={player.playing} />}

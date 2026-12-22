@@ -5,7 +5,7 @@ import { surahPage } from '../../mushaf/divisions'
 import { arabicDigits } from '../../catalog/mosques'
 import { loadLayout, type Layout } from '../../mushaf/data'
 import { Glass } from '../glass'
-import { Chevron, MicIcon, meta } from './common'
+import { Back, MicIcon, meta } from './common'
 
 type Ayah = { s: number; a: number; page: number; text: string }
 type Range = 'surah' | 'juz' | 'all'
@@ -84,10 +84,7 @@ export function Challenge({ surah }: { surah: number }) {
   return (
     <div className="ch">
       <div className="ch-head">
-        <a className="tm-back" href="#/2">
-          <Chevron />
-          Home
-        </a>
+        <Back to="#/2" />
         <ReciteModes mode="challenge" page={surahPage(surah)} />
         <h1>Where does this sit?</h1>
         <div className="ch-chips" role="tablist" aria-label="Range">

@@ -46,12 +46,14 @@ const apply = (change: () => void) => {
     paint()
     return emit()
   }
-  root.dataset.sweep = after === 'light' ? 'dawn' : 'dusk'
+  const mine = (root.dataset.sweep = after === 'light' ? 'dawn' : 'dusk')
   const t = vt.call(document, () => {
     paint()
     emit()
   })
-  t.finished.finally(() => delete root.dataset.sweep)
+  t.finished.catch(() => {}).finally(() => {
+    if (root.dataset.sweep === mine) delete root.dataset.sweep
+  })
 }
 
 export function setThemePref(p: ThemePref) {

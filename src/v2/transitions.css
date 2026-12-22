@@ -171,6 +171,13 @@ html[data-nav='prev']::view-transition-old(pg-restart) {
   inherits: false;
   initial-value: 0%;
 }
+/* Colours land at once: eased ones were photographed halfway and then eased again after the sweep, a flicker. */
+html[data-sweep] .v2,
+html[data-sweep] .v2 *,
+html[data-sweep] .v2 *::before,
+html[data-sweep] .v2 *::after {
+  transition: none !important;
+}
 html[data-sweep]::view-transition-old(root),
 html[data-sweep]::view-transition-new(root) {
   animation: none;

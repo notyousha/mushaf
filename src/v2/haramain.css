@@ -1223,27 +1223,31 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   text-align: center;
   cursor: pointer;
 }
-.hs-fill-ar {
-  position: relative;
-  max-width: 100%;
-  padding: 0 0.12em;
-  color: color-mix(in srgb, var(--ink) 20%, var(--ground));
-  font: 900 clamp(4rem, 21vw, 10rem) / 1.5 var(--font-ar);
-  white-space: nowrap;
+@property --left {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 100%;
 }
-.hs-fill-ar::after {
-  content: attr(data-name);
-  position: absolute;
-  inset: 0;
-  padding: inherit;
-  color: var(--tint);
-  clip-path: inset(0 0 0 var(--left));
-  transition: clip-path 0.6s linear;
+/* The name is its own bar: one gradient behind the letters, so the lit part can never sit beside the unlit. */
+.hs-fill-ar {
+  display: block;
+  width: 100%;
+  font: 900 clamp(4rem, 21vw, 10rem) / 1.9 var(--font-ar);
+  /* Cairo needs a tall box or its dots are cut; the margins give the space back. */
+  margin: -0.22em 0;
+  transition: --left 0.6s linear;
   animation: hs-pour 1.4s var(--ease) backwards;
+}
+.hs-fill-ar .fit-ar {
+  padding: 0 0.12em;
+  background: linear-gradient(to right, color-mix(in srgb, var(--ink) 20%, var(--ground)) var(--left), var(--tint) var(--left));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 @keyframes hs-pour {
   from {
-    clip-path: inset(0 0 0 100%);
+    --left: 100%;
   }
 }
 .hs-fill > b {

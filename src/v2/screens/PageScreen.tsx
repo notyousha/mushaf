@@ -14,6 +14,7 @@ import { TEST_KEY, readInOrder, recordFinished, recordSlip } from '../practice'
 import { GoTo } from './GoTo'
 import { useRecitation } from '../useRecitation'
 import { awayFrom, voiceMarks } from '../voiceMarks'
+import { goBack } from '../nav'
 import { EyeOffIcon, MicIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
 import { haptic, publishChrome } from '../../native/shell'
 
@@ -898,7 +899,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
       {goTo && <GoTo page={page} onClose={() => setGoTo(false)} />}
 
       <div className={`pg-bar ${night ? 'g g-B' : 'pglass'}`}>
-        <a className="pg-ico press" href={mode === 'read' ? '#/2' : mode === 'recite' ? `#/2/mushaf/${page}` : `#/2/recite/${page}`} aria-label={mode === 'read' ? 'Back to Home' : mode === 'recite' ? 'Back to the Mushaf' : 'Show the text'}>
+        <a className="pg-ico press" href={mode === 'read' ? '#/2' : mode === 'recite' ? `#/2/mushaf/${page}` : `#/2/recite/${page}`} onClick={goBack} aria-label="Back">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M14.5 5.5 8 12l6.5 6.5" />
           </svg>

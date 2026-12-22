@@ -19,7 +19,7 @@ import { buildPeople } from './people'
 import { setTilt, useTiltSetting } from './tilt'
 import { setDailyGoal, usePractice } from './practice'
 import { Challenge } from './screens/Challenge'
-import { ICONS, PLACE_NAME, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
+import { Back, FitAr, ICONS, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { surahArtwork } from './nowPlayingArt'
 import { applyNativeInsets, haptic, isNativeShell, publishChrome, publishNowPlaying, publishTab } from '../native/shell'
 import { ScrollThumb } from './ScrollThumb'
@@ -38,6 +38,8 @@ import type { Place } from '../catalog/mosques'
 import './tokens.css'
 import './opening.css'
 import { Opening } from './Opening'
+import { holdUpdatesWhile } from '../pwa'
+import { setSounds, soundsOn, unlockSounds } from './sounds'
 import './glass.css'
 import './shell.css'
 import './transitions.css'
@@ -156,6 +158,9 @@ export default function Shell() {
   )
 }
 
+/** Counts screen changes (see the hashchange handler). */
+let turns = 0
+
 function ShellInner() {
   const [hash, setHash] = useState(location.hash)
   const [reciters, setReciters] = useState<Reciter[]>(() => getReciters())
@@ -175,6 +180,14 @@ function ShellInner() {
     setSleepState(s)
   }
   const [settings, setSettings] = useState(false)
+  const busy = useRef(false)
+  busy.current = playing
+  useEffect(() => {
+    // A new build waits while something plays (and, in pwa.ts, until the app is out of sight).
+    holdUpdatesWhile(() => busy.current)
+    addEventListener('pointerdown', unlockSounds, { once: true })
+    return () => removeEventListener('pointerdown', unlockSounds)
+  }, [])
 
   useEffect(() => {
     let prev = location.hash
@@ -193,11 +206,17 @@ function ShellInner() {
       // the player rises, pages turn right to left as a mushaf does. Old browsers just switch.
       const doc = document as Document & { startViewTransition?: (f: () => void) => { finished: Promise<void> } }
       if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
-      document.documentElement.dataset.nav = dir
+      // Two quick taps overlap: only the latest transition may clear the flag, or the second loses its motion and flashes.
+      const root = document.documentElement
+      const mine = `${++turns}`
+      root.dataset.nav = dir
+      root.dataset.navId = mine
       void doc
         .startViewTransition(apply)
         .finished.catch(() => {})
-        .finally(() => delete document.documentElement.dataset.nav)
+        .finally(() => {
+          if (root.dataset.navId === mine) delete root.dataset.nav
+        })
     }
     addEventListener('hashchange', on)
     void loadCatalog().then(setReciters)
@@ -446,11 +465,13 @@ function ShellInner() {
         {route.name === 'challenge' && <Challenge surah={lastSurah} />}
         {route.name === 'reciter' && byId.get(route.id) && (
           <div className="sh-pad">
+            <Back to="#/2/library/studio" />
             <ReciterPage reciter={byId.get(route.id)!} siblings={people.find((p) => p.studio.some((r) => r.id === route.id))?.studio} now={now} playing={playing} onPlay={(s) => void play(byId.get(route.id)!, s)} />
           </div>
         )}
         {route.name === 'surah' && (
           <div className="sh-pad">
+            <Back />
             <SurahPage n={route.n} reciters={reciters} now={now} onPlay={(r) => void play(r, route.n)} />
           </div>
         )}
@@ -461,7 +482,7 @@ function ShellInner() {
         <Glass radius={30} className={`sh-mini press${miniSwipe.dx ? ' dragging' : ''}`} style={{ translate: `${miniSwipe.dx}px 0` }} {...miniSwipe.handlers}>
           <a className="sh-mini-info" href="#/2/player" aria-label={`Open the player: ${now.view.nameEn}`}>
             <span className="sh-mini-tile" dir="rtl" aria-hidden="true">
-              {now.view.name}
+              <FitAr text={plainAr(now.view.name)} />
             </span>
             <span className="sh-mini-text">
               <b>{now.view.nameEn}</b>
@@ -603,6 +624,7 @@ function Settings({ onClose, byId }: { onClose: () => void; byId: Map<string, Re
   const tilt = useTiltSetting()
   const { goal } = usePractice()
   const themePref = useThemePref()
+  const [sounds, setSoundsShown] = useState(soundsOn)
   const [city, setCity] = useCity()
   return (
     <Sheet label="Settings" onClose={onClose}>
@@ -611,6 +633,9 @@ function Settings({ onClose, byId }: { onClose: () => void; byId: Map<string, Re
         <Seg label="Theme" value={themePref} options={[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']] as const} onPick={setThemePref} />
         <Seg label="Glass" value={mode === 'auto' ? 'auto' : 'C'} options={[['auto', 'Automatic'], ['C', 'Solid']] as const} onPick={(m) => setMode(m)} />
         <Seg label="Reciter photos" value={photos} options={[[true, 'Show'], [false, 'Hide']] as const} onPick={setPhotos} />
+      </Group>
+      <Group title="Sounds">
+        <Seg label="Opening and mistake sounds" value={sounds} options={[[true, 'On'], [false, 'Off']] as const} onPick={(on) => (setSounds(on), setSoundsShown(on))} />
       </Group>
       <Group title="Haramain">
         <Seg label="Home and the Haramain tab open on" value={city} options={[['mk', 'Makkah'], ['md', 'Madinah']] as const} onPick={setCity} />

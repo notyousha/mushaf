@@ -159,6 +159,24 @@ async function run(name, browserType, device, pages = PAGES) {
     // Nothing may be wider than the window: a phone would zoom the whole page out.
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     if (wide > 1) errs.push(`${id}: ${wide} px wider than the window`)
+    // Arabic names in Cairo: none may stick out of its box, or fall back to another font for a mark Cairo lacks.
+    const spill = await page.evaluate(() => {
+      const bad = []
+      for (const el of document.querySelectorAll('.v2 *')) {
+        const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join('')
+        if (!/[\u0621-\u06ff]/.test(own) || !getComputedStyle(el).fontFamily.startsWith('Cairo')) continue
+        const r = document.createRange()
+        r.selectNodeContents(el)
+        const t = r.getBoundingClientRect()
+        let box = el.parentElement
+        while (box && getComputedStyle(box).display === 'inline') box = box.parentElement
+        const b = box?.getBoundingClientRect()
+        if (b && t.width && (t.left < b.left - 2 || t.right > b.right + 2)) bad.push(`${el.className || el.tagName} "${own.trim()}" spills ${Math.round(Math.max(b.left - t.left, t.right - b.right))} px`)
+        if (/[\u06d6-\u06ed]/.test(own)) bad.push(`${el.className || el.tagName} "${own.trim()}" has a mark Cairo lacks`)
+      }
+      return bad.slice(0, 8)
+    })
+    for (const x of spill) errs.push(`${id}: ${x}`)
     // The point cloud: is WebGL drawing it, and how it looks mid-change and settled after switching to Madinah.
     if (id === 'v2-haramain') {
       report.scene[name] = await page.evaluate(() => {

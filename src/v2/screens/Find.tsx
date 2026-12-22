@@ -14,7 +14,7 @@ import { PRAYER_NAME } from '../salah'
 import { Rings } from './Rings'
 import '../haramain.css'
 import { imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
-import { Chevron, Name, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
+import { Back, FitAr, Name, plainAr, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
 
 // ——— Photos: on unless the reader turns them off (Settings) ———
 
@@ -66,7 +66,7 @@ export function Avatar({ person, size, round = true, tint, vt }: { person: Pick<
   return (
     <span className="fd-av fd-av-ar" aria-hidden="true" dir="rtl" style={{ ...style, background: tint ?? tintOf(person.id), fontSize: size < 80 ? Math.max(10, size * (round ? 0.22 : 0.3)) : size * 0.19 }}>
       {/* Small tiles show the name's last word (the family name), as a contact shows initials; large ones the whole name. */}
-      {size < 80 ? person.name.trim().split(/\s+/).pop() : person.name}
+      {size < 80 ? <FitAr text={person.name.trim().split(/\s+/).pop()!} /> : person.name}
     </span>
   )
 }
@@ -107,6 +107,7 @@ export function LibraryHub({ tab, imam, people, byId }: { tab: LibTab; imam?: st
   return (
     <div className="sh-pad fd">
       <div className="fd-top">
+        <Back />
         <h1 className="sh-h1">Library</h1>
         <a className="fd-search press" href="#/2/search">
           <SearchIcon />
@@ -298,10 +299,7 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
   return (
     <div className="fd">
       <div className="tm-head">
-        <a className="tm-back" href={`#/2/library/${place}`}>
-          <Chevron />
-          {PLACE_SHORT[place]}
-        </a>
+        <Back to={`#/2/library/${place}`} />
         <span className="h-eyebrow">{PLACE_NAME[place].toUpperCase()}</span>
         <h1 className="sh-h1">Ramadan {row.ce ?? year}</h1>
         <p className="sh-sub">
@@ -348,7 +346,7 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
                   <span className="sh-sub">{[who, secs ? fmt(secs) : ''].filter(Boolean).join(' · ')}</span>
                 </span>
                 <span className="sh-item-ar" dir="rtl">
-                  {v.name}
+                  {plainAr(v.name)}
                 </span>
                 {on && <span className="sh-eq" aria-label={player.playing ? 'Playing' : 'Paused'} data-on={player.playing} />}
               </button>
@@ -367,10 +365,7 @@ export function PersonPage({ person }: { person: Person }) {
   // Studio recordings only: Taraweeh are reached from the Makkah and Madinah cards.
   return (
     <div className="sh-pad fd">
-      <a className="tm-back" href="#/2/library">
-        <Chevron />
-        Library
-      </a>
+      <Back to="#/2/library" />
       <div className="fd-hero">
         <Avatar person={person} size={112} />
         <div>
@@ -494,6 +489,7 @@ export function SearchAll({ people }: { people: Person[] }) {
   const empty = q.trim() && !r.people.length && !r.ramadans.length && !r.surahs.length && !meaning.length && !pr.prayers.length && !pr.imams.length
   return (
     <div className="sh-pad fd" onClickCapture={(e) => (e.target as Element).closest('a') && remember()}>
+      <Back />
       <h1 className="sh-h1">Search</h1>
       <input className="sh-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Reciter, year, surah or a word" aria-label="Search reciters, Ramadans, surahs and the meaning" autoFocus />
       {!q.trim() && recent.length > 0 && (
@@ -568,7 +564,7 @@ export function SearchAll({ people }: { people: Person[] }) {
                     <span className="sh-sub">{m.translation}</span>
                   </span>
                   <span className="sh-item-ar" dir="rtl">
-                    {m.name}
+                    {plainAr(m.name)}
                   </span>
                 </a>
               </li>

@@ -331,7 +331,9 @@ a.h-count {
   display: grid;
   place-items: center;
   color: var(--accent);
-  font: 15px var(--font-ar);
+  box-sizing: border-box;
+  padding: 0 6px;
+  font: 700 15px/1.9 var(--font-ar);
   overflow: hidden;
   white-space: nowrap;
 }
@@ -4229,4 +4231,10 @@ html[data-v2-theme='light'] .sh-sheet.g {
   font-weight: 600;
   color: var(--accent);
   text-decoration: none;
+}
+
+/* An Arabic name sized to its box (FitAr). */
+.fit-ar {
+  display: inline-block;
+  white-space: nowrap;
 }

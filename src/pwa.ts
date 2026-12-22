@@ -55,7 +55,9 @@ let takeUpdate: ((reload?: boolean) => Promise<void>) | null = null
 /** Hand the page over at the first moment nothing is playing or downloading. */
 function reloadWhenIdle() {
   const go = () => {
-    if (busy?.()) return false
+    // Never while the app is on screen: at launch the reload cut the opening short, a flash each time a build was new.
+    // It goes through the moment the app is put away, so the next look is at the new build.
+    if (busy?.() || document.visibilityState === 'visible') return false
     if (takeUpdate) void takeUpdate(true)
     else window.location.reload()
     return true
@@ -67,7 +69,7 @@ function reloadWhenIdle() {
     if (go()) clearInterval(timer)
   }, 5000)
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void go()
+    void go()
   })
 }
 
