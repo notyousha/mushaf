@@ -39,7 +39,11 @@ for (const n of [24, 516]) {
   await look(`${n} opened`)
   for (let i = 0; i < 4; i++)
     for (const to of ['Recite', 'Hifz', 'Exam', 'Hifz', 'Read', 'Hifz']) {
-      await page.locator(`a:has-text("${to}"), button:has-text("${to}")`).first().click({ timeout: 5000 }).catch((e) => console.log(to, String(e).split('\n')[0]))
+      await page.locator(`a:has-text("${to}"), button:has-text("${to}")`).first().click({ timeout: 5000 }).catch(async (e) => {
+        bad++
+        console.log(to, String(e))
+        await page.screenshot({ path: `shots/fit-tap-${bad}.png` }).catch(() => {})
+      })
       if (to !== 'Exam') await look(`${n} round ${i + 1} ${to}`)
       else await wait(900)
     }

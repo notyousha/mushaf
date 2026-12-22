@@ -23,9 +23,6 @@ jobs:
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps webkit
-      # Temporary: the build online, from before the fix.
-      - run: node scripts/fit.mjs https://notyousha.github.io/mushaf-preview/; mv shots shots-old
-        continue-on-error: true
       - run: node scripts/fit.mjs
       - uses: actions/upload-artifact@v4
         if: always()
