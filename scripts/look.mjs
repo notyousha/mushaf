@@ -96,6 +96,35 @@ for (const focus of [false, true])
     console.log('LOOK follow, focus', focus, await spread(page), ink)
     await shot('playing')
   })
+// The mini player and the dock on a computer, and the mini player under the mouse: at rest, hovered, pulled.
+for (const scheme of ['light', 'dark'])
+  await open(`mini-${scheme}`, 1920, 945, scheme, {}, async (page, go, shot) => {
+    await go('#/2/ramadan/makkah/1440', 2000)
+    await page.locator('.fd-go').click()
+    await wait(1500)
+    await go('#/2/haramain', 5000)
+    await shot('haramain')
+    await page.evaluate(() => {
+      window.__drags = 0
+      addEventListener('dragstart', (e) => e.defaultPrevented || window.__drags++)
+    })
+    const b = await page.locator('.sh-mini').boundingBox()
+    const d = await page.locator('.sh-dock').boundingBox()
+    const clip = { x: b.x - 160, y: b.y - 40, width: b.width + 320, height: d.y + d.height - b.y + 50 }
+    const close = (what) => page.screenshot({ path: `look/mini-${scheme}-${what}.png`, clip })
+    await close('rest')
+    await page.mouse.move(b.x + 200, b.y + b.height / 2)
+    await wait(400)
+    await close('hover')
+    await page.mouse.down()
+    for (let i = 1; i <= 8; i++) await page.mouse.move(b.x + 200 + i * 10, b.y + b.height / 2)
+    await wait(200)
+    await close('pulled')
+    const at = await page.evaluate(() => getComputedStyle(document.querySelector('.sh-mini')).translate)
+    await page.mouse.up()
+    const box = (o) => `${Math.round(o.width)}x${Math.round(o.height)} at ${Math.round(o.y)}`
+    console.log('LOOK mini', scheme, 'mini', box(b), 'dock', box(d), 'pulled to', at, 'native drags', await page.evaluate(() => window.__drags))
+  })
 const T = JSON.stringify({ view: 'translation' })
 await open('translation', 390, 844, 'dark', { [key('v2-reader')]: T }, async (page, go, shot) => {
   for (const mode of ['recite', 'hifz']) {
