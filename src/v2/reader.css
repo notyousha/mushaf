@@ -29,7 +29,6 @@ html.is-native .rd.pg-mode-read {
   }
 }
 .rd-top {
-  view-transition-name: pg-bar;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -351,7 +350,6 @@ html.is-native .rd.pg-mode-read {
 
 /* The row below: Recite and Hifz */
 .rd-foot {
-  view-transition-name: pg-pill;
   width: 100%;
   max-width: 560px;
   margin: 0 auto;

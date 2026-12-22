@@ -2,6 +2,8 @@
 
 ## 22 December 2026, ninth batch: bars on a computer, square corners
 - The glass blur has its own twice-clipped element (`.g-pane` in glass.css): on iPhones it was sometimes drawn as a rectangle behind the pill. Blur removed where it added nothing. `scripts/corners.mjs` (job in Look) films the corners in WebKit on a Mac.
+- The bars take their `view-transition-name` only during a screen change (`transitions.css`): a permanent one switched the blur off in Chrome.
+- `mobile-agent-testers` is installed as a Claude Code plugin; its cloud half is the repo `mushaf-testers`.
 - A mouse pulling the mini player started the browser's own link drag; it now swipes between surahs as on a phone.
 - The tab bar and mini player grow with the window (`--bar`, 1.15 to 1.75).
 - Haramain's title keeps to the left half, clear of the Kaaba and the dome.

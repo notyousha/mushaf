@@ -82,6 +82,20 @@ html[data-nav='fade']::view-transition-new(root) {
   animation-timing-function: ease;
 }
 
+/* Named only while a screen change runs: a name cuts an element off from the page behind it, so glass with a
+   permanent name had nothing to blur, and text read straight through the mini player. */
+html[data-nav] .sh-dock {
+  view-transition-name: dock;
+}
+html[data-nav] .sh-mini {
+  view-transition-name: mini;
+}
+html[data-nav] .rd-top {
+  view-transition-name: pg-bar;
+}
+html[data-nav] .rd-foot {
+  view-transition-name: pg-pill;
+}
 /* The dock and mini player stay put while screens move beneath them. */
 html[data-nav]::view-transition-group(dock),
 html[data-nav]::view-transition-group(mini) {

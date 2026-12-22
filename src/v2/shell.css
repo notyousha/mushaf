@@ -333,7 +333,6 @@ a.h-count {
 
 /* Mini player, above the dock */
 .sh-mini {
-  view-transition-name: mini;
   position: fixed;
   left: 12px;
   right: 12px;
@@ -421,7 +420,6 @@ a.h-count {
 
 /* Dock */
 .sh-dock {
-  view-transition-name: dock;
   position: fixed;
   left: 12px;
   right: 12px;
