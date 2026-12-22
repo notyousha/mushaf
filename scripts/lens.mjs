@@ -34,12 +34,34 @@ export async function films(page, go, dir, name, say) {
       say('failed', name, id, String(e).slice(0, 200))
     }
   }
+  const hold = async (id, sel) => {
+    try {
+      const el = page.locator(sel).first()
+      await el.scrollIntoViewIfNeeded()
+      await wait(1500)
+      await clip(sel, `${id}-rest`)
+      const b = await el.boundingBox()
+      await page.mouse.move(b.x + b.width * 0.42, b.y + b.height / 2)
+      await page.mouse.down()
+      await wait(900)
+      await clip(sel, `${id}-held`)
+      const on = await el.evaluate((e) => 'lens' in e.dataset)
+      await page.mouse.up()
+      await wait(1500)
+      await clip(sel, `${id}-done`)
+      say(name, id, `glass ${on}, after ${await el.evaluate((e) => 'lens' in e.dataset)}, ${await el.locator('input').getAttribute('aria-valuetext')}`)
+    } catch (e) {
+      say('failed', name, id, String(e).slice(0, 200))
+    }
+  }
   await go('#/2/haramain')
   await run('mosque', '.hr-toggle', 1)
   await go('#/2/library/makkah')
   await run('listen', '.fd-seg', 1)
+  await hold('years', '.rg .gr')
   await go('#/2/settings')
   await run('setting', '.sh-seg2', 1)
+  await hold('size', '.gr')
   await go('#/2/mushaf/6')
   await page.locator('.rd-title').click()
   await run('goto', '.gt-tabs', 1)
@@ -47,18 +69,5 @@ export async function films(page, go, dir, name, say) {
   await page.locator('.fd-go').click()
   await wait(1500)
   await go('#/2/player')
-  try {
-    await clip('.pl-scrub', 'scrub-rest')
-    const b = await page.locator('.pl-scrub').boundingBox()
-    await page.mouse.move(b.x + b.width * 0.4, b.y + b.height / 2)
-    await page.mouse.down()
-    await wait(900)
-    await clip('.pl-scrub', 'scrub-held')
-    const on = await page.locator('.pl-scrub').evaluate((e) => 'lens' in e.dataset)
-    await page.mouse.up()
-    await wait(1500)
-    say(name, 'scrub', `glass ${on}, after ${await page.locator('.pl-scrub').evaluate((e) => 'lens' in e.dataset)}`)
-  } catch (e) {
-    say('failed', name, 'scrub', String(e).slice(0, 200))
-  }
+  await hold('scrub', '.pl-scrub')
 }

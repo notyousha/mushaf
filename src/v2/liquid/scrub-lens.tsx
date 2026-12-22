@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
-import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, type GlassView, type Rgb, type Spring } from './engine'
+import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 import { zoomOf } from './glass-lens'
 
 /**
- * The player's position knob as glass: held, it swells into a clear lens that bends the track and the ayah marks
- * under it; let go, it settles back into the white knob. The range input stays the control, this only draws.
+ * A slider's white knob as glass, as on iOS: held, it swells into a clear lens that bends the track and the marks under
+ * it; let go, it settles back into the knob. The range input stays the control, this only draws. The parent holds
+ * `[data-track]`, `[data-knob]` and any `i` (filled part) and `u` (marks); `data-inset` is how far in the knob's centre stops.
  */
 export default function ScrubLens() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -12,16 +13,21 @@ export default function ScrubLens() {
     const canvas = ref.current
     const root = canvas?.parentElement
     const input = root?.querySelector('input')
-    const track = root?.querySelector<HTMLElement>('.pl-track')
+    const track = root?.querySelector<HTMLElement>('[data-track]')
+    const knob = root?.querySelector<HTMLElement>('[data-knob]')
     const ctx = canvas?.getContext('2d')
     const engine = getGlassEngine()
-    if (!canvas || !root || !input || !track || !ctx || !engine) return
+    if (!canvas || !root || !input || !track || !knob || !ctx || !engine) return
     let active = false
     let held = false
     const x: Spring = { x: 0, v: 0 }
     const press: Spring = { x: 0, v: 0 }
     const white: Rgb = [1, 1, 1]
-    const goal = () => (Number(input.max) ? clamp(Number(input.value) / Number(input.max)) : 0) * root.getBoundingClientRect().width
+    const goal = () => {
+      const [lo, hi] = [Number(input.min), Number(input.max)]
+      const inset = Number(root.dataset.inset ?? 0) * zoomOf(root)
+      return inset + (hi > lo ? clamp((Number(input.value) - lo) / (hi - lo)) : 0) * (root.getBoundingClientRect().width - 2 * inset)
+    }
     const stop = () => {
       active = held = false
       press.x = press.v = 0
@@ -52,9 +58,9 @@ export default function ScrubLens() {
         const p = clamp(press.x, -0.1, 1.15)
         const pc = clamp(p)
         const pad = 34 * z
-        const hx = lerp(7, 27, p) * z
-        const hy = lerp(7, 15, p) * z
-        const surface = engine.resolveColor(getComputedStyle(root).getPropertyValue('--bg') || '#000')
+        const hx = lerp(knob.offsetWidth / 2, knob.offsetWidth / 2 + 11, p) * z
+        const hy = lerp(knob.offsetHeight / 2, knob.offsetHeight / 2 + 7, p) * z
+        const surface = engine.resolveColor(getComputedStyle(root).getPropertyValue('--under').trim() || surfaceColorOf(root.parentElement))
         return {
           left: -pad,
           top: -pad,
@@ -86,7 +92,7 @@ export default function ScrubLens() {
                   c.fill()
                 }
                 bar(track, 3)
-                for (const el of track.querySelectorAll('i, u')) bar(el, el.tagName === 'I' ? 3 : 1)
+                for (const el of root.querySelectorAll('i, u')) bar(el, 3)
               }
             },
             refract: 34 * pc,
@@ -96,6 +102,7 @@ export default function ScrubLens() {
             blurEdge: lerp(4, 2.2, pc),
             frost: 1 - pc,
           },
+          cursorLight: true,
           screenX: box.left + x.x,
           screenY: box.top + box.height / 2,
         }

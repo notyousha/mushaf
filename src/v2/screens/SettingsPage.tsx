@@ -1,3 +1,4 @@
+import { SizeRange } from '../GlassRange'
 import { useMemo, useState } from 'react'
 import type { Reciter } from '../../catalog/types'
 import { TRANSLATIONS } from '../../mushaf/translations'
@@ -193,7 +194,10 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
       <Group title={t('Reading')}>
         <Seg label={t('Open the page as')} value={reader.view} options={[['page', t('Printed page')], ['verses', t('Large ayahs')], ['translation', t('Translation')]] as const} onPick={(view) => setReader({ view })} />
         <Seg label={t('Script')} value={script} options={SCRIPTS.map((x) => [x.id, x.label] as const)} onPick={setScript} />
-        <Seg label={t('Size of large ayahs')} value={reader.verseSize} options={VERSE_SIZES.map((n, i) => [n, String(i + 1)] as const)} onPick={(verseSize) => setReader({ verseSize })} />
+        <div className="st-row">
+          <span className="st-label">{t('Size of large ayahs')}</span>
+          <SizeRange label={t('Size of large ayahs')} sizes={VERSE_SIZES} value={reader.verseSize} onChange={(verseSize) => setReader({ verseSize })} />
+        </div>
         <Switch label={t('Dim all but the line being read')} on={reader.focus} onChange={(focus) => setReader({ focus })} />
       </Group>
 

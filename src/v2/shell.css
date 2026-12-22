@@ -620,8 +620,99 @@ a.h-count {
 [data-glass-host][data-glass-traveling] > .on {
   color: var(--ink-2);
 }
-.pl-scrub[data-lens] .pl-track b {
+.pl-scrub[data-lens] .pl-track b,
+.gr[data-lens] .gr-knob {
   opacity: 0;
+}
+/* A slider as iOS draws it (GlassRange.tsx). */
+.gr-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gr-a {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  cursor: pointer;
+}
+.gr-a:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.gr {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border-radius: 22px;
+}
+.gr:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+.gr-track {
+  position: absolute;
+  inset: 19px 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 28%, transparent);
+}
+.gr-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(18px + var(--p) * (100% - 36px));
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 78%, transparent);
+}
+.gr-dots {
+  position: absolute;
+  inset: 31px 18px auto;
+}
+.gr-dots u {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  translate: -50% 0;
+  background: color-mix(in srgb, currentColor 34%, transparent);
+}
+.gr-knob {
+  position: absolute;
+  top: 10px;
+  left: calc(var(--p) * (100% - 36px));
+  width: 36px;
+  height: 24px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 7px rgba(0, 0, 0, 0.3);
+  transition: left 200ms var(--ease, ease);
+}
+.gr input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: pan-y;
+}
+/* The unseen native knob is as wide as the drawn one, so the finger and the glass agree. */
+.gr input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 36px;
+  height: 44px;
+}
+.gr input::-moz-range-thumb {
+  width: 36px;
+  height: 44px;
+  border: 0;
 }
 .tm-list {
   position: relative;
@@ -824,13 +915,14 @@ a.h-count {
 }
 .pl-track b {
   position: absolute;
-  top: -4.5px;
-  left: calc(var(--p) * 100% - 7px);
+  top: -7.5px;
+  left: calc(var(--p) * 100% - 15px);
   transition: left 260ms linear;
-  width: 14px;
-  height: 14px;
-  border-radius: 7px;
+  width: 30px;
+  height: 20px;
+  border-radius: 10px;
   background: #fff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
 }
 .pl-scrub input {
   position: absolute;
@@ -1420,40 +1512,6 @@ a.h-count {
     transform: scale(0.4);
     filter: blur(6px);
   }
-}
-.pg-pop-size {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.pg-pop-size button {
-  flex: 1;
-  height: 44px;
-  border: 0;
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--paper-ink) 8%, transparent);
-  color: inherit;
-  font-family: var(--font-ui);
-  cursor: pointer;
-}
-.pg-pop-size button:disabled {
-  opacity: 0.35;
-}
-.pg-pop-dots {
-  display: flex;
-  gap: 5px;
-}
-.pg-pop-dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 3px;
-  background: currentColor;
-  opacity: 0.25;
-  transition: opacity 200ms ease;
-}
-.pg-pop-dots i.on {
-  opacity: 1;
 }
 .pg-papers {
   display: grid;

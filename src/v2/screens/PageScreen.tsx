@@ -1,3 +1,4 @@
+import { SizeRange } from '../GlassRange'
 import { lastAtOrBefore, seekFor } from '../follow'
 import { ReciteModes } from '../ReciteModes'
 import { cloneElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
@@ -999,19 +1000,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           {/* The printed pages are sized to fill the screen whole, so a size control there would do nothing. */}
           {reader.view !== 'page' ? (
             <>
-              <div className="pg-pop-size">
-                <button className="press" style={{ fontSize: 16 }} disabled={reader.verseSize === VERSE_SIZES[0]} onClick={() => setReader({ verseSize: VERSE_SIZES[VERSE_SIZES.indexOf(reader.verseSize) - 1] })} aria-label="Smaller text">
-                  A
-                </button>
-                <span className="pg-pop-dots" aria-label={`Text size ${VERSE_SIZES.indexOf(reader.verseSize) + 1} of ${VERSE_SIZES.length}`}>
-                  {VERSE_SIZES.map((n) => (
-                    <i key={n} className={n === reader.verseSize ? 'on' : ''} />
-                  ))}
-                </span>
-                <button className="press" style={{ fontSize: 24 }} disabled={reader.verseSize === VERSE_SIZES[VERSE_SIZES.length - 1]} onClick={() => setReader({ verseSize: VERSE_SIZES[VERSE_SIZES.indexOf(reader.verseSize) + 1] })} aria-label="Larger text">
-                  A
-                </button>
-              </div>
+              <SizeRange label={t('Size of large ayahs')} sizes={VERSE_SIZES} value={reader.verseSize} onChange={(verseSize) => setReader({ verseSize })} />
               <label className="rd-row">
                 {t('Meaning')}
                 <select value={translated ? meaning : reader.meaning} onChange={(e) => setReader({ meaning: e.target.value })}>

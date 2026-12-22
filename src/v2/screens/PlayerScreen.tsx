@@ -248,9 +248,9 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
         </p>
         {player.error && <p className="pl-error">{player.error}</p>}
         <label className="pl-scrub" style={{ ['--p' as string]: p }}>
-          <span className="pl-track" aria-hidden="true">
+          <span className="pl-track" data-track="" aria-hidden="true">
             <i />
-            <b />
+            <b data-knob="" />
             {verses && time.d > 0 && verses.map(([n, st]) => (n > 1 && st[0] / 1000 < time.d ? <u key={n} style={{ left: `${(st[0] / 1000 / time.d) * 100}%` }} /> : null))}
           </span>
           {drag !== null && dragA > 0 && (

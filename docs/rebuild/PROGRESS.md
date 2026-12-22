@@ -5,7 +5,7 @@
 - The bars take their `view-transition-name` only during a screen change (`transitions.css`): a permanent one switched the blur off in Chrome.
 - `mobile-agent-testers` is installed as a Claude Code plugin; its cloud half is the repo `mushaf-testers`.
 - The Go to list no longer slides sideways: its rows fit it, and panels that scroll up and down are locked to that.
-- Liquid Glass UI (owner's reel, MIT): only its lens engine is taken, as the full kit needs React 19 and Tailwind. `Lens.tsx` puts it on the mosque, Listen, Go to and settings switches; `liquid/scrub-lens.tsx` is ours, on the same engine, for the player's position. Loaded 0.7 s after a page opens; none under reduced motion or transparency, where the choice jumps.
+- Liquid Glass UI (owner's reel, MIT): only its lens engine is taken, as the full kit needs React 19 and Tailwind. `Lens.tsx` puts it on the mosque, Listen, Go to and settings switches; `liquid/scrub-lens.tsx` is ours, on the same engine: the iOS slider (white capsule, clear glass while held), used by the player's position and by `GlassRange.tsx` for the ayah size (reader panel, Settings) and the Ramadan years. Loaded 0.7 s after a page opens; none under reduced motion or transparency, where the choice jumps.
 - A mouse pulling the mini player started the browser's own link drag; it now swipes between surahs as on a phone.
 - The tab bar and mini player grow with the window (`--bar`, 1.15 to 1.75).
 - Haramain's title keeps to the left half, clear of the Kaaba and the dome.

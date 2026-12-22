@@ -1,3 +1,4 @@
+import { GlassRange } from '../GlassRange'
 import { useState } from 'react'
 import { imamsOf, yearRows, type Place } from '../../catalog/mosques'
 import { imamPhoto, profileOf } from '../haramain'
@@ -64,16 +65,7 @@ export function Rings({ place, has, led, imam }: { place: Place; has: (year: num
           />
         ))}
       </svg>
-      <input
-        type="range"
-        min={0}
-        max={n - 1}
-        value={sel}
-        style={{ '--n': n - 1 } as React.CSSProperties}
-        onChange={(e) => setPicked(Number(e.target.value))}
-        aria-label={`Ramadan in ${PLACE_SHORT[place]}`}
-        aria-valuetext={`Ramadan ${row.year}`}
-      />
+      <GlassRange label={`Ramadan in ${PLACE_SHORT[place]}`} text={`Ramadan ${row.year}`} value={sel} max={n - 1} onChange={setPicked} />
       <span className="rg-ends" aria-hidden="true">
         <span>{years[0].year}</span>
         <span>{years[n - 1].year}</span>
