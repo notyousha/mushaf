@@ -42,7 +42,7 @@ export function Opening() {
   }, [on])
   if (!on) return null
   return (
-    <div className="op" aria-hidden="true" onClick={() => (openingSound(performance.now() + 500), setOn(false))}>
+    <div className="op" aria-hidden="true" onClick={() => (openingSound(performance.now() + 500, true), setOn(false))}>
       <div className="op-ring">
         {Array.from({ length: DOTS }, (_, i) => {
           const a = (i / DOTS) * Math.PI * 2

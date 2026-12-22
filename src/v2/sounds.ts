@@ -69,8 +69,8 @@ const OPENING: Note[] = [
   ...bell(587.3, 0.95, 0.075, 1.5),
   ...bell(880, 1.12, 0.035, 1.2),
 ]
-/** The same without the breath, for a first touch that comes after the opening has gone. */
-const LATE: Note[] = [...bell(587.3, 0, 0.06, 1.1), ...bell(880, 0.16, 0.03, 0.9)]
+/** The same without the breath, for a tap on the opening, which ends it. */
+const TAPPED: Note[] = [...bell(587.3, 0, 0.06, 1.1), ...bell(880, 0.16, 0.03, 0.9)]
 /** A touch: a soft wooden tap with a little tone above it. Recording rises, stopping falls. */
 const tap = (hz: number, at: number, level: number): Note[] => [
   { hz: hz / 3, at, rise: 0.003, fall: 0.05, level: level * 1.3 },
@@ -87,52 +87,29 @@ const WRONG: Note[] = [
   { hz: 233, at: 0.13, rise: 0.006, fall: 0.19, level: 0.22 },
 ]
 
-/** How long after the opening a first touch may still bring its sound. */
-const LATE_MS = 12_000
-let owed = 0
-let late = 0
-
 /**
- * With the opening. A browser that wants a touch before any sound (Safari, and Chrome in a tab) leaves the context
- * suspended: a touch on the opening itself brings it in, or else the first touch soon after (`unlockSounds`).
+ * With the opening, and only while it shows. A browser that wants a touch before any sound (Safari, and Chrome in a tab)
+ * keeps the context suspended: then the opening is silent, unless it is tapped itself. Never later, over the app.
  */
-export function openingSound(until: number) {
+export function openingSound(until: number, tapped = false) {
   const c = soundsOn() ? context() : null
   if (!c) return
-  const play = () => {
-    if (performance.now() >= until) return
-    owed = 0
-    clearTimeout(late)
-    sound(c, OPENING, 0.35)
-  }
-  if (c.state === 'running') return play()
-  owed = performance.now() + LATE_MS
+  const play = () => performance.now() < until && sound(c, tapped ? TAPPED : OPENING, 0.35)
+  if (c.state === 'running') return void play()
   const t = performance.now()
   void c.resume().then(() => performance.now() - t < 400 && play(), () => {})
 }
 
 /** From a tap: lets later sounds play without one (the mistake sound comes while the reader's hands are still). */
-export function unlockSounds() {
-  const c = context()
-  if (!c) return
-  const due = soundsOn() && performance.now() < owed
-  owed = 0
-  void c.resume().catch(() => {})
-  // A moment later, so a touch that has its own sound, or starts a recitation, takes its place.
-  if (due) late = window.setTimeout(() => c.state === 'running' && sound(c, LATE, 0.35), 200)
-}
+export const unlockSounds = () => void context()?.resume().catch(() => {})
 
 /** A recitation is starting: nothing of ours sounds over it. */
 export function hushSounds() {
-  owed = 0
-  clearTimeout(late)
   for (const g of sounding) g.gain.setTargetAtTime(0, g.context.currentTime, 0.03)
 }
 
 /** The buttons that record and memorise. Call from the tap itself. */
 export function pressSound(kind: keyof typeof PRESS = 'tap') {
-  owed = 0
-  clearTimeout(late)
   const c = soundsOn() ? context() : null
   if (!c) return
   if (c.state === 'running') sound(c, PRESS[kind], 0.12)
