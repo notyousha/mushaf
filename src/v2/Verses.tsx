@@ -74,7 +74,7 @@ export const Verses = memo(function Verses({
       {ayahs.map((x, i) => (
         <section key={`${x.s}:${x.a}`} className={`vs-ayah${(current ? cs === x.s && ca === x.a : ayahNow === `${x.s}:${x.a}`) ? ' on' : ''}`}>
           {heading && x.a === 1 && (i === 0 || ayahs[i - 1].s !== x.s) && <h2 className="vs-surah">{heading(x.s)}</h2>}
-          <p className="vs-ar" dir="rtl" lang="ar">
+          <p className={`vs-ar${shown ? ' ruled' : ''}`} dir="rtl" lang="ar">
             {x.w.map(([t, k]) => {
               const mark = marks[k]
               const n = Number(k.slice(k.lastIndexOf(':') + 1))

@@ -173,7 +173,8 @@ body:has(.v2.shell) {
 }
 .h-h2 {
   margin: 0;
-  font: 400 28px/1.1 var(--font-serif);
+  font: 600 24px/1.2 var(--font-ui);
+  letter-spacing: -0.01em;
 }
 .h-count {
   font-size: 13px;
@@ -915,7 +916,8 @@ a.h-count {
 }
 .sh-h2 {
   margin: var(--s-7) 0 var(--s-3);
-  font: 400 28px/1.1 var(--font-serif);
+  font: 600 24px/1.2 var(--font-ui);
+  letter-spacing: -0.01em;
 }
 .sh-h2row {
   display: flex;
@@ -3098,10 +3100,6 @@ html[data-v2-theme='light'] .v2 .pl {
 /* Mini player: progress as a ring round the play button; it follows a sideways swipe to change surah. */
 .sh-mini-btn {
   position: relative;
-}
-.sh-mini-ring {
-  position: absolute;
-  inset: 0;
 }
 .sh-mini {
   touch-action: pan-y;

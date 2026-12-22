@@ -206,6 +206,10 @@ html.is-native .rd.pg-mode-read {
   text-align: right;
   word-spacing: 0.08em;
 }
+/* Hidden for Hifz: the lines are ruled, as on the printed page, so an empty page is seen to be waiting. */
+.vs-ar.ruled {
+  background: repeating-linear-gradient(transparent 0 calc(2.3em - 1px), color-mix(in srgb, var(--accent) 40%, transparent) calc(2.3em - 1px) 2.3em);
+}
 .vs-ar .rp-word {
   display: inline-block;
 }
@@ -510,7 +514,7 @@ html.is-native .rd.pg-mode-read {
   }
 }
 /* On dark paper in the light theme the bar is dark glass, not the light one seen through. */
-.shell.on-page:has(.pg-dim) .sh-dock {
+html .v2.shell.on-page:has(.pg-dim) .sh-dock.g {
   background: rgba(30, 31, 35, 0.86);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }

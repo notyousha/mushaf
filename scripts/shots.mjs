@@ -115,7 +115,7 @@ async function run(name, browserType, device, pages = PAGES) {
     await page.goto('about:blank')
     // Paper colour for the themed Mushaf shots; every other page gets the default.
     const paper = id.startsWith('v2-mushaf-') ? id.slice(10) : 'cream'
-    await page.goto(origin, { waitUntil: 'domcontentloaded' }).catch(() => {})
+    await page.goto(origin + 'privacy.html', { waitUntil: 'domcontentloaded' }).catch(() => {})
     const theme = id.endsWith('-night') ? 'dark' : 'light'
     await page.evaluate(([p, t, c]) => Object.keys({ mushaf: 1, 'mushaf-preview': 1 }).forEach((ns) => (localStorage.setItem(ns + ':v2-paper', p), localStorage.setItem(ns + ':v2-theme', t), localStorage.setItem(ns + ':v2-haramain-city', c === 'md' ? 'md' : 'mk'), localStorage.setItem(ns + ':v2-home-studio', c === 'st' ? '1' : '0'))), [paper, theme, /^v2-home-(md|st)/.exec(id)?.[1] ?? 'mk']).catch(() => {})
     await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
@@ -291,7 +291,7 @@ if (id === 'v2-settings') await page.screenshot({ path: `${OUT}/${name}-${id}-fu
       await page.goto('about:blank')
       // Paper colour for the themed Mushaf shots; every other page gets the default.
     const paper = id.startsWith('v2-mushaf-') ? id.slice(10) : 'cream'
-    await page.goto(origin, { waitUntil: 'domcontentloaded' }).catch(() => {})
+    await page.goto(origin + 'privacy.html', { waitUntil: 'domcontentloaded' }).catch(() => {})
     await page.evaluate((p) => Object.keys({ mushaf: 1, 'mushaf-preview': 1 }).forEach((ns) => localStorage.setItem(ns + ':v2-paper', p)), paper).catch(() => {})
     await page.goto(origin + hash, { waitUntil: 'networkidle' }).catch(() => {})
       await page.waitForTimeout(1500)
@@ -381,7 +381,7 @@ await run('fold', chromium, { viewport: { width: 673, height: 841 }, deviceScale
     for (const t of ['night', 'day']) {
       const ctx = await browser.newContext({ viewport: { width: 900, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
       const page = await ctx.newPage()
-      await page.goto(origin, { waitUntil: 'domcontentloaded' }).catch(() => {})
+      await page.goto(origin + 'privacy.html', { waitUntil: 'domcontentloaded' }).catch(() => {})
       await page.evaluate(([w, t]) => {
         localStorage.setItem('mushaf-preview:v2-theme', t === 'day' ? 'light' : 'dark')
         localStorage.setItem('mushaf-preview:v2-haramain-city', w)
