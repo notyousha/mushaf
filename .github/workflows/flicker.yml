@@ -22,7 +22,7 @@ jobs:
           BASE_PATH: /mushaf-preview/
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
-      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium webkit
+      - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium webkit
       - run: sudo apt-get install -y -qq ffmpeg python3-numpy python3-pil > /dev/null
       - run: node scripts/flicker.mjs
       - run: python3 scripts/flicker.py && cat flicker/REPORT.md >> "$GITHUB_STEP_SUMMARY"

@@ -49,6 +49,20 @@ for (const [name, type, args] of [
       await page.evaluate(() => (location.hash = '#/2'))
       mark('home again')
       await wait(2500)
+      // Down Home, into Hifz, and back with the arrow: the browser puts the old scroll position back as well.
+      await page.evaluate(() => scrollTo(0, 1400))
+      await wait(900)
+      await page.screenshot({ path: `flicker/${name}-${scheme}-before.png` })
+      await page.evaluate(() => (location.hash = '#/2/hifz/604'))
+      mark('hifz')
+      await wait(3000)
+      await tap('back from hifz', '.rd-top a[aria-label="Back"]', 3000)
+      await page.screenshot({ path: `flicker/${name}-${scheme}-back.png` })
+      console.log(name, browser.version(), scheme, await page.evaluate(() => {
+        const seen = (e) => { let o = 1; for (; e; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o }
+        const list = [...document.querySelectorAll('.h-top, .hs-stage, .hs-sec, .hs-bento, .h-row')].map((e) => [e.className, Math.round(e.getBoundingClientRect().top), +seen(e).toFixed(2)])
+        return JSON.stringify({ hash: location.hash, y: scrollY, nav: document.documentElement.dataset.nav ?? null, list })
+      }))
     } finally {
       const v = page.video()
       await ctx.close()
