@@ -53,6 +53,12 @@ const PAGES = [
   ['v2-search-isha', '#/2/search'],
   ['v2-settings', '#/2/settings'],
   ['v2-verses', '#/2/mushaf/106'],
+  ['v2-translation', '#/2/mushaf/10'],
+  ['v2-translation-night', '#/2/mushaf/10'],
+  ['v2-translation-menu', '#/2/mushaf/10'],
+  ['v2-reciter-bio', '#/2/reciter/husary'],
+  ['v2-reciter-bio-open', '#/2/reciter/husary'],
+  ['v2-reciter-salimi', '#/2/reciter/salimi'],
   ['v2-exam', '#/2/challenge'],
   ['v2-exam-answer', '#/2/challenge'],
   ['v2-hifz-line', '#/2/hifz/106'],
@@ -125,6 +131,11 @@ async function run(name, browserType, device, pages = PAGES) {
     if (id === 'v2-salah-cal') await page.click('text=Find a date').then(() => page.waitForSelector('.sl-day:not([disabled])', { timeout: 15000 })).catch(() => {})
 if (id === 'v2-settings') await page.screenshot({ path: `${OUT}/${name}-${id}-full.png`, fullPage: true })
     if (id === 'v2-verses') await page.click('.rd-ico[aria-expanded]').then(() => page.click('text=Large ayahs')).then(() => page.mouse.click(200, 560)).then(() => page.waitForTimeout(900)).catch(() => {})
+    if (id.startsWith('v2-translation')) {
+      await page.click('.rd-tv').then(() => page.waitForSelector('.vs-tr', { timeout: 15000 })).then(() => page.waitForTimeout(900)).catch(() => {})
+      if (id.endsWith('-menu')) await page.locator('[data-page="10"] .vs-more').first().click().then(() => page.waitForTimeout(700)).catch(() => {})
+    }
+    if (id === 'v2-reciter-bio-open') await page.click('.rc-bio-toggle').then(() => page.waitForTimeout(700)).catch(() => {})
     if (id.startsWith('v2-exam')) await page.click('.ex .rd-main').then(() => page.waitForTimeout(900)).catch(() => {})
     if (id === 'v2-exam-answer') await page.click('text=Show answer').then(() => page.click('text=Stumbled')).then(() => page.waitForTimeout(900)).catch(() => {})
     if (id === 'v2-hifz-line') await page.click('[aria-label="Show the next line"]', { clickCount: 3 }).then(() => page.waitForTimeout(900)).catch(() => {})
@@ -321,7 +332,7 @@ if (id === 'v2-settings') await page.screenshot({ path: `${OUT}/${name}-${id}-fu
 
 // On a Mac, WebKit draws text as an iPhone does (Core Text, colour palettes): the reading pages only, then stop.
 if (process.env.MAC) {
-  await run('mac', webkit, devices['iPhone 14'], PAGES.filter(([id]) => /v2-(mushaf|verses|recite|hifz|exam|settings|home-night|home-st-night|imam)/.test(id)))
+  await run('mac', webkit, devices['iPhone 14'], PAGES.filter(([id]) => /v2-(translation|reciter|mushaf|verses|recite|hifz|exam|settings|home-night|home-st-night|imam)/.test(id)))
   process.exit(0)
 }
 await run('iphone', webkit, devices['iPhone 14'])

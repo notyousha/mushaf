@@ -230,6 +230,100 @@ html.is-native .rd.pg-mode-read {
   color: var(--paper-ink-2);
 }
 
+/* The Quran and its meaning (TranslationView): one long page */
+.pg-page:has(> .tv) {
+  overflow-anchor: none;
+}
+.tv {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-bottom: 30cqh;
+  outline: none;
+}
+.tv .vs {
+  padding: 0 8px;
+}
+.tv .vs-ayah {
+  padding: 12px 0 22px;
+}
+.tv .vs-ayah:last-child {
+  border-bottom: 0;
+}
+.tv .vs-ar {
+  line-height: 2.1;
+}
+.vs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+}
+.vs-ref {
+  padding: 4px 11px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--paper-ink) 9%, transparent);
+  font: 600 13px/1.4 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-ink-2);
+}
+.vs-more {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: var(--paper-ink-2);
+  cursor: pointer;
+}
+.tv-foot {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin: 0 8px 14px;
+  padding: 12px 0;
+  border-block: 1px solid color-mix(in srgb, var(--paper-ink) 16%, transparent);
+  font: 400 13px/1.4 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--paper-ink-2);
+}
+.tv-foot b {
+  font-weight: 600;
+  color: var(--paper-ink);
+}
+.tv-missing {
+  margin: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--paper-ink) 8%, transparent);
+  font: 400 15px/1.5 var(--font-ui);
+  color: var(--paper-ink);
+}
+.tv-missing button {
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 15px var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.rd-tv.on {
+  background: color-mix(in srgb, var(--paper-ink) 13%, transparent);
+}
+.rd-two.three {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.rd-two.three button {
+  font-size: 14px;
+}
+
 /* The row below: Recite and Hifz */
 .rd-foot {
   view-transition-name: pg-pill;

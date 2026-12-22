@@ -1,0 +1,140 @@
+// The app with the internet cut off, in a real browser with its real service worker (CI only). It must open, show a page
+// never opened before, show the translation, and play a surah that was downloaded. Also: the translation view's scrolling.
+import { chromium, devices } from 'playwright'
+import { createServer } from 'node:http'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { extname, join } from 'node:path'
+
+const BASE = '/mushaf-preview/'
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' }
+const server = createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  if (!p.startsWith(BASE)) return res.writeHead(404).end()
+  p = join('dist', p.slice(BASE.length) || 'index.html')
+  if (!existsSync(p) || p.endsWith('\\') || p.endsWith('/')) p = join(p, 'index.html')
+  if (!existsSync(p)) return res.writeHead(404).end()
+  res.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'application/octet-stream' }).end(readFileSync(p))
+})
+await new Promise((r) => server.listen(4174, r))
+const origin = 'http://localhost:4174' + BASE
+mkdirSync('shots', { recursive: true })
+const browser = await chromium.launch()
+const ctx = await browser.newContext({ ...devices['Pixel 7'] })
+const page = await ctx.newPage()
+page.on('pageerror', (e) => console.log('page error:', String(e)))
+let bad = 0
+const check = async (name, run) => {
+  try {
+    const said = await run()
+    console.log(`ok    ${name}${said ? `: ${said}` : ''}`)
+  } catch (e) {
+    bad++
+    console.log(`FAIL  ${name}: ${String(e).split('\n')[0]}`)
+    await page.screenshot({ path: `shots/offline-fail-${bad}.png` }).catch(() => {})
+  }
+}
+const must = (x, why) => {
+  if (!x) throw new Error(why)
+}
+const open = async (hash) => {
+  await page.goto('about:blank')
+  await page.goto(origin + hash, { waitUntil: 'load' })
+}
+
+await page.goto(origin + 'privacy.html')
+await page.evaluate(() => localStorage.setItem('mushaf-preview:v2-theme', 'light'))
+await open('#/2')
+await check('the app and all 604 pages are kept', async () => {
+  await page.waitForFunction(async () => {
+    for (const n of await caches.keys()) for (const r of await (await caches.open(n)).keys()) if (/mushaf-layout-/.test(r.url)) return true
+    return false
+  }, null, { timeout: 90000, polling: 1000 })
+  await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 }).catch(() => {})
+})
+await open('#/2')
+await check('the translation is kept by itself', () => page.waitForFunction(async () => !!(await caches.match('/mushaf-preview/trans/en-sahih.json')), null, { timeout: 40000, polling: 1000 }).then(() => ''))
+await open('#/2/reciter/turki')
+await check('a surah downloads', async () => {
+  await page.click('[aria-label="Download Al-Ikhlas"], .sv-row:nth-child(112) .sv-one')
+  await page.waitForSelector('.sv-row:nth-child(112) .sv-one.on', { timeout: 60000 })
+})
+await check('Download all runs, pauses and stops', async () => {
+  await page.click('.sv .sv-btn')
+  await page.waitForSelector('.sv-bar', { timeout: 15000 })
+  await page.screenshot({ path: 'shots/offline-downloading.png' })
+  await page.click('.sv .sv-btn')
+  await page.waitForFunction(() => /paused/i.test(document.querySelector('.sv-head')?.textContent ?? ''), null, { timeout: 10000 })
+  await page.reload()
+  await page.waitForFunction(() => /paused/i.test(document.querySelector('.sv-head')?.textContent ?? ''), null, { timeout: 20000 })
+  await page.click('.sv .sv-quiet')
+  await page.waitForSelector('.sv-bar', { state: 'detached', timeout: 10000 })
+})
+
+await ctx.setOffline(true)
+await check('offline: a page never opened before', async () => {
+  await open('#/2/mushaf/345')
+  await page.waitForFunction(() => document.querySelectorAll('.rd-page [data-k]').length > 60, null, { timeout: 25000 })
+  await page.screenshot({ path: 'shots/offline-page.png' })
+  return `${await page.locator('.rd-page [data-k]').count()} words`
+})
+await check('offline: its translation', async () => {
+  await page.click('.rd-tv')
+  await page.waitForSelector('[data-page="345"] .vs-tr', { timeout: 15000 })
+  await page.waitForTimeout(800)
+  await page.screenshot({ path: 'shots/offline-translation.png' })
+})
+await check('translation view: scrolling down turns the page in the address', async () => {
+  await page.mouse.move(200, 500)
+  for (let i = 0; i < 40; i++) {
+    await page.mouse.wheel(0, 500)
+    await page.waitForTimeout(60)
+  }
+  const p = Number((await page.evaluate(() => location.hash)).split('/').pop())
+  must(p > 346, `still at page ${p}`)
+  return `page ${p}`
+})
+await check('translation view: scrolling up joins pages without a jump', async () => {
+  await open('#/2/mushaf/300')
+  await page.waitForSelector('[data-page="300"] .vs-tr', { timeout: 15000 })
+  await page.waitForTimeout(800)
+  await page.mouse.move(200, 500)
+  let worst = 0
+  for (let i = 0; i < 40; i++) {
+    const at = () => page.evaluate(() => {
+      const top = document.querySelector('.pg-page').getBoundingClientRect().top
+      const el = [...document.querySelectorAll('.tv .vs-ayah')].find((e) => e.getBoundingClientRect().bottom > top + 200)
+      el.dataset.seen = '1'
+      return el.getBoundingClientRect().top
+    })
+    const a = await at()
+    await page.mouse.wheel(0, -300)
+    await page.waitForTimeout(120)
+    const b = await page.evaluate(() => {
+      const el = document.querySelector('[data-seen]')
+      const y = el.getBoundingClientRect().top
+      delete el.dataset.seen
+      return y
+    })
+    worst = Math.max(worst, Math.abs(b - a - 300))
+  }
+  const p = Number((await page.evaluate(() => location.hash)).split('/').pop())
+  must(p < 299, `still at page ${p}`)
+  must(worst < 330, `the text jumped by ${Math.round(worst)} px`)
+  return `page ${p}, largest slip ${Math.round(worst)} px`
+})
+await check('offline: the downloaded surah plays', async () => {
+  await open('#/2/reciter/turki')
+  await page.waitForSelector('.sv-row:nth-child(112) .sv-one.on', { timeout: 20000 })
+  await page.evaluate(() => {
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      window.__a = this
+      return play.call(this)
+    }
+  })
+  await page.click('.sv-row:nth-child(112) .sh-item')
+  await page.waitForFunction(() => window.__a && window.__a.currentTime > 0.5, null, { timeout: 20000 })
+})
+await browser.close()
+server.close()
+process.exit(bad ? 1 : 0)

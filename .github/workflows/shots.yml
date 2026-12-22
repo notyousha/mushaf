@@ -24,7 +24,10 @@ jobs:
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium webkit
+      - name: Reading and listening with no internet
+        run: node scripts/offline-check.mjs
       - run: node scripts/shots.mjs
+        if: always()
       - uses: actions/upload-artifact@v4
         if: always()
         with:

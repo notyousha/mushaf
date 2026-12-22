@@ -17,8 +17,26 @@ import { setPhotos, usePhotos } from './Find'
 import { useCity } from './Haramain'
 import { MemoryMap } from './MemoryMap'
 import { Back } from './common'
-import { Downloads, Group, Seg } from './settingsParts'
+import { Downloads, Group, OfflineReading, Seg } from './settingsParts'
 import '../settings.css'
+
+const BY_SA_3 = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'] as const
+const BY_SA_4 = ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'] as const
+const BY_4 = ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'] as const
+/** The portraits whose licence asks for a credit (docs/rebuild/LICENCES.md, "Portrait sources"). */
+const CREDITS = [
+  ['Maher Al-Muaiqly', 'الشيخ هيثم الدخين', ...BY_SA_3],
+  ['Bandar Baleela', 'محبين يحيى الزعبي', ...BY_SA_3],
+  ['Saad Al-Ghamdi', 'الشيخ هيثم الدخين', ...BY_SA_4],
+  ['Abdul Muhsin Al-Qasim', 'শেখ শরীফ', ...BY_4],
+  ['Ahmad Al-Hudhaify', 'Lectures from Al-Masjid Al-Haram', ...BY_4],
+  ['Ahmad Al-Ajmy', 'أحمد زين', ...BY_SA_3],
+  ['Nasser Al-Qatami', 'Ayman dhū alghiná', ...BY_SA_4],
+  ['Raad Al-Kurdi', 'Raadalkurdy', ...BY_SA_4],
+  ['Abdullah Al-Matroud', 'tvquran.com', ...BY_SA_4],
+  ['Adel Al-Kalbani', 'I3bdulghani', ...BY_SA_3],
+  ["Salah Ba'uthman", 'Salah.t.s', ...BY_SA_4],
+] as const
 
 /** A row with an on or off switch. */
 function Switch({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
@@ -173,7 +191,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
       </Group>
 
       <Group title={t('Reading')}>
-        <Seg label={t('Open the page as')} value={reader.view} options={[['page', t('Printed page')], ['verses', t('Large ayahs')]] as const} onPick={(view) => setReader({ view })} />
+        <Seg label={t('Open the page as')} value={reader.view} options={[['page', t('Printed page')], ['verses', t('Large ayahs')], ['translation', t('Translation')]] as const} onPick={(view) => setReader({ view })} />
         <Seg label={t('Script')} value={script} options={SCRIPTS.map((x) => [x.id, x.label] as const)} onPick={setScript} />
         <Seg label={t('Size of large ayahs')} value={reader.verseSize} options={VERSE_SIZES.map((n, i) => [n, String(i + 1)] as const)} onPick={(verseSize) => setReader({ verseSize })} />
         <Switch label={t('Dim all but the line being read')} on={reader.focus} onChange={(focus) => setReader({ focus })} />
@@ -201,6 +219,10 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         <Switch label={t('Photos of the reciters')} on={photos} onChange={setPhotos} />
       </Group>
 
+      <Group title={t('Reading offline')}>
+        <OfflineReading />
+      </Group>
+
       <Group title={t('Downloads')}>
         <Downloads byId={byId} />
       </Group>
@@ -214,6 +236,21 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
           <span className="st-label">{t('Open the current app')}</span>
           <span aria-hidden="true">›</span>
         </a>
+        <details className="st-row st-credits">
+          <summary>{t('Photo credits')}</summary>
+          <p className="st-note">
+            Portraits from Wikimedia Commons, cut out from their backgrounds:{' '}
+            {CREDITS.map(([who, by, licence, url], i) => (
+              <span key={who}>
+                {who}, by {by} (
+                <a href={url} target="_blank" rel="noreferrer">
+                  {licence}
+                </a>
+                ){i < CREDITS.length - 1 ? '; ' : '.'}
+              </span>
+            ))}
+          </p>
+        </details>
       </Group>
     </div>
   )

@@ -3,8 +3,8 @@ import { lsKey } from '../storage/ns'
 
 /** How the reader likes the page: shared by the Mushaf, Recite, Hifz, Exam and Settings. Kept on this device. */
 export type ReaderPrefs = {
-  /** The printed page, or ayah by ayah in large type. */
-  view: 'page' | 'verses'
+  /** The printed page, ayah by ayah in large type, or (in the Mushaf only) ayahs with their translation. */
+  view: 'page' | 'verses' | 'translation'
   /** Dim everything but the line (or ayah) being read. */
   focus: boolean
   /** Type size of the ayah view, px. */
@@ -31,7 +31,7 @@ const read = (): ReaderPrefs => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ReaderPrefs>
     return {
-      view: v.view === 'verses' ? 'verses' : 'page',
+      view: v.view === 'verses' || v.view === 'translation' ? v.view : 'page',
       focus: v.focus === true,
       verseSize: VERSE_SIZES.includes(v.verseSize ?? 0) ? v.verseSize! : DEFAULTS.verseSize,
       meaning: typeof v.meaning === 'string' ? v.meaning : '',

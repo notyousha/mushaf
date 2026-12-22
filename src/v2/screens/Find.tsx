@@ -7,7 +7,8 @@ import { pageForKey } from '../../mushaf/data'
 import { loadTranslation } from '../../mushaf/translations'
 import { listDownloaded } from '../../db/audio'
 import { lsKey } from '../../storage/ns'
-import { useDownloads } from '../downloads'
+import { useDownloads, useSaved } from '../downloads'
+import { SaveAll, SaveOne } from '../SaveAll'
 import { Glass } from '../glass'
 import { CITY_NAME, IMAMS, MOSQUE_NAME, imamPhoto, profileOf, profileOfReciter, todayStrip, useHaramain, useMinute } from '../haramain'
 import { useHistory } from '../history'
@@ -296,6 +297,7 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
   useEffect(() => {
     if (focus) document.getElementById(`fd-s${focus}`)?.scrollIntoView({ block: 'center' })
   }, [focus])
+  const saved = useSaved(`${placeRoute(place)}-${year}`)
   if (!reciter || !row) return <p className="sh-pad">This Ramadan is not in the archive.</p>
 
   const wholeHeard = views.length > 0 && views.every((v) => heard?.includes(v.surah))
@@ -340,6 +342,7 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
             </a>
           )}
         </div>
+        <SaveAll reciter={reciter} />
         {imams.length > 0 && (
           <div className="fd-chips" role="group" aria-label="Imams this Ramadan">
             {perSurah && imams.length > 1 && (
@@ -373,7 +376,7 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
             .join(' and ')
           const secs = surahSeconds(place, year, v.surah)
           return (
-            <li key={v.surah} id={`fd-s${v.surah}`}>
+            <li key={v.surah} id={`fd-s${v.surah}`} className="sv-row">
               <button className={`sh-item sh-surah press${on ? ' on' : ''}${focus === v.surah ? ' fd-focus' : ''}`} data-warm={v.url ?? undefined} onClick={() => (on ? player.toggle() : void player.play(reciter, v.surah))}>
                 <span className="sh-num">{v.surah}</span>
                 <span className="sh-surah-text">
@@ -385,6 +388,7 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
                 </span>
                 {on && <span className="sh-eq" aria-label={player.playing ? 'Playing' : 'Paused'} data-on={player.playing} />}
               </button>
+              <SaveOne reciter={reciter} surah={v.surah} name={v.nameEn} saved={!!saved?.has(v.surah)} />
             </li>
           )
         })}

@@ -180,12 +180,10 @@ export default defineConfig({
         // found six faces and fifteen empty rings on 'See all', which reads as
         // a broken app rather than as a cache miss.
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}', '*.{webp,jpg}'],
-        // The mushaf layout and the word timings are lazy chunks worth about
-        // 3 MB. Precaching them would pull the whole lot down at install,
-        // which is exactly what lazy-loading them was meant to avoid. They are
-        // fetched when the Mushaf tab is first opened and cached at runtime.
+        // The mushaf layout (the text of all 604 pages) is precached: the Quran must open with no internet even
+        // if the reader never opened it while connected. Word timings and the other editions stay lazy: they are
+        // fetched when used and cached at runtime.
         globIgnores: [
-          '**/mushaf-layout-*.js',
           // Shown only where WebGL is missing; fetched there, kept by the image cache below.
           'scene-*.webp',
           // The alternate editions' layouts, for the same reason: 2.6 MB
@@ -210,7 +208,8 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: cn('mushaf-data'),
-              expiration: { maxEntries: 8 },
+              // A timings file per reciter saved for offline listening, besides the layouts.
+              expiration: { maxEntries: 80 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },

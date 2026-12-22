@@ -31,6 +31,8 @@ export const useScript = () =>
     () => 'kfgqpc' as Script,
   )
 
+/** A connection that hangs is as good as none: after nine seconds the app's own page shows instead. */
+const SOON = (): RequestInit => (typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? { signal: AbortSignal.timeout(9000) } : {})
 const API = 'https://api.qurancdn.com/api/qdc'
 const FONTS = 'https://verses.quran.foundation/fonts/quran'
 export type Edition = 'v4' | 'indopak'
@@ -80,7 +82,7 @@ export function loadQf(ed: Edition, n: number): Promise<QfPage> {
     p = (async () => {
       const verses: ApiVerse[] = []
       for (let at = 1; at; ) {
-        const r = await fetch(`${API}/verses/by_page/${n}?words=true&word_fields=${FIELD[ed]},line_number,text_uthmani&per_page=50&page=${at}&mushaf=${MUSHAF[ed]}`)
+        const r = await fetch(`${API}/verses/by_page/${n}?words=true&word_fields=${FIELD[ed]},line_number,text_uthmani&per_page=50&page=${at}&mushaf=${MUSHAF[ed]}`, SOON())
         if (!r.ok) throw new Error(`page ${n}: ${r.status}`)
         const d = (await r.json()) as { verses: ApiVerse[]; pagination: { next_page: number | null } }
         verses.push(...d.verses)

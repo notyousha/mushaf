@@ -1,5 +1,15 @@
 # Progress
 
+## 22 December 2026, fourth batch: translation view, offline, downloads, biographies
+
+- **Translation view** (`src/v2/TranslationView.tsx`): the Mushaf as one long page, each ayah with its reference, menu and meaning. Button in the reader's top row; also in the display panel and Settings.
+- **Reading offline**: `mushaf-layout` is precached, the reader's translation is kept by itself, Settings shows what is ready. The King Fahd and IndoPak prints stay online and fall back to the Classic page.
+- **Listening offline** (`src/v2/downloads.ts`, `SaveAll.tsx`): download a whole mushaf, a whole Ramadan, Juz 'Amma or one surah. A lost connection is waited out, the queue survives closing the app, space is checked first.
+- **Biographies**: `data/bios.json` for the reciters without a Haramain profile. Phones show one or two sentences, then "Read more".
+- **Portraits**: seven added (see LICENCES.md). Ali As-Sudais still has none.
+- **Badr Al-Turki** had stopped working for everyone (the centre changed its links). The Worker is already repaired and deployed; the new app goes straight to the centre.
+- `scripts/offline-check.mjs` runs in CI with the network cut off.
+
 ## 22 December, after the owner tried it on an iPhone
 
 - Hifz came back from Recite with its lines narrow and cut off: the page was measured before its font was in use. It now measures again when the font arrives (`QfPage.tsx`, `scripts/fit.mjs`).

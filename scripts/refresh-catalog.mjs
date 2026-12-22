@@ -107,6 +107,7 @@ const catalog = JSON.parse(readFileSync('data/catalog.json', 'utf8'))
  * one chunk.
  */
 const DIRECT = {
+  t: (n) => `https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/${pad(n)}.mp3`,
   af: (n) => `https://archive.org/download/alafasy-1445-2024/${pad(n)}.mp3`,
   mq: (n) => `https://archive.org/download/mushaf-almuaiqly/${pad(n)}.mp3`,
   bl: (n) =>
@@ -984,6 +985,7 @@ const SOURCES = {
     fullName: 'الشيخ منصور السالمي',
     mushaf: 'المصحف المرتل، ١٤٤٥هـ',
     mushafEn: 'Murattal mushaf, 1445 AH',
+    photo: 'salimi.webp',
   },
   'raad-kurdi': {
     route: 'xrk',
@@ -1013,6 +1015,7 @@ const SOURCES = {
     fullName: 'الشيخ هاني الرفاعي',
     mushaf: 'المصحف المرتل',
     mushafEn: 'Murattal mushaf',
+    photo: 'hani-rifai.webp',
   },
   bukhatir: {
     route: 'xbk',
@@ -1042,6 +1045,7 @@ const SOURCES = {
     fullName: 'الشيخ عبدالعزيز الزهراني',
     mushaf: 'المصحف المرتل',
     mushafEn: 'Murattal mushaf',
+    photo: 'zahrani.webp',
   },
   'idrees-abkar': {
     route: 'xia',
@@ -1061,6 +1065,7 @@ const SOURCES = {
     fullName: 'الشيخ محمود علي البنا',
     mushaf: 'المصحف المجود',
     mushafEn: 'Al-Mushaf Al-Mujawwad',
+    photo: 'banna.webp',
   },
 }
 

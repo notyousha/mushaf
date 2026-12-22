@@ -1642,800 +1642,800 @@
    "surahs": [
     {
      "surah": 1,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/1.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/001.mp3",
      "fallbackUrl": null,
-     "bytes": 1505969,
+     "bytes": 811488,
      "verified": true
     },
     {
      "surah": 2,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/2.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/002.mp3",
      "fallbackUrl": null,
-     "bytes": 240556721,
+     "bytes": 120310121,
      "verified": true
     },
     {
      "surah": 3,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/3.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/003.mp3",
      "fallbackUrl": null,
-     "bytes": 143494096,
+     "bytes": 71805564,
      "verified": true
     },
     {
      "surah": 4,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/4.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/004.mp3",
      "fallbackUrl": null,
-     "bytes": 142990874,
+     "bytes": 71553927,
      "verified": true
     },
     {
      "surah": 5,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/5.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/005.mp3",
      "fallbackUrl": null,
-     "bytes": 113811379,
+     "bytes": 56964220,
      "verified": true
     },
     {
      "surah": 6,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/6.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/006.mp3",
      "fallbackUrl": null,
-     "bytes": 120114296,
+     "bytes": 60115644,
      "verified": true
     },
     {
      "surah": 7,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/7.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/007.mp3",
      "fallbackUrl": null,
-     "bytes": 127469492,
+     "bytes": 63793244,
      "verified": true
     },
     {
      "surah": 8,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/8.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/008.mp3",
      "fallbackUrl": null,
-     "bytes": 48591284,
+     "bytes": 24354152,
      "verified": true
     },
     {
      "surah": 9,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/9.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/009.mp3",
      "fallbackUrl": null,
-     "bytes": 100084916,
+     "bytes": 50100962,
      "verified": true
     },
     {
      "surah": 10,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/10.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/010.mp3",
      "fallbackUrl": null,
-     "bytes": 74028212,
+     "bytes": 37072582,
      "verified": true
     },
     {
      "surah": 11,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/11.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/011.mp3",
      "fallbackUrl": null,
-     "bytes": 75458996,
+     "bytes": 37787964,
      "verified": true
     },
     {
      "surah": 12,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/12.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/012.mp3",
      "fallbackUrl": null,
-     "bytes": 73241780,
+     "bytes": 36679368,
      "verified": true
     },
     {
      "surah": 13,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/13.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/013.mp3",
      "fallbackUrl": null,
-     "bytes": 35144866,
+     "bytes": 17630927,
      "verified": true
     },
     {
      "surah": 14,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/14.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/014.mp3",
      "fallbackUrl": null,
-     "bytes": 33622964,
+     "bytes": 16869972,
      "verified": true
     },
     {
      "surah": 15,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/15.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/015.mp3",
      "fallbackUrl": null,
-     "bytes": 27121076,
+     "bytes": 13619040,
      "verified": true
     },
     {
      "surah": 16,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/16.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/016.mp3",
      "fallbackUrl": null,
-     "bytes": 75519668,
+     "bytes": 37818322,
      "verified": true
     },
     {
      "surah": 17,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/17.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/017.mp3",
      "fallbackUrl": null,
-     "bytes": 61779380,
+     "bytes": 30948200,
      "verified": true
     },
     {
      "surah": 18,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/18.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/018.mp3",
      "fallbackUrl": null,
-     "bytes": 58502324,
+     "bytes": 29309650,
      "verified": true
     },
     {
      "surah": 19,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/19.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/019.mp3",
      "fallbackUrl": null,
-     "bytes": 36532148,
+     "bytes": 18324550,
      "verified": true
     },
     {
      "surah": 20,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/20.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/020.mp3",
      "fallbackUrl": null,
-     "bytes": 49356314,
+     "bytes": 24736625,
      "verified": true
     },
     {
      "surah": 21,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/21.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/021.mp3",
      "fallbackUrl": null,
-     "bytes": 51133364,
+     "bytes": 25625188,
      "verified": true
     },
     {
      "surah": 22,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/22.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/022.mp3",
      "fallbackUrl": null,
-     "bytes": 50959028,
+     "bytes": 25538012,
      "verified": true
     },
     {
      "surah": 23,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/23.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/023.mp3",
      "fallbackUrl": null,
-     "bytes": 44972468,
+     "bytes": 22544748,
      "verified": true
     },
     {
      "surah": 24,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/24.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/024.mp3",
      "fallbackUrl": null,
-     "bytes": 54544052,
+     "bytes": 27330516,
      "verified": true
     },
     {
      "surah": 25,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/25.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/025.mp3",
      "fallbackUrl": null,
-     "bytes": 36306356,
+     "bytes": 18211684,
      "verified": true
     },
     {
      "surah": 26,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/26.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/026.mp3",
      "fallbackUrl": null,
-     "bytes": 55598516,
+     "bytes": 27857758,
      "verified": true
     },
     {
      "surah": 27,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/27.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/027.mp3",
      "fallbackUrl": null,
-     "bytes": 50528180,
+     "bytes": 25322578,
      "verified": true
     },
     {
      "surah": 28,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/28.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/028.mp3",
      "fallbackUrl": null,
-     "bytes": 55524020,
+     "bytes": 27820506,
      "verified": true
     },
     {
      "surah": 29,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/29.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/029.mp3",
      "fallbackUrl": null,
-     "bytes": 40283828,
+     "bytes": 20200420,
      "verified": true
     },
     {
      "surah": 30,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/30.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/030.mp3",
      "fallbackUrl": null,
-     "bytes": 33672116,
+     "bytes": 16894550,
      "verified": true
     },
     {
      "surah": 31,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/31.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/031.mp3",
      "fallbackUrl": null,
-     "bytes": 20503988,
+     "bytes": 10310476,
      "verified": true
     },
     {
      "surah": 32,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/32.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/032.mp3",
      "fallbackUrl": null,
-     "bytes": 14713268,
+     "bytes": 7415142,
      "verified": true
     },
     {
      "surah": 33,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/33.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/033.mp3",
      "fallbackUrl": null,
-     "bytes": 56004788,
+     "bytes": 28060904,
      "verified": true
     },
     {
      "surah": 34,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/34.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/034.mp3",
      "fallbackUrl": null,
-     "bytes": 33940916,
+     "bytes": 17028930,
      "verified": true
     },
     {
      "surah": 35,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/35.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/035.mp3",
      "fallbackUrl": null,
-     "bytes": 30929588,
+     "bytes": 15523286,
      "verified": true
     },
     {
      "surah": 36,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/36.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/036.mp3",
      "fallbackUrl": null,
-     "bytes": 30229172,
+     "bytes": 15173066,
      "verified": true
     },
     {
      "surah": 37,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/37.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/037.mp3",
      "fallbackUrl": null,
-     "bytes": 38841524,
+     "bytes": 19479286,
      "verified": true
     },
     {
      "surah": 38,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/38.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/038.mp3",
      "fallbackUrl": null,
-     "bytes": 30767540,
+     "bytes": 15442254,
      "verified": true
     },
     {
      "surah": 39,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/39.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/039.mp3",
      "fallbackUrl": null,
-     "bytes": 48387764,
+     "bytes": 24252376,
      "verified": true
     },
     {
      "surah": 40,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/40.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/040.mp3",
      "fallbackUrl": null,
-     "bytes": 48132788,
+     "bytes": 24124886,
      "verified": true
     },
     {
      "surah": 41,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/41.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/041.mp3",
      "fallbackUrl": null,
-     "bytes": 32187572,
+     "bytes": 16152296,
      "verified": true
     },
     {
      "surah": 42,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/42.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/042.mp3",
      "fallbackUrl": null,
-     "bytes": 33669470,
+     "bytes": 16893237,
      "verified": true
     },
     {
      "surah": 43,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/43.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/043.mp3",
      "fallbackUrl": null,
-     "bytes": 34731086,
+     "bytes": 17424059,
      "verified": true
     },
     {
      "surah": 44,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/44.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/044.mp3",
      "fallbackUrl": null,
-     "bytes": 15703988,
+     "bytes": 7910490,
      "verified": true
     },
     {
      "surah": 45,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/45.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/045.mp3",
      "fallbackUrl": null,
-     "bytes": 19342004,
+     "bytes": 9729510,
      "verified": true
     },
     {
      "surah": 46,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/46.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/046.mp3",
      "fallbackUrl": null,
-     "bytes": 26120372,
+     "bytes": 13118706,
      "verified": true
     },
     {
      "surah": 47,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/47.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/047.mp3",
      "fallbackUrl": null,
-     "bytes": 22531694,
+     "bytes": 11324335,
      "verified": true
     },
     {
      "surah": 48,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/48.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/048.mp3",
      "fallbackUrl": null,
-     "bytes": 22133684,
+     "bytes": 11125336,
      "verified": true
     },
     {
      "surah": 49,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/49.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/049.mp3",
      "fallbackUrl": null,
-     "bytes": 14588852,
+     "bytes": 7352934,
      "verified": true
     },
     {
      "surah": 50,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/50.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/050.mp3",
      "fallbackUrl": null,
-     "bytes": 15500468,
+     "bytes": 7808718,
      "verified": true
     },
     {
      "surah": 51,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/51.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/051.mp3",
      "fallbackUrl": null,
-     "bytes": 15391412,
+     "bytes": 7754236,
      "verified": true
     },
     {
      "surah": 52,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/52.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/052.mp3",
      "fallbackUrl": null,
-     "bytes": 13205684,
+     "bytes": 6661330,
      "verified": true
     },
     {
      "surah": 53,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/53.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/053.mp3",
      "fallbackUrl": null,
-     "bytes": 13845428,
+     "bytes": 6981202,
      "verified": true
     },
     {
      "surah": 54,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/54.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/054.mp3",
      "fallbackUrl": null,
-     "bytes": 14579636,
+     "bytes": 7348308,
      "verified": true
     },
     {
      "surah": 55,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/55.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/055.mp3",
      "fallbackUrl": null,
-     "bytes": 18187700,
+     "bytes": 9152364,
      "verified": true
     },
     {
      "surah": 56,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/56.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/056.mp3",
      "fallbackUrl": null,
-     "bytes": 18407348,
+     "bytes": 9262174,
      "verified": true
     },
     {
      "surah": 57,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/57.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/057.mp3",
      "fallbackUrl": null,
-     "bytes": 23701172,
+     "bytes": 11909078,
      "verified": true
     },
     {
      "surah": 58,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/58.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/058.mp3",
      "fallbackUrl": null,
-     "bytes": 19147700,
+     "bytes": 9632374,
      "verified": true
     },
     {
      "surah": 59,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/59.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/059.mp3",
      "fallbackUrl": null,
-     "bytes": 19887284,
+     "bytes": 10002142,
      "verified": true
     },
     {
      "surah": 60,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/60.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/060.mp3",
      "fallbackUrl": null,
-     "bytes": 16044212,
+     "bytes": 8080644,
      "verified": true
     },
     {
      "surah": 61,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/61.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/061.mp3",
      "fallbackUrl": null,
-     "bytes": 9118388,
+     "bytes": 4617678,
      "verified": true
     },
     {
      "surah": 62,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/62.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/062.mp3",
      "fallbackUrl": null,
-     "bytes": 7194548,
+     "bytes": 3655766,
      "verified": true
     },
     {
      "surah": 63,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/63.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/063.mp3",
      "fallbackUrl": null,
-     "bytes": 7994804,
+     "bytes": 4055922,
      "verified": true
     },
     {
      "surah": 64,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/64.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/064.mp3",
      "fallbackUrl": null,
-     "bytes": 10207412,
+     "bytes": 5162226,
      "verified": true
     },
     {
      "surah": 65,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/65.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/065.mp3",
      "fallbackUrl": null,
-     "bytes": 12192692,
+     "bytes": 6154844,
      "verified": true
     },
     {
      "surah": 66,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/66.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/066.mp3",
      "fallbackUrl": null,
-     "bytes": 11453876,
+     "bytes": 5785448,
      "verified": true
     },
     {
      "surah": 67,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/67.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/067.mp3",
      "fallbackUrl": null,
-     "bytes": 12945332,
+     "bytes": 6531154,
      "verified": true
     },
     {
      "surah": 68,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/68.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/068.mp3",
      "fallbackUrl": null,
-     "bytes": 13184180,
+     "bytes": 6650578,
      "verified": true
     },
     {
      "surah": 69,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/69.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/069.mp3",
      "fallbackUrl": null,
-     "bytes": 12004532,
+     "bytes": 6060774,
      "verified": true
     },
     {
      "surah": 70,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/70.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/070.mp3",
      "fallbackUrl": null,
-     "bytes": 9919412,
+     "bytes": 5018224,
      "verified": true
     },
     {
      "surah": 71,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/71.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/071.mp3",
      "fallbackUrl": null,
-     "bytes": 9616820,
+     "bytes": 4866880,
      "verified": true
     },
     {
      "surah": 72,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/72.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/072.mp3",
      "fallbackUrl": null,
-     "bytes": 11534516,
+     "bytes": 5825744,
      "verified": true
     },
     {
      "surah": 73,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/73.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/073.mp3",
      "fallbackUrl": null,
-     "bytes": 8653748,
+     "bytes": 4385412,
      "verified": true
     },
     {
      "surah": 74,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/74.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/074.mp3",
      "fallbackUrl": null,
-     "bytes": 10723508,
+     "bytes": 5420276,
      "verified": true
     },
     {
      "surah": 75,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/75.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/075.mp3",
      "fallbackUrl": null,
-     "bytes": 7037108,
+     "bytes": 3577068,
      "verified": true
     },
     {
      "surah": 76,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/76.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/076.mp3",
      "fallbackUrl": null,
-     "bytes": 10972340,
+     "bytes": 5544654,
      "verified": true
     },
     {
      "surah": 77,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/77.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/077.mp3",
      "fallbackUrl": null,
-     "bytes": 9150644,
+     "bytes": 4633840,
      "verified": true
     },
     {
      "surah": 78,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/78.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/078.mp3",
      "fallbackUrl": null,
-     "bytes": 7997876,
+     "bytes": 4057440,
      "verified": true
     },
     {
      "surah": 79,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/79.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/079.mp3",
      "fallbackUrl": null,
-     "bytes": 7927988,
+     "bytes": 4022514,
      "verified": true
     },
     {
      "surah": 80,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/80.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/080.mp3",
      "fallbackUrl": null,
-     "bytes": 6704564,
+     "bytes": 3410766,
      "verified": true
     },
     {
      "surah": 81,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/81.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/081.mp3",
      "fallbackUrl": null,
-     "bytes": 4653236,
+     "bytes": 2385154,
      "verified": true
     },
     {
      "surah": 82,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/82.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/082.mp3",
      "fallbackUrl": null,
-     "bytes": 3827636,
+     "bytes": 1972326,
      "verified": true
     },
     {
      "surah": 83,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/83.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/083.mp3",
      "fallbackUrl": null,
-     "bytes": 8178356,
+     "bytes": 4147714,
      "verified": true
     },
     {
      "surah": 84,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/84.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/084.mp3",
      "fallbackUrl": null,
-     "bytes": 4675508,
+     "bytes": 2396282,
      "verified": true
     },
     {
      "surah": 85,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/85.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/085.mp3",
      "fallbackUrl": null,
-     "bytes": 4923572,
+     "bytes": 2520290,
      "verified": true
     },
     {
      "surah": 86,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/86.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/086.mp3",
      "fallbackUrl": null,
-     "bytes": 2963636,
+     "bytes": 1540324,
      "verified": true
     },
     {
      "surah": 87,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/87.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/087.mp3",
      "fallbackUrl": null,
-     "bytes": 2968244,
+     "bytes": 1542622,
      "verified": true
     },
     {
      "surah": 88,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/88.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/088.mp3",
      "fallbackUrl": null,
-     "bytes": 4031924,
+     "bytes": 2074478,
      "verified": true
     },
     {
      "surah": 89,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/89.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/089.mp3",
      "fallbackUrl": null,
-     "bytes": 6269108,
+     "bytes": 3193042,
      "verified": true
     },
     {
      "surah": 90,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/90.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/090.mp3",
      "fallbackUrl": null,
-     "bytes": 3632564,
+     "bytes": 1874772,
      "verified": true
     },
     {
      "surah": 91,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/91.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/091.mp3",
      "fallbackUrl": null,
-     "bytes": 2614964,
+     "bytes": 1365972,
      "verified": true
     },
     {
      "surah": 92,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/92.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/092.mp3",
      "fallbackUrl": null,
-     "bytes": 3492788,
+     "bytes": 1804884,
      "verified": true
     },
     {
      "surah": 93,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/93.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/093.mp3",
      "fallbackUrl": null,
-     "bytes": 1993652,
+     "bytes": 1055324,
      "verified": true
     },
     {
      "surah": 94,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/94.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/094.mp3",
      "fallbackUrl": null,
-     "bytes": 1343156,
+     "bytes": 730086,
      "verified": true
     },
     {
      "surah": 95,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/95.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/095.mp3",
      "fallbackUrl": null,
-     "bytes": 1780916,
+     "bytes": 948942,
      "verified": true
     },
     {
      "surah": 96,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/96.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/096.mp3",
      "fallbackUrl": null,
-     "bytes": 3066548,
+     "bytes": 1591764,
      "verified": true
     },
     {
      "surah": 97,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/97.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/097.mp3",
      "fallbackUrl": null,
-     "bytes": 1409972,
+     "bytes": 763496,
      "verified": true
     },
     {
      "surah": 98,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/98.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/098.mp3",
      "fallbackUrl": null,
-     "bytes": 3427508,
+     "bytes": 1772272,
      "verified": true
     },
     {
      "surah": 99,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/99.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/099.mp3",
      "fallbackUrl": null,
-     "bytes": 1740212,
+     "bytes": 928618,
      "verified": true
     },
     {
      "surah": 100,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/100.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/100.mp3",
      "fallbackUrl": null,
-     "bytes": 1921460,
+     "bytes": 1019244,
      "verified": true
     },
     {
      "surah": 101,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/101.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/101.mp3",
      "fallbackUrl": null,
-     "bytes": 1830068,
+     "bytes": 973552,
      "verified": true
     },
     {
      "surah": 102,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/102.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/102.mp3",
      "fallbackUrl": null,
-     "bytes": 1629620,
+     "bytes": 873322,
      "verified": true
     },
     {
      "surah": 103,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/103.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/103.mp3",
      "fallbackUrl": null,
-     "bytes": 824756,
+     "bytes": 470866,
      "verified": true
     },
     {
      "surah": 104,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/104.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/104.mp3",
      "fallbackUrl": null,
-     "bytes": 1788596,
+     "bytes": 952806,
      "verified": true
     },
     {
      "surah": 105,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/105.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/105.mp3",
      "fallbackUrl": null,
-     "bytes": 1236404,
+     "bytes": 676698,
      "verified": true
     },
     {
      "surah": 106,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/106.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/106.mp3",
      "fallbackUrl": null,
-     "bytes": 1168052,
+     "bytes": 642512,
      "verified": true
     },
     {
      "surah": 107,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/107.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/107.mp3",
      "fallbackUrl": null,
-     "bytes": 1356212,
+     "bytes": 736618,
      "verified": true
     },
     {
      "surah": 108,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/108.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/108.mp3",
      "fallbackUrl": null,
-     "bytes": 717236,
+     "bytes": 417138,
      "verified": true
     },
     {
      "surah": 109,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/109.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/109.mp3",
      "fallbackUrl": null,
-     "bytes": 1438388,
+     "bytes": 777714,
      "verified": true
     },
     {
      "surah": 110,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/110.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/110.mp3",
      "fallbackUrl": null,
-     "bytes": 1025972,
+     "bytes": 571476,
      "verified": true
     },
     {
      "surah": 111,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/111.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/111.mp3",
      "fallbackUrl": null,
-     "bytes": 1237172,
+     "bytes": 677090,
      "verified": true
     },
     {
      "surah": 112,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/112.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/112.mp3",
      "fallbackUrl": null,
-     "bytes": 696500,
+     "bytes": 406758,
      "verified": true
     },
     {
      "surah": 113,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/113.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/113.mp3",
      "fallbackUrl": null,
-     "bytes": 996788,
+     "bytes": 556894,
      "verified": true
     },
     {
      "surah": 114,
-     "url": "https://mushaf-audio.mushaftarteel.workers.dev/t/114.mp3",
+     "url": "https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106/114.mp3",
      "fallbackUrl": null,
-     "bytes": 1292468,
+     "bytes": 704720,
      "verified": true
     }
    ]
@@ -28825,7 +28825,7 @@
    "mushaf": "المصحف المرتل، ١٤٤٥هـ",
    "mushafEn": "Murattal mushaf, 1445 AH",
    "source": "https://cdn.mp3quran.net/audio/mansour-salimi/r1/{surah}.mp3",
-   "photo": null,
+   "photo": "salimi.webp",
    "released": 114,
    "total": 114,
    "surahs": [
@@ -31254,7 +31254,7 @@
    "mushaf": "المصحف المرتل",
    "mushafEn": "Murattal mushaf",
    "source": "https://download.quranicaudio.com/quran/rifai/{surah}.mp3",
-   "photo": null,
+   "photo": "hani-rifai.webp",
    "released": 114,
    "total": 114,
    "surahs": [
@@ -33690,7 +33690,7 @@
    "mushaf": "المصحف المرتل",
    "mushafEn": "Murattal mushaf",
    "source": "https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/{surah}.mp3",
-   "photo": null,
+   "photo": "zahrani.webp",
    "released": 112,
    "total": 114,
    "surahs": [
@@ -35293,7 +35293,7 @@
    "mushaf": "المصحف المجود",
    "mushafEn": "Al-Mushaf Al-Mujawwad",
    "source": "https://cdn.mp3quran.net/audio/mahmoud-banna/r2/{surah}.mp3",
-   "photo": null,
+   "photo": "banna.webp",
    "released": 114,
    "total": 114,
    "surahs": [

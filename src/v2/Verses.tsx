@@ -3,6 +3,7 @@ import { loadTranslation, translationById, type TranslationText } from '../musha
 import type { Line } from '../mushaf/data'
 import { arabicDigits } from '../catalog/mosques'
 import type { Mark } from './ReadingPage'
+import { t } from './words'
 
 export type VerseAyah = { s: number; a: number; w: [string, string][] }
 
@@ -33,6 +34,8 @@ export const Verses = memo(function Verses({
   ayahNow = null,
   onWord,
   meaning = '',
+  text: given,
+  onMenu,
   heading,
 }: {
   ayahs: VerseAyah[]
@@ -44,23 +47,29 @@ export const Verses = memo(function Verses({
   onWord?: (key: string) => void
   /** A translation's id; empty for none. */
   meaning?: string
+  /** The translation's text when the screen has already loaded it. */
+  text?: TranslationText | null
+  /** Shows each ayah's reference and a menu button above it. `low`: it was tapped in the lower half of the screen. */
+  onMenu?: (s: number, a: number, low: boolean) => void
   heading?: (surah: number) => string
 }) {
   const root = useRef<HTMLDivElement>(null)
-  const [text, setText] = useState<TranslationText | null>(null)
+  const [own, setText] = useState<TranslationText | null>(null)
+  const text = given === undefined ? own : given
   useEffect(() => {
+    if (given !== undefined) return
     if (!meaning) return setText(null)
     let live = true
     void loadTranslation(meaning).then((t) => live && setText(t))
     return () => {
       live = false
     }
-  }, [meaning])
+  }, [meaning, given === undefined])
   // The word being read is kept in the middle half of the page.
   const at = current ?? (ayahNow ? `${ayahNow}:1` : null)
   useEffect(() => {
     const el = at ? root.current?.querySelector<HTMLElement>(`[data-k="${at}"]`) : null
-    const box = root.current?.parentElement
+    const box = root.current?.closest<HTMLElement>('.pg-page, .ex-page') ?? root.current?.parentElement
     if (!el || !box) return
     const r = el.getBoundingClientRect()
     const b = box.getBoundingClientRect()
@@ -74,8 +83,23 @@ export const Verses = memo(function Verses({
       {ayahs.map((x, i) => (
         <section key={`${x.s}:${x.a}`} className={`vs-ayah${(current ? cs === x.s && ca === x.a : ayahNow === `${x.s}:${x.a}`) ? ' on' : ''}`}>
           {heading && x.a === 1 && (i === 0 || ayahs[i - 1].s !== x.s) && <h2 className="vs-surah">{heading(x.s)}</h2>}
+          {onMenu && (
+            <div className="vs-head">
+              <span className="vs-ref">
+                {x.s}:{x.a}
+              </span>
+              {/* Its own press: the page beneath hides the bars on a tap. */}
+              <button className="vs-more press" aria-label={t('More for ayah {ref}', { ref: `${x.s}:${x.a}` })} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={(e) => onMenu(x.s, x.a, e.currentTarget.getBoundingClientRect().top > innerHeight * 0.5)}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.8" />
+                  <circle cx="12" cy="12" r="1.8" />
+                  <circle cx="12" cy="19" r="1.8" />
+                </svg>
+              </button>
+            </div>
+          )}
           <p className={`vs-ar${shown ? ' ruled' : ''}`} dir="rtl" lang="ar">
-            {x.w.map(([t, k]) => {
+            {x.w.map(([word, k]) => {
               const mark = marks[k]
               const n = Number(k.slice(k.lastIndexOf(':') + 1))
               const stage = cs === x.s && ca === x.a ? (n === cw ? ' rp-now' : n < cw ? ' rp-read' : '') : ''
@@ -88,7 +112,7 @@ export const Verses = memo(function Verses({
                     aria-hidden={hidden || undefined}
                     onClick={onWord ? () => onWord(k) : undefined}
                   >
-                    {t}
+                    {word}
                   </span>{' '}
                 </span>
               )

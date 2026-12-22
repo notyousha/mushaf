@@ -75,3 +75,15 @@ Cut out with rembg (`birefnet-portrait`, MIT) by `.github/workflows/photos.yml` 
 | Raad Al-Kurdi | Commons `File:Raad_Mohammad_al_Kurdi.jpg` | CC BY-SA 4.0 | Uploader Raadalkurdy |
 | Abdullah Al-Matroud | Commons `File:Abdullah_Al_Matroud.jpg` | Tagged CC BY-SA 4.0, but the file credits tvquran.com | Owner's call |
 | Salah Bukhatir, Idrees Abkar, Khalid Al-Jileel, Abu Bakr Al-Shatri, Yasser Al-Qurashi, Fares Abbad | Deezer artist images (10 Dec), album-cover text cropped or painted out | None stated | Owner's call |
+| Adel Al-Kalbani (22 Dec) | Commons `File:Kalbani.jpg` | CC BY-SA 3.0 | I3bdulghani |
+| Salah Ba'uthman (22 Dec) | Commons `File:صلاح باعثمان.jpg` | CC BY-SA 4.0 | Salah.t.s |
+| Mansour Al-Salimi, Hasan Bukhari, Mahmoud Ali Al-Banna (22 Dec) | Avatars of their YouTube channels (Al-Banna's official one; its artificial colour was removed) | None stated | Owner's call |
+| Hani Ar-Rifai (22 Dec) | YouTube Music artist image | None stated | Owner's call |
+| Abdulaziz Az-Zahrani (22 Dec) | Apple Music artist image, cropped | None stated | Owner's call |
+| Ali As-Sudais | No photo found that is certainly him | n/a | His name stands in for it |
+
+The credits that a licence asks for are shown in Settings, About, Photo credits (22 Dec).
+
+## Reciter biographies (22 Dec 2026)
+
+`data/bios.json`: short facts put in our own words from the source named on each (Wikipedia, Midad, Okaz, Al Eqtisadiah, podcast listings). Each page links its source. No text is copied.

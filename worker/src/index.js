@@ -13,9 +13,7 @@ import { STREAMS, fetchRecent, mergePrayers, recsToPrayers, recsToVideos, withLa
  *                   header either, and the mushaf is still being recorded, so
  *                   the list grows as episodes air.
  *
- *   /t/{1-114}.mp3  Badr Al-Turki, from the Saudi Center's own site. Signed
- *                   R2 URLs that expire after an hour, so nothing about this
- *                   route may be cached for long.
+ *   /t/{1-114}.mp3  Badr Al-Turki, from the Saudi Center's own storage.
  *
  *   /j/{1-114}.mp3  Al-Juhany, in the riwayah of Ad-Duri from Abu Amr
  *                   (abdullahjuhany.com). Its files sit on top4top.io, which
@@ -205,11 +203,6 @@ const HARAMAIN = {
     collection: 64,
     name: 'Al-Dosari — Saudi Center',
   },
-  t: {
-    host: 'https://tilawatalharamain.com',
-    collection: 52,
-    name: 'Badr Al-Turki — Saudi Center',
-  },
   j: {
     host: 'https://abdullahjuhany.com',
     collection: 5,
@@ -246,87 +239,6 @@ const HARAMAIN = {
 }
 const HARAMAIN_INDEX_TTL = 6 * 60 * 60
 const HARAMAIN_PAGE_TTL = 7 * 24 * 60 * 60
-
-/* ---------------- the Saudi Center's own CMS ----------------
- * The centre publishes its mushafs itself, on an itqan-hosted site, and that
- * copy is the master: 256 kbps encoded from WAV, against the 160 kbps
- * YouTube transcodes the same recitations reach the aggregator sites as.
- *
- * One page render carries all 114 URLs, so the index is the page. They are
- * AWS4-presigned against Cloudflare R2 and expire after an hour, which is why
- * nothing here may be cached for long and why an unsigned request gets a 400
- * rather than the file.
- *
- * Two hosts serve the same deployment. Either answers; the second is there
- * for when the first does not.
- */
-const ITQAN_HOSTS = [
-  'https://qhc.itqan.dev',
-  'https://saudi-recitation-center.netlify.app',
-]
-// Signed for 3600s. Re-resolve well inside that, so a URL handed to a player
-// still has most of its life left to stream with.
-const ITQAN_TTL = 20 * 60
-
-const ITQAN = {
-  t: { mushaf: 11, name: 'Badr Al-Turki — Saudi Center' },
-}
-
-/**
- * Every surah URL on a mushaf's page, as surah -> signed URL.
- *
- * The page is a Next.js flight payload: JSON escaped twice over, so the URLs
- * arrive with their ampersands written \u0026 and their quotes backslashed.
- * Both have to be undone before the URL is a URL.
- *
- * The surah number is read from the filename, which is zero-padded and
- * complete — 114 of 114, checked against the numbered track titles beside it.
- */
-async function resolveItqanIndex(mushaf) {
-  let last = null
-  for (const host of ITQAN_HOSTS) {
-    try {
-      const res = await pageFetch(`${host}/recitations/${mushaf}`)
-      if (!res.ok) throw new Error(`page returned ${res.status}`)
-      const html = (await res.text()).replace(/\\u0026/g, '&').replace(/\\"/g, '"')
-
-      const map = {}
-      const re = new RegExp(
-        `https://[^"\\s\\\\]+/assets/${mushaf}/recitations/(\\d{3})\\.mp3\\?[^"\\s\\\\]+`,
-        'g',
-      )
-      let m
-      while ((m = re.exec(html))) {
-        const surah = Number(m[1])
-        if (surah >= 1 && surah <= SURAH_COUNT && !map[surah]) map[surah] = m[0]
-      }
-      // A render that yielded nothing is a changed page shape, not an empty
-      // mushaf, and must not be cached as though the recording vanished.
-      if (!Object.keys(map).length) throw new Error('no signed audio URLs on the page')
-      return JSON.stringify(map)
-    } catch (err) {
-      last = err
-    }
-  }
-  throw last ?? new Error('no itqan host answered')
-}
-
-async function resolveItqan(site, surah, ctx) {
-  const index = JSON.parse(
-    await memo(`itqan-index-${site.mushaf}`, ITQAN_TTL, ctx, () =>
-      resolveItqanIndex(site.mushaf),
-    ),
-  )
-  const url = index[surah]
-  if (!url) {
-    const err = new Error(
-      `surah ${surah} is not in this mushaf (${Object.keys(index).length} published)`,
-    )
-    err.notFound = true
-    throw err
-  }
-  return url
-}
 
 /* ---------------- whole mushafs held in one archive.org item ----------------
  * Files are named 001.mp3 .. 114.mp3, so the item needs no index of its own —
@@ -502,6 +414,15 @@ const resolveQuranicAudio = (site, surah) =>
  * what it claims. All 114 answered a range request before it was added.
  */
 const MP3QURAN = {
+  /*
+   * Badr Al-Turki, from the Saudi Center's own storage (not mp3quran, same shape). Until Dec 2026 the centre signed
+   * its links for an hour and this route scraped them from a page; that page changed and every surah answered 502.
+   * The centre now publishes permanent links, so there is nothing to scrape.
+   */
+  t: {
+    base: 'https://storage.cms.itqan.dev/media/uploads/assets/11/recitations/106',
+    name: 'Badr Al-Turki — Saudi Center',
+  },
   lh: {
     base: 'https://server8.mp3quran.net/lhdan',
     name: 'Al-Luhaidan — King Fahd Complex',
@@ -923,14 +844,6 @@ async function publishedSurahs(key, ctx, opts) {
       .map(Number)
       .sort((a, b) => a - b)
   }
-  if (ITQAN[key]) {
-    const index = JSON.parse(
-      await memo(`itqan-index-${ITQAN[key].mushaf}`, ITQAN_TTL, ctx, () =>
-        resolveItqanIndex(ITQAN[key].mushaf), opts,
-      ),
-    )
-    return Object.keys(index).map(Number).sort((a, b) => a - b)
-  }
   if (ARCHIVE_MUSHAFS[key]) {
     const a = ARCHIVE_MUSHAFS[key]
     // What the item actually holds, rather than 1..114 assumed: one of these
@@ -959,11 +872,6 @@ const ROUTES = {
     ttl: HARAMAIN_PAGE_TTL,
     resolve: (surah, ctx) => resolveHaramain(HARAMAIN.d, surah, ctx),
     name: HARAMAIN.d.name,
-  },
-  t: {
-    ttl: HARAMAIN_PAGE_TTL,
-    resolve: (surah, ctx) => resolveHaramain(HARAMAIN.t, surah, ctx),
-    name: HARAMAIN.t.name,
   },
   j: {
     ttl: HARAMAIN_PAGE_TTL,
@@ -1094,9 +1002,9 @@ const ROUTES = {
  * migration.
  */
 ROUTES.t = {
-  ttl: ITQAN_TTL,
-  resolve: (surah, ctx) => resolveItqan(ITQAN.t, surah, ctx),
-  name: ITQAN.t.name,
+  ttl: HARAMAIN_PAGE_TTL,
+  resolve: (surah) => resolveMp3Quran(MP3QURAN.t, surah),
+  name: MP3QURAN.t.name,
   /*
    * Repointing a route does not invalidate what it already cached.
    * Resolutions from the old collection were stored under `t-{surah}` with a
@@ -1107,7 +1015,7 @@ ROUTES.t = {
    *
    * Bump this string whenever this route's source changes again.
    */
-  ns: 't-itqan11',
+  ns: 't-itqan11-106',
 }
 
 export default {

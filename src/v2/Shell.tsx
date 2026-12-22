@@ -18,6 +18,8 @@ import { buildPeople } from './people'
 import { Exam } from './screens/Exam'
 import { SettingsPage } from './screens/SettingsPage'
 import { t, useLang } from './words'
+import { downloading, restoreDownloads } from './downloads'
+import { useKeepReading } from './offline'
 import './accent'
 import { Back, FitAr, ICONS, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { mic } from './useRecitation'
@@ -187,7 +189,7 @@ function ShellInner() {
   busy.current = playing
   useEffect(() => {
     // A new build waits while something plays, a reader recites or sits an exam (and, in pwa.ts, until the app is out of sight).
-    holdUpdatesWhile(() => busy.current || mic.on || location.hash.startsWith('#/2/challenge'))
+    holdUpdatesWhile(() => busy.current || downloading() || mic.on || location.hash.startsWith('#/2/challenge'))
     addEventListener('pointerdown', unlockSounds, { once: true })
     return () => removeEventListener('pointerdown', unlockSounds)
   }, [])
@@ -240,6 +242,10 @@ function ShellInner() {
   }, [])
 
   const byId = useMemo(() => new Map(reciters.map((r) => [r.id, r])), [reciters])
+  useEffect(() => {
+    if (byId.size) restoreDownloads(byId)
+  }, [byId])
+  useKeepReading()
   const people = useMemo(() => buildPeople(reciters), [reciters])
   const lastSurah = now?.view.surah ?? resume?.surah ?? 67
   const lastPage = firstPage.get(lastSurah) ?? 1

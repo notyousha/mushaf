@@ -376,7 +376,9 @@ describe('bundled data', () => {
     const t = reciters.find((r) => r.id === 'turki')!
     expect(t.surahs).toHaveLength(114)
     const baqarah = t.surahs.find((s) => s.surah === 2)!
-    expect(baqarah.bytes).toBeGreaterThan(200_000_000)
+    // Since 22 Dec 2026 the centre serves the same recording at 128 kbps, from permanent links of its own.
+    expect(baqarah.bytes).toBeGreaterThan(110_000_000)
+    for (const s of t.surahs) expect(s.url).toMatch(/^https:\/\/storage\.cms\.itqan\.dev\/media\/uploads\/assets\/11\/recitations\/106\/\d{3}\.mp3$/)
   })
 
   /**

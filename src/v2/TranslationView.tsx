@@ -1,0 +1,193 @@
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { hizbOfPage, juzOfPage } from '../mushaf/divisions'
+import type { Layout } from '../mushaf/data'
+import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
+import { Verses, versesOf } from './Verses'
+import { t } from './words'
+
+const LAST = 604
+const clamp = (n: number) => Math.min(LAST, Math.max(1, n))
+
+/**
+ * The Quran and its meaning, one long page: each ayah in large type with its translation beneath, and the printed page's
+ * number where each page ends. Pages join above and below as the reader nears them.
+ * shortcut: pages stay once joined, so a very long sitting grows the page; drop the far ones if a phone ever slows.
+ */
+export const TranslationView = memo(function TranslationView({
+  layout,
+  page,
+  jump,
+  size,
+  meaning,
+  current,
+  ayahNow,
+  onPage,
+  onMenu,
+  heading,
+}: {
+  layout: Layout
+  /** The page to be at: follows the reader's own scrolling, or sends them somewhere. */
+  page: number
+  /** Changes when the reader asks for a page by name, even the one they are on. */
+  jump: number
+  size: number
+  meaning: string
+  current: string | null
+  ayahNow: string | null
+  onPage: (page: number) => void
+  onMenu: (s: number, a: number, low: boolean) => void
+  heading: (surah: number) => string
+}) {
+  const root = useRef<HTMLDivElement>(null)
+  const [span, setSpan] = useState<[number, number]>([clamp(page - 1), clamp(page + 1)])
+  // The page the reader has scrolled to themselves, and whether the last move was theirs.
+  const mine = useRef(0)
+  const hand = useRef(false)
+  const goTo = useRef<number | null>(page)
+  // The height before pages joined above, so the ayah being read does not move.
+  const before = useRef<number | null>(null)
+  const box = () => root.current?.parentElement as HTMLElement
+  const following = useRef(false)
+  following.current = !!(current || ayahNow)
+
+  const lastJump = useRef(jump)
+  useEffect(() => {
+    const asked = lastJump.current !== jump
+    lastJump.current = jump
+    if (!asked && (page === mine.current || goTo.current === page)) return
+    hand.current = false
+    mine.current = page
+    // The recitation moved on to a page already here: Verses brings its word into view, without a jump.
+    if (!asked && following.current && page >= span[0] && page <= span[1]) return
+    goTo.current = page
+    setSpan([clamp(page - 1), clamp(page + 1)])
+  }, [page, jump])
+  useLayoutEffect(() => {
+    const b = box()
+    if (goTo.current !== null) {
+      const el = root.current?.querySelector<HTMLElement>(`[data-page="${goTo.current}"]`)
+      if (!el) return
+      b.scrollTop += el.getBoundingClientRect().top - b.getBoundingClientRect().top - (goTo.current === 1 ? 40 : 4)
+      mine.current = goTo.current
+      goTo.current = null
+    } else if (before.current !== null) b.scrollTop += b.scrollHeight - before.current
+    before.current = null
+  })
+
+  // The translation and the font arrive after the first paint and stretch what is above: until the reader moves, hold the page.
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return
+    const o = new ResizeObserver(() => {
+      if (hand.current || following.current || !mine.current) return
+      const b = box()
+      const el = root.current?.querySelector<HTMLElement>(`[data-page="${mine.current}"]`)
+      if (el) b.scrollTop += el.getBoundingClientRect().top - b.getBoundingClientRect().top - (mine.current === 1 ? 40 : 4)
+    })
+    o.observe(root.current!)
+    return () => o.disconnect()
+  }, [])
+
+  const at = useRef(onPage)
+  at.current = onPage
+  useEffect(() => {
+    const b = box()
+    let raf = 0
+    const touched = () => (hand.current = true)
+    const look = () => {
+      raf = 0
+      const top = b.getBoundingClientRect().top
+      if (b.scrollHeight - b.scrollTop - b.clientHeight < 1800) setSpan(([x, y]) => (y < LAST ? [x, y + 1] : [x, y]))
+      else if (b.scrollTop < 700)
+        setSpan(([x, y]) => {
+          if (x === 1) return [x, y]
+          before.current = b.scrollHeight
+          return [clamp(x - 2), y]
+        })
+      if (!hand.current) return
+      let p = 0
+      root.current?.querySelectorAll<HTMLElement>('[data-page]').forEach((el) => {
+        if (el.getBoundingClientRect().top - top < b.clientHeight * 0.35) p = Number(el.dataset.page)
+      })
+      if (p && p !== mine.current) {
+        mine.current = p
+        at.current(p)
+      }
+    }
+    const on = () => (raf ||= requestAnimationFrame(look))
+    b.addEventListener('scroll', on, { passive: true })
+    const by = ['wheel', 'touchmove', 'keydown'] as const
+    by.forEach((k) => b.addEventListener(k, touched, { passive: true }))
+    return () => {
+      cancelAnimationFrame(raf)
+      b.removeEventListener('scroll', on)
+      by.forEach((k) => b.removeEventListener(k, touched))
+    }
+  }, [])
+
+  const [text, setText] = useState<TranslationText | null>(null)
+  const [missing, setMissing] = useState(false)
+  const load = useCallback(() => {
+    let live = true
+    setMissing(false)
+    void loadTranslation(meaning).then((x) => {
+      if (!live) return
+      setText(x)
+      setMissing(!x)
+    })
+    return () => {
+      live = false
+    }
+  }, [meaning])
+  useEffect(load, [load])
+  useEffect(() => {
+    if (!missing) return
+    addEventListener('online', load)
+    return () => removeEventListener('online', load)
+  }, [missing, load])
+
+  const who = translationById(meaning)
+  const pages = useMemo(() => Array.from({ length: span[1] - span[0] + 1 }, (_, i) => span[0] + i), [span])
+  return (
+    <div className="tv" ref={root} tabIndex={-1}>
+      {missing && (
+        <p className="tv-missing" role="alert">
+          {t('This translation is not on the device yet. Connect once and it stays.')}{' '}
+          <button className="press" onClick={load}>
+            {t('Try again')}
+          </button>
+        </p>
+      )}
+      {pages.map((p) => (
+        <div key={p} data-page={p} className="tv-page">
+          <PageAyahs
+            layout={layout}
+            page={p}
+            size={size}
+            meaning={meaning}
+            text={text}
+            // Only the page being recited hears about each word; the others keep still.
+            current={current}
+            ayahNow={ayahNow}
+            onMenu={onMenu}
+            heading={heading}
+          />
+          <p className="tv-foot">
+            <b>{t('Page {n}', { n: p })}</b>
+            <span>
+              {t('Juz {n}', { n: juzOfPage(p) })} · {t('Hizb {n}', { n: hizbOfPage(p) })}
+              {who ? ` · ${who.name}` : ''}
+            </span>
+          </p>
+        </div>
+      ))}
+    </div>
+  )
+})
+
+const PageAyahs = memo(
+  function PageAyahs({ layout, page, current, ayahNow, ...rest }: { layout: Layout; page: number; size: number; meaning: string; text: TranslationText | null; current: string | null; ayahNow: string | null; onMenu: (s: number, a: number, low: boolean) => void; heading: (n: number) => string }) {
+    const ayahs = useMemo(() => versesOf(layout.pages[page - 1]), [layout, page])
+    const here = (k: string | null) => (k && ayahs.some((x) => k === `${x.s}:${x.a}` || k.startsWith(`${x.s}:${x.a}:`)) ? k : null)
+    return <Verses ayahs={ayahs} current={here(current)} ayahNow={here(ayahNow)} {...rest} />
+  },
+)

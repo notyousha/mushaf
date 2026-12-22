@@ -1,0 +1,488 @@
+{
+ "afasy": {
+  "also": [
+   "qdc-afasy"
+  ],
+  "bio": [
+   "Mishary Alafasy is a Kuwaiti reciter, and an imam and preacher at the Grand Mosque in Kuwait. He studied at the College of the Holy Quran in Madinah, specialising in the ten readings and tafsir."
+  ],
+  "facts": [
+   [
+    "From",
+    "Kuwait"
+   ],
+   [
+    "Studies",
+    "College of the Holy Quran, Islamic University of Madinah"
+   ],
+   [
+    "Also",
+    "Founder of the Alafasy television channel"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mishari_bin_Rashid_Alafasy"
+  }
+ },
+ "husary": {
+  "also": [
+   "husary-muallim",
+   "qdc-husary"
+  ],
+  "bio": [
+   "Mahmoud Khalil Al-Husary was an Egyptian reciter and scholar of the readings, known for his measured style. He was the first to record the complete Quran in murattal.",
+   "He was born in Shubra an-Namlah, near Tanta, was expert in the ten readings, and served as head of Egypt's Quran recitation schools."
+  ],
+  "facts": [
+   [
+    "Born",
+    "17 September 1917, near Tanta, Egypt"
+   ],
+   [
+    "Died",
+    "24 November 1980"
+   ],
+   [
+    "Known for",
+    "The first complete murattal recording"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Mahmoud_Khalil_Al-Hussary"
+  }
+ },
+ "minshawi": {
+  "also": [
+   "minshawi-mujawwad",
+   "qdc-minshawi"
+  ],
+  "bio": [
+   "Muhammad Siddiq Al-Minshawi was an Egyptian reciter who joined Egyptian Radio in 1953. His moving style earned him the name “the weeping voice”."
+  ],
+  "facts": [
+   [
+    "Born",
+    "20 January 1920, Egypt"
+   ],
+   [
+    "Died",
+    "20 June 1969"
+   ],
+   [
+    "Radio",
+    "Egyptian Radio, from 1953"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Muhammad_Siddiq_Al-Minshawi"
+  }
+ },
+ "abdulbasit": {
+  "also": [
+   "abdulbasit-mujawwad"
+  ],
+  "bio": [
+   "Abdul Basit Abdus-Samad was an Egyptian reciter known for his melodic mujawwad style and breath control. He was called “the voice of Makkah”.",
+   "He joined Egyptian Radio in 1951 and recited at the Imam ash-Shafi'i mosque from 1952, then at the Al-Husayn mosque in Cairo from 1958."
+  ],
+  "facts": [
+   [
+    "Born",
+    "1927, Egypt"
+   ],
+   [
+    "Died",
+    "30 November 1988"
+   ],
+   [
+    "Mosques",
+    "Imam ash-Shafi'i and Al-Husayn, Cairo"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Abdul_Basit_'Abd_us-Samad"
+  }
+ },
+ "banna-mujawwad": {
+  "also": [],
+  "bio": [
+   "Mahmoud Ali Al-Banna was one of Egypt's leading reciters. He finished memorising the Quran at eleven and joined Egyptian Radio in 1948.",
+   "He was born in Shubra Bas in Menoufia, and studied in Tanta, where he learnt the readings from Ibrahim ibn Salam al-Maliki, before moving to Cairo in 1945. His first live radio recitation, in December 1948, was from Surah Hud."
+  ],
+  "facts": [
+   [
+    "Born",
+    "17 December 1926, Menoufia, Egypt"
+   ],
+   [
+    "Died",
+    "20 July 1985"
+   ],
+   [
+    "Radio",
+    "Egyptian Radio, from 1948"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://ar.wikipedia.org/wiki/محمود_علي_البنا"
+  }
+ },
+ "ghamdi-saad": {
+  "also": [],
+  "bio": [
+   "Saad Al-Ghamdi is an imam and reciter from the Eastern Province of Saudi Arabia. He first led Taraweeh in 1411 AH and holds an ijazah in Hafs from Asim.",
+   "He went to school in Dammam and studied at the Sharia college of Imam Muhammad bin Saud University in Al-Ahsa, finishing in 1410 AH, the same year he completed his memorisation of the Quran."
+  ],
+  "facts": [
+   [
+    "Born",
+    "1387 AH (1967)"
+   ],
+   [
+    "Studies",
+    "Imam Muhammad bin Saud Islamic University, Al-Ahsa"
+   ],
+   [
+    "Ijazah",
+    "Hafs from Asim, 1417 AH"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://ar.wikipedia.org/wiki/سعد_الغامدي"
+  }
+ },
+ "shatri": {
+  "also": [],
+  "bio": [
+   "Abu Bakr Ash-Shatri is a Yemeni reciter who lives in Jeddah, known for his gentle voice. His full name is Shaykh bin Abi Bakr bin Muhammad Ash-Shatri."
+  ],
+  "facts": [
+   [
+    "Born",
+    "1970"
+   ],
+   [
+    "Lives in",
+    "Jeddah"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://ar.wikipedia.org/wiki/أبو_بكر_الشاطري"
+  }
+ },
+ "ajmy": {
+  "also": [],
+  "bio": [
+   "Ahmad Al-Ajmy is a Saudi reciter and imam from Al Khobar. He studied Sharia at Imam Muhammad bin Saud University in Al-Ahsa."
+  ],
+  "facts": [
+   [
+    "Born",
+    "24 February 1968, Al Khobar"
+   ],
+   [
+    "Studies",
+    "Sharia, Imam Muhammad bin Saud Islamic University"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Ahmad_bin_Ali_Al-Ajmi"
+  }
+ },
+ "qatami": {
+  "also": [],
+  "bio": [
+   "Nasser Al-Qatami is a Saudi reciter, and imam and preacher of the Abdullah bin Nasser Al-Muhaini mosque in Riyadh."
+  ],
+  "facts": [
+   [
+    "Born",
+    "1400 AH (1980)"
+   ],
+   [
+    "Mosque",
+    "Abdullah bin Nasser Al-Muhaini mosque, Riyadh"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://ar.wikipedia.org/wiki/ناصر_القطامي"
+  }
+ },
+ "fares": {
+  "also": [],
+  "bio": [
+   "Fares Abbad is a Yemeni reciter who learnt the Quran in the circles of the Bilal bin Rabah mosque in Sanaa. He has led prayers in the Eastern Province of Saudi Arabia."
+  ],
+  "facts": [
+   [
+    "Born",
+    "11 April 1980"
+   ],
+   [
+    "From",
+    "Yemen"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://ar.wikipedia.org/wiki/فارس_عباد"
+  }
+ },
+ "bukhatir": {
+  "also": [],
+  "bio": [
+   "Salah Bukhatir is an Emirati reciter, imam and businessman. He chairs the board of the Quran and Sunnah Foundation in Sharjah."
+  ],
+  "facts": [
+   [
+    "From",
+    "United Arab Emirates"
+   ],
+   [
+    "Role",
+    "Chairman, Quran and Sunnah Foundation, Sharjah"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://ar.wikipedia.org/wiki/صلاح_بو_خاطر"
+  }
+ },
+ "matroud": {
+  "also": [],
+  "bio": [
+   "Abdullah Al-Matroud is a Saudi reciter and imam, born in Al Kharj. He holds a doctorate in creed from Imam Muhammad bin Saud University."
+  ],
+  "facts": [
+   [
+    "Born",
+    "1383 AH (1963), Al Kharj"
+   ],
+   [
+    "Doctorate",
+    "Creed, Imam Muhammad bin Saud Islamic University, 1424 AH"
+   ],
+   [
+    "Mosque",
+    "Fahd bin Abdullah Al-Murshid mosque, Diriyah"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://ar.wikipedia.org/wiki/عبد_الله_المطرود"
+  }
+ },
+ "zahrani": {
+  "also": [],
+  "bio": [
+   "Abdulaziz Az-Zahrani is a Saudi reciter, and imam of the King Fahd mosque on the seafront in Jeddah. He was imam and preacher of the Al-Rajhi mosque in Makkah before that."
+  ],
+  "facts": [
+   [
+    "Mosque",
+    "King Fahd mosque, Jeddah"
+   ],
+   [
+    "Before",
+    "Al-Rajhi mosque, Makkah"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://ar.wikipedia.org/wiki/عبد_العزيز_الزهراني"
+  }
+ },
+ "idrees-abkar": {
+  "also": [],
+  "bio": [
+   "Idrees Abkar is a Yemeni-born Emirati reciter, and an imam of the Sheikh Zayed mosque. He led prayers at several mosques in Saudi Arabia before that."
+  ],
+  "facts": [
+   [
+    "Born",
+    "1395 AH (1975)"
+   ],
+   [
+    "Mosque",
+    "Sheikh Zayed mosque, United Arab Emirates"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://ar.wikipedia.org/wiki/إدريس_أبكر"
+  }
+ },
+ "ossi": {
+  "also": [],
+  "bio": [
+   "Abdul Rahman Al-Ossi is a teacher and the imam of the Al-Ikhlas mosque in Al Khobar. He became widely known after a video of his Taraweeh in Al-Ahsa in 1436 AH was shared online."
+  ],
+  "facts": [
+   [
+    "Born",
+    "5 May 1980"
+   ],
+   [
+    "Mosque",
+    "Al-Ikhlas mosque, Al Khobar"
+   ],
+   [
+    "Ijazah",
+    "Hafs from Asim"
+   ]
+  ],
+  "source": {
+   "name": "Wikipedia",
+   "url": "https://ar.wikipedia.org/wiki/عبد_الرحمن_العوسي"
+  }
+ },
+ "luhaidan": {
+  "also": [],
+  "bio": [
+   "Muhammad Al-Luhaidan is a Saudi reciter and judge who has led prayers at the An-Nasser mosque in Riyadh. He holds ijazahs in the readings of Hafs and Shu'bah from Asim.",
+   "He took his master's degree in Sharia policy at the Higher Judicial Institute and served as a judge in the Board of Grievances in Madinah."
+  ],
+  "facts": [
+   [
+    "Studies",
+    "Higher Judicial Institute"
+   ],
+   [
+    "Ijazah",
+    "Hafs and Shu'bah from Asim"
+   ]
+  ],
+  "source": {
+   "name": "Midad",
+   "url": "https://midad.com/scholar/360"
+  }
+ },
+ "ghilan": {
+  "also": [],
+  "bio": [
+   "Abdullah Ghilan is a reciter and imam from Madinah who memorised the Quran before he was thirteen. He holds a doctorate in the readings and tafsir from the Islamic University of Madinah."
+  ],
+  "facts": [
+   [
+    "From",
+    "Madinah"
+   ],
+   [
+    "Doctorate",
+    "Readings and tafsir, Islamic University of Madinah"
+   ]
+  ],
+  "source": {
+   "name": "Quran Central",
+   "url": "https://podcasts.apple.com/podcast/id1087765319"
+  }
+ },
+ "jileel": {
+  "also": [],
+  "bio": [
+   "Khalid Al-Jileel is a Saudi reciter from Riyadh. He was imam of the Al-Khair mosque in Al-Aqiq and moved to the King Khalid mosque in Umm al-Hamam."
+  ],
+  "facts": [
+   [
+    "Mosque",
+    "King Khalid mosque, Riyadh (2009)"
+   ],
+   [
+    "Before",
+    "Al-Khair mosque, Riyadh"
+   ]
+  ],
+  "source": {
+   "name": "Al Eqtisadiah",
+   "url": "https://www.aleqt.com/2009/08/20/article_265024.html"
+  }
+ },
+ "salimi": {
+  "also": [],
+  "bio": [
+   "Mansour Al-Salimi is a Saudi preacher and reciter from Jeddah. He studied creed at Umm al-Qura University in Makkah."
+  ],
+  "facts": [
+   [
+    "From",
+    "Jeddah"
+   ],
+   [
+    "Studies",
+    "Creed, Umm al-Qura University"
+   ]
+  ],
+  "source": {
+   "name": "Apple Podcasts",
+   "url": "https://podcasts.apple.com/podcast/id1570605672"
+  }
+ },
+ "hani-rifai": {
+  "also": [],
+  "bio": [
+   "Hani Ar-Rifai is a Saudi reciter from Jeddah, known for reciting in the Hijazi manner. He led Taraweeh at the Al-Anani mosque in Jeddah."
+  ],
+  "facts": [
+   [
+    "From",
+    "Jeddah"
+   ],
+   [
+    "Mosque",
+    "Al-Anani mosque, Jeddah"
+   ]
+  ],
+  "source": {
+   "name": "Okaz",
+   "url": "https://www.okaz.com.sa/article/132497"
+  }
+ },
+ "raad-kurdi": {
+  "also": [],
+  "bio": [
+   "Raad Al-Kurdi is a reciter from Kirkuk in Iraq, whose recitations spread widely online. He trained at Kirkuk's institute for imams and preachers."
+  ],
+  "facts": [
+   [
+    "From",
+    "Kirkuk, Iraq"
+   ],
+   [
+    "Mosque",
+    "Imam ash-Shafi'i mosque, Kirkuk"
+   ]
+  ],
+  "source": {
+   "name": "Barakah Insider",
+   "url": "https://barakahinsider.com/raad-mohammad-al-kurdi/"
+  }
+ },
+ "turki-abdulaziz": {
+  "also": [],
+  "bio": [
+   "Abdulaziz Al-Turki recorded this complete mushaf for the Saudi Center for Quranic Recitations. No published biography was found."
+  ],
+  "facts": [],
+  "source": {
+   "name": "Saudi Center",
+   "url": "https://qhc.itqan.dev/recitations"
+  }
+ },
+ "qurashi": {
+  "also": [],
+  "bio": [
+   "Yasser Al-Qurashi recorded this complete mushaf in Hafs from Asim, published by mp3quran.net. No published biography of him was found that is certainly the same reciter."
+  ],
+  "facts": [],
+  "source": null
+ }
+}

@@ -140,3 +140,19 @@
   outline: 2.5px solid var(--ink);
   outline-offset: 2.5px;
 }
+.st-line .st-label > .st-sub {
+  display: block;
+}
+.st-ok {
+  color: var(--accent);
+  font: 600 18px var(--font-ui);
+}
+.st-credits summary {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  cursor: pointer;
+}
+.st-credits a {
+  color: inherit;
+}

@@ -2,7 +2,11 @@ import { useEffect, useState, type ReactNode } from 'react'
 import type { Reciter } from '../../catalog/types'
 import { listDownloaded, type SavedEntry } from '../../db/audio'
 import { getQuota } from '../../storage/quota'
-import { removeDownload, useDownloads } from '../downloads'
+import { TRANSLATIONS } from '../../mushaf/translations'
+import { pauseDownloads, removeDownload, resumeDownloads, stopAll, useDownloads, useQueue } from '../downloads'
+import { useOfflineReading } from '../offline'
+import { mb } from '../SaveAll'
+import { t } from '../words'
 
 /** A titled group of rows, as iOS's inset grouped lists. */
 export function Group({ title, children }: { title: string; children: ReactNode }) {
@@ -27,7 +31,82 @@ export function Seg<T extends string | number | boolean>({ label, value, options
     </div>
   )
 }
-const mb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1e6))} MB`)
+
+/** What can be read with no internet, and the one thing left to fetch: the other translations. */
+export function OfflineReading() {
+  const { state, busy, failed, saveTranslations } = useOfflineReading()
+  if (!state)
+    return (
+      <div className="st-row" role="status" aria-label={t('Checking')}>
+        <span className="st-skel" />
+      </div>
+    )
+  const all = state.kept.length >= TRANSLATIONS.length
+  return (
+    <>
+      <div className="st-row st-line">
+        <span className="st-label">
+          {t('The whole Quran, 604 pages')}
+          <span className="st-sub">{state.pages ? t('Ready to read offline') : t('Being saved: keep the app open a moment with internet')}</span>
+        </span>
+        {state.pages && <span className="st-ok" aria-hidden="true">✓</span>}
+      </div>
+      <div className="st-row st-line">
+        <span className="st-label">
+          {t('Translations and tafsir')}
+          <span className="st-sub" role="status">
+            {failed ? t('Could not save them. Check the internet and try again.') : t('{n} of {of} on this device', { n: state.kept.length, of: TRANSLATIONS.length })}
+          </span>
+        </span>
+        {all ? (
+          <span className="st-ok" aria-hidden="true">✓</span>
+        ) : (
+          <button className="st-remove press" disabled={busy} onClick={() => void saveTranslations()}>
+            {busy ? t('Saving') : t('Save all')}
+          </button>
+        )}
+      </div>
+      <div className="st-row">
+        <span className="st-note">{t('The King Fahd and IndoPak prints need the internet. Without it, the same page opens in the Classic script.')}</span>
+      </div>
+    </>
+  )
+}
+
+/** What is still coming down, one row a recording. */
+function Waiting({ byId }: { byId: Map<string, Reciter> }) {
+  const q = useQueue()
+  if (!q.left.length) return null
+  const by = new Map<string, number>()
+  for (const k of q.left) {
+    const id = k.slice(0, k.lastIndexOf(':'))
+    by.set(id, (by.get(id) ?? 0) + 1)
+  }
+  return (
+    <>
+      <div className="st-row st-line">
+        <span className="st-label">
+          {q.paused ? t('Download paused') : t('Downloading')}
+          <span className="st-sub">{t('{size} to go', { size: mb(q.bytes) })}</span>
+        </span>
+        <button className="st-remove press" onClick={q.paused ? resumeDownloads : pauseDownloads}>
+          {q.paused ? t('Carry on') : t('Pause')}
+        </button>
+      </div>
+      {[...by].map(([id, n]) => (
+        <div key={id} className="st-row st-line">
+          <span className="st-label">
+            {byId.get(id)?.nameEn ?? id}
+            <span className="st-sub">{t('{n} surahs waiting', { n })}</span>
+          </span>
+          <button className="st-remove press" onClick={() => stopAll(id)}>
+            {t('Stop')}
+          </button>
+        </div>
+      ))}
+    </>
+  )
+}
 
 /** Saved recitations on this device: a storage meter, then each reciter with what he takes and a way to remove it. */
 export function Downloads({ byId }: { byId: Map<string, Reciter> }) {
@@ -82,8 +161,9 @@ export function Downloads({ byId }: { byId: Map<string, Reciter> }) {
         <span className="st-meter" role="meter" aria-label="Space used by saved recitations" aria-valuenow={used} aria-valuemin={0} aria-valuemax={used + free}>
           <i style={{ width: `${used + free ? Math.max(used ? 1.5 : 0, (used / (used + free)) * 100) : 0}%` }} />
         </span>
-        {!list.length && <span className="st-note">In the player, the arrow at the top right saves a surah for listening offline.</span>}
+        {!list.length && <span className="st-note">{t('Open a reciter or a Ramadan and tap Download to keep it for listening with no internet.')}</span>}
       </div>
+      <Waiting byId={byId} />
       {[...by].map(([id, es]) => (
         <div key={id} className="st-row st-line">
           <span className="st-label">
