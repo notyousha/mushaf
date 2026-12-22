@@ -1,0 +1,34 @@
+name: Flicker film
+
+# Films the launch and each switch, and counts parts of the screen that jump and come straight back.
+on:
+  push:
+    branches: [rebuild]
+    paths: ['src/v2/**', 'src/pwa.ts', 'index.html', 'scripts/flicker.*', '.github/workflows/flicker.yml']
+  workflow_dispatch:
+
+jobs:
+  film:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium webkit
+      - run: sudo apt-get install -y -qq ffmpeg python3-numpy python3-pil > /dev/null
+      - run: node scripts/flicker.mjs
+      - run: python3 scripts/flicker.py && cat flicker/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flicker
+          path: flicker/
+          retention-days: 14

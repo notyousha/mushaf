@@ -1,0 +1,61 @@
+// Films the launch and every switch (theme, mosque, tabs) in Chromium and WebKit, so a flash can be seen and
+// counted (scripts/flicker.py). Runs in CI: .github/workflows/flicker.yml.
+import { chromium, devices, webkit } from 'playwright'
+import { createServer } from 'node:http'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { extname, join } from 'node:path'
+
+const BASE = '/mushaf-preview/'
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
+const server = createServer((req, res) => {
+  const p = join('dist', decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(BASE.length) || 'index.html')
+  if (!existsSync(p)) return res.writeHead(404).end()
+  res.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'application/octet-stream' }).end(readFileSync(p))
+})
+await new Promise((r) => server.listen(4173, r))
+mkdirSync('flicker', { recursive: true })
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+
+for (const [name, type, args] of [
+  ['chromium', chromium, ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']],
+  ['webkit', webkit, []],
+]) {
+  const browser = await type.launch({ args })
+  for (const scheme of ['dark', 'light']) {
+    const d = devices['iPhone 14']
+    const ctx = await browser.newContext({ ...d, defaultBrowserType: undefined, deviceScaleFactor: 1, colorScheme: scheme, recordVideo: { dir: 'flicker', size: d.viewport } })
+    // The opening is skipped under automation; here it is the thing being filmed.
+    await ctx.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }))
+    const t0 = Date.now()
+    const page = await ctx.newPage()
+    const marks = []
+    const mark = (what) => marks.push([what, (Date.now() - t0) / 1000])
+    try {
+      mark('launch')
+      await page.goto('http://localhost:4173' + BASE + '#/2')
+      await wait(7000)
+      const tap = async (what, sel, ms = 2600) => {
+        mark(what)
+        await page.locator(sel).first().click({ timeout: 4000 }).catch((e) => console.log(name, scheme, what, String(e).slice(0, 90)))
+        await wait(ms)
+      }
+      await tap('theme', '.th-btn')
+      await tap('theme back', '.th-btn')
+      await tap('madinah', 'button:has-text("Madinah")', 3600)
+      await tap('studio', 'button:has-text("Studio")', 3600)
+      await tap('listen', 'a:has-text("Listen")')
+      await tap('home', 'a:has-text("Home")')
+      await tap('recite', 'a:has-text("Recite")', 3500)
+      await page.evaluate(() => (location.hash = '#/2'))
+      mark('home again')
+      await wait(2500)
+    } finally {
+      const v = page.video()
+      await ctx.close()
+      renameSync(await v.path(), `flicker/${name}-${scheme}.webm`)
+      writeFileSync(`flicker/${name}-${scheme}.json`, JSON.stringify(marks))
+    }
+  }
+  await browser.close()
+}
+server.close()
