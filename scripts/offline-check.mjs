@@ -36,6 +36,14 @@ const check = async (name, run) => {
 const must = (x, why) => {
   if (!x) throw new Error(why)
 }
+/** Polls with evaluate: waitForFunction builds code from a string, which the app's own security policy refuses. */
+const until = async (fn, timeout) => {
+  const end = Date.now() + timeout
+  while (!(await page.evaluate(fn))) {
+    must(Date.now() < end, `not so after ${timeout} ms`)
+    await page.waitForTimeout(400)
+  }
+}
 const open = async (hash) => {
   await page.goto('about:blank')
   await page.goto(origin + hash, { waitUntil: 'load' })
@@ -45,27 +53,34 @@ await page.goto(origin + 'privacy.html')
 await page.evaluate(() => localStorage.setItem('mushaf-preview:v2-theme', 'light'))
 await open('#/2')
 await check('the app and all 604 pages are kept', async () => {
-  await page.waitForFunction(async () => {
+  await until(async () => {
     for (const n of await caches.keys()) for (const r of await (await caches.open(n)).keys()) if (/mushaf-layout-/.test(r.url)) return true
     return false
-  }, null, { timeout: 90000, polling: 1000 })
-  await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 20000 }).catch(() => {})
+  }, 90000)
+  await until(() => navigator.serviceWorker.controller, 20000).catch(() => {})
 })
 await open('#/2')
-await check('the translation is kept by itself', () => page.waitForFunction(async () => !!(await caches.match('/mushaf-preview/trans/en-sahih.json')), null, { timeout: 40000, polling: 1000 }).then(() => ''))
+await check('the translation is kept by itself', () => until(async () => !!(await caches.match('/mushaf-preview/trans/en-sahih.json')), 40000).then(() => ''))
 await open('#/2/reciter/turki')
 await check('a surah downloads', async () => {
   await page.click('[aria-label="Download Al-Ikhlas"], .sv-row:nth-child(112) .sv-one')
   await page.waitForSelector('.sv-row:nth-child(112) .sv-one.on', { timeout: 60000 })
 })
-await check('Download all runs, pauses and stops', async () => {
+await check('too big a download is refused, or starts', async () => {
   await page.click('.sv .sv-btn')
+  await page.waitForSelector('.sv-bar, .sv-note.bad', { timeout: 15000 })
+  const said = (await page.textContent('.sv')).slice(0, 160)
+  if (await page.locator('.sv-bar').count()) await page.click('.sv .sv-quiet')
+  return said
+})
+await check('Juz Amma runs, pauses and stops', async () => {
+  await page.click('.sv .sv-btn.two')
   await page.waitForSelector('.sv-bar', { timeout: 15000 })
   await page.screenshot({ path: 'shots/offline-downloading.png' })
   await page.click('.sv .sv-btn')
-  await page.waitForFunction(() => /paused/i.test(document.querySelector('.sv-head')?.textContent ?? ''), null, { timeout: 10000 })
+  await until(() => /paused/i.test(document.querySelector('.sv-head')?.textContent ?? ''), 10000)
   await page.reload()
-  await page.waitForFunction(() => /paused/i.test(document.querySelector('.sv-head')?.textContent ?? ''), null, { timeout: 20000 })
+  await until(() => /paused/i.test(document.querySelector('.sv-head')?.textContent ?? ''), 20000)
   await page.click('.sv .sv-quiet')
   await page.waitForSelector('.sv-bar', { state: 'detached', timeout: 10000 })
 })
@@ -73,7 +88,7 @@ await check('Download all runs, pauses and stops', async () => {
 await ctx.setOffline(true)
 await check('offline: a page never opened before', async () => {
   await open('#/2/mushaf/345')
-  await page.waitForFunction(() => document.querySelectorAll('.rd-page [data-k]').length > 60, null, { timeout: 25000 })
+  await until(() => document.querySelectorAll('.rd-page [data-k]').length > 60, 25000)
   await page.screenshot({ path: 'shots/offline-page.png' })
   return `${await page.locator('.rd-page [data-k]').count()} words`
 })
@@ -82,6 +97,17 @@ await check('offline: its translation', async () => {
   await page.waitForSelector('[data-page="345"] .vs-tr', { timeout: 15000 })
   await page.waitForTimeout(800)
   await page.screenshot({ path: 'shots/offline-translation.png' })
+})
+await check('translation view: an ayah menu opens', async () => {
+  const more = page.locator('[data-page="345"] .vs-more').first()
+  try {
+    await more.click({ timeout: 5000 })
+  } catch (e) {
+    throw new Error(String(e).replace(/\s+/g, ' ').slice(0, 1500))
+  }
+  await page.waitForSelector('.pg-ayah', { timeout: 3000 })
+  await page.screenshot({ path: 'shots/offline-menu.png' })
+  await page.click('.pg-ayah [aria-label="Close"]')
 })
 await check('translation view: scrolling down turns the page in the address', async () => {
   await page.mouse.move(200, 500)
@@ -133,7 +159,7 @@ await check('offline: the downloaded surah plays', async () => {
     }
   })
   await page.click('.sv-row:nth-child(112) .sh-item')
-  await page.waitForFunction(() => window.__a && window.__a.currentTime > 0.5, null, { timeout: 20000 })
+  await until(() => window.__a && window.__a.currentTime > 0.5, 20000)
 })
 await browser.close()
 server.close()

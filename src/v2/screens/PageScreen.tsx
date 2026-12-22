@@ -21,7 +21,7 @@ import { TRANSLATIONS } from '../../mushaf/translations'
 import { Verses, versesOf } from '../Verses'
 import { TranslationView } from '../TranslationView'
 import { meaningOf } from '../offline'
-import { hizbOfPage, juzOfPage } from '../../mushaf/divisions'
+import { juzOfPage } from '../../mushaf/divisions'
 import '../reader.css'
 import { t, useLang } from '../words'
 import { usePlayTime } from '../playTime'
@@ -681,7 +681,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
             <b>{name}</b>
             <span>
               {(follows || ayahNow) && <i className="pg-live" />}
-              {partnerLines ? `Pages ${Math.min(page, partner)}–${Math.max(page, partner)}` : tv ? `${t('Page {n}', { n: page })} · ${t('Juz {n}', { n: juzOfPage(page) })} · ${t('Hizb {n}', { n: hizbOfPage(page) })}` : t('Page {n}', { n: shownPage })}
+              {partnerLines ? `Pages ${Math.min(page, partner)}–${Math.max(page, partner)}` : tv ? `${t('Page {n}', { n: page })} · ${t('Juz {n}', { n: juzOfPage(page) })}` : t('Page {n}', { n: shownPage })}
               {(follows || ayahNow) && !tv ? ` · ${player.now!.reciter.nameEn}` : ''}
             </span>
           </button>

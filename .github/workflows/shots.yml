@@ -24,14 +24,34 @@ jobs:
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium webkit
-      - name: Reading and listening with no internet
-        run: node scripts/offline-check.mjs
       - run: node scripts/shots.mjs
-        if: always()
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: shots
+          path: shots/
+          retention-days: 14
+  # The app with its real service worker and the network cut off.
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node scripts/offline-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-offline
           path: shots/
           retention-days: 14
   # Linux WebKit misplaces some Quran marks and ignores colour palettes; a Mac's does not have to.

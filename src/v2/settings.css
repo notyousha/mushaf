@@ -156,3 +156,7 @@
 .st-credits a {
   color: inherit;
 }
+/* Red is for removing; these only start or pause something. */
+.st-remove.st-do {
+  color: var(--ink);
+}

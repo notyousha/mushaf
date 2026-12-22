@@ -61,7 +61,7 @@ export function OfflineReading() {
         {all ? (
           <span className="st-ok" aria-hidden="true">✓</span>
         ) : (
-          <button className="st-remove press" disabled={busy} onClick={() => void saveTranslations()}>
+          <button className="st-remove st-do press" disabled={busy} onClick={() => void saveTranslations()}>
             {busy ? t('Saving') : t('Save all')}
           </button>
         )}
@@ -89,7 +89,7 @@ function Waiting({ byId }: { byId: Map<string, Reciter> }) {
           {q.paused ? t('Download paused') : t('Downloading')}
           <span className="st-sub">{t('{size} to go', { size: mb(q.bytes) })}</span>
         </span>
-        <button className="st-remove press" onClick={q.paused ? resumeDownloads : pauseDownloads}>
+        <button className="st-remove st-do press" onClick={q.paused ? resumeDownloads : pauseDownloads}>
           {q.paused ? t('Carry on') : t('Pause')}
         </button>
       </div>
@@ -99,7 +99,7 @@ function Waiting({ byId }: { byId: Map<string, Reciter> }) {
             {byId.get(id)?.nameEn ?? id}
             <span className="st-sub">{t('{n} surahs waiting', { n })}</span>
           </span>
-          <button className="st-remove press" onClick={() => stopAll(id)}>
+          <button className="st-remove st-do press" onClick={() => stopAll(id)}>
             {t('Stop')}
           </button>
         </div>

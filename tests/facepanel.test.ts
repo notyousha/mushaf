@@ -130,9 +130,8 @@ describe('the photo settings', () => {
      * deleted because the next reciter added without a portrait needs
      * somewhere to be named, and an empty set still fails him loudly.
      */
-    // 10 December 2026: no usable portrait found. Al-Zahrani's on Commons is a TV presenter of the same name,
-    // Al-Salimi's only photo has a microphone across his face, Al-Banna's is a small grainy press photo.
-    const FACELESS = new Set<string>(['salimi', 'zahrani', 'hani-rifai', 'banna-mujawwad'])
+    // 22 December 2026: the last four were given one (sources in docs/rebuild/LICENCES.md).
+    const FACELESS = new Set<string>()
     for (const r of individual) {
       expect(Boolean(r.photo), `${r.id} has no portrait and is not listed as faceless`)
         .toBe(!FACELESS.has(r.id))
