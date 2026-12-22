@@ -119,6 +119,8 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
   let frames: Float32Array[] = []
   let earlies: Float32Array[] = []
   let deeps: Float32Array[] = []
+  /** The session is closing: the engine fills the sound out with silence, which is not the reader's. */
+  let closing = false
   /** Silent frames up to now. */
   let rest = 0
   /** The end of the last word when sound after it was last called wrong. */
@@ -485,7 +487,7 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
       const prev = i ? ps[i - 1] : done
       if (!enough) {
         // Only what is plain is said this soon.
-        if (i && placed && prev!.w === p.w - 1 && !judged.has(p.a) && another(p, ps[i - 1], undefined) > o.hasty) {
+        if (i && placed && !closing && prev!.w === p.w - 1 && !judged.has(p.a) && another(p, ps[i - 1], undefined) > o.hasty) {
           judged.add(p.a)
           slipped.add(p.w)
           emit({ type: 'wrong', key: words[p.w].key, frame: p.b })
@@ -573,10 +575,12 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
         earlies.push(early.slice(f * V, (f + 1) * V))
         if (deep) deeps.push(deep.slice((f * deep.length) / n, ((f + 1) * deep.length) / n))
         step(lp)
-        rest = silent?.(f) ? rest + 1 : 0
+        rest = !closing && silent?.(f) ? rest + 1 : 0
       }
       settle(false)
     },
+    /** No more of the reader's voice will come, though what was still queued may. */
+    closing: () => void (closing = true),
     end: () => settle(true),
     path: () => path(true),
   }

@@ -84,6 +84,17 @@ describe('the second listener', () => {
     expect(stop('batasumilakan')).toEqual(['heard 1', 'heard 2', 'heard 3'])
     expect(stop('batasumilak')).toEqual(['heard 1', 'heard 2'])
   })
+  it('leaves the word the session closed on alone: the silence after it is not the reader\'s', () => {
+    const events: JudgeEvent[] = []
+    const j = createJudge(WORDS.map((w, i) => ({ key: `1:1:${i + 1}`, forms: [w] })), TOKENS, (e) => events.push(e))
+    for (const c of 'batasumi' + 'kmudtin') j.push(say(c), say(c), () => false)
+    j.closing()
+    const none = new Float32Array(V).fill(-9)
+    none[0] = -0.05
+    for (let i = 0; i < 13; i++) j.push(none, none, () => true)
+    j.end()
+    expect(events.filter((e) => e.type === 'wrong')).toEqual([])
+  })
   it('waits for the voice to stop before it calls what is not finished', () => {
     expect(stop('batasumi' + 'kmudtin', 2)).not.toContain('wrong 3')
   })

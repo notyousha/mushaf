@@ -84,6 +84,8 @@ export function createEars(real: InferenceBackend, reference: unknown) {
       }, { vowel })
       return mine
     },
+    /** The session is about to close: silence from here on is the engine's filling. */
+    closing: () => judge?.closing(),
     /** The session is over: decide what was still open. */
     close() {
       const j = judge

@@ -145,6 +145,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
   }
 
   async function close(s: TilawaSession) {
+    ears?.closing()
     await s.end().catch(() => {})
     ears?.close()
     s.dispose()
