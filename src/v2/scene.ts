@@ -287,7 +287,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       if (al < 0.02 || !s.corners) continue
       gl.depthMask(al > 0.45)
       gl.uniform1f(MU.uA, al)
-      gl.uniform3fv(MU.uC, FILL[n][day])
+      gl.uniform3fv(MU.uC, FILL[n][day ? 1 : 0])
       gl.bindBuffer(gl.ARRAY_BUFFER, s.solid)
       attr(mesh, 'aP', 3, 4, 0)
       attr(mesh, 'aS', 1, 4, 3)

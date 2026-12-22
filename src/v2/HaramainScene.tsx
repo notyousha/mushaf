@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { listener } from './listen'
 import { mountScene, type Scene } from './scene'
 import type { World } from './sceneGeometry'
@@ -30,7 +30,7 @@ export function HaramainScene({
   /** Lit by day or night regardless of the theme (a recording's own prayer time). */
   day?: boolean
   /** For a finger that drags the scene from one place to the next. */
-  handle?: RefObject<Scene | null>
+  handle?: MutableRefObject<Scene | null>
 }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)

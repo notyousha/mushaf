@@ -87,7 +87,7 @@ export function buildWorld(name: World, k = 1): { data: Float32Array; count: num
         if (e < 4) put(e & 1 ? w : -w, t * H, e & 2 ? D : -D, CREAM, 0.5, G.solid, 0, 0.8)
         else if (e < 6) put(rnd(-w, w), H, e === 4 ? D : -D, CREAM, 0.5, G.solid, 0, 0.8)
         else if (e < 8) put(e === 6 ? w : -w, H, rnd(-D, D), CREAM, 0.5, G.solid, 0, 0.8)
-        else { const f = e - 8, [x, z] = face(f, rnd(-1.02, 1.02), c() < 0.5 ? 0.09 : 0.03); put(x, z ? 0.03 + 0.06 * (c() < 0.5) : 0, z, MARBLE, 0.45, G.solid, 0, 0.8) } }],
+        else { const f = e - 8, [x, z] = face(f, rnd(-1.02, 1.02), c() < 0.5 ? 0.09 : 0.03); put(x, z ? 0.03 + 0.06 * Number(c() < 0.5) : 0, z, MARBLE, 0.45, G.solid, 0, 0.8) } }],
       // the hizam: ruled borders, four long panels to a face, strokes of gold between
       [0.24, () => { const f = (4 * c()) | 0, s = rnd(-1, 1), u = c()
         if (u < 0.3) return on(f, s, [1.42, 1.44, 1.6, 1.62][(4 * c()) | 0], GOLD, 0.85)
@@ -102,7 +102,7 @@ export function buildWorld(name: World, k = 1): { data: Float32Array; count: num
       // the pendants that run down the corner of the Black Stone
       [0.02, () => { const n = (5 * c()) | 0, t = rnd(-Math.PI / 2, Math.PI / 2), q = c() < 0.7 ? 1 : c(); const f = c() < 0.7 ? 0 : 3; on(f, (f ? -1 : 1) * (-1 + Math.cos(t) * 0.04 * q), 1.02 - n * 0.195 + Math.sin(t) * 0.062 * q, GOLD, 0.85) }],
       // the golden door, two leaves with their panels and ring
-      [0.05, () => { const y = rnd(0.13, 0.69), g = gap(y); if (c() < 0.3) return on(0, DX + (c() < 0.4 ? 0 : (c() < 0.5 ? -1 : 1) * g * 0.55), y, GOLD, 1, 0.01); if (c() < 0.25) return on(0, DX + rnd(-1, 1) * 0.19, c() < 0.5 ? 0.1 : 0.13, GOLD, 0.9, 0.02); on(0, DX + rnd(-1, 1) * g, y, GOLD, 0.55 + 0.35 * (Math.sin(y * 70) > 0), 0.01) }],
+      [0.05, () => { const y = rnd(0.13, 0.69), g = gap(y); if (c() < 0.3) return on(0, DX + (c() < 0.4 ? 0 : (c() < 0.5 ? -1 : 1) * g * 0.55), y, GOLD, 1, 0.01); if (c() < 0.25) return on(0, DX + rnd(-1, 1) * 0.19, c() < 0.5 ? 0.1 : 0.13, GOLD, 0.9, 0.02); on(0, DX + rnd(-1, 1) * g, y, GOLD, 0.55 + 0.35 * Number(Math.sin(y * 70) > 0), 0.01) }],
       [0.012, () => { const t = c() * TAU, r = 0.05 + 0.022 * c(), k = Math.cos(t) * r; put(-w - 0.012 + Math.max(0, k), 0.27 + Math.sin(t) * r * 1.15, D + 0.012 + Math.min(0, k), SILVER, 1, G.solid, 0, S) }],
       // Hijr Ismail curves out from the wall to the right of the door; the Mizab, the gold spout, is above it
       [0.05, () => { const t = rnd(-1.45, 1.45), u = c(), q = u < 0.45 ? 1 : u < 0.8 ? 0.9 : 1; put(w + 0.3 + 1.16 * q * Math.cos(t), u < 0.8 ? 0.25 : 0.25 * c(), 0.9 * q * Math.sin(t), MARBLE, u < 0.8 ? 0.6 : 0.3, G.solid, 0, 0.8) }],

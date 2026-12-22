@@ -22,7 +22,7 @@ export function Rings({ place, has, led, imam }: { place: Place; has: (year: num
     .filter((r) => has(r.year))
     .sort((a, b) => a.year - b.year)
   const n = years.length
-  const lastLed = led?.size ? years.findLastIndex((r) => led.has(r.year)) : -1
+  const lastLed = led?.size ? years.map((r) => led.has(r.year)).lastIndexOf(true) : -1
   const [picked, setPicked] = useState<number | null>(null)
   const sel = Math.min(n - 1, picked ?? (lastLed >= 0 ? lastLed : n - 1))
   const photos = usePhotos()

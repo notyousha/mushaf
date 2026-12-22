@@ -191,6 +191,24 @@ export function todayStrip(feed: Pick<Feed, 'recs' | 'weeks'> | null, c: City, n
   return { date, minute, slots, next }
 }
 
+/** How far through its month the moon is: 0 new, 0.5 full. Counted from the new moon of 6 January 2000, right to within a day. */
+export const moonPhase = (now = Date.now()) => ((((now - Date.UTC(2000, 0, 6, 18, 14)) / 86_400_000 / 29.530588853) % 1) + 1) % 1
+
+/** The light over the mosque now, from its own prayer times. */
+export function skyOf(date: string, minute: number, c: City): 'night' | 'dawn' | 'day' | 'dusk' {
+  const t = prayerTimes(date, c)
+  if (minute < t.fajr || minute >= t.isha) return 'night'
+  return minute < t.sunrise + 30 ? 'dawn' : minute < t.maghrib - 30 ? 'day' : 'dusk'
+}
+
+/** Seconds until a time of the Saudi day given in minutes. */
+export const secondsTo = (time: number, now = Date.now()) => time * 60 - ((Math.floor(now / 1000) + 3 * 3600) % 86_400)
+
+/** A Saudi clock time on this device's own clock, or null where they are the same. */
+export function localTime(time: number, offset = new Date().getTimezoneOffset()): string | null {
+  return offset === -180 ? null : hhmm((time - 180 - offset + 2 * 1440) % 1440)
+}
+
 // ——— Recordings as the player's prayers ———
 
 const surahName = (n: number) => surahMeta.find((m) => m.surah === n)?.nameEn ?? `Surah ${n}`

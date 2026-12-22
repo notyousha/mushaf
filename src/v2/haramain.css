@@ -994,6 +994,51 @@ a:hover > .hr-arch img {
   bottom: 0;
   opacity: 1;
 }
+/* The light over the mosque now, by its own prayer times. */
+.hs-sky {
+  position: absolute;
+  z-index: -2;
+  left: 50%;
+  top: -150px;
+  bottom: 0;
+  width: 100vw;
+  translate: -50% 0;
+  opacity: 0.8;
+  mask-image: linear-gradient(#000 45%, transparent 80%);
+}
+.hs-sky[data-sky='dawn'] {
+  background: linear-gradient(#16233a, #57401f 62%, transparent);
+}
+.hs-sky[data-sky='day'] {
+  background: linear-gradient(#143444, #14302f 60%, transparent);
+}
+.hs-sky[data-sky='dusk'] {
+  background: linear-gradient(#1b1f40, #54301f 62%, transparent);
+}
+html[data-v2-theme='light'] .hs-sky[data-sky='dawn'] {
+  background: linear-gradient(#e6e3e4, #fbdfae 62%, transparent);
+}
+html[data-v2-theme='light'] .hs-sky[data-sky='day'] {
+  background: linear-gradient(#d5e5ea, #f0efe2 60%, transparent);
+}
+html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
+  background: linear-gradient(#dfd9e6, #f8d5b4 62%, transparent);
+}
+.hs-moon {
+  position: absolute;
+  z-index: -2;
+  top: 6%;
+  inset-inline-start: 6%;
+  width: 34px;
+  color: color-mix(in srgb, var(--ink) 80%, var(--tint));
+}
+.hs-secs {
+  color: var(--tint);
+}
+.hs-secs span {
+  display: inline-block;
+  animation: rg-roll 0.35s var(--ease);
+}
 /* The ground rises behind the words, so they read whatever the scene is doing. */
 .hs-stage .hr-scene-hero::after {
   content: '';
@@ -1250,6 +1295,9 @@ a:hover > .hr-arch img {
   color: var(--tint);
   font-weight: 600;
 }
+.hs-arches .hs-here {
+  color: var(--ink-3);
+}
 .hs-arch-who {
   display: block;
   max-width: 100%;
@@ -1342,6 +1390,10 @@ a:hover > .hr-arch img {
   object-fit: cover;
   object-position: 50% 20%;
   mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+/* Keyed on its recording: a new one slides in while Home is open. */
+.hs-latest > * {
+  animation: hs-in 0.7s var(--ease) both;
 }
 .hs-livetile {
   color: #fff;

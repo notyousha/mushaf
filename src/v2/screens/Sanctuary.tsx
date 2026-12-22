@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type PointerEvent, type ReactNode } from 'react'
 import { surahSeconds } from '../../catalog/mosques'
 import { placeRoute } from '../people'
 import type { Reciter } from '../../catalog/types'
@@ -17,11 +17,15 @@ import {
   imamPhoto,
   isFriday,
   latestOf,
+  localTime,
+  moonPhase,
   passageOf,
   prayerTimes,
   profileOfReciter,
   recPrayers,
+  secondsTo,
   shortName,
+  skyOf,
   todayStrip,
   until,
   useHaramain,
@@ -96,7 +100,12 @@ export function Sanctuary({
   const lastBegan = [...strip.slots].reverse().find((x) => x.state === 'past')
   const sinceLast = lastBegan ? strip.minute - lastBegan.time : 99
   const scene = useRef<Scene | null>(null)
-  const drag = useDrag(world, onWorld, scene)
+  const pick = (w: World) => {
+    if (w !== world) navigator.vibrate?.(8)
+    onWorld(w)
+  }
+  const drag = useDrag(world, pick, scene)
+  const sky = skyOf(strip.date, strip.minute, city)
   const [rise] = useState(() => !risen)
   useEffect(() => {
     risen = true
@@ -112,6 +121,8 @@ export function Sanctuary({
   return (
     <div className={`hr hs${rise ? ' hs-rise' : ''}`} data-city={world} style={{ '--dir': 1 } as CSSProperties}>
       <section className="hs-stage hr-hero-scene" aria-label={isStudio ? 'Studio recordings' : `${CITY_NAME[city]} now`} {...drag}>
+        {!isStudio && <span className="hs-sky" data-sky={sky} aria-hidden="true" />}
+        {!isStudio && sky === 'night' && <Moon phase={moonPhase(now)} />}
         <HaramainScene
           world={world}
           place="hero"
@@ -125,7 +136,7 @@ export function Sanctuary({
             <div className="hr-toggle hs-toggle" role="radiogroup" aria-label="Recordings from">
               <span className="hr-thumb" aria-hidden="true" />
               {WORLDS.map((w) => (
-                <button key={w} role="radio" aria-checked={world === w} className={world === w ? 'on' : ''} onClick={() => onWorld(w)}>
+                <button key={w} role="radio" aria-checked={world === w} className={world === w ? 'on' : ''} onClick={() => pick(w)}>
                   {WORLD_NAME[w]}
                 </button>
               ))}
@@ -165,7 +176,7 @@ export function Sanctuary({
           </div>
           {!isStudio && (
             <p className="hs-now">
-              {strip.next.name} in {until(strip.next.wait)} · {hijriLabel(strip.date)}
+              {strip.next.name} in <Countdown wait={strip.next.wait} time={strip.slots.find((s) => s.state === 'next')?.time} /> · {hijriLabel(strip.date)}
             </p>
           )}
         </div>
@@ -200,6 +211,38 @@ export function Sanctuary({
   )
 }
 
+/** The wait for the next prayer; its last ten minutes are counted in seconds. */
+function Countdown({ wait, time }: { wait: number; time?: number }) {
+  const near = wait <= 10 && time != null
+  const [, tick] = useState(0)
+  useEffect(() => {
+    if (!near) return
+    const t = setInterval(() => tick((n) => n + 1), 1000)
+    return () => clearInterval(t)
+  }, [near])
+  if (!near) return <>{until(wait)}</>
+  const s = Math.max(0, secondsTo(time))
+  return (
+    <b className="hs-secs">
+      {[...`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`].map((d, i) => (
+        <span key={`${i}${d}`}>{d}</span>
+      ))}
+    </b>
+  )
+}
+
+/** Tonight's moon, lit as far as it really is (the northern hemisphere's way round). */
+function Moon({ phase }: { phase: number }) {
+  const waning = phase > 0.5
+  const p = waning ? 1 - phase : phase
+  return (
+    <svg className="hs-moon" viewBox="-11 -11 22 22" aria-hidden="true">
+      <circle r="10" fill="currentColor" opacity="0.1" />
+      <path d={`M0-10A10 10 0 0 1 0 10A${Math.abs(Math.cos(2 * Math.PI * p) * 10).toFixed(2)} 10 0 0 ${p < 0.25 ? 0 : 1} 0-10Z`} fill="currentColor" transform={waning ? 'scale(-1 1)' : undefined} />
+    </svg>
+  )
+}
+
 /** The reciters of the studio tab: Home's own six first, then the imams of the two mosques, then everyone else. */
 function studioOf(reciters: Reciter[]): Reciter[] {
   const rank = (r: Reciter) => {
@@ -229,11 +272,13 @@ function Hear({ on, heard, player, onClick, title, sub }: { on: boolean; heard: 
  * A finger drawn sideways across the scene carries its points towards the next place and lets them go there, or
  * back. Vertical movement stays the page's.
  */
-function useDrag(world: World, onWorld: (w: World) => void, scene: React.RefObject<Scene | null>) {
+function useDrag(world: World, onWorld: (w: World) => void, scene: MutableRefObject<Scene | null>) {
   const at = useRef<{ x: number; y: number; to: World | null; k: number } | null>(null)
-  const end = () => {
+  const end = (e: PointerEvent<HTMLElement>) => {
     const d = at.current
     at.current = null
+    // A plain touch on the scene sends one ring of light out over the floor.
+    if (d && !d.to && e.type === 'pointerup') scene.current?.ring()
     if (!d?.to) return
     const there = d.k > 0.22
     scene.current?.drop(there)
@@ -314,6 +359,7 @@ function Arches({ city, slots, player }: { city: City; slots: Slot[]; player: Pl
               </span>
               <b>{s.name}</b>
               <span className="hs-num">{s.state === 'next' ? `in ${until(s.wait)}` : hhmm(s.time)}</span>
+              {localTime(s.time) && <span className="hs-num hs-here">{localTime(s.time)} here</span>}
               <span className="hs-arch-who">{im ? shortName(im) : 'Not announced'}</span>
             </>
           )

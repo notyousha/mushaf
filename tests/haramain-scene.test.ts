@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FPS, bytesFor, fft, measure, tagLength } from '../src/v2/listen'
+import { localTime, moonPhase, secondsTo, skyOf } from '../src/v2/haramain'
 import { DOMEP, G, STRIDE, body, buildWorld, prayerPulse, type World } from '../src/v2/sceneGeometry'
 
 const WORLDS: World[] = ['mk', 'md', 'st']
@@ -96,5 +97,23 @@ describe('the prayer pulse', () => {
     const far = Math.max(...[0, 1, 2, 3].map((t) => prayerPulse(9, 99, t)))
     expect(near).toBeGreaterThan(far)
     expect(prayerPulse(200, 0.5, 0)).toBe(1)
+  })
+})
+
+describe('the sky over the scene', () => {
+  it('knows the moon: new on 9 December 2026, full on 24 December', () => {
+    const near = (a: number, b: number) => Math.min(Math.abs(a - b), 1 - Math.abs(a - b))
+    expect(near(moonPhase(Date.UTC(2026, 11, 9, 1)), 0)).toBeLessThan(0.035)
+    expect(near(moonPhase(Date.UTC(2026, 11, 24, 1)), 0.5)).toBeLessThan(0.035)
+  })
+  it('follows the prayer times of the day', () => {
+    expect([60, 400, 720, 1060, 1300].map((m) => skyOf('2026-12-21', m, 'mk'))).toEqual(['night', 'dawn', 'day', 'dusk', 'night'])
+  })
+  it('counts seconds in Saudi time, and names the time here', () => {
+    // 15:00:30 UTC is 18:00:30 in Saudi Arabia.
+    expect(secondsTo(18 * 60 + 5, Date.UTC(2026, 11, 21, 15, 0, 30))).toBe(270)
+    expect(localTime(17 * 60 + 40, 300)).toBe('09:40')
+    expect(localTime(60, 300)).toBe('17:00')
+    expect(localTime(60, -180)).toBeNull()
   })
 })
