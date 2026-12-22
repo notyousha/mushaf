@@ -58,7 +58,7 @@ export function createEars(real: InferenceBackend, reference: unknown) {
       const index = new Map(words.map((w, i) => [w.key, i]))
       const mine: Place = { at: (k) => index.get(k) ?? -1, last: -1, heard: new Set(), failed: false }
       place = mine
-      const say = (kind: 'omitted' | 'harakat', status: 'confirmed' | 'resolved', key: string, frame: number, expected?: string, observed?: string) =>
+      const say = (kind: 'omitted' | 'harakat' | 'wrong', status: 'confirmed' | 'resolved', key: string, frame: number, expected?: string, observed?: string) =>
         post({ type: 'mistake', id: `${session}-${kind}-${key}`, status, kind, key, confidence: 1, timeMs: frame * 40, expected, observed })
       judge = createJudge(words, tokens, (e) => {
         if (e.type === 'at') {
@@ -68,12 +68,13 @@ export function createEars(real: InferenceBackend, reference: unknown) {
         if (e.type === 'heard') {
           mine.heard.add(mine.at(e.key))
           post({ type: 'heard', key: e.key })
-        }
-        else if (e.type === 'skipped') say('omitted', 'confirmed', e.key, e.frame)
+        } else if (e.type === 'skipped') say('omitted', 'confirmed', e.key, e.frame)
+        else if (e.type === 'wrong') say('wrong', 'confirmed', e.key, e.frame)
         else if (e.type === 'vowel') say('harakat', 'confirmed', e.key, e.frame, e.expected, e.observed)
         else {
           say('omitted', 'resolved', e.key, e.frame)
           say('harakat', 'resolved', e.key, e.frame)
+          say('wrong', 'resolved', e.key, e.frame)
         }
       })
       return mine

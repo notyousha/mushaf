@@ -99,7 +99,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
     const g = ++gen
     // A session being closed may still settle mistakes, which are worth keeping; its positions would pull the bubble back.
     const stray = new Set<string>()
-    let shown = -1
+    let shown = -Infinity
     const place = ears?.open(p, g, post, (key) => {
       if (!place || session !== s) return
       stray.clear()

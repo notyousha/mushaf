@@ -18,6 +18,8 @@ export type JudgeEvent =
   /** Where the reader is now, new word or an old one read again. */
   | { type: 'at'; key: string; frame: number }
   | { type: 'skipped'; key: string; frame: number }
+  /** Another word was said in its place. */
+  | { type: 'wrong'; key: string; frame: number }
   /** A word reported skipped, or slipped on, that was gone back to and read well. */
   | { type: 'read'; key: string; frame: number }
   | { type: 'vowel'; key: string; frame: number; expected: string; observed: string; sure: number }
@@ -42,12 +44,21 @@ export const JUDGE = {
   patience: 14,
   /** How much better the place must explain the sound than any other place does. */
   margin: 5,
+  /** The same for showing the place before a word has ended, from the sounds so far. */
+  spot: 6,
   /**
    * How sure a changed vowel is, from how much better it explains the sound than the written one does, by the model's
    * last layer and by an early one; over 0 is called. The last layer alone, when it is plain; or the early one, when
    * the last does not object (it smooths a slip towards the words it learnt).
    */
   sure: (last: number, early: number) => Math.max(last - 1.6, Math.min(last + 1.5, early - 5)),
+  /**
+   * How sure another word was said: from how badly the word fits the last layer (per sound), how far the early layer's
+   * hearing is from it (as a share of the word, and in all), and the last layer's; over 0 is called. Fitted on words
+   * read rightly by nine reciters and by learners, against words swapped for others (RECITE_JUDGE.md).
+   */
+  wrong: (fit: number, share: number, early: number, late: number) => 0.61 * fit + 6.2 * share + 0.26 * early + 1.73 * late - 6.95,
+  debugWord: undefined as undefined | ((key: string, x: number[]) => void),
   /** For the bench: every word asked about, called or not. */
   debug: undefined as undefined | ((key: string, form: string, seen: string, x: number, y: number) => void),
 }
@@ -259,6 +270,49 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
     return add(s[n - 1], s[n - 2])
   }
 
+  /** What a layer heard in frames a to b, freely: its likeliest sound frame by frame. */
+  function said(layer: Float32Array[], a: number, b: number): string {
+    let out = ''
+    let last = 0
+    for (let f = a; f <= b; f++) {
+      const lp = layer[f - base]
+      let m = 0
+      for (let k = 1; k < V; k++) if (lp[k] > lp[m]) m = k
+      if (m && m !== last && m !== BAR) out += tokens[m - 1]
+      last = m
+    }
+    return out
+  }
+
+  /**
+   * Whether another word was said in this one's place. The model's last layer leans to the text it learnt and may write
+   * the right word over a wrong one; an early layer is rougher but says what it heard. So both are asked: how badly the
+   * word fits the sound, and how far what each layer heard, up to the neighbours, is from it.
+   */
+  function another(p: Piece, before: Piece | undefined, after: Piece | undefined): boolean {
+    const a = Math.max(base, p.a - 1, before ? before.b + 1 : base)
+    const b = Math.min(t - 1, p.b + 2, after ? after.a - 1 : t - 1)
+    if (b - a < 2) return false
+    const from = Math.max(base, before ? before.b + 1 : a - 4)
+    const to = Math.min(t - 1, after ? after.a - 1 : b + 4)
+    const ask = (layer: Float32Array[]) => {
+      let right = NONE
+      let form = ''
+      for (const f of words[p.w].forms) {
+        const s = fits(layer, [...f].map(id), a, b)
+        if (s > right) (right = s), (form = f)
+      }
+      return { right, form, off: distance(form, said(layer, from, to)) }
+    }
+    const late = ask(frames)
+    const early = ask(earlies)
+    let free = 0
+    for (let f = a; f <= b; f++) free += Math.max(...frames[f - base])
+    const x = [(free - late.right) / late.form.length, early.off / weigh(late.form), early.off, late.off]
+    o.debugWord?.(words[p.w].key, x)
+    return o.wrong(x[0], x[1], x[2], x[3]) > 0
+  }
+
   function vowels(p: Piece, before: Piece | undefined, after: Piece | undefined) {
     const w = words[p.w]
     // A little of the silence either side, never a neighbour's sound.
@@ -297,7 +351,7 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
   }
 
   /** Whether some place outside words a to b explains the sound so far nearly as well as the best one does. */
-  function rivalled(a: number, b: number): boolean {
+  function rivalled(a: number, b: number, margin: number): boolean {
     let top = NONE
     let other = NONE
     for (let w = wasLo; w <= wasHi; w++) {
@@ -306,7 +360,18 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
       if (v > top) top = v
       if ((w < a || w > b) && v > other) other = v
     }
-    return other > top - o.margin
+    return other > top - margin
+  }
+
+  /** The word being said now, once the sounds so far fit nowhere else in the passage and are not mere noise; or -1. */
+  function spot(ps: Piece[]): number {
+    let top = NONE
+    let at = -1
+    for (let w = wasLo; w <= wasHi; w++) for (const c of chains[w]) for (const x of c.s) if (x > top) (top = x), (at = w)
+    for (let w = wasLo; w <= wasHi; w++) if (Math.max(end[w], gap[w]) > top) (top = Math.max(end[w], gap[w])), (at = w)
+    // Whole words found in two places differ only by how the voice came in: the next sounds must say more.
+    const margin = ps.length && elsewhere(ps, 0) ? 2 * o.spot : o.spot
+    return at >= 0 && top - lead > o.spot && !rivalled(Math.min(ps[0]?.w ?? at, at), at + 1, margin) ? at : -1
   }
 
   function settle(final: boolean) {
@@ -334,7 +399,7 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
       let follows = 0
       while (follows < run && ps[i + follows + 1]?.w === p.w + follows + 1) follows++
       if (follows < run) break
-      if (turned && !final && (elsewhere(ps, i) || rivalled(p.w, ps[ps.length - 1].w + 3))) break
+      if (turned && !final && (rivalled(p.w, ps[ps.length - 1].w + 3, o.margin) || (elsewhere(ps, i) && rivalled(p.w, ps[ps.length - 1].w + 3, 2 * o.spot)))) break
       if (!placed) {
         placed = true
         lead = NONE
@@ -355,10 +420,17 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
       const beside = ps[i - 1]?.w === p.w - 1 || ps[i + 1]?.w === p.w + 1
       if (beside && !judged.has(p.a) && i) {
         judged.add(p.a)
-        vowels(p, ps[i - 1], ps[i + 1])
+        if (another(p, ps[i - 1], ps[i + 1])) {
+          slipped.add(p.w)
+          emit({ type: 'wrong', key: words[p.w].key, frame: p.b })
+        } else vowels(p, ps[i - 1], ps[i + 1])
       }
       kept = i
       now = p
+    }
+    if (!placed && !final) {
+      const w = spot(ps)
+      if (w >= 0) emit({ type: 'at', key: words[w].key, frame: t - 1 })
     }
     if (now && now.b > atFrame) {
       atFrame = now.b
@@ -396,6 +468,26 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
 export type Judge = ReturnType<typeof createJudge>
 
 const add = (a: number, b: number) => (a > b ? a + Math.log1p(Math.exp(b - a)) : b > NONE / 2 ? b + Math.log1p(Math.exp(a - b)) : a)
+
+/** Consonants learners bring close, which count for less than two unlike ones. */
+const CLOSE = ['سص', 'تط', 'دض', 'ذظ', 'كق', 'هح', 'زذ', 'ثس', 'ءع', 'ضظ']
+const VOWELLED = 'aiuAIU'
+const weight = (c: string) => (VOWELLED.includes(c) ? 0.4 : 1)
+const weigh = (s: string) => [...s].reduce((n, c) => n + weight(c), 0)
+/** How far a word is from the nearest stretch of what was heard: sounds missing, put in or changed. */
+export function distance(word: string, heard: string): number {
+  const a = word.replace(/ں/g, 'ن')
+  const b = heard.replace(/ں/g, 'ن')
+  const swap = (x: string, y: string) =>
+    x === y ? 0 : VOWELLED.includes(x) && VOWELLED.includes(y) ? 0.5 : CLOSE.some((c) => c.includes(x) && c.includes(y)) ? 0.7 : 1
+  let d: number[] = new Array(b.length + 1).fill(0)
+  for (const x of a) {
+    const q = [d[0] + weight(x)]
+    for (let j = 0; j < b.length; j++) q.push(Math.min(d[j + 1] + weight(x), q[j] + weight(b[j]), d[j] + swap(x, b[j])))
+    d = q
+  }
+  return Math.min(...d)
+}
 
 /** The word with one short vowel changed, or one inside it dropped. */
 export function slips(form: string): string[] {

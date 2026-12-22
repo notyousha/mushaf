@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createJudge, type JudgeEvent } from '../src/recite/judge'
+import { createJudge, distance, type JudgeEvent } from '../src/recite/judge'
 
 /** The second listener on made-up sound: each phoneme held two frames, a blank between, every other sound very unlikely. */
 const TOKENS = 'aiubtsnmlkd|'
@@ -11,7 +11,7 @@ const say = (text: string) => {
   return new Float32Array(out)
 }
 const WORDS = ['bata', 'sumi', 'lakan', 'dubil', 'nasum', 'kitab']
-const listen = (text: string) => {
+const listen = (text: string, early = text) => {
   const events: JudgeEvent[] = []
   const j = createJudge(
     WORDS.map((w, i) => ({ key: `1:1:${i + 1}`, forms: [w] })),
@@ -19,7 +19,7 @@ const listen = (text: string) => {
     (e) => events.push(e),
   )
   const lp = say(text)
-  j.push(lp, lp)
+  j.push(lp, say(early))
   j.end()
   return (t: JudgeEvent['type']) => events.filter((e) => e.type === t).map((e) => e.key.slice(4))
 }
@@ -73,5 +73,24 @@ describe('the second listener', () => {
     const e = again('bata sumi lakan dubil nasum bata sumi lakan kitab')
     expect(e.filter((x) => x.type === 'heard').map((x) => x.key.slice(2))).toEqual(['1:1', '1:2', '1:3', '1:4', '1:5', '2:1', '2:2', '2:3', '2:4'])
     expect(e.filter((x) => x.type === 'skipped')).toEqual([])
+  })
+  it('shows the place as soon as nothing else fits, before the next word', () => {
+    const e = again('bata sumi lakan mudik salat')
+    const at = e.find((x) => x.type === 'at')!
+    expect(at.key).toMatch(/^1:3:/)
+    expect(at.after).toBeLessThanOrEqual('batasumilakanmudik'.length)
+  })
+})
+
+describe('another word in a word’s place', () => {
+  it('calls it from the layer that hears roughly but does not put the written word in', () => {
+    const on = listen('batasumilakibdubilnasumkitab', 'batasumbudubdubilnasumkitab')
+    expect(on('wrong')).toEqual(['3'])
+    expect(on('skipped')).toEqual([])
+  })
+  it('measures how far what was heard is from the word, wherever in it the word lies', () => {
+    expect(distance('kitab', 'lakitabun')).toBe(0)
+    expect(distance('kitab', 'katab')).toBe(0.5)
+    expect(distance('kitab', '')).toBeCloseTo(3.8)
   })
 })

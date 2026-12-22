@@ -155,6 +155,18 @@ describe.skipIf(!runs.length)('real engine on page 604, three surahs back to bac
     // Once or twice: the engine and the second listener may each find it.
     expect([...new Set(r.mistakes.map((m) => m.key))]).toEqual(['112:3:2'])
   })
+
+  // The same word with another of his, ٱلصَّمَدُ from the ayah before, in its place.
+  it.runIf(runs.includes('husary-604.f32'))('marks a word that was said wrong', { timeout: 10 * 60_000 }, async () => {
+    const engine = await loadEngine()
+    const b = readFileSync(join(AUDIO, 'husary-604.f32'))
+    const pcm = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4)
+    const at = (a: number, z: number) => pcm.subarray(a * 16000, z * 16000)
+    const swapped = new Float32Array([...at(0, 19.7), ...at(15.1, 16.5), ...at(20.7, 40)])
+    const r = await listen(engine, 'husary, 112:3:2 swapped', swapped, 20)
+    console.log(JSON.stringify(r))
+    expect([...new Set(r.mistakes.map((m) => m.key))]).toEqual(['112:3:2'])
+  })
 })
 
 /*
