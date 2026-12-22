@@ -22,6 +22,26 @@ by splicing. The passage is known, as in the app.
 
 Husary's page 604 with 112:3:2 cut out is flagged on that word alone, through the worker's own code (`tests/recite-real.test.ts`).
 
+## Places that sound alike (22 December, the owner's report)
+
+"O you who believe" opens many ayahs. The engine took the first place that fitted (starting at 49:11 it showed 2:196, then
+49:6) and the words between were marked. Now nothing is shown until the words heard could be nowhere else in the passage:
+
+- The reader may start at any word of the page and the two after it. The judge waits for the word that tells the places apart.
+- The engine's position, and its wrong or added words, are believed only near the place the judge has found, or after 8 different
+  words in a row in another surah (16 inside the passage) with the judge hearing nothing.
+- Words left out are called by the judge alone. A page word is not marked only because it was not heard.
+
+| Started at any ayah, not the top | Before | After |
+| --- | --- | --- |
+| Right place first | 207 of 419 | 419 of 419 |
+| Wrong place first | 60 | 0 |
+| No place found | 152 | 0 |
+| Words marked wrongly | 154 | 0 |
+| Time to the first word shown (median, nine in ten) | 2.9 s, 5.8 s | 2.2 s, 4.2 s |
+
+The other figures above are unchanged. A leap to a later ayah is found in 103 of 115 (81 before).
+
 ## What it does not do
 
 - Most changed vowels are missed, the ending ones above all: a reader who stops drops them, and the model leans to the

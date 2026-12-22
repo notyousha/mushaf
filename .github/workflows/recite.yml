@@ -42,6 +42,9 @@ jobs:
             ffmpeg -loglevel error -y -i "concat:$RUNNER_TEMP/audio/$id-112.mp3|$RUNNER_TEMP/audio/$id-113.mp3|$RUNNER_TEMP/audio/$id-114.mp3" \
               -ac 1 -ar 16000 -f f32le "$RUNNER_TEMP/audio/$id-604.f32"
           done
+          # 49:11 alone: its opening words are 49:6's too.
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/audio/r.mp3" https://everyayah.com/data/Alafasy_128kbps/049011.mp3
+          ffmpeg -loglevel error -y -t 32 -i "$RUNNER_TEMP/audio/r.mp3" -ac 1 -ar 16000 -f f32le "$RUNNER_TEMP/audio/afasy-49-11.f32"
       - name: Listen
         env:
           RECITE_AUDIO: ${{ runner.temp }}/audio

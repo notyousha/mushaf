@@ -7,6 +7,17 @@ import type { Passage } from './follow'
 type Ref = { ayahs: Parameters<typeof formsOf>[0][]; inventory: { vocab: { char: string }[] } }
 type Run = InferenceBackend['run']
 
+/** What the second listener knows of where the reader is in the passage. */
+export type Place = {
+  /** A word's place in the passage, or -1 outside it. */
+  at: (key: string) => number
+  /** The place of the last word it heard; -1 until it is sure where the reader is. */
+  last: number
+  heard: Set<number>
+  /** It has failed: the engine is on its own. */
+  failed: boolean
+}
+
 /**
  * The second listener's place in the worker: it hears the model's sound probabilities as the engine asks for them, so
  * the model runs once for both. `backend` goes to the engine in place of the real one.
@@ -19,6 +30,7 @@ export function createEars(real: InferenceBackend, reference: unknown) {
     .join('')
   const ayahs = new Map(ref.ayahs.map((x) => [`${x.s}:${x.a}`, x]))
   let judge: Judge | null = null
+  let place: Place | null = null
   const run: Run = async (feeds) => {
     const out = await real.run(feeds)
     const last = out.log_probs?.data
@@ -30,22 +42,33 @@ export function createEars(real: InferenceBackend, reference: unknown) {
       } catch (err) {
         console.error('judge', err)
         judge = null
+        if (place) place.failed = true
       }
     return out
   }
   return {
     backend: { name: real.name, run, release: () => real.release() } satisfies InferenceBackend,
-    /** Follow a passage from here on. `session` keeps its findings' ids apart from another session's. */
-    open(p: Passage, session: number, post: (e: ReciteEvent) => void) {
+    /** Follow a passage from here on; `moved` is told each word the reader reaches. `session` keeps its findings' ids apart from another session's. */
+    open(p: Passage, session: number, post: (e: ReciteEvent) => void, moved: (key: string) => void): Place {
       const words: JudgeWord[] = []
       for (let a = p.fromAyah; a <= p.toAyah; a++) {
         const x = ayahs.get(`${p.surah}:${a}`)
         if (x) formsOf(x).forEach((forms, i) => words.push({ key: toKey({ surah: p.surah, ayah: a, word: i + 1 })!, forms }))
       }
+      const index = new Map(words.map((w, i) => [w.key, i]))
+      const mine: Place = { at: (k) => index.get(k) ?? -1, last: -1, heard: new Set(), failed: false }
+      place = mine
       const say = (kind: 'omitted' | 'harakat', status: 'confirmed' | 'resolved', key: string, frame: number, expected?: string, observed?: string) =>
         post({ type: 'mistake', id: `${session}-${kind}-${key}`, status, kind, key, confidence: 1, timeMs: frame * 40, expected, observed })
       judge = createJudge(words, tokens, (e) => {
-        if (e.type === 'heard') post({ type: 'heard', key: e.key })
+        if (e.type === 'at') {
+          mine.last = mine.at(e.key)
+          return moved(e.key)
+        }
+        if (e.type === 'heard') {
+          mine.heard.add(mine.at(e.key))
+          post({ type: 'heard', key: e.key })
+        }
         else if (e.type === 'skipped') say('omitted', 'confirmed', e.key, e.frame)
         else if (e.type === 'vowel') say('harakat', 'confirmed', e.key, e.frame, e.expected, e.observed)
         else {
@@ -53,6 +76,7 @@ export function createEars(real: InferenceBackend, reference: unknown) {
           say('harakat', 'resolved', e.key, e.frame)
         }
       })
+      return mine
     },
     /** The session is over: decide what was still open. */
     close() {

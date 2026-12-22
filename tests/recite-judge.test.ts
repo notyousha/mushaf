@@ -44,4 +44,34 @@ describe('the second listener', () => {
   it('does not turn the page red for one familiar word far ahead', () => {
     expect(listen('bata' + 'tmdltmdl' + 'kitab')('skipped')).toEqual([])
   })
+
+  /** Three ayahs that open alike ("O you who believe"), read from the third, as from a page. */
+  const again = (text: string) => {
+    const events: (JudgeEvent & { after: number })[] = []
+    const ayahs = ['bata sumi lakan dubil nasum', 'bata sumi lakan kitab', 'bata sumi lakan mudik salat']
+    let after = 0
+    const j = createJudge(
+      ayahs.flatMap((a, n) => a.split(' ').map((w, i) => ({ key: `1:${n + 1}:${i + 1}`, forms: [w] }))),
+      TOKENS,
+      (e) => events.push({ ...e, after }),
+    )
+    for (const c of text.replace(/ /g, '')) {
+      after++
+      const lp = say(c)
+      j.push(lp, lp)
+    }
+    j.end()
+    return events
+  }
+  it('waits, when the words heard open several ayahs, for the word that tells them apart', () => {
+    const e = again('bata sumi lakan mudik salat')
+    expect(e.filter((x) => x.type === 'heard').map((x) => x.key.slice(2))).toEqual(['3:1', '3:2', '3:3', '3:4', '3:5'])
+    expect(e.filter((x) => x.type === 'skipped')).toEqual([])
+    expect(e[0].after).toBeGreaterThan('batasumilakan'.length)
+  })
+  it('goes on to the next ayah that opens alike without waiting or marking', () => {
+    const e = again('bata sumi lakan dubil nasum bata sumi lakan kitab')
+    expect(e.filter((x) => x.type === 'heard').map((x) => x.key.slice(2))).toEqual(['1:1', '1:2', '1:3', '1:4', '1:5', '2:1', '2:2', '2:3', '2:4'])
+    expect(e.filter((x) => x.type === 'skipped')).toEqual([])
+  })
 })

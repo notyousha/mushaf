@@ -15,6 +15,8 @@ export type JudgeWord = {
 }
 export type JudgeEvent =
   | { type: 'heard'; key: string; frame: number }
+  /** Where the reader is now, new word or an old one read again. */
+  | { type: 'at'; key: string; frame: number }
   | { type: 'skipped'; key: string; frame: number }
   /** A word reported skipped, or slipped on, that was gone back to and read well. */
   | { type: 'read'; key: string; frame: number }
@@ -31,6 +33,15 @@ export const JUDGE = {
   /** A gap of more words than this waits for `proof` words heard in order after it. */
   leap: 2,
   proof: 3,
+  /** The most a leap can cost, however far: a reader may turn to another ayah altogether. */
+  far: 30,
+  /** Price of starting at the head of an ayah other than the first, and in the middle of one. */
+  startAyah: 3,
+  startInside: 9,
+  /** Words heard before a place whose words are repeated elsewhere is taken without further proof. */
+  patience: 14,
+  /** How much better the place must explain the sound than any other place does. */
+  margin: 5,
   /**
    * How sure a changed vowel is, from how much better it explains the sound than the written one does, by the model's
    * last layer and by an early one; over 0 is called. The last layer alone, when it is plain; or the early one, when
@@ -46,7 +57,9 @@ const VOWELS = 'aiu'
 const NONE = -1e9
 /** Words before and after the best one that are kept in play. */
 const BEHIND = 60
-const AHEAD = 28
+const AHEAD = 100
+/** Before the first place is found, this much of the passage is listened for at once: the page and the next. */
+const OPENING = 420
 
 type Chain = { word: number; ids: Int8Array; /** score and start frame per state: 2k is the blank before phone k, 2k+1 the phone */ s: Float64Array; at: Int32Array }
 type Row = { from: number; /** start frame of the word ending here, best exit's end frame, and where an entry came from */ endStart: Int32Array; exitEnd: Int32Array; src: Int32Array }
@@ -82,6 +95,23 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
   const judged = new Set<number>()
   const slipped = new Set<number>()
   let done: Piece | null = null
+  /** Whether the reader's place has been found; until then they may be at any word. */
+  let placed = false
+  let atFrame = -1
+  let wasLo = 0
+  let wasHi = -1
+  const heads = words.map((w) => w.key.endsWith(':1'))
+  const sounds = words.map((w) => new Set(w.forms))
+  const alike = (a: number, b: number) => words[a].forms.some((f) => sounds[b].has(f))
+  /** Whether the words read from ps[i] on could as well be somewhere else in the passage. */
+  function elsewhere(ps: Piece[], i: number): boolean {
+    const p = ps[i]
+    const after = ps.slice(i, i + o.patience)
+    if (after.length === o.patience) return false
+    for (let v = wasLo; v <= wasHi; v++) if (v !== p.w && after.every((q) => v + q.w - p.w >= 0 && v + q.w - p.w < W && alike(q.w, v + q.w - p.w))) return true
+    return false
+  }
+  const range = () => (placed ? [Math.max(0, best - BEHIND), Math.min(W - 1, best + AHEAD)] : [0, Math.min(W - 1, OPENING)])
 
   const exitScore = new Float64Array(W)
   const exitEnd = new Int32Array(W)
@@ -89,8 +119,15 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
   const src = new Int32Array(W)
 
   function step(lp: Float32Array) {
-    const lo = Math.max(0, best - BEHIND)
-    const hi = Math.min(W - 1, best + AHEAD)
+    const [lo, hi] = range()
+    // A word that left the window keeps no old score to come back with.
+    for (let w = wasLo; w <= wasHi; w++)
+      if (w < lo || w > hi) {
+        gap[w] = end[w] = NONE
+        for (const c of chains[w]) c.s.fill(NONE)
+      }
+    wasLo = lo
+    wasHi = hi
     let top = NONE
     for (let k = 0; k < V; k++) if (lp[k] > top) top = lp[k]
     const quiet = Math.max(lp[0], lp[BAR], top - o.noise)
@@ -109,15 +146,21 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
     }
     let run = lead - o.skip + o.skipMore
     let runAt = -1
+    let far = NONE
+    let farAt = -1
     for (let w = lo; w <= hi; w++) {
       // Leaving out: the best exit two or more words back.
       if (w - 2 >= lo && exitScore[w - 2] - o.skip > run - o.skipMore) (run = exitScore[w - 2] - o.skip), (runAt = w - 2)
       else run -= o.skipMore
       if (w && run > enter[w]) (enter[w] = run), (src[w] = runAt)
+      if (w - 2 >= lo && exitScore[w - 2] - o.far > far) (far = exitScore[w - 2] - o.far), (farAt = w - 2)
+      if (far > enter[w]) (enter[w] = far), (src[w] = farAt)
+      const open = placed ? NONE : lead - (heads[w] ? o.startAyah : o.startInside)
+      if (w && open > enter[w]) (enter[w] = open), (src[w] = -1)
       const next = w ? (w - 1 >= lo ? exitScore[w - 1] : NONE) : lead
       if (next > enter[w]) (enter[w] = next), (src[w] = w - 1)
     }
-    lead += quiet
+    if (lead > NONE / 2) lead += quiet
     const nextEnd = new Float64Array(W).fill(NONE)
     const nextStart = new Int32Array(W)
     let bestScore = lead
@@ -165,13 +208,13 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
     let b = 0
     let top = lead
     // The word in progress is left out: only words that have ended are read back.
-    for (let i = Math.max(0, best - BEHIND); i <= Math.min(W - 1, best + AHEAD); i++) {
+    for (let i = wasLo; i <= wasHi; i++) {
       if (gap[i] > top) (top = gap[i]), (w = i), (b = gapEnd[i])
       if (end[i] > top) (top = end[i]), (w = i), (b = t - 1)
     }
     let inside = -1
     if (!final)
-      for (let i = Math.max(0, best - BEHIND); i <= Math.min(W - 1, best + AHEAD); i++)
+      for (let i = wasLo; i <= wasHi; i++)
         for (const c of chains[i]) for (let k = 0; k < c.s.length; k++) if (c.s[k] > top) (top = c.s[k]), (w = i), (inside = c.at[k])
     const out: Piece[] = []
     if (inside >= base) {
@@ -253,6 +296,19 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
     } else if (slipped.delete(p.w)) emit({ type: 'read', key: w.key, frame: p.b })
   }
 
+  /** Whether some place outside words a to b explains the sound so far nearly as well as the best one does. */
+  function rivalled(a: number, b: number): boolean {
+    let top = NONE
+    let other = NONE
+    for (let w = wasLo; w <= wasHi; w++) {
+      let v = Math.max(gap[w], end[w])
+      for (const c of chains[w]) for (const x of c.s) if (x > v) v = x
+      if (v > top) top = v
+      if ((w < a || w > b) && v > other) other = v
+    }
+    return other > top - o.margin
+  }
+
   function settle(final: boolean) {
     const ps = path(final)
     if (done) {
@@ -260,20 +316,29 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
       if (i > 0) ps.splice(0, i)
     }
     let kept = 0
+    let now: Piece | null = null
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i]
       const enough = final || ps.length - 1 - i >= o.after
       if (!enough) break
       const prev = i ? ps[i - 1] : done
-      const from = prev ? prev.w + 1 : p.w <= 3 ? 0 : p.w
+      const from = prev ? prev.w + 1 : p.w <= 3 && !heads[p.w] ? 0 : p.w
       const gone = p.w - from
       // A long leap needs more proof: other words, or talk, can sound like one word further on, so the next ones must
       // be heard in order too. Until they are, this and all after it wait.
       // So does a gap before the first word heard: the Basmala said before a surah can sound like its second word.
+      // And the Quran repeats itself ("O you who believe" opens many an ayah): where the first words heard are found
+      // elsewhere in the passage too, nothing is said until the words that tell the places apart.
+      const turned = !prev || gone > o.leap || p.w < prev.w - 6
       const run = gone > o.leap || (gone > 0 && !prev) ? o.proof : 0
       let follows = 0
       while (follows < run && ps[i + follows + 1]?.w === p.w + follows + 1) follows++
       if (follows < run) break
+      if (turned && !final && (elsewhere(ps, i) || rivalled(p.w, ps[ps.length - 1].w + 3))) break
+      if (!placed) {
+        placed = true
+        lead = NONE
+      }
       if (gone > 0 && !(prev && prev.w >= p.w))
         for (let m = from; m < p.w; m++)
           if (!heard.has(m) && !missed.has(m)) {
@@ -293,6 +358,11 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
         vowels(p, ps[i - 1], ps[i + 1])
       }
       kept = i
+      now = p
+    }
+    if (now && now.b > atFrame) {
+      atFrame = now.b
+      emit({ type: 'at', key: words[now.w].key, frame: now.b })
     }
     // What is settled is let go, with a margin for a reading that changes its mind.
     const old = ps[kept - 6]

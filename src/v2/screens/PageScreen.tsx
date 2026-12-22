@@ -1103,6 +1103,8 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
               <p role="status">{t('Tap the microphone to get voice following, a 48 MB download, once. Your voice stays on this phone.')}</p>
             ) : voice.phase === 'loading' ? (
               <p role="status">{voice.cached || !voice.progress ? t('Getting voice following ready…') : t('Downloading voice following: {n}%', { n: Math.round(voice.progress * 100) })}</p>
+            ) : listening && !voice.pos && !testFrom ? (
+              <p role="status">{t('Listening. Keep reciting while your place is found.')}</p>
             ) : testFrom && !recited ? (
               <p role="status">{t('Test: the text stops at {ref}. Recite on from there.', { ref: testFrom })}</p>
             ) : done ? (

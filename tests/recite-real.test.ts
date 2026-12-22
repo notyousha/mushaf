@@ -156,3 +156,52 @@ describe.skipIf(!runs.length)('real engine on page 604, three surahs back to bac
     expect([...new Set(r.mistakes.map((m) => m.key))]).toEqual(['112:3:2'])
   })
 })
+
+/*
+ * Page 516 holds 49:5 to 49:11, and both 49:6 and 49:11 open with "O you who believe". A reader who starts at 49:11
+ * was shown at 49:6, with the words between marked (the owner, 22 December). `<id>-49-11.f32` is a recitation of 49:11.
+ */
+const repeats = AUDIO && existsSync(MODEL) && existsSync(AUDIO) ? readdirSync(AUDIO).filter((f) => f.endsWith('-49-11.f32')) : []
+describe.skipIf(!repeats.length)('real engine on an opening many ayahs share', () => {
+  it('waits for the ayah being read, and marks nothing before it', { timeout: 20 * 60_000 }, async () => {
+    const real = await loadEngine()
+    for (const file of repeats) {
+      const b = readFileSync(join(AUDIO, file))
+      const pcm = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4)
+      const shown: string[] = []
+      const heard = new Set<string>()
+      const wrong = new Set<string>()
+      let firstAt = 0
+      let audioS = 0
+      const f = createFollower(
+        real.engine,
+        (e: ReciteEvent) => {
+          if (e.type === 'position' && e.key) {
+            firstAt ||= audioS
+            shown.push(e.key)
+            if (e.state === 'locked') heard.add(e.key)
+          } else if (e.type === 'heard') heard.add(e.key)
+          else if (e.type === 'mistake' && e.status === 'confirmed') wrong.add(`${e.kind} ${e.key}`)
+        },
+        20,
+        real.ears,
+      )
+      await f.start({ surah: 49, fromAyah: 5, toAyah: 18 })
+      const t0 = performance.now()
+      for (let i = 0; i < pcm.length; i += 640) {
+        f.push(pcm.slice(i, i + 640), 16000)
+        audioS = (i + 640) / 16000
+        const due = (audioS * 1000) / SPEED - (performance.now() - t0)
+        if (due > 0) await new Promise((r) => setTimeout(r, due))
+      }
+      await f.idle()
+      await f.stop()
+      const early = (k: string) => Number(k.split(':')[1]) < 11
+      console.log(JSON.stringify({ file, firstAt, first: shown[0], earlyShown: [...new Set(shown.filter(early))], earlyHeard: [...heard].filter(early), heard: heard.size, wrong: [...wrong] }))
+      expect([...new Set(shown.filter(early))], file).toEqual([])
+      expect([...heard].filter(early), file).toEqual([])
+      expect([...wrong], file).toEqual([])
+      expect(heard.size, file).toBeGreaterThan(12)
+    }
+  })
+})

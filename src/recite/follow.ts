@@ -1,7 +1,7 @@
 import type { Engine, EngineEvent, TilawaSession } from '@tilawa/core'
 import { toKey } from './keys'
 import type { ReciteEvent } from './events'
-import type { Ears } from './ears'
+import type { Ears, Place } from './ears'
 
 export type Passage = { surah: number; fromAyah: number; toAyah: number }
 
@@ -14,6 +14,17 @@ const KIND = { wrong_word: 'wrong', omitted_word: 'omitted', added_word: 'added'
 
 /** Audio heard while one surah's session closes and the next opens: kept and given to the next, never dropped. */
 const HOLD_MAX_S = 20
+
+/**
+ * The engine shows the first place that fits what it hears, and "O you who believe" fits many. So where the second
+ * listener works, the engine is believed near the place that one has found (it waits for the words that tell places
+ * apart), and elsewhere only after this many different words in a row there with the second listener hearing nothing.
+ */
+const STRAY = 8
+/** The same for a place inside the passage, where the second listener should have found the reader itself. */
+const STRAY_INSIDE = 16
+/** Words behind and ahead of the second listener's last word that count as near. */
+const NEAR = [12, 4]
 
 /**
  * One listening run on one microphone, following one surah at a time. The worker owns the model and the
@@ -46,9 +57,19 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
   let computeMs = 0
   let lastStats = 0
 
-  function relay(e: EngineEvent, g: number) {
+  /** Whether the engine's word is where the second listener has the reader, or has been insisted on for long enough. */
+  function trusted(key: string | null, place: Place | undefined, stray: Set<string>): boolean {
+    if (!place || place.failed || !key) return true
+    const i = place.at(key)
+    if (i >= 0 && place.last >= 0 && i >= place.last - NEAR[0] && i <= place.last + NEAR[1]) return true
+    stray.add(key)
+    return stray.size >= (i >= 0 ? STRAY_INSIDE : STRAY)
+  }
+
+  function relay(e: EngineEvent, g: number, place: Place | undefined, stray: Set<string>) {
     if (e.type === 'position') {
       const top = e.observed[e.observed.length - 1]
+      if (!trusted(toKey(top?.word), place, stray)) return
       post({
         type: 'position',
         key: toKey(top?.word),
@@ -56,12 +77,19 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
         state: e.state,
         confidence: top?.confidence ?? 0,
         timeMs: e.timeMs,
-        withdrawn: (e.withdrawn ?? []).map((w) => toKey(w)!),
+        // Never a word the second listener heard for itself.
+        withdrawn: (e.withdrawn ?? []).map((w) => toKey(w)!).filter((k) => !place?.heard.has(place.at(k))),
       })
     } else if (e.type === 'checker') {
       const kind = KIND[e.errorClass as keyof typeof KIND]
       // "suspected" is the engine's working state, not for display; it becomes "due" when a word is still owed.
       if (!kind || (e.state === 'suspected' && !e.due)) return
+      if (place && !place.failed && e.state !== 'resolved' && e.state !== 'uncertain') {
+        // Words left out are the second listener's to call: the engine's come from having taken the wrong place.
+        if (kind === 'omitted' || kind === 'skipped') return
+        const i = place.at(toKey(e.location)!)
+        if (place.last < 0 || i < place.last - NEAR[0] || i > place.last + NEAR[1]) return
+      }
       post({ type: 'mistake', id: `${g}-${e.id}`, status: e.state === 'suspected' ? 'due' : (e.state as 'confirmed' | 'resolved' | 'uncertain'), kind, key: toKey(e.location)!, confidence: e.confidence, timeMs: e.timeMs, expected: e.expected, observed: e.observed })
     }
   }
@@ -70,8 +98,23 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
     const s = engine.startMemorization({ surah: p.surah, fromAyah: p.fromAyah, toAyah: p.toAyah })
     const g = ++gen
     // A session being closed may still settle mistakes, which are worth keeping; its positions would pull the bubble back.
-    s.subscribe((e) => (e.type !== 'position' || session === s) && relay(e, g))
-    ears?.open(p, g, post)
+    const stray = new Set<string>()
+    let shown = -1
+    const place = ears?.open(p, g, post, (key) => {
+      if (!place || session !== s) return
+      stray.clear()
+      // The engine is somewhere else, or behind: the word just heard is where the reader is.
+      if (Math.abs(place.last - shown) > NEAR[1]) {
+        shown = place.last
+        post({ type: 'position', key, expectedKey: null, state: 'locked', confidence: 1, timeMs: 0, withdrawn: [] })
+      }
+    })
+    s.subscribe((e) => {
+      if (e.type === 'position' && session !== s) return
+      const key = e.type === 'position' ? toKey(e.observed[e.observed.length - 1]?.word) : null
+      if (key && place && trusted(key, place, stray)) shown = place.at(key)
+      relay(e, g, place, stray)
+    })
     session = s
     return s
   }
