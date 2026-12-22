@@ -3865,16 +3865,19 @@ html[data-v2-theme='light'] .sh-sheet.g {
 }
 @media (min-width: 1500px) {
   .shell.docked:not(.on-page) .sh-main {
+    --zoom: 1.15;
     zoom: 1.15;
   }
 }
 @media (min-width: 1800px) {
   .shell.docked:not(.on-page) .sh-main {
+    --zoom: 1.25;
     zoom: 1.25;
   }
 }
 @media (min-width: 2400px) {
   .shell.docked:not(.on-page) .sh-main {
+    --zoom: 1.6;
     zoom: 1.6;
   }
 }
@@ -3899,6 +3902,15 @@ html[data-v2-theme='light'] .sh-sheet.g {
     grid-area: 2 / 2;
     max-width: 680px;
     margin: 0 auto;
+  }
+  .pl > .pl-ayah .pl-ayah-text {
+    font-size: 40px;
+  }
+  .pl > .pl-ayah .pl-ayah-line:not(.cur) .pl-ayah-text {
+    font-size: 30px;
+  }
+  .pl > .pl-body h1 {
+    font-size: 40px;
   }
   .pl > .pl-body {
     grid-area: 3 / 2;

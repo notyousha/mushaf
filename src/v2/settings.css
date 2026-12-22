@@ -160,3 +160,20 @@
 .st-remove.st-do {
   color: var(--ink);
 }
+/* A computer's window: the groups stand in two columns. */
+@media (min-width: 1200px) {
+  .st-page {
+    max-width: 1240px;
+    columns: 2;
+    column-gap: 40px;
+  }
+  .st-page > :is(h1, .tm-back) {
+    column-span: all;
+  }
+  .st-page > * {
+    break-inside: avoid;
+  }
+  .st-page .st-h {
+    break-after: avoid;
+  }
+}

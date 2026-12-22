@@ -4,6 +4,7 @@ import type { Line } from '../mushaf/data'
 import { arabicDigits } from '../catalog/mosques'
 import type { Mark } from './ReadingPage'
 import { t } from './words'
+import './reading.css'
 
 export type VerseAyah = { s: number; a: number; w: [string, string][] }
 

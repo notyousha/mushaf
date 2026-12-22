@@ -47,7 +47,11 @@ const spread = (page) =>
 
 for (const [w, h, scheme] of [[1920, 945, 'light'], [1366, 768, 'dark']])
   await open(`${w}`, w, h, scheme, {}, async (page, go, shot) => {
-    await shot('home', true)
+    await wait(4000)
+    await shot('home')
+    await page.evaluate(() => scrollTo(0, 1500))
+    await wait(900)
+    await shot('home-down')
     for (const [id, hash] of [['listen', '#/2/library'], ['haramain', '#/2/haramain'], ['ramadan', '#/2/ramadan/makkah/1440'], ['settings', '#/2/settings'], ['reciter', '#/2/library/studio']]) {
       await go(hash)
       await shot(id)
@@ -64,6 +68,9 @@ for (const [w, h, scheme] of [[1920, 945, 'light'], [1366, 768, 'dark']])
     await go('#/2/mushaf/2')
     console.log('LOOK', w, 'playing', await spread(page))
     await shot('playing')
+    await page.locator('.rd-ico[aria-expanded]').click()
+    await wait(600)
+    await shot('panel')
   })
 for (const script of ['indopak', 'amiri', 'tajweed'])
   await open(script, 1920, 945, 'light', { [key('v2-script')]: script }, async (page, go, shot) => {

@@ -180,7 +180,7 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
   left: 50%;
   top: -96px;
   bottom: -24px;
-  width: 100vw;
+  width: calc(100vw / var(--zoom, 1));
   translate: -50% 0;
   /* Fades out at the foot, and on the text's side on a wide screen. The text is always on the left (the
      picture is drawn to the right in scene.ts for both cities), so the mask must not swing with --dir:
@@ -1026,7 +1026,7 @@ a:hover > .hr-arch img {
   left: 50%;
   top: -150px;
   bottom: 0;
-  width: 100vw;
+  width: calc(100vw / var(--zoom, 1));
   translate: -50% 0;
   opacity: 0.8;
   mask-image: linear-gradient(#000 45%, transparent 80%);
@@ -1817,7 +1817,7 @@ body:has(.v2 .hr) {
 .hr-glow {
   left: 50%;
   right: auto;
-  width: 100vw;
+  width: calc(100vw / var(--zoom, 1));
   translate: -50% 0;
 }
 

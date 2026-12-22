@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Mark } from './ReadingPage'
 import { bismillahOf, familyOf, loadQf, namesFont, paletteOf, type Edition, type QfPage as Page, type QfWord } from './qf'
+import './reading.css'
 
 /** Read by screen readers, out of the line's flow so it never moves a word. */
 const SPOKEN = { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' } as const
