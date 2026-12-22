@@ -1,3 +1,4 @@
+import { Lens, LensOn } from '../Lens'
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { useSwipe } from '../swipe'
 import { yearRows } from '../../catalog/mosques'
@@ -91,10 +92,11 @@ function Frame({ city, children, label }: { city: City; children: ReactNode; lab
 export function Toggle({ city, onChange }: { city: City; onChange: (c: City) => void }) {
   return (
     <div className="hr-toggle-row">
-      <div className="hr-toggle" role="radiogroup" aria-label="Mosque">
-        <span className="hr-thumb" aria-hidden="true" />
+      <div className="hr-toggle" data-glass-host="" role="radiogroup" aria-label="Mosque">
+        <Lens value={city} />
         {(['mk', 'md'] as City[]).map((c) => (
           <button key={c} role="radio" aria-checked={city === c} className={city === c ? 'on' : ''} onClick={() => onChange(c)}>
+            {city === c && <LensOn />}
             {CITY_NAME[c]}
           </button>
         ))}
@@ -738,10 +740,11 @@ export function LivePage({ city }: { city: City }) {
     <Frame city={city} label="Live">
       <section className="hr-hero hr-hero-small">
         <div className="hr-toggle-row">
-          <div className="hr-toggle" role="group" aria-label="Mosque">
-            <span className="hr-thumb" aria-hidden="true" />
+          <div className="hr-toggle" data-glass-host="" role="group" aria-label="Mosque">
+            <Lens value={city} />
             {(['mk', 'md'] as City[]).map((c) => (
-              <a key={c} href={`#/2/live/${CITY_SLUG[c]}`} className={city === c ? 'on' : ''} aria-current={city === c ? 'page' : undefined}>
+              <a key={c} href={`#/2/live/${CITY_SLUG[c]}`} className={city === c ? 'on' : ''} aria-current={city === c ? 'page' : undefined} data-glass-option="">
+                {city === c && <LensOn />}
                 {CITY_NAME[c]}
               </a>
             ))}

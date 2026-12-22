@@ -4,6 +4,7 @@ import { devices, webkit } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
+import { films } from './lens.mjs'
 
 const BASE = '/mushaf-preview/'
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
@@ -64,5 +65,18 @@ for (const [when, origin] of [['was', 'https://notyousha.github.io'], ['now', 'h
     }
     await ctx.close()
   }
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 15 Pro'], colorScheme: 'dark', serviceWorkers: 'block' })
+  const page = await ctx.newPage()
+  page.on('pageerror', (e) => console.log('CORNERS error lens', String(e).slice(0, 200)))
+  await page.goto('http://localhost:4173' + BASE + '#/2')
+  await wait(3000)
+  const go = async (hash) => {
+    await page.evaluate((h) => (location.hash = h), hash)
+    await wait(3500)
+  }
+  await films(page, go, 'corners', 'lens', (...x) => console.log('CORNERS', ...x)).catch((e) => console.log('CORNERS failed lens', String(e).slice(0, 200)))
+  await ctx.close()
+}
 await browser.close()
 server.close()

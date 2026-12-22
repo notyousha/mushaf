@@ -1,3 +1,4 @@
+import { Lens, LensOn } from '../Lens'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { buildView, surahMeta } from '../../catalog/load'
 import { surahSeconds, yearRows, type Place } from '../../catalog/mosques'
@@ -105,7 +106,6 @@ export const lastLibTab = (): LibTab => {
 
 export function LibraryHub({ tab, imam, people, byId }: { tab: LibTab; imam?: string; people: Person[]; byId: Map<string, Reciter> }) {
   useEffect(() => localStorage.setItem(TAB_KEY, tab), [tab])
-  const idx = TABS.indexOf(tab)
   return (
     <div className="sh-pad fd">
       <div className="fd-top">
@@ -116,10 +116,11 @@ export function LibraryHub({ tab, imam, people, byId }: { tab: LibTab; imam?: st
           Reciter, year or surah
         </a>
       </div>
-      <Glass radius={23} className="tm-seg fd-seg" role="tablist" aria-label="Where">
-        <span className="tm-seg-pill" style={{ transform: `translateX(${idx * 100}%)` }} aria-hidden="true" />
+      <Glass radius={23} className="tm-seg fd-seg" data-glass-host="" role="tablist" aria-label="Where">
+        <Lens value={tab} />
         {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? 'on' : ''} onClick={() => location.replace(`#/2/library/${t}`)}>
+            {tab === t && <LensOn />}
             {t === 'studio' ? 'Studio' : PLACE_SHORT[t]}
           </button>
         ))}

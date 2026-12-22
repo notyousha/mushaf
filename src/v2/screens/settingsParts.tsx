@@ -1,3 +1,4 @@
+import { Lens, LensOn } from '../Lens'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Reciter } from '../../catalog/types'
 import { listDownloaded, type SavedEntry } from '../../db/audio'
@@ -21,9 +22,11 @@ export function Seg<T extends string | number | boolean>({ label, value, options
   return (
     <div className="st-row">
       <span className="st-label">{label}</span>
-      <div className="sh-seg2" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+      <div className="sh-seg2" data-glass-host="" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+        <Lens value={String(value)} />
         {options.map(([v, text]) => (
           <button key={String(v)} className={`press${value === v ? ' on' : ''}`} aria-pressed={value === v} onClick={() => onPick(v)}>
+            {value === v && <LensOn />}
             {text}
           </button>
         ))}

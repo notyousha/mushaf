@@ -1,3 +1,4 @@
+import { ScrubLens } from '../Lens'
 import { playTime, usePlayTime } from '../playTime'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { PLACES, type Place } from '../../catalog/mosques'
@@ -279,6 +280,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
             aria-label="Position"
             aria-valuetext={`${fmt(time.t)} of ${fmt(time.d)}${verses ? `, ayah ${ayahAt(verses, time.t * 1000) || 1}` : ''}`}
           />
+          <ScrubLens />
         </label>
         <div className="pl-times">
           <span>{fmt(time.t)}</span>

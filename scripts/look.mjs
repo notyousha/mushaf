@@ -4,6 +4,7 @@ import { chromium } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
+import { films } from './lens.mjs'
 
 const BASE = '/mushaf-preview/'
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
@@ -113,6 +114,8 @@ await open('goto', 390, 844, 'light', {}, async (page, go, shot) => {
     await shot(`tab${tab}`)
   }
 })
+for (const [n, w, h, scheme] of [['lens-phone', 390, 844, 'light'], ['lens-night', 390, 844, 'dark'], ['lens-pc', 1920, 945, 'light']])
+  await open(n, w, h, scheme, {}, (page, go) => films(page, go, 'look', n, (...x) => console.log('LOOK', ...x)))
 // The mini player and the dock on a computer, and the mini player under the mouse: at rest, hovered, pulled.
 for (const scheme of ['light', 'dark'])
   await open(`mini-${scheme}`, 1920, 945, scheme, {}, async (page, go, shot) => {

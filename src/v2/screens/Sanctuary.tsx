@@ -1,3 +1,4 @@
+import { Lens, LensOn } from '../Lens'
 import { usePlayTime } from '../playTime'
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type PointerEvent, type ReactNode } from 'react'
 import { surahSeconds } from '../../catalog/mosques'
@@ -155,10 +156,11 @@ export function Sanctuary({
         />
         <div className="hs-words">
           <div className="hs-pick">
-            <div className="hr-toggle hs-toggle" role="radiogroup" aria-label="Recordings from">
-              <span className="hr-thumb" aria-hidden="true" />
+            <div className="hr-toggle hs-toggle" data-glass-host="" role="radiogroup" aria-label="Recordings from">
+              <Lens value={world} />
               {WORLDS.map((w) => (
                 <button key={w} role="radio" aria-checked={world === w} className={world === w ? 'on' : ''} onClick={() => pick(w)}>
+                  {world === w && <LensOn />}
                   {WORLD_NAME[w]}
                 </button>
               ))}

@@ -274,19 +274,7 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
 .hr-toggle > .on {
   color: var(--on-ink);
 }
-.hr-thumb {
-  position: absolute;
-  inset-block: 4px;
-  inset-inline-start: 4px;
-  width: calc(50% - 4px);
-  border-radius: 99px;
-  background: var(--ink);
-  transition: translate 0.45s var(--ease);
-}
-.hr[data-city='md'] .hr-thumb {
-  translate: 100%;
-}
-.hr-hero-small .hr-thumb {
+.hr-hero-small .hr-toggle .lens-on {
   background: var(--tint);
 }
 .hr-hero-small .hr-toggle > .on {
@@ -1083,21 +1071,11 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   grid-template-columns: repeat(3, 1fr);
   background: color-mix(in srgb, var(--raise-2) 92%, transparent);
 }
-.hs-toggle .hr-thumb {
-  width: calc((100% - 8px) / 3);
+.hs-toggle .lens-on {
   background: var(--tint);
 }
 .hs-toggle > .on {
   color: var(--on-tint);
-}
-.hr[data-city='mk'] .hs-toggle .hr-thumb {
-  translate: 0;
-}
-.hr[data-city='md'] .hs-toggle .hr-thumb {
-  translate: 100%;
-}
-.hr[data-city='st'] .hs-toggle .hr-thumb {
-  translate: 200%;
 }
 .hs-title,
 .hs-pick .hr-ar {

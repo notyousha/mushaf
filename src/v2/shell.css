@@ -530,7 +530,9 @@ a.h-count {
   display: grid;
   place-items: center;
 }
-.sh-seg2 button.on,
+.sh-seg2 button.on {
+  color: var(--on-ink, #15120c);
+}
 .sh-sheet-close {
   background: var(--ink);
   color: var(--on-ink, #15120c);
@@ -577,19 +579,9 @@ a.h-count {
   padding: 4px;
   box-sizing: border-box;
 }
-.tm-seg-pill {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 4px;
-  width: calc(50% - 4px);
-  border-radius: 19px;
-  background: rgba(var(--fg-rgb), 0.14);
-  box-shadow: inset 1px 1px 0 rgba(var(--fg-rgb), 0.3);
-  transition: transform var(--dur-glide) var(--spring-glide);
-}
 .tm-seg button {
   position: relative;
+  border-radius: 19px;
   border: 0;
   background: none;
   color: var(--ink-sub);
@@ -598,6 +590,38 @@ a.h-count {
 }
 .tm-seg button.on {
   color: var(--ink);
+}
+/* The chosen option's own fill. The glass lens (Lens.tsx) lifts off it, travels and settles back into it. */
+[data-glass-host] {
+  position: relative;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-glass-host] > :is(button, a) {
+  position: relative;
+  isolation: isolate;
+}
+.lens-on {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ink);
+}
+.tm-seg .lens-on {
+  background: color-mix(in srgb, var(--ink) 16%, var(--bg));
+}
+[data-glass-moving] .lens-on {
+  opacity: 0;
+}
+[data-glass-host][data-glass-moving] > :is(button, a) {
+  transition: none;
+}
+[data-glass-host][data-glass-traveling] > .on {
+  color: var(--ink-2);
+}
+.pl-scrub[data-lens] .pl-track b {
+  opacity: 0;
 }
 .tm-list {
   position: relative;
@@ -1123,9 +1147,6 @@ a.h-count {
 }
 .fd-seg {
   grid-template-columns: repeat(3, 1fr);
-}
-.fd-seg .tm-seg-pill {
-  width: calc((100% - 8px) / 3);
 }
 .fd-av {
   flex: none;

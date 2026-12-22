@@ -1,3 +1,4 @@
+import { Lens, LensOn } from '../Lens'
 import { useState } from 'react'
 import { PLACES, imamsOf, surahSeconds, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
@@ -13,7 +14,6 @@ export function Library({ reciters, surah, place, player }: { reciters: Reciter[
       .sort((a, b) => (yearOf(b.id) ?? 0) - (yearOf(a.id) ?? 0))
   const [p, setP] = useState<Place>(place ?? 'makkah')
   const list = yearsAt(p)
-  const idx = PLACES.findIndex((x) => x.place === p)
 
   return (
     <div className="tm">
@@ -29,10 +29,11 @@ export function Library({ reciters, surah, place, player }: { reciters: Reciter[
             {plainAr(m.name)}
           </a>
         </div>
-        <Glass radius={23} className="tm-seg" role="tablist" aria-label="Mosque">
-          <span className="tm-seg-pill" style={{ transform: `translateX(${idx * 100}%)` }} aria-hidden="true" />
+        <Glass radius={23} className="tm-seg" data-glass-host="" role="tablist" aria-label="Mosque">
+          <Lens value={p} />
           {PLACES.map((x) => (
             <button key={x.place} role="tab" aria-selected={p === x.place} className={p === x.place ? 'on' : ''} onClick={() => setP(x.place)}>
+              {p === x.place && <LensOn />}
               {x.place === 'makkah' ? 'Makkah' : 'Madinah'} · {yearsAt(x.place).length}
             </button>
           ))}

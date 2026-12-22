@@ -1,3 +1,4 @@
+import { Lens, LensOn } from '../Lens'
 import { useState } from 'react'
 import { juz, surahOfPage, surahPage } from '../../mushaf/divisions'
 import { setNote, toggleBookmark, useBookmarks } from '../bookmarks'
@@ -39,9 +40,11 @@ export function GoTo({ page, onClose }: { page: number; onClose: () => void }) {
           Go
         </button>
       </form>
-      <div className="sh-seg2 gt-tabs" role="tablist">
+      <div className="sh-seg2 gt-tabs" data-glass-host="" role="tablist">
+        <Lens value={tab} />
         {(['surah', 'juz', 'bookmarks'] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={`press${tab === t ? ' on' : ''}`} onClick={() => setTab(t)}>
+            {tab === t && <LensOn />}
             {t === 'surah' ? 'Surah' : t === 'juz' ? 'Juz' : `Bookmarks${marks.length ? ` · ${marks.length}` : ''}`}
           </button>
         ))}

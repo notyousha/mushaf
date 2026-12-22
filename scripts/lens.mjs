@@ -1,0 +1,64 @@
+// The glass lens on every switch and on the player's scrubber: at rest, held (a press keeps the glass open, so a still
+// catches it), travelling and landed. Says whether the glass drew and whether the choice went through.
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+export async function films(page, go, dir, name, say) {
+  const clip = async (sel, what) => {
+    const b = await page.locator(sel).first().boundingBox()
+    const v = page.viewportSize()
+    const x = Math.max(0, b.x - 24)
+    const y = Math.max(0, b.y - 24)
+    await page.screenshot({ path: `${dir}/${name}-${what}.png`, clip: { x, y, width: Math.min(b.width + 48, v.width - x), height: Math.min(b.height + 60, v.height - y) } })
+  }
+  const run = async (id, sel, to) => {
+    try {
+      const host = page.locator(sel).first()
+      await host.scrollIntoViewIfNeeded()
+      await wait(1500)
+      await clip(sel, `${id}-rest`)
+      const o = await host.locator(':scope > button, :scope > a').nth(to).boundingBox()
+      await page.mouse.move(o.x + o.width / 2, o.y + o.height / 2)
+      await page.mouse.down()
+      await wait(900)
+      const held = await host.evaluate((e) => 'glassMoving' in e.dataset)
+      await clip(sel, `${id}-held`)
+      await page.mouse.up()
+      await wait(1800)
+      await clip(sel, `${id}-done`)
+      const done = await host.evaluate((e) => `${[...e.querySelectorAll(':scope > button, :scope > a')].findIndex((b) => b.classList.contains('on'))}, still moving ${'glassMoving' in e.dataset}`)
+      const back = host.locator(':scope > button, :scope > a').nth(0)
+      await back.click()
+      await wait(140)
+      await clip(sel, `${id}-travel`)
+      say(name, id, `glass ${held}, chose ${done}`)
+    } catch (e) {
+      say('failed', name, id, String(e).slice(0, 200))
+    }
+  }
+  await go('#/2/haramain')
+  await run('mosque', '.hr-toggle', 1)
+  await go('#/2/library/makkah')
+  await run('listen', '.fd-seg', 1)
+  await go('#/2/settings')
+  await run('setting', '.sh-seg2', 1)
+  await go('#/2/mushaf/6')
+  await page.locator('.rd-title').click()
+  await run('goto', '.gt-tabs', 1)
+  await go('#/2/ramadan/makkah/1440')
+  await page.locator('.fd-go').click()
+  await wait(1500)
+  await go('#/2/player')
+  try {
+    await clip('.pl-scrub', 'scrub-rest')
+    const b = await page.locator('.pl-scrub').boundingBox()
+    await page.mouse.move(b.x + b.width * 0.4, b.y + b.height / 2)
+    await page.mouse.down()
+    await wait(900)
+    await clip('.pl-scrub', 'scrub-held')
+    const on = await page.locator('.pl-scrub').evaluate((e) => 'lens' in e.dataset)
+    await page.mouse.up()
+    await wait(1500)
+    say(name, 'scrub', `glass ${on}, after ${await page.locator('.pl-scrub').evaluate((e) => 'lens' in e.dataset)}`)
+  } catch (e) {
+    say('failed', name, 'scrub', String(e).slice(0, 200))
+  }
+}
