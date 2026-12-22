@@ -82,6 +82,20 @@ for (const script of ['indopak', 'amiri', 'tajweed'])
     console.log('LOOK', script, 'turned', await spread(page))
     await shot('turned')
   })
+// Both pages of an opening wait together while a voice is followed, with and without "Dim all but the line being read".
+for (const focus of [false, true])
+  await open(focus ? 'follow-focus' : 'follow', 1920, 945, 'light', { [key('v2-reader')]: JSON.stringify({ focus }) }, async (page, go, shot) => {
+    await go('#/2/reciter/qdc-afasy')
+    await page.locator('.sh-surah').first().click()
+    await wait(1500)
+    await go('#/2/mushaf/1', 5000)
+    const ink = await page.evaluate(() => {
+      const row = document.querySelector('.qf-row:not([data-now])')
+      return `words ahead ${[...new Set([...document.querySelectorAll('.qf-ahead')].map((e) => getComputedStyle(e).opacity))]}, other lines ${row && getComputedStyle(row).opacity}`
+    })
+    console.log('LOOK follow, focus', focus, await spread(page), ink)
+    await shot('playing')
+  })
 const T = JSON.stringify({ view: 'translation' })
 await open('translation', 390, 844, 'dark', { [key('v2-reader')]: T }, async (page, go, shot) => {
   for (const mode of ['recite', 'hifz']) {
