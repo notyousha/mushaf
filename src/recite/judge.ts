@@ -286,8 +286,9 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
         emit({ type: 'heard', key: words[p.w].key, frame: p.b })
       }
       // A word standing alone may be someone else's: its vowels are judged only beside a neighbour from the passage.
+      // Nor is the first word of all: the Basmala, or breath, before it can be taken for it (Al-Afasy's 113:1:1).
       const beside = ps[i - 1]?.w === p.w - 1 || ps[i + 1]?.w === p.w + 1
-      if (beside && !judged.has(p.a) && (i || !done)) {
+      if (beside && !judged.has(p.a) && i) {
         judged.add(p.a)
         vowels(p, ps[i - 1], ps[i + 1])
       }

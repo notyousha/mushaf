@@ -26,6 +26,7 @@ Husary's page 604 with 112:3:2 cut out is flagged on that word alone, through th
 
 - Most changed vowels are missed, the ending ones above all: a reader who stops drops them, and the model leans to the
   text it learnt. It is set to stay silent when unsure, since a false red on the Quran is worse than a missed slip.
+- The vowels of the first word after the microphone opens are not judged: the Basmala before it can be taken for it.
 - A dropped shadda is not marked. The engine's own check for it marked words read rightly on page 604 (113:1:1, 114:1:4, 114:3:2,
   112:1:3), so it is off.
 - Everything above is professional recitation. Learners, children, noise and phone microphones are untested.
