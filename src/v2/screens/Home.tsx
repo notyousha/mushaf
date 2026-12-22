@@ -105,7 +105,7 @@ export function Home({
         </div>
       </header>
 
-      <p className="h-greet">
+      <p className={season ? 'h-greet' : 'h-greet h-greet-plain'}>
         {season ? (
           <>
             {season.text}{' '}
