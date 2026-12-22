@@ -12,6 +12,9 @@ export type VoiceMistake = Extract<ReciteEvent, { type: 'mistake' }>
 export type Passage = { surah: number; fromAyah: number; toAyah: number }
 type Phase = 'idle' | 'loading' | 'ready' | 'listening' | 'error'
 
+/** Whether a reader is being listened to now: a new build waits for them. */
+export const mic = { on: false }
+
 /**
  * On-device recitation for the Recite and Hifz screens. The first tap
  * downloads the model (about 48 MB, once) and a second tap listens: iOS only
@@ -19,9 +22,6 @@ type Phase = 'idle' | 'loading' | 'ready' | 'listening' | 'error'
  * that the model loads from the phone as soon as the screen opens.
  * Audio never leaves the device (src/recite/client.ts).
  */
-/** Whether a reader is being listened to now: a new build waits for them. */
-export const mic = { on: false }
-
 export function useRecitation(enabled: boolean) {
   const rec = useRef<Recognizer | null>(null)
   const [phase, setPhase] = useState<Phase>('idle')

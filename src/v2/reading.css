@@ -323,13 +323,14 @@
   white-space: nowrap;
   font-feature-settings: normal;
 }
-.qf-measure .qf-line {
-  width: max-content;
-  justify-content: flex-start;
-}
 .qf-line.qf-centre {
   justify-content: center;
   gap: 0.3em;
+}
+.qf-measure > .qf-line.qf-row {
+  width: max-content;
+  justify-content: flex-start;
+  gap: 0;
 }
 .qf-row {
   position: relative;

@@ -75,22 +75,29 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
     }
   }, [ed, n, onFail])
 
-  // Measure each line at 100px once, then size the type to the box; again whenever the box changes size.
+  // Measure each line at 100px, then size the type to the box; again whenever the box or a word changes size. A word
+  // does when its font arrives late: Safari drops the loaded page fonts for a moment each time a style sheet is added
+  // (another tab's, or a palette), and a page measured then was drawn at a third of its width (owner, 22 December).
   useLayoutEffect(() => {
     const el = box.current
     if (!data || !el) return
-    if (!widest.current) {
-      const ws = [...el.querySelectorAll<HTMLElement>('.qf-line[data-row]')].map((l) => [Number(l.dataset.row), l.scrollWidth])
-      widest.current = Math.max(1, ...ws.map((x) => x[1]))
-      setShort(ws.filter((x) => x[1] < widest.current * 0.72).map((x) => x[0]))
-    }
+    const lines = [...el.querySelectorAll<HTMLElement>('.qf-line[data-row]')]
     const fit = () => {
+      const had = [el.className, el.style.fontSize]
+      el.classList.add('qf-measure')
+      el.style.fontSize = '100px'
+      const ws = lines.map((l) => [Number(l.dataset.row), l.scrollWidth])
+      ;[el.className, el.style.fontSize] = had
+      widest.current = Math.max(1, ...ws.map((x) => x[1]))
+      const next = ws.filter((x) => x[1] < widest.current * 0.72).map((x) => x[0])
+      setShort((s) => (s.join() === next.join() ? s : next))
       const rowH = el.clientHeight / 15
       setFs(Math.min((el.clientWidth * 100) / widest.current, rowH / 1.55))
     }
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(el)
+    for (const l of lines) if (l.lastElementChild) ro.observe(l.lastElementChild)
     return () => ro.disconnect()
   }, [data])
 
