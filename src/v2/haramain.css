@@ -401,6 +401,12 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
   background: var(--live);
   animation: hr-air 2.4s ease-out infinite;
 }
+@media (prefers-reduced-motion: reduce) {
+  .hr-dot::after {
+    animation: none;
+    opacity: 0;
+  }
+}
 .hr-title .hr-dot {
   margin-inline: 5px 8px;
 }

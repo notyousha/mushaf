@@ -400,23 +400,6 @@ a.h-count {
 .sh-mini-btn > svg {
   scale: var(--bar);
 }
-.sh-mini-track {
-  position: absolute;
-  left: 26px;
-  right: 26px;
-  bottom: 3px;
-  height: 2px;
-  border-radius: 1px;
-  background: rgba(var(--fg-rgb), 0.1);
-}
-.sh-mini-track i {
-  display: block;
-  height: 2px;
-  /* The clock ticks about four times a second: gliding between ticks reads as continuous progress. */
-  transition: width 260ms linear;
-  border-radius: 1px;
-  background: var(--accent);
-}
 
 /* Dock */
 .sh-dock {
@@ -2527,18 +2510,6 @@ button.fd-clear {
   align-items: center;
   gap: 8px;
   color: #e2b54a;
-}
-.h-live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #ff6b5e;
-  animation: hr-air 2.4s ease-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .h-live-dot {
-    animation: none;
-  }
 }
 
 /* Dragging the scrubber follows the finger exactly; the glide is only for playback. */
