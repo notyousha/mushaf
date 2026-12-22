@@ -253,6 +253,9 @@ html.is-native .rd.pg-mode-read {
   line-height: 2.1;
 }
 .vs-head {
+  /* Above the first line: this font's word boxes are taller than their ink and would take the taps. */
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
