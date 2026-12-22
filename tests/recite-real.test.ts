@@ -15,6 +15,7 @@ import { describe, expect, it } from 'vitest'
 import { MODEL_REGISTRY, createEngine, loadReferenceIndex, ortBackend, type Engine } from '@tilawa/core'
 import phrases from '@tilawa/core/assets/phrases-v1.json'
 import { createFollower, type Passage } from '../src/recite/follow'
+import { createEars, type Ears } from '../src/recite/ears'
 import type { ReciteEvent } from '../src/recite/events'
 
 const MODEL = 'node_modules/.cache/recite/model.onnx'
@@ -39,14 +40,15 @@ function pageKeys(page: number): string[] {
   return layout.pages[page - 1].flatMap((l) => l.w.map((w) => w[1]).filter(Boolean))
 }
 
-async function loadEngine(): Promise<Engine> {
+async function loadEngine(): Promise<{ engine: Engine; ears: Ears }> {
   const ort = await import('onnxruntime-web/wasm')
   ort.env.wasm.wasmPaths = resolve('node_modules/onnxruntime-web/dist') + '/'
   ort.env.wasm.numThreads = 1
   const tier = MODEL_REGISTRY.tiers.find((t) => t.tier === 'lite')!
   const backend = await ortBackend(ort as never, new Uint8Array(readFileSync(MODEL)), 'onnxruntime-web/wasm', { executionProviders: ['wasm'] })
   const reference = JSON.parse(readFileSync('node_modules/@tilawa/core/assets/ref-v3.json', 'utf8'))
-  return createEngine({ reference: loadReferenceIndex(reference), phrases: phrases as never, model: { manifest: tier.manifest as never, backend, supported: tier.supported as never } })
+  const ears = createEars(backend, reference)
+  return { ears, engine: createEngine({ reference: loadReferenceIndex(reference), phrases: phrases as never, model: { manifest: tier.manifest as never, backend: ears.backend, supported: tier.supported as never } }) }
 }
 
 type Report = {
@@ -62,7 +64,7 @@ type Report = {
 }
 
 /** One listening run, as the page drives it: start on the first surah, move on when its last word is heard. */
-async function listen(engine: Engine, id: string, pcm: Float32Array, holdMaxS: number): Promise<Report> {
+async function listen({ engine, ears }: { engine: Engine; ears: Ears }, id: string, pcm: Float32Array, holdMaxS: number): Promise<Report> {
   const keys = pageKeys(604)
   const passageOf = (s: number): Passage => {
     const first = keys.find((k) => k.startsWith(`${s}:`))!
@@ -87,12 +89,14 @@ async function listen(engine: Engine, id: string, pcm: Float32Array, holdMaxS: n
           moved.push({ surah: next, atS: +audioS.toFixed(2) })
           void f.retarget(passageOf(next))
         }
-      } else if (e.type === 'mistake') {
+      } else if (e.type === 'heard') heard.add(e.key)
+      else if (e.type === 'mistake') {
         if (e.status === 'confirmed') mistakes.set(e.id, { key: e.key, kind: e.kind })
         else if (e.status === 'resolved' || e.status === 'uncertain') mistakes.delete(e.id)
       } else if (e.type === 'error') errors.push(e.message)
     },
     holdMaxS,
+    ears,
   )
   await f.start(passageOf(followed))
   const chunk = 640 // 40 ms at 16 kHz, as the microphone tap sends
@@ -132,8 +136,21 @@ describe.skipIf(!runs.length)('real engine on page 604, three surahs back to bac
     for (const r of reports) console.log(JSON.stringify(r))
     for (const r of reports.filter((r) => r.holdMaxS > 0)) {
       expect(r.errors, r.id).toEqual([])
+      // A clean recitation shows no missed word and no wrong vowel.
+      expect(r.mistakes.filter((m) => m.kind === 'omitted' || m.kind === 'harakat'), r.id).toEqual([])
       expect(r.moved.map((m) => m.surah), r.id).toEqual([113, 114])
       for (const [s, h] of Object.entries(r.heard)) expect(h.heard / h.of, `${r.id} surah ${s}`).toBeGreaterThanOrEqual(0.9)
     }
+  })
+
+  // يَلِدْ cut out of Al-Husary's al-Ikhlas (112:3, word 2): the word the engine alone paints as heard.
+  it.runIf(runs.includes('husary-604.f32'))('marks a word that was left out', { timeout: 10 * 60_000 }, async () => {
+    const engine = await loadEngine()
+    const b = readFileSync(join(AUDIO, 'husary-604.f32'))
+    const pcm = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4)
+    const cut = new Float32Array([...pcm.subarray(0, 12 * 16000), ...pcm.subarray(13.03 * 16000, 40 * 16000)])
+    const r = await listen(engine, 'husary, 112:3:2 cut out', cut, 20)
+    console.log(JSON.stringify(r))
+    expect(r.mistakes.filter((m) => m.kind === 'omitted').map((m) => m.key)).toEqual(['112:3:2'])
   })
 })

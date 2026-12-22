@@ -47,3 +47,13 @@ export function voiceMarks(mode: 'recite' | 'hifz', mistakes: Record<string, Voi
   if (mode === 'recite' && pos?.state === 'locked' && pos.expectedKey && pos.expectedKey !== pos.key && !m[pos.expectedKey]) m[pos.expectedKey] = 'next'
   return m
 }
+
+const VOWEL: Record<string, string> = { a: 'fatha', i: 'kasra', u: 'damma' }
+/** The one short vowel that differs between the sounds expected and heard, in words. Empty when it is not that simple. */
+export function vowelSlip(expected?: string, observed?: string): string {
+  if (!expected || !observed || expected.length !== observed.length) return ''
+  const at = [...expected].flatMap((c, i) => (c === observed[i] ? [] : [i]))
+  const was = VOWEL[expected[at[0]]]
+  const is = VOWEL[observed[at[0]]]
+  return at.length === 1 && was && is ? `Heard a ${is} where a ${was} is written.` : ''
+}

@@ -13,9 +13,10 @@ import { toggleBookmark, useBookmarks } from '../bookmarks'
 import { TEST_KEY, readInOrder, recordFinished, recordSlip } from '../practice'
 import { GoTo } from './GoTo'
 import { useRecitation } from '../useRecitation'
-import { awayFrom, voiceMarks } from '../voiceMarks'
+import { awayFrom, vowelSlip, voiceMarks } from '../voiceMarks'
 import { goBack } from '../nav'
 import { EyeOffIcon, MicIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
+import { wrongSound } from '../sounds'
 import { haptic, publishChrome } from '../../native/shell'
 
 export type Mode = 'read' | 'recite' | 'hifz'
@@ -486,6 +487,18 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
       recordSlip(ref, page)
     }
   }, [slipped.join(), page])
+  // A new slip while reciting is heard and felt as well as seen: a moment later, so one taken back at once stays silent.
+  const slipCount = slipped.length
+  const sounded = useRef(0)
+  useEffect(() => {
+    if (!listening || slipCount <= sounded.current) return void (sounded.current = slipCount)
+    const t = setTimeout(() => {
+      sounded.current = slipCount
+      wrongSound()
+      haptic('warning')
+    }, 250)
+    return () => clearTimeout(t)
+  }, [listening, slipCount])
   // "Test me" from Home: the text shows down to a random ayah on this page, and the reader carries on from it.
   const [testFrom, setTestFrom] = useState<string | null>(null)
   useEffect(() => {
@@ -546,7 +559,8 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
   const whyOf = (k: string) => {
     const all = Object.values(voice.mistakes)
     const e = all.find((x) => x.key === k)
-    if (e) return { kind: e.kind, heard: e.observed && /[\u0600-\u06ff]/.test(e.observed) ? e.observed : '' }
+    if (e?.kind === 'harakat') return { kind: e.kind, heard: '', vowel: vowelSlip(e.expected, e.observed) }
+    if (e) return { kind: e.kind, heard: e.observed && /^[\u0600-\u06ff\s]+$/.test(e.observed) ? e.observed : '' }
     const i = keys.indexOf(k)
     if (all.some((x) => x.kind === 'skipped' && keys.indexOf(x.key) >= 0 && keys.indexOf(x.key) < i)) return { kind: 'skipped' as const, heard: '' }
     return { kind: away ? ('away' as const) : ('missed' as const), heard: '' }
@@ -812,6 +826,7 @@ export function PageScreen({ mode, page, player, model }: { mode: Mode; page: nu
                 ))}
                 {to < ayah.length && '…'}
               </p>
+              {'vowel' in w && w.vowel && <p className="pg-why-heard">{w.vowel}</p>}
               {w.heard && (
                 <p className="pg-why-heard">
                   Heard: <span dir="rtl" lang="ar">{w.heard}</span>

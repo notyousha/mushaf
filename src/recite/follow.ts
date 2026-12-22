@@ -1,6 +1,7 @@
 import type { Engine, EngineEvent, TilawaSession } from '@tilawa/core'
 import { toKey } from './keys'
 import type { ReciteEvent } from './events'
+import type { Ears } from './ears'
 
 export type Passage = { surah: number; fromAyah: number; toAyah: number }
 
@@ -24,7 +25,7 @@ const HOLD_MAX_S = 20
  * mistake, which takes a moment) is held and pushed into the new session first, so the next surah's opening
  * words are heard. Commands run one after another, so a stop or a new start during a switch is never undone by it.
  */
-export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, holdMaxS = HOLD_MAX_S) {
+export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, holdMaxS = HOLD_MAX_S, ears?: Ears) {
   let session: TilawaSession | null = null
   /** Bumped by every start and stop: a switch that began in an earlier run must not open a session in this one. */
   let run = 0
@@ -71,6 +72,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
     const g = ++gen
     // A session being closed may still settle mistakes, which are worth keeping; its positions would pull the bubble back.
     s.subscribe((e) => (e.type !== 'position' || session === s) && relay(e, g))
+    ears?.open(p, g, post)
     session = s
     return s
   }
@@ -102,6 +104,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
 
   async function close(s: TilawaSession) {
     await s.end().catch(() => {})
+    ears?.close()
     s.dispose()
   }
 

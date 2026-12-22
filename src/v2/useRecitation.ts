@@ -56,6 +56,8 @@ export function useRecitation(enabled: boolean) {
           return n
         })
       }
+    } else if (e.type === 'heard') {
+      setHeard((h) => (h.has(e.key) ? h : new Set(h).add(e.key)))
     } else if (e.type === 'mistake') {
       setMistakes((m) => {
         const next = { ...m }

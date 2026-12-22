@@ -8,6 +8,7 @@
 import * as ort from 'onnxruntime-web/wasm'
 import { MODEL_REGISTRY, REFERENCE, createEngine, fetchModel, loadReferenceIndex, ortBackend, withBase, type Engine, type ModelStorage } from '@tilawa/core'
 import phrases from '@tilawa/core/assets/phrases-v1.json'
+import { createEars, type Ears } from './ears'
 import { createFollower, type Follower } from './follow'
 import type { ReciteCommand, ReciteEvent } from './events'
 
@@ -16,6 +17,7 @@ const post = (e: ReciteEvent) => self.postMessage(e)
 
 let engine: Engine | null = null
 let follower: Follower | null = null
+let ears: Ears | undefined
 let port: MessagePort | null = null
 
 /** Model and reference bytes in the Cache API, so the second visit loads offline. */
@@ -103,10 +105,11 @@ async function load(base: string, cache: string) {
   post({ type: 'progress', stage: 'warmup', loaded: 1, total: 1, fromCache: fetched.fromCache })
 
   const reference = JSON.parse(new TextDecoder().decode(refBytes))
+  ears = createEars(backend, reference)
   engine = createEngine({
     reference: loadReferenceIndex(reference),
     phrases: phrases as never,
-    model: { manifest: m, backend, supported: fetched.tier.supported },
+    model: { manifest: m, backend: ears.backend, supported: fetched.tier.supported },
     info: { tier: 'lite', backend: backend.name, modelSha256: fetched.tier.sha256, modelRelease: fetched.tier.version },
   })
   post({ type: 'ready', loadMs: Math.round(performance.now() - t0), backend: backend.name })
@@ -115,7 +118,7 @@ async function load(base: string, cache: string) {
 function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
   if (!engine) throw new Error('The model is not loaded')
   port?.close()
-  follower ??= createFollower(engine, post)
+  follower ??= createFollower(engine, post, undefined, ears)
   follower.start(cmd).catch((err: unknown) => post({ type: 'error', stage: 'inference', message: String(err) }))
   port = cmd.port
   let lastLevel = 0
