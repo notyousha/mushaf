@@ -25,9 +25,21 @@ export const currentTheme = (): Theme => resolve(pref, phoneDark())
 export const themePref = (): ThemePref => pref
 
 let shown: Theme = currentTheme()
+let paper: string | null = null
 const paint = () => {
   shown = currentTheme()
   if (has) document.documentElement.dataset.v2Theme = shown
+  tint()
+}
+/** What the phone draws behind its clock: the screen's own ground, or the paper while a page is open. */
+function tint() {
+  if (!has) return
+  document.documentElement.style.background = paper ?? ''
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper ?? (shown === 'dark' ? '#0a0c10' : '#f4eee2'))
+}
+export function tintEdge(colour: string | null) {
+  paper = colour
+  tint()
 }
 paint()
 

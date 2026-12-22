@@ -18,7 +18,7 @@ The owner chose all of them on 21 December 2026, with seven layout picks (DECISI
 | 10 | Pinch to walk closer, down to the gold script of the kiswa. | Done | Two fingers; on the Kaaba the eye rises to the gold band |
 | 11 | In Ramadan, lanterns of dots hang over the courtyard. | Done | Shown from the first night of Ramadan (7 February 2027) |
 | 12 | On the 9th of Dhul Hijjah the kiswa is shown being changed. | Not doing | The kiswa has been changed on 1 Muharram since 1444 AH, so the 9th of Dhul Hijjah would be wrong |
-| 13 | The moon over the scene shows tonight’s real phase. | Done |  |
+| 13 | The moon over the scene shows tonight’s real phase. | Removed | At the owner's request, 22 December 2026 |
 | 14 | The scene keeps turning very slowly behind the player, dimmed. | Part | For Haramain recordings; studio recordings keep their own art |
 
 ## Home
@@ -81,7 +81,7 @@ The owner chose all of them on 21 December 2026, with seven layout picks (DECISI
 | 53 | Compare the same surah in two years, one tap to swap. | Part | One surah across every year has its own page; no one-tap swap |
 | 54 | Follow one imam through the years, from his first Ramadan. | Done |  |
 | 55 | Khatm playlist: a whole Ramadan from Al-Fatihah to An-Nas. | Done | "Play the khatm from Al-Fatihah" on a Ramadan with all 114 |
-| 56 | Mark a year you have heard in full with a gold crescent. | Done | Counted from today on |
+| 56 | Mark a year you have heard in full with a gold crescent. | Removed | At the owner's request, 22 December 2026 |
 | 57 | “This night, years ago” during Ramadan, once nights are known. | Not doing | The recordings do not say which night they are from |
 | 58 | Year covers drawn from the scene, each slightly different. | Not yet |  |
 | 59 | Filter by voice: tap a face and only his years stay lit. | Done |  |

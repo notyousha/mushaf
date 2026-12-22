@@ -9,7 +9,6 @@ export const PANELS = [
   { id: 'latest', label: 'Latest, live and reading' },
   { id: 'taraweeh', label: 'Taraweeh archive' },
   { id: 'practice', label: 'Practice and khatm' },
-  { id: 'day', label: 'Reciter of the day' },
 ] as const
 export type Panel = (typeof PANELS)[number]['id']
 const KEY = lsKey('v2-home-hidden')

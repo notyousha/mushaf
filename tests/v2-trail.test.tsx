@@ -33,3 +33,24 @@ describe('reading trail', () => {
     expect(Object.values(await classes({ current: '1:2:1', trail: null }))).toEqual(['', '', '', ''])
   })
 })
+
+describe('surah headers', () => {
+  const at = (n: number, key: string) => ({ n, w: [['a', key]] }) as unknown as Line
+  const heads = async (lines: Line[]) => {
+    const div = document.createElement('div')
+    const root = createRoot(div)
+    await act(async () => root.render(<ReadingPage page={lines} basmala={['b']} current={null} />))
+    const out = [...div.querySelectorAll('.rp-line')].map((e) => (e.classList.contains('rp-header') ? (e.textContent!.trim().includes(' ') ? 'named' : 'empty') : e.querySelector('[data-k]') ? 'ayah' : 'basmala'))
+    await act(async () => root.unmount())
+    return out
+  }
+  it('draws nothing below the last line of pages 1 and 2', async () => {
+    expect(await heads([at(2, '1:1:1'), at(3, '1:2:1')])).toEqual(['named', 'ayah', 'ayah'])
+  })
+  it('names the surah whose header closes a page, and opens the next page with its basmala', async () => {
+    const page76 = Array.from({ length: 14 }, (_, i) => at(i + 1, '3:200:1'))
+    expect((await heads(page76)).slice(13)).toEqual(['ayah', 'named'])
+    expect(await heads([at(2, '4:1:1')])).toEqual(['basmala', 'ayah'])
+    expect(await heads([at(2, '9:1:1')])).toEqual(['named', 'ayah'])
+  })
+})

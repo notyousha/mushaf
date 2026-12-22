@@ -22,6 +22,8 @@ html[data-v2-theme='light']:has(.v2.shell) {
 /* The browser's default 8px body margin framed every screen (dark round the Mushaf's paper on a desktop). */
 body:has(.v2.shell) {
   margin: 0;
+  /* The window's own colour: iOS takes the strip behind the clock from here, and this was the first app's dark grey. */
+  background: inherit;
 }
 .shell.docked .sh-main {
   padding-bottom: calc(env(safe-area-inset-bottom) + 110px);
@@ -648,11 +650,20 @@ a.h-count {
 }
 
 /* Full player */
+/* One screen tall, everything in the flow: the ayahs give up height, so the tools never lie over the play button.
+   A screen too short even for that scrolls. */
 .pl {
   position: relative;
-  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  box-sizing: border-box;
+  overflow: hidden auto;
   background: radial-gradient(120% 70% at 50% 18%, #3a3122 0%, #16130e 55%, var(--bg) 100%);
-  padding-bottom: calc(env(safe-area-inset-bottom) + 110px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
+}
+.pl > * {
+  flex: none;
 }
 .pl-empty {
   padding: calc(env(safe-area-inset-top) + 18px) 28px;
@@ -714,9 +725,11 @@ a.h-count {
   color: #bfae8a;
 }
 .pl-body {
-  padding: 30px 28px 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px 28px 0;
   max-width: 480px;
-  margin: 0 auto;
+  margin: auto auto 0;
 }
 .pl-body h1 {
   margin: 0;
@@ -837,12 +850,10 @@ a.h-count {
   cursor: pointer;
 }
 .pl-bar {
-  position: fixed;
-  left: 16px;
-  right: 16px;
-  bottom: calc(env(safe-area-inset-bottom) + 30px);
+  box-sizing: border-box;
+  width: calc(100% - 32px);
   max-width: 528px;
-  margin: 0 auto;
+  margin: 20px auto 0;
   height: 60px;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2205,11 +2216,24 @@ button.fd-clear {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  margin: 18px auto 0;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 520px;
+  margin: 12px auto 0;
   padding: 0 24px;
   text-align: center;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 8px), transparent);
+  mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 8px), transparent);
+}
+.pl > .pl-ayah {
+  flex: 1 1 0;
+  min-height: 128px;
+}
+.pl-ayah-line {
+  flex: none;
 }
 .pl-ayah-text {
   font: 26px/1.9 var(--font-quran);
@@ -2339,24 +2363,6 @@ button.fd-clear {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-/* Home: reciter of the day. */
-.h-day {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 22px;
-  color: inherit;
-  text-decoration: none;
-}
-.h-day-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.h-day-text b {
-  font-size: 17px;
-  font-weight: 600;
-}
 /* The Haramain card, in the Haramain pages' own dark gold, with their live dot. */
 .h-haramain {
   padding: 16px 18px;
@@ -2411,7 +2417,6 @@ button.fd-clear {
 .h-practice,
 .h-studio,
 .h-place,
-.h-day,
 .sh-mini {
   --press-scale: 0.975;
 }
@@ -3328,7 +3333,8 @@ html[data-v2-theme='light'] .sh-sheet.g-B {
 }
 /* With the ayah stage the artwork gives up height, so the controls stay above the bar on a phone. */
 .pl:has(.pl-ayah) .pl-art {
-  width: min(250px, 64vw, 27svh);
+  width: min(230px, 58vw, 24svh);
+  margin-top: 16px;
 }
 /* Memory calendar, Round 7: the last four weeks by Hijri day, then the 604 pages; due pages carry a ring. */
 .mm-cal {
@@ -3587,18 +3593,6 @@ html[data-v2-theme='light'] .sh-sheet.g {
   color: inherit;
   cursor: pointer;
 }
-.fd-crescent {
-  margin-inline-start: 10px;
-  color: #c9a45c;
-  vertical-align: -2px;
-}
-.fd-khatm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin: 16px 0 10px;
-}
 
 /* Who led, year by year: the row says it opens. */
 .wl summary::after {
@@ -3803,4 +3797,58 @@ html[data-v2-theme='light'] .sh-sheet.g {
 }
 .sv-one.on {
   color: var(--accent);
+}
+
+/* One Ramadan: play, save and find in one row; the imams in one line of faces. */
+.fd-acts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 4px;
+}
+.fd-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 26px 0 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 600 16px var(--font-ui);
+  cursor: pointer;
+}
+.fd-act {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: rgba(var(--fg-rgb), 0.08);
+  color: var(--ink);
+  cursor: pointer;
+}
+.fd-act[aria-expanded='true'] {
+  background: rgba(var(--fg-rgb), 0.2);
+}
+.fd-imams {
+  margin-top: 20px;
+}
+.fd-imams .fd-face {
+  padding: 4px 0 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.fd-twin {
+  display: block;
+  padding: 22px 0 8px;
+  color: var(--ink-2);
+  font: 500 15px var(--font-ui);
+  text-align: center;
 }

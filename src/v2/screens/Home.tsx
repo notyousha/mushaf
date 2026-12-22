@@ -12,7 +12,7 @@ import { TEST_KEY, finishedPages, resetKhatm, usePractice } from '../practice'
 import { MemoryMap } from './MemoryMap'
 import { LAST_PRACTICE_KEY } from './PageScreen'
 import { Avatar, photoVt } from './Find'
-import { meta, Name, type Player, placeOf, SearchIcon } from './common'
+import { meta, Name, type Player, SearchIcon } from './common'
 
 // The prototype's studio tiles: one quiet tint each, in turn.
 const TINTS = ['#1E2430', '#2A231B', '#1C2824', '#2A1E24']
@@ -74,10 +74,6 @@ export function Home({
     }
   })()
   const studio = HOME_RECITERS.map((id) => byId.get(id)).filter((r): r is Reciter => !!r)
-  // Reciter of the day: every complete studio recording in turn, the same one for everyone on a given date.
-  const complete = reciters.filter((r) => !placeOf(r.id) && r.surahs.filter((s) => s.url).length >= 114).sort((a, b) => a.id.localeCompare(b.id))
-  const d = new Date()
-  const ofDay = complete.length ? complete[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000) % complete.length] : null
   const rr = resume ? byId.get(resume.reciterId) : undefined
   const m = resume && rr ? meta(resume.surah) : null
 
@@ -217,17 +213,6 @@ export function Home({
             <button onClick={resetKhatm}>Start a new khatm</button>
           </span>
         </div>
-      )}
-      {ofDay && !hidden.has('day') && (
-        <a className="h-day press" href={`#/2/reciter/${encodeURIComponent(ofDay.id)}`}>
-          <Avatar person={{ id: ofDay.id, name: ofDay.name, photo: ofDay.photo ?? null, frame: ofDay.frames?.card ?? null }} size={52} />
-          <span className="h-day-text">
-            <span className="h-eyebrow">RECITER OF THE DAY</span>
-            <b>
-              <Name text={ofDay.nameEn} />
-            </b>
-          </span>
-        </a>
       )}
       {world !== 'st' && (
         <>

@@ -63,6 +63,51 @@ for (const [name, type, args] of [
         const list = [...document.querySelectorAll('.h-top, .hs-stage, .hs-sec, .hs-bento, .h-row')].map((e) => [e.className, Math.round(e.getBoundingClientRect().top), +seen(e).toFixed(2)])
         return JSON.stringify({ hash: location.hash, y: scrollY, nav: document.documentElement.dataset.nav ?? null, list })
       }))
+      // Stills of what the owner reported, with the overlaps measured rather than judged by eye.
+      const shot = (what) => page.screenshot({ path: `flicker/look-${name}-${scheme}-${what}.png` })
+      const go = async (hash, ms = 3000) => {
+        await page.evaluate((h) => (location.hash = h), hash)
+        await wait(ms)
+      }
+      const box = await page.locator('.sh-dock').first().boundingBox()
+      const y = box.y + box.height / 2
+      await page.mouse.move(box.x + box.width / 2, y)
+      await page.mouse.down()
+      await page.mouse.move(box.x - 200, y, { steps: 12 })
+      await wait(500)
+      const out = await page.evaluate(() => {
+        const l = document.querySelector('.dock-lens').getBoundingClientRect(), b = document.querySelector('.sh-dock').getBoundingClientRect()
+        return `lens ${Math.round(l.left)} to ${Math.round(l.right)}, dock ${Math.round(b.left)} to ${Math.round(b.right)}`
+      })
+      console.log('LOOK', name, scheme, out)
+      await shot('lens')
+      await page.mouse.up()
+      await wait(1500)
+      await go('#/2/ramadan/makkah/1440')
+      await shot('ramadan')
+      await page.locator('.fd-go').click({ timeout: 4000 }).catch((e) => console.log('LOOK play', String(e).slice(0, 90)))
+      await wait(1500)
+      await go('#/2/player')
+      for (const [w, h] of [[390, 844], [390, 664], [375, 560]]) {
+        await page.setViewportSize({ width: w, height: h })
+        await wait(900)
+        console.log('LOOK', name, scheme, `${w}x${h}`, await page.evaluate(() => {
+          const r = (q) => document.querySelector(q)?.getBoundingClientRect()
+          const c = r('.pl-controls'), b = r('.pl-bar'), a = r('.pl-ayah')
+          return JSON.stringify({ controls: c && [Math.round(c.top), Math.round(c.bottom)], bar: b && [Math.round(b.top), Math.round(b.bottom)], ayah: a && [Math.round(a.top), Math.round(a.bottom)], scrolls: document.querySelector('.pl')?.scrollHeight - innerHeight })
+        }))
+        await shot(`player-${h}`)
+      }
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.evaluate(() => (location.hash = '#/2/hifz/604'))
+      await wait(3000)
+      console.log('LOOK', name, scheme, await page.evaluate(() => `edge ${getComputedStyle(document.documentElement).backgroundColor} body ${getComputedStyle(document.body).backgroundColor} meta ${document.querySelector('meta[name="theme-color"]')?.content}`))
+      await shot('hifz')
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await go('#/2/mushaf/2')
+      await shot('pages-1-2')
+      await go('#/2/mushaf/76')
+      await shot('pages-75-76')
     } finally {
       const v = page.video()
       await ctx.close()

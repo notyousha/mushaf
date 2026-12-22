@@ -2,7 +2,7 @@ import { lastAtOrBefore, seekFor } from '../follow'
 import { ReciteModes } from '../ReciteModes'
 import { cloneElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey } from '../../storage/ns'
-import { useTheme } from '../theme'
+import { tintEdge, useTheme } from '../theme'
 import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
@@ -613,6 +613,10 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   }
   // Hifz used to be always dark; it now takes the reader's paper, and its night styling only on a dark one.
   const night = mode === 'hifz' && dim
+  // The strip behind the phone's clock continues the paper.
+  const edge = night ? '#101114' : PAPERS.find((x) => x.id === paper)!.bg
+  useEffect(() => tintEdge(edge), [edge])
+  useEffect(() => () => tintEdge(null), [])
   const bookmarkOn = marked.some((b) => b.page === page)
   // Double-tap a word to see it large: the word's own text from the layout, never retyped.
   const lastTap = useRef<{ k: string; t: number } | null>(null)

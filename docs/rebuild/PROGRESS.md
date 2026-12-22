@@ -1,5 +1,14 @@
 # Progress
 
+## 22 December 2026, seventh batch: the owner's phone notes
+- Reader: the strip behind the clock takes the paper's colour (`tintEdge`).
+- Back to Home from Hifz could be an empty screen: scroll restoration is off, panels further down move without fading, and a hung screen transition is dropped after 1.5 s.
+- Reciter of the day removed. A Ramadan's page is Play, download, find, and one line of imams.
+- The moon is gone everywhere but the theme switch: the scene's disc earlier today, now the crescent beside a year heard in full.
+- Dock: the glass lens stops at the ends of the bar.
+- Pages 1 and 2 no longer draw empty surah banners below their last line; the 21 pages ending at line 14 name the next surah in line 15, and the page after opens with its basmala instead of a second banner.
+- Player: one screen tall, tools under the play button, never over it.
+
 ## 22 December 2026, sixth batch: sounds, a clean Makkah scene, Al-Juhany complete
 - Press sounds on Recite and Hifz links and the microphone button; a fuller opening sound. It plays only while the logo shows: a browser that blocks sound before a touch (iPhone) opens silently unless the logo is tapped (`sounds.ts`).
 - Makkah and Madinah: the moon disc, the loose dust and the near side of the arcade no longer hang in the picture. The Kiswah and every other body gather in grains with their lights instead of appearing (`scene.ts`, `uGrow`).

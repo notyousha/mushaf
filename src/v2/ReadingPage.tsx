@@ -66,20 +66,27 @@ type Row =
   | { n: number; kind: 'basmala' }
   | { n: number; kind: 'text'; w: Line['w'] }
 
-/** A Madani page always has 15 lines; the ones the layout leaves out are surah headers and basmalas. */
+/**
+ * The lines the layout leaves out are surah headers and basmalas. Pages 1 and 2 end at line 8, with nothing under them.
+ * Where a page ends at line 14, line 15 is the next surah's header, and its basmala opens the page after.
+ */
 function rows(page: Line[]): Row[] {
   const byN = new Map(page.map((l) => [l.n, l]))
   const out: Row[] = []
-  for (let n = 1; n <= 15; n++) {
+  const end = page[page.length - 1]?.n ?? 0
+  for (let n = 1; n <= (end < 14 ? end : 15); n++) {
     const l = byN.get(n)
     if (l) {
       out.push({ n, kind: 'text', w: l.w })
       continue
     }
     const next = page.find((x) => x.n > n && x.w.some((w) => w[1]))
-    const surah = next ? Number(next.w.find((w) => w[1])![1]!.split(':')[0]) : 0
+    const of = (x: Line) => Number(x.w.find((w) => w[1])![1]!.split(':')[0])
+    const surah = next ? of(next) : of(page.filter((x) => x.w.some((w) => w[1])).at(-1)!) + 1
     const prev = out[out.length - 1]
-    out.push(prev && prev.kind === 'header' ? { n, kind: 'basmala' } : { n, kind: 'header', surah })
+    // Al-Fatiha's basmala is its first ayah and At-Tawba has none: on those a lone first line is the header.
+    const carried = n === 1 && byN.has(2) && surah !== 1 && surah !== 9
+    out.push(carried || prev?.kind === 'header' ? { n, kind: 'basmala' } : { n, kind: 'header', surah })
   }
   return out
 }

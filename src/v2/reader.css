@@ -20,7 +20,14 @@ html.is-native .rd.pg-mode-read {
   --rd-foot: 8px;
 }
 
-/* The row above */
+/* The row above. An installed iPhone app softens what lies just under the clock, so there it sits a little lower. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    .v2 .rd-top {
+      padding-top: calc(env(safe-area-inset-top) + 14px);
+    }
+  }
+}
 .rd-top {
   view-transition-name: pg-bar;
   display: grid;

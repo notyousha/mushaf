@@ -37,8 +37,11 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
     // Swell evenly, then stretch along the travel only: wider, a touch shorter.
     const sx = 1 + 0.1 * lift + 0.12 * speed
     const sy = 1 + 0.1 * lift - 0.06 * speed
+    // The whole lens stays on the bar, swell included: no pull, throw or bounce takes the glass past the ends.
+    const give = Math.max(0, (s.w * (sx - 1)) / 2 - 4)
+    const x = Math.max(give, Math.min((tabs.length - 1) * s.w - give, s.x))
     // On iPhone Duo's side bar the lens travels down the bar: the stretch follows the travel there too.
-    el.style.transform = s.vertical ? `translateY(${s.x}px) scale(${sy}, ${sx})` : `translateX(${s.x}px) scale(${sx}, ${sy})`
+    el.style.transform = s.vertical ? `translateY(${x}px) scale(${sy}, ${sx})` : `translateX(${x}px) scale(${sx}, ${sy})`
     el.style.setProperty('--lift', lift.toFixed(3))
   }
 
@@ -142,11 +145,7 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
     const s = st.current
     s.held = true
     const max = (tabs.length - 1) * s.w
-    let x = d.lens0 + dx
-    // Rubber-band past the ends instead of a hard stop.
-    if (x < 0) x = -rubber(-x, s.w)
-    if (x > max) x = max + rubber(x - max, s.w)
-    s.x = x
+    s.x = Math.max(0, Math.min(max, d.lens0 + dx))
     d.hist.push({ x: along(e), t: e.timeStamp })
     if (d.hist.length > 5) d.hist.shift()
     run()
@@ -203,8 +202,4 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
       ))}
     </Glass>
   )
-}
-
-function rubber(over: number, dim: number, c = 0.55) {
-  return (over * dim * c) / (dim + c * over)
 }

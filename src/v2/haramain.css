@@ -1752,13 +1752,19 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
     translate: 0 26px;
   }
 }
-/* Panels further down rise as they are scrolled to, where the browser can tie the two together. */
+/* Panels further down rise as they are scrolled to, where the browser can tie the two together. They move only and never
+   fade: a browser that lost the timeline left every panel at its first frame, an empty screen. */
+@keyframes hs-lift {
+  from {
+    translate: 0 26px;
+  }
+}
 @supports (animation-timeline: view()) {
   .hs-sec,
   .hs-rise > .hs-sec,
   .hs-bento,
   .hs-rise > .hs-bento {
-    animation: hs-rise linear backwards;
+    animation: hs-lift linear backwards;
     animation-timeline: view();
     animation-range: entry 0% entry 45%;
   }

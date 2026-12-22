@@ -202,6 +202,8 @@ function ShellInner() {
 
   useEffect(() => {
     let prev = location.hash
+    // Every screen opens at its top (below); the browser putting an old position back as well only fought that.
+    history.scrollRestoration = 'manual'
     const on = () => {
       const next = location.hash
       const dir = navDirection(prev, next)
@@ -214,17 +216,20 @@ function ShellInner() {
       }
       // Screens move the way they relate: deeper slides in from the trailing edge, back returns it,
       // the player rises, pages turn right to left as a mushaf does. Old browsers just switch.
-      const doc = document as Document & { startViewTransition?: (f: () => void) => { finished: Promise<void> } }
+      const doc = document as Document & { startViewTransition?: (f: () => void) => { finished: Promise<void>; skipTransition: () => void } }
       if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
       // Two quick taps overlap: only the latest transition may clear the flag, or the second loses its motion and flashes.
       const root = document.documentElement
       const mine = `${++turns}`
       root.dataset.nav = dir
       root.dataset.navId = mine
-      void doc
-        .startViewTransition(apply)
-        .finished.catch(() => {})
+      const turn = doc.startViewTransition(apply)
+      // Never longer than this: a transition that hangs leaves its empty picture over the screen.
+      const late = setTimeout(() => turn.skipTransition(), 1500)
+      void turn.finished
+        .catch(() => {})
         .finally(() => {
+          clearTimeout(late)
           if (root.dataset.navId === mine) delete root.dataset.nav
         })
     }

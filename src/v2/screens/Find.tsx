@@ -7,17 +7,16 @@ import { pageForKey } from '../../mushaf/data'
 import { loadTranslation } from '../../mushaf/translations'
 import { listDownloaded } from '../../db/audio'
 import { lsKey } from '../../storage/ns'
-import { useDownloads, useSaved } from '../downloads'
-import { SaveAll, SaveOne } from '../SaveAll'
+import { useDownloads, useQueue, useSaved } from '../downloads'
+import { ArrowDown, SaveAll, SaveOne } from '../SaveAll'
 import { Glass } from '../glass'
 import { CITY_NAME, IMAMS, MOSQUE_NAME, imamPhoto, profileOf, profileOfReciter, todayStrip, useHaramain, useMinute } from '../haramain'
-import { useHistory } from '../history'
 import { PRAYER_NAME } from '../salah'
 import { Rings } from './Rings'
 import { WhoLed } from './WhoLed'
 import '../haramain.css'
 import { imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
-import { Back, FitAr, Name, PlayIcon, plainAr, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
+import { Back, FitAr, Name, PauseIcon, PlayIcon, plainAr, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
 
 // ——— Photos: on unless the reader turns them off (Settings) ———
 
@@ -292,15 +291,16 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
   const reciter = byId.get(`${placeRoute(place)}-${year}`)
   const row = yearRows(place).find((r) => r.year === year)
   const [q, setQ] = useState('')
-  const heard = useHistory().by[`${placeRoute(place)}-${year}`]
   const views = useMemo(() => (reciter ? buildView(reciter, surahMeta).filter((v) => v.released) : []), [reciter])
   useEffect(() => {
     if (focus) document.getElementById(`fd-s${focus}`)?.scrollIntoView({ block: 'center' })
   }, [focus])
   const saved = useSaved(`${placeRoute(place)}-${year}`)
+  const [tool, setTool] = useState<'save' | 'find' | null>(null)
+  // A download under way always shows how far it is.
+  const saving = useQueue(`${placeRoute(place)}-${year}`).left.length > 0 || tool === 'save'
   if (!reciter || !row) return <p className="sh-pad">This Ramadan is not in the archive.</p>
 
-  const wholeHeard = views.length > 0 && views.every((v) => heard?.includes(v.surah))
   const twin: Place = place === 'makkah' ? 'madinah' : 'makkah'
   const started = player.now?.reciter.id === reciter.id
   const imamIds = [...new Set([...row.imams, ...views.flatMap((v) => voicesOf(place, year, v.surah))])]
@@ -321,51 +321,61 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
         <span className="h-eyebrow">{PLACE_NAME[place].toUpperCase()}</span>
         <h1 className="sh-h1">
           Ramadan {row.ce ?? year}
-          {wholeHeard && (
-            <svg className="fd-crescent" width="26" height="26" viewBox="0 0 24 24" role="img" aria-label="You have heard all of it">
-              <path d="M15.5 3.2a9 9 0 1 0 5.3 13.1A7.4 7.4 0 0 1 15.5 3.2z" fill="currentColor" />
-            </svg>
-          )}
         </h1>
         <p className="sh-sub">
           {year} AH · {views.length} of 114 surahs{imams.length ? ` · ${imams.length} ${imams.length === 1 ? 'imam' : 'imams'}` : ''}
         </p>
-        <div className="fd-khatm">
+        <div className="fd-acts">
           {views[0] && (
-            <button className="hr-btn press" data-warm={views[0].url ?? undefined} onClick={() => (started ? player.toggle() : void player.play(reciter, views[0].surah))}>
-              {started ? (player.playing ? 'Pause' : 'Go on') : views.length >= 114 ? 'Play the khatm from Al-Fatihah' : `Play from ${views[0].nameEn}`}
+            <button className="fd-go press" data-warm={views[0].url ?? undefined} onClick={() => (started ? player.toggle() : void player.play(reciter, views[0].surah))}>
+              {started && player.playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+              {started && player.playing ? 'Pause' : 'Play'}
             </button>
           )}
-          {byId.has(`${placeRoute(twin)}-${year}`) && (
-            <a className="fd-chip press" href={ramadanHref(twin, year, focus ? { s: focus } : undefined)}>
-              The same Ramadan in {PLACE_SHORT[twin]}
-            </a>
-          )}
+          <button className="fd-act press" aria-expanded={saving} aria-label="Download for offline listening" title="Download" onClick={() => setTool(tool === 'save' ? null : 'save')}>
+            <ArrowDown size={22} />
+          </button>
+          <button
+            className="fd-act press"
+            aria-expanded={tool === 'find'}
+            aria-label="Find a surah"
+            title="Find a surah"
+            onClick={() => {
+              setQ('')
+              setTool(tool === 'find' ? null : 'find')
+            }}
+          >
+            <SearchIcon />
+          </button>
         </div>
-        <SaveAll reciter={reciter} />
+        {saving && <SaveAll reciter={reciter} />}
+        {tool === 'find' && (
+          <input className="sh-input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Surah name or number" aria-label="Find a surah in this Ramadan" />
+        )}
         {imams.length > 0 && (
-          <div className="fd-chips" role="group" aria-label="Imams this Ramadan">
-            {perSurah && imams.length > 1 && (
-              <button className={`fd-chip press${!imam ? ' on' : ''}`} onClick={() => setImam()}>
-                All
-              </button>
-            )}
-            {imams.map((p) =>
-              perSurah && imams.length > 1 ? (
-                <button key={p.id} className={`fd-chip press${imam === p.id ? ' on' : ''}`} onClick={() => setImam(imam === p.id ? undefined : p.id)}>
-                  <Avatar person={p} size={26} />
-                  {p.nameEn}
+          <div className="fd-strip fd-imams" role="group" aria-label="Imams this Ramadan">
+            {imams.map((p) => {
+              const face = (
+                <>
+                  <Avatar person={p} size={56} />
+                  <span className="fd-face-name">
+                    <Name text={p.nameEn} />
+                  </span>
+                </>
+              )
+              // A tap shows only his surahs; the same tap again shows all of them.
+              return perSurah && imams.length > 1 ? (
+                <button key={p.id} className={`fd-face press${imam === p.id ? ' on' : ''}`} aria-pressed={imam === p.id} onClick={() => setImam(imam === p.id ? undefined : p.id)}>
+                  {face}
                 </button>
               ) : (
-                <a key={p.id} className="fd-chip press" href={personLink(p)}>
-                  <Avatar person={p} size={26} />
-                  {p.nameEn}
+                <a key={p.id} className="fd-face press" href={personLink(p)}>
+                  {face}
                 </a>
-              ),
-            )}
+              )
+            })}
           </div>
         )}
-        <input className="sh-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a surah: name or number" aria-label="Find a surah in this Ramadan" />
       </div>
       <ul className="sh-list fd-surahs">
         {list.map((v) => {
@@ -394,6 +404,11 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
         })}
         {list.length === 0 && <p className="tm-empty">No surah here matches.</p>}
       </ul>
+      {byId.has(`${placeRoute(twin)}-${year}`) && (
+        <a className="fd-twin press" href={ramadanHref(twin, year, focus ? { s: focus } : undefined)}>
+          The same Ramadan in {PLACE_SHORT[twin]}
+        </a>
+      )}
     </div>
   )
 }
