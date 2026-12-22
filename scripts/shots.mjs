@@ -156,6 +156,9 @@ async function run(name, browserType, device, pages = PAGES) {
       report.scene[`${name}-heard`] = asked
       await page.screenshot({ path: `${OUT}/${name}-v2-home-playing.png` })
     }
+    // Nothing may be wider than the window: a phone would zoom the whole page out.
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    if (wide > 1) errs.push(`${id}: ${wide} px wider than the window`)
     // The point cloud: is WebGL drawing it, and how it looks mid-change and settled after switching to Madinah.
     if (id === 'v2-haramain') {
       report.scene[name] = await page.evaluate(() => {

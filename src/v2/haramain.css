@@ -995,6 +995,11 @@ a:hover > .hr-arch img {
   bottom: 0;
   opacity: 1;
 }
+/* The sky and the scene reach up behind the header, never over it. */
+:has(> .hs) > :is(.h-top, .h-greet) {
+  position: relative;
+  z-index: 1;
+}
 /* The light over the mosque now, by its own prayer times. */
 .hs-sky {
   position: absolute;
@@ -1523,6 +1528,8 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
 }
 .rg {
   display: grid;
+  /* Never wider than the page, however long the strip of imams is. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px 28px;
 }
 .rg-rings {
@@ -1691,7 +1698,7 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
 }
 @media (min-width: 900px) {
   .rg {
-    grid-template-columns: 1.5fr 1fr;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     align-items: center;
   }
   .rg-year {
