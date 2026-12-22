@@ -531,7 +531,7 @@ function ShellInner() {
       </main>
 
       {now && docked && !native && (
-        <Glass radius={30} className={`sh-mini press${miniSwipe.dx ? ' dragging' : ''}`} style={{ translate: `${miniSwipe.dx}px 0` }} {...miniSwipe.handlers}>
+        <Glass radius={999} className={`sh-mini press${miniSwipe.dx ? ' dragging' : ''}`} style={{ translate: `${miniSwipe.dx}px 0` }} {...miniSwipe.handlers}>
           <a className="sh-mini-info" href="#/2/player" aria-label={`Open the player: ${now.view.nameEn}`}>
             <span className="sh-mini-tile" dir="rtl" aria-hidden="true">
               <FitAr text={plainAr(now.view.name)} />
@@ -569,7 +569,7 @@ function MiniEdge() {
   const { t, d } = usePlayTime()
   return (
     <svg className="sh-mini-edge" aria-hidden="true">
-      <rect rx="28.75" pathLength={100} strokeDasharray={`${d ? Math.min(100, (100 * t) / d) : 0} 100`} />
+      <rect pathLength={100} strokeDasharray={`${d ? Math.min(100, (100 * t) / d) : 0} 100`} />
     </svg>
   )
 }

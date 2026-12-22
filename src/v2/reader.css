@@ -14,7 +14,7 @@
 }
 /* Reading keeps the tab bar (owner, 10 December 2026): the page ends where the bar begins. */
 .rd.pg-mode-read {
-  --rd-foot: calc(env(safe-area-inset-bottom) + 90px);
+  --rd-foot: calc(env(safe-area-inset-bottom) + 24px + var(--dock-h, 66px));
 }
 html.is-native .rd.pg-mode-read {
   --rd-foot: 8px;
@@ -634,7 +634,7 @@ html.is-native .rd.pg-mode-read {
 }
 /* On dark paper in the light theme the bar is dark glass, not the light one seen through. */
 html .v2.shell.on-page:has(.pg-dim) .sh-dock.g {
-  background: rgba(30, 31, 35, 0.86);
+  --g-tint: rgba(30, 31, 35, 0.86);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 .shell.on-page:has(.pg-dim) .sh-dock .dock-tab {

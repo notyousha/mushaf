@@ -6,6 +6,7 @@ import { ayahsOfSurah, loadLayout, loadSurahTimings, type Layout, type Timings }
 import { cancelDownload, removeDownload, startDownload, useDownload } from '../downloads'
 import { Glass } from '../glass'
 import { profileOf } from '../haramain'
+import { imamFile } from '../salah'
 import { HaramainScene } from '../HaramainScene'
 import { isPrayer, prayerName } from '../salah'
 import { Chevron, FitAr, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, plainAr, PLACE_NAME, yearOf, type Now, type Player, type Sleep } from './common'
@@ -86,7 +87,7 @@ function haramainOf(now: Now) {
     city: place === 'makkah' ? ('mk' as const) : ('md' as const),
     day: !!m && SUN.has(m[2]),
     label: m ? `${prayerName(m[2])} · ${date} · ${PLACE_NAME[place]}` : `Ramadan ${yearOf(id)} · ${PLACE_NAME[place]}`,
-    photo: slug ? `haramain/imams/${slug}.webp` : m ? (now.reciter.photo ?? null) : now.view.voicePhoto,
+    photo: slug ? imamFile(slug) : m ? (now.reciter.photo ?? null) : now.view.voicePhoto,
   }
 }
 

@@ -173,7 +173,7 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
 
   return (
     <Glass
-      radius={33}
+      radius={999}
       className={className}
       role="tablist"
       aria-label="Sections"

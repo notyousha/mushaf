@@ -3,6 +3,32 @@
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--bg);
+  /* The tab bar and the mini player grow with a computer's window (--bar is 1 on a phone). */
+  --bar: 1;
+  --dock-h: calc(66px * var(--bar));
+  --mini-h: calc(60px * var(--bar));
+  --bar-w: 536px;
+}
+@media (min-width: 1200px) {
+  .shell {
+    --bar: 1.15;
+    --bar-w: calc(600px * var(--bar));
+  }
+}
+@media (min-width: 1500px) {
+  .shell {
+    --bar: 1.25;
+  }
+}
+@media (min-width: 1800px) {
+  .shell {
+    --bar: 1.35;
+  }
+}
+@media (min-width: 2400px) {
+  .shell {
+    --bar: 1.75;
+  }
 }
 .sh-main {
   max-width: 560px;
@@ -26,10 +52,10 @@ body:has(.v2.shell) {
   background: inherit;
 }
 .shell.docked .sh-main {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 110px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 44px + var(--dock-h));
 }
 .shell.has-mini .sh-main {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 180px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 54px + var(--dock-h) + var(--mini-h));
 }
 .sh-pad {
   padding: calc(env(safe-area-inset-top) + 18px) 20px 0;
@@ -311,10 +337,10 @@ a.h-count {
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(env(safe-area-inset-bottom) + 90px);
-  max-width: 536px;
+  bottom: calc(env(safe-area-inset-bottom) + 24px + var(--dock-h));
+  max-width: var(--bar-w);
   margin: 0 auto;
-  height: 60px;
+  height: var(--mini-h);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -331,10 +357,10 @@ a.h-count {
   height: 100%;
 }
 .sh-mini-tile {
-  width: 44px;
-  height: 44px;
+  width: calc(44px * var(--bar));
+  height: calc(44px * var(--bar));
   flex: none;
-  border-radius: 22px;
+  border-radius: 50%;
   background: #2b2a25;
   display: grid;
   place-items: center;
@@ -351,19 +377,19 @@ a.h-count {
   flex-direction: column;
 }
 .sh-mini-text b {
-  font-size: 15px;
+  font-size: calc(15px * var(--bar));
   font-weight: 600;
 }
 .sh-mini-text span {
-  font-size: 13px;
+  font-size: calc(13px * var(--bar));
   color: var(--ink-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .sh-mini-btn {
-  width: 44px;
-  height: 44px;
+  width: calc(44px * var(--bar));
+  height: calc(44px * var(--bar));
   flex: none;
   display: grid;
   place-items: center;
@@ -371,6 +397,9 @@ a.h-count {
   background: none;
   color: var(--ink);
   cursor: pointer;
+}
+.sh-mini-btn > svg {
+  scale: var(--bar);
 }
 .sh-mini-track {
   position: absolute;
@@ -397,9 +426,9 @@ a.h-count {
   left: 12px;
   right: 12px;
   bottom: calc(env(safe-area-inset-bottom) + 14px);
-  max-width: 536px;
+  max-width: var(--bar-w);
   margin: 0 auto;
-  height: 66px;
+  height: var(--dock-h);
   display: grid;
   grid-template-columns: repeat(var(--tabs, 5), minmax(0, 1fr));
   align-items: center;
@@ -433,9 +462,13 @@ a.h-count {
     transition-delay: 0s;
   }
 }
+.sh-dock .dock-tab > svg {
+  width: calc(23px * var(--bar));
+  height: calc(23px * var(--bar));
+}
 .sh-dock .dock-tab {
-  height: 54px;
-  font-size: 12px;
+  height: calc(54px * var(--bar));
+  font-size: calc(12px * var(--bar));
   color: var(--ink-sub);
 }
 .sh-dock .dock-tab.on {
@@ -1326,8 +1359,6 @@ a.h-count {
 .pg-dim .bubble,
 .pg-night .bubble {
   background: linear-gradient(180deg, rgba(62, 62, 68, 0.78), rgba(28, 28, 32, 0.8));
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.42),
     inset 1px 1.5px 0 rgba(255, 255, 255, 0.75),
@@ -1344,7 +1375,7 @@ a.h-count {
   position: fixed;
   z-index: 6;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 100px);
+  bottom: calc(env(safe-area-inset-bottom) + 34px + var(--dock-h));
   width: min(352px, calc(100% - 28px));
   margin-left: calc(min(352px, calc(100% - 28px)) / -2);
   padding: 16px;
@@ -1453,7 +1484,7 @@ a.h-count {
   left: -40px;
   right: -40px;
   bottom: 0;
-  height: calc(env(safe-area-inset-bottom) + 132px);
+  height: calc(env(safe-area-inset-bottom) + 66px + var(--dock-h));
   z-index: 3;
   pointer-events: none;
   background: linear-gradient(to top, var(--bg) 22%, color-mix(in srgb, var(--bg) 70%, transparent) 55%, transparent);
@@ -1463,7 +1494,7 @@ a.h-count {
   mask: linear-gradient(to top, #000 45%, transparent);
 }
 .shell.docked.has-mini::after {
-  height: calc(env(safe-area-inset-bottom) + 200px);
+  height: calc(env(safe-area-inset-bottom) + 74px + var(--dock-h) + var(--mini-h));
 }
 /* The page panel holds text and controls: the thicker material, so the page never reads through it. */
 /* Solid, as in Apple Books' theme panel: a see-through panel let the Quran text read through its controls.
@@ -1608,7 +1639,7 @@ a.h-count {
   position: fixed;
   z-index: 8;
   left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 126px);
+  bottom: calc(env(safe-area-inset-bottom) + 60px + var(--dock-h));
   width: min(532px, calc(100% - 28px));
   transform: translateX(-50%);
   box-sizing: border-box;
@@ -2185,6 +2216,12 @@ button.fd-clear {
   }
 }
 /* Double-tap zoom: the word lifts into a glass bubble above where it sits. */
+/* Solid: a blurred backdrop can lose its round corners on an iPhone. */
+.pg-zoom.pglass {
+  background: color-mix(in srgb, var(--paper) 94%, #fff);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .pg-zoom {
   position: fixed;
   z-index: 30;
@@ -2734,17 +2771,13 @@ html.is-native .shell .sh-main {
 .sthumb.grab::before {
   right: 4px;
   width: 22px;
-  background: color-mix(in srgb, var(--ink) 22%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.6);
-  backdrop-filter: blur(14px) saturate(1.6);
+  background: color-mix(in srgb, var(--ink) 40%, var(--bg));
   box-shadow:
     inset 0 1px 0 rgba(var(--fg-rgb), 0.35),
     0 6px 18px rgba(0, 0, 0, 0.35);
 }
 @media (prefers-reduced-transparency: reduce) {
   .sthumb.grab::before {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
     background: var(--ink-sub);
   }
 }
@@ -2811,11 +2844,11 @@ html.is-native .shell .sh-main {
 /* On light paper the tab bar is light glass, as iOS draws it over a white page, with dark labels. */
 .shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock.g-A,
 .shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock.g-B {
-  background: rgba(252, 248, 240, 0.62);
+  --g-tint: rgba(252, 248, 240, 0.62);
   box-shadow: 0 14px 34px rgba(60, 44, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 .shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock.g-C {
-  background: #fbf7ef;
+  --g-tint: #fbf7ef;
 }
 .shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock::before {
   background: linear-gradient(140deg, #fff, rgba(255, 255, 255, 0.3) 35%, rgba(120, 100, 70, 0.1) 70%, rgba(120, 100, 70, 0.22));
@@ -2838,7 +2871,7 @@ html.is-native .shell .sh-main {
    (an AI tester found the labels unreadable over Home's photos where the blur was not drawn). */
 .sh-sheet.g-A,
 .sh-sheet.g-B {
-  background: rgba(22, 25, 32, 0.86);
+  --g-tint: rgba(22, 25, 32, 0.86);
 }
 
 /*
@@ -3320,7 +3353,7 @@ html[data-v2-theme='light'] .v2 .pl {
 }
 html[data-v2-theme='light'] .sh-sheet.g-A,
 html[data-v2-theme='light'] .sh-sheet.g-B {
-  background: rgba(255, 250, 241, 0.92);
+  --g-tint: rgba(255, 250, 241, 0.92);
 }
 .pl-art-cap {
   box-sizing: border-box;
@@ -3410,7 +3443,7 @@ html[data-v2-theme='light'] .sh-sheet.g-B {
   color: var(--bg);
 }
 html[data-v2-theme='light'] .sh-sheet.g {
-  background: rgba(255, 250, 241, 0.94) !important;
+  --g-tint: rgba(255, 250, 241, 0.94) !important;
 }
 
 /* Narrow phones (360 px and the flip phones' cover screens): the header keeps its icons on screen. The
@@ -3475,8 +3508,6 @@ html[data-v2-theme='light'] .sh-sheet.g {
   border-radius: 22px;
   background: rgba(var(--fg-rgb), 0.05);
   box-shadow: inset 0 0 0 1px rgba(var(--fg-rgb), 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
 }
 .rc-bio p {
   margin: 0 0 10px;
@@ -3528,6 +3559,7 @@ html[data-v2-theme='light'] .sh-sheet.g {
   pointer-events: none;
 }
 .sh-mini-edge rect {
+  rx: calc(var(--mini-h) / 2 - 1.25px);
   x: 1.25px;
   y: 1.25px;
   width: calc(100% - 2.5px);

@@ -195,6 +195,13 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
     mask-composite: intersect;
     -webkit-mask-composite: source-in;
   }
+  /* The words keep to their half: the Kaaba and the dome stand in the other. */
+  .hr-hero.hr-hero-scene:not(.hs-stage) {
+    padding-top: clamp(20px, 4vh, 60px);
+  }
+  .hr-hero-scene :is(.hr-title, .hr-sub) {
+    max-width: 50%;
+  }
 }
 @media (max-width: 899px) {
   /* On a phone the scene sits under the title; the words keep a dark ground to read on. */

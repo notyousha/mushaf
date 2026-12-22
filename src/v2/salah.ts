@@ -1,6 +1,10 @@
 import type { Place } from '../catalog/mosques'
 import type { Reciter } from '../catalog/types'
 
+/** Photos are kept a year on the device, so a replaced one needs a new file name. */
+const NEWER: Record<string, string> = { dosari: 'dosari-2' }
+export const imamFile = (id: string) => `haramain/imams/${NEWER[id] ?? id}.webp`
+
 /** The Haramain's daily prayers, one day at a time, read by the audio Worker from Haramain Recordings (worker/src/salah.js). */
 export const WORKER = 'https://mushaf-audio.mushaftarteel.workers.dev'
 
@@ -94,7 +98,7 @@ export function prayerReciter(p: Prayer): Reciter {
     mushaf: `${where} ${prayerName(p.prayer)}`,
     mushafEn: `${where} ${prayerName(p.prayer)}${p.part ? `, ${p.part}` : ''} · ${p.date}`,
     source: 'Haramain Recordings, audio on Quran.com (QuranicAudio)',
-    photo: p.imamId ? `haramain/imams/${p.imamId}.webp` : null,
+    photo: p.imamId ? imamFile(p.imamId) : null,
     released: 1,
     total: 1,
     surahs: [{ surah: p.surahs[0], url: p.url, fallbackUrl: null, bytes: 0, verified: false }],

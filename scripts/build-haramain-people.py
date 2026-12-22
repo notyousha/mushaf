@@ -67,7 +67,8 @@ def main():
             'source': p['source'],
             'facts': [[f['label'], f['value']] for f in p['facts']],
         }
-        photo(SRC / 'img' / f'img__imams__sq__{i}.jpg', ROOT / 'public/haramain/imams' / f'{i}.webp')
+        if i != 'dosari':  # the owner's own photo: dosari-2.webp
+            photo(SRC / 'img' / f'img__imams__sq__{i}.jpg', ROOT / 'public/haramain/imams' / f'{i}.webp')
     for p in d['muadhins']:
         i = p['id']
         out['muadhins'][i] = {'title': p['title'], 'short': p['title'], 'fullName': p['fullName'], 'nameAr': p['nameAr'], 'mosque': p['mosque']}

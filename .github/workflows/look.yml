@@ -4,7 +4,7 @@ name: Look
 on:
   push:
     branches: [rebuild]
-    paths: ['src/v2/**', 'src/pwa.ts', 'index.html', 'scripts/look.mjs', '.github/workflows/look.yml']
+    paths: ['src/v2/**', 'src/pwa.ts', 'index.html', 'scripts/look.mjs', 'scripts/corners.mjs', '.github/workflows/look.yml']
   workflow_dispatch:
 
 jobs:
@@ -29,4 +29,27 @@ jobs:
         with:
           name: look
           path: look/
+          retention-days: 14
+  # The tab bar's and the mini player's corners in Apple's own WebKit: the preview as published, then this build.
+  corners:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - run: npm i --no-save playwright@latest && npx playwright install webkit
+      - run: node scripts/corners.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: corners
+          path: corners/
           retention-days: 14

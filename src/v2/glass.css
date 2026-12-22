@@ -10,6 +10,34 @@
   isolation: isolate;
   box-shadow: var(--e-3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
+/*
+ * The blur has its own element, clipped twice to the surface's shape: by this box, and by its own clip path.
+ * On the surface itself iPhones sometimes drew the blur as a plain rectangle, its four corners showing outside
+ * the pill. Never put a backdrop-filter back on .g, nor a filter, opacity or mask: those would switch the blur off.
+ */
+.g > .g-pane {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.g-pane > i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--g-tint);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(175%);
+}
+.g-C {
+  background: var(--g-tint);
+}
+.g.press:hover {
+  filter: none;
+}
 /* Directional rim: strong at the upper left, as if lit from above. */
 .g::before {
   content: '';
@@ -26,28 +54,26 @@
 }
 .g-A,
 .g-B {
-  background: rgba(30, 34, 43, 0.42);
-  -webkit-backdrop-filter: blur(20px) saturate(175%);
-  backdrop-filter: blur(20px) saturate(175%);
+  --g-tint: rgba(30, 34, 43, 0.42);
 }
 .g-C {
-  background: #1d2028;
+  --g-tint: #1d2028;
 }
 .g-light.g-A,
 .g-light.g-B {
-  background: rgba(252, 248, 240, 0.62);
+  --g-tint: rgba(252, 248, 240, 0.62);
   box-shadow: 0 14px 34px rgba(60, 44, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 .g-light.g-C {
-  background: #fbf7ef;
+  --g-tint: #fbf7ef;
 }
 /* The light theme: every glass is the paper glass. */
 html[data-v2-theme='light'] .v2 .g:is(.g-A, .g-B) {
-  background: rgba(252, 248, 240, 0.62);
+  --g-tint: rgba(252, 248, 240, 0.62);
   box-shadow: 0 14px 34px rgba(60, 44, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 html[data-v2-theme='light'] .v2 .g-C {
-  background: #fbf7ef;
+  --g-tint: #fbf7ef;
 }
 html[data-v2-theme='light'] .v2 .g::before,
 .g-light::before {
@@ -136,9 +162,19 @@ html[data-v2-theme='light'] .v2 .g::before,
   cursor: pointer;
   /* Clear glass, as in Apple's listening pill: the page shows through, lightly softened, under a bright rim. */
   background: rgba(255, 255, 255, 0.1);
+  isolation: isolate;
+  box-shadow: 0 12px 30px rgba(20, 14, 6, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+/* Its blur, clipped to the pill as in .g-pane. */
+.listen-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  clip-path: inset(0 round 999px);
   -webkit-backdrop-filter: blur(5px) saturate(170%) brightness(1.04);
   backdrop-filter: blur(5px) saturate(170%) brightness(1.04);
-  box-shadow: 0 12px 30px rgba(20, 14, 6, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 /* The rim: a specular edge, brightest where the light falls; it takes the voice's colours while listening. */
 .listen-pill::after {

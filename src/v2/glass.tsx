@@ -172,9 +172,10 @@ export function Glass({ radius = 999, light = false, className = '', style, chil
   }, [tier])
 
   const s: CSSProperties = { borderRadius: radius, ...style }
+  const pane: CSSProperties = { clipPath: `inset(0 round ${radius}px)` }
   if (tier === 'A' && size && size.w > 0 && size.h > 0) {
     const id = filterFor(size.w, size.h, Math.min(radius, size.h / 2))
-    s.backdropFilter = `url(#${id}) blur(14px) saturate(175%)`
+    pane.backdropFilter = `url(#${id}) blur(14px) saturate(175%)`
   }
   return (
     <div
@@ -183,6 +184,11 @@ export function Glass({ radius = 999, light = false, className = '', style, chil
         if (elRef) elRef.current = el
       }}
       className={`g g-${tier}${light ? ' g-light' : ''} ${className}`} style={s} {...rest}>
+      {tier !== 'C' && (
+        <span className="g-pane" aria-hidden="true">
+          <i style={pane} />
+        </span>
+      )}
       {children}
     </div>
   )

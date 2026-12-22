@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent as RPE } from 'react'
+import { useRef, useState, type DragEvent, type PointerEvent as RPE } from 'react'
 
 /**
  * A horizontal drag (the player artwork, the mini player): the element follows the finger, and past a third of its width or on a flick it
@@ -19,6 +19,8 @@ export function useSwipe(onSwipe: (dir: number) => void) {
   return {
     dx,
     handlers: {
+      // A mouse pulling a link or a picture starts the browser's own drag, which ends ours and carries a square ghost of it.
+      onDragStart: (e: DragEvent) => e.preventDefault(),
       onPointerDown: (e: RPE) => {
         st.current = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, on: false }
       },

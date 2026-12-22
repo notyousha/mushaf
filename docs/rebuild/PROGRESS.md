@@ -1,5 +1,12 @@
 # Progress
 
+## 22 December 2026, ninth batch: bars on a computer, square corners
+- The glass blur has its own twice-clipped element (`.g-pane` in glass.css): on iPhones it was sometimes drawn as a rectangle behind the pill. Blur removed where it added nothing. `scripts/corners.mjs` (job in Look) films the corners in WebKit on a Mac.
+- A mouse pulling the mini player started the browser's own link drag; it now swipes between surahs as on a phone.
+- The tab bar and mini player grow with the window (`--bar`, 1.15 to 1.75).
+- Haramain's title keeps to the left half, clear of the Kaaba and the dome.
+- Yasser Al-Dosari's photo replaced everywhere by the owner's (`dosari-2.webp`: a new name, as photos are cached for a year).
+
 ## 22 December 2026, eighth batch: a computer's window, open-mushaf fixes, no Classic page
 - IndoPak opens as two pages on a wide screen (its own numbering, 1 and 2 facing).
 - While a recitation is followed, the facing page dims with the lines around the one being read.

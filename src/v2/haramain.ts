@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import data from '../../data/haramain.json'
 import { surahMeta } from '../catalog/load'
 import type { Place } from '../catalog/mosques'
-import { WORKER, makkahToday, prayerName, shiftDay, type Prayer } from './salah'
+import { WORKER, imamFile, makkahToday, prayerName, shiftDay, type Prayer } from './salah'
 
 /**
  * The Haramain today, from haramain.info (Haramain Recordings, used with their permission): who leads each
@@ -42,7 +42,7 @@ export type Imam = {
 export type Muadhin = { title: string; short: string; fullName: string; nameAr: string; mosque: City }
 export const IMAMS = data.imams as unknown as Record<string, Imam>
 export const MUADHINS = data.muadhins as unknown as Record<string, Muadhin>
-export const imamPhoto = (id: string) => `${import.meta.env.BASE_URL}haramain/imams/${id}.webp`
+export const imamPhoto = (id: string) => import.meta.env.BASE_URL + imamFile(id)
 export const muadhinPhoto = (id: string) => `${import.meta.env.BASE_URL}haramain/muadhins/${id}.webp`
 /** The haramain.info profile of one of the app's own people (data/imams.json or a studio reciter), if it has one. */
 export const profileOf = (personId: string) => Object.keys(IMAMS).find((k) => IMAMS[k].roster === personId) ?? null
