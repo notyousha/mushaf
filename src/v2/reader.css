@@ -478,6 +478,8 @@ html.is-native .rd.pg-mode-read {
   top: calc(env(safe-area-inset-top) + 54px);
   max-height: calc(100dvh - env(safe-area-inset-top) - 80px);
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
   transform-origin: 85% 0;
 }
 .rd-row {

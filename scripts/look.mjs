@@ -96,6 +96,23 @@ for (const focus of [false, true])
     console.log('LOOK follow, focus', focus, await spread(page), ink)
     await shot('playing')
   })
+// The Go to list scrolls up and down only, on every tab.
+await open('goto', 390, 844, 'light', {}, async (page, go, shot) => {
+  await go('#/2/mushaf/6')
+  await page.locator('.rd-title').click()
+  await wait(900)
+  for (const tab of [0, 1, 2]) {
+    await page.locator('.gt-tabs button').nth(tab).click()
+    await wait(400)
+    console.log('LOOK goto', tab, await page.evaluate(() => {
+      const l = document.querySelector('.gt-list')
+      l.scrollLeft = 200
+      const wide = [...l.querySelectorAll('.gt-row')].filter((r) => r.getBoundingClientRect().right > l.getBoundingClientRect().right + 0.5 || r.getBoundingClientRect().left < l.getBoundingClientRect().left - 0.5).length
+      return `slid ${l.scrollLeft}px, wider by ${l.scrollWidth - l.clientWidth}px, rows sticking out ${wide}`
+    }))
+    await shot(`tab${tab}`)
+  }
+})
 // The mini player and the dock on a computer, and the mini player under the mouse: at rest, hovered, pulled.
 for (const scheme of ['light', 'dark'])
   await open(`mini-${scheme}`, 1920, 945, scheme, {}, async (page, go, shot) => {

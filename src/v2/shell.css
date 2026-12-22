@@ -1833,6 +1833,8 @@ a.h-count {
 .pg-ayah-text {
   max-height: 40vh;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
 }
 .pg-ayah-actions {
   display: grid;
@@ -2028,11 +2030,17 @@ button.fd-clear {
   margin-top: 8px;
   max-height: 52vh;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
   display: block;
 }
 .gt-row {
   display: grid;
-  grid-template-columns: 34px 1fr auto 40px;
+  /* Inside a list that scrolls, a row wider than the list let it slide sideways under the finger. */
+  box-sizing: border-box;
+  margin: 0;
+  padding-inline: 4px;
+  grid-template-columns: 34px minmax(0, 1fr) auto 40px;
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -2122,6 +2130,8 @@ button.fd-clear {
   margin-top: 12px;
   max-height: 60vh;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
 }
 .mm-row {
   display: flex;
@@ -3342,6 +3352,8 @@ html[data-v2-theme='light'] .v2 .pl {
   margin: 0 -22px;
   padding: 0 22px;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
   overscroll-behavior: contain;
   touch-action: pan-y;
 }
