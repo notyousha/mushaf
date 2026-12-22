@@ -34,7 +34,7 @@ describe('a download on a bad connection', () => {
     line.mockRestore()
   })
   it('gives up at once on a missing file or a full disk', async () => {
-    for (const e of [new Error('HTTP 404 for x'), new OutOfSpaceError(1, 0)]) {
+    for (const e of [new Error('HTTP 404 for x'), new OutOfSpaceError()]) {
       const run = vi.fn(async () => Promise.reject(e))
       await expect(untilSaved(run, on(), 1)).rejects.toBe(e)
       expect(run).toHaveBeenCalledTimes(1)
