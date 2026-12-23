@@ -172,6 +172,20 @@ for (const scheme of ['dark', 'light'])
     must(drawn > 100, `only ${drawn} words drawn in the samples`)
     return `${drawn} words drawn`
   })
+await check('pictures of Home and the Haramain, both cities', async () => {
+  for (const scheme of ['dark', 'light']) {
+    const p = await (await browser.newContext({ viewport: { width: 390, height: 763 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: scheme, serviceWorkers: 'block' })).newPage()
+    for (const [name, hash] of [['home', '#/2'], ['haramain', '#/2/haramain']]) {
+      await p.goto(`http://localhost:4175${BASE}${hash}`)
+      await wait(5000)
+      await p.screenshot({ path: `look/theme-${name}-mk-${scheme}.png` })
+      await p.locator('.hr-toggle :text("Madinah")').first().click()
+      await wait(3500)
+      await p.screenshot({ path: `look/theme-${name}-md-${scheme}.png` })
+    }
+    await p.close()
+  }
+})
 await browser.close()
 server.close()
 process.exit(bad ? 1 : 0)

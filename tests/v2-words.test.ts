@@ -30,7 +30,7 @@ it('says lines put together from names, dates and numbers', () => {
   addNames([['Al-Anbiyaa', 'الأنبياء']])
   setLang('ar')
   const said = (s: string) => (told('p', { children: s }) as { children: string }).children
-  expect(said('Every Prayer From Masjid Al Haram')).toBe('كل صلاة من المسجد الحرام')
+  expect(said('Prayer by Prayer, From Makkah')).toBe('صلاةً بصلاة، من مكة')
   expect(said('Fajr, Wed 23 Dec')).toBe('الفجر، الأربعاء 23 ديسمبر')
   expect(said('14 Rajab 1448')).toBe('14 رجب 1448')
   expect(said('Al-Anbiyaa 16-40')).toBe('الأنبياء 16-40')

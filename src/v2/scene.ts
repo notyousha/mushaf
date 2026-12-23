@@ -23,7 +23,7 @@ return p;}
 void main(){
 float d=aR.x,e=ez(clamp((uM-d*.38)/.62,0.,1.));
 vec3 p=mix(live(aA,gA),live(aB,gB),e);
-p+=normalize(vec3(sin(d*91.7),.55+fract(d*13.1),cos(d*57.3)))*sin(3.14159*e)*(.5+1.5*fract(d*7.7));
+float dr=6.2832*fract(d*47.);p+=vec3(cos(dr)*.7,.9,sin(dr)*.7)*4.*e*(1.-e)*(.4+d);
 float fl=mix(gA.x>1.5&&gA.x<2.5?1.:0.,gB.x>1.5&&gB.x<2.5?1.:0.,e), du=gA.x<.5&&gB.x<.5?1.:0.;
 float wv=(sin(length(p.xz)*2.1-uT*1.9)*.5+.5)*fl; p.y+=wv*uLvl*.16*(1.-uOn);
 float ht=past((length(p.xz-vec2(0.,uCz))-1.9)*3.1+uHo)*fl*uOn; p.y+=ht*.3;

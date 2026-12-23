@@ -237,9 +237,9 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
         <HaramainScene world={city} place="hero" player={player} pulse={(t) => prayerPulse(strip.next.wait, sinceLast, t)} />
         <Toggle city={city} onChange={setCity} />
         <h1 className="hr-title">
-          Every Prayer From <Swap city={city} mk="Masjid Al Haram" md="Masjid An Nabawi" />
+          Prayer by Prayer, From <Swap city={city} mk="Makkah" md="Madinah" />
         </h1>
-        <p className="hr-sub">Recorded since 2006 by Haramain Recordings. Free to watch and listen.</p>
+        <p className="hr-sub">Hear the imams as they led. Recordings by Haramain Recordings.</p>
         <div className="hr-actions">
           {latest && (
             <button className={`hr-latest press${rp.on(latest) ? ' on' : ''}`} data-warm={rp.url(latest)} onClick={() => rp.play(latest)}>

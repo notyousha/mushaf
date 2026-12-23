@@ -1,22 +1,22 @@
 /*
- * The Haramain pages in haramain.info's style: a dark green-black ground, gold for Makkah and green for
+ * The Haramain pages on the app's own ground: the pale gold of our mark for Makkah, the dome's green for
  * Madinah. --tint, --glow and --wash are registered colours, so switching data-city animates them, and
  * --dir swings the hero's glow from one side to the other. Scoped to .hr; the rest of the app keeps its glass.
  */
 @property --tint {
   syntax: '<color>';
   inherits: true;
-  initial-value: #e2b54a;
+  initial-value: #dcc18a;
 }
 @property --glow {
   syntax: '<color>';
   inherits: true;
-  initial-value: #e6ac26;
+  initial-value: #c9a35c;
 }
 @property --wash {
   syntax: '<color>';
   inherits: true;
-  initial-value: #201b0c;
+  initial-value: #1c1a17;
 }
 @property --dir {
   syntax: '<number>';
@@ -25,20 +25,20 @@
 }
 
 .hr {
-  --ground: #0a1210;
-  --raise: #111c19;
-  --raise-2: #182622;
-  --ink: #eef4f0;
-  --ink-2: #b4c1ba;
-  --ink-3: #8a9a92;
-  --on-ink: #0a1210;
-  --line: #e2f0e81c;
-  --line-2: #e2f0e838;
+  --ground: #0a0c10;
+  --raise: #15181f;
+  --raise-2: #1f232c;
+  --ink: #f3eee6;
+  --ink-2: #bdb6ab;
+  --ink-3: #9a948a;
+  --on-ink: #0a0c10;
+  --line: #f3eee61c;
+  --line-2: #f3eee638;
   --live: #ff6b5e;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --tint: #e2b54a;
-  --glow: #e6ac26;
-  --wash: #201b0c;
+  --tint: #dcc18a;
+  --glow: #c9a35c;
+  --wash: #1c1a17;
   --on-tint: #1d1606;
   position: relative;
   isolation: isolate;
@@ -53,9 +53,9 @@
     --dir 0.8s ease-in-out;
 }
 .hr[data-city='md'] {
-  --tint: #8fcb5a;
-  --glow: #6fb63f;
-  --wash: #0b2817;
+  --tint: #86c8a8;
+  --glow: #4a9f7b;
+  --wash: #10231d;
   --on-tint: #0c2410;
 }
 .hr[data-city='st'] {
@@ -135,9 +135,9 @@ html[data-v2-theme='light'] .hr[data-city='md'] {
   --ground: #eef0e4;
   --ink-2: #363a2e;
   --ink-3: #4e5446;
-  --tint: #22561f;
-  --glow: #5f9a45;
-  --wash: #d3e3c5;
+  --tint: #1d5743;
+  --glow: #4f957b;
+  --wash: #cfe2d8;
   --on-tint: #f7fbf3;
 }
 
@@ -333,7 +333,10 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
   align-items: center;
   gap: 14px;
   max-width: 100%;
-  padding: 6px 26px 6px 6px;
+  /* The play button closes the line, under the thumb. */
+  flex-direction: row-reverse;
+  padding: 6px;
+  padding-inline-start: 26px;
   border: 0;
   border-radius: 99px;
   background: color-mix(in srgb, var(--raise) 80%, transparent);
@@ -358,6 +361,7 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
   scale: 1.05;
 }
 .hr-latest-text {
+  flex: 1;
   display: grid;
   min-width: 0;
 }
@@ -1089,7 +1093,10 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   align-items: center;
   gap: 14px;
   max-width: 100%;
-  padding: 6px 24px 6px 6px;
+  /* The play button closes the line, under the thumb. */
+  flex-direction: row-reverse;
+  padding: 6px;
+  padding-inline-start: 24px;
   border: 0;
   border-radius: 99px;
   background: color-mix(in srgb, var(--raise) 84%, transparent);
@@ -1117,6 +1124,7 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
     conic-gradient(var(--ink) var(--p, 0%), var(--line-2) 0);
 }
 .hs-hear-text {
+  flex: 1;
   display: grid;
   min-width: 0;
 }
@@ -1764,7 +1772,7 @@ button.hs-hear .hs-hear-text {
    wide window shows no bars beside the column: the window itself takes the ground's colour, .hr is
    see-through and clips only top and bottom, and the glow spans the full width. */
 html:has(.v2 .hr) {
-  background: #0a1210;
+  background: #0a0c10;
 }
 html[data-v2-theme='light']:has(.v2 .hr) {
   background: #f4eee2;

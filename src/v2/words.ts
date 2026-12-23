@@ -53,7 +53,7 @@ const HIJRI = 'محرم,صفر,ربيع الأول,ربيع الآخر,جماد�
 const HIJRI_EN = [/^Muharram/, /^Safar/, /^Rabi.? (I|al-Awwal)$/, /^Rabi.? (II|al-Thani|ath-Thani)$/, /^Jumada (I|al-Ula)$/, /^Jumada (II|al-Akhirah?)$/, /^Rajab/, /^Sha.?ban/, /^Ramadan/, /^Shawwal/, /^Dhu.l-Qi/, /^Dhu.l-Hij/]
 /** Lines put together from names, dates and numbers, by their shape. What a group holds is said in its turn. */
 const SHAPES: [RegExp, (...x: string[]) => string][] = [
-  [/^Every Prayer From (.+)$/, (x) => `كل صلاة من ${x}`],
+  [/^Prayer by Prayer, From (.+)$/, (x) => `صلاةً بصلاة، من ${x}`],
   [/^Ramadan (\d+)$/, (n) => `رمضان ${n}`],
   [/^Open Ramadan (\d+)$/, (n) => `افتح رمضان ${n}`],
   [/^(\d+) imams$/, (n) => (+n > 10 ? `${n} إمامًا` : `${n} أئمة`)],

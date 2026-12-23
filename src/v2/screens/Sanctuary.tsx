@@ -14,7 +14,6 @@ import {
   CITY_PLACE,
   IMAMS,
   MOSQUE_AR,
-  MOSQUE_NAME,
   hhmm,
   hijriLabel,
   imamPhoto,
@@ -176,7 +175,7 @@ export function Sanctuary({
             </span>
           </div>
           <h1 className="hs-title" key={world}>
-            {isStudio ? 'The Whole Quran, Recorded in the Studio' : `Every Prayer From ${MOSQUE_NAME[city]}`}
+            {isStudio ? 'The Whole Quran, Recorded in the Studio' : `Prayer by Prayer, From ${CITY_NAME[city]}`}
           </h1>
           <div className="hs-do">
             {isStudio
