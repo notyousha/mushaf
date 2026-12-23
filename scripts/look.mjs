@@ -49,6 +49,53 @@ const spread = (page) =>
     return JSON.stringify({ title: document.querySelector('.rd-where')?.textContent, pages: q })
   })
 
+// Every vibration asked for while the real controls are dragged and pressed.
+await open('haptic', 393, 852, 'light', {}, async (page, go, shot) => {
+  await page.evaluate(() => {
+    window.felt = []
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p) => (window.felt.push(p), true) })
+  })
+  const felt = async (what, need, act) => {
+    await page.evaluate(() => void (window.felt = []))
+    await act()
+    await wait(700)
+    const got = await page.evaluate(() => window.felt)
+    console.log('LOOK haptic', what, got.length, JSON.stringify(got.slice(0, 12)), got.length >= need ? 'ok' : 'MISSING')
+  }
+  const drag = async (sel, from, to) => {
+    const el = page.locator(sel).first()
+    await el.scrollIntoViewIfNeeded()
+    await wait(500)
+    const b = await el.boundingBox()
+    const y = b.y + b.height / 2
+    await page.mouse.move(b.x + b.width * from, y)
+    await page.mouse.down()
+    for (let i = 1; i <= 20; i++) {
+      await page.mouse.move(b.x + b.width * (from + ((to - from) * i) / 20), y)
+      await wait(45)
+    }
+    await page.mouse.up()
+  }
+  await wait(3000)
+  await felt('footer bar dragged', 2, () => drag('.', 0.12, 0.85))
+  await go('#/2/haramain', 2500)
+  await felt('taraweeh years', 5, () => drag('.gr input[type="range"]', 0.9, 0.2))
+  await go('#/2/settings', 1500)
+  await felt('a switch', 1, () => page.locator('.rd-switch').first().click())
+  await page.getByText('Sounds and vibration').scrollIntoViewIfNeeded()
+  await wait(400)
+  await shot('settings')
+  await go('#/2/mushaf/50', 3500)
+  await page.locator('.rd-where').click()
+  await wait(1200)
+  await felt('surah picker scrolled', 3, () => page.locator('.rd-row-pages').evaluate(async (el) => {
+    for (let i = 0; i < 12; i++) {
+      el.scrollLeft -= 60
+      await new Promise((r) => setTimeout(r, 60))
+    }
+  }))
+})
+
 for (const [w, h, scheme] of [[1920, 945, 'light'], [1366, 768, 'dark']])
   await open(`${w}`, w, h, scheme, {}, async (page, go, shot) => {
     await wait(4000)

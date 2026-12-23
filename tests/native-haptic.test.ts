@@ -31,7 +31,7 @@ describe('haptic', () => {
     Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
     const { haptic } = await load()
     haptic('selection')
-    expect(vibrate).toHaveBeenCalledWith(8)
+    expect(vibrate).toHaveBeenCalledWith(12)
   })
 
   it('flips one hidden switch on iOS Safari, which has no Vibration API', async () => {

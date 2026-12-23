@@ -1,3 +1,5 @@
+import { lsKey } from '../storage/ns'
+
 /**
  * Talking to a native shell, when there is one.
  *
@@ -87,28 +89,42 @@ export const publishNowPlaying = (now: NowPlaying | null) => send('nowPlaying', 
 export const publishChrome = (hidden: boolean) => send('chrome', hidden)
 
 /**
- * Apple's feedback kinds. Used where Apple uses them (selection, a press-and-hold, an outcome),
- * not on every tap, or people learn to ignore them.
+ * Apple's feedback kinds. The owner asked for them wherever they fit (23 December), so presses and slider steps
+ * give the lightest one (src/v2/feel.ts), and Settings turns them all off.
  */
 export type Haptic = 'selection' | 'light' | 'medium' | 'success' | 'warning' | 'error'
 
 const PATTERN: Record<Haptic, number | number[]> = {
-  selection: 8,
-  light: 10,
-  medium: 16,
+  // Under about 10 ms many Android motors do not turn at all.
+  selection: 12,
+  light: 15,
+  medium: 24,
   success: [12, 70, 18],
   warning: [18, 90, 18],
   error: [22, 60, 22, 60, 22],
 }
 
+const OFF_KEY = lsKey('v2-haptics')
+export const hapticsOn = () => localStorage.getItem(OFF_KEY) !== 'off'
+export const setHaptics = (on: boolean) => (on ? localStorage.removeItem(OFF_KEY) : localStorage.setItem(OFF_KEY, 'off'))
+
 let tick: HTMLLabelElement | null = null
+let last = -Infinity
 
 /**
  * The native shell plays the real Taptic pattern; Android vibrates. iOS Safari has no
  * Vibration API, but toggling a native `switch` checkbox plays the system tick (iOS 18+),
- * so a hidden one is flipped instead. It only sounds inside a tap, like the switch itself.
+ * so a hidden one is flipped instead. It only sounds inside a tap, like the switch itself, and no longer from
+ * iOS 26.5, where only a finger on a real switch does (src/v2/Switch.tsx).
  */
 export function haptic(kind: Haptic) {
+  if (!hapticsOn()) return
+  // A fast drag passes steps quicker than a motor can stop: without a gap they run into one buzz.
+  if (kind === 'selection') {
+    const at = performance.now()
+    if (at - last < 35) return
+    last = at
+  }
   if (bridge()) return send('haptic', kind)
   if (typeof navigator === 'undefined') return
   if (navigator.vibrate) {

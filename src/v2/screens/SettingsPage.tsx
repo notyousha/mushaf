@@ -1,5 +1,6 @@
 import { SizeRange } from '../GlassRange'
 import { useMemo, useState } from 'react'
+import { haptic, hapticsOn, setHaptics } from '../../native/shell'
 import type { Reciter } from '../../catalog/types'
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { ACCENTS, setAccent, useAccent } from '../accent'
@@ -10,6 +11,7 @@ import { useGlass } from '../glass'
 import { activeDays, dayStreak, lastDays, setDailyGoal, usePractice } from '../practice'
 import { SCRIPTS, setScript, useScript } from '../qf'
 import { PAPERS, PAPER_KEY, VERSE_SIZES, setReader, useReader } from '../readerPrefs'
+import { Switch as Knob } from '../Switch'
 import { setSounds, soundsOn, wrongSound } from '../sounds'
 import { setThemePref, useThemePref } from '../theme'
 import { setTilt, useTiltSetting } from '../tilt'
@@ -44,7 +46,7 @@ function Switch({ label, on, onChange }: { label: string; on: boolean; onChange:
   return (
     <div className="st-row st-line">
       <span className="st-label">{label}</span>
-      <button className="rd-switch" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />
+      <Knob on={on} set={onChange} aria-label={label} />
     </div>
   )
 }
@@ -109,6 +111,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
   const script = useScript()
   const hidden = useHiddenPanels()
   const [sounds, setSoundsShown] = useState(soundsOn)
+  const [feel, setFeel] = useState(hapticsOn)
   const [paper, setPaper] = useState(() => localStorage.getItem(PAPER_KEY) ?? 'auto')
   const pickPaper = (id: string) => {
     localStorage.setItem(PAPER_KEY, id)
@@ -205,7 +208,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         <Seg label={t('Daily goal, pages recited')} value={goal} options={[[0, t('Off')], [1, '1'], [2, '2'], [5, '5']] as const} onPick={setDailyGoal} />
       </Group>
 
-      <Group title={t('Sounds')}>
+      <Group title={t('Sounds and vibration')}>
         <Switch
           label={t('Opening, button and mistake sounds')}
           on={sounds}
@@ -213,6 +216,15 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
             setSounds(on)
             setSoundsShown(on)
             if (on) wrongSound()
+          }}
+        />
+        <Switch
+          label={t('Vibration on buttons, sliders and mistakes')}
+          on={feel}
+          onChange={(on) => {
+            setHaptics(on)
+            setFeel(on)
+            if (on) haptic('medium')
           }}
         />
       </Group>

@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent, type PointerEvent as RPE } from 'react'
+import { haptic } from '../native/shell'
 
 /**
  * A horizontal drag (the player artwork, the mini player): the element follows the finger, and past a third of its width or on a flick it
@@ -14,7 +15,10 @@ export function useSwipe(onSwipe: (dir: number) => void) {
     const d = x - s.x
     const v = d / Math.max(1, performance.now() - s.t)
     setDx(0)
-    if (Math.abs(d) > 90 || Math.abs(v) > 0.6) onSwipe(Math.sign(d))
+    if (Math.abs(d) > 90 || Math.abs(v) > 0.6) {
+      haptic('light')
+      onSwipe(Math.sign(d))
+    }
   }
   return {
     dx,

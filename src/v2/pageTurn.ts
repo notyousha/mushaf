@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type PointerEvent as RPE, type RefObject } from 'react'
+import { haptic } from '../native/shell'
 import { slid } from './nav'
 
 /**
@@ -119,6 +120,7 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -
         rest()
         return false
       }
+      if (to) haptic('light')
       if (!to) glide(s.dx, 0, speed, rest)
       else
         glide(s.dx, to * width, speed, () => {

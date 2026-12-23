@@ -1,4 +1,5 @@
 import { Lens, LensOn } from '../Lens'
+import { haptic } from '../../native/shell'
 import { usePlayTime } from '../playTime'
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject, type PointerEvent, type ReactNode } from 'react'
 import { surahSeconds } from '../../catalog/mosques'
@@ -114,7 +115,7 @@ export function Sanctuary({
   const sinceLast = lastBegan ? strip.minute - lastBegan.time : 99
   const scene = useRef<Scene | null>(null)
   const pick = (w: World) => {
-    if (w !== world) navigator.vibrate?.(8)
+    if (w !== world) haptic('light')
     onWorld(w)
   }
   const [studioScene, setStudioScene] = useState(() => SCENES.find((s) => s.id === localStorage.getItem(SCENE_KEY)) ?? SCENES[0])
@@ -123,7 +124,7 @@ export function Sanctuary({
   const nextScene = () => {
     const s = SCENES[(SCENES.indexOf(studioScene) + 1) % SCENES.length]
     localStorage.setItem(SCENE_KEY, s.id)
-    navigator.vibrate?.(8)
+    haptic('light')
     setStudioScene(s)
   }
   const drag = useDrag(world, pick, scene, (w) => (w === 'st' ? studioScene.id : w))
@@ -380,7 +381,10 @@ function useDrag(world: World, onWorld: (w: World) => void, scene: MutableRefObj
         e.currentTarget.setPointerCapture(e.pointerId)
       }
       const towards = WORLDS.indexOf(d.to) > WORLDS.indexOf(world) ? -dx : dx
-      d.k = Math.max(0, towards / e.currentTarget.clientWidth)
+      const k = Math.max(0, towards / e.currentTarget.clientWidth)
+      // Past the point where letting go changes the place, and back again.
+      if (k > 0.22 !== d.k > 0.22) haptic('selection')
+      d.k = k
       scene.current?.drag(sceneOf(d.to), d.k)
     },
     onPointerUp: end,

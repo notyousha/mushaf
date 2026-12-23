@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { GlassRange } from '../GlassRange'
 import { Lens, LensOn } from '../Lens'
+import { Switch } from '../Switch'
 import { SCRIPTS, setScript, useScript } from '../qf'
 import { PAPERS, VERSE_SIZES, setReader, useReader, type PaperId } from '../readerPrefs'
 import { t } from '../words'
@@ -14,7 +15,7 @@ function Row({ id, icon, label, on, set }: { id: string; icon?: ReactNode; label
     <div className="rc-row">
       {icon}
       <span id={id}>{label}</span>
-      <button className="rd-switch" role="switch" aria-checked={on} aria-labelledby={id} onClick={() => set(!on)} />
+      <Switch on={on} set={set} aria-labelledby={id} />
     </div>
   )
 }

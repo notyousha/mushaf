@@ -323,11 +323,17 @@
   "Objectif du jour, pages récitées",
   "रोज़ का लक्ष्य, पढ़े पन्ने"
  ],
- "Sounds": [
-  "الأصوات",
-  "آوازیں",
-  "Sons",
-  "आवाज़ें"
+ "Sounds and vibration": [
+  "الأصوات والاهتزاز",
+  "آوازیں اور وائبریشن",
+  "Sons et vibrations",
+  "आवाज़ें और कंपन"
+ ],
+ "Vibration on buttons, sliders and mistakes": [
+  "الاهتزاز عند الأزرار وأشرطة التمرير والأخطاء",
+  "بٹن، سلائیڈر اور غلطی پر وائبریشن",
+  "Vibration des boutons, des curseurs et des erreurs",
+  "बटन, स्लाइडर और गलती पर कंपन"
  ],
  "Opening, button and mistake sounds": [
   "أصوات الافتتاح والأزرار والتنبيه على الخطأ",

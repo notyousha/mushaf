@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { haptic } from '../../native/shell'
 import { juz, juzOfPage, surahOfPage, surahPage } from '../../mushaf/divisions'
 import { Lens, LensOn } from '../Lens'
 import { QfPage } from '../QfPage'
@@ -26,14 +27,20 @@ export function Picker({ page, ink, bg, dim, marked, closing, onMark, onList, on
   const [at, setAt] = useState(here)
   const row = useRef<HTMLDivElement>(null)
   const frame = useRef(0)
+  /** The one last felt under the thumb. */
+  const seen = useRef(here)
   /** The one in the middle. The row reads from the right, as the book does, so its scroll runs below nought. */
   const middle = () => {
     const el = row.current
     if (!el) return
-    setAt(Math.min(stops.length - 1, Math.max(0, Math.round(Math.abs(el.scrollLeft) / STEP))))
+    const to = Math.min(stops.length - 1, Math.max(0, Math.round(Math.abs(el.scrollLeft) / STEP)))
+    if (to !== seen.current) haptic('selection')
+    seen.current = to
+    setAt(to)
   }
   useEffect(() => {
     setAt(here)
+    seen.current = here
     const el = row.current
     if (el) el.scrollLeft = -here * STEP
   }, [by])

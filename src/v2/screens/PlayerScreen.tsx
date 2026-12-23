@@ -1,6 +1,7 @@
 import { ScrubLens } from '../Lens'
 import { playTime, usePlayTime } from '../playTime'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { haptic } from '../../native/shell'
 import { PLACES, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, type Layout, type Timings } from '../../mushaf/data'
@@ -306,7 +307,12 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
             value={Math.min(time.t, time.d || 0)}
             onChange={(e) => {
               player.seek(Number(e.target.value))
-              if (drag !== null) setDrag(Number(e.target.value))
+              if (drag !== null) {
+                const to = Number(e.target.value)
+                // A tick as each ayah passes under the thumb.
+                if (verses && ayahAt(verses, to * 1000) !== dragA) haptic('selection')
+                setDrag(to)
+              }
             }}
             onPointerDown={(e) => setDrag(Number(e.currentTarget.value))}
             onPointerUp={() => setDrag(null)}

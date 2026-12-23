@@ -33,6 +33,7 @@
 
 import { useEffect, useRef } from 'react'
 
+import { haptic } from '../../native/shell'
 import { drawAround } from './dom-snapshot'
 import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, type GlassView, type Rgb, type Spring } from './engine'
 import { under } from './under'
@@ -554,6 +555,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       fade?.reverse()
       engine.wake()
     }
+    /** The option the drag last passed over: each new one is felt. */
+    let over: Element | null = null
     const onMove = (e: PointerEvent) => {
       if (e.pointerId !== finger) return
       const x = localX(e)
@@ -567,6 +570,9 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         clearTimeout(holdTimer)
         appear()
       }
+      const near = nearest(dragX ?? mx.x, dragY ?? my.x)?.el ?? null
+      if (over && near !== over) haptic('selection')
+      over = near
       engine.wake()
     }
     const onUp = (e: PointerEvent) => {
@@ -609,6 +615,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       pressed = true
       finger = e.pointerId
       moved = false
+      over = null
       downX = localX(e)
       downY = localY(e)
       // The glass opens where the press lands. On the selected option the lens opens in place,
