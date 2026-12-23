@@ -371,6 +371,9 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         const hy = (mh.x / 2) * swell * s
         const bevel = lerp(OPTION_UNITS * 0.42, 62 * OPTICS, pc)
         const pill = target.r === null
+        // An option filled to its edges (the tab bar's icon over a label) asks for a gentler bend: the full one folds
+        // the label back on itself at the rim, in rainbow colours.
+        const bend = 'glassCalm' in root.dataset ? 0.3 : 1
         // The highlight's corners, growing with the glass; a pill stays a pill.
         const radius = pill ? 999 : Math.min(mr.x * swell * s, hx, hy)
         return {
@@ -405,9 +408,9 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
                 engine.wake()
               })
             },
-            refract: lerp(6, 37, pc) * OPTICS * lerp(0.06, 1, pc),
+            refract: lerp(6, 37, pc) * OPTICS * lerp(0.06, 1, pc) * bend,
             magnify: 0.12 * pc,
-            dispersion: 0.12 * pc,
+            dispersion: 0.12 * pc * bend,
             blurCenter: lerp(0.35, 4, frost),
             blurEdge: lerp(2.2, 4, frost),
             frost,

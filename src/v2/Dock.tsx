@@ -15,6 +15,7 @@ export function Dock({ tabs, active, onPick, className = 'sh-dock' }: { tabs: Do
       radius={999}
       className={className}
       data-glass-host=""
+      data-glass-calm=""
       role="tablist"
       aria-label="Sections"
       // A finger holding the glass open is not asking for the link's menu; a right click still is.
