@@ -178,7 +178,6 @@
 /* A solid colour, not gradient text: Safari left some words unrepainted when a whole run of them switched to a
    clipped gradient at once (17:78, 10 Dec), so a read word stayed grey among lit ones. */
 .rp-read {
-  transition: none;
   color: #3140b0;
 }
 .pg-dim .rp-now,
@@ -361,9 +360,12 @@
   z-index: 1;
 }
 /* Following a recitation: words still to come grey (opacity, as the letters are colour glyphs). */
+/* Grey to ink to the read colour, each eased into: beside gliding glass, a colour that snapped was all one saw. */
+.qf-line > .qf-w:not(.rp-hidden, .rp-shown) {
+  transition: opacity 320ms ease, font-palette 320ms ease, color 320ms ease;
+}
 .qf-line > .qf-ahead {
   opacity: 0.46;
-  transition: opacity 300ms ease;
 }
 /* Recite and Hifz on the King Fahd page: the mark lines, under the glyphs. */
 .qf-w {
@@ -441,7 +443,7 @@
   flex: 1 1 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .qf-line > .qf-ahead {
+  .qf-line > .qf-w.qf-w {
     transition: none;
   }
 }

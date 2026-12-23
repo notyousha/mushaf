@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import type { Mark } from './ReadingPage'
 import { MARK_INK, readInkOf } from './QfPage'
+import { Cursor, useWordBox } from './Cursor'
 import { SuraHead } from './SuraHead'
 import { familyOf, loadWords, paletteOf, type GlossWord } from './qf'
 import { meta } from './screens/common'
@@ -59,6 +60,7 @@ export const WordsPage = memo(function WordsPage({
     if (r.top < b.top + b.height * 0.22 || r.bottom > b.top + b.height * 0.7)
       box.scrollBy({ top: r.top - b.top - b.height * 0.32, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [current, words])
+  const box = useWordBox(root, current ? `[data-k="${current}"] > b` : null, [words, size])
   if (!words)
     return failed ? (
       <p className="tv-missing" role="alert">
@@ -71,11 +73,13 @@ export const WordsPage = memo(function WordsPage({
   for (const w of words) (ayahs.length && ayahs[ayahs.length - 1][0].s === w.s && ayahs[ayahs.length - 1][0].a === w.a ? ayahs[ayahs.length - 1] : (ayahs.push([]), ayahs[ayahs.length - 1])).push(w)
   const tone = dim ? 'dark' : 'light'
   const keys = words.flatMap((w) => w.k ?? [])
-  const from = trail ? keys.indexOf(trail) : -1
+  // In the long scroll nobody says where the reading began: at the first of this surah's words on the page.
+  const from = keys.indexOf(trail ?? keys.find((k) => !!current && k.startsWith(`${current.split(':')[0]}:`)) ?? '')
   const to = current ? keys.indexOf(current) : -1
   const on = from >= 0 && to >= 0
   return (
     <div className="wv" ref={root} style={{ ['--vs' as string]: `${size}px`, fontFamily: `'${familyOf('v4', n)}'` }}>
+      <Cursor at={box} />
       {ayahs.map((ws) => {
         const { s, a } = ws[0]
         return (
@@ -107,7 +111,7 @@ export const WordsPage = memo(function WordsPage({
                     tabIndex={onWord ? 0 : -1}
                     data-k={w.k}
                     data-t={w.t}
-                    className={`wv-w${w.k === current ? ' on' : ''}${mark ? ` rp-${mark}` : ''}${hidden ? ' rp-hidden' : ''}${on && !read && at !== to ? ' wv-ahead' : ''}`}
+                    className={`wv-w${w.k === current ? ' on' : ''}${mark ? ` rp-${mark}` : ''}${hidden ? ' rp-hidden' : ''}${on && !read && !hidden && at !== to ? ' wv-ahead' : ''}`}
                     onClick={onWord ? () => onWord(w.k!) : undefined}
                   >
                     <b aria-label={w.t} style={{ fontPalette: paletteOf(n, (tajweed || on) && !markInk, tone, tint ?? ink, bg, on) }}>

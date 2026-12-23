@@ -982,28 +982,17 @@ a.rc-row {
   font: 400 14px/1.3 var(--font-ui);
   color: var(--paper-ink-2);
 }
-/* The glass holds the word alone; its meaning lights up underneath. A short word gets a circle. */
+/* The glass (Cursor.tsx) holds the word alone; its meaning lights up underneath. */
+.wv {
+  position: relative;
+}
 .wv-w b {
   position: relative;
-  isolation: isolate;
-}
-.wv-w.on b::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: 50%;
-  left: 50%;
-  width: calc(100% + 26px);
-  min-width: calc(var(--vs) * 1.66);
-  height: calc(var(--vs) * 1.66);
-  translate: -50% -50%;
-  border-radius: 999px;
-  background: var(--lens);
-  box-shadow: var(--lens-rim);
-  animation: bubble-in 220ms ease-out both;
+  z-index: 1;
+  transition: opacity 320ms ease, font-palette 320ms ease;
 }
 .wv-w small {
-  transition: color 200ms ease;
+  transition: color 320ms ease, opacity 320ms ease;
 }
 .wv-w.on small {
   color: var(--paper-ink);

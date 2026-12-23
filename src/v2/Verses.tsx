@@ -1,4 +1,5 @@
-import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Cursor, useWordBox } from './Cursor'
 import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
 import type { Line } from '../mushaf/data'
 import { arabicDigits } from '../catalog/mosques'
@@ -43,6 +44,7 @@ export const Verses = memo(function Verses({
   marks = {},
   shown = null,
   current = null,
+  trail = null,
   ayahNow = null,
   onWord,
   meaning = '',
@@ -57,6 +59,8 @@ export const Verses = memo(function Verses({
   marks?: Record<string, Mark>
   shown?: Set<string> | null
   current?: string | null
+  /** Where the reading began here: the words since then take the read colour, those to come go grey. */
+  trail?: string | null
   ayahNow?: string | null
   onWord?: (key: string) => void
   /** A translation's id; empty for none. */
@@ -94,7 +98,12 @@ export const Verses = memo(function Verses({
     if (r.top < b.top + b.height * 0.18 || r.bottom > b.top + b.height * 0.7)
       box.scrollBy({ top: r.top - b.top - b.height * 0.32, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [at])
-  const [cs, ca, cw] = (current ?? '').split(':').map(Number)
+  const [cs, ca] = (current ?? '').split(':').map(Number)
+  const box = useWordBox(root, current ? `[data-k="${current}"]` : null, [ayahs, size, text])
+  const keys = useMemo(() => ayahs.flatMap((x) => x.w.map(([, k]) => k)), [ayahs])
+  const to = current ? keys.indexOf(current) : -1
+  const from = to < 0 ? -1 : keys.indexOf(trail ?? keys.find((k) => k.startsWith(`${cs}:`)) ?? '')
+  let nth = -1
   const lang = meaning ? translationById(meaning)?.lang : undefined
   return (
     <div
@@ -108,6 +117,7 @@ export const Verses = memo(function Verses({
         e.clipboardData.setData('text/plain', text.replaceAll(END, ''))
       }}
     >
+      <Cursor at={box} />
       {ayahs.map((x, i) => (
         <section key={`${x.s}:${x.a}`} className={`vs-ayah${(current ? cs === x.s && ca === x.a : ayahNow === `${x.s}:${x.a}`) ? ' on' : ''}`}>
           {heading && x.a === 1 && (i === 0 || ayahs[i - 1].s !== x.s) && <h2 className="vs-surah">{heading(x.s)}</h2>}
@@ -130,9 +140,9 @@ export const Verses = memo(function Verses({
             {x.w.map(([word, k]) => {
               const mark = marks[k]
               const stop = word.search(STOP)
-              const n = Number(k.slice(k.lastIndexOf(':') + 1))
-              const stage = cs === x.s && ca === x.a ? (n === cw ? ' rp-now' : n < cw ? ' rp-read' : '') : ''
               const hidden = shown && !shown.has(k)
+              const n = ++nth
+              const stage = from < 0 ? '' : n === to ? ' rp-now' : n >= from && n < to ? ' rp-read' : hidden ? '' : ' rp-ahead'
               return (
                 <span key={k}>
                   <span

@@ -372,9 +372,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   }, [mode, voice.mistakes, voice.pos, voice.heard, listening, keys, isAway, undone])
   // Where this page's reading began: the first word heard here, or the playing surah's first word on the page.
   const trail =
-    !current || mode === 'hifz'
+    !current
       ? null
-      : mode === 'recite'
+      : mode !== 'read'
         ? (keys.find((k) => voice.heard.has(k)) ?? current)
         : (keys.find((k) => k.startsWith(`${current.split(':')[0]}:`)) ?? current)
   // Hifz: what was recited shows, a slip shows in red, and starting partway down the page shows everything above the start.
@@ -938,6 +938,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
             marks={pageMarks}
             shown={peek ? null : shownAll}
             current={current}
+            trail={trail}
             ayahNow={ayahNow}
             meaning={translated ? meaning : ''}
             // In Hifz the meaning is the cue the ayah is recalled from, so it stays while the words are hidden.

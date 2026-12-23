@@ -1,5 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Mark } from './ReadingPage'
+import { Cursor, sameBox, type Box } from './Cursor'
 import { drawnQf, familyOf, namesFont, paletteOf, readyQf, type Edition, type Drawn, type QfWord } from './qf'
 import './reading.css'
 
@@ -57,7 +58,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
   const widest = useRef(0)
   // Lines well short of the widest (a surah's last line, the opening pages) sit centred, as printed.
   const [short, setShort] = useState<number[]>([])
-  const [bubble, setBubble] = useState<{ x: number; y: number; w: number; h: number; jump: number; jumped: boolean } | null>(null)
+  const [bubble, setBubble] = useState<Box | null>(null)
   // The read colour, as a palette: the V4 letters are colour glyphs that CSS colour cannot reach.
   const readInk = readInkOf(tone)
   const order = useMemo(
@@ -141,10 +142,8 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
     const w = Math.round(Math.max(ink, el.offsetWidth) + 16)
     const x = Math.round(left + el.offsetWidth / 2 - w / 2)
     const y = Math.round(top + baseline - (up - down) / 2 - h / 2)
-    setBubble((p) => {
-      const jumped = !!p && Math.abs(p.y - y) > size
-      return { x, y, w, h, jump: jumped ? p!.jump + 1 : (p?.jump ?? 0), jumped }
-    })
+    const next = { x, y, w, h }
+    setBubble((b) => (sameBox(b, next) ? b : next))
   }, [current, fs, data, ed, n])
 
   const fam = (p: number) => ({
@@ -155,9 +154,9 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
     const at = w.k ? order.get(w.k) : undefined
     const now = !!w.k && w.k === current
     const read = (at !== undefined && from !== undefined && to !== undefined && at >= from && at < to) || (!!w.k && !!ayahNow && !current && w.k.startsWith(`${ayahNow}:`))
-    const ahead = !now && !read && from !== undefined && to !== undefined
     const mark = w.k ? marks[w.k] : undefined
     const hidden = !!shown && !!w.k && !shown.has(w.k)
+    const ahead = !now && !read && !hidden && from !== undefined && to !== undefined
     const markInk = mark && mark !== 'next' ? MARK_INK[tone === 'dark' ? 'dark' : 'light'][mark] : null
     const tint = markInk ?? (read ? readInk : reciting && now ? ink : null)
     return (
@@ -192,12 +191,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
       dir="rtl"
       lang="ar"
     >
-      <div
-        key={bubble?.jump ?? 0}
-        className={`bubble${bubble?.jumped ? ' jump' : ''}`}
-        aria-hidden="true"
-        style={bubble ? { opacity: 1, width: bubble.w, height: bubble.h, transform: `translate(${bubble.x}px, ${bubble.y}px)` } : { opacity: 0 }}
-      />
+      <Cursor at={bubble} />
       {rows.map((r, i) => {
         if (r.kind === 'blank') return <div key={i} className="qf-row" />
         if (r.kind === 'name')

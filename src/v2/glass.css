@@ -143,6 +143,7 @@ html[data-v2-theme='light'] .v2 .g::before,
     width var(--dur-glide) var(--spring-glide),
     height var(--dur-glide) var(--spring-glide),
     opacity 200ms ease;
+  animation: bubble-in 300ms ease-out both;
   background: var(--lens);
   box-shadow: var(--lens-rim);
 }
@@ -151,6 +152,15 @@ html[data-v2-theme='light'] .v2 .g::before,
   transition: none;
   animation: bubble-in 220ms ease-out both;
 }
+.bubble.gone {
+  animation: bubble-out 260ms ease-in both;
+}
+@keyframes bubble-out {
+  to {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
 @keyframes bubble-in {
   from {
     opacity: 0;
@@ -158,8 +168,12 @@ html[data-v2-theme='light'] .v2 .g::before,
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .bubble,
   .bubble.jump {
     animation: none;
+  }
+  .bubble.gone {
+    display: none;
   }
 }
 /* Listening pill: round stop control, colours drifting inside while listening. */

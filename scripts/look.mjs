@@ -423,14 +423,15 @@ for (const lang of ['ar', 'ur'])
     await wait(900)
     await shot('card')
   })
-for (const [name, scheme, words] of [['recite', 'light', false], ['recite-dark', 'dark', false], ['recite-words', 'light', true], ['recite-words-dark', 'dark', true]])
+// How many taps on View come first: none is the printed page, one the translation, two the words.
+for (const [name, scheme, taps, hifz] of [['recite', 'light', 0], ['recite-dark', 'dark', 0], ['recite-words', 'light', 2], ['recite-words-dark', 'dark', 2], ['recite-tr', 'light', 1], ['hifz-page', 'light', 0, 1], ['hifz-tr', 'light', 1, 1], ['hifz-words', 'dark', 2, 1]])
 await open(name, 393, 852, scheme, {}, async (page, go, shot) => {
   await go('#/2/mushaf/50', 4000)
-  if (words)
-    for (let i = 0; i < 2; i++) {
-      await page.getByRole('button', { name: /^View/ }).click()
-      await wait(2500)
-    }
+  for (let i = 0; i < taps; i++) {
+    await page.getByRole('button', { name: /^View/ }).click()
+    await wait(2500)
+  }
+  if (hifz) await go('#/2/hifz/50', 3000)
   await page.getByRole('button', { name: 'Recite', exact: true }).click()
   await wait(1500)
   await shot('ask')
@@ -443,6 +444,16 @@ await open(name, 393, 852, scheme, {}, async (page, go, shot) => {
     await shot(`on-${i}`)
     console.log('LOOK recite', i, await page.evaluate(() => `${location.hash} ${document.querySelector('.rd-where')?.innerText.replace(/\s+/g, ' ')} | word ${document.querySelector('.qf-row [data-now], .qf-row .on')?.getAttribute('data-k')} | stop ${!!document.querySelector('.listen-pill')}`))
   }
+  // The glass between words: how many places it was drawn in over four seconds, and how many lines it changed.
+  console.log('LOOK recite glass', name, await page.evaluate(() => new Promise((done) => {
+    const at = new Set(), made = new Set(), t0 = performance.now()
+    const look = () => {
+      const b = document.querySelector('.pg-page .bubble:not(.gone)')
+      if (b) at.add(getComputedStyle(b).transform), made.add(b)
+      performance.now() - t0 < 4000 ? requestAnimationFrame(look) : done(`${at.size} places, ${made.size} lines, ${document.querySelectorAll('.pg-page .rp-read, .pg-page .qf-ahead, .pg-page .wv-ahead, .pg-page .rp-ahead').length} words tinted or waiting`)
+    }
+    look()
+  })))
   await page.locator('.listen-pill').first().click({ timeout: 5000 })
   await wait(900)
   await shot('over')
