@@ -234,6 +234,14 @@ html.is-native .rd.pg-mode-read {
 .vs-ar .rp-word {
   display: inline-block;
 }
+/* The font hangs a pause sign from the letter before it. After a space there is none, and Safari leaves the sign at its
+   full height, up in the line above; Chrome lowers it by itself. */
+@supports (font: -apple-system-body) {
+  .vs-stop {
+    position: relative;
+    top: 0.65em;
+  }
+}
 .vs-n {
   display: inline-grid;
   place-items: center;

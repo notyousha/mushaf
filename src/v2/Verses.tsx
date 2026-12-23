@@ -11,9 +11,11 @@ import './reading.css'
  * draws is a mark with a large vertical offset, and WebKit carried that offset to the whole word, which
  * dropped below the line. With the ZWNJ the first glyph has no offset. It joins nothing at a word's end,
  * Chromium draws the same either way (public/lab-offsets.html), and copying strips it (onCopy).
- * The same offset sent a pause sign at a word's end (ۚ) up into the line above.
  */
 export const END = '\u200c'
+
+/** A pause sign after a word, with the space the text puts before it. */
+const STOP = / [\u06D6-\u06DC]+$/
 
 export type VerseAyah = { s: number; a: number; w: [string, string][] }
 
@@ -124,6 +126,7 @@ export const Verses = memo(function Verses({
           <p className={`vs-ar${shown ? ' ruled' : ''}`} dir="rtl" lang="ar">
             {x.w.map(([word, k]) => {
               const mark = marks[k]
+              const stop = word.search(STOP)
               const n = Number(k.slice(k.lastIndexOf(':') + 1))
               const stage = cs === x.s && ca === x.a ? (n === cw ? ' rp-now' : n < cw ? ' rp-read' : '') : ''
               const hidden = shown && !shown.has(k)
@@ -135,7 +138,8 @@ export const Verses = memo(function Verses({
                     aria-hidden={hidden || undefined}
                     onClick={onWord ? () => onWord(k) : undefined}
                   >
-                    {word}
+                    {stop < 0 ? word : word.slice(0, stop)}
+                    {stop < 0 ? null : <span className="vs-stop">{word.slice(stop)}</span>}
                     {END}
                   </span>{' '}
                 </span>
