@@ -14,6 +14,8 @@ const basmala = said(1, 1)
 
 it('takes no place from the Isti’adha or the Basmala, whole or half said', () => {
   for (let n = 1; n <= refuge.length; n++) expect(locator.find(refuge.slice(0, n)), `refuge ${n}`).toBeNull()
+  // The microphone, or the last word heard, may have cut its beginning off.
+  for (let from = 1; from < refuge.length; from++) for (let n = from + 1; n <= refuge.length; n++) expect(locator.find(refuge.slice(from, n)), `refuge ${from}-${n}`).toBeNull()
   for (let n = 1; n <= basmala.length; n++) expect(locator.find([...refuge, ...basmala.slice(0, n)]), `basmala ${n}`).toBeNull()
 })
 

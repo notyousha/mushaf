@@ -55,16 +55,17 @@ export function createLocator(ayahs: Spoken[], tokens: string, options: Partial<
     let after = 0
     for (const said of openings) {
       const m = said.length
-      let row = Array.from({ length: m + 1 }, (_, k) => k)
+      // It may already have been half said when the listening began, so a match may start anywhere in it at the first sound.
+      let row = new Array<number>(m + 1).fill(0)
       let end = -1
-      let least = Math.floor(m * 0.3)
+      let least = Infinity
       heard.forEach((h, j) => {
         const next = [0]
         for (let k = 1; k <= m; k++) next[k] = Math.min(row[k - 1] + (said[k - 1] === h ? 0 : 1), row[k] + 1, next[k - 1] + 1)
         row = next
-        if (row[m] <= least) (least = row[m]), (end = j)
+        if (row[m] <= Math.min(m, j + 1) * (j + 1 < m ? 0.2 : 0.3) && (row[m] <= least || j - end > m / 2)) (least = row[m]), (end = j)
       })
-      if (end < heard.length - 1) for (let k = 6; k < m; k++) if (row[k] <= k * 0.17) return null
+      if (end < heard.length - 1) for (let k = 6; k < m; k++) if (heard.length > 5 && row[k] <= Math.min(k, heard.length) * 0.17) return null
       after = Math.max(after, end + 1)
     }
     return heard.slice(after)

@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import { told } from '../src/v2/jsx'
+import { Fragment, told } from '../src/v2/jsx'
 import table from '../src/v2/words.json'
 import { addNames, setLang } from '../src/v2/words'
 
@@ -13,6 +13,7 @@ it('says a phrase in the language of the menus on its way to the screen, spaces 
   expect(told('p', p)).toEqual({ children: [7, ' آيات'], 'aria-label': 'إغلاق', className: 'Close' })
   expect(told('b', { children: 'Al-Faatiha' })).toEqual({ children: 'الفاتحة' })
   expect(told('b', { children: 'Nothing known of this' })).toEqual({ children: 'Nothing known of this' })
+  expect(told(Fragment, { children: ['Close', 1] })).toEqual({ children: ['إغلاق', 1] })
   // A component gets what it was given: its own elements are told in their turn.
   expect(told(() => null, p)).toBe(p)
 })

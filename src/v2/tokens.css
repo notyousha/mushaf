@@ -239,5 +239,6 @@ html:is([data-v2-lang='ar'], [data-v2-lang='ur']) .v2 :is(p, h1, h2, h3, b, smal
 }
 /* The side is still the layout's, left or centred, whichever way the line reads. */
 :where(html:is([data-v2-lang='ar'], [data-v2-lang='ur']) .v2 :is(p, h1, h2, h3, b, small, label)) {
+  text-align: -webkit-match-parent;
   text-align: match-parent;
 }
