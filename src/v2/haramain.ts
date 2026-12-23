@@ -3,6 +3,7 @@ import data from '../../data/haramain.json'
 import roster from '../../data/imams.json'
 import { addNames } from './words'
 import { surahMeta } from '../catalog/load'
+import { lsKey } from '../storage/ns'
 import type { Place } from '../catalog/mosques'
 import { WORKER, imamFile, makkahToday, prayerName, shiftDay, type Prayer } from './salah'
 
@@ -271,7 +272,7 @@ const rank = (p: string) => (ORDER.includes(p) ? ORDER.indexOf(p) : ORDER.length
 export const byNewest = (a: Rec, b: Rec) => b.d.localeCompare(a.d) || rank(b.p) - rank(a.p)
 
 /** The newest recording of a mosque that can be played. */
-export const latestOf = (feed: Feed | null, c: City) => feed?.recs.filter((r) => r.c === c && recPrayers(r).length).sort(byNewest)[0] ?? null
+export const latestOf = (feed: Pick<Feed, 'recs'> | null, c: City) => feed?.recs.filter((r) => r.c === c && recPrayers(r).length).sort(byNewest)[0] ?? null
 
 /** Who led what, day by day, newest first: the "Earlier this week" table. */
 export function weekTable(feed: Feed | null, c: City, today: string): { date: string; cells: { p: Five; name: string; rec: Rec | null }[] }[] {
@@ -315,6 +316,26 @@ export function whenFresh(load: () => unknown): () => void {
   }
 }
 
+const LAST = lsKey('v2-haramain-last')
+export type Known = Pick<Feed, 'recs' | 'weeks'>
+/** What Home's first frame needs of the feed, kept on the device: each mosque's newest recording, and who leads. */
+export function remember(feed: Feed) {
+  try {
+    const recs = (['mk', 'md'] as const).flatMap((c) => latestOf(feed, c) ?? [])
+    localStorage.setItem(LAST, JSON.stringify({ recs, weeks: feed.weeks }))
+  } catch {
+    // Full or private storage: the feed is only awaited, as before.
+  }
+}
+export function remembered(): Known | null {
+  try {
+    const x = JSON.parse(localStorage.getItem(LAST) ?? 'null') as Known | null
+    return Array.isArray(x?.recs) && Array.isArray(x.weeks) ? x : null
+  } catch {
+    return null
+  }
+}
+
 let cached: { feed: Feed; at: number } | null = null
 let inflight: Promise<Feed> | null = null
 const listeners = new Set<() => void>()
@@ -326,6 +347,7 @@ export function loadFeed(force = false): Promise<Feed> {
       if (!r.ok) throw new Error(`haramain.info could not be reached (${r.status}).`)
       const feed = (await r.json()) as Feed
       cached = { feed, at: Date.now() }
+      remember(feed)
       listeners.forEach((f) => f())
       return feed
     })

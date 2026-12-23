@@ -2,7 +2,7 @@
 // during a screen change counts, a face flies to its page, slides run off the main thread, a pull does not redraw the app.
 import { chromium, devices } from 'playwright'
 import { createServer } from 'node:http'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 
 const BASE = '/mushaf-preview/'
@@ -13,6 +13,7 @@ const server = createServer((req, res) => {
   res.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'application/octet-stream' }).end(readFileSync(p))
 })
 await new Promise((r) => server.listen(4175, r))
+mkdirSync('look', { recursive: true })
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
 const page = await (await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' })).newPage()
 let bad = 0
@@ -111,6 +112,36 @@ await check('pulling the mini player redraws nothing else', async () => {
   const rest = await page.evaluate(() => getComputedStyle(document.querySelector('.sh-mini')).translate)
   must(rest === 'none' || parseFloat(rest) === 0, `left at ${rest}`)
   return `pulled ${moved}, ${touched} changes elsewhere`
+})
+await check('Home does not jump when the prayer feed arrives', async () => {
+  const rec = { id: 'x', c: 'mk', d: '2026-12-23', p: 'fajr', s: [[2, '1-5']], im: ['juhany'], parts: [{ u: 'x.mp3' }] }
+  const fresh = await browser.newContext({ viewport: { width: 390, height: 763 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block' })
+  const said = []
+  for (const visit of ['first', 'second']) {
+    const p = await fresh.newPage()
+    let answer
+    const held = new Promise((r) => (answer = r))
+    await p.route(/\/haramain(\?|$)/, async (r) => {
+      await held
+      await r.fulfill({ json: { recs: [rec], weeks: [], videos: [], streams: {} }, headers: { 'access-control-allow-origin': '*' } })
+    })
+    await p.goto(`http://localhost:4175${BASE}#/2`)
+    await wait(5000)
+    const at = () => p.evaluate(() => ['.hs-toggle', '.hs-title', '.hs-do .hr-live', '.hs-hear'].map((q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b ? [b.x, b.y, b.width].map(Math.round).join() : 'none' }).join(' | '))
+    const named = () => p.evaluate(() => !!document.querySelector('button.hs-hear'))
+    const [before, early] = [await at(), await named()]
+    await p.screenshot({ path: `look/home-${visit}-before.png` })
+    answer()
+    await wait(1200)
+    const after = await at()
+    await p.screenshot({ path: `look/home-${visit}-after.png` })
+    must(await named(), 'the play button never came')
+    must(before === after, `${visit} visit moved: ${before} to ${after}`)
+    must(visit === 'first' || early, 'the second visit did not show the last prayer at once')
+    said.push(before)
+    await p.close()
+  }
+  return said[0]
 })
 await browser.close()
 server.close()

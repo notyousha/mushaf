@@ -955,7 +955,11 @@ a:hover > .hr-arch img {
     display: none;
   }
   .h-greet-plain + .hs .hs-stage {
-    min-height: clamp(430px, 100svh - 190px, 820px);
+    min-height: clamp(430px, 100svh - 178px, 820px);
+  }
+  /* Wholly behind the dock until the page is scrolled: the tops of its letters stood out above it. */
+  .h-greet-plain + .hs .hs-stage .hs-now {
+    margin-top: 28px;
   }
 }
 /* The light over the mosque now, by its own prayer times. */
@@ -1036,10 +1040,15 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
 }
 .hs-title,
 .hs-pick .hr-ar {
-  animation: hs-in 0.7s var(--ease) both;
+  /* Backwards only, and room for what hangs below the line: held as a layer, the tail of the j was cut off on iPhones. */
+  animation: hs-in 0.7s var(--ease) backwards;
+  padding-bottom: 0.16em;
+}
+.hs-pick .hr-ar {
+  margin-bottom: -0.16em;
 }
 .hs-title {
-  margin: 16px 0 0;
+  margin: 16px 0 -0.16em;
   font: 600 clamp(2rem, 5.2vw, 3.7rem) / 1.05 var(--font-ui);
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -1056,12 +1065,18 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+  /* As tall as the play button, there or not. */
+  min-height: 68px;
   margin-top: 18px;
 }
 @media (max-width: 599px) {
   /* Play and Live share one row. */
   .hs-do {
     flex-wrap: nowrap;
+  }
+  /* The button takes the row, so Live stays put whatever name is on it. */
+  .hs-do:has(.hr-live) .hs-hear {
+    flex: 1;
   }
   .hs-do .hr-live {
     flex: none;
@@ -1105,6 +1120,25 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   display: grid;
   min-width: 0;
 }
+.hs-soon {
+  cursor: default;
+}
+.hs-soon .hs-disc {
+  opacity: 0.35;
+}
+.hs-soon .hs-hear-text {
+  flex: 1;
+  gap: 9px;
+}
+/* The name comes up in the place held for it. */
+button.hs-hear .hs-hear-text {
+  animation: hs-named 360ms ease backwards;
+}
+@keyframes hs-named {
+  from {
+    opacity: 0;
+  }
+}
 .hs-hear-text b {
   overflow: hidden;
   font-weight: 600;
@@ -1131,8 +1165,6 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   font-variant-numeric: tabular-nums;
 }
 .hs-due {
-  display: block;
-  margin-top: 6px;
   max-width: 46ch;
   line-height: 1.45;
 }

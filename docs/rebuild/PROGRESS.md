@@ -8,6 +8,7 @@
 - Mini player, player artwork and imam portrait: the finger writes to the element itself (`swipe.ts`); before, each move redrew the whole app. The pull no longer jumps at 140 px, and a finger that stopped before letting go is not a flick.
 - Sheets can be caught while still rising, and spring back when a drag is interrupted. Play and pause turn into one another; a new surah's name slides in.
 - `scripts/smooth-check.mjs` (workflow Look) checks these in a real browser. Two checks that were failing by themselves are repaired: Look had no WebKit installed, and the offline check pressed a button removed with the reader's redesign.
+- Home no longer jumps a second after opening (owner's screenshots): the play button's place is held while the first prayer feed loads, later openings show the last known prayer at once (`remember` in `haramain.ts`), Live stays put, and the "was prayed" note sits beneath the scene. The tail of the j in the title is no longer cut.
 - Not seen on a real phone yet.
 
 ## 23 December 2026, fifth batch: one glass in every view

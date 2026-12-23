@@ -29,6 +29,7 @@ import {
   secondsTo,
   shortName,
   skyOf,
+  remembered,
   todayStrip,
   until,
   useHaramain,
@@ -105,11 +106,14 @@ export function Sanctuary({
   city: City
   onWorld: (w: World) => void
 }) {
-  const { feed } = useHaramain()
+  const { feed, error } = useHaramain()
+  // Until the feed answers, what it last said: the play button is there from the first frame.
+  const [last] = useState(remembered)
+  const known = feed ?? last
   const now = useMinute()
-  const strip = todayStrip(feed, city, now)
+  const strip = todayStrip(known, city, now)
   const due = awaited(strip.slots)
-  const latest = latestOf(feed, city)
+  const latest = latestOf(known, city)
   const rp = usePlayRec(player)
   const lastBegan = [...strip.slots].reverse().find((x) => x.state === 'past')
   const sinceLast = lastBegan ? strip.minute - lastBegan.time : 99
@@ -179,7 +183,9 @@ export function Sanctuary({
               ? first && (
                   <Hear on={firstOn && player.playing} heard={firstOn} url={first.surahs[0]?.url} onClick={() => (firstOn ? player.toggle() : void player.play(first, 1))} title={meta(1).nameEn} sub={<Name text={first.nameEn} />} />
                 )
-              : latest && (
+              : !latest
+                ? !feed && !error && <HearSoon />
+                : (
                   <Hear
                     key={latest.id}
                     on={rp.on(latest) && player.playing}
@@ -222,15 +228,16 @@ export function Sanctuary({
             <p className="hs-now">
               {strip.next.name} {t('in {n}', { n: '' })}<Countdown wait={strip.next.wait} time={strip.slots.find((s) => s.state === 'next')?.time} /> · <span style={{ whiteSpace: 'nowrap' }}>{hijriLabel(strip.date)}</span>
               {strip.next.imam && IMAMS[strip.next.imam] && <> · {shortName(strip.next.imam)} leads</>}
-              {feed && due && (
-                <span className="hs-due" role="status">
-                  {due.name} was prayed at {hhmm(due.time)} there. Its recording shows here as soon as it is posted.
-                </span>
-              )}
             </p>
           )}
         </div>
       </section>
+      {/* Beneath the scene, not in it: arriving with the feed, it pushed everything above it up. */}
+      {!isStudio && feed && due && (
+        <p className="hs-now hs-due" role="status">
+          {due.name} was prayed at {hhmm(due.time)} there. Its recording shows here as soon as it is posted.
+        </p>
+      )}
 
       <Filling player={player} byId={byId} resume={resume} onResume={onResume} />
       {!hidden.has('kept') && <KeptSurahs byId={byId} player={player} except={resume ? `${resume.reciterId}:${resume.surah}` : ''} onResume={onResume} />}
@@ -293,6 +300,17 @@ function studioOf(reciters: Reciter[]): Reciter[] {
   }
   return reciters.filter((r) => !placeOf(r.id) && r.surahs.some((s) => s.url)).sort((a, b) => rank(a) - rank(b) || a.nameEn.localeCompare(b.nameEn))
 }
+
+/** The play button's place, held while the first feed is on its way: without it the whole hero jumped up when it came. */
+const HearSoon = () => (
+  <span className="hs-hear hs-soon" aria-hidden="true">
+    <span className="hs-disc" />
+    <span className="hs-hear-text">
+      <i className="sk-line" />
+      <i className="sk-line short" />
+    </span>
+  </span>
+)
 
 /** The hero's one large action. While its recording is on, the ring round the button is how far it has got. */
 function Hear({ on, heard, url, onClick, title, sub }: { on: boolean; url?: string | null; heard: boolean; onClick: () => void; title: string; sub: ReactNode }) {
