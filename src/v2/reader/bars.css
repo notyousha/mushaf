@@ -365,6 +365,13 @@
   grid-area: 2 / 1;
   margin-block: 10px 6px;
   overflow: visible;
+  /* It is whole on the screen, so it stays put: no dragging it up or down. A swipe across still turns it. */
+  touch-action: pinch-zoom;
+}
+html:has(.rd-page.rd-print),
+html:has(.rd-page.rd-print) body {
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 .rd .rd-page.rd-long {
   grid-area: 1 / 1 / -1 / -1;

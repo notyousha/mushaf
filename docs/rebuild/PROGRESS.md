@@ -4,6 +4,9 @@
 
 - `Cursor.tsx` is the glass behind the word being read in the printed page, large ayahs, translation and words, in reading, Recite and Hifz: it glides along a line and cross-fades to the next. Read words are blue and those to come grey in all of them (Hifz had no trail, translation had no glass).
 
+- Long scroll (translation, words) while a reciter is followed: read words blue and coming words grey on every page joined, not only the one being read.
+- The printed page cannot be dragged up or down. The browser tab shows the book alone on clear (`tab-mauiza-192.png`); home-screen icons keep their ground. 8K cut-outs in the owner's Downloads/Al-Mauiza Logo.
+
 ## 23 December 2026, fourth batch: page slides, custom theme, reading options
 
 - Jumps (picker, arrow keys, the voice) slide the page as a swipe does; the page is fetched while the picker rests on it and drawn in its first frame (`readyQf`, `drawnQf`, `warmPage`). All V4 `@font-face` rules go in at once. Nothing new is stored: the Quran Foundation's font terms need a Developer Console account for that; the browser's own cache already keeps pages (7 days) and fonts.

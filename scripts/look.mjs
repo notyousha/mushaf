@@ -424,14 +424,24 @@ for (const lang of ['ar', 'ur'])
     await shot('card')
   })
 // Reading along with a reciter, in each view.
-await open('follow', 393, 852, 'light', {}, async (page, go, shot) => {
+await open('follow-views', 393, 852, 'light', {}, async (page, go, shot) => {
   await go('#/2/reciter/qdc-afasy', 2500)
-  await page.locator('.sh-surah').nth(41).click()
-  await wait(3000)
-  await go('#/2/mushaf/483', 14000)
+  await page.locator('.sh-surah').nth(1).click()
+  await wait(1500)
+  await go('#/2/mushaf/2', 9000)
+  await page.mouse.move(200, 400)
+  await page.mouse.wheel(0, 600)
+  await wait(400)
+  console.log('LOOK recite locked', await page.evaluate(() => `scrolled ${scrollY} + ${document.querySelector('.rd-page').scrollTop}, page ${document.documentElement.scrollHeight} in ${innerHeight}`))
   for (const v of ['page', 'translation', 'words']) {
     await shot(v)
     console.log('LOOK recite follow', v, await page.evaluate(() => JSON.stringify({ at: location.hash, glass: document.querySelectorAll('.pg-page .bubble:not(.gone)').length, read: document.querySelectorAll('.pg-page .rp-read').length, ahead: document.querySelectorAll('.pg-page :is(.qf-ahead, .wv-ahead, .rp-ahead)').length })))
+    if (v !== 'page') {
+      // The page after: all still to come.
+      await page.locator('.rd-page').evaluate((e) => e.scrollBy(0, 1500))
+      await wait(500)
+      await shot(`${v}-next`)
+    }
     await page.getByRole('button', { name: /^View/ }).click()
     await wait(6000)
   }
