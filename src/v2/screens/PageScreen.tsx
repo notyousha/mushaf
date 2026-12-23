@@ -900,7 +900,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           />
         )}
         {wordy && !tv && !large && qfN && (
-          <WordsPage n={qfN} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={current} marks={pageMarks} shown={peek ? null : shownAll} onWord={onWord} />
+          <WordsPage n={qfN} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={current} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={onWord} />
         )}
         {/* Keyed by page, so a page turned to, or across the spine, only changes its part and does not load again. */}
         {!verses &&

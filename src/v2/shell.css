@@ -1470,21 +1470,6 @@ a.h-count {
 .pg-dim .pglass::before {
   background: linear-gradient(140deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.08) 35%, rgba(255, 255, 255, 0.02) 70%, rgba(255, 255, 255, 0.12));
 }
-/* On a dark page (and always in Hifz) the lens is dark glass with a bright rim, so white ink reads inside it. */
-.pg-dim .bubble,
-.pg-night .bubble {
-  background: linear-gradient(180deg, rgba(62, 62, 68, 0.78), rgba(28, 28, 32, 0.8));
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.42),
-    inset 1px 1.5px 0 rgba(255, 255, 255, 0.75),
-    inset -1px -1.5px 0 rgba(255, 255, 255, 0.4),
-    0 6px 18px rgba(0, 0, 0, 0.55);
-}
-.pg-dim .bubble::after,
-.pg-night .bubble::after {
-  opacity: 0.16;
-}
-
 /* Page and text panel: grows out of the Aa button and goes back into it. */
 @keyframes pg-pop-in {
   from {

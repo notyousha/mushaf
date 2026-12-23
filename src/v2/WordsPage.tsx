@@ -1,7 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react'
-import { arabicDigits } from '../catalog/mosques'
 import type { Mark } from './ReadingPage'
-import { MARK_INK } from './QfPage'
+import { MARK_INK, readInkOf } from './QfPage'
 import { SuraHead } from './SuraHead'
 import { familyOf, loadWords, paletteOf, type GlossWord } from './qf'
 import { meta } from './screens/common'
@@ -19,6 +18,7 @@ export const WordsPage = memo(function WordsPage({
   dim,
   tajweed,
   current,
+  trail = null,
   marks = {},
   shown = null,
   onWord,
@@ -30,6 +30,8 @@ export const WordsPage = memo(function WordsPage({
   dim: boolean
   tajweed: boolean
   current: string | null
+  /** Where the reading began on this page: the words since then take the read colour, those to come go grey. */
+  trail?: string | null
   marks?: Record<string, Mark>
   shown?: Set<string> | null
   onWord?: (k: string) => void
@@ -68,6 +70,10 @@ export const WordsPage = memo(function WordsPage({
   const ayahs: GlossWord[][] = []
   for (const w of words) (ayahs.length && ayahs[ayahs.length - 1][0].s === w.s && ayahs[ayahs.length - 1][0].a === w.a ? ayahs[ayahs.length - 1] : (ayahs.push([]), ayahs[ayahs.length - 1])).push(w)
   const tone = dim ? 'dark' : 'light'
+  const keys = words.flatMap((w) => w.k ?? [])
+  const from = trail ? keys.indexOf(trail) : -1
+  const to = current ? keys.indexOf(current) : -1
+  const on = from >= 0 && to >= 0
   return (
     <div className="wv" ref={root} style={{ ['--vs' as string]: `${size}px`, fontFamily: `'${familyOf('v4', n)}'` }}>
       {ayahs.map((ws) => {
@@ -84,13 +90,16 @@ export const WordsPage = memo(function WordsPage({
               {ws.map((w, i) => {
                 if (!w.k)
                   return (
-                    <span key={i} className="wv-n" aria-label={t('Ayah {n}', { n: a })}>
-                      {arabicDigits(a)}
+                    <span key={i} className="wv-n" role="img" aria-label={t('Ayah {n}', { n: a })} style={{ fontPalette: paletteOf(n, tajweed, tone, ink, bg) }}>
+                      {w.g}
                     </span>
                   )
                 const mark = marks[w.k]
                 const hidden = !!shown && !shown.has(w.k)
-                const tint = mark && mark !== 'next' ? MARK_INK[tone][mark] : null
+                const markInk = mark && mark !== 'next' ? MARK_INK[tone][mark] : null
+                const at = on ? keys.indexOf(w.k) : -1
+                const read = on && at >= from && at < to
+                const tint = markInk ?? (read ? readInkOf(tone) : null)
                 return (
                   <button
                     key={i}
@@ -98,10 +107,10 @@ export const WordsPage = memo(function WordsPage({
                     tabIndex={onWord ? 0 : -1}
                     data-k={w.k}
                     data-t={w.t}
-                    className={`wv-w${w.k === current ? ' on' : ''}${mark ? ` rp-${mark}` : ''}${hidden ? ' rp-hidden' : ''}`}
+                    className={`wv-w${w.k === current ? ' on' : ''}${mark ? ` rp-${mark}` : ''}${hidden ? ' rp-hidden' : ''}${on && !read && at !== to ? ' wv-ahead' : ''}`}
                     onClick={onWord ? () => onWord(w.k!) : undefined}
                   >
-                    <b aria-label={w.t} style={{ fontPalette: paletteOf(n, tajweed && !tint, tone, tint ?? ink, bg) }}>
+                    <b aria-label={w.t} style={{ fontPalette: paletteOf(n, (tajweed || on) && !markInk, tone, tint ?? ink, bg, on) }}>
                       {w.g}
                     </b>
                     <small dir="auto" lang={w.lang}>

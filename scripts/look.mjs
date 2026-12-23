@@ -77,7 +77,7 @@ await open('haptic', 393, 852, 'light', {}, async (page, go, shot) => {
     await page.mouse.up()
   }
   await wait(3000)
-  await felt('footer bar dragged', 2, () => drag('.', 0.12, 0.85))
+  await felt('footer bar dragged', 2, () => drag('[role="tablist"][aria-label="Sections"]', 0.12, 0.85))
   await go('#/2/haramain', 2500)
   await felt('taraweeh years', 5, () => drag('.gr input[type="range"]', 0.9, 0.2))
   await go('#/2/settings', 1500)
@@ -367,8 +367,14 @@ for (const lang of ['ar', 'ur'])
     await wait(900)
     await shot('card')
   })
-await open('recite', 393, 852, 'light', {}, async (page, go, shot) => {
+for (const [name, scheme, words] of [['recite', 'light', false], ['recite-dark', 'dark', false], ['recite-words', 'light', true], ['recite-words-dark', 'dark', true]])
+await open(name, 393, 852, scheme, {}, async (page, go, shot) => {
   await go('#/2/mushaf/50', 4000)
+  if (words)
+    for (let i = 0; i < 2; i++) {
+      await page.getByRole('button', { name: /^View/ }).click()
+      await wait(2500)
+    }
   await page.getByRole('button', { name: 'Recite', exact: true }).click()
   await wait(1500)
   await shot('ask')
@@ -376,7 +382,7 @@ await open('recite', 393, 852, 'light', {}, async (page, go, shot) => {
   // The first time the model comes down; then the tap that listens.
   await page.waitForFunction(() => !document.querySelector('.rd-recite')?.disabled, null, { timeout: 180000 })
   await page.getByRole('button', { name: 'Recite', exact: true }).click()
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < (name === 'recite' ? 9 : 5); i++) {
     await wait(3000)
     await shot(`on-${i}`)
     console.log('LOOK recite', i, await page.evaluate(() => `${location.hash} ${document.querySelector('.rd-where')?.innerText.replace(/\s+/g, ' ')} | word ${document.querySelector('.qf-row [data-now], .qf-row .on')?.getAttribute('data-k')} | stop ${!!document.querySelector('.listen-pill')}`))

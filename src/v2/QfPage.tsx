@@ -38,6 +38,9 @@ export const MARK_INK: Record<'light' | 'dark', Record<Exclude<Mark, 'next'>, st
   dark: { mistake: '#ff6f61', harakat: '#ffd23f', tajweed: '#f2a43a', unsure: '#8f8b84' },
 }
 
+/** What the words already read are inked with. */
+export const readInkOf = (tone: 'light' | 'dark' | 'sepia') => (tone === 'dark' ? '#b7b8f4' : '#3140b0')
+
 /**
  * One printed page, whole on the screen: fifteen lines spread over the height available, the type sized
  * so the longest line fills the width, every line justified as printed. Never scrolls.
@@ -56,7 +59,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
   const [short, setShort] = useState<number[]>([])
   const [bubble, setBubble] = useState<{ x: number; y: number; w: number; h: number; jump: number; jumped: boolean } | null>(null)
   // The read colour, as a palette: the V4 letters are colour glyphs that CSS colour cannot reach.
-  const readInk = tone === 'dark' ? '#b7b8f4' : '#3140b0'
+  const readInk = readInkOf(tone)
   const order = useMemo(
     () => new Map((data?.page.rows ?? []).flatMap((r) => (r.kind === 'words' ? r.words : [])).filter((w) => w.k).map((w, i) => [w.k!, i])),
     [data],
