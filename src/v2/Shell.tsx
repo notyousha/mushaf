@@ -230,6 +230,7 @@ function ShellInner() {
     let prev = location.hash
     // The screen drawn now: with two quick taps the address is already one ahead of it.
     let shown = prev
+    let running: { finished: Promise<void>; skipTransition: () => void } | null = null
     // Every screen opens at its top (below); the browser putting an old position back as well only fought that.
     history.scrollRestoration = 'manual'
     const on = () => {
@@ -266,16 +267,27 @@ function ShellInner() {
         giveBack = lend(flight?.to())
       })
       // Never longer than this: a transition that hangs leaves its empty picture over the screen.
+      running = turn
       const late = setTimeout(() => turn.skipTransition(), 1500)
       void turn.finished
         .catch(() => {})
         .finally(() => {
           clearTimeout(late)
           giveBack()
+          if (running === turn) running = null
           if (root.dataset.navId === mine) delete root.dataset.nav
         })
     }
     addEventListener('hashchange', on)
+    // While screens slide, the browser gives every tap to the page as a whole and nothing answers. The dock and the mini
+    // player stand still meanwhile: a tap on them ends the slide and is passed on.
+    const early = (e: MouseEvent) => {
+      if (!running || !e.isTrusted || e.target !== document.documentElement) return
+      const turn = running
+      turn.skipTransition()
+      void turn.finished.catch(() => {}).then(() => document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('.sh-dock a, .sh-mini a, .sh-mini button')?.click())
+    }
+    addEventListener('click', early)
     addNames(Array.from({ length: 114 }, (_, i) => [meta(i + 1).nameEn, plainAr(meta(i + 1).name)] as const))
     void loadCatalog().then((all) => {
       addNames(all.flatMap((r) => [[r.nameEn, plainAr(r.name)], [r.tagEn ?? '', r.tag ?? '']] as const))
@@ -296,6 +308,7 @@ function ShellInner() {
     addEventListener('pointerdown', intent, { capture: true, passive: true })
     return () => {
       removeEventListener('hashchange', on)
+      removeEventListener('click', early)
       removeEventListener('pointerdown', intent, { capture: true })
     }
   }, [])

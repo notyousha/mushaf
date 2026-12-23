@@ -12,9 +12,10 @@ html[data-nav]::view-transition-new(*) {
   animation-timing-function: linear(0, 0.045, 0.16, 0.2694, 0.379, 0.4814, 0.5939, 0.6702, 0.7345, 0.788, 0.8415, 0.8751, 0.9022, 0.9237, 0.9444, 0.957, 0.9669, 0.9746, 0.9818, 0.9861, 0.9895, 0.992, 0.9944, 0.9957, 0.9968, 0.9976, 0.9983, 0.9987, 0.9991, 0.9993, 0.9995, 0.9996, 1);
 }
 
-/* A tap while a screen is still sliding in is for that screen: the moving pictures took it, and nothing happened. */
-html[data-nav]::view-transition {
-  pointer-events: none;
+/* The screen fills the window before and after: the browser's own animation of its width and height did nothing but keep
+   the main thread at work. */
+html[data-nav]::view-transition-group(root) {
+  animation: none;
 }
 /* A face flies between the link that was tapped and the page it opens (places.ts). */
 html[data-nav]::view-transition-group(face) {

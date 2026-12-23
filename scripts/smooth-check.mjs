@@ -65,12 +65,14 @@ await check('a face flies to its page and back; every slide leaves the main thre
     look()
   })
   const link = page.locator('.sh-main a[href^="#/2/imam/"]:has(.hr-arch)').first()
-  for (const act of [() => link.click(), () => page.evaluate(() => history.back())]) {
+  await link.scrollIntoViewIfNeeded()
+  await wait(800)
+  for (const [way, act] of [['there', () => link.click()], ['back', () => page.evaluate(() => history.back())]]) {
     await watch()
     await act()
     await wait(1600)
     const saw = await page.evaluate(() => [...window.__vt])
-    must(saw.some((x) => x.includes('group(face)')), `no face among ${saw.join(', ')}`)
+    must(saw.some((x) => x.includes('group(face)')), `${way}: no face among ${saw.join(', ')}; ${await page.evaluate(() => location.hash)}`)
     must(!saw.some((x) => x.startsWith('paints')), saw.filter((x) => x.startsWith('paints')).join(', '))
   }
 })
