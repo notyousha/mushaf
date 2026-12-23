@@ -80,8 +80,8 @@ body:has(.v2.shell) {
   gap: 12px;
 }
 .h-mark {
-  /* The name with the book as its M (mauiza-logo.webp, 540 x 99), deeper gold on paper. */
-  height: 35px;
+  /* The name with the book as its M (mauiza-logo.webp, 540 x 99), deeper gold on paper. Clear of the Kaaba's roof below it. */
+  height: 29px;
   aspect-ratio: 540 / 99;
   background: url('/mauiza-logo.webp') left center / contain no-repeat;
 }
@@ -3551,7 +3551,7 @@ html[data-v2-theme='light'] .sh-sheet.g {
 }
 @media (max-width: 380px) {
   .h-mark {
-    height: 27px;
+    height: 25px;
   }
 }
 @media (max-width: 300px) {

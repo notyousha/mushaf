@@ -31,6 +31,12 @@
   position: absolute;
   display: block;
 }
+/* Each its own layer from first to last: WebKit rebuilt them as one motion ended and drew the book out of place for a frame. */
+.op-name i,
+.op-book,
+.op-ar {
+  will-change: transform, opacity;
+}
 .op-al,
 .op-rest {
   inset: 0;
@@ -111,9 +117,11 @@
 }
 @keyframes op-open-l {
   from { transform: rotateY(89deg); }
+  to { transform: rotateY(0deg); }
 }
 @keyframes op-open-r {
   from { transform: rotateY(-89deg); }
+  to { transform: rotateY(0deg); }
 }
 @keyframes op-seam {
   0% { opacity: 0; transform: scaleY(0); }
