@@ -9,8 +9,8 @@
 export const TAU = Math.PI * 2
 const FLOOR = 13200, BODY = 17000, AROUND = 12500, DUST = 500
 type RGB = readonly number[]
-const GOLD: RGB = [0.98, 0.8, 0.47], CREAM = [0.97, 0.91, 0.79], CLOTH = [0.5, 0.5, 0.62], MARBLE = [0.97, 0.95, 0.9], SILVER = [0.86, 0.9, 0.96]
-const LAMP = [1, 0.83, 0.52], GREEN = [0.24, 0.88, 0.5], GREENHI = [0.55, 0.97, 0.72], PALE = [0.74, 0.92, 0.8], WHITE = [0.95, 0.98, 1], STONE = [0.93, 0.8, 0.68], ROSE = [0.92, 0.6, 0.45], LAPIS = [0.45, 0.66, 1], ICE = [0.8, 0.88, 1]
+const GOLD: RGB = [1, 0.81, 0.47], CREAM = [0.97, 0.91, 0.79], CLOTH = [0.5, 0.5, 0.62], MARBLE = [0.97, 0.95, 0.9], SILVER = [0.86, 0.9, 0.96]
+const LAMP = [1, 0.83, 0.52], GREEN = [0.24, 0.88, 0.5], GREENHI = [0.55, 0.97, 0.63], PALE = [0.74, 0.92, 0.8], WHITE = [0.95, 0.98, 1], STONE = [0.93, 0.8, 0.68], ROSE = [0.92, 0.6, 0.45], LAPIS = [0.45, 0.66, 1], ICE = [0.8, 0.88, 1]
 /** What a point belongs to; the shader moves and lights each kind its own way. */
 export const G = { dust: 0, solid: 1, floor: 2, umbrella: 3, bar: 4, tower: 5, lamp: 6, road: 7, leaf: 8 }
 /** One point: x y z, r g b a, group, spin, and two values the group reads (see scene.ts). */
