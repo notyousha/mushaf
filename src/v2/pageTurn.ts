@@ -8,7 +8,7 @@ import { slid } from './nav'
 export function settleTo(dx: number, speed: number, width: number): 1 | -1 | 0 {
   const flick = Math.abs(speed) > 0.35 && Math.sign(speed) === Math.sign(dx) && Math.abs(dx) > 12
   const back = Math.abs(speed) > 0.35 && Math.sign(speed) !== Math.sign(dx)
-  if (back || (!flick && Math.abs(dx) < width * 0.28)) return 0
+  if (back || (!flick && Math.abs(dx) < Math.min(width * 0.28, 140))) return 0
   return dx > 0 ? 1 : -1
 }
 

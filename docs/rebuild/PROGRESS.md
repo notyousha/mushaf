@@ -1,5 +1,15 @@
 # Progress
 
+## 23 December 2026
+
+- Opening: plain DOM outside React (`src/v2/opening.ts`), so the app loading beneath cannot make it jump; Arabic name at the bottom. App icon stays the book alone.
+- Motion: tabs slide side by side in the dock's order; sections, rows and cards slide in from the side reading starts at (`src/v2/enter.css`).
+- Mushaf: pages turn under the finger (`src/v2/pageTurn.ts`), the neighbours drawn ahead. The Look workflow films it (`LOOK swipe`).
+- Tafsir in Arabic, English, Urdu, French and Hindi; the sheet scrolls instead of running over its buttons.
+- Haramain: the Worker takes a prayer from haramain.info or from its blog, whichever has it first; Home says when a prayer is prayed and not posted.
+- Al-Maasrawi in 19 riwayat, Al-Husary in 4. Surah cuts: `scripts/masrawi`, table `worker/src/masrawi.json`.
+- Open: Hifz page 604 contrast, three small tap targets, WebKit blanks the Haramain scene for a frame or two on a theme switch.
+
 ## 22 December 2026, ninth batch: bars on a computer, square corners
 - The glass blur has its own twice-clipped element (`.g-pane` in glass.css): on iPhones it was sometimes drawn as a rectangle behind the pill. Blur removed where it added nothing. `scripts/corners.mjs` (job in Look) films the corners in WebKit on a Mac.
 - The bars take their `view-transition-name` only during a screen change (`transitions.css`): a permanent one switched the blur off in Chrome.

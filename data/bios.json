@@ -28,7 +28,10 @@
  "husary": {
   "also": [
    "husary-muallim",
-   "qdc-husary"
+   "qdc-husary",
+   "husary-warsh",
+   "husary-duri",
+   "husary-qalun"
   ],
   "bio": [
    "Mahmoud Khalil Al-Husary was an Egyptian reciter and scholar of the readings, known for his measured style. He was the first to record the complete Quran in murattal.",
@@ -523,6 +526,50 @@
   "source": {
    "name": "Quran.com",
    "url": "https://quran.com/reciters/161"
+  }
+ },
+ "maasrawi": {
+  "also": [
+   "maasrawi-warsh",
+   "maasrawi-qalun",
+   "maasrawi-bazzi",
+   "maasrawi-qunbul",
+   "maasrawi-duri",
+   "maasrawi-susi",
+   "maasrawi-hisham",
+   "maasrawi-dhakwan",
+   "maasrawi-shubah",
+   "maasrawi-khalaf",
+   "maasrawi-khallad",
+   "maasrawi-harith",
+   "maasrawi-duri-kisai",
+   "maasrawi-wardan",
+   "maasrawi-jammaz",
+   "maasrawi-ruways",
+   "maasrawi-rawh",
+   "maasrawi-idris"
+  ],
+  "bio": [
+   "Ahmad Issa Al-Maasrawi is an Egyptian scholar of the readings and professor of hadith at Al-Azhar, and a former head of Egypt's Quran recitation schools. He holds ijazah in the ten readings.",
+   "He memorised the Quran in his village, Dandit in Daqahliyah, and read the ten readings to Sheikh Abd al-Hakim Abd al-Latif and Sheikh Muhammad Abd al-Hamid Abdullah. He headed Al-Azhar's committee for reviewing printed mushafs and has judged Quran competitions in many countries."
+  ],
+  "facts": [
+   [
+    "Born",
+    "1 March 1953, Dandit, Egypt"
+   ],
+   [
+    "Readings",
+    "All ten, in 19 riwayat here"
+   ],
+   [
+    "Studied",
+    "Doctorate in hadith, Al-Azhar, 1992"
+   ]
+  ],
+  "source": {
+   "name": "Arabic Wikipedia",
+   "url": "https://ar.wikipedia.org/wiki/أحمد_عيسى_المعصراوي"
   }
  }
 }

@@ -1,5 +1,6 @@
-import { byPrayer, dateOk, latestDate, monthOf, monthOk, prayersOn } from './salah.js'
-import { STREAMS, fetchRecent, mergePrayers, recsToPrayers, recsToVideos, withLastGood } from './haramain.js'
+import { byPrayer, dateOk, latestDate, latestPosts, monthOf, monthOk, prayersOn } from './salah.js'
+import { RIWAYAT, servePages } from './pages.js'
+import { STREAMS, fetchRecent, mergePrayers, recsToPrayers, recsToVideos, withLastGood, withPosts } from './haramain.js'
 /**
  * CORS proxy for two mushafs the browser cannot fetch directly.
  *
@@ -53,7 +54,10 @@ import { STREAMS, fetchRecent, mergePrayers, recsToPrayers, recsToVideos, withLa
  *                   browser reads null for both: no total to size a download
  *                   against and no validator to resume with.
  *
- * Every route resolves the real audio URL on demand, caches that resolution, and
+ *   /masrawi/{riwayah}/{1-114}.mp3   Al-Maasrawi in eighteen riwayat, joined
+ *                   from one file a page (pages.js).
+ *
+ * Every other route resolves the real audio URL on demand, caches that resolution, and
  * stream the file back with CORS attached. Range requests pass through, so
  * seeking works without pulling a whole surah.
  */
@@ -654,8 +658,9 @@ async function haramainRecent(ctx) {
     const goodKey = new Request('https://mushaf.internal/haramain/v1/good')
     const hit = await caches.default.match(goodKey)
     const last = hit ? JSON.parse(await hit.text()) : null
-    const [fresh, streams] = await Promise.all([
+    const [fresh, posts, streams] = await Promise.all([
       fetchRecent(),
+      latestPosts().catch(() => []),
       memo('haramain/v1/streams', 600, ctx, async () => {
         const r = await fetch(STREAMS, { headers: { Accept: 'application/json' } })
         if (!r.ok) return '{}'
@@ -665,7 +670,7 @@ async function haramainRecent(ctx) {
       }).catch(() => '{}'),
     ])
     if (fresh.recs.length) await invalidate('haramain/v1/good', JSON.stringify(fresh), 14 * 86400, ctx)
-    return JSON.stringify({ ...withLastGood(fresh, last), streams: JSON.parse(streams), at: new Date().toISOString() })
+    return JSON.stringify({ ...withPosts(withLastGood(fresh, last), posts), streams: JSON.parse(streams), at: new Date().toISOString() })
   })
 }
 
@@ -1041,6 +1046,7 @@ export default {
         `Grand Mosque, ${MOSQUES.haram.first}-${MOSQUES.haram.last}`
       routes[`/nabawi/{year}/{1-${SURAH_COUNT}}.mp3`] =
         `Prophet's Mosque, ${MOSQUES.nabawi.first}-${MOSQUES.nabawi.last}`
+      routes[`/masrawi/{${RIWAYAT.join(',')}}/{1-${SURAH_COUNT}}.mp3`] = 'Al-Maasrawi, a riwayah a mushaf, joined from its pages'
       routes[`/h/{1-${SURAH_COUNT}}.mp3`] =
         'Grand Mosque 1447 (alias, kept for shipped catalogs)'
       return new Response(
@@ -1162,6 +1168,9 @@ export default {
     let route
     let surah
     let cacheKey
+
+    const pages = /^\/masrawi\/([a-z-]{3,12})\/(\d{1,3})\.mp3$/.exec(url.pathname)
+    if (pages) return servePages(request, pages[1], Number(pages[2]), cors, ctx, memo)
 
     const mosque = /^\/(haram|nabawi)\/(\d{4})\/(\d{1,3})\.mp3$/.exec(url.pathname)
     const legacy = /^\/h\/(\d{1,3})\.mp3$/.exec(url.pathname)

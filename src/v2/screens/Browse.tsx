@@ -7,7 +7,7 @@ import { Avatar, photoVt } from './Find'
 import { aboutOf, type About } from '../bios'
 import { useSaved } from '../downloads'
 import { SaveAll, SaveOne } from '../SaveAll'
-import { t } from '../words'
+import { t, useLang } from '../words'
 
 function subtitle(r: Reciter): string {
   const place = placeOf(r.id)
@@ -75,6 +75,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
   // A studio reciter who also leads prayer in the Haramain gets the same photo and biography as there.
   const about = placeOf(reciter.id) ? null : aboutOf(reciter.id, reciter.name)
   const saved = useSaved(reciter.id)
+  const lang = useLang()
   return (
     <>
       {!placeOf(reciter.id) && (
@@ -86,6 +87,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
       <p className="sh-sub">
         {subtitle(reciter)} · {released.length} of 114 surahs
       </p>
+      {reciter.riwayah && <p className="rc-riwayah">{t("Recited in {riwayah}. The app's pages are Hafs from Asim, so some words differ from what you hear.", { riwayah: (/^(ar|ur)$/.test(lang) && reciter.tag) || reciter.riwayahEn || reciter.riwayah })}</p>}
       {about && <AboutReciter about={about} name={reciter.nameEn} />}
       {siblings.length > 1 && (
         <div className="rc-takes" role="group" aria-label={`${siblings.length} recordings`}>

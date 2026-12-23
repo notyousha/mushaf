@@ -97,6 +97,7 @@ export type Results = {
 const ALSO: Record<string, string[]> = {
   'abu-zaid': ['Osama Abu Zaid', 'Osamah Abu Zayd', 'Usama Abu Zeid'],
   tunaiji: ['Khalifa Tunaji', 'Khalifah Taniji'],
+  maasrawi: ['Ahmed Eissa Al-Masrawi', 'Ahmed Al-Maasarawi', 'Ahmad El Maasaraawi'],
 }
 
 function matchesPerson(p: Person, q: string): number {

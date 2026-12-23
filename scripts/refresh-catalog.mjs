@@ -183,7 +183,49 @@ const DIRECT = {
    */
   xoz: (n) => `https://d1.islamhouse.com/data/ar/ih_quran/osama-mohammed-abu-zeid/ar-${pad(n)}-osama-mohammed-abu-zeid.mp3`,
   xtn: (n) => `https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/${pad(n)}.mp3`,
+  // Al-Husary's three other riwayat. These and Hafs are all he recorded, though he had the ten readings.
+  xhw: (n) => `https://cdn.mp3quran.net/audio/mahmoud-husary/r3/${pad(n)}.mp3`,
+  xhd: (n) => `https://cdn.mp3quran.net/audio/mahmoud-husary/r4/${pad(n)}.mp3`,
+  xhq: (n) => `https://cdn.mp3quran.net/audio/mahmoud-husary/r5/${pad(n)}.mp3`,
+  xms: (n) => `https://cdn.mp3quran.net/audio/ahmad-masarawi/r1/${pad(n)}.mp3`,
 }
+
+/** The riwayat other than Hafs, by the id the catalog and the Worker use for them. */
+const RIWAYAT = {
+  warsh: ['ورش عن نافع', "Warsh from Nafi'"],
+  qalun: ['قالون عن نافع', "Qalun from Nafi'"],
+  bazzi: ['البزي عن ابن كثير', 'Al-Bazzi from Ibn Kathir'],
+  qunbul: ['قنبل عن ابن كثير', 'Qunbul from Ibn Kathir'],
+  duri: ['الدوري عن أبي عمرو', 'Ad-Duri from Abu Amr'],
+  susi: ['السوسي عن أبي عمرو', 'As-Susi from Abu Amr'],
+  hisham: ['هشام عن ابن عامر', 'Hisham from Ibn Amir'],
+  dhakwan: ['ابن ذكوان عن ابن عامر', 'Ibn Dhakwan from Ibn Amir'],
+  shubah: ['شعبة عن عاصم', "Shu'bah from Asim"],
+  khalaf: ['خلف عن حمزة', 'Khalaf from Hamzah'],
+  khallad: ['خلاد عن حمزة', 'Khallad from Hamzah'],
+  harith: ['أبي الحارث عن الكسائي', "Abu al-Harith from Al-Kisa'i"],
+  'duri-kisai': ['الدوري عن الكسائي', "Ad-Duri from Al-Kisa'i"],
+  wardan: ['ابن وردان عن أبي جعفر', "Ibn Wardan from Abu Ja'far"],
+  jammaz: ['ابن جماز عن أبي جعفر', "Ibn Jammaz from Abu Ja'far"],
+  ruways: ['رويس عن يعقوب', "Ruways from Ya'qub"],
+  rawh: ['روح عن يعقوب', "Rawh from Ya'qub"],
+  idris: ['إدريس عن خلف العاشر', 'Idris from Khalaf al-Ashir'],
+}
+const MAASRAWI = {
+  name: 'أحمد عيسى المعصراوي',
+  nameEn: 'Ahmad Issa Al-Maasrawi',
+  fullName: 'الشيخ أحمد عيسى المعصراوي',
+  photo: 'maasrawi.webp',
+}
+/** A recording's labels in one of them. */
+const riwayah = (id) => ({
+  riwayah: `رواية ${RIWAYAT[id][0]}`,
+  riwayahEn: RIWAYAT[id][1],
+  tag: RIWAYAT[id][0],
+  tagEn: RIWAYAT[id][1],
+  mushaf: `المصحف المرتل برواية ${RIWAYAT[id][0]}`,
+  mushafEn: `Murattal, ${RIWAYAT[id][1]}`,
+})
 
 const pad = (n) => String(n).padStart(3, '0')
 
@@ -881,6 +923,23 @@ const SOURCES = {
     mushaf: 'المصحف المرتل',
     mushafEn: 'Murattal mushaf',
   },
+  ...Object.fromEntries(
+    [['warsh', 'xhw'], ['duri', 'xhd'], ['qalun', 'xhq']].map(([id, route]) => [
+      `husary-${id}`,
+      {
+        route,
+        fixedCount: 114,
+        name: 'محمود خليل الحصري',
+        nameEn: 'Mahmoud Khalil Al-Husary',
+        fullName: 'الشيخ محمود خليل الحصري',
+        photo: 'husary.webp',
+        ...riwayah(id),
+        // Al-Furqan is recited faster than the rest (0.69 of the usual). A transcript of the whole file, 22 December
+        // 2026: all 77 ayahs, first to last, with no gap.
+        ...(id === 'duri' && { identityConfirmed: [25] }),
+      },
+    ]),
+  ),
   'husary-muallim': {
     route: 'xhm',
     fixedCount: 114,
@@ -1088,6 +1147,17 @@ const SOURCES = {
     mushafEn: 'Murattal mushaf',
     photo: 'abu-zaid.webp',
   },
+  maasrawi: {
+    route: 'xms',
+    fixedCount: 114,
+    ...MAASRAWI,
+    mushaf: 'المصحف المرتل برواية حفص عن عاصم',
+    mushafEn: 'Murattal, Hafs from Asim',
+    tag: 'حفص عن عاصم',
+    tagEn: 'Hafs from Asim',
+  },
+  // The other eighteen: archive.org's page files, joined into surahs by the Worker (worker/src/pages.js).
+  ...Object.fromEntries(Object.keys(RIWAYAT).map((id) => [`maasrawi-${id}`, { route: `masrawi/${id}`, fixedCount: 114, ...MAASRAWI, ...riwayah(id) }])),
   tunaiji: {
     route: 'xtn',
     fixedCount: 114,

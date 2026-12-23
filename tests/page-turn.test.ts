@@ -7,6 +7,8 @@ describe('a page let go of', () => {
     expect(settleTo(140, 0, 390)).toBe(1)
     expect(settleTo(-140, 0, 390)).toBe(-1)
     expect(settleTo(60, 0.1, 390)).toBe(0)
+    // An open mushaf on a monitor: a hand's movement, not a third of the screen.
+    expect(settleTo(180, 0, 1560)).toBe(1)
   })
   it('goes on at a flick, and stays when flicked back', () => {
     expect(settleTo(30, 0.8, 390)).toBe(1)
