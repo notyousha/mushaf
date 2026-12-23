@@ -112,6 +112,12 @@ quicker to the place, and 1.5 times the computing. Not used.
 
 **A quiet microphone** (the same 50 clips at a tenth and at 3% of their level): same words heard, place within 0.1 s.
 
+## 23 December 2026: fewer false marks
+
+The two thresholds for a wrong word went up (7.65 and 1.3 from 6.95 and 0.8). On correct clips wrong marks fell from 5 to 1 and
+vowel marks from 3 to 2; on the second set of correct clips from 4 to 2; professional reciters have 1 in 2,999 words. The price:
+swapped words that sound alike are caught 61% of the time (64% before), changed vowels 50 of 106 (55 before).
+
 ## What it does not do
 
 - About half of changed vowels are missed. A reader who stops drops the ending, so there is nothing to hear. It is set to stay
