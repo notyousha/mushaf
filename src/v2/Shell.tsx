@@ -24,7 +24,7 @@ import { useKeepReading } from './offline'
 import './accent'
 import { Back, FitAr, ICONS, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { mic } from './useRecitation'
-import { cool, playTime, quiet, setPlayTime, usePlayTime, warm } from './playTime'
+import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from './playTime'
 import { surahArtwork } from './nowPlayingArt'
 import { applyNativeInsets, haptic, isNativeShell, publishChrome, publishNowPlaying, publishTab } from '../native/shell'
 import { ScrollThumb } from './ScrollThumb'
@@ -272,6 +272,12 @@ function ShellInner() {
       removeEventListener('pointerdown', intent, { capture: true })
     }
   }, [])
+
+  // Once a screen has settled: the hosts of the recordings it lists.
+  useEffect(() => {
+    const id = setTimeout(connect, 600)
+    return () => clearTimeout(id)
+  }, [hash, reciters])
 
   const byId = useMemo(() => new Map(reciters.map((r) => [r.id, r])), [reciters])
   useEffect(() => {

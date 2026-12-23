@@ -175,13 +175,14 @@ export function Sanctuary({
           <div className="hs-do">
             {isStudio
               ? first && (
-                  <Hear on={firstOn && player.playing} heard={firstOn} onClick={() => (firstOn ? player.toggle() : void player.play(first, 1))} title={meta(1).nameEn} sub={<Name text={first.nameEn} />} />
+                  <Hear on={firstOn && player.playing} heard={firstOn} url={first.surahs[0]?.url} onClick={() => (firstOn ? player.toggle() : void player.play(first, 1))} title={meta(1).nameEn} sub={<Name text={first.nameEn} />} />
                 )
               : latest && (
                   <Hear
                     key={latest.id}
                     on={rp.on(latest) && player.playing}
                     heard={rp.on(latest)}
+                    url={rp.url(latest)}
                     onClick={() => {
                       if (!rp.on(latest)) scene.current?.ring()
                       rp.play(latest)
@@ -292,11 +293,11 @@ function studioOf(reciters: Reciter[]): Reciter[] {
 }
 
 /** The hero's one large action. While its recording is on, the ring round the button is how far it has got. */
-function Hear({ on, heard, onClick, title, sub }: { on: boolean; heard: boolean; onClick: () => void; title: string; sub: ReactNode }) {
+function Hear({ on, heard, url, onClick, title, sub }: { on: boolean; url?: string | null; heard: boolean; onClick: () => void; title: string; sub: ReactNode }) {
   const time = usePlayTime()
   const part = heard && time.d > 0 ? time.t / time.d : 0
   return (
-    <button className={`hs-hear press${heard ? ' on' : ''}`} onClick={onClick} aria-label={`${on ? 'Pause' : 'Play'} ${title}`}>
+    <button className={`hs-hear press${heard ? ' on' : ''}`} data-warm={url ?? undefined} onClick={onClick} aria-label={`${on ? 'Pause' : 'Play'} ${title}`}>
       <span className="hs-disc" style={{ '--p': `${part * 100}%` } as CSSProperties}>
         {on ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
       </span>

@@ -205,7 +205,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
                   const first = surahMeta.find((m) => m.surah === p.surahs[0])
                   return (
                     <li key={r.id}>
-                      <button className={`sh-item sh-surah press${on ? ' on' : ''}`} onClick={() => (on ? player.toggle() : void player.play(r, p.surahs[0]))}>
+                      <button className={`sh-item sh-surah press${on ? ' on' : ''}`} data-warm={p.url} onClick={() => (on ? player.toggle() : void player.play(r, p.surahs[0]))}>
                         <span className="sh-surah-text">
                           <b>
                             {prayerName(p.prayer)} · {p.imam}

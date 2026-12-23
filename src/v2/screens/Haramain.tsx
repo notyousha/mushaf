@@ -179,6 +179,8 @@ export function Face({ kind, id, name, size, arch }: { kind: 'imam' | 'muadhin';
 /** Plays one recording (its first part, or the part asked for); a second tap pauses it. */
 export function usePlayRec(player: Player) {
   return {
+    /** For `data-warm`: the finger on the button already reaches the recording. */
+    url: (r: Rec, i = 0) => recPrayers(r)[i]?.url,
     on: (r: Rec, i = 0) => {
       const p = recPrayers(r)[i]
       return !!p && player.now?.reciter.id === prayerReciter(p).id
@@ -240,7 +242,7 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
         <p className="hr-sub">Recorded since 2006 by Haramain Recordings. Free to watch and listen.</p>
         <div className="hr-actions">
           {latest && (
-            <button className={`hr-latest press${rp.on(latest) ? ' on' : ''}`} onClick={() => rp.play(latest)}>
+            <button className={`hr-latest press${rp.on(latest) ? ' on' : ''}`} data-warm={rp.url(latest)} onClick={() => rp.play(latest)}>
               <span className="hr-latest-btn">{rp.on(latest) && player.playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}</span>
               <span className="hr-latest-text">
                 <b>
@@ -322,7 +324,7 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
                     {row.cells.map((c) => (
                       <td key={c.p}>
                         {c.rec && recPrayers(c.rec).length ? (
-                          <button className={`press${rp.on(c.rec) ? ' on' : ''}`} onClick={() => rp.play(c.rec!)} aria-label={`Play ${c.name}, ${dayShort(row.date)}, ${shortName(c.rec.im[0])}`}>
+                          <button className={`press${rp.on(c.rec) ? ' on' : ''}`} data-warm={rp.url(c.rec!)} onClick={() => rp.play(c.rec!)} aria-label={`Play ${c.name}, ${dayShort(row.date)}, ${shortName(c.rec.im[0])}`}>
                             {c.name !== prayerName(c.p) && <small>{c.name} · </small>}
                             {shortName(c.rec.im[0])}
                           </button>
@@ -399,7 +401,7 @@ function Arches({ city, feed, now, player }: { city: City; feed: Feed | null; no
           return (
             <li key={s.p} className={`${s.state}${on ? ' on' : ''}`} style={{ '--i': i } as CSSProperties}>
               {rec ? (
-                <button className="press" onClick={() => rp.play(rec)} aria-label={`${on && player.playing ? 'Pause' : 'Play'} ${s.name}, ${im ? IMAMS[im].title : ''}`}>
+                <button className="press" data-warm={rp.url(rec)} onClick={() => rp.play(rec)} aria-label={`${on && player.playing ? 'Pause' : 'Play'} ${s.name}, ${im ? IMAMS[im].title : ''}`}>
                   {inner}
                 </button>
               ) : yt ? (
@@ -433,7 +435,7 @@ function OtherPrayers({ feed, city, today, player }: { feed: Feed | null; city: 
         {others.flatMap((r) =>
           recPrayers(r).map((p, i) => (
             <li key={`${r.id}-${i}`}>
-              <button className={`press${rp.on(r, i) ? ' on' : ''}`} onClick={() => rp.play(r, i)}>
+              <button className={`press${rp.on(r, i) ? ' on' : ''}`} data-warm={rp.url(r, i)} onClick={() => rp.play(r, i)}>
                 <span className="hr-play" aria-hidden="true">
                   {rp.on(r, i) && player.playing ? <PauseIcon size={14} /> : <PlayIcon size={14} />}
                 </span>
@@ -575,7 +577,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
       </p>
       <div className="hr-actions">
         {latest && (
-          <button className="hr-btn press" onClick={() => rp.play(latest)}>
+          <button className="hr-btn press" data-warm={rp.url(latest)} onClick={() => rp.play(latest)}>
             {rp.on(latest) && player.playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
             {rp.on(latest) && player.playing ? 'Pause' : 'Play the Latest'}
           </button>
@@ -627,7 +629,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
               .filter(({ p }) => p.imamId === id || r.parts.length === 1)
               .map(({ p, i }) => (
                 <li key={`${r.id}-${i}`}>
-                  <button className={`press${rp.on(r, i) ? ' on' : ''}`} onClick={() => rp.play(r, i)}>
+                  <button className={`press${rp.on(r, i) ? ' on' : ''}`} data-warm={rp.url(r, i)} onClick={() => rp.play(r, i)}>
                     <span className="hr-play" aria-hidden="true">
                       {rp.on(r, i) && player.playing ? <PauseIcon size={14} /> : <PlayIcon size={14} />}
                     </span>
