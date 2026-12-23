@@ -57,8 +57,6 @@ export function createEars(real: InferenceBackend, reference: unknown) {
   let lastSound = 0
   /** Slips called, and when: those called while the reader was already elsewhere are taken back. */
   let called: { at: number; undo: () => void }[] = []
-  /** The place just opened was found by listening: its first slips are more likely the finding's than the reader's. */
-  let guessed = false
 
   /** The sounds in a run of the model, each at its likeliest, and the place they give away if the judge has lost the reader. */
   function search(last: Float32Array) {
@@ -85,9 +83,7 @@ export function createEars(real: InferenceBackend, reference: unknown) {
     called = []
     kept = kept.filter((x) => x.at >= since[0].at - 12)
     judge = null
-    guessed = true
     elsewhere(f)
-    guessed = false
   }
 
   const run: Run = async (feeds) => {
@@ -116,9 +112,9 @@ export function createEars(real: InferenceBackend, reference: unknown) {
     backend: { name: real.name, run, release: () => real.release() } satisfies InferenceBackend,
     /**
      * Follow a passage from here on; `moved` is told each word the reader reaches, `away` where in the Quran they are when
-     * it is not where the judge looks. `session` keeps its findings' ids apart from another session's.
+     * it is not where the judge looks. `guessed`: the place was found by listening. `session` keeps its findings' ids apart from another session's.
      */
-    open(p: Passage, session: number, post: (e: ReciteEvent) => void, moved: (key: string) => void, away?: (f: Found) => void): Place {
+    open(p: Passage, session: number, post: (e: ReciteEvent) => void, moved: (key: string) => void, away?: (f: Found) => void, guessed = false): Place {
       const words: JudgeWord[] = []
       for (let a = p.fromAyah; a <= p.toAyah; a++) {
         const x = ayahs.get(`${p.surah}:${a}`)

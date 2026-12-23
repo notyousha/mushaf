@@ -119,7 +119,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
         shown = place.last
         post({ type: 'position', key, expectedKey: null, state: 'locked', confidence: 1, timeMs: 0, withdrawn: [] })
       }
-    }, (f) => session === s && goTo(f))
+    }, (f) => session === s && goTo(f), replay)
     s.subscribe((e) => {
       if (e.type === 'position' && session !== s) return
       const key = e.type === 'position' ? toKey(e.observed[e.observed.length - 1]?.word) : null

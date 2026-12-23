@@ -43,24 +43,31 @@ export function createLocator(ayahs: Spoken[], tokens: string, options: Partial<
       words.push({ s: x.s, a: x.a, w: i + 1 })
     })
   const dist = new Uint8Array(n)
-  const first = ayahs.find((x) => x.s === 1 && x.a === 1)
-  const basmala = first ? [...first.p].filter((c) => c !== '|').map(id) : []
+  const sounds = (s: number, a: number, from: number, to?: number) => {
+    const x = ayahs.find((y) => y.s === s && y.a === a)
+    return x ? [...x.p.slice(x.o[from], to === undefined ? undefined : x.o[to])].filter((c) => c !== '|').map(id) : []
+  }
+  /** What is said before a recitation, wherever it starts: the Basmala, and the Isti'adha ("I seek refuge", 2:67, "in Allah from Satan", 16:98). */
+  const openings = [sounds(1, 1, 0), [...sounds(2, 67, 14, 15), ...sounds(16, 98, 4)]].filter((x) => x.length > 6)
 
-  /** What was said after the last Basmala, which gives no place away; null while one is under way. */
+  /** What was said after the last of them, which gives no place away; null while one is under way. */
   function past(heard: number[]): number[] | null {
-    const m = basmala.length
-    if (!m) return heard
-    let row = Array.from({ length: m + 1 }, (_, k) => k)
-    let end = -1
-    let least = Math.floor(m * 0.3)
-    heard.forEach((h, j) => {
-      const next = [0]
-      for (let k = 1; k <= m; k++) next[k] = Math.min(row[k - 1] + (basmala[k - 1] === h ? 0 : 1), row[k] + 1, next[k - 1] + 1)
-      row = next
-      if (row[m] <= least) (least = row[m]), (end = j)
-    })
-    if (end < heard.length - 1) for (let k = 6; k < m; k++) if (row[k] <= k * 0.17) return null
-    return heard.slice(end + 1)
+    let after = 0
+    for (const said of openings) {
+      const m = said.length
+      let row = Array.from({ length: m + 1 }, (_, k) => k)
+      let end = -1
+      let least = Math.floor(m * 0.3)
+      heard.forEach((h, j) => {
+        const next = [0]
+        for (let k = 1; k <= m; k++) next[k] = Math.min(row[k - 1] + (said[k - 1] === h ? 0 : 1), row[k] + 1, next[k - 1] + 1)
+        row = next
+        if (row[m] <= least) (least = row[m]), (end = j)
+      })
+      if (end < heard.length - 1) for (let k = 6; k < m; k++) if (row[k] <= k * 0.17) return null
+      after = Math.max(after, end + 1)
+    }
+    return heard.slice(after)
   }
 
   function look(heard: number[], m: number, margin: number): Found | null {
