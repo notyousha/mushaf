@@ -224,6 +224,9 @@ export async function monthOf(ym) {
 /** A month the archive could hold: September 2006 to this one. */
 export const monthOk = (ym) => /^\d{4}-(0[1-9]|1[0-2])$/.test(ym) && ym >= '2006-09' && ym <= iso(Date.now() + 3 * 3600e3).slice(0, 7)
 
+/** The last few prayers posted, newest first. */
+export const latestPosts = () => feed('max-results=12')
+
 /** The newest day with a prayer posted. */
 export async function latestDate() {
   const recent = await feed('max-results=12')

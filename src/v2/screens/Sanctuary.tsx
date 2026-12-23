@@ -18,6 +18,7 @@ import {
   hijriLabel,
   imamPhoto,
   isFriday,
+  awaited,
   latestOf,
   passageOf,
   prayerTimes,
@@ -105,6 +106,7 @@ export function Sanctuary({
   const { feed } = useHaramain()
   const now = useMinute()
   const strip = todayStrip(feed, city, now)
+  const due = awaited(strip.slots)
   const latest = latestOf(feed, city)
   const rp = usePlayRec(player)
   const lastBegan = [...strip.slots].reverse().find((x) => x.state === 'past')
@@ -217,6 +219,11 @@ export function Sanctuary({
             <p className="hs-now">
               {strip.next.name} in <Countdown wait={strip.next.wait} time={strip.slots.find((s) => s.state === 'next')?.time} /> · {hijriLabel(strip.date)}
               {strip.next.imam && IMAMS[strip.next.imam] && <> · {shortName(strip.next.imam)} leads</>}
+              {feed && due && (
+                <span className="hs-due" role="status">
+                  {due.name} was prayed at {hhmm(due.time)} there. Its recording shows here as soon as it is posted.
+                </span>
+              )}
             </p>
           )}
         </div>

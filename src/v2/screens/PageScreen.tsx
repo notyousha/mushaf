@@ -8,7 +8,7 @@ import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
 import { QfPage } from '../QfPage'
-import { PAGES, SCRIPTS, loadQf, qfPageOf, setScript, useScript, type QfPage as QfData } from '../qf'
+import { PAGES, SCRIPTS, loadQf, qfPageOf, setScript, useScript, type Edition, type QfPage as QfData } from '../qf'
 import { toggleBookmark, useBookmarks } from '../bookmarks'
 import { TEST_KEY, readInOrder, recordFinished, recordSlip } from '../practice'
 import { GoTo } from './GoTo'
@@ -461,7 +461,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     const id = setTimeout(() => setNear(true), 500)
     return () => clearTimeout(id)
   }, [near, qfData])
-  const printed = !large && qfEd && qfN ? { ed: qfEd, n: qfN } : null
+  const printed: { ed: Edition; n: number } | null = !large && qfEd && qfN ? { ed: qfEd, n: qfN } : null
   const leaves: { n: number; side?: 1 | -1 }[] = []
   if (printed) {
     const first = facing ? Math.min(printed.n, facing) : printed.n

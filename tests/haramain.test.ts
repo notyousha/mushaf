@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import imams from '../data/imams.json'
 import catalog from '../data/catalog.json'
-import {
+import { awaited,
   IMAMS,
   MUADHINS,
   hhmm,
@@ -170,5 +170,18 @@ describe('people', () => {
     expect(Object.keys(IMAMS)).toHaveLength(33)
     expect(Object.keys(MUADHINS)).toHaveLength(41)
     expect(JSON.stringify({ IMAMS, MUADHINS })).not.toMatch(/older version of the site/)
+  })
+})
+
+describe('a prayer prayed and not posted yet', () => {
+  const rec = { id: 'mk-2026-12-23-fajr', c: 'mk', p: 'fajr', d: '2026-12-23', im: ['juhany'], s: [[4, '1']], parts: [{ im: 'juhany', u: 'a.mp3', l: null, t: 0 }], yt: null }
+  const at = (h: number, recs: unknown[]) => awaited(todayStrip({ recs, weeks: [] } as never, 'mk', Date.parse('2026-12-23T00:00:00+03:00') + h * 3600e3).slots)?.p ?? null
+  it('is named from its time until its recording is up', () => {
+    expect(at(2, [])).toBeNull()
+    expect(at(8, [])).toBe('fajr')
+    expect(at(8, [rec])).toBeNull()
+    // Dhuhr and Asr are silent prayers: Fajr stays the last one there is anything to hear of.
+    expect(at(16, [rec])).toBeNull()
+    expect(at(23, [rec])).toBe('isha')
   })
 })

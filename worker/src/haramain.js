@@ -137,6 +137,38 @@ export function withLastGood(fresh, last) {
   return { ...last, weeks: fresh.weeks.length ? fresh.weeks : last.weeks, held: true }
 }
 
+/** Whose recording a file is, as the mirror names it: "SheikhBadr_al_Turki" of SheikhBadr_al_Turki_Isha-2026-12-22.mp3. */
+const voiceOf = (u) => /([^/]+)_[^_/]+-\d{4}-\d{2}-\d{2}\.mp3$/.exec(u)?.[1] ?? null
+
+/**
+ * The feed with prayers Haramain Recordings has posted on its blog and the feed does not carry yet: whichever of
+ * the two is first, the app has it. An imam is taken from his own files in the feed; one it does not hold is left out.
+ */
+export function withPosts(body, posts) {
+  const have = new Set(body.recs.map((r) => r.id))
+  const voices = new Map(body.recs.flatMap((r) => r.parts.map((x) => [voiceOf(x.u), x.im ?? r.im[0]])).filter((x) => x[0] && x[1]))
+  const more = []
+  for (const p of posts) {
+    const c = p.place === 'makkah' ? 'mk' : 'md'
+    const id = `${c}-${p.date}-${p.prayer}`
+    const im = voices.get(voiceOf(p.url))
+    if (have.has(id) || !im || !p.url.startsWith(AUDIO_BASE)) continue
+    have.add(id)
+    const parts = p.passage.split(/&|,|\band\b/)
+    more.push({
+      id,
+      c,
+      p: p.prayer,
+      d: p.date,
+      im: [im],
+      s: p.surahs.map((n, i) => [n, (parts.length === p.surahs.length && /\d+(?:\s*-\s*\d+)?\s*$/.exec(parts[i])?.[0].replace(/\s/g, '')) || '']),
+      parts: [{ im: null, u: p.url.slice(AUDIO_BASE.length), l: null, t: 0 }],
+      yt: null,
+    })
+  }
+  return more.length ? { ...body, recs: [...more, ...body.recs] } : body
+}
+
 // ——— Recordings as the /salah day list's prayers ———
 
 const NAMES = Object.fromEntries(surahMeta.map((m) => [m.surah, m.nameEn]))

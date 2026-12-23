@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error plain JS module of the Worker
-import { clean, fetchRecent, mergePrayers, recentFromHome, recsToPrayers, recsToVideos, withLastGood } from '../worker/src/haramain.js'
+import { clean, fetchRecent, mergePrayers, recentFromHome, recsToPrayers, recsToVideos, withLastGood, withPosts } from '../worker/src/haramain.js'
 // @ts-expect-error plain JS module of the Worker
 import { nightDate, parseNight, parsePost } from '../worker/src/salah.js'
 
@@ -80,6 +80,19 @@ describe('/haramain (worker/src/haramain.js)', () => {
     expect(out.recs).toHaveLength(1)
     expect(out.weeks).toHaveLength(1)
     expect(withLastGood(clean({ recs: [REC] }), null).held).toBeUndefined()
+  })
+
+  it('takes a prayer the blog has first, under the imam the file is named for, and never one it cannot name', () => {
+    const body = clean({ recs: [REC], weeks: [WEEK] })
+    const post = (file: string, over = {}) => ({ date: '2026-12-21', place: 'makkah', prayer: 'fajr', imam: 'Sheikh', passage: 'An-Nisa 170-176', surahs: [4], url: `https://mirrors.quranicaudio.com/haramain/2026/12/makkah/${file}`, ...over })
+    const out = withPosts(body, [
+      post('SheikhBadr_al_Turki_Fajr-2026-12-21.mp3'),
+      post('SheikhSomeone_Isha-2026-12-21.mp3', { prayer: 'isha' }),
+      post('SheikhBadr_al_Turki_Isha-2026-12-20.mp3', { date: '2026-12-20', prayer: 'isha' }),
+    ])
+    expect(out.recs.map((r: { id: string }) => r.id)).toEqual(['mk-2026-12-21-fajr', 'mk-2026-12-20-isha'])
+    expect([out.recs[0].im, out.recs[0].s, out.recs[0].parts[0].u]).toEqual([['turki'], [[4, '170-176']], '2026/12/makkah/SheikhBadr_al_Turki_Fajr-2026-12-21.mp3'])
+    expect(withPosts(body, [])).toBe(body)
   })
 
   it("merges the live feed into a day's Blogger posts, one of each prayer, the feed's version winning", () => {

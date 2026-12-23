@@ -194,6 +194,12 @@ export function todayStrip(feed: Pick<Feed, 'recs' | 'weeks'> | null, c: City, n
   return { date, minute, slots, next }
 }
 
+/** A prayer recorded every day, prayed today and not posted yet: Home says so, rather than leave an older one looking like the last. */
+export function awaited(slots: Slot[]): Slot | null {
+  const last = slots.filter((s) => s.state === 'past' && ['fajr', 'maghrib', 'isha'].includes(s.p)).at(-1)
+  return last && !(last.rec && recPrayers(last.rec).length) ? last : null
+}
+
 /** The same strip for the day before (-1) or after (1): what was prayed, or who is due. */
 export function dayStrip(feed: Pick<Feed, 'recs' | 'weeks'> | null, c: City, off: -1 | 0 | 1, now = Date.now()): { date: string; slots: Slot[] } {
   const { date, slots } = todayStrip(feed, c, now + off * 86_400_000)
