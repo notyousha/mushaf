@@ -85,7 +85,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
       )}
       <h1 className="sh-h1">{placeOf(reciter.id) ? `Ramadan ${yearOf(reciter.id)}` : reciter.nameEn}</h1>
       <p className="sh-sub">
-        {subtitle(reciter)} · {released.length} of 114 surahs
+        {placeOf(reciter.id) && `${subtitle(reciter)} · `}{released.length} of 114 surahs
       </p>
       {reciter.riwayah && <p className="rc-riwayah">{t("Recited in {riwayah}. The app's pages are Hafs from Asim, so some words differ from what you hear.", { riwayah: (/^(ar|ur)$/.test(lang) && reciter.tag) || reciter.riwayahEn || reciter.riwayah })}</p>}
       {about && <AboutReciter about={about} name={reciter.nameEn} />}

@@ -1124,6 +1124,7 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   white-space: nowrap;
 }
 .hs-now {
+  text-wrap: balance;
   margin: 16px 0 0;
   color: var(--ink-2);
   font-size: 0.9375rem;
@@ -1225,7 +1226,7 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
 .hs-arches {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: end;
+  align-items: start;
   gap: clamp(6px, 1.6vw, 20px);
   margin: 0;
   padding: 0;
@@ -1248,10 +1249,13 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
 .hs-arches button {
   cursor: pointer;
 }
+/* Each stands on one line in a box as tall as the next prayer's, so the names run level whatever is written below. */
 .hs-arch {
   position: relative;
-  display: block;
+  display: grid;
+  align-items: end;
   width: 100%;
+  aspect-ratio: 0.58;
   margin-bottom: 8px;
 }
 .hs-arch > .hr-arch,
@@ -1569,6 +1573,8 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   font: 800 clamp(4.5rem, 20vw, 7.5rem) / 1.05 var(--font-ui);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.045em;
+  /* A 1 stands in from the edge of its figure: the year starts in line with the words under it. */
+  margin-left: -0.09em;
 }
 .rg-num span {
   animation: rg-roll 0.45s var(--ease) both;

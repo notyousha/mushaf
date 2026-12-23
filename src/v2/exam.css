@@ -95,10 +95,16 @@
   width: 100%;
   height: 50px;
   margin-top: 8px;
-  padding: 0 14px;
+  padding: 0 40px 0 16px;
   border: 1.5px solid rgba(var(--fg-rgb), 0.16);
   border-radius: 16px;
-  background: var(--bg);
+  appearance: none;
+  -webkit-appearance: none;
+  /* The arrow of the settings page: each phone drew its own, hard against the edge. */
+  background:
+    linear-gradient(45deg, transparent 50%, currentColor 50%) calc(100% - 22px) 55% / 6px 6px no-repeat,
+    linear-gradient(-45deg, transparent 50%, currentColor 50%) calc(100% - 16px) 55% / 6px 6px no-repeat,
+    var(--bg);
   color: inherit;
   font: 500 16px var(--font-ui);
 }

@@ -1,5 +1,11 @@
 # Progress
 
+## 23 December 2026, third batch: vibration, the samples' glass, plain buttons
+- Vibration everywhere it fits, from one place (`src/v2/feel.ts`, `haptic()` in `src/native/shell.ts`), with a switch in Settings. Works in Chrome on Android and so in the Play app. Safari has no vibration: only a tap on a real switch ticks (`Switch.tsx`); drags there need the native shell in `ios/`.
+- Reader glass measured from the owner's samples: listening pill, the word's lens (`--lens` in `glass.css`), bar hairlines. The words view colours what was read and shows the font's own medallions.
+- The owner asked for the glass on round buttons to go: `material.css` is deleted. Do not bring it back. Glass stays on the dock, bars, switches and sliders.
+- `scripts/look.mjs`: `phone-light` and `phone-dark` picture every screen, `haptic` counts vibrations on the real controls.
+
 ## 23 December 2026, second batch: the reader redrawn, Arabic menus, voice
 - Reader (Read, Recite, Hifz) rebuilt to the owner's samples: top pill, picker by juz, surah or page, settings card, word view (`src/v2/reader/`, `bars.css`). The Exam is reached from the card in Memorisation Mode.
 - Recite: a glowing stop pill, read words coloured, the rest grey. The place search takes nothing from the Basmala or the Isti'adha (3:36 and 2:67 matched it), and a place found by listening calls no slip until three words were heard (`ears.ts`, `locate.ts`).
@@ -7,7 +13,7 @@
 - Menus in Arabic: `src/v2/jsx.ts` stands in for React's JSX runtime and says each phrase on its way to the screen, from `words.json`, the names in the catalogue and the shapes in `words.ts`. A phrase it does not know stays English. The layout does not turn round.
 - Recordings start sooner: hosts on screen are connected to ahead (`connect` in `playTime.ts`), and every play button has `data-warm`.
 - Haramain feed: haramain.info answered with one recording on 23 December; the Worker now fills a short answer from the home page and its last good copy.
-- Openings follow the theme; glass on buttons and switches (`material.css`); the mini player comes and goes.
+- Openings follow the theme; glass on switches; the mini player comes and goes.
 - Copyright review written for the owner, outside the repo. Nothing was changed for it.
 
 ## 23 December 2026
