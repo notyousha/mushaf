@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import data from '../../data/haramain.json'
+import roster from '../../data/imams.json'
+import { addNames } from './words'
 import { surahMeta } from '../catalog/load'
 import type { Place } from '../catalog/mosques'
 import { WORKER, imamFile, makkahToday, prayerName, shiftDay, type Prayer } from './salah'
@@ -42,6 +44,14 @@ export type Imam = {
 export type Muadhin = { title: string; short: string; fullName: string; nameAr: string; mosque: City }
 export const IMAMS = data.imams as unknown as Record<string, Imam>
 export const MUADHINS = data.muadhins as unknown as Record<string, Muadhin>
+// Their names for the Arabic menus: as the app's own lists have them, the full name otherwise.
+const known = roster as Record<string, { name: string } | undefined>
+addNames(
+  [...Object.values(IMAMS), ...Object.values(MUADHINS).map((m) => ({ ...m, roster: null }))].flatMap((x) => {
+    const ar = known[x.roster ?? '']?.name ?? x.nameAr
+    return [[x.title, ar], [x.short, ar], [x.fullName, x.nameAr]] as const
+  }),
+)
 export const imamPhoto = (id: string) => import.meta.env.BASE_URL + imamFile(id)
 export const muadhinPhoto = (id: string) => `${import.meta.env.BASE_URL}haramain/muadhins/${id}.webp`
 /** The haramain.info profile of one of the app's own people (data/imams.json or a studio reciter), if it has one. */

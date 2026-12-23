@@ -334,7 +334,7 @@ await open('recite', 393, 852, 'light', {}, async (page, go, shot) => {
     await shot(`on-${i}`)
     console.log('LOOK recite', i, await page.evaluate(() => `${location.hash} ${document.querySelector('.rd-where')?.innerText.replace(/\s+/g, ' ')} | word ${document.querySelector('.qf-row [data-now], .qf-row .on')?.getAttribute('data-k')} | stop ${!!document.querySelector('.listen-pill')}`))
   }
-  await page.locator('.listen-pill button').first().click()
+  await page.locator('.listen-pill').first().click({ timeout: 5000 })
   await wait(900)
   await shot('over')
 })

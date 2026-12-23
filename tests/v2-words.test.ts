@@ -24,3 +24,16 @@ it('has Arabic for every phrase, with the same blanks to fill', () => {
     for (const s of said) expect(blanks(s), en).toBe(blanks(en))
   }
 })
+
+it('says lines put together from names, dates and numbers', () => {
+  addNames([['Al-Anbiyaa', 'الأنبياء']])
+  setLang('ar')
+  const said = (s: string) => (told('p', { children: s }) as { children: string }).children
+  expect(said('Every Prayer From Masjid Al Haram')).toBe('كل صلاة من المسجد الحرام')
+  expect(said('Fajr, Wed 23 Dec')).toBe('الفجر، الأربعاء 23 ديسمبر')
+  expect(said('14 Rajab 1448')).toBe('14 رجب 1448')
+  expect(said('Al-Anbiyaa 16-40')).toBe('الأنبياء 16-40')
+  expect(said('Ramadan 1447 · Masjid An Nabawi')).toBe('رمضان 1447 · المسجد النبوي')
+  // A sentence nobody has put into Arabic stays whole, whatever commas it has.
+  expect(said('Mishary Alafasy is a Kuwaiti reciter, and an imam')).toBe('Mishary Alafasy is a Kuwaiti reciter, and an imam')
+})

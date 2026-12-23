@@ -46,6 +46,7 @@ import { LAST_READ_KEY } from './PageScreen'
 import { Rings } from './Rings'
 import { KeptSurahs, RamadanNights } from './HomePanels'
 import { useHiddenPanels } from '../homePanels'
+import { t } from '../words'
 import '../haramain.css'
 
 const WORLDS: World[] = ['mk', 'md', 'st']
@@ -218,7 +219,7 @@ export function Sanctuary({
           )}
           {!isStudio && (
             <p className="hs-now">
-              {strip.next.name} in <Countdown wait={strip.next.wait} time={strip.slots.find((s) => s.state === 'next')?.time} /> · {hijriLabel(strip.date)}
+              {strip.next.name} {t('in {n}', { n: '' })}<Countdown wait={strip.next.wait} time={strip.slots.find((s) => s.state === 'next')?.time} /> · {hijriLabel(strip.date)}
               {strip.next.imam && IMAMS[strip.next.imam] && <> · {shortName(strip.next.imam)} leads</>}
               {feed && due && (
                 <span className="hs-due" role="status">

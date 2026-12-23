@@ -42,8 +42,45 @@ export function addNames(pairs: Iterable<readonly [string, string]>) {
 /** One phrase as it stands on the screen; the spaces round it, which join it to a number or a name, are kept. */
 function said(s: string): string {
   const k = s.trim()
-  const w = WORDS[k]?.[AT[now as Exclude<Lang2, 'en'>]] ?? (now === 'ar' || now === 'ur' ? NAMES.get(k) : undefined)
+  if (!k) return s
+  const w = WORDS[k]?.[AT[now as Exclude<Lang2, 'en'>]] ?? (now === 'ar' || now === 'ur' ? NAMES.get(k) : undefined) ?? (now === 'ar' ? composed(k) : undefined)
   return w === undefined ? s : s.replace(k, () => w)
+}
+
+const WEEKDAYS: Record<string, string> = { Mon: 'الاثنين', Tue: 'الثلاثاء', Wed: 'الأربعاء', Thu: 'الخميس', Fri: 'الجمعة', Sat: 'السبت', Sun: 'الأحد' }
+const HIJRI = 'محرم,صفر,ربيع الأول,ربيع الآخر,جمادى الأولى,جمادى الآخرة,رجب,شعبان,رمضان,شوال,ذو القعدة,ذو الحجة'.split(',')
+/** As Intl spells them in English, in whichever form a browser has. */
+const HIJRI_EN = [/^Muharram/, /^Safar/, /^Rabi.? (I|al-Awwal)$/, /^Rabi.? (II|al-Thani|ath-Thani)$/, /^Jumada (I|al-Ula)$/, /^Jumada (II|al-Akhirah?)$/, /^Rajab/, /^Sha.?ban/, /^Ramadan/, /^Shawwal/, /^Dhu.l-Qi/, /^Dhu.l-Hij/]
+/** Lines put together from names, dates and numbers, by their shape. What a group holds is said in its turn. */
+const SHAPES: [RegExp, (...x: string[]) => string][] = [
+  [/^Every Prayer From (.+)$/, (x) => `كل صلاة من ${x}`],
+  [/^Ramadan (\d+)$/, (n) => `رمضان ${n}`],
+  [/^Open Ramadan (\d+)$/, (n) => `افتح رمضان ${n}`],
+  [/^(\d+) imams$/, (n) => (+n > 10 ? `${n} إمامًا` : `${n} أئمة`)],
+  [/^(\d+) min$/, (n) => `${n} د`],
+  [/^(\d+) h (\d+) min$/, (h, m) => `${h} س ${m} د`],
+  [/^(\d+) of 114$/, (n) => `${n} من 114`],
+  [/^(\d+) of 114 surahs$/, (n) => `${n} من 114 سورة`],
+  [/^See all (\d+)$/, (n) => `عرض الكل (${n})`],
+  [/^(Play|Pause) (.+)$/, (a, x) => `${a === 'Play' ? 'تشغيل' : 'إيقاف'} ${x}`],
+  [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/, (d) => WEEKDAYS[d]],
+  [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (\d+) (\w{3})\w*$/, (d, n, m) => `${WEEKDAYS[d]} ${n} ${WORDS[m]?.[0] ?? m}`],
+  [/^(\d+) (\w{3})\w* (\d{4})$/, (n, m, y) => (WORDS[m] && +y > 1600 ? `${n} ${WORDS[m][0]} ${y}` : '')],
+  [/^(\d+) (.+) (\d{4})$/, (n, m, y) => (HIJRI_EN.some((r) => r.test(m)) ? `${n} ${HIJRI[HIJRI_EN.findIndex((r) => r.test(m))]} ${y}` : '')],
+  // A surah with its ayahs: "Al-Anbiyaa 16-40".
+  [/^(.+) (\d+(?:-\d+)?)$/, (x, n) => (/[ء-ي]/.test(x) ? `${x} ${n}` : '')],
+]
+function composed(k: string): string | undefined {
+  for (const [shape, put] of SHAPES) {
+    const m = shape.exec(k)
+    const out = m && put(...m.slice(1).map((x) => (/^\d+$/.test(x) || x === 'Play' || x === 'Pause' || WEEKDAYS[x] ? x : (WORDS[x]?.[0] ?? NAMES.get(x) ?? composed(x) ?? x))))
+    if (out) return out
+  }
+  const cut = / · |, | & /.exec(k)
+  if (!cut) return undefined
+  const [a, b] = [k.slice(0, cut.index), k.slice(cut.index + cut[0].length)]
+  const [x, y] = [said(a), said(b)]
+  return x === a && y === b ? undefined : x + (cut[0] === ', ' ? '، ' : cut[0] === ' & ' ? ' و' : cut[0]) + y
 }
 function speak() {
   setSay(now === 'en' ? null : said)
