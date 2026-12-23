@@ -14,6 +14,8 @@ const REC = {
   parts: [{ im: 'turki', u: '2026/12/makkah/SheikhBadr_al_Turki_Isha-2026-12-20.mp3', t: 771 }],
   yt: 'pgeWa4ns_2I',
 }
+/** Enough recordings for a whole answer, so the home page is not asked. */
+const many = (over = {}) => Array.from({ length: 30 }, (_, i) => ({ ...REC, ...over, id: `mk-${i}` }))
 const ADHAN = { id: 'yt-LE5hEAY6JUI', c: 'mk', p: 'adhan', d: '2026-12-20', im: [], s: [], parts: [], pub: '2026-12-20T16:48:29+00:00', yt: 'LE5hEAY6JUI', pa: 'isha', mu: 'ali-ahmed-mulla', who: "'Ali Mullah" }
 const WEEK = { c: 'mk', from: '2026-12-20', to: '2026-12-26', at: '2026-12-19T22:22:41.893Z', fajr: ['juhany', 'turki'], dhuhr: ['turki', 'juhany'], asr: ['dosari', 'juhany'], maghrib: ['ghazzawi', 'dosari'], isha: ['turki', 'dosari'] }
 
@@ -46,23 +48,23 @@ describe('/haramain (worker/src/haramain.js)', () => {
   })
 
   it('asks again with ?again when the copy is STALE, as their site does', async () => {
-    const { f, asked } = stub(reply({ recs: [{ ...REC, d: '2026-12-19' }], weeks: [WEEK] }, { 'x-nextjs-cache': 'STALE' }), reply({ recs: [REC], weeks: [WEEK] }))
+    const { f, asked } = stub(reply({ recs: many({ d: '2026-12-19' }), weeks: [WEEK] }, { 'x-nextjs-cache': 'STALE' }), reply({ recs: many(), weeks: [WEEK] }))
     const out = await fetchRecent(f)
     expect(asked).toEqual(['https://haramain.info/api/recent/', 'https://haramain.info/api/recent/?again'])
     expect(out.recs[0].d).toBe('2026-12-20')
   })
 
   it('asks again when the answer has no recordings, and keeps a full first answer over an empty second', async () => {
-    const empty = stub(reply({ recs: [], weeks: [WEEK] }), reply({ recs: [REC], weeks: [WEEK] }))
-    expect((await fetchRecent(empty.f)).recs).toHaveLength(1)
-    const stale = stub(reply({ recs: [REC] }, { 'x-nextjs-cache': 'STALE' }), reply({ recs: [] }))
-    expect((await fetchRecent(stale.f)).recs).toHaveLength(1)
-    const once = stub(reply({ recs: [REC] }, { 'x-nextjs-cache': 'HIT' }))
+    const empty = stub(reply({ recs: [], weeks: [WEEK] }), reply({ recs: many(), weeks: [WEEK] }))
+    expect((await fetchRecent(empty.f)).recs).toHaveLength(30)
+    const stale = stub(reply({ recs: many() }, { 'x-nextjs-cache': 'STALE' }), reply({ recs: [] }))
+    expect((await fetchRecent(stale.f)).recs).toHaveLength(30)
+    const once = stub(reply({ recs: many() }, { 'x-nextjs-cache': 'HIT' }))
     await fetchRecent(once.f)
     expect(once.asked).toHaveLength(1)
   })
 
-  it('falls back to the feed in the home page when the API has no recordings', async () => {
+  it('falls back to the feed in the home page when the API has no recordings or hardly any', async () => {
     const payload = JSON.stringify(`0:["$","$Le",null,{"recent":{"recs":${JSON.stringify([REC, ADHAN])},"streams":{},"schedule":${JSON.stringify([WEEK])}},"children":[]}]`)
     const html = `<html><script>self.__next_f.push([1,"0:hello"])</script><script>self.__next_f.push([1,${payload}])</script></html>`
     expect(recentFromHome(html).weeks).toHaveLength(1)
@@ -70,6 +72,8 @@ describe('/haramain (worker/src/haramain.js)', () => {
     const out = await fetchRecent(f)
     expect(asked[2]).toBe('https://haramain.info/')
     expect([out.recs.length, out.videos.length, out.weeks.length]).toEqual([1, 1, 1])
+    const short = await fetchRecent(stub(reply({ recs: [{ ...REC, d: '2026-12-21' }], weeks: [WEEK] }), new Response(html)).f)
+    expect(short.recs.map((r: { id: string }) => r.id)).toEqual(['mk-2026-12-21-isha', REC.id])
   })
 
   it('an empty answer does not wipe the days: the last good one stands, with the newer schedule', () => {
@@ -80,6 +84,14 @@ describe('/haramain (worker/src/haramain.js)', () => {
     expect(out.recs).toHaveLength(1)
     expect(out.weeks).toHaveLength(1)
     expect(withLastGood(clean({ recs: [REC] }), null).held).toBeUndefined()
+  })
+
+  it('fills a short answer from the last good copy, the new one first, and lets what is older than ten days go', () => {
+    const at = (d: string) => ({ ...REC, id: `mk-${d}-isha`, d })
+    const last = clean({ recs: [at('2026-12-22'), at('2026-12-21'), at('2026-12-10')], weeks: [WEEK] })
+    const out = withLastGood(clean({ recs: [at('2026-12-23'), at('2026-12-22')], weeks: [] }), last)
+    expect(out.recs.map((r: { d: string }) => r.d)).toEqual(['2026-12-23', '2026-12-22', '2026-12-21'])
+    expect(out.weeks).toHaveLength(1)
   })
 
   it('takes a prayer the blog has first, under the imam the file is named for, and never one it cannot name', () => {

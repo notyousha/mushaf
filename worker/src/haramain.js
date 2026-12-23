@@ -65,6 +65,23 @@ export function clean(body) {
   return { recs, videos: [...videos.values()], weeks }
 }
 
+/** Nine days of both mosques are over a hundred entries; far fewer means the site is rebuilding its feed (23 Dec 2026: one). */
+const FULL = 30
+
+/** Two copies of the feed as one: the first's entry where both have it, nothing older than ten days before the newest. */
+function joined(a, b) {
+  const out = {}
+  for (const k of ['recs', 'videos']) {
+    const of = (x) => x.id ?? x.yt
+    const have = new Set(a[k].map(of))
+    const all = [...a[k], ...b[k].filter((x) => !have.has(of(x)))]
+    const newest = all.reduce((d, x) => (x.d > d ? x.d : d), '')
+    const oldest = newest && new Date(new Date(`${newest}T00:00:00Z`).getTime() - 10 * 86400e3).toISOString().slice(0, 10)
+    out[k] = all.filter((x) => !x.d || x.d >= oldest)
+  }
+  return out
+}
+
 /** Asks haramain.info, and asks again (?again) when its cache served a stale copy or no recordings. */
 export async function fetchRecent(fetchImpl = fetch) {
   const ask = (q) => fetchImpl(API + q, { headers: { Accept: 'application/json', 'User-Agent': 'mushaf-audio-worker (Al Mauiza Quran app)' } })
@@ -82,11 +99,11 @@ export async function fetchRecent(fetchImpl = fetch) {
       // The first answer stands.
     }
   }
-  if (!body.recs.length) {
+  if (body.recs.length < FULL) {
     try {
       const page = await fetchImpl(HOME, { headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 (compatible; mushaf-audio-worker)' } })
       const home = page.ok ? clean(recentFromHome(await page.text())) : null
-      if (home?.recs.length) body = { ...home, weeks: body.weeks.length ? body.weeks : home.weeks }
+      if (home?.recs.length) body = { ...body, ...joined(body, home), weeks: body.weeks.length ? body.weeks : home.weeks }
     } catch {
       // Nothing more to try; the last good copy stands in (withLastGood).
     }
@@ -130,10 +147,11 @@ export function recentFromHome(html) {
 
 /**
  * What /haramain hands the app. `last` is the previous answer that had recordings; it fills in when this one
- * has none (marked `held`), and its schedule weeks are kept where the new answer has none.
+ * has none (marked `held`) or is short, and its schedule weeks are kept where the new answer has none.
  */
 export function withLastGood(fresh, last) {
-  if (fresh.recs.length || !last) return fresh
+  if (!last || fresh.recs.length >= FULL) return fresh
+  if (fresh.recs.length) return { ...fresh, ...joined(fresh, last), weeks: fresh.weeks.length ? fresh.weeks : last.weeks }
   return { ...last, weeks: fresh.weeks.length ? fresh.weeks : last.weeks, held: true }
 }
 

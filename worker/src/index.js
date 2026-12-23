@@ -670,8 +670,9 @@ async function haramainRecent(ctx) {
         return JSON.stringify({ mk: one(j.mk), md: one(j.md) })
       }).catch(() => '{}'),
     ])
-    if (fresh.recs.length) await invalidate('haramain/v1/good', JSON.stringify(fresh), 14 * 86400, ctx)
-    return JSON.stringify({ ...withPosts(withLastGood(fresh, last), posts), streams: JSON.parse(streams), at: new Date().toISOString() })
+    const whole = withLastGood(fresh, last)
+    if (fresh.recs.length) await invalidate('haramain/v1/good', JSON.stringify(whole), 14 * 86400, ctx)
+    return JSON.stringify({ ...withPosts(whole, posts), streams: JSON.parse(streams), at: new Date().toISOString() })
   })
 }
 
