@@ -996,7 +996,11 @@ a.rc-row {
 .wv-w b {
   position: relative;
   z-index: 1;
-  transition: opacity 320ms ease, font-palette 320ms ease;
+  /* Room for the marks and tails that reach out of the line, given back by the margins: Safari cuts a word to its box
+     while it fades, and they went and came back. The letters' colours are not eased: each step is a new font to it. */
+  padding: 0.6em 0.3em;
+  margin: -0.6em -0.3em;
+  transition: opacity 320ms ease;
 }
 .wv-w small {
   transition: color 320ms ease, opacity 320ms ease;

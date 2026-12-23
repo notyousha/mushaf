@@ -1,6 +1,6 @@
 // Stills of a computer's window and of the reader's states, with what they claim measured (.github/workflows/look.yml).
 // Serves the built app and drives it in Chromium; the page data and fonts come from the live services.
-import { chromium } from 'playwright'
+import { webkit, chromium } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
@@ -21,9 +21,10 @@ const ONLY = new RegExp(process.env.LOOK_ONLY || '.')
 // The microphone hears a real recitation (scripts/look.yml fetches it): the page is seen being followed.
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', ...(existsSync('voice.wav') ? ['--use-file-for-fake-audio-capture=voice.wav%noloop'] : [])] })
 
+let safari = null
 async function open(name, w, h, scheme, prefs, steps) {
   if (!ONLY.test(name)) return
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, serviceWorkers: 'block' })
+  const ctx = await (name.startsWith('safari-') ? (safari ??= await webkit.launch()) : browser).newContext({ viewport: { width: w, height: h }, colorScheme: scheme, serviceWorkers: 'block' })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('LOOK error', name, String(e).slice(0, 200)))
   await page.goto('http://localhost:4173' + BASE + '#/2')
@@ -473,6 +474,29 @@ await open(`follow-views-${who}-${surah}`, 393, 852, 'light', {}, async (page, g
     console.log('LOOK recite follow', who, surah, v, await page.evaluate(() => JSON.stringify({ at: location.hash, glass: document.querySelectorAll('.pg-page .bubble:not(.gone)').length, blue: document.querySelectorAll('.pg-page .rp-read').length, ahead: document.querySelectorAll('.pg-page :is(.qf-ahead, .wv-ahead, .rp-ahead)').length })))
     await page.getByRole('button', { name: /^View/ }).click()
     await wait(6000)
+  }
+})
+// A surah that starts half way down its page, its first word being read as the view changes: it must be in sight at once.
+for (const kind of ['', 'safari-'])
+await open(`${kind}switch-view`, 393, 852, 'light', {}, async (page, go, shot) => {
+  await go('#/2/reciter/burhaji-nabawi', 3000)
+  await page.locator('.sh-surah').nth(6).click()
+  await wait(2500)
+  await go('#/2/mushaf/151', 2500)
+  for (const v of ['page', 'translation', 'words']) {
+    for (const ms of [1200, 1500]) {
+      await wait(ms)
+      await shot(`${v}-${ms}`)
+      console.log('LOOK recite switch', kind, v, ms, await page.evaluate(() => {
+        const b = document.querySelector('.pg-page .bubble:not(.gone)')?.getBoundingClientRect()
+        return `at ${document.querySelector('audio')?.currentTime} glass ${b && [b.x, b.y, b.width, b.height].map(Math.round)}`
+      }))
+    }
+    await page.getByRole('button', { name: /^View/ }).click()
+  }
+  for (let i = 0; i < 5; i++) {
+    await wait(3000)
+    await shot(`later-${i}`)
   }
 })
 // How many taps on View come first: none is the printed page, one the translation, two the words.

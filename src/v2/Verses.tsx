@@ -97,7 +97,7 @@ export const Verses = memo(function Verses({
     const b = box.getBoundingClientRect()
     if (r.top < b.top + b.height * 0.18 || r.bottom > b.top + b.height * 0.7)
       box.scrollBy({ top: r.top - b.top - b.height * 0.32, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-  }, [at])
+  }, [at, text])
   const [cs, ca] = (current ?? '').split(':').map(Number)
   const box = useWordBox(root, current ? `[data-k="${current}"]` : null, [ayahs, size, text])
   const stageOf = stagesFrom(trail, current)

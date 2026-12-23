@@ -53,8 +53,8 @@ export const TranslationView = memo(function TranslationView({
   const box = () => root.current?.parentElement as HTMLElement
   /** Where a page's top belongs: below the glass bar the text runs under. */
   const topOf = (b: HTMLElement) => b.getBoundingClientRect().top + (parseFloat(getComputedStyle(b).paddingTop) || 0)
-  const following = useRef(false)
-  following.current = !!(current || ayahNow)
+  const following = useRef<string | null>(null)
+  following.current = current ?? (ayahNow ? `${ayahNow}:1` : null)
 
   const lastJump = useRef(jump)
   useEffect(() => {
@@ -80,12 +80,25 @@ export const TranslationView = memo(function TranslationView({
     before.current = null
   })
 
-  // The translation and the font arrive after the first paint and stretch what is above: until the reader moves, hold the page.
+  // Another view of the page: it opens at the ayah being recited, wherever the reader had scrolled to in the last one.
+  const wordy = !!draw
+  useLayoutEffect(() => {
+    hand.current = false
+  }, [wordy])
+
+  // The translation, the words and the font arrive after the first paint and stretch what is above, and pages join above:
+  // until the reader moves, hold the page, or the word being recited.
   useEffect(() => {
     if (typeof ResizeObserver === 'undefined') return
     const o = new ResizeObserver(() => {
-      if (hand.current || following.current || !mine.current) return
+      if (hand.current || !mine.current) return
       const b = box()
+      const word = following.current && root.current?.querySelector<HTMLElement>(`[data-k="${following.current}"]`)
+      if (word) {
+        const [r, o] = [word.getBoundingClientRect(), b.getBoundingClientRect()]
+        if (r.top < o.top + o.height * 0.18 || r.bottom > o.top + o.height * 0.7) b.scrollTop += r.top - o.top - o.height * 0.32
+        return
+      }
       const el = root.current?.querySelector<HTMLElement>(`[data-page="${mine.current}"]`)
       if (el) b.scrollTop += el.getBoundingClientRect().top - topOf(b)
     })

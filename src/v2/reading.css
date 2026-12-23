@@ -360,9 +360,8 @@
   z-index: 1;
 }
 /* Following a recitation: words still to come grey (opacity, as the letters are colour glyphs). */
-/* Grey to ink to the read colour, each eased into: beside gliding glass, a colour that snapped was all one saw. */
 .qf-line > .qf-w:not(.rp-hidden, .rp-shown) {
-  transition: opacity 320ms ease, font-palette 320ms ease, color 320ms ease;
+  transition: opacity 320ms ease, color 320ms ease;
 }
 .qf-line > .qf-ahead {
   opacity: 0.46;
@@ -370,6 +369,10 @@
 /* Recite and Hifz on the King Fahd page: the mark lines, under the glyphs. */
 .qf-w {
   position: relative;
+  /* As .rp-word: room for the ink outside the line while it fades, or Safari cuts it. Not sideways: line fitting reads
+     offsetWidth. Less than there, as the lines stand close and a taller box takes the next line's taps. */
+  padding: 0.3em 0;
+  margin: -0.3em 0;
 }
 .qf-tap {
   cursor: pointer;
@@ -379,7 +382,7 @@
   position: absolute;
   left: 6%;
   right: 6%;
-  bottom: 6%;
+  bottom: calc(5% + 0.3em);
   border-bottom: 2px solid currentColor;
   opacity: 0;
   transition: opacity 160ms ease;

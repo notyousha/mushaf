@@ -26,7 +26,7 @@ jobs:
           BASE_PATH: /mushaf-preview/
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
-      - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium ${{ contains(inputs.only, 'safari') && 'webkit' || '' }}
       # Al-Afasy, Aal-Imran 1-9 (page 50), for the microphone.
       - run: |
           sudo apt-get install -y ffmpeg >/dev/null

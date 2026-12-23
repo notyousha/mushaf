@@ -60,6 +60,8 @@ function inkOf(el: HTMLElement, size: number): [number, number] {
   const stop = el.querySelector('.vs-stop')?.textContent ?? ''
   pen.font = `${size}px ${getComputedStyle(el).fontFamily}`
   const m = pen.measureText((el.textContent ?? '').replace(stop, '').replaceAll('\u200c', ''))
+  // Letters drawn in colour layers can measure as nothing at all.
+  if (!(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent > size * 0.2)) return [size * 0.8, size * 0.8]
   // The font's own height is centred on the line, so its baseline is this far below the middle.
   const base = ((m.fontBoundingBoxAscent || size * 1.1) - (m.fontBoundingBoxDescent || size * 0.6)) / 2
   return [m.actualBoundingBoxAscent - base, m.actualBoundingBoxDescent + base]
@@ -80,11 +82,13 @@ export function useWordBox(root: RefObject<HTMLElement | null>, word: string | n
         x += p.offsetLeft
         y += p.offsetTop
       }
-      const size = parseFloat(getComputedStyle(el).fontSize) || 0
+      const css = getComputedStyle(el)
+      const size = parseFloat(css.fontSize) || 0
+      const wide = el.offsetWidth - (parseFloat(css.paddingLeft) || 0) - (parseFloat(css.paddingRight) || 0)
       // From the top of its highest mark to the foot of its lowest, not a set height: tall words stood out of the glass.
       const [up, down] = inkOf(el, size)
       const h = Math.round(Math.max(size * 1.5, up + down + size * 0.36))
-      const w = Math.round(Math.max(h, el.offsetWidth + size * 0.8))
+      const w = Math.round(Math.max(h, wide + size * 0.8))
       const next = { x: Math.round(x + (el.offsetWidth - w) / 2), y: Math.round(y + el.offsetHeight / 2 + (down - up) / 2 - h / 2), w, h }
       setBox((b) => (sameBox(b, next) ? b : next))
     }
