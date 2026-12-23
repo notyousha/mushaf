@@ -26,6 +26,7 @@ export const themePref = (): ThemePref => pref
 
 let shown: Theme = currentTheme()
 let paper: string | null = null
+let veiled = false
 const paint = () => {
   shown = currentTheme()
   if (has) document.documentElement.dataset.v2Theme = shown
@@ -35,7 +36,12 @@ const paint = () => {
 function tint() {
   if (!has) return
   document.documentElement.style.background = paper ?? ''
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper ?? (shown === 'dark' ? '#0a0c10' : '#f4eee2'))
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', veiled ? '#050506' : paper ?? (shown === 'dark' ? '#0a0c10' : '#f4eee2'))
+}
+/** The opening's black runs up behind the phone's clock while it shows. */
+export function veilEdge(on: boolean) {
+  veiled = on
+  tint()
 }
 export function tintEdge(colour: string | null) {
   paper = colour

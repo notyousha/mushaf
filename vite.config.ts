@@ -127,7 +127,7 @@ export default defineConfig({
         // The printed mushaf is 604 portrait pages; landscape has nothing to
         // offer it. Bubblewrap writes this into the activity.
         orientation: 'portrait',
-        background_color: '#f6f0e6',
+        background_color: '#050506',
         /*
          * The cream, and it does not follow the theme picker.
          *
@@ -143,21 +143,20 @@ export default defineConfig({
           // 'any' by browsers, but Bubblewrap reads this list to decide what to
           // put where and should not have to guess.
           {
-            src: `${base}app-cairo-192.png`,
+            src: `${base}app-mauiza-192.png`,
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: `${base}app-cairo-512.png`,
+            src: `${base}app-mauiza-512.png`,
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            // The name set narrower here, so it survives Android's circle crop.
-            // See scripts/make-app-icons.py for the arithmetic.
-            src: `${base}app-cairo-maskable-512.png`,
+            // The book set smaller here, so it survives Android's circle crop (scripts/make-mauiza-art.py).
+            src: `${base}app-mauiza-maskable-512.png`,
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -180,7 +179,7 @@ export default defineConfig({
         // reader who had only opened the home screen and then went offline
         // found six faces and fifteen empty rings on 'See all', which reads as
         // a broken app rather than as a cache miss.
-        globPatterns: ['**/*.{js,css,html,png,svg,woff2}', '*.{webp,jpg}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,woff2}', '*.{webp,jpg}', 'opening.mp3'],
         // The mushaf layout (the text of all 604 pages) is precached: the Quran must open with no internet even
         // if the reader never opened it while connected. Word timings and the other editions stay lazy: they are
         // fetched when used and cached at runtime.
@@ -202,6 +201,8 @@ export default defineConfig({
           '**/mark-*.png',
           // The Cairo mark (Dec 2026) under new names, so iOS and Safari's cache cannot serve the old one.
           '**/app-cairo-*.png',
+          // The book-and-ribbon mark (22 Dec 2026).
+          '**/app-mauiza-*.png',
         ],
         runtimeCaching: [
           {

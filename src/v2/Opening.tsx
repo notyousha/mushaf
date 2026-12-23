@@ -1,14 +1,16 @@
 import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react'
 
-import { openingSound } from './sounds'
+import { loadOpeningSound, openingSound, soundsOn } from './sounds'
+import { veilEdge } from './theme'
 
 /**
- * The opening: once per launch, gold points drift in from a scattered field and gather into a ring (the
- * Haramain scene's own language), the Al Mauiza wordmark warms up inside it like a neon sign, then the whole veil lifts
- * away. About 2.5 s; a tap skips it; Reduce Motion gets a short fade. Purely visual: the app loads beneath.
+ * The opening, once per launch: the logo's book swings open on its spine, gold light runs round the ribbon, and the
+ * book settles into the name as its M, with the Arabic beneath. Under three seconds, over the loading app; a tap ends
+ * it; Reduce Motion gets the finished name and a short fade. The beats are in opening.css and scripts/make-opening-sound.py.
  */
 const KEY = 'v2-opened'
-const DOTS = 56
+const file = (name: string) => `${import.meta.env.BASE_URL}${name}`
+const ART = ['mauiza-mark.webp', 'mauiza-word.webp', 'mauiza-arabic.webp'].map(file)
 
 // Decided once, when the app loads, not when the component mounts: the shell mounts its tree more than once
 // while starting, and a second mount used to read the flag the first had just written and drop the veil
@@ -23,38 +25,70 @@ const FIRST = (() => {
     return false
   }
 })()
-/** When the veil first showed; a later mount carries on from there. */
-let shownAt: number | null = null
-const LENGTH = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 800 : 2900
+const CALM = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+const LENGTH = CALM ? 1100 : 2900
+/** When the book began to open; a later mount carries on from there. */
+let startedAt: number | null = null
+/** The pictures drawn and ready, so the book never opens half painted; after a moment it goes on without them. */
+const ready = FIRST
+  ? Promise.race([
+      Promise.all(ART.map((src) => Object.assign(new Image(), { src }).decode().catch(() => {}))),
+      new Promise((r) => setTimeout(r, 900)),
+    ])
+  : null
+if (FIRST && soundsOn()) loadOpeningSound(file('opening.mp3'))
 
 export function Opening() {
-  const [on, setOn] = useState(() => FIRST && (shownAt === null || performance.now() - shownAt < LENGTH))
+  const [on, setOn] = useState(() => FIRST && (startedAt === null || performance.now() - startedAt < LENGTH))
+  const [from, setFrom] = useState(startedAt)
+  const [out, setOut] = useState(false)
   // The page's own first-frame ground (index.html #boot) steps aside once this is mounted (the veil, or the app itself).
   useLayoutEffect(() => document.getElementById('boot')?.remove(), [])
   useEffect(() => {
     if (!on) return
-    if (shownAt === null) {
-      shownAt = performance.now()
-      openingSound(shownAt + 1200)
+    veilEdge(true)
+    let gone = false
+    let end = 0
+    void ready?.then(() => {
+      if (gone) return
+      if (startedAt === null) {
+        startedAt = performance.now()
+        if (!CALM) openingSound(startedAt)
+      }
+      setFrom(startedAt)
+      end = window.setTimeout(() => setOn(false), Math.max(0, LENGTH - (performance.now() - startedAt)))
+    })
+    return () => {
+      gone = true
+      veilEdge(false)
+      clearTimeout(end)
     }
-    const t = setTimeout(() => setOn(false), Math.max(0, LENGTH - (performance.now() - shownAt)))
-    return () => clearTimeout(t)
   }, [on])
   if (!on) return null
+  const skip = () => {
+    openingSound(startedAt ?? performance.now(), true)
+    setOut(true)
+    setTimeout(() => setOn(false), 260)
+  }
   return (
-    <div className="op" aria-hidden="true" onClick={() => (openingSound(performance.now() + 500, true), setOn(false))}>
-      <div className="op-ring">
-        {Array.from({ length: DOTS }, (_, i) => {
-          const a = (i / DOTS) * Math.PI * 2
-          // Each point starts somewhere in a wide field (fixed per index, so every launch looks alike).
-          const sx = Math.sin(i * 12.9898) * 180
-          const sy = Math.cos(i * 78.233) * 260
-          return <i key={i} style={{ '--x': `${Math.cos(a) * 92}px`, '--y': `${Math.sin(a) * 92}px`, '--sx': `${sx}px`, '--sy': `${sy}px`, '--d': `${(i % 14) * 22}ms` } as CSSProperties} />
-        })}
-        {/* The wordmark as a mask over a gold fill, so it can light up like neon in either theme. */}
-        <span className="op-mark" style={{ '--mark': `url(${import.meta.env.BASE_URL}wordmark-cairo.png)` } as CSSProperties} />
-      </div>
-      <p className="op-name">Al Mauiza · Al Quran</p>
+    <div className={`op${out ? ' out' : ''}`} aria-hidden="true" onClick={out ? undefined : skip} style={from === null ? undefined : ({ '--t': `${Math.round(from - performance.now())}ms`, '--mark': `url(${ART[0]})`, '--word': `url(${ART[1]})` } as CSSProperties)}>
+      {from !== null && (
+        <div className="op-name">
+          <i className="op-al" />
+          <i className="op-rest" />
+          <div className="op-book">
+            <i className="op-glow" />
+            <i className="op-half" />
+            <i className="op-half right" />
+            <i className="op-whole" />
+            <i className="op-seam" />
+            <span className="op-shine">
+              <i />
+            </span>
+          </div>
+          <img className="op-ar" src={ART[2]} alt="" />
+        </div>
+      )}
     </div>
   )
 }

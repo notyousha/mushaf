@@ -1,143 +1,170 @@
-/* The opening veil (Opening.tsx). Only transform and opacity animate, so it holds 60 fps on a phone. */
+/* The opening veil (Opening.tsx). Only transform and opacity animate, so it holds 60 fps on a phone.
+   --t is how far in the opening already was when this was mounted (0 or less); every beat counts from it. */
 .op {
   position: fixed;
   inset: 0;
   z-index: 1000;
   display: grid;
   place-items: center;
-  align-content: center;
-  gap: 28px;
-  background: radial-gradient(70% 55% at 50% 45%, #1d1a10, #0a0d0b 70%);
-  animation: op-lift 600ms cubic-bezier(0.6, 0, 0.2, 1) 2100ms forwards;
+  background: #050506;
+  overflow: hidden;
+  direction: ltr;
 }
-html[data-v2-theme='light'] .op {
-  background: radial-gradient(70% 55% at 50% 45%, #fbf3e1, #efe6d3 70%);
+.op:has(.op-name) {
+  animation: op-lift 450ms cubic-bezier(0.5, 0, 0.3, 1) calc(var(--t) + 2450ms) both;
 }
-.op-ring {
-  --halo-c: rgba(240, 169, 42, 0.75);
+.op.out {
+  opacity: 0;
+  transition: opacity 240ms ease;
+  animation: none;
+}
+/* The name's own box (mauiza-word.webp, 1200 x 220). The book's place in it is printed by scripts/make-mauiza-art.py. */
+.op-name {
+  --w: min(82vw, 440px, 90vh);
   position: relative;
-  width: 200px;
-  height: 200px;
-  display: grid;
-  place-items: center;
+  width: var(--w);
+  aspect-ratio: 1200 / 220;
+  margin-top: -9vh;
 }
-.op-ring i {
+.op-name i,
+.op-book > span {
+  position: absolute;
+  display: block;
+}
+.op-al,
+.op-rest {
+  inset: 0;
+  background: var(--word) center / 100% 100% no-repeat;
+  opacity: 0;
+  animation: op-al 620ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--t) + 1370ms) both;
+}
+.op-al {
+  clip-path: inset(0 74% 0 0);
+}
+.op-rest {
+  clip-path: inset(0 0 0 50%);
+  animation-name: op-rest;
+}
+/* Laid out 2.6 times its size in the name and scaled down into it, so it is sharp while it is large. */
+.op-book {
+  position: absolute;
+  left: 37.875%;
+  top: 49.8%;
+  width: 61.7%;
+  aspect-ratio: 780 / 569;
+  perspective: 900px;
+  animation: op-dock 700ms cubic-bezier(0.62, 0, 0.16, 1) calc(var(--t) + 1150ms) both;
+}
+.op-half {
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: var(--mark) 0 0 / 200% 100% no-repeat;
+  transform-origin: 100% 50%;
+  animation: op-open-l 780ms cubic-bezier(0.5, 0, 0.14, 1) calc(var(--t) + 100ms) both;
+}
+.op-half.right {
+  left: 50%;
+  background-position: 100% 0;
+  transform-origin: 0 50%;
+  animation-name: op-open-r;
+}
+/* The artwork in one piece, over the two halves once they lie flat, so no join shows. */
+.op-whole {
+  inset: 0;
+  background: var(--mark) center / 100% 100% no-repeat;
+  animation: op-show 120ms linear calc(var(--t) + 840ms) both;
+}
+.op-seam {
+  left: 50%;
+  top: 8%;
+  width: 2px;
+  height: 90%;
+  margin-left: -1px;
+  background: linear-gradient(transparent, #ffe9b4 30%, #ffe9b4 70%, transparent);
+  animation: op-seam 620ms ease-out var(--t) both;
+}
+.op-glow {
+  inset: -55%;
+  background: radial-gradient(closest-side, rgba(240, 190, 90, 0.42), rgba(214, 150, 50, 0.14) 52%, transparent);
+  animation: op-glow 1500ms ease-out calc(var(--t) + 560ms) both;
+}
+/* The light that runs round: a bright band crossing, seen only where the artwork is. */
+.op-book > .op-shine {
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask: var(--mark) center / 100% 100% no-repeat;
+  mask: var(--mark) center / 100% 100% no-repeat;
+}
+.op-shine i {
+  inset: -20% 0;
+  background: linear-gradient(105deg, transparent 36%, rgba(255, 250, 235, 0.8) 50%, transparent 64%);
+  animation: op-shine 850ms cubic-bezier(0.4, 0, 0.3, 1) calc(var(--t) + 760ms) both;
+}
+.op-ar {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  margin: -2.5px;
-  border-radius: 50%;
-  background: #e6b84f;
-  box-shadow: 0 0 8px #e6ac26;
-  opacity: 0;
-  transform: translate(var(--sx), var(--sy)) scale(0.4);
-  animation: op-gather 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) forwards;
+  top: 112%;
+  width: 50%;
+  animation: op-ar 560ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--t) + 1640ms) both;
 }
-.op-ring::after {
-  /* A light that runs once round the gathered ring. */
-  content: '';
-  position: absolute;
-  inset: 4px;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent 0 78%, rgba(255, 214, 120, 0.55) 92%, transparent 100%);
-  -webkit-mask: radial-gradient(closest-side, transparent 90%, #000 92%, #000 99%, transparent);
-  mask: radial-gradient(closest-side, transparent 90%, #000 92%, #000 99%, transparent);
-  opacity: 0;
-  animation: op-sweep 900ms ease-out 900ms forwards;
+@keyframes op-open-l {
+  from { transform: rotateY(89deg); }
 }
-.op-mark {
-  /* A gold neon tube in the shape of the wordmark (326 x 126). */
-  --neon: #ffd27a;
-  --halo: #f0a92a;
-  width: 140px;
-  aspect-ratio: 326 / 126;
-  background: linear-gradient(#fff3d6, var(--neon) 60%);
-  -webkit-mask: var(--mark) center / contain no-repeat;
-  mask: var(--mark) center / contain no-repeat;
-  opacity: 0.08;
-  animation: op-neon 1300ms cubic-bezier(0.45, 0, 0.2, 1) 600ms forwards;
+@keyframes op-open-r {
+  from { transform: rotateY(-89deg); }
 }
-/* The glow sits on a wrapper-free filter: drop-shadow follows the masked letters, not the box. */
-.op-ring:has(.op-mark) {
-  filter: drop-shadow(0 0 0 transparent);
-  animation: op-halo 1500ms cubic-bezier(0.45, 0, 0.2, 1) 600ms forwards;
+@keyframes op-seam {
+  0% { opacity: 0; transform: scaleY(0); }
+  45% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(1); }
 }
-html[data-v2-theme='light'] .op-mark {
-  --neon: #b07a10;
-  --halo: #e8a523;
-  background: linear-gradient(#d39a2a, var(--neon) 60%);
+@keyframes op-show {
+  from { opacity: 0; }
 }
-.op-name {
-  margin: 0;
-  font: 600 12px/1 var(--font-ui);
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: #c9b27a;
-  opacity: 0;
-  animation: op-mark 700ms ease-out 1100ms forwards;
+@keyframes op-glow {
+  0% { opacity: 0; transform: scale(0.5); }
+  30% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.35; transform: scale(1.08); }
 }
-html[data-v2-theme='light'] .op-ring {
-  --halo-c: rgba(232, 165, 35, 0.6);
+@keyframes op-shine {
+  from { transform: translateX(-70%); }
+  to { transform: translateX(70%); }
 }
-html[data-v2-theme='light'] .op-name {
-  color: #85610f;
+@keyframes op-dock {
+  from { transform: translate(-50%, -50%) translateX(19.65%); }
+  to { transform: translate(-50%, -50%) scale(0.3846); }
 }
-@keyframes op-gather {
-  0% {
-    opacity: 0;
-    transform: translate(var(--sx), var(--sy)) scale(0.4);
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0.9;
-    transform: translate(var(--x), var(--y)) scale(1);
-  }
+@keyframes op-al {
+  from { opacity: 0; transform: translateX(7%); }
+  to { opacity: 1; transform: none; }
 }
-@keyframes op-sweep {
-  0% {
-    opacity: 1;
-    transform: rotate(0deg);
-  }
-  100% {
-    opacity: 0;
-    transform: rotate(360deg);
-  }
+@keyframes op-rest {
+  from { opacity: 0; transform: translateX(-7%); }
+  to { opacity: 1; transform: none; }
 }
-/* The sign warms up: the letters brighten and the halo swells together, smoothly, like a filament coming on.
-   Every step has the same three shadows, so the browser can blend between them instead of jumping. */
-@keyframes op-neon {
-  0% { opacity: 0.06; }
-  100% { opacity: 1; }
-}
-@keyframes op-halo {
-  0% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
-  45% { filter: drop-shadow(0 0 3px var(--halo-c)) drop-shadow(0 0 8px transparent) drop-shadow(0 0 16px transparent); }
-  100% { filter: drop-shadow(0 0 5px var(--halo-c)) drop-shadow(0 0 16px var(--halo-c)) drop-shadow(0 0 38px var(--halo-c)); }
-}
-@keyframes op-mark {
-  to {
-    opacity: 1;
-    transform: none;
-  }
+@keyframes op-ar {
+  from { opacity: 0; transform: translate(-50%, 24%); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 @keyframes op-lift {
-  to {
-    opacity: 0;
-    transform: scale(1.06);
-    visibility: hidden;
-  }
+  to { opacity: 0; transform: scale(1.05); visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .op,
-  .op * {
+  .op-name,
+  .op-name * {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
   }
-  .op {
-    animation: op-lift 400ms ease 250ms forwards !important;
+  .op-seam,
+  .op-shine {
+    display: none !important;
   }
+  .op:has(.op-name) {
+    animation: op-fade 300ms ease 800ms both;
+  }
+}
+@keyframes op-fade {
+  to { opacity: 0; }
 }

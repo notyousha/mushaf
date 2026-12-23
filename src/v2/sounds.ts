@@ -1,8 +1,8 @@
 import { lsKey } from '../storage/ns'
 
 /**
- * The app's own sounds, made on the spot from sine waves (no file to download, no licence): a soft swell when the app
- * opens, a small touch on the buttons that record and memorise, and a low double tap when a recitation mistake is
+ * The app's own sounds: a short tune of ours when the app opens (a file), and the rest made on the spot from sine waves
+ * (no licence): a small touch on the buttons that record and memorise, and a low double tap when a recitation mistake is
  * caught. All follow the Sounds setting.
  */
 const KEY = lsKey('v2-sounds')
@@ -62,14 +62,7 @@ const bell = (hz: number, at: number, level: number, fall: number): Note[] => [
   { hz: hz * 2.01, at, rise: 0.008, fall: fall * 0.5, level: level * 0.28 },
   { hz: hz * 3.02, at, rise: 0.006, fall: fall * 0.25, level: level * 0.1 },
 ]
-const OPENING: Note[] = [
-  // The points gather (a breath of low air), then the wordmark lights (one clear touch and its fifth, far softer).
-  { hz: 146.8, at: 0, rise: 0.9, fall: 1.4, level: 0.05 },
-  { hz: 220, at: 0.15, rise: 0.8, fall: 1.4, level: 0.035 },
-  ...bell(587.3, 0.95, 0.075, 1.5),
-  ...bell(880, 1.12, 0.035, 1.2),
-]
-/** The same without the breath, for a tap on the opening, which ends it. */
+/** For a tap on the opening, which ends it. */
 const TAPPED: Note[] = [...bell(587.3, 0, 0.06, 1.1), ...bell(880, 0.16, 0.03, 0.9)]
 /** A touch: a soft wooden tap with a little tone above it. Recording rises, stopping falls. */
 const tap = (hz: number, at: number, level: number): Note[] => [
@@ -87,17 +80,39 @@ const WRONG: Note[] = [
   { hz: 233, at: 0.13, rise: 0.006, fall: 0.19, level: 0.22 },
 ]
 
+let tune: Promise<AudioBuffer | null> | null = null
+/** Fetched as the app starts, so it is there when the book opens (public/opening.mp3, scripts/make-opening-sound.py). */
+export function loadOpeningSound(url: string) {
+  tune ??= fetch(url)
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .then((b) => (b && context()?.decodeAudioData(b)) ?? null)
+    .catch(() => null)
+}
 /**
- * With the opening, and only while it shows. A browser that wants a touch before any sound (Safari, and Chrome in a tab)
- * keeps the context suspended: then the opening is silent, unless it is tapped itself. Never later, over the app.
+ * With the opening, and only while it shows: a sound that is late joins at the picture's own moment, or not at all. A
+ * browser that wants a touch before any sound (Safari, and Chrome in a tab) keeps the context suspended: then the
+ * opening is silent, unless it is tapped itself.
  */
-export function openingSound(until: number, tapped = false) {
+export function openingSound(began: number, tapped = false) {
   const c = soundsOn() ? context() : null
   if (!c) return
-  const play = () => performance.now() < until && sound(c, tapped ? TAPPED : OPENING, 0.35)
-  if (c.state === 'running') return void play()
-  const t = performance.now()
-  void c.resume().then(() => performance.now() - t < 400 && play(), () => {})
+  if (tapped) {
+    hushSounds()
+    return void c.resume().then(() => sound(c, TAPPED, 0.35), () => {})
+  }
+  void Promise.all([tune, c.state === 'running' ? null : c.resume()]).then(([b]) => {
+    const late = (performance.now() - began) / 1000
+    if (!b || late > 1) return
+    const s = c.createBufferSource()
+    const g = c.createGain()
+    s.buffer = b
+    g.gain.setValueAtTime(0.0001, c.currentTime)
+    g.gain.exponentialRampToValueAtTime(1, c.currentTime + 0.04)
+    s.connect(g).connect(c.destination)
+    s.onended = () => sounding.delete(g)
+    sounding.add(g)
+    s.start(0, Math.max(0, late))
+  }, () => {})
 }
 
 /** From a tap: lets later sounds play without one (the mistake sound comes while the reader's hands are still). */

@@ -63,8 +63,8 @@
 
       180 is iOS's own size for this, so the mark is drawn rather than scaled.
     -->
-    <link rel="icon" type="image/png" sizes="192x192" href="/app-cairo-192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/app-cairo-180.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/app-mauiza-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/app-mauiza-180.png" />
     <!--
       The faces the app opens on, asked for before the app can ask.
 
@@ -179,14 +179,11 @@
     <!--
       The 2.0 opening's ground, painted from the first frame. Without it the window showed empty while the
       rebuild's code loaded and then the opening veil (src/v2/Opening.tsx) popped in on top: a flicker on
-      every launch. Same colours as the veil; main.tsx gives it the chosen theme or removes it for the old
-      app, and the veil removes it once it is up.
+      every launch. The veil's own black in either theme; main.tsx removes it for the old app, and the veil
+      removes it once it is up.
     -->
     <style>
-      #boot { position: fixed; inset: 0; z-index: 999; background: radial-gradient(70% 55% at 50% 45%, #1d1a10, #0a0d0b 70%); }
-      @media (prefers-color-scheme: light) { #boot { background: radial-gradient(70% 55% at 50% 45%, #fbf3e1, #efe6d3 70%); } }
-      #boot.dark { background: radial-gradient(70% 55% at 50% 45%, #1d1a10, #0a0d0b 70%); }
-      #boot.light { background: radial-gradient(70% 55% at 50% 45%, #fbf3e1, #efe6d3 70%); }
+      #boot { position: fixed; inset: 0; z-index: 999; background: #050506; }
     </style>
   </head>
   <body>

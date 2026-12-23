@@ -80,27 +80,13 @@ body:has(.v2.shell) {
   gap: 12px;
 }
 .h-mark {
-  /* The Cairo wordmark on transparency (326 x 126 at 3x), so no tile edge shows on the page. */
-  width: auto;
-  height: 46px;
+  /* The name with the book as its M (mauiza-logo.webp, 540 x 99), deeper gold on paper. */
+  height: 35px;
+  aspect-ratio: 540 / 99;
+  background: url('/mauiza-logo.webp') left center / contain no-repeat;
 }
-.h-word {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  border-left: 1px solid rgba(var(--fg-rgb), 0.12);
-  padding-left: 12px;
-  white-space: nowrap;
-}
-.h-word b {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-.h-word span {
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  color: var(--ink-sub);
+html[data-v2-theme='light'] .h-mark {
+  background-image: url('/mauiza-logo-day.webp');
 }
 .h-actions {
   display: flex;
@@ -1913,6 +1899,13 @@ a.h-count {
     -webkit-touch-callout: none;
   }
 }
+.rc-riwayah {
+  max-width: 60ch;
+  margin: 10px 0 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
 .tf-ayah {
   margin: 8px 0 14px;
   font: 400 24px/2 var(--font-quran);
@@ -2913,17 +2906,6 @@ html.is-native .shell .sh-main {
   }
 }
 
-/* Under 340 px the wordmark, the Latin name and two buttons do not fit one row: the buttons
-   never shrink, and the Latin name (the wordmark's alt text says it) gives way first. */
-.h-actions {
-  flex-shrink: 0;
-}
-@media (max-width: 339px) {
-  .h-word {
-    display: none;
-  }
-}
-
 /* In place of the size buttons on a printed page: why, and the way to larger text. */
 .pg-size-note {
   margin: 6px 8px 8px;
@@ -3081,10 +3063,6 @@ html.is-native .shell .sh-main {
   .th-rays {
     transition: none;
   }
-}
-/* The wordmark is cream for night; on paper it is inked. */
-html[data-v2-theme='light'] .v2 .h-mark {
-  filter: brightness(0.22) sepia(0.5);
 }
 /* Paper versions of the player's and the Challenge's night glow. */
 html[data-v2-theme='light'] .v2 .pl {
@@ -3560,7 +3538,7 @@ html[data-v2-theme='light'] .sh-sheet.g {
 }
 
 /* Narrow phones (360 px and the flip phones' cover screens): the header keeps its icons on screen. The
-   English name goes first, then the wordmark shrinks. */
+   logo gives way. */
 .h-top {
   gap: 8px;
   min-width: 0;
@@ -3571,9 +3549,9 @@ html[data-v2-theme='light'] .sh-sheet.g {
 .h-actions {
   flex-shrink: 0;
 }
-@media (max-width: 400px) {
-  .h-word {
-    display: none;
+@media (max-width: 380px) {
+  .h-mark {
+    height: 27px;
   }
 }
 @media (max-width: 300px) {
@@ -3582,7 +3560,7 @@ html[data-v2-theme='light'] .sh-sheet.g {
     padding-right: 14px;
   }
   .h-mark {
-    height: 34px;
+    height: 21px;
   }
   .h-icon {
     width: 40px;
