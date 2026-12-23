@@ -176,12 +176,12 @@ const DIRECT = {
   xia: (n) => `https://cdn.mp3quran.net/audio/idrees-abkar/r1/${pad(n)}.mp3`,
   xbn: (n) => `https://cdn.mp3quran.net/audio/mahmoud-banna/r2/${pad(n)}.mp3`,
   /*
-   * Two added 23 December 2026 at the owner's request. Abu Zaid: IslamHouse's own edition of his mushaf, as archive.org
-   * holds it (each file's title tag names its surah). Way2Quran streams him too, but forbids saving copies.
+   * Two added 23 December 2026 at the owner's request. Abu Zaid: IslamHouse's own edition of his mushaf, from its own
+   * server (each file's title tag names its surah; archive.org has the same files but took 8 to 20 s to start). Way2Quran streams him too, but forbids saving copies.
    * Al-Tunaiji: mp3quran's files, which its own ayah timings follow. Quran.com has him word by word, but at half the
    * bitrate, and only 50 of its 114 timings passed scripts/check-qdc-timings.py.
    */
-  xoz: (n) => `https://archive.org/download/ddddddddddddddddd0403_2002/${pad(n)}.mp3`,
+  xoz: (n) => `https://d1.islamhouse.com/data/ar/ih_quran/osama-mohammed-abu-zeid/ar-${pad(n)}-osama-mohammed-abu-zeid.mp3`,
   xtn: (n) => `https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/${pad(n)}.mp3`,
 }
 
