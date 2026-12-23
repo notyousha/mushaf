@@ -1519,8 +1519,7 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   overflow: visible;
   /* Further off is fainter. */
   mask-image: linear-gradient(#0008, #000 75%);
-  cursor: pointer;
-  touch-action: pan-y;
+  pointer-events: none;
 }
 /* Each ring is a dotted line: dashes of no length with round ends. */
 .rg-rings ellipse {

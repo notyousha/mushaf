@@ -7,8 +7,8 @@ import { ramadanHref, usePhotos } from './Find'
 
 /**
  * The Taraweeh archive as the mataf: every Ramadan on record is one ring of points, the oldest at the centre.
- * Touch a ring, or slide, and that year lifts and lights, with the imams who led it. With an imam chosen, only
- * the years he led keep their light.
+ * Drag the bar beneath and that year lifts and lights, with the imams who led it; the rings only show it (owner, 22 Dec:
+ * a touch on them does nothing). With an imam chosen, only the years he led keep their light.
  */
 const INNER = 0.14
 const radius = (i: number, n: number) => INNER + ((1 - INNER) * i) / Math.max(1, n - 1)
@@ -16,11 +16,6 @@ const radius = (i: number, n: number) => INNER + ((1 - INNER) * i) / Math.max(1,
 /** The widest ring, as shares of the picture's width and height. */
 const RX = 0.485
 const RY = 0.44
-
-/** The ring under a point given as shares of the picture's half-width and half-height from its centre. */
-export function ringAt(x: number, y: number, n: number): number {
-  return Math.max(0, Math.min(n - 1, Math.round(((Math.hypot(x, y) - INNER) / (1 - INNER)) * (n - 1))))
-}
 
 export function Rings({ place, has, led, imam }: { place: Place; has: (year: number) => boolean; led?: Set<number>; imam?: string }) {
   const known = new Map(yearRows(place).filter((r) => has(r.year)).map((r) => [r.year, r.ce]))
@@ -36,24 +31,9 @@ export function Rings({ place, has, led, imam }: { place: Place; has: (year: num
   const row = years[sel]
   const there = known.has(row.year)
   const imams = there ? imamsOf(place, row.year) : []
-  const touch = (e: React.PointerEvent<SVGSVGElement>) => {
-    const b = e.currentTarget.getBoundingClientRect()
-    setPicked(ringAt((e.clientX - b.left - b.width / 2) / (b.width * RX), (e.clientY - b.top - b.height / 2) / (b.height * RY), n))
-  }
   return (
     <div className="rg">
-      <svg
-        viewBox="0 0 290 200"
-        className="rg-rings"
-        aria-hidden="true"
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId)
-          touch(e)
-        }}
-        onPointerMove={(e) => {
-          if (e.pointerType === 'mouse' || e.buttons) touch(e)
-        }}
-      >
+      <svg viewBox="0 0 290 200" className="rg-rings" aria-hidden="true">
         {years.map((r, i) => (
           <ellipse
             key={r.year}
