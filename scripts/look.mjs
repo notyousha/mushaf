@@ -49,6 +49,35 @@ const spread = (page) =>
     return JSON.stringify({ title: document.querySelector('.rd-where')?.textContent, pages: q })
   })
 
+// Every screen on a phone, top to bottom.
+for (const scheme of ['light', 'dark'])
+  await open(`phone-${scheme}`, 393, 852, scheme, {}, async (page, go, shot) => {
+    await wait(3500)
+    for (const [id, hash] of [['home', '#/2'], ['listen', '#/2/library'], ['studio', '#/2/library/studio'], ['makkah', '#/2/library/makkah'], ['haramain', '#/2/haramain'], ['season', '#/2/ramadan/makkah/1440'], ['settings', '#/2/settings'], ['exam', '#/2/challenge']]) {
+      await go(hash)
+      for (let i = 0; i < (scheme === 'light' ? 4 : 2); i++) {
+        await shot(`${id}-${i}`)
+        const more = await page.evaluate(() => {
+          const was = scrollY
+          scrollBy(0, 700)
+          return scrollY > was + 40
+        })
+        if (!more) break
+        await wait(900)
+      }
+    }
+    await go('#/2/library/studio')
+    await page.locator('.sh-main a[href^="#/2/r"], .sh-main a[href*="reciter"]').first().click({ timeout: 4000 }).catch(() => {})
+    await wait(2500)
+    await shot('reciter-0')
+    await go('#/2/ramadan/makkah/1440', 2000)
+    await page.locator('.fd-go').click()
+    await wait(2500)
+    await shot('mini')
+    await go('#/2/player')
+    await shot('player')
+  })
+
 // Every vibration asked for while the real controls are dragged and pressed.
 await open('haptic', 393, 852, 'light', {}, async (page, go, shot) => {
   await page.evaluate(() => {

@@ -49,7 +49,6 @@ import './glass.css'
 import './shell.css'
 import './transitions.css'
 import './enter.css'
-import './material.css'
 
 playOpening()
 
