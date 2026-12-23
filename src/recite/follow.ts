@@ -26,6 +26,8 @@ const STRAY = 8
 const STRAY_INSIDE = 16
 /** Words behind and ahead of the second listener's last word that count as near. */
 const NEAR = [12, 4]
+/** The engine silent this long (ms), the second listener's word is shown even when it is only a word or two on. */
+const QUIET = 600
 
 /**
  * One listening run on one microphone, following one surah at a time. The worker owns the model and the
@@ -111,11 +113,12 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
     // A session being closed may still settle mistakes, which are worth keeping; its positions would pull the bubble back.
     const stray = new Set<string>()
     let shown = -Infinity
+    let spoke = 0
     const place = ears?.open(p, g, post, (key) => {
       if (!place || session !== s) return
       stray.clear()
       // The engine is somewhere else, or behind: the word just heard is where the reader is.
-      if (Math.abs(place.last - shown) > NEAR[1]) {
+      if (Math.abs(place.last - shown) > NEAR[1] || (place.last > shown && performance.now() - spoke > QUIET)) {
         shown = place.last
         post({ type: 'position', key, expectedKey: null, state: 'locked', confidence: 1, timeMs: 0, withdrawn: [] })
       }
@@ -123,7 +126,10 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
     s.subscribe((e) => {
       if (e.type === 'position' && session !== s) return
       const key = e.type === 'position' ? toKey(e.observed[e.observed.length - 1]?.word) : null
-      if (key && place && trusted(key, place, stray)) shown = place.at(key)
+      if (key && place && trusted(key, place, stray)) {
+        shown = place.at(key)
+        spoke = performance.now()
+      }
       relay(e, g, place, stray)
     })
     session = s

@@ -58,6 +58,18 @@ describe('recitation on the Recite and Hifz screens', () => {
     await act(async () => again.unmount())
   })
 
+  it('keeps the glass on the reader: at once at a new place, and through a moment of doubt', async () => {
+    const root = createRoot(document.createElement('div'))
+    await act(async () => root.render(<Probe on />))
+    await act(async () => v.toggle(passage))
+    await act(async () => emit(pos('1:2:1')))
+    await act(async () => emit(pos('1:1:9', 'lost')))
+    expect(v.pos?.key).toBe('1:2:1')
+    await act(async () => emit({ type: 'moved', surah: 1, key: '1:6:2' }))
+    expect(v.pos?.key).toBe('1:6:2')
+    await act(async () => root.unmount())
+  })
+
   it('reveals locked words, takes back withdrawn ones, and drops resolved mistakes', async () => {
     const root = createRoot(document.createElement('div'))
     await act(async () => root.render(<Probe on />))

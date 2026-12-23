@@ -499,6 +499,26 @@ await open(`${kind}switch-view`, 393, 852, 'light', {}, async (page, go, shot) =
     await shot(`later-${i}`)
   }
 })
+// Reciting page 50 while another page is open: the listener finds the place, and the glass must be there with the page.
+await open('recite-moved', 393, 852, 'light', {}, async (page, go, shot) => {
+  await go('#/2/recite/300', 4000)
+  await page.getByRole('button', { name: 'Recite', exact: true }).click()
+  await wait(1500)
+  await page.getByRole('button', { name: 'Recite', exact: true }).click()
+  await page.waitForFunction(() => !document.querySelector('.rd-recite')?.disabled, null, { timeout: 180000 })
+  await page.getByRole('button', { name: 'Recite', exact: true }).click()
+  let was = ''
+  const from = Date.now()
+  while (Date.now() - from < 32000) {
+    const now = await page.evaluate(() => `${location.hash} glass ${document.querySelectorAll('.pg-page .bubble:not(.gone)').length}`)
+    if (now !== was) {
+      console.log('LOOK recite moved', Date.now() - from, now)
+      await shot(`${Math.round((Date.now() - from) / 100)}`)
+    }
+    was = now
+    await wait(100)
+  }
+})
 // How many taps on View come first: none is the printed page, one the translation, two the words.
 for (const [name, scheme, taps, hifz] of [['recite', 'light', 0], ['recite-dark', 'dark', 0], ['recite-words', 'light', 2], ['recite-words-dark', 'dark', 2], ['recite-tr', 'light', 1], ['hifz-page', 'light', 0, 1], ['hifz-tr', 'light', 1, 1], ['hifz-words', 'dark', 2, 1]])
 await open(name, 393, 852, scheme, {}, async (page, go, shot) => {
@@ -534,5 +554,6 @@ await open(name, 393, 852, scheme, {}, async (page, go, shot) => {
   await wait(900)
   await shot('over')
 })
+await safari?.close()
 await browser.close()
 server.close()

@@ -66,7 +66,8 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       void requestPersistence()
       setPhase((p) => (p === 'listening' ? p : 'ready'))
     } else if (e.type === 'position') {
-      setPos(e)
+      // Unsure for a moment is not gone: the glass stays on the last word heard.
+      setPos((p) => (p?.key && (!e.key || e.state === 'lost') ? p : e))
       if (e.state === 'locked' && e.key) {
         const k = e.key
         setHeard((h) => {
@@ -78,7 +79,8 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
         })
       }
     } else if (e.type === 'moved') {
-      setPos(null)
+      // The glass goes there at once: the listener opening again at that place takes a moment to say its first word.
+      setPos({ type: 'position', key: e.key, expectedKey: null, state: 'locked', confidence: 1, timeMs: 0, withdrawn: [] })
       movedRef.current?.(e.surah, e.key)
     } else if (e.type === 'heard') {
       setHeard((h) => (h.has(e.key) ? h : new Set(h).add(e.key)))

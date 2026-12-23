@@ -1014,8 +1014,35 @@ a.rc-row {
 .wv-w.wv-ahead small {
   opacity: 0.7;
 }
+/* Recited, a word fades in and rises into place; hidden again, it goes at once. */
+.wv-w.rp-shown b {
+  transition:
+    opacity 450ms ease,
+    transform var(--dur-move) var(--spring-move);
+}
 .wv-w.rp-hidden b {
-  visibility: hidden;
+  opacity: 0;
+  transform: translateY(0.12em) scale(0.96);
+  transition: none;
+}
+/* A page joining the long scroll, or its words arriving, comes up softly. */
+.tv-page > :not(.tv-foot, .wv-wait),
+.wv:not(.wv-wait) {
+  animation: tv-in 380ms ease backwards;
+}
+@keyframes tv-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wv-w.rp-shown b {
+    transition: none;
+  }
+  .tv-page > :not(.tv-foot, .wv-wait),
+  .wv:not(.wv-wait) {
+    animation: none;
+  }
 }
 /* The meaning is the cue a hidden word is recalled from. */
 .wv-w.rp-hidden {

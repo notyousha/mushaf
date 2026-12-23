@@ -175,6 +175,13 @@
 .rp-now {
   color: var(--paper-ink, #1c1a17);
 }
+/* A word just recited in Hifz takes its place in the reading too: it still fades and rises in. */
+.rp-shown:is(.rp-read, .rp-ahead, .rp-now) {
+  transition:
+    opacity 450ms ease,
+    color 300ms ease,
+    transform var(--dur-move) var(--spring-move);
+}
 /* A solid colour, not gradient text: Safari left some words unrepainted when a whole run of them switched to a
    clipped gradient at once (17:78, 10 Dec), so a read word stayed grey among lit ones. */
 .rp-read {
