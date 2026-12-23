@@ -6,7 +6,7 @@
  * each file's tags. Every file is constant bitrate with all its frames FRAME bytes long, so cutting on a frame and
  * joining end to end gives a plain MP3 whose length and seeking are right. Nothing is stored or re-encoded.
  *
- * The table is made by scripts/masrawi (heads.py, find.py, refine.py, build.py): `h` each page's ID3 length, `s` its size, `at` each surah's
+ * The table is made by scripts/masrawi (heads.py, find.py, refine.py, join.py, build.py): `h` each page's ID3 length, `s` its size, `at` each surah's
  * [page, frame].
  */
 import table from './masrawi.json'
@@ -57,7 +57,7 @@ export async function servePages(request, riwayah, surah, cors, ctx, memo) {
   if (!t || !(surah >= 1 && surah <= 114)) return new Response('Not found', { status: 404, headers: cors })
   const pieces = piecesOf(t, surah)
   const size = sizeOf(pieces)
-  const etag = `"masrawi-1-${riwayah}-${surah}-${size}"`
+  const etag = `"masrawi-3-${riwayah}-${surah}-${size}"`
   const headers = new Headers({ ...cors, 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', ETag: etag, 'Cache-Control': 'public, max-age=86400' })
   const tag = request.headers.get('If-Range')
   const range = tag && tag !== etag ? null : rangeOf(request.headers.get('Range'), size)
