@@ -11,6 +11,7 @@
 - Home no longer jumps a second after opening (owner's screenshots): the play button's place is held while the first prayer feed loads, later openings show the last known prayer at once (`remember` in `haramain.ts`), Live stays put, and the "was prayed" note sits beneath the scene. The tail of the j in the title is no longer cut.
 - Surah list redrawn to the owner's sample (`GoTo.tsx`, `reader/goto.css`): recent pages (`recent.ts`, this device only), surahs under their juz, one search for names, meanings and page numbers. Its book button opens Choose Mushaf: each of the three prints shown by its own last page (`reader/Mushafs.tsx`).
 - Clear glass with "Match cursor to theme" came out brown (it fell back to the paper's gold): it stays clear.
+- Next, waiting on the owner's pick: a new look for Home, Haramain and the Taraweeh archive that is our own (three looks and three archives shown to him on 23 December). The Kaaba scene stays.
 - Not seen on a real phone yet.
 
 ## 23 December 2026, fifth batch: one glass in every view
