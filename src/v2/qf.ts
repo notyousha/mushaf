@@ -187,11 +187,14 @@ export function namesFont() {
  * stayed on the page as an empty box (2:2, the owner, 23 December). It is not drawn.
  * The letters take the paper's ink; plain also inks the medallion, as in a printed page.
  */
-export function paletteOf(n: number, tajweed: boolean, tone: 'light' | 'dark' | 'sepia', ink: string, bg: string) {
+/** The prolongations (madd), printed in reds and orange, in purples: while the reader recites, red means a mistake. */
+const CALM = { light: ['#5b1fa6', '#a35ad6', '#7d35d8'], dark: ['#b48cff', '#dcc4ff', '#c79dff'] }
+
+export function paletteOf(n: number, tajweed: boolean, tone: 'light' | 'dark' | 'sepia', ink: string, bg: string, calm = false) {
   const base = (tajweed ? 0 : 3) + (tone === 'dark' ? 1 : tone === 'sepia' ? 2 : 0)
   const letters = tajweed ? [0, 13] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 15]
-  const over = [...letters.map((i) => `${i} ${ink}`), '14 rgba(0,0,0,0)', ...(tajweed ? [] : [`10 ${ink}`, `11 ${ink}`, `12 ${bg}`])].join(',')
-  const name = `--qf4-${n}-${base}-${ink.slice(1)}-${bg.slice(1)}`
+  const over = [...letters.map((i) => `${i} ${ink}`), '14 rgba(0,0,0,0)', ...(tajweed && calm ? [3, 4, 9].map((i, k) => `${i} ${CALM[tone === 'dark' ? 'dark' : 'light'][k]}`) : []), ...(tajweed ? [] : [`10 ${ink}`, `11 ${ink}`, `12 ${bg}`])].join(',')
+  const name = `--qf4-${n}-${base}-${ink.slice(1)}-${bg.slice(1)}${calm ? '-calm' : ''}`
   css(name, `@font-palette-values ${name}{font-family:'qf4-${n}';base-palette:${base};override-colors:${over}}`)
   return name
 }

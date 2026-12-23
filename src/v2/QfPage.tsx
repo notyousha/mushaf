@@ -174,7 +174,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
         aria-hidden="true"
         className={`qf-w${ahead ? ' qf-ahead' : ''}${mark ? ` rp-${mark}` : ''}${shown && w.k ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}${onWord && w.k ? ' qf-tap' : ''}`}
         // A mark inks every letter, tajweed colours included; the read colour leaves the tajweed colours.
-        style={tint ? (ed === 'v4' ? { fontPalette: paletteOf(n, (tajweed || reciting) && !markInk, tone, tint, bg) } : { color: tint }) : undefined}
+        style={tint ? (ed === 'v4' ? { fontPalette: paletteOf(n, (tajweed || reciting) && !markInk, tone, tint, bg, reciting) } : { color: tint }) : undefined}
         onClick={onWord && w.k ? () => onWord(w.k!) : undefined}
       >
         {w.g}
