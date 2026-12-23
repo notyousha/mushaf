@@ -2,6 +2,7 @@ import type { Engine, EngineEvent, TilawaSession } from '@tilawa/core'
 import { toKey } from './keys'
 import type { ReciteEvent } from './events'
 import type { Ears, Place } from './ears'
+import type { Found } from './locate'
 
 export type Passage = { surah: number; fromAyah: number; toAyah: number }
 
@@ -94,7 +95,17 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
     }
   }
 
-  function open(p: Passage) {
+  /**
+   * The reader is at another place of the Quran than the one followed: follow them there at once. The passage begins a
+   * little before, for a reader who goes back a few ayahs, and runs to the surah's end.
+   */
+  function goTo(f: Found) {
+    const p = { surah: f.s, fromAyah: Math.max(1, Math.min(f.a, f.from.s === f.s ? f.from.a : 1) - 2), toAyah: ears!.ayahsIn(f.s) }
+    post({ type: 'moved', surah: f.s, key: toKey({ surah: f.s, ayah: f.a, word: f.w })! })
+    void retarget(p, true)
+  }
+
+  function open(p: Passage, replay = false) {
     const s = engine.startMemorization({ surah: p.surah, fromAyah: p.fromAyah, toAyah: p.toAyah })
     const g = ++gen
     // A session being closed may still settle mistakes, which are worth keeping; its positions would pull the bubble back.
@@ -108,7 +119,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
         shown = place.last
         post({ type: 'position', key, expectedKey: null, state: 'locked', confidence: 1, timeMs: 0, withdrawn: [] })
       }
-    })
+    }, (f) => session === s && goTo(f))
     s.subscribe((e) => {
       if (e.type === 'position' && session !== s) return
       const key = e.type === 'position' ? toKey(e.observed[e.observed.length - 1]?.word) : null
@@ -116,6 +127,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
       relay(e, g, place, stray)
     })
     session = s
+    if (replay) ears?.replay()
     return s
   }
 
@@ -137,8 +149,8 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
   }
 
   /** Opens the session for the latest target and gives it the audio held meanwhile. */
-  function resume() {
-    const s = open(target!)
+  function resume(replay = false) {
+    const s = open(target!, replay)
     const h = held ?? []
     held = null
     for (const a of h) feed(s, a.pcm, a.rate)
@@ -149,6 +161,26 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
     await s.end().catch(() => {})
     ears?.close()
     s.dispose()
+  }
+
+  /** The same microphone, another passage. A second call during a switch replaces the first's. */
+  function retarget(p: Passage, replay = false) {
+    if (held) {
+      target = p
+      return queue
+    }
+    if (!session) return Promise.resolve()
+    const r = run
+    // Hold from this moment, not from when the queue reaches us: the reader is already reciting the next surah.
+    const old = session
+    session = null
+    held = []
+    heldS = 0
+    target = p
+    return serial(async () => {
+      await close(old)
+      if (r === run) resume(replay)
+    })
   }
 
   return {
@@ -172,29 +204,12 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
       audioMs = computeMs = 0
       return serial(async () => {
         if (old) await close(old)
+        ears?.fresh()
         if (r === run) resume()
       })
     },
 
-    /** The same microphone, another surah. A second call during a switch replaces the first's surah. */
-    retarget(p: Passage) {
-      if (held) {
-        target = p
-        return queue
-      }
-      if (!session) return Promise.resolve()
-      const r = run
-      // Hold from this moment, not from when the queue reaches us: the reader is already reciting the next surah.
-      const old = session
-      session = null
-      held = []
-      heldS = 0
-      target = p
-      return serial(async () => {
-        await close(old)
-        if (r === run) resume()
-      })
-    },
+    retarget: (p: Passage) => retarget(p),
 
     stop() {
       run++

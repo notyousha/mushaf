@@ -243,3 +243,48 @@ describe.skipIf(!repeats.length)('real engine on an opening many ayahs share', (
     }
   })
 })
+
+/*
+ * The page shown is not where the reader recites (the owner, 23 December: "finding places can take 10 to 15 seconds").
+ * The whole Quran is searched as soon as the page's own passage does not explain what is heard (locate.ts).
+ */
+describe.skipIf(!repeats.length)('real engine on a reader who is somewhere else in the Quran', () => {
+  it('finds the place in a few seconds, and leaves no mistake on the page they were not reading', { timeout: 20 * 60_000 }, async () => {
+    const real = await loadEngine()
+    for (const file of repeats) {
+      const b = readFileSync(join(AUDIO, file))
+      const pcm = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4)
+      const heard = new Set<string>()
+      const wrong = new Map<string, string>()
+      const moved: { key: string; at: number }[] = []
+      const shown: string[] = []
+      let audioS = 0
+      const f = createFollower(
+        real.engine,
+        (e: ReciteEvent) => {
+          if (e.type === 'moved') moved.push({ key: e.key, at: audioS })
+          else if (e.type === 'position' && e.key) shown.push(e.key)
+          else if (e.type === 'heard') heard.add(e.key)
+          else if (e.type === 'mistake') e.status === 'confirmed' ? wrong.set(e.id, `${e.kind} ${e.key}`) : wrong.delete(e.id)
+        },
+        20,
+        real.ears,
+      )
+      await f.start({ surah: 2, fromAyah: 6, toAyah: 286 })
+      const t0 = performance.now()
+      for (let i = 0; i < pcm.length; i += 640) {
+        f.push(pcm.slice(i, i + 640), 16000)
+        audioS = (i + 640) / 16000
+        const due = (audioS * 1000) / SPEED - (performance.now() - t0)
+        if (due > 0) await new Promise((r) => setTimeout(r, due))
+      }
+      await f.idle()
+      await f.stop()
+      console.log(JSON.stringify({ file, moved, shown: [...new Set(shown)].slice(0, 4), heard: heard.size, wrong: [...wrong.values()] }))
+      expect(moved.map((m) => m.key.split(':').slice(0, 2).join(':')), file).toEqual(['49:11'])
+      expect(moved[0].at, file).toBeLessThan(9)
+      expect([...wrong.values()], file).toEqual([])
+      expect([...heard].filter((k) => k.startsWith('49:11:')).length, file).toBeGreaterThan(12)
+    }
+  })
+})

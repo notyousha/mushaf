@@ -20,6 +20,10 @@ let engine: Engine | null = null
 let follower: Follower | null = null
 let ears: Ears | undefined
 let port: MessagePort | null = null
+/** The model on its way: a start asked for meanwhile waits for it, and the port keeps the voice until then. */
+let loading: Promise<void> | null = null
+/** Goes up on every start and stop, so a start overtaken while it waited does nothing. */
+let turn = 0
 
 /** Model and reference bytes in the Cache API, so the second visit loads offline. */
 function cacheStorage(name: string): ModelStorage {
@@ -116,12 +120,19 @@ async function load(base: string, cache: string) {
   post({ type: 'ready', loadMs: Math.round(performance.now() - t0), backend: backend.name })
 }
 
-function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
-  if (!engine) throw new Error('The model is not loaded')
+async function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
+  const mine = ++turn
   port?.close()
+  port = cmd.port
+  await loading?.catch(() => {})
+  if (mine !== turn) return
+  // A load that failed has already said so.
+  if (!engine) {
+    if (loading) return
+    throw new Error('The model is not loaded')
+  }
   follower ??= createFollower(engine, post, undefined, ears)
   follower.start(cmd).catch((err: unknown) => post({ type: 'error', stage: 'inference', message: String(err) }))
-  port = cmd.port
   let lastLevel = 0
   port.onmessage = (m: MessageEvent<{ pcm: Float32Array; rate: number }>) => {
     const { pcm, rate } = m.data
@@ -137,6 +148,7 @@ function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
 }
 
 async function stop() {
+  turn++
   port?.close()
   port = null
   await follower?.stop()
@@ -145,8 +157,8 @@ async function stop() {
 self.onmessage = async (m: MessageEvent<ReciteCommand>) => {
   const cmd = m.data
   try {
-    if (cmd.type === 'load') await load(cmd.base, cmd.cache)
-    else if (cmd.type === 'start') start(cmd)
+    if (cmd.type === 'load') await (loading = load(cmd.base, cmd.cache))
+    else if (cmd.type === 'start') await start(cmd)
     else if (cmd.type === 'stop') await stop()
     else if (cmd.type === 'retarget') await follower?.retarget(cmd)
   } catch (err) {

@@ -6,6 +6,8 @@ export type ReciteEvent =
   | { type: 'mistake'; id: string; status: 'due' | 'confirmed' | 'resolved' | 'uncertain'; kind: 'wrong' | 'omitted' | 'added' | 'skipped' | 'harakat'; key: string; confidence: number; timeMs: number; expected?: string; observed?: string }
   /** A word the second listener (judge.ts) found in the audio. */
   | { type: 'heard'; key: string }
+  /** The reader is reciting somewhere else in the Quran: the passage from there is followed now. */
+  | { type: 'moved'; surah: number; key: string }
   | { type: 'level'; db: number }
   | { type: 'stats'; audioMs: number; computeMs: number }
   | { type: 'ended' }

@@ -24,7 +24,9 @@ export const mic = { on: false }
  * that the model loads from the phone as soon as the screen opens.
  * Audio never leaves the device (src/recite/client.ts).
  */
-export function useRecitation(enabled: boolean) {
+export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: string) => void) {
+  const movedRef = useRef(onMoved)
+  movedRef.current = onMoved
   const rec = useRef<Recognizer | null>(null)
   const [phase, setPhase] = useState<Phase>('idle')
   useEffect(() => {
@@ -50,6 +52,13 @@ export function useRecitation(enabled: boolean) {
     if (e.type === 'progress') {
       setCached(e.fromCache)
       if (e.stage === 'model' && e.total > 1) setProgress(e.loaded / e.total)
+      // The phone had thrown the model away: this is the long download again, not a moment's wait with the microphone open.
+      if (e.stage === 'model' && !e.fromCache && e.loaded < e.total && localStorage.getItem(READY_KEY)) {
+        localStorage.removeItem(READY_KEY)
+        setStored(false)
+        rec.current?.stop()
+        setPhase('loading')
+      }
     } else if (e.type === 'ready') {
       localStorage.setItem(READY_KEY, '1')
       setStored(true)
@@ -68,6 +77,9 @@ export function useRecitation(enabled: boolean) {
           return n
         })
       }
+    } else if (e.type === 'moved') {
+      setPos(null)
+      movedRef.current?.(e.surah, e.key)
     } else if (e.type === 'heard') {
       setHeard((h) => (h.has(e.key) ? h : new Set(h).add(e.key)))
       // Read again after the microphone was stopped and started: that word's old slip is mended.
@@ -137,15 +149,17 @@ export function useRecitation(enabled: boolean) {
   /** Call straight from the tap: the microphone has to open inside it. */
   const toggle = useCallback(
     async (passage: Passage) => {
-      pressSound(phase === 'listening' ? 'stop' : phase === 'ready' ? 'start' : 'tap')
+      // On this phone already: the microphone opens in this very tap, and what is said while the model wakes is kept for it.
+      const soon = phase === 'ready' || !!localStorage.getItem(READY_KEY)
+      pressSound(phase === 'listening' ? 'stop' : soon ? 'start' : 'tap')
       if (phase === 'listening') {
         rec.current?.stop()
         levelEl.current?.style.setProperty('--lvl', '0')
         setPhase('ready')
         return
       }
-      if (phase === 'idle' || phase === 'error') return load()
-      if (phase !== 'ready' || !rec.current) return
+      if (phase === 'idle' || phase === 'error') load()
+      if (!soon || !rec.current) return
       if (opening.current) return
       opening.current = true
       const mine = rec.current

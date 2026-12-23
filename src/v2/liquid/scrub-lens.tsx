@@ -3,6 +3,9 @@ import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, type GlassView, type 
 import { under } from './under'
 import { zoomOf } from './glass-lens'
 
+/** How open the glass still is when the solid knob takes over from it. */
+const SOLID = 0.7
+
 /**
  * A slider's white knob as glass, as on iOS: held, it swells into a clear lens that bends the track and the marks under
  * it; let go, it settles back into the knob. The range input stays the control, this only draws. The parent holds
@@ -32,6 +35,7 @@ export default function ScrubLens() {
     const stop = () => {
       active = held = false
       press.x = press.v = 0
+      canvas.style.opacity = ''
       delete root.dataset.lens
       view.dirty = true
     }
@@ -48,7 +52,16 @@ export default function ScrubLens() {
         }
         const a = stepSpring(x, goal(), SPRINGS.drag, dt)
         const b = stepSpring(press, held ? 1 : 0, SPRINGS.press, dt)
-        if (!held && !a && !b) stop()
+        // Let go: the solid white knob is back at once beneath the glass, which clears off it. Waiting for the springs
+        // to come to rest left a half-clear oval on the track (owner, 23 December).
+        if (!held) {
+          if (press.x < 0.05) {
+            stop()
+            return false
+          }
+          if (press.x < SOLID) delete root.dataset.lens
+        }
+        canvas.style.opacity = String(held ? 1 : clamp(press.x / SOLID))
         return a || b
       },
       lens: () => {
@@ -110,7 +123,7 @@ export default function ScrubLens() {
       },
       // The white knob goes only once the glass has drawn.
       drawn: () => {
-        if (active) root.dataset.lens = ''
+        if (active && (held || press.x >= SOLID)) root.dataset.lens = ''
       },
       lost: stop,
     }

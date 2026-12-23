@@ -2,11 +2,19 @@ import type { InferenceBackend } from '@tilawa/core'
 import { createVowel, LAYER } from './vowel'
 import { createJudge, formsOf, type Judge, type JudgeWord } from './judge'
 import { toKey } from './keys'
+import { createLocator, type Found, type Spoken } from './locate'
 import type { ReciteEvent } from './events'
 import type { Passage } from './follow'
 
-type Ref = { ayahs: Parameters<typeof formsOf>[0][]; inventory: { vocab: { char: string }[] } }
+type Ref = { ayahs: (Parameters<typeof formsOf>[0] & Spoken)[]; inventory: { vocab: { char: string }[] } }
 type Run = InferenceBackend['run']
+
+/** Sounds in a row that the judge could not place in the passage before the whole Quran is searched for them. */
+const LOST = 11
+/** The same where it has the reader's place, and the words found are a little further on in the passage: it may yet catch up. */
+const BEHIND = 26
+/** Runs of the model kept, so the words that gave a new place away are not lost to it: about eight seconds. */
+const KEPT = 26
 
 /** What the second listener knows of where the reader is in the passage. */
 export type Place = {
@@ -31,19 +39,66 @@ export function createEars(real: InferenceBackend, reference: unknown) {
     .join('')
   const ayahs = new Map(ref.ayahs.map((x) => [`${x.s}:${x.a}`, x]))
   const vowel = createVowel()
+  const locator = createLocator(ref.ayahs, tokens)
+  const V = tokens.length + 1
+  const BAR = tokens.indexOf('|') + 1
   let judge: Judge | null = null
   let place: Place | null = null
+  /** The reader is somewhere the judge is not looking. */
+  let elsewhere: ((f: Found) => void) | null = null
+  type Heard = Parameters<Judge['push']>
+  let kept: { at: number; heard: Heard }[] = []
+  /** Frames heard in this listening run, and when the judge last knew where the reader was. */
+  let clock = 0
+  let known = 0
+  let sounds: { id: number; at: number }[] = []
+  let lastSound = 0
+  /** Slips called, and when: those called while the reader was already elsewhere are taken back. */
+  let called: { at: number; undo: () => void }[] = []
+
+  /** The sounds in a run of the model, each at its likeliest, and the place they give away if the judge has lost the reader. */
+  function search(last: Float32Array) {
+    const n = Math.floor(last.length / V)
+    let fresh = false
+    for (let f = 0; f < n; f++, clock++) {
+      let m = 0
+      for (let k = 1; k < V; k++) if (last[f * V + k] > last[f * V + m]) m = k
+      if (m && m !== lastSound && m !== BAR) {
+        sounds.push({ id: m, at: clock })
+        fresh = true
+      }
+      lastSound = m
+    }
+    if (sounds.length > 80) sounds = sounds.slice(-40)
+    if (!fresh || !elsewhere || !place) return
+    const since = sounds.filter((x) => x.at > known)
+    if (since.length < LOST) return
+    const f = locator.find(since.map((x) => x.id))
+    if (!f) return
+    const i = place.at(toKey({ surah: f.s, ayah: f.a, word: f.w })!)
+    if (i >= 0 && place.last >= 0 && (Math.abs(i - place.last) <= 3 || (i > place.last && i < place.last + 60 && since.length < BEHIND))) return
+    for (const c of called) if (c.at > since[0].at) c.undo()
+    called = []
+    kept = kept.filter((x) => x.at >= since[0].at - 12)
+    judge = null
+    elsewhere(f)
+  }
+
   const run: Run = async (feeds) => {
     const out = await real.run(feeds)
     const last = out.log_probs?.data
     const early = out.inter1_log_probs?.data
     // A fault here must never stop the recognition itself.
-    if (judge && last instanceof Float32Array && early instanceof Float32Array)
+    if (last instanceof Float32Array && early instanceof Float32Array)
       try {
         // Two 20 ms steps to a frame, three scores to a step: silence, speech, other sound.
         const deep = out[LAYER]?.data
         const state = out.speech_state?.data
-        judge.push(last, early, state instanceof Float32Array ? (f) => state[f * 6] > state[f * 6 + 1] : undefined, deep instanceof Float32Array ? deep : undefined)
+        const heard: Heard = [last, early, state instanceof Float32Array ? (f) => state[f * 6] > state[f * 6 + 1] : undefined, deep instanceof Float32Array ? deep : undefined]
+        kept.push({ at: clock, heard })
+        if (kept.length > KEPT) kept.shift()
+        judge?.push(...heard)
+        search(last)
       } catch (err) {
         console.error('judge', err)
         judge = null
@@ -53,8 +108,11 @@ export function createEars(real: InferenceBackend, reference: unknown) {
   }
   return {
     backend: { name: real.name, run, release: () => real.release() } satisfies InferenceBackend,
-    /** Follow a passage from here on; `moved` is told each word the reader reaches. `session` keeps its findings' ids apart from another session's. */
-    open(p: Passage, session: number, post: (e: ReciteEvent) => void, moved: (key: string) => void): Place {
+    /**
+     * Follow a passage from here on; `moved` is told each word the reader reaches, `away` where in the Quran they are when
+     * it is not where the judge looks. `session` keeps its findings' ids apart from another session's.
+     */
+    open(p: Passage, session: number, post: (e: ReciteEvent) => void, moved: (key: string) => void, away?: (f: Found) => void): Place {
       const words: JudgeWord[] = []
       for (let a = p.fromAyah; a <= p.toAyah; a++) {
         const x = ayahs.get(`${p.surah}:${a}`)
@@ -63,11 +121,19 @@ export function createEars(real: InferenceBackend, reference: unknown) {
       const index = new Map(words.map((w, i) => [w.key, i]))
       const mine: Place = { at: (k) => index.get(k) ?? -1, last: -1, heard: new Set(), failed: false }
       place = mine
+      elsewhere = away ?? null
+      known = clock
+      called = []
       const say = (kind: 'omitted' | 'harakat' | 'wrong', status: 'confirmed' | 'resolved', key: string, frame: number, expected?: string, observed?: string) =>
         post({ type: 'mistake', id: `${session}-${kind}-${key}`, status, kind, key, confidence: 1, timeMs: frame * 40, expected, observed })
       judge = createJudge(words, tokens, (e) => {
+        if (e.type === 'skipped' || e.type === 'wrong' || e.type === 'vowel') {
+          const kind = e.type === 'skipped' ? 'omitted' : e.type === 'wrong' ? 'wrong' : 'harakat'
+          called.push({ at: clock, undo: () => say(kind, 'resolved', e.key, e.frame) })
+        }
         if (e.type === 'at') {
           mine.last = mine.at(e.key)
+          known = clock
           return moved(e.key)
         }
         if (e.type === 'heard') {
@@ -83,6 +149,23 @@ export function createEars(real: InferenceBackend, reference: unknown) {
         }
       }, { vowel })
       return mine
+    },
+    /** The last ayah of a surah. */
+    ayahsIn(s: number): number {
+      let a = 1
+      while (ayahs.has(`${s}:${a + 1}`)) a++
+      return a
+    },
+    /** Gives the judge just opened the words that told where the reader had gone. */
+    replay() {
+      const j = judge
+      if (j) for (const x of kept) j.push(...x.heard)
+    },
+    /** A new listening run: nothing heard before belongs to it. */
+    fresh() {
+      kept = []
+      sounds = []
+      lastSound = 0
     },
     /** The session is about to close: silence from here on is the engine's filling. */
     closing: () => judge?.closing(),
