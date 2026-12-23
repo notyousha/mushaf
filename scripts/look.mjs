@@ -78,10 +78,10 @@ await open('haptic', 393, 852, 'light', {}, async (page, go, shot) => {
   }
   await wait(3000)
   await felt('footer bar dragged', 2, () => drag('[role="tablist"][aria-label="Sections"]', 0.12, 0.85))
-  await go('#/2/haramain', 2500)
+  await go('#/2', 2500)
   await felt('taraweeh years', 5, () => drag('.gr input[type="range"]', 0.9, 0.2))
   await go('#/2/settings', 1500)
-  await felt('a switch', 1, () => page.locator('.rd-switch').first().click())
+  await felt('a switch', 1, () => page.locator('.rd-switch input').first().click())
   await page.getByText('Sounds and vibration').scrollIntoViewIfNeeded()
   await wait(400)
   await shot('settings')
