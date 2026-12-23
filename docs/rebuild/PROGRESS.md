@@ -496,3 +496,4 @@ Each has my recommendation first.
 - No Quran text integrity check exists.
 - Player secondary buttons are 35 px, under the 44 px minimum.
 - Word glass: sized to the word's own ink, glides down to the next line or ayah (it used to fly up: `scale` in the fade applied outside the transform). Dock: a lens caught half way when the bar left the screen is now stopped and wiped. Look sections `glass-fit`, `dock-return`.
+- Following: a change of view opens at the word being recited (TranslationView holds it while pages and words arrive). Reciting: a `moved` event sets the glass at once, a `lost` moment keeps it, and the second listener leads when the engine is quiet for 0.6 s. Fading words have room for their ink (Safari cut them); recited words fade in in every view. Look sections `switch-view`, `safari-switch-view`, `recite-moved`.
