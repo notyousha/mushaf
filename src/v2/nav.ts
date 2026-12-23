@@ -43,6 +43,15 @@ export function replaceQuietly(href: string) {
   trail[trail.length - 1] = location.hash
 }
 
+/** A page turned under the finger has already slid into place: the next change of address needs no transition of its own. */
+let slidAt = -Infinity
+export const slid = () => void (slidAt = performance.now())
+export function wasSlid() {
+  const yes = performance.now() - slidAt < 1500
+  slidAt = -Infinity
+  return yes
+}
+
 /** For a back link: the previous screen when there is one in the app, else the link's own address. */
 export function goBack(e: MouseEvent) {
   const k = stepsBack(trail)

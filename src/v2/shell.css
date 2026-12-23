@@ -3459,6 +3459,10 @@ html[data-v2-theme='light'] .v2 .pl {
   overscroll-behavior: contain;
   touch-action: pan-y;
 }
+/* It scrolls: a long child that shrank instead ran its text over the buttons below it. */
+.sh-sheet-body > * {
+  flex-shrink: 0;
+}
 .sh-sheet-close {
   flex: none;
   color: var(--bg);
@@ -4031,6 +4035,14 @@ html[data-v2-theme='light'] .sh-sheet.g {
     place-self: center;
     width: min(38vw, 64svh);
     margin: 0;
+    border-radius: 36px;
+  }
+  /* A big tile again: the phone's small-tile name was a speck in it. */
+  .pl:not(.pl-empty) > .pl-art .pl-art-ar {
+    font-size: 72px;
+  }
+  .pl:not(.pl-empty) > .pl-art .pl-art-sub {
+    display: block;
   }
   .pl > .pl-ayah {
     grid-area: 2 / 2;

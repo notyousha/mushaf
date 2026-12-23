@@ -42,7 +42,7 @@ async function open(name, w, h, scheme, prefs, steps) {
 const key = (k) => `${NS}:${k}`
 const spread = (page) =>
   page.evaluate(() => {
-    const q = [...document.querySelectorAll('.rd-page > .qf')].map((e) => [Math.round(e.getBoundingClientRect().left), +getComputedStyle(e).opacity, !!e.querySelector('[data-now]'), e.querySelector('[data-k]')?.dataset.k])
+    const q = [...document.querySelectorAll('.rd-page > .qf:not(.pg-side)')].map((e) => [Math.round(e.getBoundingClientRect().left), +getComputedStyle(e).opacity, !!e.querySelector('[data-now]'), e.querySelector('[data-k]')?.dataset.k])
     return JSON.stringify({ title: document.querySelector('.rd-title')?.textContent, pages: q })
   })
 
@@ -113,6 +113,41 @@ for (const [w, h, scheme] of [[390, 844, 'light'], [375, 620, 'dark'], [320, 568
       await shot(`${n}-${want}`)
     }
   })
+// Turning a page with the finger: the next one is beside it from the first pixel, and nothing blinks as it lands.
+for (const [w, h, scheme, at] of [[390, 844, 'light', 50], [390, 844, 'dark', 604], [1920, 945, 'light', 51]])
+  await open(`swipe-${w}-${scheme}`, w, h, scheme, {}, async (page, go, shot) => {
+    await go(`#/2/mushaf/${at}`, 6000)
+    const drag = async (way, name) => {
+      await page.evaluate(() => {
+        window.seen = []
+        const step = (t) => {
+          const q = [...document.querySelectorAll('.rd-page > .qf')]
+          const box = document.querySelector('.rd-page').getBoundingClientRect()
+          // Every page on the screen in this frame: how much of the width they cover, and whether one is still loading.
+          const on = q.filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => [e.getBoundingClientRect(), e.classList.contains('qf-loading')]).filter(([r]) => r.right > box.left + 1 && r.left < box.right - 1)
+          window.seen.push([t, on.length, on.some((x) => x[1]), Math.round(on[0]?.[0].left ?? -9999)])
+          window.raf = requestAnimationFrame(step)
+        }
+        requestAnimationFrame(step)
+      })
+      const x = w / 2 - way * 90
+      await page.mouse.move(x, h / 2)
+      await page.mouse.down()
+      await page.mouse.move(x + way * 190, h / 2 + 4, { steps: 14 })
+      if (name) await shot(name)
+      await page.mouse.up()
+      await wait(1500)
+      return page.evaluate(() => {
+        cancelAnimationFrame(window.raf)
+        const f = window.seen
+        return JSON.stringify({ at: location.hash, frames: f.length, empty: f.filter((x) => !x[1]).length, loading: f.filter((x) => x[2]).length, slowest: Math.round(Math.max(...f.slice(1).map((x, i) => x[0] - f[i][0]))), rests: document.querySelector('.rd-page').hasAttribute('data-turning') ? 'NO' : 'yes', sides: document.querySelectorAll('.pg-side').length })
+      })
+    }
+    console.log('LOOK swipe', w, scheme, 'next', await drag(1, 'mid'))
+    await shot('landed')
+    console.log('LOOK swipe', w, scheme, 'previous', await drag(-1))
+    console.log('LOOK swipe', w, scheme, 'previous again', await drag(-1))
+  })
 // Tafsir: from an ayah's menu, in Arabic and in English.
 for (const [w, h, scheme] of [[390, 844, 'light'], [390, 844, 'dark'], [1366, 768, 'light']])
   await open(`tafsir-${w}-${scheme}`, w, h, scheme, { [key('v2-reader')]: JSON.stringify({ view: 'translation' }) }, async (page, go, shot) => {
@@ -125,6 +160,7 @@ for (const [w, h, scheme] of [[390, 844, 'light'], [390, 844, 'dark'], [1366, 76
       await page.locator('.tf-pick').selectOption(id)
       await wait(3500)
       console.log('LOOK tafsir', w, id, (await page.locator('.tf-text').innerText()).length, 'letters;', (await page.locator('.tf-by').innerText()).slice(0, 90))
+      console.log('LOOK tafsir', w, id, 'text over the credit by', await page.evaluate(() => Math.round(document.querySelector('.tf-text').lastElementChild.getBoundingClientRect().bottom - document.querySelector('.tf-by').getBoundingClientRect().top)), 'px')
       if (/en-kathir|ar-mokhtasar|ur-/.test(id)) await shot(id)
     }
     await page.getByRole('button', { name: 'Next ayah' }).click()
@@ -149,8 +185,8 @@ for (const focus of [false, true])
     await wait(1500)
     await go('#/2/mushaf/1', 5000)
     const ink = await page.evaluate(() => {
-      const row = document.querySelector('.qf-row:not([data-now])')
-      return `words ahead ${[...new Set([...document.querySelectorAll('.qf-row:not([data-now]) > .qf-ahead')].map((e) => +getComputedStyle(e).opacity * +getComputedStyle(e.parentElement).opacity))]}, other lines ${row && getComputedStyle(row).opacity}`
+      const row = document.querySelector('.qf:not(.pg-side) > .qf-row:not([data-now])')
+      return `words ahead ${[...new Set([...document.querySelectorAll('.qf:not(.pg-side) > .qf-row:not([data-now]) > .qf-ahead')].map((e) => +getComputedStyle(e).opacity * +getComputedStyle(e.parentElement).opacity))]}, other lines ${row && getComputedStyle(row).opacity}`
     })
     console.log('LOOK follow, focus', focus, await spread(page), ink)
     await shot('playing')
@@ -218,7 +254,7 @@ await open('translation', 390, 844, 'dark', { [key('v2-reader')]: T }, async (pa
   await page.reload()
   await go('#/2/mushaf/50', 3000)
   await shot('offline')
-  console.log('LOOK offline', await page.evaluate(() => `${document.querySelectorAll('.vs-ayah').length} ayahs, ${document.querySelectorAll('.qf').length} printed pages`))
+  console.log('LOOK offline', await page.evaluate(() => `${document.querySelectorAll('.vs-ayah').length} ayahs, ${document.querySelectorAll('.qf:not(.pg-side)').length} printed pages`))
 })
 await browser.close()
 server.close()

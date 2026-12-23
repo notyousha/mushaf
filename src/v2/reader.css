@@ -145,6 +145,7 @@ html.is-native .rd.pg-mode-read {
 
 /* The page itself: the type is sized to this box, whatever is left of the screen */
 .rd .rd-page.pg-page {
+  position: relative;
   container-type: size;
   width: 100%;
   max-width: 620px;

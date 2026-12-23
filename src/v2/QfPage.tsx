@@ -22,6 +22,8 @@ type Props = {
   shown?: Set<string> | null
   onWord?: (key: string) => void
   onFail: () => void
+  /** Waiting out of sight beside the page shown (pageTurn.ts): 1 the next, -1 the previous. */
+  side?: 1 | -1
 }
 
 const NO_MARKS: Record<string, Mark> = {}
@@ -36,8 +38,13 @@ const MARK_INK: Record<'light' | 'dark', Record<Exclude<Mark, 'next'>, string>> 
  * One printed page, whole on the screen: fifteen lines spread over the height available, the type sized
  * so the longest line fills the width, every line justified as printed. Never scrolls.
  */
-export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, current = null, ayahNow = null, trail = null, marks = NO_MARKS, shown = null, onWord, onFail }: Props) {
+export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, current = null, ayahNow = null, trail = null, marks = NO_MARKS, shown = null, onWord, onFail, side }: Props) {
   const [data, setData] = useState<{ page: Page; bism: QfWord[] } | null>(null)
+  const [failed, setFailed] = useState(false)
+  // Said once it is the page shown: a neighbour that cannot load says nothing, and one brought in does not load again.
+  useEffect(() => {
+    if (failed && !side) onFail()
+  }, [failed, side, onFail])
   const [fs, setFs] = useState(0)
   const box = useRef<HTMLDivElement>(null)
   const widest = useRef(0)
@@ -56,6 +63,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
   useEffect(() => {
     let live = true
     setData(null)
+    setFailed(false)
     setFs(0)
     widest.current = 0
     setShort([])
@@ -70,11 +78,11 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
       const faces = await Promise.all(loads)
       if (faces.some((f) => !f.length)) throw new Error('font did not load')
       if (live) setData({ page, bism })
-    })().catch(() => live && onFail())
+    })().catch(() => live && setFailed(true))
     return () => {
       live = false
     }
-  }, [ed, n, onFail])
+  }, [ed, n])
 
   // Measure each line at 100px, then size the type to the box; again whenever the box or a word changes size. A word
   // does when its font arrives late: Safari drops the loaded page fonts for a moment each time a style sheet is added
@@ -170,12 +178,15 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
     )
   }
 
-  if (!data) return <div className="qf qf-loading" ref={box} aria-label="Loading the page" role="status" />
+  if (!data) return <div className={`qf qf-loading${side ? ' pg-side' : ''}`} data-n={n} data-side={side} ref={box} aria-label={side ? undefined : 'Loading the page'} aria-hidden={side ? true : undefined} role={side ? undefined : 'status'} />
   const rows = data.page.rows
   return (
     <div
       ref={box}
-      className={`qf rp-quick qf-${ed}${fs ? '' : ' qf-measure'}${rows.length < 15 ? ' qf-short' : ''}`}
+      className={`qf rp-quick qf-${ed}${fs ? '' : ' qf-measure'}${rows.length < 15 ? ' qf-short' : ''}${side ? ' pg-side' : ''}`}
+      data-n={n}
+      data-side={side}
+      aria-hidden={side ? true : undefined}
       // --qf-w: the lines' printed width at this size. Where the height sets the type (a phone on its side)
       // the rows keep it and centre, instead of the words spreading across the screen. The box itself keeps
       // its size, so this never feeds back into the measuring above.

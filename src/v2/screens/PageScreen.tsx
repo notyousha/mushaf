@@ -15,6 +15,7 @@ import { GoTo } from './GoTo'
 import { useRecitation } from '../useRecitation'
 import { awayFrom, vowelSlip, voiceMarks } from '../voiceMarks'
 import { replaceHash, replaceQuietly, goBack } from '../nav'
+import { usePageTurn } from '../pageTurn'
 import { EyeOffIcon, PauseIcon, PlayIcon, SearchIcon, meta, type Player } from './common'
 import { PAPERS, PAPER_KEY, VERSE_SIZES, setReader, useReader, type PaperId } from '../readerPrefs'
 import { TRANSLATIONS } from '../../mushaf/translations'
@@ -63,6 +64,9 @@ const subscribeWide = (f: () => void) => {
   q.addEventListener('change', f)
   return () => q.removeEventListener('change', f)
 }
+/** A page waiting out of sight follows no voice, and in Hifz comes in with its words still hidden. */
+const ASIDE = { current: null, ayahNow: null }
+const COVERED: Set<string> = new Set()
 const isWide = () => typeof matchMedia !== 'undefined' && matchMedia(WIDE).matches
 
 /**
@@ -450,6 +454,26 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     if (mode === 'read' && followKey && player.playing) setDetached(true)
   }
   const swipe = useRef<{ x: number; y: number } | null>(null)
+  // The pages either side, drawn out of sight once this one is up, so they come in under the finger.
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    if (near || !qfData) return
+    const id = setTimeout(() => setNear(true), 500)
+    return () => clearTimeout(id)
+  }, [near, qfData])
+  const printed = !large && qfEd && qfN ? { ed: qfEd, n: qfN } : null
+  const leaves: { n: number; side?: 1 | -1 }[] = []
+  if (printed) {
+    const first = facing ? Math.min(printed.n, facing) : printed.n
+    const each = facing ? 2 : 1
+    // In the book's order, so a turn adds a page at one end and drops one at the other, and moves none.
+    for (const side of near ? ([-1, undefined, 1] as const) : [undefined])
+      for (let k = 0; k < each; k++) {
+        const n = first + (side ?? 0) * each + k
+        if (n >= 1 && n <= PAGES[printed.ed]) leaves.push({ n, side })
+      }
+  }
+  const paging = usePageTurn(pageEl, turn, [printed?.ed, printed?.n, !!facing, near])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       // Typing, or moving a slider: the arrows are theirs.
@@ -757,9 +781,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         ref={pageEl}
         className={`rd-page pg-page${facing ? ' pg-spread' : ''}${trail ? ' pg-follow' : ''}`}
         dir={facing ? 'rtl' : undefined}
-        style={facing ? { flexDirection: qfN! % 2 ? 'row' : 'row-reverse' } : undefined}
         onPointerDown={(e) => {
           swipe.current = { x: e.clientX, y: e.clientY }
+          paging.down(e)
           wasBusy.current = panel === 'open' || !!why || !!ayah || !!zoom
           closePanel()
           setWhy(null)
@@ -769,6 +793,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
             holdTimer.current = window.setTimeout(() => {
               const [s, a] = k.split(':').map(Number)
               swipe.current = null
+              paging.cancel()
               setCopied(false)
               setHigh(e.clientY > innerHeight * 0.5)
               setAyah({ s, a })
@@ -778,14 +803,18 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         }}
         onPointerMove={(e) => {
           const s = swipe.current
+          if (s) paging.move(e)
           if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) clearTimeout(holdTimer.current)
         }}
-        onPointerCancel={() => clearTimeout(holdTimer.current)}
+        onPointerCancel={() => {
+          clearTimeout(holdTimer.current)
+          paging.cancel()
+        }}
         onPointerUp={(e) => {
           clearTimeout(holdTimer.current)
           const s = swipe.current
           swipe.current = null
-          if (!s) return
+          if (paging.up(e) || !s) return
           const dx = e.clientX - s.x
           const dy = e.clientY - s.y
           if (!tv && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx > 0 ? 1 : -1)
@@ -847,9 +876,15 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
             onWord={mode === 'read' ? undefined : onWord}
           />
         )}
-        {/* Keyed by page, so when the recitation crosses the spine the two pages swap roles without loading again. */}
-        {!verses && qfEd && !!qfN && <QfPage key={`${qfEd}-${qfN}`} n={qfN} {...print} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={mode === 'read' ? undefined : onWord} />}
-        {!!facing && qfEd && <QfPage key={`${qfEd}-${facing}`} n={facing} {...print} />}
+        {/* Keyed by page, so a page turned to, or across the spine, only changes its part and does not load again. */}
+        {!verses &&
+          leaves.map(({ n, side }) =>
+            n === qfN ? (
+              <QfPage key={`${qfEd}-${n}`} n={n} {...print} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={mode === 'read' ? undefined : onWord} />
+            ) : (
+              <QfPage key={`${qfEd}-${n}`} n={n} {...print} {...(side && ASIDE)} side={side} shown={mode === 'hifz' ? COVERED : null} />
+            ),
+          )}
       </div>
 
       {why

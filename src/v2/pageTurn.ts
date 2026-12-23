@@ -1,0 +1,139 @@
+import { useEffect, useLayoutEffect, useRef, type PointerEvent as RPE, type RefObject } from 'react'
+import { slid } from './nav'
+
+/**
+ * Where a page let go of settles: 1 on to the next, -1 back to the previous, 0 stays. The next page of a mushaf lies
+ * to the left, so a drag to the right brings it in. A flick counts by its speed, a slow drag by its distance.
+ */
+export function settleTo(dx: number, speed: number, width: number): 1 | -1 | 0 {
+  const flick = Math.abs(speed) > 0.35 && Math.sign(speed) === Math.sign(dx) && Math.abs(dx) > 12
+  const back = Math.abs(speed) > 0.35 && Math.sign(speed) !== Math.sign(dx)
+  if (back || (!flick && Math.abs(dx) < width * 0.28)) return 0
+  return dx > 0 ? 1 : -1
+}
+
+const GLIDE = 'cubic-bezier(0.22, 0.75, 0.25, 1)'
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * Turning the printed page with a finger. The pages either side are already drawn, out of sight (`.pg-side`, with
+ * `data-side` 1 or -1), so they come in under the finger itself; the address changes only once the page has settled.
+ * Everything here writes to the pages' own style: a render, or a variable they inherit, would restyle every word each frame.
+ */
+export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -1) => void, shown: unknown[]) {
+  const drag = useRef<{ x: number; y: number; id: number; on: boolean; from: number; dx: number; seen: [number, number][] } | null>(null)
+  const run = useRef<{ stop: Animation[]; done: () => void } | null>(null)
+  const pages = () => [...(root.current?.querySelectorAll<HTMLElement>(':scope > .qf') ?? [])]
+
+  /** Lays each page out of sight a full width away from the one it will take the place of. */
+  const place = () => {
+    const el = root.current
+    if (!el) return
+    const all = pages()
+    const here = all.filter((p) => !p.dataset.side)
+    for (const p of here) for (const k of ['left', 'top', 'width', 'height'] as const) p.style[k] = ''
+    const at = here.map((p) => [p.offsetLeft, p.offsetTop, p.offsetWidth, p.offsetHeight, Number(p.dataset.n) % 2])
+    for (const p of all) {
+      if (!p.dataset.side || !at.length) continue
+      const [x, y, w, h] = (at.length > 1 && at.find((a) => a[4] === Number(p.dataset.n) % 2)) || at[0]
+      p.style.left = `${x - Number(p.dataset.side) * el.clientWidth}px`
+      p.style.top = `${y}px`
+      p.style.width = `${w}px`
+      p.style.height = `${h}px`
+    }
+  }
+  const move = (dx: number) => {
+    for (const p of pages()) p.style.translate = dx ? `${dx}px 0` : ''
+  }
+  const rest = () => {
+    run.current?.stop.forEach((a) => a.cancel())
+    run.current = null
+    move(0)
+    root.current?.removeAttribute('data-turning')
+  }
+  /** Another page is shown (or the same one in another print): it takes its place in the very frame it is drawn. */
+  useLayoutEffect(() => {
+    rest()
+    place()
+  }, shown)
+  useEffect(() => {
+    if (!root.current || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(place)
+    ro.observe(root.current)
+    return () => ro.disconnect()
+  }, [])
+
+  const glide = (from: number, to: number, speed: number, then: () => void) => {
+    const all = pages()
+    if (!all.length || !all[0].animate || calm()) return then()
+    const ms = Math.min(360, Math.max(170, Math.abs(to - from) / Math.max(0.9, Math.abs(speed)) + 60))
+    const stop = all.map((p) => p.animate([{ translate: `${from}px 0` }, { translate: `${to}px 0` }], { duration: ms, easing: GLIDE, fill: 'forwards' }))
+    let over = false
+    const done = () => {
+      if (over) return
+      over = true
+      then()
+    }
+    run.current = { stop, done }
+    stop[0].onfinish = done
+  }
+  /** Whether there is a page drawn on that side to bring in. */
+  const has = (d: number) => !!root.current?.querySelector(`:scope > [data-side="${d}"]`)
+
+  return {
+    down(e: RPE) {
+      // A new touch while the last page is still settling: that one lands now.
+      run.current?.done()
+      drag.current = e.isPrimary ? { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, from: 0, dx: 0, seen: [] } : null
+    },
+    move(e: RPE) {
+      const s = drag.current
+      if (!s || s.id !== e.pointerId) return
+      const x = e.clientX - s.x
+      if (!s.on) {
+        if (Math.abs(x) < 9 || Math.abs(x) < Math.abs(e.clientY - s.y) * 1.2 || !pages().length) return
+        s.on = true
+        // From here, not from the first touch: the page would jump the nine pixels it took to be sure.
+        s.from = x
+        rest()
+        place()
+        root.current!.setAttribute('data-turning', '')
+        root.current!.setPointerCapture?.(e.pointerId)
+      }
+      const d = x - s.from
+      s.dx = has(Math.sign(d)) ? d : d * 0.22
+      s.seen = [...s.seen.filter(([t]) => e.timeStamp - t < 90), [e.timeStamp, e.clientX]]
+      move(s.dx)
+    },
+    /** True when the release has been dealt with here. */
+    up(e: RPE): boolean {
+      const s = drag.current
+      drag.current = null
+      if (!s?.on) return false
+      const [t, x] = s.seen[0] ?? [e.timeStamp, e.clientX]
+      const speed = e.timeStamp - t > 8 ? (e.clientX - x) / (e.timeStamp - t) : 0
+      const width = root.current?.clientWidth ?? 1
+      const to = settleTo(e.clientX - s.x, speed, width)
+      if (to && !has(to)) {
+        // The pages beside it are not drawn yet, or the book ends here: the caller turns it, if there is one.
+        rest()
+        return false
+      }
+      if (!to) glide(s.dx, 0, speed, rest)
+      else
+        glide(s.dx, to * width, speed, () => {
+          move(to * width)
+          slid()
+          turn(to)
+          // The page did not change after all: never leave it off the screen.
+          setTimeout(() => root.current?.hasAttribute('data-turning') && !drag.current && !run.current?.stop.some((a) => a.playState === 'running') && rest(), 700)
+        })
+      return true
+    },
+    cancel() {
+      const s = drag.current
+      drag.current = null
+      if (s?.on) glide(s.dx, 0, 0, rest)
+    },
+  }
+}

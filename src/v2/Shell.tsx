@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSwipe } from './swipe'
+import { wasSlid } from './nav'
 import { reciteHref } from './ReciteModes'
 import { flushSync } from 'react-dom'
 import { buildView, getReciters, loadCatalog, surahMeta } from '../catalog/load'
@@ -231,7 +232,8 @@ function ShellInner() {
       // Screens move the way they relate: deeper slides in from the trailing edge, back returns it,
       // the player rises, pages turn right to left as a mushaf does. Old browsers just switch.
       const doc = document as Document & { startViewTransition?: (f: () => void) => { finished: Promise<void>; skipTransition: () => void } }
-      if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
+      const done = wasSlid()
+      if (done || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
       // Two quick taps overlap: only the latest transition may clear the flag, or the second loses its motion and flashes.
       const root = document.documentElement
       const mine = `${++turns}`

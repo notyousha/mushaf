@@ -15,15 +15,15 @@ let page = await (await browser.newContext({ ...devices['iPhone 14'], serviceWor
 /** The page's worst line: how far its words' printed width is from the row they sit in (1 is right). */
 const worst = () =>
   page.evaluate(() => {
-    const box = document.querySelector('.qf')
-    const rows = [...document.querySelectorAll('.qf-line[data-row]')]
+    const box = document.querySelector('.qf:not(.pg-side)')
+    const rows = [...document.querySelectorAll('.qf:not(.pg-side) > .qf-line[data-row]')]
     if (!box || !rows.length || box.classList.contains('qf-measure')) return null
     return Math.max(...rows.map((l) => [...l.querySelectorAll('.qf-w')].reduce((s, w) => s + w.offsetWidth, 0) / l.clientWidth))
   })
 let bad = 0
 let seen = 0
 const look = async (what) => {
-  await page.waitForSelector('.qf-line[data-row]', { timeout: 20000 }).catch(() => {})
+  await page.waitForSelector('.qf:not(.pg-side) > .qf-line[data-row]', { timeout: 20000 }).catch(() => {})
   await wait(1200)
   const w = await worst()
   if (w !== null) seen++
@@ -63,7 +63,7 @@ await late.addInitScript(() => (document.fonts.load = () => Promise.resolve([1])
 await late.route(/\.woff2/, async (r) => (await wait(2000), r.continue()))
 page = await late.newPage()
 await page.goto(`${at}#/2/hifz/24`)
-await page.waitForSelector('.qf-line[data-row]', { timeout: 20000 }).catch(() => {})
+await page.waitForSelector('.qf:not(.pg-side) > .qf-line[data-row]', { timeout: 20000 }).catch(() => {})
 await wait(3500)
 await look('24 font arriving late')
 await page.screenshot({ path: 'shots/fit-late.png' })

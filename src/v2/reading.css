@@ -315,6 +315,23 @@
 .qf-measure {
   visibility: hidden;
 }
+/* The pages either side, drawn ahead and laid out of sight (pageTurn.ts gives them their place). */
+.qf.pg-side {
+  position: absolute;
+  margin: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+[data-turning] > .qf.pg-side:not(.qf-measure) {
+  visibility: visible;
+}
+[data-turning] > .qf {
+  will-change: translate;
+}
+[data-turning] {
+  -webkit-user-select: none;
+  user-select: none;
+}
 .qf-line {
   position: relative;
   display: flex;
