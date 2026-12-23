@@ -495,3 +495,4 @@ Each has my recommendation first.
 - `check.yml` does not run for `rebuild`.
 - No Quran text integrity check exists.
 - Player secondary buttons are 35 px, under the 44 px minimum.
+- Word glass: sized to the word's own ink, glides down to the next line or ayah (it used to fly up: `scale` in the fade applied outside the transform). Dock: a lens caught half way when the bar left the screen is now stopped and wiped. Look sections `glass-fit`, `dock-return`.
