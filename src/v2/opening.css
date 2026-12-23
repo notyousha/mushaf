@@ -20,7 +20,7 @@
 }
 /* The name's own box (mauiza-word.webp, 1200 x 220). The book's place in it is printed by scripts/make-mauiza-art.py. */
 .op-name {
-  --w: min(82vw, 440px, 90vh);
+  --w: min(56vw, 680px, 90vh);
   position: relative;
   width: var(--w);
   aspect-ratio: 1200 / 220;
@@ -83,12 +83,8 @@
   animation: op-show 120ms linear calc(var(--t) + 840ms) both;
 }
 .op-seam {
-  left: 50%;
-  top: 8%;
-  width: 2px;
-  height: 90%;
-  margin-left: -1px;
-  background: linear-gradient(transparent, #ffe9b4 30%, #ffe9b4 70%, transparent);
+  inset: 8% 0 2%;
+  background: linear-gradient(transparent, #ffe9b4 30%, #ffe9b4 70%, transparent) center / 2px 100% no-repeat;
   animation: op-seam 620ms ease-out var(--t) both;
 }
 .op-glow {
