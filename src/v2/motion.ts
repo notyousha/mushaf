@@ -27,9 +27,6 @@ export const apple = (response: number, dampingRatio = 1): Spring => ({
   damping: (4 * Math.PI * dampingRatio) / response,
 })
 
-/** The tab-bar lens: Apple's reposition spring, critically damped, so it never passes the tab it is heading for. */
-export const LENS = apple(0.4, 1)
-
 const DT = 1 / 240
 
 /** Advance a spring toward `target` by `dt` seconds (semi-implicit Euler, stable at 240 Hz substeps). */

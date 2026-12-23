@@ -56,6 +56,27 @@ export async function films(page, go, dir, name, say) {
   }
   await go('#/2/haramain')
   await run('mosque', '.hr-toggle', 1)
+  await run('dock', '.sh-dock', 1)
+  await wait(3500)
+  await clip('.sh-dock', 'dock-paper')
+  try {
+    // Dragged from Mushaf to Home: the glass follows the pointer, and letting go opens the tab.
+    const at = async (i) => { const b = await page.locator('.dock-tab').nth(i).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2] }
+    const [a, b] = [await at(0), await at(2)]
+    await page.mouse.move(...a)
+    await page.mouse.down()
+    for (let i = 1; i <= 12; i++) await page.mouse.move(a[0] + ((b[0] - a[0]) * i) / 16, a[1]), await wait(16)
+    await wait(300)
+    await clip('.sh-dock', 'dock-dragged')
+    await page.mouse.move(...b)
+    await page.mouse.up()
+    await wait(2500)
+    await clip('.sh-dock', 'dock-dropped')
+    const box = await page.locator('.sh-dock').boundingBox()
+    say(name, 'dock drag', `opened ${await page.locator('.dock-tab.on').innerText()} ${await page.evaluate(() => location.hash)}, bar ${Math.round(box.y)}-${Math.round(box.y + box.height)} of ${page.viewportSize().height}`)
+  } catch (e) {
+    say('failed', name, 'dock drag', String(e).slice(0, 200))
+  }
   await go('#/2/library/makkah')
   await run('listen', '.fd-seg', 1)
   await hold('years', '.rg .gr')

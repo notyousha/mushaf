@@ -457,8 +457,12 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
       color = [c[0], c[1], c[2]]
       const s = under(root.parentElement, engine.resolveColor)
+      const cs = getComputedStyle(root)
+      // A glass surface keeps its tint on a pane of its own (glass.css), not in its background.
+      const glass = root.classList.contains('g')
+      const t = engine.resolveColor(glass ? cs.getPropertyValue('--g-tint').trim() : cs.backgroundColor)
+      if (glass) for (const i of [0, 1, 2]) s[i] = lerp(s[i], t[i], t[3])
       surface = [s[0], s[1], s[2]]
-      const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
       track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
       const st = getComputedStyle(el)
       if (!active) selectedColor = st.color
@@ -589,6 +593,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       // A new press ends glass that was on its way out.
       if (leaving) stop()
       syncOrientation()
+      // The theme or the page beneath may have changed since the lens last moved.
+      if (!active) target = measure() ?? target
       pressed = true
       finger = e.pointerId
       moved = false

@@ -658,8 +658,8 @@ html .v2.shell.on-page:has(.pg-dim) .sh-dock.g {
 .shell.on-page:has(.pg-dim) .sh-dock .dock-tab.on {
   color: #fff;
 }
-.shell.on-page:has(.pg-dim) .sh-dock .dock-lens {
-  background: rgba(255, 255, 255, 0.13);
+.shell.on-page:has(.pg-dim) .sh-dock .lens-on {
+  background: #3f4147;
 }
 /* A computer's window: the ayahs and their meaning take a wider measure. */
 @media (min-width: 1200px) {
