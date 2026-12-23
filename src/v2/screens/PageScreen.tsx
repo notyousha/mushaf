@@ -20,6 +20,7 @@ import { PAPERS, PAPER_KEY, VERSE_SIZES, setReader, useReader, type PaperId } fr
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { Verses, versesOf } from '../Verses'
 import { TranslationView } from '../TranslationView'
+import { TafsirSheet } from '../TafsirSheet'
 import { meaningOf } from '../offline'
 import { juzOfPage } from '../../mushaf/divisions'
 import '../reader.css'
@@ -322,6 +323,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const [peek, setPeek] = useState(false)
   // Reading: a long press on a word opens its ayah, to copy or share.
   const [ayah, setAyah] = useState<{ s: number; a: number } | null>(null)
+  const [tafsir, setTafsirOf] = useState<{ s: number; a: number } | null>(null)
   const [copied, setCopied] = useState(false)
   const holdTimer = useRef(0)
   useEffect(() => {
@@ -925,6 +927,15 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
               <div className="pg-ayah-actions">
                 <button
                   className="press"
+                  onClick={() => {
+                    setTafsirOf(ayah)
+                    setAyah(null)
+                  }}
+                >
+                  {t('Tafsir')}
+                </button>
+                <button
+                  className="press"
                   onClick={() =>
                     void navigator.clipboard?.writeText(full).then(
                       () => setCopied(true),
@@ -986,6 +997,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
             </div>
           )
         })()}
+
+      {tafsir && <TafsirSheet s={tafsir.s} a={tafsir.a} textOf={(a) => ayahsOfSurah(layout, tafsir.s).find((x) => x.ayah === a)?.text ?? ''} onClose={() => setTafsirOf(null)} />}
 
       {goTo && <GoTo page={page} route={route} onClose={() => setGoTo(false)} />}
 

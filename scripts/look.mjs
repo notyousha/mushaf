@@ -73,6 +73,64 @@ for (const [w, h, scheme] of [[1920, 945, 'light'], [1366, 768, 'dark']])
     await wait(600)
     await shot('panel')
   })
+// The player: the surah's name stays inside its tile, and the ayah being recited is never cut, however long.
+for (const [w, h, scheme] of [[390, 844, 'light'], [375, 620, 'dark'], [320, 568, 'light'], [1366, 768, 'light']])
+  await open(`fit-${w}`, w, h, scheme, {}, async (page, go, shot) => {
+    const seek = (f) => page.evaluate((f) => {
+      const i = document.querySelector('.pl-scrub input')
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, String(Number(i.max) * f))
+      i.dispatchEvent(new Event('input', { bubbles: true }))
+    }, f)
+    const ayah = () => page.evaluate(() => Number(document.querySelector('.pl-ayah-n')?.textContent.replace(/\D/g, '') || document.querySelector('.pl-ayah .cur')?.getAttribute('aria-label')?.replace(/\D/g, '')))
+    for (const [n, want] of [[1, 1], [1, 7], [2, 282], [63, 4], [79, 10], [26, 5]]) {
+      await go('#/2/reciter/qdc-afasy', 1200)
+      await page.locator('.sh-surah').nth(n - 1).click()
+      await go('#/2/player', 3500)
+      let lo = 0
+      let hi = 1
+      for (let i = 0; i < 14; i++) {
+        const mid = (lo + hi) / 2
+        await seek(mid)
+        await wait(700)
+        const a = await ayah()
+        if (a === want) break
+        if (a < want) lo = mid
+        else hi = mid
+      }
+      await wait(900)
+      console.log('LOOK fit', w, `${n}:${await ayah()}`, await page.evaluate(() => {
+        const box = (q) => document.querySelector(q)?.getBoundingClientRect()
+        const tile = box('.pl-art')
+        const name = box('.pl-art-ar .fit-ar')
+        const st = document.querySelector('.pl-ayah')
+        const text = st?.querySelector('.cur .pl-ayah-text')
+        const range = document.createRange()
+        if (text) range.selectNodeContents(text)
+        const t = text && range.getBoundingClientRect()
+        const s = st?.getBoundingClientRect()
+        return JSON.stringify({ nameInside: !!tile && name.left >= tile.left && name.right <= tile.right, name: name && Math.round(name.width), tile: tile && Math.round(tile.width), px: text && getComputedStyle(text).fontSize, scrolls: st && st.scrollHeight - st.clientHeight, cut: t && st.scrollHeight <= st.clientHeight + 1 ? t.bottom > s.bottom || t.top < s.top : null })
+      }))
+      await shot(`${n}-${want}`)
+    }
+  })
+// Tafsir: from an ayah's menu, in Arabic and in English.
+for (const [w, h, scheme] of [[390, 844, 'light'], [390, 844, 'dark'], [1366, 768, 'light']])
+  await open(`tafsir-${w}-${scheme}`, w, h, scheme, { [key('v2-reader')]: JSON.stringify({ view: 'translation' }) }, async (page, go, shot) => {
+    await go('#/2/mushaf/2', 5000)
+    await page.locator('.vs-more').nth(2).click()
+    await wait(600)
+    await shot('menu')
+    await page.getByRole('button', { name: 'Tafsir' }).click()
+    for (const id of ['en-kathir', 'en-maarif', 'ar-mokhtasar', 'ar-kathir', 'ur-kathir', 'fr-mokhtasar', 'hi-mokhtasar']) {
+      await page.locator('.tf-pick').selectOption(id)
+      await wait(3500)
+      console.log('LOOK tafsir', w, id, (await page.locator('.tf-text').innerText()).length, 'letters;', (await page.locator('.tf-by').innerText()).slice(0, 90))
+      if (/en-kathir|ar-mokhtasar|ur-/.test(id)) await shot(id)
+    }
+    await page.getByRole('button', { name: 'Next ayah' }).click()
+    await wait(2500)
+    console.log('LOOK tafsir next', await page.locator('.sh-sheet h2').innerText())
+  })
 for (const script of ['indopak', 'amiri', 'tajweed'])
   await open(script, 1920, 945, 'light', { [key('v2-script')]: script }, async (page, go, shot) => {
     await go('#/2/mushaf/2', 5000)

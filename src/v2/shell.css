@@ -850,7 +850,10 @@ a.h-count {
   font: 72px/1.6 var(--font-ar);
   color: #e5d3ac;
   text-align: center;
-  padding: 0 12px;
+  /* The tile's width, never the name's own: FitAr shrinks the name to this. */
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 9%;
 }
 .pl-art-sub {
   margin-top: 6px;
@@ -1910,6 +1913,46 @@ a.h-count {
     -webkit-touch-callout: none;
   }
 }
+.tf-ayah {
+  margin: 8px 0 14px;
+  font: 400 24px/2 var(--font-quran);
+}
+.tf-pick {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  font: 500 16px var(--font-ui);
+}
+.tf-pick option,
+.tf-pick optgroup { color: #1c1a16; background: #fff; }
+.tf-text {
+  min-height: 30vh;
+  padding: 10px 0;
+  font-size: 17px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.tf-text[dir='rtl'] { font-family: 'Cairo', var(--font-ui); line-height: 2; }
+.tf-text p { margin: 0 0 12px; }
+.tf-text h3 { margin: 18px 0 8px; font-size: 18px; line-height: 1.5; }
+.tf-text button { min-height: 44px; border: 0; background: transparent; color: inherit; font: 600 16px var(--font-ui); text-decoration: underline; cursor: pointer; }
+.tf-span,
+.tf-by { font-size: 15px; opacity: 0.8; }
+.tf-turn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.tf-turn button {
+  height: 48px;
+  border: 0;
+  border-radius: 24px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: inherit;
+  font: 600 16px var(--font-ui);
+  cursor: pointer;
+}
+.tf-turn button:disabled { opacity: 0.4; }
 .pg-ayah-text {
   max-height: 40vh;
   overflow-y: auto;
@@ -2341,13 +2384,12 @@ button.fd-clear {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 6px;
   box-sizing: border-box;
   width: 100%;
   max-width: 520px;
   margin: 12px auto 0;
-  padding: 0 24px;
+  padding: 10px 24px;
   text-align: center;
   overflow: hidden;
   -webkit-mask: linear-gradient(transparent, #000 12px, #000 calc(100% - 8px), transparent);
@@ -2360,13 +2402,17 @@ button.fd-clear {
 .pl-ayah-line {
   flex: none;
 }
+/* Centred by its margins, so a stage that scrolls can still reach its first line. */
+.pl-ayah > :first-child { margin-top: auto; }
+.pl-ayah > :last-child { margin-bottom: auto; }
+.pl-ayah.alone > :not(.cur) { display: none; }
+.pl-ayah.alone > .cur { margin-block: auto; }
 .pl-ayah-text {
   font: 26px/1.9 var(--font-quran);
   color: var(--ink);
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: block;
+  /* Room for the letters and vowels that drop below the last line. */
+  padding-bottom: 0.35em;
   animation: pl-ayah 500ms ease both;
 }
 .pl-ayah-n {
@@ -3127,9 +3173,10 @@ html[data-v2-theme='light'] .v2 .pl {
 .pl-ayah-line.prev .pl-ayah-text,
 .pl-ayah-line.next .pl-ayah-text {
   font-size: 18px;
-  /* The line box clips; room for the letters that drop below it. */
-  padding-bottom: 0.35em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
+  overflow: hidden;
   animation: none;
 }
 .pl-ayah-line.prev .pl-ayah-text {
@@ -3490,7 +3537,6 @@ html[data-v2-theme='light'] .sh-sheet.g-B {
   }
   .pl-ayah-line.cur .pl-ayah-text {
     font-size: 22px;
-    -webkit-line-clamp: 2;
   }
   .pl:has(.pl-ayah) .pl-body {
     padding-top: 8px;

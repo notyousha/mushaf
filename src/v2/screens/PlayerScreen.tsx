@@ -1,6 +1,6 @@
 import { ScrubLens } from '../Lens'
 import { playTime, usePlayTime } from '../playTime'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { PLACES, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, type Layout, type Timings } from '../../mushaf/data'
@@ -46,6 +46,41 @@ const startOf = (verses: Verses, a: number) => verses.find(([n]) => n === a)?.[1
  */
 function AyahStage({ verses, layout, surah, t, onSeek }: { verses: Verses; layout: Layout; surah: number; t: number; onSeek: (s: number) => void }) {
   const a = ayahAt(verses, t * 1000)
+  const stage = useRef<HTMLDivElement>(null)
+  // The whole ayah always shows. One too long for the stage has it to itself, then in smaller letters down to 18 px;
+  // past that it scrolls with the reciter.
+  useLayoutEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const fit = () => {
+      const cur = el.querySelector<HTMLElement>('.cur .pl-ayah-text')
+      if (!cur) return
+      const over = () => el.scrollHeight > el.clientHeight + 1
+      el.classList.remove('alone')
+      cur.style.fontSize = ''
+      if (over()) el.classList.add('alone')
+      for (let px = parseFloat(getComputedStyle(cur).fontSize); over() && px > 18; ) cur.style.fontSize = `${(px = Math.max(18, px - 2))}px`
+    }
+    fit()
+    document.fonts?.addEventListener?.('loadingdone', fit)
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit)
+    ro?.observe(el)
+    return () => {
+      ro?.disconnect()
+      document.fonts?.removeEventListener?.('loadingdone', fit)
+    }
+  }, [a, surah, layout])
+  const from = a ? startOf(verses, a) : null
+  const to = startOf(verses, a + 1) ?? playTime().d * 1000
+  useEffect(() => {
+    const el = stage.current
+    const extra = el ? el.scrollHeight - el.clientHeight : 0
+    // Half a screen ahead of the voice, so the line being read sits near the middle.
+    if (el && extra > 1 && from !== null && to > from) {
+      const at = ((t * 1000 - from) / (to - from)) * el.scrollHeight - el.clientHeight / 2
+      el.scrollTo({ top: Math.min(extra, Math.max(0, at)), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    }
+  }, [t, from, to])
   if (!a) return null
   const all = ayahsOfSurah(layout, surah)
   const row = (n: number, cls: string) => {
@@ -61,7 +96,7 @@ function AyahStage({ verses, layout, surah, t, onSeek }: { verses: Verses; layou
     )
   }
   return (
-    <div className="pl-ayah" aria-live="off">
+    <div className="pl-ayah" aria-live="off" ref={stage}>
       {row(a - 1, 'prev')}
       {row(a, 'cur')}
       {row(a + 1, 'next')}

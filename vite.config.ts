@@ -205,6 +205,18 @@ export default defineConfig({
         ],
         runtimeCaching: [
           {
+            // Tafsir from the Quran Foundation, whose terms allow keeping it a week at most.
+            urlPattern: /^https:\/\/api\.qurancdn\.com\/api\/qdc\/tafsirs\//,
+            handler: 'CacheFirst',
+            options: { cacheName: cn('tafsir-week'), expiration: { maxEntries: 200, maxAgeSeconds: 6 * 86400 }, cacheableResponse: { statuses: [200] } },
+          },
+          {
+            // Tafsir from QuranEnc.com: shown at once from the phone and refreshed behind, as they ask for the latest version.
+            urlPattern: /^https:\/\/quranenc\.com\/api\/v1\/translation\/sura\//,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: cn('tafsir'), expiration: { maxEntries: 240 }, cacheableResponse: { statuses: [200] } },
+          },
+          {
             // What runs the recitation model: Recite has to open with no internet once the model is on the phone.
             urlPattern: /\/recite\/v3\/runtime\//,
             handler: 'CacheFirst',

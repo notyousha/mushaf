@@ -51,7 +51,7 @@ export const meta = (n: number) => surahMeta.find((m) => m.surah === n)!
  */
 export const plainAr = (s: string) => s.normalize('NFC').replace(/[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, '').replace(/\u0671/g, '\u0627')
 
-/** An Arabic name that shrinks until it fits its box, down to 45% of its set size. */
+/** An Arabic name that shrinks until it fits its box. The box's own width must not come from the name. */
 export function FitAr({ text, className }: { text: string; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
@@ -63,14 +63,18 @@ export function FitAr({ text, className }: { text: string; className?: string })
       const cs = getComputedStyle(box)
       const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
       const wide = el.scrollWidth
-      if (room > 0 && wide > room) el.style.fontSize = `${Math.max(0.45, room / wide)}em`
+      if (room > 0 && wide > room) el.style.fontSize = `${(room / wide) * 0.98}em`
     }
     fit()
     void document.fonts?.ready.then(fit)
-    if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(fit)
-    ro.observe(box)
-    return () => ro.disconnect()
+    // A font that arrives later is wider or narrower than its stand-in, and the box does not change to say so.
+    document.fonts?.addEventListener?.('loadingdone', fit)
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit)
+    ro?.observe(box)
+    return () => {
+      ro?.disconnect()
+      document.fonts?.removeEventListener?.('loadingdone', fit)
+    }
   }, [text])
   return (
     <span ref={ref} className={`fit-ar${className ? ` ${className}` : ''}`} dir="rtl" lang="ar">

@@ -1000,5 +1000,41 @@
   "تصاویر کا حوالہ",
   "Crédits photo",
   "फ़ोटो श्रेय"
+ ],
+ "Tafsir": [
+  "التفسير",
+  "تفسیر",
+  "Tafsir",
+  "तफ़सीर"
+ ],
+ "This tafsir needs the internet the first time.": [
+  "يحتاج هذا التفسير إلى الإنترنت في المرة الأولى.",
+  "اس تفسیر کے لیے پہلی بار انٹرنیٹ درکار ہے۔",
+  "Ce tafsir a besoin d’Internet la première fois.",
+  "इस तफ़सीर के लिए पहली बार इंटरनेट चाहिए।"
+ ],
+ "On ayahs {from} to {to}": [
+  "في الآيات من {from} إلى {to}",
+  "آیات {from} تا {to} پر",
+  "Sur les versets {from} à {to}",
+  "आयत {from} से {to} पर"
+ ],
+ "This tafsir says nothing on this ayah.": [
+  "لا يوجد في هذا التفسير كلام على هذه الآية.",
+  "اس تفسیر میں اس آیت پر کچھ نہیں ہے۔",
+  "Ce tafsir ne dit rien sur ce verset.",
+  "इस तफ़सीर में इस आयत पर कुछ नहीं है।"
+ ],
+ "Previous ayah": [
+  "الآية السابقة",
+  "پچھلی آیت",
+  "Verset précédent",
+  "पिछली आयत"
+ ],
+ "Next ayah": [
+  "الآية التالية",
+  "اگلی آیت",
+  "Verset suivant",
+  "अगली आयत"
  ]
 }
