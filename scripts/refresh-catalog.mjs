@@ -175,6 +175,14 @@ const DIRECT = {
   xzh: (n) => `https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/${pad(n)}.mp3`,
   xia: (n) => `https://cdn.mp3quran.net/audio/idrees-abkar/r1/${pad(n)}.mp3`,
   xbn: (n) => `https://cdn.mp3quran.net/audio/mahmoud-banna/r2/${pad(n)}.mp3`,
+  /*
+   * Two added 23 December 2026 at the owner's request. Abu Zaid: IslamHouse's own edition of his mushaf, as archive.org
+   * holds it (each file's title tag names its surah). Way2Quran streams him too, but forbids saving copies.
+   * Al-Tunaiji: mp3quran's files, which its own ayah timings follow. Quran.com has him word by word, but at half the
+   * bitrate, and only 50 of its 114 timings passed scripts/check-qdc-timings.py.
+   */
+  xoz: (n) => `https://archive.org/download/ddddddddddddddddd0403_2002/${pad(n)}.mp3`,
+  xtn: (n) => `https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/${pad(n)}.mp3`,
 }
 
 const pad = (n) => String(n).padStart(3, '0')
@@ -1069,6 +1077,26 @@ const SOURCES = {
     mushaf: 'المصحف المجود',
     mushafEn: 'Al-Mushaf Al-Mujawwad',
     photo: 'banna.webp',
+  },
+  'abu-zaid': {
+    route: 'xoz',
+    fixedCount: 114,
+    name: 'أسامة أبو زيد',
+    nameEn: 'Usamah Abu Zaid',
+    fullName: 'الشيخ أسامة محمد أبو زيد',
+    mushaf: 'المصحف المرتل',
+    mushafEn: 'Murattal mushaf',
+    photo: 'abu-zaid.webp',
+  },
+  tunaiji: {
+    route: 'xtn',
+    fixedCount: 114,
+    name: 'خليفة الطنيجي',
+    nameEn: 'Khalifa Al-Tunaiji',
+    fullName: 'الشيخ خليفة الطنيجي',
+    mushaf: 'المصحف المرتل',
+    mushafEn: 'Murattal mushaf',
+    photo: 'tunaiji.webp',
   },
 }
 

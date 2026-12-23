@@ -484,5 +484,45 @@
   ],
   "facts": [],
   "source": null
+ },
+ "abu-zaid": {
+  "also": [],
+  "bio": [
+   "Dr Usamah bin Muhammad Abu Zaid is a reciter whose recitations are published by the Quran recitation circles of Madinah. IslamHouse carries his complete murattal mushaf, in Hafs from Asim."
+  ],
+  "facts": [
+   [
+    "Mushaf",
+    "Complete, 114 surahs"
+   ],
+   [
+    "Reading",
+    "Hafs from Asim"
+   ]
+  ],
+  "source": {
+   "name": "The YouTube channel in his name",
+   "url": "https://www.youtube.com/channel/UC_vFedPVm_yXdKj11keS4PQ"
+  }
+ },
+ "tunaiji": {
+  "also": [],
+  "bio": [
+   "Khalifa Al-Tunaiji is a reciter from Sharjah in the United Arab Emirates. He studied the Quran in Sharjah under Ghulam Hussain and in Madinah under Ibrahim Al-Akhdar, and holds a degree in civil engineering from the UAE's national university (2001)."
+  ],
+  "facts": [
+   [
+    "From",
+    "Sharjah, UAE"
+   ],
+   [
+    "Teachers",
+    "Ghulam Hussain, Ibrahim Al-Akhdar"
+   ]
+  ],
+  "source": {
+   "name": "Quran.com",
+   "url": "https://quran.com/reciters/161"
+  }
  }
 }

@@ -39359,6 +39359,1630 @@
      "verified": true
     }
    ]
+  },
+  {
+   "id": "tunaiji",
+   "name": "خليفة الطنيجي",
+   "nameEn": "Khalifa Al-Tunaiji",
+   "fullName": "الشيخ خليفة الطنيجي",
+   "mushaf": "المصحف المرتل",
+   "mushafEn": "Murattal mushaf",
+   "source": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/{surah}.mp3",
+   "photo": "tunaiji.webp",
+   "released": 114,
+   "total": 114,
+   "surahs": [
+    {
+     "surah": 1,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/001.mp3",
+     "fallbackUrl": null,
+     "bytes": 637816,
+     "verified": true
+    },
+    {
+     "surah": 2,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/002.mp3",
+     "fallbackUrl": null,
+     "bytes": 87437803,
+     "verified": true
+    },
+    {
+     "surah": 3,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/003.mp3",
+     "fallbackUrl": null,
+     "bytes": 52511355,
+     "verified": true
+    },
+    {
+     "surah": 4,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/004.mp3",
+     "fallbackUrl": null,
+     "bytes": 54958924,
+     "verified": true
+    },
+    {
+     "surah": 5,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/005.mp3",
+     "fallbackUrl": null,
+     "bytes": 41449963,
+     "verified": true
+    },
+    {
+     "surah": 6,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/006.mp3",
+     "fallbackUrl": null,
+     "bytes": 44844207,
+     "verified": true
+    },
+    {
+     "surah": 7,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/007.mp3",
+     "fallbackUrl": null,
+     "bytes": 49957520,
+     "verified": true
+    },
+    {
+     "surah": 8,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/008.mp3",
+     "fallbackUrl": null,
+     "bytes": 19456322,
+     "verified": true
+    },
+    {
+     "surah": 9,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/009.mp3",
+     "fallbackUrl": null,
+     "bytes": 38592061,
+     "verified": true
+    },
+    {
+     "surah": 10,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/010.mp3",
+     "fallbackUrl": null,
+     "bytes": 37461164,
+     "verified": true
+    },
+    {
+     "surah": 11,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/011.mp3",
+     "fallbackUrl": null,
+     "bytes": 28597085,
+     "verified": true
+    },
+    {
+     "surah": 12,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/012.mp3",
+     "fallbackUrl": null,
+     "bytes": 29145030,
+     "verified": true
+    },
+    {
+     "surah": 13,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/013.mp3",
+     "fallbackUrl": null,
+     "bytes": 12892899,
+     "verified": true
+    },
+    {
+     "surah": 14,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/014.mp3",
+     "fallbackUrl": null,
+     "bytes": 12689770,
+     "verified": true
+    },
+    {
+     "surah": 15,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/015.mp3",
+     "fallbackUrl": null,
+     "bytes": 11533068,
+     "verified": true
+    },
+    {
+     "surah": 16,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/016.mp3",
+     "fallbackUrl": null,
+     "bytes": 27910590,
+     "verified": true
+    },
+    {
+     "surah": 17,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/017.mp3",
+     "fallbackUrl": null,
+     "bytes": 22059997,
+     "verified": true
+    },
+    {
+     "surah": 18,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/018.mp3",
+     "fallbackUrl": null,
+     "bytes": 21400144,
+     "verified": true
+    },
+    {
+     "surah": 19,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/019.mp3",
+     "fallbackUrl": null,
+     "bytes": 13549616,
+     "verified": true
+    },
+    {
+     "surah": 20,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/020.mp3",
+     "fallbackUrl": null,
+     "bytes": 18187394,
+     "verified": true
+    },
+    {
+     "surah": 21,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/021.mp3",
+     "fallbackUrl": null,
+     "bytes": 21030567,
+     "verified": true
+    },
+    {
+     "surah": 22,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/022.mp3",
+     "fallbackUrl": null,
+     "bytes": 19292690,
+     "verified": true
+    },
+    {
+     "surah": 23,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/023.mp3",
+     "fallbackUrl": null,
+     "bytes": 17052014,
+     "verified": true
+    },
+    {
+     "surah": 24,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/024.mp3",
+     "fallbackUrl": null,
+     "bytes": 21216450,
+     "verified": true
+    },
+    {
+     "surah": 25,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/025.mp3",
+     "fallbackUrl": null,
+     "bytes": 13105119,
+     "verified": true
+    },
+    {
+     "surah": 26,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/026.mp3",
+     "fallbackUrl": null,
+     "bytes": 21286987,
+     "verified": true
+    },
+    {
+     "surah": 27,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/027.mp3",
+     "fallbackUrl": null,
+     "bytes": 16958597,
+     "verified": true
+    },
+    {
+     "surah": 28,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/028.mp3",
+     "fallbackUrl": null,
+     "bytes": 21585406,
+     "verified": true
+    },
+    {
+     "surah": 29,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/029.mp3",
+     "fallbackUrl": null,
+     "bytes": 14619492,
+     "verified": true
+    },
+    {
+     "surah": 30,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/030.mp3",
+     "fallbackUrl": null,
+     "bytes": 12392916,
+     "verified": true
+    },
+    {
+     "surah": 31,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/031.mp3",
+     "fallbackUrl": null,
+     "bytes": 7733818,
+     "verified": true
+    },
+    {
+     "surah": 32,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/032.mp3",
+     "fallbackUrl": null,
+     "bytes": 5819463,
+     "verified": true
+    },
+    {
+     "surah": 33,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/033.mp3",
+     "fallbackUrl": null,
+     "bytes": 19517449,
+     "verified": true
+    },
+    {
+     "surah": 34,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/034.mp3",
+     "fallbackUrl": null,
+     "bytes": 12744312,
+     "verified": true
+    },
+    {
+     "surah": 35,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/035.mp3",
+     "fallbackUrl": null,
+     "bytes": 11485419,
+     "verified": true
+    },
+    {
+     "surah": 36,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/036.mp3",
+     "fallbackUrl": null,
+     "bytes": 11363166,
+     "verified": true
+    },
+    {
+     "surah": 37,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/037.mp3",
+     "fallbackUrl": null,
+     "bytes": 15265864,
+     "verified": true
+    },
+    {
+     "surah": 38,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/038.mp3",
+     "fallbackUrl": null,
+     "bytes": 11513002,
+     "verified": true
+    },
+    {
+     "surah": 39,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/039.mp3",
+     "fallbackUrl": null,
+     "bytes": 16975211,
+     "verified": true
+    },
+    {
+     "surah": 40,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/040.mp3",
+     "fallbackUrl": null,
+     "bytes": 18119059,
+     "verified": true
+    },
+    {
+     "surah": 41,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/041.mp3",
+     "fallbackUrl": null,
+     "bytes": 12339626,
+     "verified": true
+    },
+    {
+     "surah": 42,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/042.mp3",
+     "fallbackUrl": null,
+     "bytes": 12885064,
+     "verified": true
+    },
+    {
+     "surah": 43,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/043.mp3",
+     "fallbackUrl": null,
+     "bytes": 13702280,
+     "verified": true
+    },
+    {
+     "surah": 44,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/044.mp3",
+     "fallbackUrl": null,
+     "bytes": 6356123,
+     "verified": true
+    },
+    {
+     "surah": 45,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/045.mp3",
+     "fallbackUrl": null,
+     "bytes": 7207194,
+     "verified": true
+    },
+    {
+     "surah": 46,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/046.mp3",
+     "fallbackUrl": null,
+     "bytes": 9549122,
+     "verified": true
+    },
+    {
+     "surah": 47,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/047.mp3",
+     "fallbackUrl": null,
+     "bytes": 27363691,
+     "verified": true
+    },
+    {
+     "surah": 48,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/048.mp3",
+     "fallbackUrl": null,
+     "bytes": 7855759,
+     "verified": true
+    },
+    {
+     "surah": 49,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/049.mp3",
+     "fallbackUrl": null,
+     "bytes": 5693137,
+     "verified": true
+    },
+    {
+     "surah": 50,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/050.mp3",
+     "fallbackUrl": null,
+     "bytes": 5859895,
+     "verified": true
+    },
+    {
+     "surah": 51,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/051.mp3",
+     "fallbackUrl": null,
+     "bytes": 5896265,
+     "verified": true
+    },
+    {
+     "surah": 52,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/052.mp3",
+     "fallbackUrl": null,
+     "bytes": 5127007,
+     "verified": true
+    },
+    {
+     "surah": 53,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/053.mp3",
+     "fallbackUrl": null,
+     "bytes": 5167132,
+     "verified": true
+    },
+    {
+     "surah": 54,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/054.mp3",
+     "fallbackUrl": null,
+     "bytes": 5223558,
+     "verified": true
+    },
+    {
+     "surah": 55,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/055.mp3",
+     "fallbackUrl": null,
+     "bytes": 7708430,
+     "verified": true
+    },
+    {
+     "surah": 56,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/056.mp3",
+     "fallbackUrl": null,
+     "bytes": 7601225,
+     "verified": true
+    },
+    {
+     "surah": 57,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/057.mp3",
+     "fallbackUrl": null,
+     "bytes": 8571097,
+     "verified": true
+    },
+    {
+     "surah": 58,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/058.mp3",
+     "fallbackUrl": null,
+     "bytes": 7444806,
+     "verified": true
+    },
+    {
+     "surah": 59,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/059.mp3",
+     "fallbackUrl": null,
+     "bytes": 7243241,
+     "verified": true
+    },
+    {
+     "surah": 60,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/060.mp3",
+     "fallbackUrl": null,
+     "bytes": 5912882,
+     "verified": true
+    },
+    {
+     "surah": 61,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/061.mp3",
+     "fallbackUrl": null,
+     "bytes": 3475965,
+     "verified": true
+    },
+    {
+     "surah": 62,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/062.mp3",
+     "fallbackUrl": null,
+     "bytes": 2652797,
+     "verified": true
+    },
+    {
+     "surah": 63,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/063.mp3",
+     "fallbackUrl": null,
+     "bytes": 2938056,
+     "verified": true
+    },
+    {
+     "surah": 64,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/064.mp3",
+     "fallbackUrl": null,
+     "bytes": 3794140,
+     "verified": true
+    },
+    {
+     "surah": 65,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/065.mp3",
+     "fallbackUrl": null,
+     "bytes": 4292553,
+     "verified": true
+    },
+    {
+     "surah": 66,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/066.mp3",
+     "fallbackUrl": null,
+     "bytes": 4162486,
+     "verified": true
+    },
+    {
+     "surah": 67,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/067.mp3",
+     "fallbackUrl": null,
+     "bytes": 5000993,
+     "verified": true
+    },
+    {
+     "surah": 68,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/068.mp3",
+     "fallbackUrl": null,
+     "bytes": 5334526,
+     "verified": true
+    },
+    {
+     "surah": 69,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/069.mp3",
+     "fallbackUrl": null,
+     "bytes": 4489413,
+     "verified": true
+    },
+    {
+     "surah": 70,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/070.mp3",
+     "fallbackUrl": null,
+     "bytes": 3854012,
+     "verified": true
+    },
+    {
+     "surah": 71,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/071.mp3",
+     "fallbackUrl": null,
+     "bytes": 3305748,
+     "verified": true
+    },
+    {
+     "surah": 72,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/072.mp3",
+     "fallbackUrl": null,
+     "bytes": 4013565,
+     "verified": true
+    },
+    {
+     "surah": 73,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/073.mp3",
+     "fallbackUrl": null,
+     "bytes": 3001064,
+     "verified": true
+    },
+    {
+     "surah": 74,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/074.mp3",
+     "fallbackUrl": null,
+     "bytes": 4287544,
+     "verified": true
+    },
+    {
+     "surah": 75,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/075.mp3",
+     "fallbackUrl": null,
+     "bytes": 2549666,
+     "verified": true
+    },
+    {
+     "surah": 76,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/076.mp3",
+     "fallbackUrl": null,
+     "bytes": 3966545,
+     "verified": true
+    },
+    {
+     "surah": 77,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/077.mp3",
+     "fallbackUrl": null,
+     "bytes": 3580354,
+     "verified": true
+    },
+    {
+     "surah": 78,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/078.mp3",
+     "fallbackUrl": null,
+     "bytes": 3115476,
+     "verified": true
+    },
+    {
+     "surah": 79,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/079.mp3",
+     "fallbackUrl": null,
+     "bytes": 2845894,
+     "verified": true
+    },
+    {
+     "surah": 80,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/080.mp3",
+     "fallbackUrl": null,
+     "bytes": 2435559,
+     "verified": true
+    },
+    {
+     "surah": 81,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/081.mp3",
+     "fallbackUrl": null,
+     "bytes": 1854076,
+     "verified": true
+    },
+    {
+     "surah": 82,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/082.mp3",
+     "fallbackUrl": null,
+     "bytes": 1482616,
+     "verified": true
+    },
+    {
+     "surah": 83,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/083.mp3",
+     "fallbackUrl": null,
+     "bytes": 3399484,
+     "verified": true
+    },
+    {
+     "surah": 84,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/084.mp3",
+     "fallbackUrl": null,
+     "bytes": 1787623,
+     "verified": true
+    },
+    {
+     "surah": 85,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/085.mp3",
+     "fallbackUrl": null,
+     "bytes": 1965670,
+     "verified": true
+    },
+    {
+     "surah": 86,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/086.mp3",
+     "fallbackUrl": null,
+     "bytes": 1084508,
+     "verified": true
+    },
+    {
+     "surah": 87,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/087.mp3",
+     "fallbackUrl": null,
+     "bytes": 1168830,
+     "verified": true
+    },
+    {
+     "surah": 88,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/088.mp3",
+     "fallbackUrl": null,
+     "bytes": 1478856,
+     "verified": true
+    },
+    {
+     "surah": 89,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/089.mp3",
+     "fallbackUrl": null,
+     "bytes": 2337757,
+     "verified": true
+    },
+    {
+     "surah": 90,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/090.mp3",
+     "fallbackUrl": null,
+     "bytes": 1254722,
+     "verified": true
+    },
+    {
+     "surah": 91,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/091.mp3",
+     "fallbackUrl": null,
+     "bytes": 925266,
+     "verified": true
+    },
+    {
+     "surah": 92,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/092.mp3",
+     "fallbackUrl": null,
+     "bytes": 1229016,
+     "verified": true
+    },
+    {
+     "surah": 93,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/093.mp3",
+     "fallbackUrl": null,
+     "bytes": 704895,
+     "verified": true
+    },
+    {
+     "surah": 94,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/094.mp3",
+     "fallbackUrl": null,
+     "bytes": 449420,
+     "verified": true
+    },
+    {
+     "surah": 95,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/095.mp3",
+     "fallbackUrl": null,
+     "bytes": 691415,
+     "verified": true
+    },
+    {
+     "surah": 96,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/096.mp3",
+     "fallbackUrl": null,
+     "bytes": 1039995,
+     "verified": true
+    },
+    {
+     "surah": 97,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/097.mp3",
+     "fallbackUrl": null,
+     "bytes": 487348,
+     "verified": true
+    },
+    {
+     "surah": 98,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/098.mp3",
+     "fallbackUrl": null,
+     "bytes": 1324942,
+     "verified": true
+    },
+    {
+     "surah": 99,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/099.mp3",
+     "fallbackUrl": null,
+     "bytes": 597693,
+     "verified": true
+    },
+    {
+     "surah": 100,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/100.mp3",
+     "fallbackUrl": null,
+     "bytes": 732170,
+     "verified": true
+    },
+    {
+     "surah": 101,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/101.mp3",
+     "fallbackUrl": null,
+     "bytes": 635308,
+     "verified": true
+    },
+    {
+     "surah": 102,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/102.mp3",
+     "fallbackUrl": null,
+     "bytes": 590169,
+     "verified": true
+    },
+    {
+     "surah": 103,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/103.mp3",
+     "fallbackUrl": null,
+     "bytes": 269486,
+     "verified": true
+    },
+    {
+     "surah": 104,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/104.mp3",
+     "fallbackUrl": null,
+     "bytes": 566972,
+     "verified": true
+    },
+    {
+     "surah": 105,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/105.mp3",
+     "fallbackUrl": null,
+     "bytes": 468538,
+     "verified": true
+    },
+    {
+     "surah": 106,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/106.mp3",
+     "fallbackUrl": null,
+     "bytes": 415877,
+     "verified": true
+    },
+    {
+     "surah": 107,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/107.mp3",
+     "fallbackUrl": null,
+     "bytes": 556939,
+     "verified": true
+    },
+    {
+     "surah": 108,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/108.mp3",
+     "fallbackUrl": null,
+     "bytes": 233440,
+     "verified": true
+    },
+    {
+     "surah": 109,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/109.mp3",
+     "fallbackUrl": null,
+     "bytes": 558195,
+     "verified": true
+    },
+    {
+     "surah": 110,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/110.mp3",
+     "fallbackUrl": null,
+     "bytes": 334061,
+     "verified": true
+    },
+    {
+     "surah": 111,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/111.mp3",
+     "fallbackUrl": null,
+     "bytes": 388292,
+     "verified": true
+    },
+    {
+     "surah": 112,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/112.mp3",
+     "fallbackUrl": null,
+     "bytes": 227170,
+     "verified": true
+    },
+    {
+     "surah": 113,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/113.mp3",
+     "fallbackUrl": null,
+     "bytes": 340331,
+     "verified": true
+    },
+    {
+     "surah": 114,
+     "url": "https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/114.mp3",
+     "fallbackUrl": null,
+     "bytes": 482018,
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "abu-zaid",
+   "name": "أسامة أبو زيد",
+   "nameEn": "Usamah Abu Zaid",
+   "fullName": "الشيخ أسامة محمد أبو زيد",
+   "mushaf": "المصحف المرتل",
+   "mushafEn": "Murattal mushaf",
+   "source": "https://archive.org/download/ddddddddddddddddd0403_2002/{surah}.mp3",
+   "photo": "abu-zaid.webp",
+   "released": 114,
+   "total": 114,
+   "surahs": [
+    {
+     "surah": 1,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/001.mp3",
+     "fallbackUrl": null,
+     "bytes": 951165,
+     "verified": true
+    },
+    {
+     "surah": 2,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/002.mp3",
+     "fallbackUrl": null,
+     "bytes": 161434862,
+     "verified": true
+    },
+    {
+     "surah": 3,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/003.mp3",
+     "fallbackUrl": null,
+     "bytes": 94146906,
+     "verified": true
+    },
+    {
+     "surah": 4,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/004.mp3",
+     "fallbackUrl": null,
+     "bytes": 96241918,
+     "verified": true
+    },
+    {
+     "surah": 5,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/005.mp3",
+     "fallbackUrl": null,
+     "bytes": 69384741,
+     "verified": true
+    },
+    {
+     "surah": 6,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/006.mp3",
+     "fallbackUrl": null,
+     "bytes": 77788005,
+     "verified": true
+    },
+    {
+     "surah": 7,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/007.mp3",
+     "fallbackUrl": null,
+     "bytes": 86088165,
+     "verified": true
+    },
+    {
+     "surah": 8,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/008.mp3",
+     "fallbackUrl": null,
+     "bytes": 32269110,
+     "verified": true
+    },
+    {
+     "surah": 9,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/009.mp3",
+     "fallbackUrl": null,
+     "bytes": 61058089,
+     "verified": true
+    },
+    {
+     "surah": 10,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/010.mp3",
+     "fallbackUrl": null,
+     "bytes": 45550548,
+     "verified": true
+    },
+    {
+     "surah": 11,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/011.mp3",
+     "fallbackUrl": null,
+     "bytes": 50097361,
+     "verified": true
+    },
+    {
+     "surah": 12,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/012.mp3",
+     "fallbackUrl": null,
+     "bytes": 46001742,
+     "verified": true
+    },
+    {
+     "surah": 13,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/013.mp3",
+     "fallbackUrl": null,
+     "bytes": 21898318,
+     "verified": true
+    },
+    {
+     "surah": 14,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/014.mp3",
+     "fallbackUrl": null,
+     "bytes": 20777422,
+     "verified": true
+    },
+    {
+     "surah": 15,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/015.mp3",
+     "fallbackUrl": null,
+     "bytes": 17077379,
+     "verified": true
+    },
+    {
+     "surah": 16,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/016.mp3",
+     "fallbackUrl": null,
+     "bytes": 46600562,
+     "verified": true
+    },
+    {
+     "surah": 17,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/017.mp3",
+     "fallbackUrl": null,
+     "bytes": 35970819,
+     "verified": true
+    },
+    {
+     "surah": 18,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/018.mp3",
+     "fallbackUrl": null,
+     "bytes": 37381105,
+     "verified": true
+    },
+    {
+     "surah": 19,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/019.mp3",
+     "fallbackUrl": null,
+     "bytes": 23796909,
+     "verified": true
+    },
+    {
+     "surah": 20,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/020.mp3",
+     "fallbackUrl": null,
+     "bytes": 30296787,
+     "verified": true
+    },
+    {
+     "surah": 21,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/021.mp3",
+     "fallbackUrl": null,
+     "bytes": 31720103,
+     "verified": true
+    },
+    {
+     "surah": 22,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/022.mp3",
+     "fallbackUrl": null,
+     "bytes": 34503321,
+     "verified": true
+    },
+    {
+     "surah": 23,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/023.mp3",
+     "fallbackUrl": null,
+     "bytes": 30535275,
+     "verified": true
+    },
+    {
+     "surah": 24,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/024.mp3",
+     "fallbackUrl": null,
+     "bytes": 36405277,
+     "verified": true
+    },
+    {
+     "surah": 25,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/025.mp3",
+     "fallbackUrl": null,
+     "bytes": 22899237,
+     "verified": true
+    },
+    {
+     "surah": 26,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/026.mp3",
+     "fallbackUrl": null,
+     "bytes": 36588453,
+     "verified": true
+    },
+    {
+     "surah": 27,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/027.mp3",
+     "fallbackUrl": null,
+     "bytes": 30240355,
+     "verified": true
+    },
+    {
+     "surah": 28,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/028.mp3",
+     "fallbackUrl": null,
+     "bytes": 38058401,
+     "verified": true
+    },
+    {
+     "surah": 29,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/029.mp3",
+     "fallbackUrl": null,
+     "bytes": 26341995,
+     "verified": true
+    },
+    {
+     "surah": 30,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/030.mp3",
+     "fallbackUrl": null,
+     "bytes": 22250655,
+     "verified": true
+    },
+    {
+     "surah": 31,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/031.mp3",
+     "fallbackUrl": null,
+     "bytes": 13806493,
+     "verified": true
+    },
+    {
+     "surah": 32,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/032.mp3",
+     "fallbackUrl": null,
+     "bytes": 10186915,
+     "verified": true
+    },
+    {
+     "surah": 33,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/033.mp3",
+     "fallbackUrl": null,
+     "bytes": 36219813,
+     "verified": true
+    },
+    {
+     "surah": 34,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/034.mp3",
+     "fallbackUrl": null,
+     "bytes": 21733397,
+     "verified": true
+    },
+    {
+     "surah": 35,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/035.mp3",
+     "fallbackUrl": null,
+     "bytes": 21235161,
+     "verified": true
+    },
+    {
+     "surah": 36,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/036.mp3",
+     "fallbackUrl": null,
+     "bytes": 20948311,
+     "verified": true
+    },
+    {
+     "surah": 37,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/037.mp3",
+     "fallbackUrl": null,
+     "bytes": 26477927,
+     "verified": true
+    },
+    {
+     "surah": 38,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/038.mp3",
+     "fallbackUrl": null,
+     "bytes": 20742673,
+     "verified": true
+    },
+    {
+     "surah": 39,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/039.mp3",
+     "fallbackUrl": null,
+     "bytes": 29588895,
+     "verified": true
+    },
+    {
+     "surah": 40,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/040.mp3",
+     "fallbackUrl": null,
+     "bytes": 31205147,
+     "verified": true
+    },
+    {
+     "surah": 41,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/041.mp3",
+     "fallbackUrl": null,
+     "bytes": 23739613,
+     "verified": true
+    },
+    {
+     "surah": 42,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/042.mp3",
+     "fallbackUrl": null,
+     "bytes": 24491873,
+     "verified": true
+    },
+    {
+     "surah": 43,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/043.mp3",
+     "fallbackUrl": null,
+     "bytes": 25771173,
+     "verified": true
+    },
+    {
+     "surah": 44,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/044.mp3",
+     "fallbackUrl": null,
+     "bytes": 11826211,
+     "verified": true
+    },
+    {
+     "surah": 45,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/045.mp3",
+     "fallbackUrl": null,
+     "bytes": 14183215,
+     "verified": true
+    },
+    {
+     "surah": 46,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/046.mp3",
+     "fallbackUrl": null,
+     "bytes": 17665129,
+     "verified": true
+    },
+    {
+     "surah": 47,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/047.mp3",
+     "fallbackUrl": null,
+     "bytes": 14035167,
+     "verified": true
+    },
+    {
+     "surah": 48,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/048.mp3",
+     "fallbackUrl": null,
+     "bytes": 14540323,
+     "verified": true
+    },
+    {
+     "surah": 49,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/049.mp3",
+     "fallbackUrl": null,
+     "bytes": 10673645,
+     "verified": true
+    },
+    {
+     "surah": 50,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/050.mp3",
+     "fallbackUrl": null,
+     "bytes": 10137359,
+     "verified": true
+    },
+    {
+     "surah": 51,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/051.mp3",
+     "fallbackUrl": null,
+     "bytes": 9600563,
+     "verified": true
+    },
+    {
+     "surah": 52,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/052.mp3",
+     "fallbackUrl": null,
+     "bytes": 9095963,
+     "verified": true
+    },
+    {
+     "surah": 53,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/053.mp3",
+     "fallbackUrl": null,
+     "bytes": 9792355,
+     "verified": true
+    },
+    {
+     "surah": 54,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/054.mp3",
+     "fallbackUrl": null,
+     "bytes": 9542373,
+     "verified": true
+    },
+    {
+     "surah": 55,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/055.mp3",
+     "fallbackUrl": null,
+     "bytes": 12665449,
+     "verified": true
+    },
+    {
+     "surah": 56,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/056.mp3",
+     "fallbackUrl": null,
+     "bytes": 13430381,
+     "verified": true
+    },
+    {
+     "surah": 57,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/057.mp3",
+     "fallbackUrl": null,
+     "bytes": 15697509,
+     "verified": true
+    },
+    {
+     "surah": 58,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/058.mp3",
+     "fallbackUrl": null,
+     "bytes": 12749555,
+     "verified": true
+    },
+    {
+     "surah": 59,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/059.mp3",
+     "fallbackUrl": null,
+     "bytes": 13312869,
+     "verified": true
+    },
+    {
+     "surah": 60,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/060.mp3",
+     "fallbackUrl": null,
+     "bytes": 10324021,
+     "verified": true
+    },
+    {
+     "surah": 61,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/061.mp3",
+     "fallbackUrl": null,
+     "bytes": 5689505,
+     "verified": true
+    },
+    {
+     "surah": 62,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/062.mp3",
+     "fallbackUrl": null,
+     "bytes": 4584171,
+     "verified": true
+    },
+    {
+     "surah": 63,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/063.mp3",
+     "fallbackUrl": null,
+     "bytes": 4991413,
+     "verified": true
+    },
+    {
+     "surah": 64,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/064.mp3",
+     "fallbackUrl": null,
+     "bytes": 6673327,
+     "verified": true
+    },
+    {
+     "surah": 65,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/065.mp3",
+     "fallbackUrl": null,
+     "bytes": 7242407,
+     "verified": true
+    },
+    {
+     "surah": 66,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/066.mp3",
+     "fallbackUrl": null,
+     "bytes": 7059245,
+     "verified": true
+    },
+    {
+     "surah": 67,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/067.mp3",
+     "fallbackUrl": null,
+     "bytes": 8577565,
+     "verified": true
+    },
+    {
+     "surah": 68,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/068.mp3",
+     "fallbackUrl": null,
+     "bytes": 8634021,
+     "verified": true
+    },
+    {
+     "surah": 69,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/069.mp3",
+     "fallbackUrl": null,
+     "bytes": 7172137,
+     "verified": true
+    },
+    {
+     "surah": 70,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/070.mp3",
+     "fallbackUrl": null,
+     "bytes": 6085229,
+     "verified": true
+    },
+    {
+     "surah": 71,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/071.mp3",
+     "fallbackUrl": null,
+     "bytes": 5819667,
+     "verified": true
+    },
+    {
+     "surah": 72,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/072.mp3",
+     "fallbackUrl": null,
+     "bytes": 7066145,
+     "verified": true
+    },
+    {
+     "surah": 73,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/073.mp3",
+     "fallbackUrl": null,
+     "bytes": 5346213,
+     "verified": true
+    },
+    {
+     "surah": 74,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/074.mp3",
+     "fallbackUrl": null,
+     "bytes": 6753971,
+     "verified": true
+    },
+    {
+     "surah": 75,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/075.mp3",
+     "fallbackUrl": null,
+     "bytes": 4682093,
+     "verified": true
+    },
+    {
+     "surah": 76,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/076.mp3",
+     "fallbackUrl": null,
+     "bytes": 6930217,
+     "verified": true
+    },
+    {
+     "surah": 77,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/077.mp3",
+     "fallbackUrl": null,
+     "bytes": 6062193,
+     "verified": true
+    },
+    {
+     "surah": 78,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/078.mp3",
+     "fallbackUrl": null,
+     "bytes": 5017893,
+     "verified": true
+    },
+    {
+     "surah": 79,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/079.mp3",
+     "fallbackUrl": null,
+     "bytes": 4721263,
+     "verified": true
+    },
+    {
+     "surah": 80,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/080.mp3",
+     "fallbackUrl": null,
+     "bytes": 4209751,
+     "verified": true
+    },
+    {
+     "surah": 81,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/081.mp3",
+     "fallbackUrl": null,
+     "bytes": 3098667,
+     "verified": true
+    },
+    {
+     "surah": 82,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/082.mp3",
+     "fallbackUrl": null,
+     "bytes": 2390191,
+     "verified": true
+    },
+    {
+     "surah": 83,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/083.mp3",
+     "fallbackUrl": null,
+     "bytes": 5265013,
+     "verified": true
+    },
+    {
+     "surah": 84,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/084.mp3",
+     "fallbackUrl": null,
+     "bytes": 2925297,
+     "verified": true
+    },
+    {
+     "surah": 85,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/085.mp3",
+     "fallbackUrl": null,
+     "bytes": 3140711,
+     "verified": true
+    },
+    {
+     "surah": 86,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/086.mp3",
+     "fallbackUrl": null,
+     "bytes": 1879271,
+     "verified": true
+    },
+    {
+     "surah": 87,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/087.mp3",
+     "fallbackUrl": null,
+     "bytes": 1909797,
+     "verified": true
+    },
+    {
+     "surah": 88,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/088.mp3",
+     "fallbackUrl": null,
+     "bytes": 2550321,
+     "verified": true
+    },
+    {
+     "surah": 89,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/089.mp3",
+     "fallbackUrl": null,
+     "bytes": 3925795,
+     "verified": true
+    },
+    {
+     "surah": 90,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/090.mp3",
+     "fallbackUrl": null,
+     "bytes": 2168997,
+     "verified": true
+    },
+    {
+     "surah": 91,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/091.mp3",
+     "fallbackUrl": null,
+     "bytes": 1625255,
+     "verified": true
+    },
+    {
+     "surah": 92,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/092.mp3",
+     "fallbackUrl": null,
+     "bytes": 2105635,
+     "verified": true
+    },
+    {
+     "surah": 93,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/093.mp3",
+     "fallbackUrl": null,
+     "bytes": 1205923,
+     "verified": true
+    },
+    {
+     "surah": 94,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/094.mp3",
+     "fallbackUrl": null,
+     "bytes": 764135,
+     "verified": true
+    },
+    {
+     "surah": 95,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/095.mp3",
+     "fallbackUrl": null,
+     "bytes": 1103969,
+     "verified": true
+    },
+    {
+     "surah": 96,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/096.mp3",
+     "fallbackUrl": null,
+     "bytes": 1797477,
+     "verified": true
+    },
+    {
+     "surah": 97,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/097.mp3",
+     "fallbackUrl": null,
+     "bytes": 822883,
+     "verified": true
+    },
+    {
+     "surah": 98,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/098.mp3",
+     "fallbackUrl": null,
+     "bytes": 2269229,
+     "verified": true
+    },
+    {
+     "surah": 99,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/099.mp3",
+     "fallbackUrl": null,
+     "bytes": 1133359,
+     "verified": true
+    },
+    {
+     "surah": 100,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/100.mp3",
+     "fallbackUrl": null,
+     "bytes": 1214575,
+     "verified": true
+    },
+    {
+     "surah": 101,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/101.mp3",
+     "fallbackUrl": null,
+     "bytes": 1124095,
+     "verified": true
+    },
+    {
+     "surah": 102,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/102.mp3",
+     "fallbackUrl": null,
+     "bytes": 1004289,
+     "verified": true
+    },
+    {
+     "surah": 103,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/103.mp3",
+     "fallbackUrl": null,
+     "bytes": 481267,
+     "verified": true
+    },
+    {
+     "surah": 104,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/104.mp3",
+     "fallbackUrl": null,
+     "bytes": 998527,
+     "verified": true
+    },
+    {
+     "surah": 105,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/105.mp3",
+     "fallbackUrl": null,
+     "bytes": 773921,
+     "verified": true
+    },
+    {
+     "surah": 106,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/106.mp3",
+     "fallbackUrl": null,
+     "bytes": 723805,
+     "verified": true
+    },
+    {
+     "surah": 107,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/107.mp3",
+     "fallbackUrl": null,
+     "bytes": 853417,
+     "verified": true
+    },
+    {
+     "surah": 108,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/108.mp3",
+     "fallbackUrl": null,
+     "bytes": 394923,
+     "verified": true
+    },
+    {
+     "surah": 109,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/109.mp3",
+     "fallbackUrl": null,
+     "bytes": 870695,
+     "verified": true
+    },
+    {
+     "surah": 110,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/110.mp3",
+     "fallbackUrl": null,
+     "bytes": 584419,
+     "verified": true
+    },
+    {
+     "surah": 111,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/111.mp3",
+     "fallbackUrl": null,
+     "bytes": 730725,
+     "verified": true
+    },
+    {
+     "surah": 112,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/112.mp3",
+     "fallbackUrl": null,
+     "bytes": 393195,
+     "verified": true
+    },
+    {
+     "surah": 113,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/113.mp3",
+     "fallbackUrl": null,
+     "bytes": 646051,
+     "verified": true
+    },
+    {
+     "surah": 114,
+     "url": "https://archive.org/download/ddddddddddddddddd0403_2002/114.mp3",
+     "fallbackUrl": null,
+     "bytes": 824609,
+     "verified": true
+    }
+   ]
   }
  ]
 }

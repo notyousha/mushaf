@@ -43,6 +43,11 @@ describe('search', () => {
     expect(searchAll('السديس', people).people.map((p) => p.id)).toContain('sudais')
   })
 
+  it('finds Abu Zaid and Al-Tunaiji however they are spelled', () => {
+    for (const q of ['usamah abu zaid', 'osama', 'أسامة']) expect(searchAll(q, people).people.map((p) => p.id), q).toContain('abu-zaid')
+    for (const q of ['khalifa tunaji', 'tunaiji', 'الطنيجي']) expect(searchAll(q, people).people.map((p) => p.id), q).toContain('tunaiji')
+  })
+
   it('crosses a reciter with a year: only the Ramadans he led', () => {
     const r = searchAll('sudais 2019', people)
     expect(r.people[0].id).toBe('sudais')

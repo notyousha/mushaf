@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 ff = imageio_ffmpeg.get_ffmpeg_exe()
 cat = {r['id']: r for r in json.load(open(ROOT / 'data/catalog.json', encoding='utf-8'))['reciters']}
 AYAHS = {int(k): len(v) for k, v in json.load(open(ROOT / 'data/quran-text.json', encoding='utf-8')).items()}
-pairs = {'muhanna': 159, 'qatami': 86, 'jileel': 20, 'salimi': 245, 'bukhatir': 46, 'matroud': 59, 'zahrani': 56, 'idrees-abkar': 12, 'banna-mujawwad': 122}
+pairs = {'muhanna': 159, 'qatami': 86, 'jileel': 20, 'salimi': 245, 'bukhatir': 46, 'matroud': 59, 'zahrani': 56, 'idrees-abkar': 12, 'banna-mujawwad': 122, 'tunaiji': 24}
 
 def one(job):
     rid, read, s, url = job

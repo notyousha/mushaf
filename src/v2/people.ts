@@ -93,6 +93,12 @@ export type Results = {
   timeMachine: { surah: number; place: Place } | null
 }
 
+/** Other common spellings of a first name or surname that folding does not reach. */
+const ALSO: Record<string, string[]> = {
+  'abu-zaid': ['Osama Abu Zaid', 'Osamah Abu Zayd', 'Usama Abu Zeid'],
+  tunaiji: ['Khalifa Tunaji', 'Khalifah Taniji'],
+}
+
 function matchesPerson(p: Person, q: string): number {
   if (isArabic(q)) {
     const f = foldArabic(q)
@@ -101,7 +107,7 @@ function matchesPerson(p: Person, q: string): number {
   const f = foldLatin(q)
   if (f.length < 2) return 0
   const whole = foldLatin(p.nameEn)
-  if (!whole.includes(f)) return 0
+  if (!whole.includes(f)) return ALSO[p.id]?.some((n) => foldLatin(n).includes(f)) ? 1 : 0
   // A surname match ranks first: "ghamdi" before a first name that happens to contain it.
   const last = foldLatin(p.nameEn.split(/\s+/).pop() ?? '')
   return last.includes(f) ? 2 : 1
