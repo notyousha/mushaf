@@ -143,6 +143,32 @@ await check('Home does not jump when the prayer feed arrives', async () => {
   }
   return said[0]
 })
+for (const scheme of ['dark', 'light'])
+  await check(`the surah list and the mushafs, ${scheme}`, async () => {
+    const p = await (await browser.newContext({ viewport: { width: 390, height: 763 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: scheme, serviceWorkers: 'block' })).newPage()
+    await p.goto(`http://localhost:4175${BASE}#/2/mushaf/50`)
+    // Stayed on for over five seconds: it is a recent page.
+    await wait(9000)
+    await p.locator('.rd-where').click()
+    await wait(600)
+    await p.getByRole('button', { name: 'Search the list, or open a bookmark' }).click()
+    await wait(1200)
+    await p.screenshot({ path: `look/goto-${scheme}.png` })
+    must((await p.locator('.gt-recent i').first().textContent()) === '50', 'page 50 is not among the recent pages')
+    await p.locator('.gt-head input').fill('mulk')
+    await wait(300)
+    must((await p.locator('.gt-row').count()) === 1, 'a search for "mulk" did not find one surah')
+    await p.getByRole('button', { name: 'Choose Mushaf' }).click()
+    await wait(5000)
+    await p.screenshot({ path: `look/mushafs-${scheme}.png` })
+    const drawn = await p.locator('.ms-leaf .qf-w').count()
+    await p.locator('.ms').nth(1).click()
+    await wait(500)
+    must((await p.locator('.ms').nth(1).getAttribute('aria-checked')) === 'true', 'Tajweed was not chosen')
+    await p.close()
+    must(drawn > 100, `only ${drawn} words drawn in the samples`)
+    return `${drawn} words drawn`
+  })
 await browser.close()
 server.close()
 process.exit(bad ? 1 : 0)

@@ -2443,5 +2443,47 @@
   "نارنجی",
   "Orange",
   "नारंगी"
+ ],
+ "Choose Mushaf": [
+  "اختر المصحف"
+ ],
+ "Recent pages": [
+  "صفحات قرأتها مؤخرًا"
+ ],
+ "Surah or page number": [
+  "السورة أو رقم الصفحة"
+ ],
+ "Nothing found": [
+  "لا نتائج"
+ ],
+ "Meccan": [
+  "مكية"
+ ],
+ "Medinan": [
+  "مدنية"
+ ],
+ "Uthmani": [
+  "العثماني"
+ ],
+ "Add a note": [
+  "أضف ملاحظة"
+ ],
+ "Needs the internet": [
+  "يحتاج إلى الإنترنت"
+ ],
+ "The Madinah mushaf of the King Fahd Complex, as printed in 1441 AH. 604 pages of 15 lines.": [
+  "مصحف المدينة من مجمع الملك فهد، طبعة 1441 هـ. 604 صفحات في 15 سطرًا."
+ ],
+ "The same pages, with the rules of tajweed in colour.": [
+  "الصفحات نفسها مع تلوين أحكام التجويد."
+ ],
+ "The IndoPak script, in the 15-line print many memorise from. 610 pages.": [
+  "الخط الهندي الباكستاني، في طبعة 15 سطرًا التي يحفظ منها كثيرون. 610 صفحات."
+ ],
+ "Tajweed": [
+  "التجويد"
+ ],
+ "IndoPak": [
+  "الهندي الباكستاني"
  ]
 }

@@ -289,6 +289,9 @@ await open('goto', 390, 844, 'light', {}, async (page, go, shot) => {
     }))
     await shot(`tab${tab}`)
   }
+  await page.getByRole('button', { name: 'Choose Mushaf' }).click()
+  await wait(4000)
+  await shot('mushafs')
 })
 for (const [n, w, h, scheme] of [['lens-phone', 390, 844, 'light'], ['lens-night', 390, 844, 'dark'], ['lens-pc', 1920, 945, 'light']])
   await open(n, w, h, scheme, {}, (page, go) => films(page, go, 'look', n, (...x) => console.log('LOOK', ...x)))

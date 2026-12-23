@@ -17,6 +17,7 @@ import { PAGES, loadQf, qfPageOf, readyQf, useScript, type Edition, type QfPage 
 import { toggleBookmark, useBookmarks } from '../bookmarks'
 import { TEST_KEY, readInOrder, recordFinished, recordSlip } from '../practice'
 import { GoTo } from './GoTo'
+import { notePage } from '../recent'
 import { mic, useRecitation } from '../useRecitation'
 import { awayFrom, vowelSlip, voiceMarks } from '../voiceMarks'
 import { replaceHash, replaceQuietly, slid } from '../nav'
@@ -117,6 +118,11 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     return () => removeEventListener('hashchange', on)
   }, [])
   const page = scrolled ?? opened
+  // A page stayed on is a page read: those passed on the way are not kept.
+  useEffect(() => {
+    const id = setTimeout(() => notePage(page), 5000)
+    return () => clearTimeout(id)
+  }, [page])
   const [layout, setLayout] = useState<Layout | null>(null)
   const [timings, setTimings] = useState<Timings | null>(null)
   const marked = useBookmarks()
@@ -1109,7 +1115,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
 
       {tafsir && <TafsirSheet s={tafsir.s} a={tafsir.a} textOf={(a) => ayahsOfSurah(layout, tafsir.s).find((x) => x.ayah === a)?.text ?? ''} onClose={() => setTafsirOf(null)} />}
 
-      {goTo && <GoTo page={page} route={route} onClose={() => setGoTo(false)} />}
+      {goTo && <GoTo page={page} route={route} ink={ink} bg={bg} dim={dim} onClose={() => setGoTo(false)} />}
 
       {picker !== 'closed' && (
         <Picker

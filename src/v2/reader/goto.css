@@ -1,0 +1,350 @@
+/* The list of surahs, juz and bookmarks over the page, and the mushafs to choose from (GoTo.tsx, Mushafs.tsx). */
+.sh-sheet:has(.gt) {
+  height: calc(100dvh - env(safe-area-inset-top) - 56px);
+}
+.sh-sheet:has(.gt) .sh-sheet-body {
+  flex: 1;
+  overflow: hidden;
+}
+.gt {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  --card: rgba(var(--fg-rgb), 0.06);
+}
+.gt.in {
+  animation: gt-in 380ms var(--spring-glide) backwards;
+}
+@keyframes gt-in {
+  from {
+    opacity: 0;
+    translate: 28px 0;
+  }
+}
+.gt-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gt-head h2 {
+  margin: 0;
+  font: 700 24px/1.2 var(--font-ui);
+}
+.gt-head form {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 46px;
+  padding-inline: 14px;
+  border-radius: 23px;
+  background: var(--card);
+  color: var(--ink-sub);
+}
+.gt-head form:focus-within {
+  outline: 2px solid var(--accent);
+}
+.gt-head input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  /* 16px: a smaller field makes the iPhone zoom in. */
+  font: 16px var(--font-ui);
+  appearance: none;
+}
+.gt-head input::placeholder {
+  color: var(--ink-sub);
+}
+.gt-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+.gt-tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gt-list,
+.ms-all {
+  flex: 1;
+  min-height: 0;
+  margin-inline: -22px;
+  padding: 0 22px 16px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.gt-list {
+  animation: sh-fade 220ms ease backwards;
+}
+.gt-list h3 {
+  margin: 0;
+  font: 600 15px var(--font-ui);
+  color: var(--ink-sub);
+}
+.gt-list section > h3 {
+  padding: 4px 6px 10px;
+}
+.gt-list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding-inline: 6px;
+  color: var(--ink-sub);
+  list-style: none;
+  cursor: pointer;
+}
+.gt-list summary::-webkit-details-marker {
+  display: none;
+}
+.gt-list summary > svg {
+  transition: rotate 260ms var(--spring-glide);
+}
+.gt-list details[open] > summary > svg {
+  rotate: 90deg;
+}
+.gt-list details {
+  margin-top: 8px;
+}
+.gt-group {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--card);
+  list-style: none;
+}
+.gt-group > li + li {
+  border-top: 1px solid var(--rule);
+}
+.gt-group > .tm-empty {
+  padding: 18px;
+}
+.gt-row {
+  --press-scale: 0.985;
+  display: grid;
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 11px 18px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.gt-row:active {
+  background: rgba(var(--fg-rgb), 0.06);
+}
+.gt-name {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.gt-name b {
+  font: 600 17px var(--font-ui);
+}
+.gt-ar {
+  overflow: hidden;
+  color: var(--ink-2);
+  font: 600 17px/1.5 var(--font-ar);
+  white-space: nowrap;
+}
+.gt-row small {
+  grid-column: 1;
+  overflow: hidden;
+  color: var(--ink-sub);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gt-pg {
+  grid-area: 1 / 2 / 3;
+  color: var(--ink-sub);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.gt-row.on :is(b, .gt-ar, .gt-pg) {
+  color: var(--accent);
+}
+.gt-recent {
+  display: flex;
+  gap: 8px;
+  margin-inline: -22px;
+  padding: 0 22px 4px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+}
+.gt-recent button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 18px 7px 7px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.gt-recent i {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(var(--fg-rgb), 0.08);
+  font: 600 15px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.gt-recent span {
+  display: grid;
+}
+.gt-recent b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.gt-recent small {
+  color: var(--ink-sub);
+  font-size: 12px;
+}
+.gt-mark-edit {
+  display: flex;
+  gap: 8px;
+  padding: 0 18px 12px;
+}
+.gt-mark-edit .sh-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+}
+.gt-mark-edit button {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink-sub);
+  font: 500 14px var(--font-ui);
+  cursor: pointer;
+}
+
+.ms-all {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 8px;
+}
+.ms {
+  --press-scale: 0.985;
+  position: relative;
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+/* The ring is a layer of its own, so choosing fades it in without repainting the page beside it. */
+.ms::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent);
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+.ms[aria-checked='true']::after {
+  opacity: 1;
+}
+.ms-on {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity 160ms ease,
+    scale 420ms var(--spring-move);
+}
+.ms[aria-checked='true'] .ms-on {
+  opacity: 1;
+  scale: 1;
+}
+.ms-text {
+  display: grid;
+  gap: 8px;
+}
+.ms-text b {
+  font: 600 19px/1.25 var(--font-ui);
+}
+.ms-text span {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.rd .rd-leaf.ms-leaf {
+  display: grid;
+  width: 122px;
+  height: 184px;
+  scale: none;
+}
+.rd .rd-leaf.ms-leaf .qf {
+  --qf-h: 168px;
+}
+.ms-leaf small {
+  align-self: center;
+  color: var(--paper-ink);
+  font-size: 12px;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gt.in,
+  .gt-list {
+    animation: none;
+  }
+  .ms-on,
+  .ms::after,
+  .gt-list summary > svg {
+    transition: none;
+  }
+}

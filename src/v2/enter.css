@@ -44,8 +44,7 @@ html[dir='rtl'] .v2 {
 }
 
 /* Results change with every letter typed: rows that slid each time would never sit still. */
-.v2 .fd-find .sh-list > li,
-.v2 .sh-list.gt-list > li {
+.v2 .fd-find .sh-list > li {
   animation: none !important;
 }
 
