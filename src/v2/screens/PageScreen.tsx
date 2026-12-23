@@ -21,7 +21,7 @@ import { mic, useRecitation } from '../useRecitation'
 import { awayFrom, vowelSlip, voiceMarks } from '../voiceMarks'
 import { replaceHash, replaceQuietly, slid } from '../nav'
 import { usePageTurn } from '../pageTurn'
-import { PauseIcon, PlayIcon, meta, type Player } from './common'
+import { PauseIcon, PlayIcon, meta, plainAr, type Player } from './common'
 import { PAPERS, PAPER_KEY, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
 import { Verses, versesOf } from '../Verses'
 import { TranslationView } from '../TranslationView'
@@ -830,7 +830,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       <i className="edge" aria-hidden="true" />
       <TopPill
         name={name}
-        ar={reader.arabic && firstSurah ? meta(lastSurah ?? firstSurah).name : undefined}
+        ar={reader.arabic && firstSurah ? plainAr(meta(lastSurah ?? firstSurah).name) : undefined}
         sub={sub}
         n={facing && qfN ? `${Math.min(qfN, facing)}–${Math.max(qfN, facing)}` : shownPage}
         open={picker === 'open'}

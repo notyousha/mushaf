@@ -1458,7 +1458,7 @@ a.h-count {
   --paper-edge: #9cb6d3;
 }
 .pg[data-edges='tint'] {
-  background-image: linear-gradient(transparent 55%, var(--paper-edge, transparent));
+  background-image: linear-gradient(transparent 55%, color-mix(in srgb, var(--paper-edge, transparent) 60%, transparent));
 }
 .pg[data-paper='grey'] {
   --paper: #2c2d31;

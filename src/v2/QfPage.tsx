@@ -72,8 +72,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
     // Already fetched, it is drawn in its first frame: a page that came in empty and filled a moment later flashed.
     setData(drawnQf(ed, n) ?? null)
     setFailed(false)
-    widest.current = 0
-    setShort([])
+    // The measures stay: a page drawn in its first frame has them already, and they are taken again with new words.
     readyQf(ed, n).then(
       (d) => live && setData(d),
       () => live && setFailed(true),

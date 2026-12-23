@@ -96,7 +96,7 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -
     jump(d: 1 | -1, go: () => void) {
       const el = root.current
       const here = pages().filter((p) => !p.dataset.side)
-      if (el && here.length && here[0].animate && !calm()) {
+      if (el && here.length && 'animate' in here[0] && !calm()) {
         run.current?.done()
         el.querySelectorAll(':scope > .qf-left').forEach((x) => x.remove())
         const box = document.createElement('div')
