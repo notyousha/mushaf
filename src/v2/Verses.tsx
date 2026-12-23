@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
 import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
 import type { Line } from '../mushaf/data'
 import { arabicDigits } from '../catalog/mosques'
@@ -50,6 +50,7 @@ export const Verses = memo(function Verses({
   text: given,
   onMenu,
   heading,
+  by,
 }: {
   ayahs: VerseAyah[]
   size: number
@@ -66,7 +67,9 @@ export const Verses = memo(function Verses({
   text?: TranslationText | null
   /** Shows each ayah's reference and a menu button above it. `low`: it was tapped in the lower half of the screen. */
   onMenu?: (s: number, a: number, low: boolean) => void
-  heading?: (surah: number) => string
+  heading?: (surah: number) => ReactNode
+  /** The translation's name, shown with each ayah's number under its meaning. */
+  by?: string
 }) {
   const root = useRef<HTMLDivElement>(null)
   const [own, setText] = useState<TranslationText | null>(null)
@@ -108,7 +111,7 @@ export const Verses = memo(function Verses({
       {ayahs.map((x, i) => (
         <section key={`${x.s}:${x.a}`} className={`vs-ayah${(current ? cs === x.s && ca === x.a : ayahNow === `${x.s}:${x.a}`) ? ' on' : ''}`}>
           {heading && x.a === 1 && (i === 0 || ayahs[i - 1].s !== x.s) && <h2 className="vs-surah">{heading(x.s)}</h2>}
-          {onMenu && (
+          {onMenu && !(by && text?.[x.s]?.[x.a - 1]) && (
             <div className="vs-head">
               <span className="vs-ref">
                 {x.s}:{x.a}
@@ -152,6 +155,20 @@ export const Verses = memo(function Verses({
           {text?.[x.s]?.[x.a - 1] && (cue || !(shown && x.w.some(([, k]) => !shown.has(k)))) && (
             <p className="vs-tr" lang={lang} dir="auto">
               {text[x.s][x.a - 1]}
+              {by && (
+                <small className="vs-by" lang="en" dir="ltr">
+                  {x.s}:{x.a} · {by}
+                  {onMenu && (
+                    <button className="vs-more press" aria-label={t('More for ayah {ref}', { ref: `${x.s}:${x.a}` })} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onClick={(e) => onMenu(x.s, x.a, e.currentTarget.getBoundingClientRect().top > innerHeight * 0.5)}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="5" cy="12" r="1.8" />
+                        <circle cx="12" cy="12" r="1.8" />
+                        <circle cx="19" cy="12" r="1.8" />
+                      </svg>
+                    </button>
+                  )}
+                </small>
+              )}
             </p>
           )}
         </section>

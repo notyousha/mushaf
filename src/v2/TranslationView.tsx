@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { hizbOfPage, juzOfPage } from '../mushaf/divisions'
 import type { Layout } from '../mushaf/data'
 import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
@@ -24,6 +24,7 @@ export const TranslationView = memo(function TranslationView({
   onPage,
   onMenu,
   heading,
+  draw,
 }: {
   layout: Layout
   /** The page to be at: follows the reader's own scrolling, or sends them somewhere. */
@@ -36,7 +37,9 @@ export const TranslationView = memo(function TranslationView({
   ayahNow: string | null
   onPage: (page: number) => void
   onMenu: (s: number, a: number, low: boolean) => void
-  heading: (surah: number) => string
+  heading: (surah: number) => ReactNode
+  /** Draws a page itself (word by word), in place of ayahs with their translation. */
+  draw?: (page: number, current: string | null) => ReactNode
 }) {
   const root = useRef<HTMLDivElement>(null)
   const [span, setSpan] = useState<[number, number]>([clamp(page - 1), clamp(page + 1)])
@@ -47,6 +50,8 @@ export const TranslationView = memo(function TranslationView({
   // The height before pages joined above, so the ayah being read does not move.
   const before = useRef<number | null>(null)
   const box = () => root.current?.parentElement as HTMLElement
+  /** Where a page's top belongs: below the glass bar the text runs under. */
+  const topOf = (b: HTMLElement) => b.getBoundingClientRect().top + (parseFloat(getComputedStyle(b).paddingTop) || 0)
   const following = useRef(false)
   following.current = !!(current || ayahNow)
 
@@ -67,7 +72,7 @@ export const TranslationView = memo(function TranslationView({
     if (goTo.current !== null) {
       const el = root.current?.querySelector<HTMLElement>(`[data-page="${goTo.current}"]`)
       if (!el) return
-      b.scrollTop += el.getBoundingClientRect().top - b.getBoundingClientRect().top - (goTo.current === 1 ? 40 : 4)
+      b.scrollTop += el.getBoundingClientRect().top - topOf(b)
       mine.current = goTo.current
       goTo.current = null
     } else if (before.current !== null) b.scrollTop += b.scrollHeight - before.current
@@ -81,7 +86,7 @@ export const TranslationView = memo(function TranslationView({
       if (hand.current || following.current || !mine.current) return
       const b = box()
       const el = root.current?.querySelector<HTMLElement>(`[data-page="${mine.current}"]`)
-      if (el) b.scrollTop += el.getBoundingClientRect().top - b.getBoundingClientRect().top - (mine.current === 1 ? 40 : 4)
+      if (el) b.scrollTop += el.getBoundingClientRect().top - topOf(b)
     })
     o.observe(root.current!)
     return () => o.disconnect()
@@ -129,6 +134,7 @@ export const TranslationView = memo(function TranslationView({
   const load = useCallback(() => {
     let live = true
     setMissing(false)
+    if (!meaning) return
     void loadTranslation(meaning).then((x) => {
       if (!live) return
       setText(x)
@@ -145,7 +151,7 @@ export const TranslationView = memo(function TranslationView({
     return () => removeEventListener('online', load)
   }, [missing, load])
 
-  const who = translationById(meaning)
+  const who = meaning ? translationById(meaning) : undefined
   const pages = useMemo(() => Array.from({ length: span[1] - span[0] + 1 }, (_, i) => span[0] + i), [span])
   return (
     <div className="tv" ref={root} tabIndex={-1}>
@@ -159,7 +165,7 @@ export const TranslationView = memo(function TranslationView({
       )}
       {pages.map((p) => (
         <div key={p} data-page={p} className="tv-page">
-          <PageAyahs
+          {draw ? draw(p, current) : <PageAyahs
             layout={layout}
             page={p}
             size={size}
@@ -170,12 +176,12 @@ export const TranslationView = memo(function TranslationView({
             ayahNow={ayahNow}
             onMenu={onMenu}
             heading={heading}
-          />
+            by={who?.name}
+          />}
           <p className="tv-foot">
             <b>{t('Page {n}', { n: p })}</b>
             <span>
               {t('Juz {n}', { n: juzOfPage(p) })} · {t('Hizb {n}', { n: hizbOfPage(p) })}
-              {who ? ` · ${who.name}` : ''}
             </span>
           </p>
         </div>
@@ -185,7 +191,7 @@ export const TranslationView = memo(function TranslationView({
 })
 
 const PageAyahs = memo(
-  function PageAyahs({ layout, page, current, ayahNow, ...rest }: { layout: Layout; page: number; size: number; meaning: string; text: TranslationText | null; current: string | null; ayahNow: string | null; onMenu: (s: number, a: number, low: boolean) => void; heading: (n: number) => string }) {
+  function PageAyahs({ layout, page, current, ayahNow, ...rest }: { layout: Layout; page: number; size: number; meaning: string; text: TranslationText | null; current: string | null; ayahNow: string | null; onMenu: (s: number, a: number, low: boolean) => void; heading: (n: number) => ReactNode; by?: string }) {
     const ayahs = useMemo(() => versesOf(layout.pages[page - 1]), [layout, page])
     const here = (k: string | null) => (k && ayahs.some((x) => k === `${x.s}:${x.a}` || k.startsWith(`${x.s}:${x.a}:`)) ? k : null)
     return <Verses ayahs={ayahs} current={here(current)} ayahNow={here(ayahNow)} {...rest} />

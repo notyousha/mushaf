@@ -3,21 +3,12 @@
  * below it. Nothing floats over the text; what a reader opens (a mistake, the display panel) is the only thing that may.
  */
 .rd {
-  --rd-foot: calc(env(safe-area-inset-bottom) + 10px);
   height: calc(100dvh - var(--native-bottom, 0px));
   min-height: 0;
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   overflow: hidden;
-  padding-bottom: var(--rd-foot);
   box-sizing: border-box;
-}
-/* Reading keeps the tab bar (owner, 10 December 2026): the page ends where the bar begins. */
-.rd.pg-mode-read {
-  --rd-foot: calc(env(safe-area-inset-bottom) + 24px + var(--dock-h, 66px));
-}
-html.is-native .rd.pg-mode-read {
-  --rd-foot: 8px;
 }
 
 /* The row above. An installed iPhone app softens what lies just under the clock, so there it sits a little lower. */
@@ -41,15 +32,9 @@ html.is-native .rd.pg-mode-read {
   color: var(--paper-ink);
   transition: opacity 220ms ease, translate var(--dur-sheet) var(--spring-sheet), visibility 0s;
 }
-.rd-acts {
-  display: flex;
-}
 /* Both sides as wide, so the title is centred on the page. */
 .pg-mode-read .rd-top {
   grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
-}
-.pg-mode-read .rd-acts {
-  justify-self: end;
 }
 .rd-ico {
   position: relative;
@@ -69,43 +54,6 @@ html.is-native .rd.pg-mode-read {
 .rd-ico[aria-pressed='true'] {
   background: color-mix(in srgb, var(--paper-ink) 10%, transparent);
 }
-.rd-title {
-  display: grid;
-  justify-items: center;
-  min-width: 0;
-  min-height: 44px;
-  align-content: center;
-  gap: 2px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 14px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.rd-title b {
-  font: 600 16px/1.2 var(--font-ui);
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.rd-title span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  font: 400 13px/1.2 var(--font-ui);
-  color: var(--paper-ink-2);
-}
-.rd-title.back b {
-  color: var(--accent-ink, var(--paper-ink));
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .is-bare .rd-top {
   opacity: 0;
   visibility: hidden;
@@ -114,7 +62,6 @@ html.is-native .rd.pg-mode-read {
 }
 
 /* Read, Recite, Hifz, Exam: one control in the same place on all four */
-.rd .rm-seg,
 .ex .rm-seg {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -126,7 +73,6 @@ html.is-native .rd.pg-mode-read {
   color: inherit;
   background: color-mix(in srgb, var(--paper-ink, var(--ink)) 8%, transparent);
 }
-.rd .rm-seg a,
 .ex .rm-seg a {
   display: grid;
   place-items: center;
@@ -136,7 +82,6 @@ html.is-native .rd.pg-mode-read {
   opacity: 1;
   color: var(--paper-ink-2, var(--ink-sub));
 }
-.rd .rm-seg a.on,
 .ex .rm-seg a.on {
   background: var(--paper, var(--bg));
   color: var(--paper-ink, var(--ink));
@@ -347,15 +292,6 @@ html.is-native .rd.pg-mode-read {
   text-underline-offset: 4px;
   cursor: pointer;
 }
-.rd-tv.on {
-  background: color-mix(in srgb, var(--paper-ink) 13%, transparent);
-}
-.rd-two.three {
-  grid-template-columns: 1fr 1fr 1fr;
-}
-.rd-two.three button {
-  font-size: 14px;
-}
 
 /* The row below: Recite and Hifz */
 .rd-foot {
@@ -387,32 +323,6 @@ html.is-native .rd.pg-mode-read {
 .rd-info > p.warn {
   color: var(--mistake);
 }
-.rd-place {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 600 14px var(--font-ui);
-  text-align: left;
-  cursor: pointer;
-}
-.rd-place span {
-  font-weight: 400;
-  color: var(--paper-ink-2);
-}
-.rd-count {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-  color: var(--paper-ink-2);
-}
-.rd-count b {
-  font-weight: 600;
-  color: var(--paper-ink);
-}
-.rd-count.has b {
-  color: var(--mistake);
-}
 .rd-ctl {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -429,34 +339,7 @@ html.is-native .rd.pg-mode-read {
 .rd-ctl .listen-pill {
   width: 136px;
 }
-.rd-btn {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 24px;
-  color: inherit;
-  background: color-mix(in srgb, var(--paper-ink) 9%, transparent);
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-touch-callout: none;
-  user-select: none;
-}
-.rd-btn:disabled {
-  cursor: default;
-  opacity: 0.4;
-}
-.rd-btn.on {
-  color: var(--paper);
-  background: var(--paper-ink);
-}
 @media (max-width: 340px) {
-  .rd-btn {
-    width: 44px;
-    height: 44px;
-  }
   .rd-ctl > div {
     gap: 4px;
   }
@@ -467,7 +350,6 @@ html.is-native .rd.pg-mode-read {
 
 /* What is opened over the page: solid, readable, and on the half away from the word it is about */
 .rd .pg-why.pglass,
-.rd .pg-pop.pglass,
 .rd-card {
   background: var(--paper);
   color: var(--paper-ink);
@@ -480,56 +362,7 @@ html.is-native .rd.pg-mode-read {
 }
 .rd .pg-why.high {
   bottom: auto;
-  top: calc(env(safe-area-inset-top) + 58px);
-}
-.rd .pg-pop {
-  bottom: auto;
-  top: calc(env(safe-area-inset-top) + 54px);
-  max-height: calc(100dvh - env(safe-area-inset-top) - 80px);
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior-x: none;
-  transform-origin: 85% 0;
-}
-.rd-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  font: 500 15px var(--font-ui);
-}
-.rd-row select {
-  max-width: 58%;
-  height: 40px;
-  padding: 0 10px;
-  border: 1px solid color-mix(in srgb, var(--paper-ink) 25%, transparent);
-  border-radius: 12px;
-  background: transparent;
-  color: inherit;
-  font: 400 16px var(--font-ui);
-}
-.rd-two {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  padding: 3px;
-  margin-bottom: 8px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--paper-ink) 8%, transparent);
-}
-.rd-two button {
-  height: 42px;
-  border: 0;
-  border-radius: 11px;
-  background: none;
-  color: inherit;
-  font: 500 15px var(--font-ui);
-  cursor: pointer;
-}
-.rd-two button[aria-pressed='true'] {
-  background: var(--paper);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  top: calc(var(--rd-head) + 8px);
 }
 .rd-switch {
   flex: none;
@@ -572,7 +405,7 @@ html.is-native .rd.pg-mode-read {
   z-index: 7;
   left: 14px;
   right: 14px;
-  bottom: calc(var(--rd-foot) + 116px);
+  bottom: calc(var(--rd-foot) + 12px);
   max-width: 440px;
   margin: 0 auto;
   padding: 18px;
@@ -626,9 +459,6 @@ html.is-native .rd.pg-mode-read {
 
 /* A phone on its side: fifteen lines in 200 px cannot be read, so the page keeps a readable height and scrolls. */
 @media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
-  .rd.pg-mode-read {
-    --rd-foot: calc(env(safe-area-inset-bottom) + 8px);
-  }
   .rd .qf {
     --qf-h: max(100cqh, 540px);
   }

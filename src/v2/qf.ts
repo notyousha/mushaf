@@ -109,11 +109,52 @@ export function loadQf(ed: Edition, n: number): Promise<QfPage> {
   return p
 }
 
+/** Fetches a page's words and its letters before it is turned to, so it is there the moment it is. */
+export async function readyQf(ed: Edition, n: number): Promise<void> {
+  if (n < 1 || n > PAGES[ed]) return
+  const p = await loadQf(ed, n)
+  await document.fonts.load(`40px '${familyOf(ed, n)}'`, p.rows.flatMap((r) => (r.kind === 'words' ? r.words.map((w) => w.g) : [])).join(''))
+}
+
 /** The words of 1:1, to draw every bismillah in the page's own hand. */
 export async function bismillahOf(ed: Edition): Promise<QfWord[]> {
   const p = await loadQf(ed, 1)
   for (const r of p.rows) if (r.kind === 'words' && r.words.some((w) => w.k?.startsWith('1:1:'))) return r.words.filter((w) => w.k?.startsWith('1:1:'))
   return []
+}
+
+/** One word with its meaning. No key: the ayah's end. */
+export type GlossWord = { s: number; a: number; k?: string; g: string; t: string; m: string; lang: string }
+const glosses = new Map<string, Promise<GlossWord[]>>()
+/** A King Fahd page's words with the meaning of each: in English, Urdu, French or Hindi, whichever the menus are in. */
+export function loadWords(n: number, lang: string): Promise<GlossWord[]> {
+  const l = lang === 'ar' ? 'en' : lang
+  const id = `${l}/${n}`
+  let p = glosses.get(id)
+  if (!p) {
+    p = (async () => {
+      const out: GlossWord[] = []
+      for (let at = 1; at; ) {
+        const r = await fetch(`${API}/verses/by_page/${n}?words=true&word_fields=code_v2,text_uthmani&word_translation_language=${l}&per_page=50&page=${at}&mushaf=${MUSHAF.v4}`, SOON())
+        if (!r.ok) throw new Error(`words ${n}: ${r.status}`)
+        const d = (await r.json()) as { verses: { verse_key: string; words: (ApiWord & { translation?: { text?: string | null; language_name?: string } })[] }[]; pagination: { next_page: number | null } }
+        for (const v of d.verses) {
+          const [s, a] = v.verse_key.split(':').map(Number)
+          for (const w of v.words) {
+            const isWord = w.char_type_name === 'word' && !/^[٠-٩]+$/.test(w.text_uthmani ?? '')
+            // A meaning not translated yet comes in English: it says so itself.
+            out.push({ s, a, ...(isWord && { k: `${v.verse_key}:${w.position}` }), g: w.code_v2 ?? '', t: isWord ? (w.text_uthmani ?? '') : '', m: isWord ? (w.translation?.text ?? '') : '', lang: w.translation?.language_name === 'english' ? 'en' : l })
+          }
+        }
+        at = d.pagination.next_page ?? 0
+      }
+      if (!out.length) throw new Error(`words ${n}: empty`)
+      return out
+    })()
+    p.catch(() => glosses.delete(id))
+    glosses.set(id, p)
+  }
+  return p
 }
 
 // Fonts: one face per page for V4 (each page's glyphs are its own), one for IndoPak, one for surah names.
@@ -141,13 +182,15 @@ export function namesFont() {
 
 /**
  * The V4 fonts carry six palettes: tajweed light, dark, sepia (0-2) and plain light, dark, sepia (3-5).
- * Entries 0-9 and 13-15 are the letters (1-9 hold the tajweed colours), 10-12 the ayah medallion.
+ * Entries 0-9, 13 and 15 are the letters (1-9 hold the tajweed colours), 10-12 the ayah medallion. Entry 14 is only
+ * ever a ring drawn round a sign that a tajweed rule changes (all 604 fonts looked at): a key we do not print, so it
+ * stayed on the page as an empty box (2:2, the owner, 23 December). It is not drawn.
  * The letters take the paper's ink; plain also inks the medallion, as in a printed page.
  */
 export function paletteOf(n: number, tajweed: boolean, tone: 'light' | 'dark' | 'sepia', ink: string, bg: string) {
   const base = (tajweed ? 0 : 3) + (tone === 'dark' ? 1 : tone === 'sepia' ? 2 : 0)
-  const letters = tajweed ? [0, 13, 14] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15]
-  const over = [...letters.map((i) => `${i} ${ink}`), ...(tajweed ? [] : [`10 ${ink}`, `11 ${ink}`, `12 ${bg}`])].join(',')
+  const letters = tajweed ? [0, 13] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 15]
+  const over = [...letters.map((i) => `${i} ${ink}`), '14 rgba(0,0,0,0)', ...(tajweed ? [] : [`10 ${ink}`, `11 ${ink}`, `12 ${bg}`])].join(',')
   const name = `--qf4-${n}-${base}-${ink.slice(1)}-${bg.slice(1)}`
   css(name, `@font-palette-values ${name}{font-family:'qf4-${n}';base-palette:${base};override-colors:${over}}`)
   return name

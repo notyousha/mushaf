@@ -171,7 +171,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
           </span>
           <div className="st-dots seven" role="radiogroup" aria-labelledby="st-paper">
             <button role="radio" aria-checked={paper === 'auto'} onClick={() => pickPaper('auto')}>
-              <i style={{ background: 'linear-gradient(115deg, #f5efe4 50%, #17181b 50%)' }} />
+              <i style={{ background: 'linear-gradient(115deg, #f7f5f0 50%, #000 50%)' }} />
               {t('Auto')}
             </button>
             {PAPERS.map((x) => (

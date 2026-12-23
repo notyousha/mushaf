@@ -130,18 +130,17 @@ async function run(name, browserType, device, pages = PAGES) {
     if (id.startsWith('v2-salah')) await page.waitForSelector('.sh-surah', { timeout: 15000 }).catch(() => {})
     if (id === 'v2-salah-cal') await page.click('text=Find a date').then(() => page.waitForSelector('.sl-day:not([disabled])', { timeout: 15000 })).catch(() => {})
 if (id === 'v2-settings') await page.screenshot({ path: `${OUT}/${name}-${id}-full.png`, fullPage: true })
-    if (id === 'v2-verses') await page.click('.rd-ico[aria-expanded]').then(() => page.click('text=Large ayahs')).then(() => page.mouse.click(200, 560)).then(() => page.waitForTimeout(900)).catch(() => {})
     if (id.startsWith('v2-translation')) {
-      await page.click('.rd-tv[aria-pressed="false"]', { timeout: 3000 }).catch(() => {}).then(() => page.waitForSelector('.vs-tr', { timeout: 15000 })).then(() => page.waitForTimeout(900)).catch(() => {})
+      await page.click('[aria-label^="View: Reading"]', { timeout: 3000 }).catch(() => {}).then(() => page.waitForSelector('.vs-tr', { timeout: 15000 })).then(() => page.waitForTimeout(900)).catch(() => {})
       if (id.endsWith('-menu')) await page.locator('[data-page="10"] .vs-more').first().click().then(() => page.waitForTimeout(700)).catch(() => {})
     }
     if (id === 'v2-reciter-bio-open') await page.click('.rc-bio-toggle').then(() => page.waitForTimeout(700)).catch(() => {})
     if (id.startsWith('v2-exam')) await page.click('.ex .rd-main').then(() => page.waitForTimeout(900)).catch(() => {})
     if (id === 'v2-exam-answer') await page.click('text=Show answer').then(() => page.click('text=Stumbled')).then(() => page.waitForTimeout(900)).catch(() => {})
     if (id === 'v2-hifz-line') await page.click('[aria-label="Show the next line"]', { clickCount: 3 }).then(() => page.waitForTimeout(900)).catch(() => {})
-    if (id === 'v2-recite-pop') await page.click('.rd-ico[aria-expanded]').then(() => page.waitForTimeout(700)).catch(() => {})
+    if (id === 'v2-recite-pop') await page.click('[aria-label="Reading settings"]').then(() => page.waitForTimeout(700)).catch(() => {})
     if (id === 'v2-sweep') await page.click('.th-btn').then(() => page.waitForTimeout(480)).catch(() => {})
-    if (id === 'v2-mushaf-gold') await page.click('.rd-ico[aria-expanded]').then(() => page.waitForTimeout(700)).catch(() => {})
+    if (id === 'v2-mushaf-gold') await page.click('[aria-label="Reading settings"]').then(() => page.waitForTimeout(700)).catch(() => {})
     if (id.startsWith('v2-search')) {
       await page.fill('.sh-input', id === 'v2-search' ? 'sudais 2019' : id === 'v2-search-isha' ? 'isha' : 'mulk 2019')
       await page.waitForTimeout(400)

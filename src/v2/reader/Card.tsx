@@ -1,0 +1,196 @@
+import { useState, type ReactNode } from 'react'
+import { TRANSLATIONS } from '../../mushaf/translations'
+import { GlassRange } from '../GlassRange'
+import { Lens, LensOn } from '../Lens'
+import { SCRIPTS, setScript, useScript } from '../qf'
+import { PAPERS, VERSE_SIZES, setReader, useReader, type PaperId } from '../readerPrefs'
+import { t } from '../words'
+import { Icon, RdGlass } from './Bars'
+
+type Sub = 'theme' | 'marks' | 'screen'
+/** Switches of the card: the label says it, the knob shows it. */
+function Row({ id, label, on, set }: { id: string; label: string; on: boolean; set: (on: boolean) => void }) {
+  return (
+    <div className="rc-row">
+      <span id={id}>{label}</span>
+      <button className="rd-switch" role="switch" aria-checked={on} aria-labelledby={id} onClick={() => set(!on)} />
+    </div>
+  )
+}
+
+/** How the page looks and what it is for: the reader's one panel, over the bar it opens from. */
+export function Card({
+  word,
+  paper,
+  auto,
+  setPaper,
+  meaning,
+  colours,
+  setColours,
+  hifz,
+  setHifz,
+  closing,
+  onStartOver,
+  onClose,
+  onGone,
+}: {
+  /** A word of the Quran to show each paper with, from the page's own text. */
+  word: string
+  paper: PaperId
+  auto: boolean
+  setPaper: (p: PaperId | 'auto') => void
+  meaning: string
+  colours: boolean
+  setColours: (on: boolean) => void
+  hifz: boolean
+  setHifz: (on: boolean) => void
+  closing: boolean
+  /** Only while something on this page has been recited. */
+  onStartOver?: () => void
+  onClose: () => void
+  onGone: () => void
+}) {
+  const reader = useReader()
+  const script = useScript()
+  const [sub, setSub] = useState<Sub | null>(null)
+  const view = reader.view === 'verses' ? 'page' : reader.view
+  // On the printed page the first step is the print itself, sized to the screen; past it the ayahs are set large.
+  const steps = view === 'page' ? [0, ...VERSE_SIZES] : VERSE_SIZES
+  const at = view === 'page' && reader.view === 'page' ? 0 : Math.max(0, steps.indexOf(reader.verseSize))
+  const size = (n: number) => (view === 'page' ? setReader(n ? { view: 'verses', verseSize: steps[n] } : { view: 'page' }) : setReader({ verseSize: steps[n] }))
+  const swatch = (id: PaperId | 'more', body: ReactNode, label: string) => {
+    const p = PAPERS.find((x) => x.id === id)
+    return (
+      <button className="rc-theme press" aria-pressed={id !== 'more' && paper === id} aria-label={label} style={p && { background: p.bg, color: p.ink }} onClick={() => (id === 'more' ? setSub('theme') : setPaper(id))}>
+        {body}
+      </button>
+    )
+  }
+  const head = (title: string) => (
+    <div className="rc-head">
+      <RdGlass round className="rc-x">
+        <button onClick={() => setSub(null)} aria-label={t('Back')}>
+          {Icon.back}
+        </button>
+      </RdGlass>
+      <b>{title}</b>
+      <span />
+    </div>
+  )
+  return (
+    <div className={`rd-card2${closing ? ' closing' : ''}`} role="dialog" aria-label={t('Reading settings')} onAnimationEnd={(e) => closing && e.target === e.currentTarget && onGone()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+      {sub === null && (
+        <div className="rc-page" key="main">
+          <div className="rc-top">
+            <div className="rc-seg" data-glass-host="" role="tablist" aria-label={t('View')}>
+              <Lens value={view} />
+              {(['page', 'translation', 'words'] as const).map((v) => (
+                <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setReader({ view: v })}>
+                  {view === v && <LensOn />}
+                  {t(v === 'page' ? 'Reading' : v === 'translation' ? 'Translation' : 'Words')}
+                </button>
+              ))}
+            </div>
+            <RdGlass round className="rc-x">
+              <button onClick={onClose} aria-label={t('Close')}>
+                {Icon.close}
+              </button>
+            </RdGlass>
+          </div>
+          <h3>{t('Theme')}</h3>
+          <div className="rc-themes" role="group" aria-label={t('Page colour')}>
+            {swatch('cream', <span dir="rtl" lang="ar">{word}</span>, t('Cream'))}
+            {swatch('black', <span dir="rtl" lang="ar">{word}</span>, t('Black'))}
+            {swatch('more', <i aria-hidden="true">+</i>, t('More colours'))}
+          </div>
+          <h3>{t('Text Size')}</h3>
+          <div className="rc-size">
+            <GlassRange
+              label={t('Text Size')}
+              text={view === 'page' && !at ? t('Printed page') : t('{n} of {of}', { n: at + 1, of: steps.length })}
+              value={at}
+              max={steps.length - 1}
+              onChange={size}
+              before={<span aria-hidden="true">ع</span>}
+              after={<span className="big" aria-hidden="true">ع</span>}
+            />
+          </div>
+          <div className="rc-list">
+            <button className="rc-row press" onClick={() => setSub('marks')}>
+              {t('Mistakes and Tajweed')} {Icon.on}
+            </button>
+            <button className="rc-row press" onClick={() => setSub('screen')}>
+              {t('Reading and Screen')} {Icon.on}
+            </button>
+            <Row id="rc-hifz" label={t('Memorisation Mode')} on={hifz} set={setHifz} />
+          </div>
+          {onStartOver && (
+            <button className="rc-over press" onClick={onStartOver}>
+              {t('Start this page over')}
+            </button>
+          )}
+        </div>
+      )}
+      {sub === 'theme' && (
+        <div className="rc-page in" key="theme">
+          {head(t('Theme'))}
+          <div className="rc-themes all" role="group" aria-label={t('Page colour')}>
+            {PAPERS.map((p) => (
+              <div key={p.id}>
+                {swatch(p.id, <span dir="rtl" lang="ar">{word}</span>, t(p.label))}
+                <small aria-hidden="true">{t(p.label)}</small>
+              </div>
+            ))}
+          </div>
+          <div className="rc-list">
+            <Row id="rc-auto" label={t('Follow light and dark')} on={auto} set={(on) => setPaper(on ? 'auto' : paper)} />
+          </div>
+        </div>
+      )}
+      {sub === 'marks' && (
+        <div className="rc-page in" key="marks">
+          {head(t('Mistakes and Tajweed'))}
+          <div className="rc-list">
+            <Row id="rc-taj" label={t('Tajweed colours')} on={script === 'tajweed'} set={(on) => setScript(on ? 'tajweed' : 'kfgqpc')} />
+            <Row id="rc-mis" label={t('Colour mistakes on the page')} on={colours} set={setColours} />
+          </div>
+          <div className="rc-list">
+            <a className="rc-row press" href="#/2/challenge">
+              {t('Exam')} {Icon.on}
+            </a>
+          </div>
+        </div>
+      )}
+      {sub === 'screen' && (
+        <div className="rc-page in" key="screen">
+          {head(t('Reading and Screen'))}
+          <div className="rc-list">
+            <label className="rc-row">
+              {t('Script')}
+              <select value={script} onChange={(e) => setScript(e.target.value as (typeof SCRIPTS)[number]['id'])}>
+                {SCRIPTS.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {t(x.label)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="rc-row">
+              {t('Translation')}
+              <select value={meaning} onChange={(e) => setReader({ meaning: e.target.value })}>
+                {TRANSLATIONS.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Row id="rc-band" label={t('Ornate surah names')} on={reader.band} set={(band) => setReader({ band })} />
+            <Row id="rc-focus" label={t('Dim all but the line being read')} on={reader.focus} set={(focus) => setReader({ focus })} />
+          </div>
+          <p className="rc-note">{t('Quran fonts, page data and word meanings are provided by the Quran Foundation.')}</p>
+        </div>
+      )}
+    </div>
+  )
+}

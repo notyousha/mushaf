@@ -22,6 +22,8 @@ type Props = {
   shown?: Set<string> | null
   onWord?: (key: string) => void
   onFail: () => void
+  /** The surah's name in its ornate band; false: plain. */
+  band?: boolean
   /** Waiting out of sight beside the page shown (pageTurn.ts): 1 the next, -1 the previous. */
   side?: 1 | -1
 }
@@ -29,7 +31,7 @@ type Props = {
 const NO_MARKS: Record<string, Mark> = {}
 /* The mark colours of tokens.css (light and gold paper) and shell.css .pg-dim (dark), as palette colours:
    CSS colour cannot reach the V4 colour glyphs. Keep in step with those tokens. */
-const MARK_INK: Record<'light' | 'dark', Record<Exclude<Mark, 'next'>, string>> = {
+export const MARK_INK: Record<'light' | 'dark', Record<Exclude<Mark, 'next'>, string>> = {
   light: { mistake: '#c62828', harakat: '#8a6400', tajweed: '#b86a00', unsure: '#9a938a' },
   dark: { mistake: '#ff6f61', harakat: '#ffd23f', tajweed: '#f2a43a', unsure: '#8f8b84' },
 }
@@ -38,7 +40,7 @@ const MARK_INK: Record<'light' | 'dark', Record<Exclude<Mark, 'next'>, string>> 
  * One printed page, whole on the screen: fifteen lines spread over the height available, the type sized
  * so the longest line fills the width, every line justified as printed. Never scrolls.
  */
-export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, current = null, ayahNow = null, trail = null, marks = NO_MARKS, shown = null, onWord, onFail, side }: Props) {
+export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, current = null, ayahNow = null, trail = null, marks = NO_MARKS, shown = null, onWord, onFail, side, band = true }: Props) {
   const [data, setData] = useState<{ page: Page; bism: QfWord[] } | null>(null)
   const [failed, setFailed] = useState(false)
   // Said once it is the page shown: a neighbour that cannot load says nothing, and one brought in does not load again.
@@ -74,7 +76,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
       const sample = (ws: QfWord[]) => ws.map((w) => w.g).join('')
       const loads = [document.fonts.load(`40px '${familyOf(ed, n)}'`, sample(page.rows.flatMap((r) => (r.kind === 'words' ? r.words : []))))]
       if (needs) loads.push(document.fonts.load(`40px '${familyOf(ed, 1)}'`, sample(bism)))
-      if (page.rows.some((r) => r.kind === 'name')) loads.push(document.fonts.load(`40px '${namesFont()}'`, '001'))
+      if (page.rows.some((r) => r.kind === 'name')) loads.push(document.fonts.load(`40px '${namesFont()}'`, 'surah001'))
       const faces = await Promise.all(loads)
       if (faces.some((f) => !f.length)) throw new Error('font did not load')
       if (live) setData({ page, bism })
@@ -204,15 +206,17 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
         if (r.kind === 'blank') return <div key={i} className="qf-row" />
         if (r.kind === 'name')
           return (
-            <div key={i} className="qf-row rp-header qf-name">
-              <span style={{ fontFamily: `'${namesFont()}'` }} aria-label={`Surah ${r.surah}`}>
-                {String(r.surah).padStart(3, '0')}
+            <div key={i} className={`qf-row rp-header qf-name${band ? '' : ' plain'}`}>
+              {/* The font's own drawings: the word surah, and this one's name. */}
+              <span style={{ fontFamily: `'${namesFont()}'` }} role="img" aria-label={`Surah ${r.surah}`}>
+                <i>surah</i>
+                <i>{String(r.surah).padStart(3, '0')}</i>
               </span>
             </div>
           )
         if (r.kind === 'bismillah')
           return (
-            <div key={i} className="qf-row qf-line qf-centre" style={fam(1)} aria-hidden="true">
+            <div key={i} className="qf-row qf-line qf-bism" style={fam(1)} aria-hidden="true">
               {data.bism.map((w, j) => (
                 <span key={j}>{w.g}</span>
               ))}

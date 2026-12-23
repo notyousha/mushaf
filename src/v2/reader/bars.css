@@ -1,0 +1,857 @@
+/*
+ * The reader's own glass: one bar above the page, one below, and what opens from them. Measured from the owner's
+ * samples (23 December): bars 16 from the sides, 55 and 48 high, the settings card 25 from the sides, 11 above its bar.
+ */
+.rd {
+  --bar: 48px;
+  --rd-foot: calc(env(safe-area-inset-bottom) + var(--bar) + 10px);
+  --rd-head: calc(env(safe-area-inset-top) + 4px + 55px);
+  --chip: color-mix(in srgb, var(--paper-ink) 9%, transparent);
+  --bright: #fff;
+}
+.rd.pg-dim,
+.rd.pg-night {
+  --bright: #4a4a4f;
+}
+.v2 .rd.pg .g.rd-g.rd-g {
+  --g-tint: rgba(255, 255, 255, 0.58);
+  color: var(--paper-ink);
+  box-shadow: 0 10px 30px rgba(50, 40, 20, 0.13), 0 1px 3px rgba(50, 40, 20, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+}
+.v2 .rd.pg .g.rd-g.rd-g.g-C {
+  --g-tint: #fff;
+}
+.v2 .rd.pg .g.rd-g.rd-g::before {
+  background: linear-gradient(140deg, #fff, rgba(255, 255, 255, 0.35) 35%, rgba(110, 100, 80, 0.12) 70%, rgba(110, 100, 80, 0.24));
+}
+.v2 .rd.pg:is(.pg-dim, .pg-night) .g.rd-g.rd-g {
+  --g-tint: rgba(46, 46, 50, 0.62);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+.v2 .rd.pg:is(.pg-dim, .pg-night) .g.rd-g.rd-g.g-C {
+  --g-tint: #232326;
+}
+.v2 .rd.pg:is(.pg-dim, .pg-night) .g.rd-g.rd-g::before {
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.08) 35%, rgba(255, 255, 255, 0.03) 70%, rgba(255, 255, 255, 0.2));
+}
+.rd-g :is(button, a) {
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.rd-round {
+  flex: none;
+  width: var(--bar);
+  height: var(--bar);
+}
+.rd-round > :is(button, a) {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* Above. Scoped: the Exam keeps its own header. */
+.rd > .rd-top {
+  position: relative;
+  display: block;
+  z-index: 5;
+  grid-area: 1 / 1;
+  width: 100%;
+  max-width: 592px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 4px) 16px 0;
+  box-sizing: border-box;
+  transition: opacity 220ms ease, translate var(--dur-sheet) var(--spring-sheet), visibility 0s;
+}
+.rd-pill {
+  height: 55px;
+}
+.rd-where {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  padding: 0 21px;
+  border-radius: inherit;
+  text-align: start;
+}
+.rd-where > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.rd-where b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 17px/1.2 var(--font-ui);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.rd-where b svg {
+  flex: none;
+  transition: rotate 380ms var(--spring-move);
+}
+.rd-where b svg.up {
+  rotate: 180deg;
+}
+.rd-where small {
+  overflow: hidden;
+  font: 400 13px/1.25 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--paper-ink-2);
+}
+.rd-where small.has {
+  color: var(--mistake);
+}
+.rd-where > i {
+  flex: none;
+  font: 600 17px/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Below */
+.rd-bar {
+  position: relative;
+  z-index: 5;
+  grid-area: 3 / 1;
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  padding: 6px 16px calc(env(safe-area-inset-bottom) + 4px);
+  transition: opacity 220ms ease, translate var(--dur-sheet) var(--spring-sheet), visibility 0s;
+}
+.rd-tools {
+  display: flex;
+  align-items: center;
+  width: 236px;
+  height: var(--bar);
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+.rd-tools > button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 40px;
+  padding: 0;
+  border-radius: 20px;
+  transition: background-color 220ms ease, scale var(--dur-press) var(--spring-press);
+}
+.rd-tools > button > span {
+  display: grid;
+  animation: rd-swap 320ms var(--spring-move) both;
+}
+@keyframes rd-swap {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.rd-tools > button.on {
+  background: var(--chip);
+}
+.rd-tools > .rd-recite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1;
+  font: 500 17px var(--font-ui);
+  letter-spacing: -0.01em;
+}
+.rd-recite.busy svg {
+  animation: rd-breathe 900ms ease-in-out infinite alternate;
+}
+@keyframes rd-breathe {
+  to {
+    opacity: 0.3;
+  }
+}
+.rd-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  translate: -50% 0;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 40px));
+  border-radius: 22px !important;
+  font: 500 14px/1.4 var(--font-ui);
+  text-align: center;
+  text-wrap: balance;
+  animation: rd-rise 420ms var(--spring-move) both;
+}
+.rd-toast > button {
+  min-height: 44px;
+  padding: 0 20px;
+  font: 600 15px var(--font-ui);
+}
+.rd-toast:not(:has(button)) {
+  padding: 11px 18px;
+}
+.v2 .rd.pg .g.rd-g.rd-toast.warn {
+  color: var(--mistake);
+}
+@keyframes rd-rise {
+  from {
+    opacity: 0;
+    translate: -50% 14px;
+  }
+}
+/* While the voice is followed there is one thing to press: stop. The voice's own colours run round its edge. */
+.rd-bar .listen-pill {
+  width: 126px;
+  height: var(--bar);
+  overflow: visible;
+  background: transparent;
+  animation: rd-pill 460ms var(--spring-move) both;
+}
+@keyframes rd-pill {
+  from {
+    opacity: 0;
+    width: 236px;
+  }
+}
+.rd-bar .listen-pill .stop {
+  left: 4px;
+  top: 4px;
+  width: 40px;
+  height: 40px;
+  color: var(--paper-ink);
+  background: color-mix(in srgb, var(--bright) 88%, transparent);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.rd-bar .listen-pill .flow {
+  inset: -5px;
+  z-index: -2;
+  overflow: visible;
+  filter: blur(9px) saturate(135%);
+}
+.rd-bar .listen-pill .flow i:nth-child(2) {
+  background: radial-gradient(closest-side, #ff8fc7, transparent);
+}
+.rd-bar .listen-pill .flow i:nth-child(3) {
+  background: radial-gradient(closest-side, #ffb26b, transparent);
+}
+.rd-bar .listen-pill::before {
+  background: color-mix(in srgb, var(--paper) 62%, transparent);
+  -webkit-backdrop-filter: blur(9px) saturate(170%);
+  backdrop-filter: blur(9px) saturate(170%);
+}
+.rd-bar .listen-pill:not(.off)::after {
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.95), #86c5ff 28%, #ff9ad0 62%, #ffc089 86%, rgba(255, 255, 255, 0.9));
+}
+.is-bare .rd :is(.rd-top, .rd-bar) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease, translate 300ms ease, visibility 0s 300ms;
+}
+.is-bare .rd .rd-top {
+  translate: 0 -12px;
+}
+.is-bare .rd .rd-bar {
+  translate: 0 16px;
+}
+
+/* The page. Printed, it stands between the bars; a long one runs under them and softens at both ends. */
+.rd .rd-page.rd-print {
+  grid-area: 2 / 1;
+  margin-block: 10px 6px;
+  overflow: visible;
+}
+.rd .rd-page.rd-long {
+  grid-area: 1 / 1 / -1 / -1;
+  padding-top: calc(var(--rd-head) + 14px);
+  padding-bottom: var(--rd-foot);
+  overflow: hidden auto;
+}
+.rd:has(> .rd-long)::before,
+.rd:has(> .rd-long)::after {
+  content: '';
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(var(--paper) 30%, transparent);
+}
+.rd:has(> .rd-long)::before {
+  grid-area: 1 / 1;
+  height: calc(var(--rd-head) + 16px);
+}
+.rd:has(> .rd-long)::after {
+  grid-area: 3 / 1;
+  height: calc(var(--rd-foot) + 34px);
+  margin-top: -34px;
+  background: linear-gradient(transparent, var(--paper) 70%);
+}
+.pg-skel {
+  grid-area: 2 / 1;
+}
+
+/* Surahs, juz and pages */
+.rd-pick {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: calc(var(--rd-foot) + 12px);
+  animation: rd-fade 260ms ease both;
+}
+.rd-pick::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(transparent 12%, color-mix(in srgb, var(--paper) 78%, transparent) 42%, var(--paper) 62%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask: linear-gradient(transparent 6%, #000 42%);
+  mask: linear-gradient(transparent 6%, #000 42%);
+}
+.rd-pick.closing {
+  pointer-events: none;
+  animation: rd-fade-out 220ms ease both;
+}
+@keyframes rd-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rd-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+.rd-pick > * {
+  animation: rd-up 460ms var(--spring-move) both;
+}
+.rd-pick > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.rd-pick > :nth-child(3) {
+  animation-delay: 80ms;
+}
+@keyframes rd-up {
+  from {
+    opacity: 0;
+    translate: 0 34px;
+  }
+}
+.rd-pick-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  max-width: 592px;
+  margin: 0 auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+.rd-pick-head > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.rd-pick h2 {
+  margin: 0;
+  overflow: hidden;
+  font: 700 30px/1.15 var(--font-ui);
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rd-pick p {
+  margin: 3px 0 0;
+  font: 400 16px/1.3 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-ink-2);
+}
+/* 94 and a gap of 12: Picker.tsx counts in the same 106. */
+.rd-row-pages {
+  display: flex;
+  gap: 12px;
+  margin: 18px 0 20px;
+  padding: 6px calc(50% - 47px) 0;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.rd-row-pages::-webkit-scrollbar {
+  display: none;
+}
+.rd-row-pages > button {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  width: 94px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper-ink-2);
+  font: 400 13px/1.3 var(--font-ui);
+  scroll-snap-align: center;
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: 94px 194px;
+}
+.rd-row-pages b {
+  overflow: hidden;
+  max-width: 94px;
+  margin-top: 6px;
+  font: 500 14px/1.25 var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rd-row-pages .on b {
+  font-weight: 600;
+  color: var(--paper-ink);
+}
+.rd-row-pages small {
+  font: inherit;
+}
+.rd-leaf {
+  display: block;
+  width: 94px;
+  height: 142px;
+  padding: 8px 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-ink) 11%, transparent), 0 6px 18px rgba(0, 0, 0, 0.1);
+  scale: 0.93;
+  transition: scale 320ms var(--spring-move), box-shadow 220ms ease;
+}
+.rd-row-pages .on .rd-leaf {
+  scale: 1.03;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--paper-ink) 34%, transparent), 0 10px 26px rgba(0, 0, 0, 0.16);
+}
+.rd .rd-leaf .qf {
+  --qf-h: 126px;
+  pointer-events: none;
+}
+.rd-by {
+  align-self: center;
+  width: min(293px, calc(100% - 32px));
+  height: 46px;
+}
+.rd-by > div,
+.rc-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: 100%;
+  padding: 4px;
+  box-sizing: border-box;
+}
+.rd-by button,
+.rc-seg button {
+  padding: 0;
+  border: 0;
+  border-radius: 21px;
+  background: none;
+  color: var(--paper-ink-2);
+  font: 500 15px var(--font-ui);
+  cursor: pointer;
+}
+.rd-by button.on,
+.rc-seg button.on {
+  color: var(--paper-ink);
+  font-weight: 600;
+}
+.rd-by .lens-on,
+.rc-seg .lens-on {
+  background: var(--bright);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.13);
+}
+
+/* The settings card */
+.rd-card2 {
+  position: fixed;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--rd-foot) + 5px);
+  width: min(343px, calc(100% - 32px));
+  max-height: calc(100dvh - var(--rd-foot) - env(safe-area-inset-top) - 24px);
+  margin: 0 auto;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-radius: 34px;
+  --under: color-mix(in srgb, var(--paper) 90%, var(--bright));
+  background: var(--under);
+  color: var(--paper-ink);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-ink) 7%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 22px 60px rgba(0, 0, 0, 0.24);
+  transform-origin: 50% calc(100% + 30px);
+  animation: rd-card2 440ms var(--spring-move) both;
+}
+.pg-dim .rd-card2 {
+  --under: color-mix(in srgb, var(--paper) 88%, #fff);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 22px 60px rgba(0, 0, 0, 0.6);
+}
+.rd-card2.closing {
+  pointer-events: none;
+  animation: rd-card2-out 190ms ease-in both;
+}
+@keyframes rd-card2 {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.72);
+  }
+}
+@keyframes rd-card2-out {
+  to {
+    opacity: 0;
+    transform: translateY(18px) scale(0.8);
+  }
+}
+.rc-page {
+  animation: rc-back 300ms var(--spring-move) both;
+}
+.rc-page.in {
+  animation-name: rc-in;
+}
+@keyframes rc-in {
+  from {
+    opacity: 0;
+    translate: 34px 0;
+  }
+}
+@keyframes rc-back {
+  from {
+    opacity: 0;
+    translate: -20px 0;
+  }
+}
+.rc-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rc-seg {
+  flex: 1;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--chip);
+}
+.rc-seg button {
+  border-radius: 18px;
+  font-size: 14.5px;
+}
+.rc-x {
+  --bar: 44px;
+}
+.rc-head {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  margin-bottom: 14px;
+  text-align: center;
+  font: 600 17px var(--font-ui);
+}
+.rd-card2 h3 {
+  margin: 17px 4px 9px;
+  font: 500 14px var(--font-ui);
+  color: var(--paper-ink-2);
+}
+.rc-themes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.rc-theme {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: 25px/1.5 'Amiri Quran', serif;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+  cursor: pointer;
+}
+.rc-theme[aria-pressed='true'] {
+  outline: 2.5px solid var(--paper-ink);
+  outline-offset: 2px;
+}
+/* Every other colour behind one card: its edge shows it. */
+.rc-theme:not([style]) {
+  position: relative;
+  box-shadow: none;
+}
+.rc-theme:not([style])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(from 210deg, #ff9d8a, #ffcf7a, #a6dca0, #8cc9f5, #bda6f3, #f59fcb, #ff9d8a);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.rc-theme i {
+  font: 300 30px/1 var(--font-ui);
+}
+.rc-themes.all {
+  row-gap: 14px;
+  margin-bottom: 14px;
+}
+.rc-themes.all > div {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+}
+.rc-themes small {
+  font: 400 13px var(--font-ui);
+  color: var(--paper-ink-2);
+}
+.rc-size .gr-row {
+  gap: 10px;
+  padding: 0 4px;
+}
+.rc-size .gr-row > span {
+  flex: none;
+  font: 500 17px/1 var(--font-ar);
+}
+.rc-size .gr-row > .big {
+  font-size: 27px;
+}
+.rc-list {
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--chip);
+}
+.rc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 51px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 16.5px/1.25 var(--font-ui);
+  text-align: start;
+  text-decoration: none;
+}
+button.rc-row,
+a.rc-row {
+  cursor: pointer;
+}
+.rc-row + .rc-row {
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--paper-ink) 9%, transparent);
+}
+.rc-row > svg {
+  flex: none;
+  color: var(--paper-ink-2);
+}
+.rc-row select {
+  max-width: 56%;
+  height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--paper-ink-2);
+  font: 400 16px var(--font-ui);
+  text-align: end;
+  text-overflow: ellipsis;
+}
+.rc-row option {
+  color: #14110c;
+}
+.rc-over {
+  width: 100%;
+  height: 48px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--chip);
+  color: var(--mistake);
+  font: 600 16px var(--font-ui);
+  cursor: pointer;
+}
+.rc-note {
+  margin: 12px 6px 2px;
+  font: 400 13px/1.45 var(--font-ui);
+  color: var(--paper-ink-2);
+}
+
+/* The surah's name and basmala, over a long page */
+.sura-head {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 0 14px;
+  color: var(--paper-ink);
+}
+.sura-name {
+  display: inline-flex;
+  gap: 0.2em;
+  font-size: 46px;
+  line-height: 1.35;
+  font-weight: 400;
+}
+.sura-bism {
+  display: inline-flex;
+  gap: 0.1em;
+  font-size: 31px;
+  line-height: 1.7;
+  font-weight: 400;
+}
+.sura-bism i {
+  font-style: normal;
+}
+.vs-by {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-top: 4px;
+  font: 400 14px/1.3 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--paper-ink-2);
+}
+
+/* Word by word */
+.wv {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 8px 8px;
+}
+.wv-wait {
+  min-height: 90cqh;
+}
+.wv-ref {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 14px;
+  font: 500 14px var(--font-ui);
+  color: var(--paper-ink-2);
+}
+.wv-ref::before,
+.wv-ref::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--paper-ink) 13%, transparent);
+}
+.wv-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 6px;
+}
+.wv-w {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  max-width: 100%;
+  padding: 6px 9px 8px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--paper-ink);
+  font: inherit;
+  text-align: center;
+}
+.wv-w b {
+  font-size: var(--vs);
+  font-weight: 400;
+  line-height: 1.75;
+  white-space: nowrap;
+}
+.wv-w small {
+  max-width: 132px;
+  font: 400 14px/1.3 var(--font-ui);
+  color: var(--paper-ink-2);
+}
+.wv-w.on {
+  background: linear-gradient(180deg, var(--bright), color-mix(in srgb, var(--bright) 72%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 18px rgba(0, 0, 0, 0.12), 0 0 0 0.5px color-mix(in srgb, var(--paper-ink) 14%, transparent);
+}
+.wv-w.rp-hidden b {
+  visibility: hidden;
+}
+/* The meaning is the cue a hidden word is recalled from. */
+.wv-w.rp-hidden {
+  opacity: 1;
+  transform: none;
+}
+.wv-w.rp-hidden small {
+  -webkit-text-fill-color: var(--paper-ink-2);
+}
+.wv-n {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--paper-mark);
+  border-radius: 50%;
+  font: 500 15px/1 'Amiri', serif;
+  color: var(--paper-mark);
+}
+
+/* A phone on its side: the bars stand at the two ends of one row, and leave the height to the page. */
+@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 480px) {
+  .rd-pill {
+    height: 46px;
+  }
+  .rd {
+    --rd-head: calc(env(safe-area-inset-top) + 50px);
+  }
+  .rd-leaf {
+    height: 104px;
+  }
+  .rd .rd-leaf .qf {
+    --qf-h: 88px;
+  }
+  .rd-row-pages {
+    margin: 8px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-pick,
+  .rd-pick > *,
+  .rd-card2,
+  .rc-page,
+  .rd-toast,
+  .rd-tools > button > span,
+  .rd-bar .listen-pill {
+    animation-duration: 1ms;
+    animation-delay: 0s;
+  }
+  .rd-top,
+  .rd-bar,
+  .rd-leaf {
+    transition: none;
+  }
+}

@@ -67,12 +67,12 @@ export const JUDGE = {
    * hearing is from it (as a share of the word, and in all), and the last layer's; over 0 is called. Fitted on words
    * read rightly by nine reciters and by learners, against words swapped for others (RECITE_JUDGE.md).
    */
-  wrong: (fit: number, share: number, early: number, late: number) => 0.61 * fit + 6.2 * share + 0.26 * early + 1.73 * late - 6.95,
+  wrong: (fit: number, share: number, early: number, late: number) => 0.61 * fit + 6.2 * share + 0.26 * early + 1.73 * late - 7.65,
   debugWord: undefined as undefined | ((key: string, x: number[]) => void),
   /** Hears which short vowel was said from the model's lower layer (vowel.ts); without it `sure` decides alone. */
   vowel: undefined as undefined | ((around: Float32Array[]) => number[]),
   /** The same as `sure` where `vowel` has listened too. */
-  surer: (last: number, heard: number) => heard + 0.7 * Math.max(last, -10) - 0.8,
+  surer: (last: number, heard: number) => heard + 0.7 * Math.max(last, -10) - 1.3,
   /** For the bench: every vowel asked about, called or not. */
   debug: undefined as undefined | ((key: string, form: string, i: number, vowel: string, x: number, y: number, at: number) => void),
 }

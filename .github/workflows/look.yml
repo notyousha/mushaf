@@ -6,6 +6,10 @@ on:
     branches: [rebuild]
     paths: ['src/v2/**', 'src/pwa.ts', 'index.html', 'scripts/look.mjs', 'scripts/corners.mjs', '.github/workflows/look.yml']
   workflow_dispatch:
+    inputs:
+      only:
+        description: Only the pictures whose name matches this
+        default: ''
 
 jobs:
   look:
@@ -23,7 +27,14 @@ jobs:
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
       - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      # Al-Afasy, Aal-Imran 1-9 (page 50), for the microphone.
+      - run: |
+          sudo apt-get install -y ffmpeg >/dev/null
+          for a in 1 2 3 4 5 6 7 8 9; do curl -sf "https://everyayah.com/data/Alafasy_128kbps/00300$a.mp3" -o "$a.mp3" && echo "file $a.mp3" >> l.txt; done
+          ffmpeg -loglevel error -f concat -i l.txt -ar 48000 -ac 1 voice.wav || true
       - run: node scripts/look.mjs
+        env:
+          LOOK_ONLY: ${{ inputs.only }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -32,6 +43,7 @@ jobs:
           retention-days: 14
   # The tab bar's and the mini player's corners in Apple's own WebKit: the preview as published, then this build.
   corners:
+    if: ${{ !inputs.only }}
     runs-on: macos-15
     timeout-minutes: 35
     steps:

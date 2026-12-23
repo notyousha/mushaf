@@ -13,10 +13,13 @@ export const reciteHref = (page: number) => {
   return hrefOf(m === 'hifz' || m === 'challenge' ? m : 'recite', page)
 }
 
+/** Remembers the mode, for the dock's Recite tab. */
+export const noteMode = (m: ReciteMode) => localStorage.setItem(KEY, m)
+
 const LABEL = { mushaf: 'Read', recite: 'Recite', hifz: 'Hifz', challenge: 'Exam' } as const
 
 export function ReciteModes({ mode, page }: { mode: ReciteMode; page: number }) {
-  useEffect(() => localStorage.setItem(KEY, mode), [mode])
+  useEffect(() => noteMode(mode), [mode])
   return (
     <nav className="rm-seg" aria-label="Mode">
       {(['mushaf', 'recite', 'hifz', 'challenge'] as const).map((m) => (

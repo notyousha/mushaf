@@ -1061,12 +1061,6 @@ a.h-count {
   mask-composite: exclude;
   pointer-events: none;
 }
-.pg-live {
-  width: 6px;
-  height: 6px;
-  border-radius: 3px;
-  background: #3a3026;
-}
 
 /* Browse: reciters, a reciter's surahs, one surah's recordings, search */
 .sh-h1 {
@@ -1492,23 +1486,6 @@ a.h-count {
 }
 
 /* Page and text panel: grows out of the Aa button and goes back into it. */
-.pg-pop {
-  position: fixed;
-  z-index: 6;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 34px + var(--dock-h));
-  width: min(352px, calc(100% - 28px));
-  margin-left: calc(min(352px, calc(100% - 28px)) / -2);
-  padding: 16px;
-  box-sizing: border-box;
-  border-radius: 28px;
-  color: var(--paper-ink);
-  transform-origin: 28% 110%;
-  animation: pg-pop-in 420ms var(--spring-glide) both;
-}
-.pg-pop.closing {
-  animation: pg-pop-out 200ms ease-in both;
-}
 @keyframes pg-pop-in {
   from {
     opacity: 0;
@@ -1521,45 +1498,6 @@ a.h-count {
     opacity: 0;
     transform: scale(0.4);
     filter: blur(6px);
-  }
-}
-.pg-papers {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-}
-.pg-paper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 500 11px var(--font-ui);
-  cursor: pointer;
-}
-.pg-swatch {
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
-  display: grid;
-  place-items: center;
-  font: 19px/1 var(--font-ar);
-  box-shadow:
-    inset 0 0 0 1px rgba(127, 127, 127, 0.35),
-    0 2px 6px rgba(0, 0, 0, 0.12);
-  transition: box-shadow 250ms ease, transform var(--dur-press) var(--spring-press);
-}
-.pg-paper[aria-pressed='true'] .pg-swatch {
-  box-shadow:
-    0 0 0 2px var(--paper),
-    0 0 0 4px var(--paper-mark);
-}
-@media (prefers-reduced-motion: reduce) {
-  .pg-pop,
-  .pg-pop.closing {
-    animation-duration: 1ms;
   }
 }
 
@@ -1586,25 +1524,6 @@ a.h-count {
 /* The page panel holds text and controls: the thicker material, so the page never reads through it. */
 /* Solid, as in Apple Books' theme panel: a see-through panel let the Quran text read through its controls.
    Lifted a touch off the page so it still reads as a layer above it. */
-.pg .pg-pop.pglass {
-  background: color-mix(in srgb, var(--paper) 94%, #fff);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-.pg.pg-dim .pg-pop.pglass {
-  background: color-mix(in srgb, var(--paper) 90%, #fff);
-}
-.pg-papers {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-.pg-paper {
-  padding: 0;
-  min-width: 0;
-}
-.pg-swatch {
-  width: 40px;
-  height: 40px;
-}
 .fd-strip {
   scroll-padding-inline: 20px;
 }
@@ -2122,21 +2041,6 @@ button.fd-clear {
 }
 
 /* The panel's Automatic paper: follows the phone, which turns dark at sunset when set to Automatic. */
-.pg-auto {
-  width: 100%;
-  min-height: 44px;
-  margin: 4px 0 10px;
-  border: 0;
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--paper) 80%, var(--paper-ink) 10%);
-  color: var(--paper-ink);
-  font: 500 14px var(--font-ui);
-  cursor: pointer;
-}
-.pg-auto.on {
-  background: var(--paper-ink);
-  color: var(--paper);
-}
 .gt-page {
   display: flex;
   gap: 8px;
@@ -2314,37 +2218,7 @@ button.fd-clear {
 }
 
 /* The book's edges at the sides of the screen, thicker on the side already read. */
-.pg-edges {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  justify-content: space-between;
-  pointer-events: none;
-  z-index: 0;
-}
-.pg-edges i {
-  display: block;
-  height: 100%;
-  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--paper-ink, #000) 16%, transparent) 0 1px, transparent 1px 2px);
-  transition: width var(--dur-move) var(--spring-move);
-}
-.pg-edges i:first-child {
-  order: 2;
-}
 /* A bookmarked page has its silk ribbon, hanging from behind the top bar; it sways once as the page arrives. */
-.pg-ribbon {
-  position: fixed;
-  top: 0;
-  right: max(34px, calc(50% - 230px));
-  width: 14px;
-  height: calc(env(safe-area-inset-top) + 128px);
-  background: linear-gradient(90deg, #8e1f22, #b4302f 45%, #8e1f22);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 8px), 0 100%);
-  transform-origin: top center;
-  animation: pg-ribbon 1.1s var(--spring-move) both;
-  z-index: 0; /* below the glass bar, which comes later in the page */
-  pointer-events: none;
-}
 @keyframes pg-ribbon {
   0% {
     transform: rotate(5deg) scaleY(0.6);
@@ -2386,7 +2260,6 @@ button.fd-clear {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pg-ribbon,
   .pg-zoom {
     animation: none;
   }
@@ -2651,35 +2524,6 @@ a.sh-item:not(:has(.sh-item-ar))::after {
 }
 
 /* The script the Mushaf is read in. */
-.pg-scripts {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 10px;
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--paper) 80%, var(--paper-ink) 10%);
-}
-.pg-scripts button {
-  min-height: 38px;
-  border: 0;
-  border-radius: 18px;
-  background: none;
-  color: var(--paper-ink);
-  font: 500 13px var(--font-ui);
-  cursor: pointer;
-}
-.pg-scripts button[aria-pressed='true'] {
-  background: var(--paper-ink);
-  color: var(--paper);
-}
-.pg-credit {
-  grid-column: 1 / -1;
-  margin: 2px 8px 4px;
-  font: 12px/1.35 var(--font-ui);
-  color: var(--paper-ink-2, currentColor);
-  text-align: center;
-}
 
 /* A reciter with more than one studio recording: each one a clear card above the surahs. */
 .rc-takes {
@@ -2927,20 +2771,6 @@ html.is-native .shell .sh-main {
 }
 
 /* In place of the size buttons on a printed page: why, and the way to larger text. */
-.pg-size-note {
-  margin: 6px 8px 8px;
-}
-.pg-size-go {
-  display: inline-block;
-  margin-top: 6px;
-  min-height: 32px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  font: 600 13px/32px var(--font-ui);
-  color: inherit;
-  background: color-mix(in srgb, currentColor 12%, transparent);
-}
 /* Tap to read: the tab bar goes down with the page's tools and comes back with them. */
 .shell.on-page .sh-dock {
   transition:
@@ -3044,9 +2874,6 @@ html.is-native .shell .sh-main {
   }
   .shell.on-page .pg {
     padding-left: var(--rail);
-  }
-  .shell.on-page .pg-pop {
-    left: calc(50% + var(--rail) / 2);
   }
 }
 

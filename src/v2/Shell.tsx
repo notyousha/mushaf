@@ -528,9 +528,9 @@ function ShellInner() {
     publishNowPlaying(now ? { surah: now.view.surah, title: now.view.nameEn, reciter: whoOf(now), artwork: null, playing, progress: playTime().d ? playTime().t / playTime().d : 0 } : null)
   }, [now, playing])
   // The player and the challenge own the whole screen; the native bar sinks away as the web one does.
-  // The Mushaf keeps the bar (owner, 10 Dec): only tap-to-read hides it, from PageScreen. Recite and Hifz have their own row there.
+  // So does the reader (owner's samples, 23 December): its own bar has a way Home.
   const onPage = route.name === 'page'
-  const barred = docked || (route.name === 'page' && route.mode === 'read')
+  const barred = docked
   useEffect(() => publishChrome(!barred), [barred])
   useEffect(installTaste, [])
   // The page's own first-frame ground (index.html #boot) steps aside once the app is drawn; the opening lies over both.

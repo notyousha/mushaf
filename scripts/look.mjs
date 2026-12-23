@@ -17,9 +17,12 @@ await new Promise((r) => server.listen(4173, r))
 mkdirSync('look', { recursive: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const NS = 'mushaf-preview'
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
+const ONLY = new RegExp(process.env.LOOK_ONLY || '.')
+// The microphone hears a real recitation (scripts/look.yml fetches it): the page is seen being followed.
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', ...(existsSync('voice.wav') ? ['--use-file-for-fake-audio-capture=voice.wav%noloop'] : [])] })
 
 async function open(name, w, h, scheme, prefs, steps) {
+  if (!ONLY.test(name)) return
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, serviceWorkers: 'block' })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('LOOK error', name, String(e).slice(0, 200)))
@@ -43,7 +46,7 @@ const key = (k) => `${NS}:${k}`
 const spread = (page) =>
   page.evaluate(() => {
     const q = [...document.querySelectorAll('.rd-page > .qf:not(.pg-side)')].map((e) => [Math.round(e.getBoundingClientRect().left), +getComputedStyle(e).opacity, !!e.querySelector('[data-now]'), e.querySelector('[data-k]')?.dataset.k])
-    return JSON.stringify({ title: document.querySelector('.rd-title')?.textContent, pages: q })
+    return JSON.stringify({ title: document.querySelector('.rd-where')?.textContent, pages: q })
   })
 
 for (const [w, h, scheme] of [[1920, 945, 'light'], [1366, 768, 'dark']])
@@ -69,7 +72,7 @@ for (const [w, h, scheme] of [[1920, 945, 'light'], [1366, 768, 'dark']])
     await go('#/2/mushaf/2')
     console.log('LOOK', w, 'playing', await spread(page))
     await shot('playing')
-    await page.locator('.rd-ico[aria-expanded]').click()
+    await page.getByRole('button', { name: 'Reading settings' }).click()
     await wait(600)
     await shot('panel')
   })
@@ -194,7 +197,9 @@ for (const focus of [false, true])
 // The Go to list scrolls up and down only, on every tab.
 await open('goto', 390, 844, 'light', {}, async (page, go, shot) => {
   await go('#/2/mushaf/6')
-  await page.locator('.rd-title').click()
+  await page.locator('.rd-where').click()
+  await wait(600)
+  await page.getByRole('button', { name: 'Search the list, or open a bookmark' }).click()
   await wait(900)
   for (const tab of [0, 1, 2]) {
     await page.locator('.gt-tabs button').nth(tab).click()
@@ -255,6 +260,72 @@ await open('translation', 390, 844, 'dark', { [key('v2-reader')]: T }, async (pa
   await go('#/2/mushaf/50', 3000)
   await shot('offline')
   console.log('LOOK offline', await page.evaluate(() => `${document.querySelectorAll('.vs-ayah').length} ayahs, ${document.querySelectorAll('.qf:not(.pg-side)').length} printed pages`))
+})
+// The reader's bars, what opens from them, and the page being recited to.
+for (const [n, w, h, scheme] of [['reader', 393, 852, 'light'], ['reader-night', 393, 852, 'dark'], ['reader-small', 360, 640, 'light'], ['reader-pc', 1440, 900, 'light'], ['reader-side', 852, 393, 'light']])
+  await open(n, w, h, scheme, {}, async (page, go, shot) => {
+    const clipped = () => page.evaluate(() => {
+      const wide = [...document.querySelectorAll('.rd-top, .rd-bar, .rd-pick, .rd-card2, .rd-page')].map((e) => [e.className.split(' ')[0], e.getBoundingClientRect()]).filter(([, b]) => b.left < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1).map(([c, b]) => `${c} ${Math.round(b.left)}..${Math.round(b.right)} to ${Math.round(b.bottom)}`)
+      const at = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && `${q} ${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)}` }
+      return [at('.rd-pill'), at('.rd-tools'), at('.rd-page > :is(.qf, .tv, .wv):not(.pg-side)'), at('.rd-card2'), 'out: ' + (wide.join('; ') || 'none')].join(' | ')
+    })
+    const say = async (what) => console.log('LOOK', n, what, await clipped())
+    for (const [id, at] of [['page', 50], ['opening', 2], ['three', 604]]) {
+      await go(`#/2/mushaf/${at}`, 4500)
+      await shot(id)
+      await say(id)
+    }
+    await go('#/2/mushaf/50', 2500)
+    await page.locator('.rd-where').click()
+    await wait(2500)
+    await shot('pick-page')
+    await say('pick')
+    for (const by of ['Surah', 'Juz']) {
+      await page.locator('.rd-by button', { hasText: by }).click()
+      await wait(1200)
+      await shot(`pick-${by.toLowerCase()}`)
+    }
+    await page.locator('.rd-where').click()
+    await wait(600)
+    await page.getByRole('button', { name: 'Reading settings' }).click()
+    await wait(700)
+    await shot('card')
+    await say('card')
+    await page.locator('.rc-theme:not([style])').click()
+    await wait(500)
+    await shot('card-themes')
+    await page.getByRole('button', { name: 'Reading settings' }).click()
+    await wait(400)
+    await page.getByRole('button', { name: /^View/ }).click()
+    await wait(3000)
+    await shot('translation')
+    await say('translation')
+    await page.getByRole('button', { name: /^View/ }).click()
+    await wait(3500)
+    await shot('words')
+    await say('words')
+    await page.getByRole('button', { name: /^View/ }).click()
+    await go('#/2/hifz/50', 2500)
+    await shot('hifz')
+    await say('hifz')
+  })
+await open('recite', 393, 852, 'light', {}, async (page, go, shot) => {
+  await go('#/2/mushaf/50', 4000)
+  await page.getByRole('button', { name: 'Recite', exact: true }).click()
+  await wait(1500)
+  await shot('ask')
+  await page.getByRole('button', { name: 'Recite', exact: true }).click()
+  // The first time the model comes down; then the tap that listens.
+  await page.waitForFunction(() => !document.querySelector('.rd-recite')?.disabled, null, { timeout: 180000 })
+  await page.getByRole('button', { name: 'Recite', exact: true }).click()
+  for (let i = 0; i < 9; i++) {
+    await wait(3000)
+    await shot(`on-${i}`)
+    console.log('LOOK recite', i, await page.evaluate(() => `${location.hash} ${document.querySelector('.rd-where')?.innerText.replace(/\s+/g, ' ')} | word ${document.querySelector('.qf-row [data-now], .qf-row .on')?.getAttribute('data-k')} | stop ${!!document.querySelector('.listen-pill')}`))
+  }
+  await page.locator('.listen-pill button').first().click()
+  await wait(900)
+  await shot('over')
 })
 await browser.close()
 server.close()

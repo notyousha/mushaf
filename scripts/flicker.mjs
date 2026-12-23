@@ -56,7 +56,7 @@ for (const [name, type, args] of [
       await page.evaluate(() => (location.hash = '#/2/hifz/604'))
       mark('hifz')
       await wait(3000)
-      await tap('back from hifz', '.rd-top a[aria-label="Back"]', 3000)
+      await tap('back from hifz', '.rd-bar a[aria-label="Home"]', 3000)
       await page.screenshot({ path: `flicker/${name}-${scheme}-back.png` })
       console.log(name, browser.version(), scheme, await page.evaluate(() => {
         const seen = (e) => { let o = 1; for (; e; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o }
