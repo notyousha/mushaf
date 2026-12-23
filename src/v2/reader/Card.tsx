@@ -9,9 +9,10 @@ import { Icon, RdGlass } from './Bars'
 
 type Sub = 'theme' | 'marks' | 'screen'
 /** Switches of the card: the label says it, the knob shows it. */
-function Row({ id, label, on, set }: { id: string; label: string; on: boolean; set: (on: boolean) => void }) {
+function Row({ id, icon, label, on, set }: { id: string; icon?: ReactNode; label: string; on: boolean; set: (on: boolean) => void }) {
   return (
     <div className="rc-row">
+      {icon}
       <span id={id}>{label}</span>
       <button className="rd-switch" role="switch" aria-checked={on} aria-labelledby={id} onClick={() => set(!on)} />
     </div>
@@ -115,17 +116,17 @@ export function Card({
               after={<span className="big" aria-hidden="true">ع</span>}
             />
           </div>
-          <div className="rc-list">
+          <div className="rc-list icons">
             <button className="rc-row press" onClick={() => setSub('marks')}>
-              {t('Mistakes and Tajweed')} {Icon.on}
+              {Icon.marks} <span>{t('Mistakes and Tajweed')}</span> {Icon.on}
             </button>
             <button className="rc-row press" onClick={() => setSub('screen')}>
-              {t('Reading and Screen')} {Icon.on}
+              {Icon.book} <span>{t('Reading and Screen')}</span> {Icon.on}
             </button>
-            <Row id="rc-hifz" label={t('Memorisation Mode')} on={hifz} set={setHifz} />
+            <Row id="rc-hifz" icon={Icon.mind} label={t('Memorisation Mode')} on={hifz} set={setHifz} />
             {hifz && (
               <a className="rc-row press" href="#/2/challenge">
-                {t('Exam')} {Icon.on}
+                {Icon.score} <span>{t('Exam')}</span> {Icon.on}
               </a>
             )}
           </div>

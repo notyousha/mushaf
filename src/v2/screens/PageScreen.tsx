@@ -761,7 +761,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   )
   useEffect(() => setZoom(null), [page, mode])
   const { ink, bg } = PAPERS.find((x) => x.id === paper)!
-  const print = { ed: qfEd ?? 'v4', tajweed: script === 'tajweed', tone: dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light', ink, bg, current, ayahNow, onFail: onQfFail, band: reader.band } as const
+  const print = { ed: qfEd ?? 'v4', tajweed: script === 'tajweed', reciting: mic.on, tone: dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light', ink, bg, current, ayahNow, onFail: onQfFail, band: reader.band } as const
   const heading = useCallback((n: number) => <SuraHead n={n} ink={ink} bg={bg} dim={dim} />, [ink, bg, dim])
   const drawWords = useCallback((n: number, now: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} />, [reader.verseSize, ink, bg, dim, script])
   /** The page can be browsed: held for an ayah's menu. While the reader recites, their fingers do not interrupt. */

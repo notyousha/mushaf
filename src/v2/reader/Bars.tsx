@@ -11,6 +11,29 @@ export const RdGlass = ({ round, className = '', children, ...rest }: { round?: 
 
 const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
 export const Icon = {
+  marks: (
+    <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
+      <path d="M3.500 6.500 5.300 8.300 8.700 4.700M12.500 6.500H20.500M4 13h16.500M4 19h11" />
+    </svg>
+  ),
+  book: (
+    <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
+      <path d="M6.500 3.500H19v13.500H6.500A1.900 1.900 0 0 0 4.600 19 1.900 1.900 0 0 0 6.500 20.700H19M4.600 19V5.400a1.900 1.900 0 0 1 1.900-1.900M9 8h6.300" />
+    </svg>
+  ),
+  mind: (
+    <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
+      <circle cx="6.500" cy="13" r="3.700" />
+      <circle cx="17.500" cy="13" r="3.700" />
+      <path d="M10.200 12.200c1.100-.9 2.500-.9 3.600 0" />
+    </svg>
+  ),
+  score: (
+    <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
+      <circle cx="12" cy="9" r="5.300" />
+      <path d="M8.600 13.300 7.300 20.500 12 18l4.700 2.500-1.300-7.200" />
+    </svg>
+  ),
   home: (
     <svg width="25" height="25" viewBox="0 0 24 24" {...line}>
       <path d="M4 10.6 12 4l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 19z" />

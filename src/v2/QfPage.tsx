@@ -10,6 +10,8 @@ type Props = {
   ed: Edition
   n: number
   tajweed: boolean
+  /** While the reader recites: the words said show their tajweed colours, even where the page is plain. */
+  reciting?: boolean
   tone: 'light' | 'dark' | 'sepia'
   ink: string
   bg: string
@@ -40,7 +42,7 @@ export const MARK_INK: Record<'light' | 'dark', Record<Exclude<Mark, 'next'>, st
  * One printed page, whole on the screen: fifteen lines spread over the height available, the type sized
  * so the longest line fills the width, every line justified as printed. Never scrolls.
  */
-export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, current = null, ayahNow = null, trail = null, marks = NO_MARKS, shown = null, onWord, onFail, side, band = true }: Props) {
+export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, tone, ink, bg, current = null, ayahNow = null, trail = null, marks = NO_MARKS, shown = null, onWord, onFail, side, band = true }: Props) {
   const [data, setData] = useState<{ page: Page; bism: QfWord[] } | null>(null)
   const [failed, setFailed] = useState(false)
   // Said once it is the page shown: a neighbour that cannot load says nothing, and one brought in does not load again.
@@ -163,7 +165,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
     const mark = w.k ? marks[w.k] : undefined
     const hidden = !!shown && !!w.k && !shown.has(w.k)
     const markInk = mark && mark !== 'next' ? MARK_INK[tone === 'dark' ? 'dark' : 'light'][mark] : null
-    const tint = markInk ?? (read ? readInk : null)
+    const tint = markInk ?? (read ? readInk : reciting && now ? ink : null)
     return (
       <span
         key={i}
@@ -172,7 +174,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, tone, ink, bg, curr
         aria-hidden="true"
         className={`qf-w${ahead ? ' qf-ahead' : ''}${mark ? ` rp-${mark}` : ''}${shown && w.k ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}${onWord && w.k ? ' qf-tap' : ''}`}
         // A mark inks every letter, tajweed colours included; the read colour leaves the tajweed colours.
-        style={tint ? (ed === 'v4' ? { fontPalette: paletteOf(n, tajweed && !markInk, tone, tint, bg) } : { color: tint }) : undefined}
+        style={tint ? (ed === 'v4' ? { fontPalette: paletteOf(n, (tajweed || reciting) && !markInk, tone, tint, bg) } : { color: tint }) : undefined}
         onClick={onWord && w.k ? () => onWord(w.k!) : undefined}
       >
         {w.g}
