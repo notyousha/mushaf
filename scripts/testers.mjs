@@ -121,8 +121,8 @@ for (const p of PERSONAS) {
     const t0 = Date.now()
     try {
       await page.goto('about:blank')
-      await page.goto(origin + hash, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {})
-      await page.waitForTimeout(1500)
+      await page.goto(origin + hash, { waitUntil: 'load', timeout: 30000 }).catch(() => {})
+      await page.waitForTimeout(3500)
       if (id === 'search') await page.fill('.sh-input', 'mulk 2019').then(() => page.waitForTimeout(500)).catch(() => {})
       await page.screenshot({ path: `${OUT}/${p.id}-${id}.png` })
       const found = await page.evaluate(inspect)
@@ -147,7 +147,7 @@ for (const p of PERSONAS) {
   page.on('pageerror', (e) => console.log(p.id, 'walk: page error', String(e).slice(0, 200)))
   try {
     await page.goto('about:blank')
-    await page.goto(origin + '#/2/mushaf/604', { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {})
+    await page.goto(origin + '#/2/mushaf/604', { waitUntil: 'load', timeout: 30000 }).catch(() => {})
     await page.waitForSelector('.pg-page', { timeout: 15000 })
     const box = await page.locator('.pg-page').boundingBox()
     // Tap open paper above the tools and the tab bar, which stay on the Mushaf and cover the page's lower part on small screens.
