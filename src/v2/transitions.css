@@ -75,7 +75,41 @@ html[data-nav='prev']::view-transition-new(root) {
   }
 }
 
-/* Tabs: a short cross-fade, no travel. */
+/* Tabs: the screens lie side by side in the dock's order, so the next one slides in from its side. */
+html[data-nav='right'] {
+  --way: 1;
+}
+html[data-nav='left'] {
+  --way: -1;
+}
+html[data-nav='right'][dir='rtl'] {
+  --way: -1;
+}
+html[data-nav='left'][dir='rtl'] {
+  --way: 1;
+}
+html[data-nav='right']::view-transition-old(root),
+html[data-nav='left']::view-transition-old(root) {
+  animation-name: vt-tab-out;
+}
+html[data-nav='right']::view-transition-new(root),
+html[data-nav='left']::view-transition-new(root) {
+  animation-name: vt-tab-in;
+}
+@keyframes vt-tab-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--way) * 45%));
+  }
+}
+@keyframes vt-tab-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--way) * -30%));
+  }
+}
+
+/* The same tab in another mode: a short cross-fade, no travel. */
 html[data-nav='fade']::view-transition-old(root),
 html[data-nav='fade']::view-transition-new(root) {
   animation-duration: 220ms;

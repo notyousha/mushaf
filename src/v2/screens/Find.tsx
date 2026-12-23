@@ -580,7 +580,7 @@ export function SearchAll({ people, onPlay }: { people: Person[]; onPlay: (surah
   const s = r.surahs[0]?.surah
   const empty = q.trim() && !r.people.length && !r.ramadans.length && !r.surahs.length && !meaning.length && !pr.prayers.length && !pr.imams.length
   return (
-    <div className="sh-pad fd" onClickCapture={(e) => (e.target as Element).closest('a') && remember()}>
+    <div className="sh-pad fd fd-find" onClickCapture={(e) => (e.target as Element).closest('a') && remember()}>
       <Back />
       <h1 className="sh-h1">Search</h1>
       <input className="sh-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Reciter, year, surah or a word" aria-label="Search reciters, Ramadans, surahs and the meaning" autoFocus />

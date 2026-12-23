@@ -1,0 +1,57 @@
+/*
+ * How things arrive: from the side reading starts at (the left, or the right in Arabic and Urdu), one after another.
+ * Only translate and opacity move, and only once; `translate` rather than transform, which .press uses.
+ */
+.v2 {
+  --from: -34px;
+}
+html[dir='rtl'] .v2 {
+  --from: 34px;
+}
+
+/* The rows of a list and the cards of a grid, as many as fit a screen. */
+.sh-list > li,
+.hr-list > li,
+.hr-grid > li,
+.fd-grid > *,
+.fd-strip > *,
+.pl-queue > li,
+.hs-studio > li,
+.st-group > * {
+  animation: sh-enter 480ms calc(60ms + var(--k, 0) * 34ms) var(--spring-glide) backwards;
+}
+:is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio, .fd-grid, .fd-strip, .st-group) > :nth-child(2) { --k: 1; }
+:is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio, .fd-grid, .fd-strip, .st-group) > :nth-child(3) { --k: 2; }
+:is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio, .fd-grid, .fd-strip, .st-group) > :nth-child(4) { --k: 3; }
+:is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio, .fd-grid, .fd-strip, .st-group) > :nth-child(5) { --k: 4; }
+:is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio, .fd-grid, .fd-strip, .st-group) > :nth-child(6) { --k: 5; }
+:is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio, .fd-grid, .fd-strip, .st-group) > :nth-child(7) { --k: 6; }
+:is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio, .fd-grid, .fd-strip, .st-group) > :nth-child(8) { --k: 7; }
+:is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio, .fd-grid, .fd-strip, .st-group) > :nth-child(9) { --k: 8; }
+:is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio, .fd-grid, .fd-strip, .st-group) > :nth-child(n + 10) { --k: 9; }
+
+/* Rows further down slide in as they are scrolled to. They move and never fade: where a browser loses the scroll
+   timeline a faded row would stay invisible (it did, with the Haramain panels). */
+@supports (animation-timeline: view()) {
+  .sh-list > li:nth-child(n + 13),
+  .hr-list > li:nth-child(n + 13),
+  .hr-grid > li:nth-child(n + 13),
+  .pl-queue > li:nth-child(n + 13) {
+    animation: hs-lift linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 90%;
+  }
+}
+
+/* Results change with every letter typed: rows that slid each time would never sit still. */
+.v2 .fd-find .sh-list > li,
+.v2 .sh-list.gt-list > li {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2 :is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio) > li,
+  .v2 :is(.fd-grid, .fd-strip, .st-group) > * {
+    animation: none !important;
+  }
+}

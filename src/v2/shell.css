@@ -1860,19 +1860,19 @@ a.h-count {
   text-decoration: none;
 }
 
-/* Opening a screen: its sections rise into place one after another, quickly, once. Backwards fill only, so
-   nothing is left transformed afterwards (a transform would trap fixed-position children). */
+/* Opening a screen: its sections slide in from the side reading starts at, one after another, once (enter.css has the
+   distance and the rows). Backwards fill only, so nothing is left moved afterwards (that would trap fixed children). */
 .h-wrap > *,
 .sh-pad > * {
-  animation: sh-rise 460ms var(--spring-glide) backwards;
+  animation: sh-enter 520ms var(--spring-glide) backwards;
 }
 .h-wrap > :nth-child(2), .sh-pad > :nth-child(2) { animation-delay: 40ms; }
 .h-wrap > :nth-child(3), .sh-pad > :nth-child(3) { animation-delay: 80ms; }
 .h-wrap > :nth-child(4), .sh-pad > :nth-child(4) { animation-delay: 120ms; }
 .h-wrap > :nth-child(5), .sh-pad > :nth-child(5) { animation-delay: 160ms; }
 .h-wrap > :nth-child(n + 6), .sh-pad > :nth-child(n + 6) { animation-delay: 200ms; }
-@keyframes sh-rise {
-  from { opacity: 0; transform: translateY(12px); }
+@keyframes sh-enter {
+  from { opacity: 0; translate: var(--from) 0; }
 }
 /* Large serif titles: Newsreader's display cut, drawn a touch tighter as Apple tracks large type. */
 .sh-h1,

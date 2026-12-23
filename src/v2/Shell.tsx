@@ -46,6 +46,7 @@ import { hushSounds, pressSound, unlockSounds } from './sounds'
 import './glass.css'
 import './shell.css'
 import './transitions.css'
+import './enter.css'
 
 playOpening()
 
@@ -130,13 +131,19 @@ const DEPTH: Record<string, number> = {
   muadhin: 3,
 }
 
+/** Which of the dock's tabs this is the front of, left to right, or -1. */
+const tabAt = (r: Route) => (r.name === 'page' ? (r.mode === 'read' ? 0 : 4) : ['', 'hub', 'home', 'haramain'].indexOf(r.name))
+
 /** How one screen relates to the next, for the transition between them. */
-export function navDirection(from: string, to: string): 'push' | 'pop' | 'up' | 'down' | 'next' | 'prev' | 'fade' {
+export function navDirection(from: string, to: string): 'push' | 'pop' | 'up' | 'down' | 'next' | 'prev' | 'left' | 'right' | 'fade' {
   const a = parse(from, 1, 1)
   const b = parse(to, 1, 1)
   if (b.name === 'player') return 'up'
   if (a.name === 'player') return 'down'
   if (a.name === 'page' && b.name === 'page' && a.mode === b.mode) return b.page > a.page ? 'next' : 'prev'
+  // Between the dock's tabs the screens lie side by side, as the tabs do.
+  const [i, j] = [tabAt(a), tabAt(b)]
+  if (i >= 0 && j >= 0 && i !== j) return j > i ? 'right' : 'left'
   const d = DEPTH[b.name] - DEPTH[a.name]
   return d > 0 ? 'push' : d < 0 ? 'pop' : 'fade'
 }

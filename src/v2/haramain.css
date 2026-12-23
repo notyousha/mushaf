@@ -1660,7 +1660,7 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   }
 }
 
-/* The first time Home opens in a visit, the panels rise into place. */
+/* The first time Home opens in a visit, the panels slide into place. */
 .hs-rise > :not(.hs-stage) {
   animation: hs-rise 0.8s 0.5s var(--ease) backwards;
 }
@@ -1670,14 +1670,14 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
 @keyframes hs-rise {
   from {
     opacity: 0;
-    translate: 0 26px;
+    translate: var(--from) 0;
   }
 }
-/* Panels further down rise as they are scrolled to, where the browser can tie the two together. They move only and never
+/* Panels further down slide in as they are scrolled to, where the browser can tie the two together. They move only and never
    fade: a browser that lost the timeline left every panel at its first frame, an empty screen. */
 @keyframes hs-lift {
   from {
-    translate: 0 26px;
+    translate: var(--from) 0;
   }
 }
 @supports (animation-timeline: view()) {
