@@ -1,5 +1,5 @@
-import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Cursor, useWordBox } from './Cursor'
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Cursor, stagesFrom, useWordBox } from './Cursor'
 import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
 import type { Line } from '../mushaf/data'
 import { arabicDigits } from '../catalog/mosques'
@@ -100,10 +100,7 @@ export const Verses = memo(function Verses({
   }, [at])
   const [cs, ca] = (current ?? '').split(':').map(Number)
   const box = useWordBox(root, current ? `[data-k="${current}"]` : null, [ayahs, size, text])
-  const keys = useMemo(() => ayahs.flatMap((x) => x.w.map(([, k]) => k)), [ayahs])
-  const to = current ? keys.indexOf(current) : -1
-  const from = to < 0 ? -1 : keys.indexOf(trail ?? keys.find((k) => k.startsWith(`${cs}:`)) ?? '')
-  let nth = -1
+  const stageOf = stagesFrom(trail, current)
   const lang = meaning ? translationById(meaning)?.lang : undefined
   return (
     <div
@@ -141,8 +138,8 @@ export const Verses = memo(function Verses({
               const mark = marks[k]
               const stop = word.search(STOP)
               const hidden = shown && !shown.has(k)
-              const n = ++nth
-              const stage = from < 0 ? '' : n === to ? ' rp-now' : n >= from && n < to ? ' rp-read' : hidden ? '' : ' rp-ahead'
+              const at = stageOf(k)
+              const stage = !at || (at === 'ahead' && hidden) ? '' : ` rp-${at}`
               return (
                 <span key={k}>
                   <span

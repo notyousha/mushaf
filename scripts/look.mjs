@@ -423,6 +423,19 @@ for (const lang of ['ar', 'ur'])
     await wait(900)
     await shot('card')
   })
+// Reading along with a reciter, in each view.
+await open('follow', 393, 852, 'light', {}, async (page, go, shot) => {
+  await go('#/2/reciter/qdc-afasy', 2500)
+  await page.locator('.sh-surah').nth(41).click()
+  await wait(3000)
+  await go('#/2/mushaf/483', 14000)
+  for (const v of ['page', 'translation', 'words']) {
+    await shot(v)
+    console.log('LOOK recite follow', v, await page.evaluate(() => JSON.stringify({ at: location.hash, glass: document.querySelectorAll('.pg-page .bubble:not(.gone)').length, read: document.querySelectorAll('.pg-page .rp-read').length, ahead: document.querySelectorAll('.pg-page :is(.qf-ahead, .wv-ahead, .rp-ahead)').length })))
+    await page.getByRole('button', { name: /^View/ }).click()
+    await wait(6000)
+  }
+})
 // How many taps on View come first: none is the printed page, one the translation, two the words.
 for (const [name, scheme, taps, hifz] of [['recite', 'light', 0], ['recite-dark', 'dark', 0], ['recite-words', 'light', 2], ['recite-words-dark', 'dark', 2], ['recite-tr', 'light', 1], ['hifz-page', 'light', 0, 1], ['hifz-tr', 'light', 1, 1], ['hifz-words', 'dark', 2, 1]])
 await open(name, 393, 852, scheme, {}, async (page, go, shot) => {

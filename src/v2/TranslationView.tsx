@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { hizbOfPage, juzOfPage } from '../mushaf/divisions'
 import type { Layout } from '../mushaf/data'
 import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
+import { heardBy } from './Cursor'
 import { Verses, versesOf } from './Verses'
 import { t } from './words'
 
@@ -39,7 +40,7 @@ export const TranslationView = memo(function TranslationView({
   onMenu: (s: number, a: number, low: boolean) => void
   heading: (surah: number) => ReactNode
   /** Draws a page itself (word by word), in place of ayahs with their translation. */
-  draw?: (page: number, current: string | null) => ReactNode
+  draw?: (page: number, current: string | null, ayahNow: string | null) => ReactNode
 }) {
   const root = useRef<HTMLDivElement>(null)
   const [span, setSpan] = useState<[number, number]>([clamp(page - 1), clamp(page + 1)])
@@ -152,6 +153,11 @@ export const TranslationView = memo(function TranslationView({
   }, [missing, load])
 
   const who = meaning ? translationById(meaning) : undefined
+  // Only the page being recited hears about each word; the others hear once that it is behind or ahead of them.
+  const heard = (p: number) => {
+    const keys = layout.pages[p - 1].flatMap((l) => l.w.flatMap(([, k]) => k ?? []))
+    return heardBy(keys[0], keys[keys.length - 1], current)
+  }
   const pages = useMemo(() => Array.from({ length: span[1] - span[0] + 1 }, (_, i) => span[0] + i), [span])
   return (
     <div className="tv" ref={root} tabIndex={-1}>
@@ -165,14 +171,13 @@ export const TranslationView = memo(function TranslationView({
       )}
       {pages.map((p) => (
         <div key={p} data-page={p} className="tv-page">
-          {draw ? draw(p, current) : <PageAyahs
+          {draw ? draw(p, heard(p), ayahNow) : <PageAyahs
             layout={layout}
             page={p}
             size={size}
             meaning={meaning}
             text={text}
-            // Only the page being recited hears about each word; the others keep still.
-            current={current}
+            current={heard(p)}
             ayahNow={ayahNow}
             onMenu={onMenu}
             heading={heading}
@@ -194,6 +199,6 @@ const PageAyahs = memo(
   function PageAyahs({ layout, page, current, ayahNow, ...rest }: { layout: Layout; page: number; size: number; meaning: string; text: TranslationText | null; current: string | null; ayahNow: string | null; onMenu: (s: number, a: number, low: boolean) => void; heading: (n: number) => ReactNode; by?: string }) {
     const ayahs = useMemo(() => versesOf(layout.pages[page - 1]), [layout, page])
     const here = (k: string | null) => (k && ayahs.some((x) => k === `${x.s}:${x.a}` || k.startsWith(`${x.s}:${x.a}:`)) ? k : null)
-    return <Verses ayahs={ayahs} current={here(current)} ayahNow={here(ayahNow)} {...rest} />
+    return <Verses ayahs={ayahs} current={current} ayahNow={here(ayahNow)} {...rest} />
   },
 )

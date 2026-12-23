@@ -6,6 +6,30 @@ export const sameBox = (a: Box | null, b: Box | null) => a === b || (!!a && !!b 
 /** Whether the glass glides from one word to the next, or leaves one line and comes up on another. */
 export const glides = (a: Box | null, b: Box | null) => !!a && !!b && Math.abs(a.y - b.y) <= Math.min(a.h, b.h) * 0.5
 
+const order = (k: string) => {
+  const [s, a, w = 0] = k.split(':').map(Number)
+  return s * 1e6 + a * 1e3 + w
+}
+/**
+ * What a word is to the one being read: read already, that one, or still to come. Told from the words' own places in the
+ * Quran, so a page either side of the one being read knows it too. With no `trail` the reading began with the surah.
+ */
+export function stagesFrom(trail: string | null | undefined, current: string | null) {
+  if (!current) return () => null
+  const to = order(current)
+  const from = trail ? order(trail) : Math.floor(to / 1e6) * 1e6
+  return (k: string): 'read' | 'now' | 'ahead' => {
+    const at = order(k)
+    return at === to ? 'now' : at >= from && at < to ? 'read' : 'ahead'
+  }
+}
+/** The word being read, as a page of the long scroll hears of it: the word itself, or only that it is before or after. */
+export function heardBy(first: string, last: string, current: string | null) {
+  if (!current) return null
+  const [s] = current.split(':')
+  return order(current) < order(first) ? `${s}:0:0` : order(current) > order(last) ? `${s}:999:0` : current
+}
+
 /**
  * The glass behind the word being read, the same in every view. Along a line it glides. To another line it fades out where
  * it was while it comes up where it is wanted: swept across the page it crossed words nobody was reading.

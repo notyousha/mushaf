@@ -803,7 +803,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const ink = inkOn(sheet, reader.ink)
   const print = { ed: qfEd ?? 'v4', tajweed: script === 'tajweed', reciting: mic.on, tone: dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light', ink, bg, current, ayahNow, onFail: onQfFail, band: reader.band } as const
   const heading = useCallback((n: number) => <SuraHead n={n} ink={ink} bg={bg} dim={dim} />, [ink, bg, dim])
-  const drawWords = useCallback((n: number, now: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} />, [reader.verseSize, ink, bg, dim, script])
+  const drawWords = useCallback((n: number, now: string | null, ayah: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} ayahNow={ayah} />, [reader.verseSize, ink, bg, dim, script])
   /** The page can be browsed: held for an ayah's menu. While the reader recites, their fingers do not interrupt. */
   const free = mode === 'read' || (mode === 'recite' && !listening)
   const quietNote = asked && mode !== 'read' && voice.phase === 'idle' && voice.stored === false ? t('Recite follows your voice. It needs a 48 MB download, once. Tap Recite to start it. Your voice stays on this phone.') : ''
@@ -948,7 +948,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           />
         )}
         {wordy && !tv && !large && qfN && (
-          <WordsPage n={qfN} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={current} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={onWord} />
+          <WordsPage n={qfN} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={current} ayahNow={ayahNow} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={onWord} />
         )}
         {/* Keyed by page, so a page turned to, or across the spine, only changes its part and does not load again. */}
         {!verses &&
