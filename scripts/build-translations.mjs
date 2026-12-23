@@ -13,7 +13,7 @@
  * Licensing, which is not a footnote here:
  *
  * Tanzil's translations are offered for non-commercial use, and using more
- * than three of them obliges a link back to tanzil.net. Al-Mau'iza is free
+ * than three of them obliges a link back to tanzil.net. Al Mau'iza is free
  * and NOTICES.md carries the link and the per-translator credits.
  *
  * Dr. Mustafa Khattab's *The Clear Quran* is deliberately absent, and it is

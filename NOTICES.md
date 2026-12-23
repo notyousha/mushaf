@@ -278,7 +278,7 @@ permission from the translator or the publisher."* They further require a link
 back where more than three of their translations are used, which this is:
 <https://tanzil.net/trans/>.
 
-**Al-Mau'iza must not be sold, or bundled into anything sold, while these
+**Al Mau'iza must not be sold, or bundled into anything sold, while these
 translations are in it.** That is a licence condition, not a preference.
 
 Deliberately absent: **Dr. Mustafa Khattab's *The Clear Quran***, the

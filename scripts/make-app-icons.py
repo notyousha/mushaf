@@ -1,5 +1,5 @@
 """
-Builds the app icons and the header mark from the Al-Mau'iza wordmark.
+Builds the app icons and the header mark from the Al Mau'iza wordmark.
 
     python scripts/make-app-icons.py [glyph-export.png]
 

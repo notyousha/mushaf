@@ -115,7 +115,7 @@ def ink_top(font, glyphs):
 
 
 W = 1200  # the English line's width in the master
-h1, g1, w1 = outlines(SRC / 'DMSerif.ttf', 'Al-')
+h1, g1, w1 = outlines(SRC / 'DMSerif.ttf', 'Al ')
 h2, g2, w2 = outlines(SRC / 'DMSerif.ttf', 'au\u2019iza')
 fa, ga, _ = outlines(SRC / 'DMSerif.ttf', 'A')
 cap = ink_top(fa, ga)
@@ -151,19 +151,26 @@ for name, stops, edge in (('mauiza-logo.webp', GOLD, EDGE), ('mauiza-logo-day.we
     save(sized(im, 540), name, quality=90, method=6)
 
 
-def icon(px, share):
-    im = Image.new('RGB', (px * 2, px * 2), GROUND)
+def ios_dark(px):
+    # iOS's own dark icon ground, measured on a Home Screen: grey 31 at 6% down to 15 at 94%, dithered so it never bands.
+    y = (np.arange(px) + 0.5) / px
+    g = (31 - 16 * (y - 0.06) / 0.88)[:, None] + np.random.default_rng(1).random((px, px))
+    return Image.fromarray(g.astype(np.uint8)).convert('RGB')
+
+
+def icon(px, share, ground=None):
+    im = ground.copy() if ground else Image.new('RGB', (px * 2, px * 2), GROUND)
     k = sized(mark, px * 2 * share)
     im.paste(k, ((im.width - k.width) // 2, (im.height - k.height) // 2), k)
     return im.resize((px, px), Image.LANCZOS)
 
 
 for px in (180, 192, 512):
-    save(icon(px, 0.84), f'app-mauiza-{px}.png', optimize=True)
+    save(icon(px, 0.84, ios_dark(px * 2)), f'app-mau-iza-{px}.png', optimize=True)
 # Android's circle crop keeps the middle 80%: the book's corners stay inside it.
-save(icon(512, 0.64), 'app-mauiza-maskable-512.png', optimize=True)
+save(icon(512, 0.64, ios_dark(1024)), 'app-mau-iza-maskable-512.png', optimize=True)
 for px in (512, 1024):
     # In 256 colours: these are kept on the phone, and the full ones are half a megabyte.
     save(icon(px, 0.84).quantize(256, dither=Image.Dither.FLOYDSTEINBERG), f'nowplaying-{px}.png', optimize=True)
-icon(1024, 0.84).save(ROOT / 'ios/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png', optimize=True)
+icon(1024, 0.84, ios_dark(2048)).save(ROOT / 'ios/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png', optimize=True)
 print('word box', size, 'book: left %.2f%% top %.2f%% width %.2f%%' % (bx / W * 100, by / size[1] * 100, bw / W * 100), 'arabic', asize, 'width %.1f%%' % (asize[0] / W * 100))

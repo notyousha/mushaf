@@ -51,7 +51,7 @@ describe('one script per language, everywhere', () => {
   it('agrees with the brand, which has always done this', () => {
     for (const lang of ALL as Lang[]) {
       const viaBrand = brandName(lang)
-      const viaHelper = inScript(lang, 'الموعظة', "Al-Mau'iza")
+      const viaHelper = inScript(lang, 'الموعظة', "Al Mau'iza")
       expect(viaBrand, lang).toBe(viaHelper)
       // The header shows both, so the other half must be the other script.
       expect(brandSecondary(lang)).not.toBe(viaBrand)

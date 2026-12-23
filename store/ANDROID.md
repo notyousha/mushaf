@@ -188,9 +188,9 @@ apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
 aapt2 dump badging app/build/outputs/apk/release/app-release.apk   | grep -E "package:|application-label:|uses-permission|SdkVersion"
 ```
 
-The label must read `Al-Mau'iza — الموعظة`. If it reads `Al-Mau'iza`, do not
-"fix" the escaping in `build.gradle`: Bubblewrap writes `'Al-Mau\'iza'`
-on purpose, because Groovy unescapes it to `Al-Mau'iza` and **AAPT then wants
+The label must read `Al Mau'iza — الموعظة`. If it reads `Al Mau'iza`, do not
+"fix" the escaping in `build.gradle`: Bubblewrap writes `'Al Mau\'iza'`
+on purpose, because Groovy unescapes it to `Al Mau'iza` and **AAPT then wants
 that backslash** — an apostrophe is a reserved character in an Android string
 resource. Removing it does not produce a nicer name; it fails the build at
 `mergeReleaseResources` with `Can not extract resource from ParsedResource`.

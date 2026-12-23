@@ -81,7 +81,7 @@ export function Home({
     <div className="h-wrap">
       <header className="h-top">
         <div className="h-brand">
-          <span className="h-mark" role="img" aria-label="Al-Mau'iza" />
+          <span className="h-mark" role="img" aria-label="Al Mau'iza" />
         </div>
         <div className="h-actions">
           <ThemeButton />

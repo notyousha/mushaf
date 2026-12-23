@@ -10,7 +10,7 @@ import { isArabicScript } from './i18n/script'
  */
 export const BRAND = {
   ar: 'الموعظة',
-  latin: "Al-Mau'iza",
+  latin: "Al Mau'iza",
   /** What the app is, which does get said in the reader's language. */
   quranAr: 'القرآن',
   quranLatin: 'Al Quran',

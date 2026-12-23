@@ -96,8 +96,8 @@ export default defineConfig({
       injectRegister: false,
       manifest: {
         // The preview installs beside the Play app, so it carries its own name.
-        name: ns === 'mushaf' ? "Al-Mau'iza — الموعظة" : "Al-Mau'iza 2.0 — الموعظة",
-        short_name: ns === 'mushaf' ? "Al-Mau'iza" : "Mau'iza 2.0",
+        name: ns === 'mushaf' ? "Al Mau'iza — الموعظة" : "Al Mau'iza 2.0 — الموعظة",
+        short_name: ns === 'mushaf' ? "Al Mau'iza" : "Al Mau'iza 2.0",
         /*
          * Pinned, rather than left to default to start_url.
          *
@@ -146,20 +146,20 @@ export default defineConfig({
           // 'any' by browsers, but Bubblewrap reads this list to decide what to
           // put where and should not have to guess.
           {
-            src: `${base}app-mauiza-192.png`,
+            src: `${base}app-mau-iza-192.png`,
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: `${base}app-mauiza-512.png`,
+            src: `${base}app-mau-iza-512.png`,
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
             // The book set smaller here, so it survives Android's circle crop (scripts/make-mauiza-art.py).
-            src: `${base}app-mauiza-maskable-512.png`,
+            src: `${base}app-mau-iza-maskable-512.png`,
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -205,7 +205,7 @@ export default defineConfig({
           // The Cairo mark (Dec 2026) under new names, so iOS and Safari's cache cannot serve the old one.
           '**/app-cairo-*.png',
           // The book-and-ribbon mark (22 Dec 2026).
-          '**/app-mauiza-*.png',
+          '**/app-mau-iza-*.png',
         ],
         runtimeCaching: [
           {

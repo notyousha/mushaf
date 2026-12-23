@@ -11,7 +11,7 @@ connect-src and media-src name every host the app may reach.
 
 | Field | Value |
 | --- | --- |
-| App name (30 max) | `Al-Mau'iza — الموعظة` (21) |
+| App name (30 max) | `Al Mau'iza — الموعظة` (21) |
 | Default language | **English (en-US)** — the fallback, not the app's own language. See below. |
 | App or game | App |
 | Free or paid | **Free — and not a choice. See below.** |
@@ -54,7 +54,7 @@ are explicit: *"The translations provided at this page are for non-commercial
 purposes only. If used otherwise, you need to obtain necessary permission from
 the translator or the publisher."*
 
-So while those translations ship, **Al-Mau'iza must not be sold, must not carry
+So while those translations ship, **Al Mau'iza must not be sold, must not carry
 in-app purchases or ads, and must not be bundled into anything sold.** Setting
 this listing to paid would breach the licence on its content, not merely change
 its price. Saheeh International in particular is not public domain — it is
@@ -85,7 +85,7 @@ Arabic (72):
 English:
 
 ```
-Al-Mau'iza is a Quran listening app built around complete murattal mushafs and reading along with them.
+Al Mau'iza is a Quran listening app built around complete murattal mushafs and reading along with them.
 
 RECITERS
 16 complete mushafs, and the Taraweeh and Tahajjud archives of the two Holy Mosques going back to 1414 AH. Among them: Yasser Al-Dosari, Abdurrahman As-Sudais, Maher Al-Muaiqly, Bandar Baleela, Muhammad Al-Luhaidan, Mishary Rashid Al-Afasy, Badr Al-Turki, Abdullah Al-Bu'ayjan and Muhammad Burhaji, alongside a mushaf in the riwayah of Ad-Duri from Abu Amr al-Basri.

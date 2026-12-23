@@ -24,7 +24,7 @@ const RESUME: HomeResume = {
 
 const noop = () => {}
 
-/** Rendered markup, so an apostrophe arrives escaped — Al-Mau'iza. */
+/** Rendered markup, so an apostrophe arrives escaped — Al Mau'iza. */
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/'/g, '&#x27;')
 
 function render(

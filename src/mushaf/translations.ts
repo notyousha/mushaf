@@ -4,7 +4,7 @@
  *
  * Every translation here comes from the Tanzil Project, which offers them for
  * non-commercial use and asks for a link back where more than three are used.
- * Al-Mau'iza is free and NOTICES.md carries the link and the translators'
+ * Al Mau'iza is free and NOTICES.md carries the link and the translators'
  * names. Nothing here may be sold with the app without going back to the
  * translators and publishers first.
  *

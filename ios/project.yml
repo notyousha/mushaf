@@ -18,10 +18,10 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Al Mauiza
-        CFBundleName: Al Mauiza
+        CFBundleDisplayName: Al Mau'iza
+        CFBundleName: Al Mau'iza
         UILaunchScreen: {}
-        NSMicrophoneUsageDescription: Al Mauiza listens while you recite, on your device only. Nothing is recorded or sent anywhere.
+        NSMicrophoneUsageDescription: Al Mau'iza listens while you recite, on your device only. Nothing is recorded or sent anywhere.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false

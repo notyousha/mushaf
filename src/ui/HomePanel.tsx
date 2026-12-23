@@ -96,7 +96,7 @@ export function HomePanel({
               Each half tracked only if it is Latin.
 
               This line is deliberately the other script from the one above it,
-              so in Arabic it reads "Al-Mau'iza · القرآن" and in English
+              so in Arabic it reads "Al Mau'iza · القرآن" and in English
               "الموعظة · Al Quran" — one half is Arabic in every language the
               app speaks. Tracking the whole line detached the letters of
               whichever half was Arabic, on the most-looked-at element here.
