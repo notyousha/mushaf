@@ -43,6 +43,25 @@ export function createLocator(ayahs: Spoken[], tokens: string, options: Partial<
       words.push({ s: x.s, a: x.a, w: i + 1 })
     })
   const dist = new Uint8Array(n)
+  const first = ayahs.find((x) => x.s === 1 && x.a === 1)
+  const basmala = first ? [...first.p].filter((c) => c !== '|').map(id) : []
+
+  /** What was said after the last Basmala, which gives no place away; null while one is under way. */
+  function past(heard: number[]): number[] | null {
+    const m = basmala.length
+    if (!m) return heard
+    let row = Array.from({ length: m + 1 }, (_, k) => k)
+    let end = -1
+    let least = Math.floor(m * 0.3)
+    heard.forEach((h, j) => {
+      const next = [0]
+      for (let k = 1; k <= m; k++) next[k] = Math.min(row[k - 1] + (basmala[k - 1] === h ? 0 : 1), row[k] + 1, next[k - 1] + 1)
+      row = next
+      if (row[m] <= least) (least = row[m]), (end = j)
+    })
+    if (end < heard.length - 1) for (let k = 6; k < m; k++) if (row[k] <= k * 0.17) return null
+    return heard.slice(end + 1)
+  }
 
   function look(heard: number[], m: number, margin: number): Found | null {
     const peq = new Int32Array(256)
@@ -79,7 +98,8 @@ export function createLocator(ayahs: Spoken[], tokens: string, options: Partial<
   return {
     /** The place of the last sounds heard (token ids, newest last), or null while they could be from two places or from none. */
     find(heard: number[]): Found | null {
-      const h = heard.map((k) => (tokens[k - 1] === 'ں' ? id('ن') : k))
+      const h = past(heard.map((k) => (tokens[k - 1] === 'ں' ? id('ن') : k)))
+      if (!h) return null
       for (let i = 0; i < o.sizes.length; i++) {
         if (h.length < o.sizes[i]) continue
         const f = look(h, o.sizes[i], o.margin[i])

@@ -123,6 +123,11 @@ export function Card({
               {t('Reading and Screen')} {Icon.on}
             </button>
             <Row id="rc-hifz" label={t('Memorisation Mode')} on={hifz} set={setHifz} />
+            {hifz && (
+              <a className="rc-row press" href="#/2/challenge">
+                {t('Exam')} {Icon.on}
+              </a>
+            )}
           </div>
           {onStartOver && (
             <button className="rc-over press" onClick={onStartOver}>

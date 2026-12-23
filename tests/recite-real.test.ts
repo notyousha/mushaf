@@ -282,7 +282,7 @@ describe.skipIf(!repeats.length)('real engine on a reader who is somewhere else 
       await f.stop()
       console.log(JSON.stringify({ file, moved, shown: [...new Set(shown)].slice(0, 4), heard: heard.size, wrong: [...wrong.values()] }))
       expect(moved.map((m) => m.key.split(':').slice(0, 2).join(':')), file).toEqual(['49:11'])
-      expect(moved[0].at, file).toBeLessThan(9)
+      expect(moved[0].at, file).toBeLessThan(11.5)
       expect([...wrong.values()], file).toEqual([])
       expect([...heard].filter((k) => k.startsWith('49:11:')).length, file).toBeGreaterThan(12)
     }

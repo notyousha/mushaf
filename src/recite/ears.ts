@@ -15,6 +15,8 @@ const LOST = 11
 const BEHIND = 26
 /** Runs of the model kept, so the words that gave a new place away are not lost to it: about eight seconds. */
 const KEPT = 26
+/** Words heard at a place found by listening before anything there is called a slip. */
+const SURE = 3
 
 /** What the second listener knows of where the reader is in the passage. */
 export type Place = {
@@ -55,6 +57,8 @@ export function createEars(real: InferenceBackend, reference: unknown) {
   let lastSound = 0
   /** Slips called, and when: those called while the reader was already elsewhere are taken back. */
   let called: { at: number; undo: () => void }[] = []
+  /** The place just opened was found by listening: its first slips are more likely the finding's than the reader's. */
+  let guessed = false
 
   /** The sounds in a run of the model, each at its likeliest, and the place they give away if the judge has lost the reader. */
   function search(last: Float32Array) {
@@ -81,7 +85,9 @@ export function createEars(real: InferenceBackend, reference: unknown) {
     called = []
     kept = kept.filter((x) => x.at >= since[0].at - 12)
     judge = null
+    guessed = true
     elsewhere(f)
+    guessed = false
   }
 
   const run: Run = async (feeds) => {
@@ -124,8 +130,12 @@ export function createEars(real: InferenceBackend, reference: unknown) {
       elsewhere = away ?? null
       known = clock
       called = []
+      // Nothing is held against the reader at a place found by listening until SURE words were heard there.
+      let held = guessed
+      const early: { key: string; f: () => void }[] = []
       const say = (kind: 'omitted' | 'harakat' | 'wrong', status: 'confirmed' | 'resolved', key: string, frame: number, expected?: string, observed?: string) =>
-        post({ type: 'mistake', id: `${session}-${kind}-${key}`, status, kind, key, confidence: 1, timeMs: frame * 40, expected, observed })
+        tell(key, () => post({ type: 'mistake', id: `${session}-${kind}-${key}`, status, kind, key, confidence: 1, timeMs: frame * 40, expected, observed }))
+      const tell = (key: string, f: () => void) => (held ? void early.push({ key, f }) : f())
       judge = createJudge(words, tokens, (e) => {
         if (e.type === 'skipped' || e.type === 'wrong' || e.type === 'vowel') {
           const kind = e.type === 'skipped' ? 'omitted' : e.type === 'wrong' ? 'wrong' : 'harakat'
@@ -138,6 +148,13 @@ export function createEars(real: InferenceBackend, reference: unknown) {
         }
         if (e.type === 'heard') {
           mine.heard.add(mine.at(e.key))
+          if (held && mine.heard.size >= SURE) {
+            // Slips before the first word heard there belong to the words that led to it.
+            const from = Math.min(...mine.heard)
+            const said = early.filter((x) => mine.at(x.key) > from)
+            held = false
+            for (const x of said) x.f()
+          }
           post({ type: 'heard', key: e.key })
         } else if (e.type === 'skipped') say('omitted', 'confirmed', e.key, e.frame)
         else if (e.type === 'wrong') say('wrong', 'confirmed', e.key, e.frame)
