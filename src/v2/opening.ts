@@ -1,6 +1,6 @@
 import './opening.css'
 import { loadOpeningSound, openingSound, soundsOn } from './sounds'
-import { veilEdge } from './theme'
+import { currentTheme, veilEdge } from './theme'
 
 /**
  * The opening, once per launch: the logo's book swings open on its spine and gold light runs round the ribbon. The
@@ -29,8 +29,10 @@ function first() {
 /** Call once, as the app's code arrives and before it draws. */
 export function playOpening() {
   if (!first()) return
+  // On paper in the light theme, in deeper gold; on black in the dark one.
+  const day = currentTheme() === 'light' ? '-day' : ''
   const veil = document.createElement('div')
-  veil.className = 'op'
+  veil.className = `op${day && ' day'}`
   veil.setAttribute('aria-hidden', 'true')
   document.body.append(veil)
   veilEdge(true)
@@ -59,7 +61,7 @@ export function playOpening() {
   )
 
   if (soundsOn()) loadOpeningSound(file('opening.mp3'))
-  const [mark, word, arabic] = ['mauiza-mark.webp', 'mauiza-word.webp', 'mauiza-arabic.webp'].map((n) => Object.assign(new Image(), { src: file(n), alt: '' }))
+  const [mark, word, arabic] = ['mauiza-mark.webp', `mauiza-word${day}.webp`, `mauiza-arabic${day}.webp`].map((n) => Object.assign(new Image(), { src: file(n), alt: '' }))
   arabic.className = 'op-ar'
   veil.style.setProperty('--mark', `url(${mark.src})`)
   veil.style.setProperty('--word', `url(${word.src})`)

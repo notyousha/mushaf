@@ -531,6 +531,9 @@ function ShellInner() {
   // So does the reader (owner's samples, 23 December): its own bar has a way Home.
   const onPage = route.name === 'page'
   const barred = docked
+  // The mini player stays until it has sunk away: what it last showed, for that long.
+  const [mini, setMini] = useState(now)
+  if (now && docked && mini !== now) setMini(now)
   useEffect(() => publishChrome(!barred), [barred])
   useEffect(installTaste, [])
   // The page's own first-frame ground (index.html #boot) steps aside once the app is drawn; the opening lies over both.
@@ -591,15 +594,15 @@ function ShellInner() {
         {route.name === 'search' && <SearchAllM people={people} onPlay={playSurah} />}
       </main>
 
-      {now && docked && !native && (
-        <Glass radius={999} className={`sh-mini press${miniSwipe.dx ? ' dragging' : ''}`} style={{ translate: `${miniSwipe.dx}px 0` }} {...miniSwipe.handlers}>
-          <a className="sh-mini-info" href="#/2/player" aria-label={`Open the player: ${now.view.nameEn}`}>
+      {mini && !native && (
+        <Glass radius={999} className={`sh-mini press${miniSwipe.dx ? ' dragging' : ''}${now && docked ? '' : ' leaving'}`} onAnimationEnd={(e) => e.animationName === 'mini-out' && setMini(null)} style={{ translate: `${miniSwipe.dx}px 0` }} {...miniSwipe.handlers}>
+          <a className="sh-mini-info" href="#/2/player" aria-label={`Open the player: ${mini.view.nameEn}`}>
             <span className="sh-mini-tile" dir="rtl" aria-hidden="true">
-              <FitAr text={plainAr(now.view.name)} />
+              <FitAr text={plainAr(mini.view.name)} />
             </span>
             <span className="sh-mini-text">
-              <b>{now.view.nameEn}</b>
-              <span>{error || whoOf(now)}</span>
+              <b>{mini.view.nameEn}</b>
+              <span>{error || whoOf(mini)}</span>
             </span>
           </a>
           <button className="sh-mini-btn" onClick={player.toggle} aria-label={playing ? 'Pause' : 'Play'}>

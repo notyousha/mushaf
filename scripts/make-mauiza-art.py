@@ -142,6 +142,7 @@ save = lambda im, name, **k: (im.save(OUT / name, **k), print(name, im.size, (OU
 save(painted(word, base - CAP, base + 4, GOLD, EDGE), 'mauiza-word.webp', quality=88, method=6)
 save(painted(arabic, abase - CAP, abase + 4, GOLD, EDGE), 'mauiza-arabic.webp', quality=88, method=6)
 save(sized(mark, 780), 'mauiza-mark.webp', quality=88, method=6)
+save(painted(word, base - CAP, base + 4, INK, []), 'mauiza-word-day.webp', quality=88, method=6)
 save(sized(painted(arabic, abase - CAP, abase + 4, INK, []), 420), 'mauiza-arabic-day.webp', quality=90, method=6)
 for name, stops, edge in (('mauiza-logo.webp', GOLD, EDGE), ('mauiza-logo-day.webp', INK, [])):
     im = painted(word, base - CAP, base + 4, stops, edge)

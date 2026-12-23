@@ -47,10 +47,10 @@
   background: var(--ground);
   color: var(--ink);
   transition:
-    --tint 1.4s var(--ease),
-    --glow 1.4s var(--ease),
-    --wash 1.4s var(--ease),
-    --dir 1.4s var(--ease);
+    --tint 0.8s ease-in-out,
+    --glow 0.8s ease-in-out,
+    --wash 0.8s ease-in-out,
+    --dir 0.8s ease-in-out;
 }
 .hr[data-city='md'] {
   --tint: #8fcb5a;
@@ -2017,4 +2017,10 @@ body:has(.v2 .hr) {
   width: 40px;
   height: 40px;
   margin-inline-start: -8px;
+}
+
+/* Its ring is drawn in the city's colour, which already fades: a fade of its own started again every frame, so the gold stayed
+   until the end and then jumped to green. */
+.hs-arches .next .hs-arch > :is(.hr-arch, .hr-face) {
+  transition: none;
 }

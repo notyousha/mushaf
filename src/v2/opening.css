@@ -17,6 +17,15 @@
   transition: opacity 240ms ease;
   animation: none;
 }
+.op.day {
+  background: radial-gradient(90% 60% at 50% 42%, #fffaf0, #f7f1e4 60%, #f3ead8);
+}
+.day .op-seam {
+  background-image: linear-gradient(transparent, #b98425 30%, #b98425 70%, transparent);
+}
+.day .op-glow {
+  background: radial-gradient(closest-side, rgba(226, 172, 74, 0.5), rgba(226, 172, 74, 0.16) 52%, transparent);
+}
 /* The name's own box (mauiza-word.webp, 1200 x 220). The book's place in it is printed by scripts/make-mauiza-art.py. */
 .op-name {
   --w: min(56vw, 680px, 90vh);

@@ -354,6 +354,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         // clear: the open lens, scaled about its centre.
         const s = clamp(bud.x, 0, 1.15)
         if (s < 0.02) return null
+        tone()
         const p = clamp(press.x, -0.12, 1.15)
         const pc = clamp(press.x)
         const frost = 1 - pc
@@ -450,6 +451,13 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       },
     }
 
+    /** The highlight's own colour, read again with every frame: it may be changing with the page (Makkah's gold to Madinah's green). */
+    let mark: HTMLElement | null = null
+    const tone = () => {
+      if (!mark?.isConnected) return
+      const c = engine.resolveColor(getComputedStyle(mark).backgroundColor)
+      color = [c[0], c[1], c[2]]
+    }
     const measure = (): Box | null => {
       const hl = root.querySelector<HTMLElement>('[data-glass-highlight]')
       const el = hl?.parentElement
@@ -457,8 +465,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       const a = root.getBoundingClientRect()
       const b = el.getBoundingClientRect()
       if (b.width < 2 || b.height < 2) return null
-      const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
-      color = [c[0], c[1], c[2]]
+      mark = hl
+      tone()
       const s = under(root.parentElement, engine.resolveColor)
       const cs = getComputedStyle(root)
       // A glass surface keeps its tint on a pane of its own (glass.css), not in its background.

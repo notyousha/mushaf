@@ -35,7 +35,7 @@
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self';
-               script-src 'self' 'wasm-unsafe-eval' 'sha256-4Vfi22ecJq6jR1mn46Yu7RTqQ8Z9wJgNsGXJNMg/uKc=';
+               script-src 'self' 'wasm-unsafe-eval' 'sha256-Vi4n9iSL+bf+fZ6T67QZ/ODeKjEuxK15KIrDztjUAcw=';
                style-src 'self' 'unsafe-inline';
                font-src 'self' https://verses.quran.foundation;
                img-src 'self' data: blob: https://i.ytimg.com;
@@ -173,17 +173,27 @@
          */
         root.setAttribute('lang', lang)
         root.setAttribute('dir', DIRS[lang])
+        // The opening's ground (#boot): paper in the light theme, black in the dark one. As src/v2/theme.ts decides it.
+        var v2 = null
+        try {
+          v2 = localStorage.getItem((location.pathname.indexOf('/mushaf-preview/') === 0 ? 'mushaf-preview' : 'mushaf') + ':v2-theme')
+          if (v2 !== 'light' && v2 !== 'dark') v2 = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        } catch (e) {
+          v2 = mode
+        }
+        root.setAttribute('data-v2-theme', v2)
       })()
     </script>
     <title>الموعظة — Al-Mau'iza</title>
     <!--
       The 2.0 opening's ground, painted from the first frame. Without it the window showed empty while the
       rebuild's code loaded and then the opening veil (src/v2/opening.ts) popped in on top: a flicker on
-      every launch. The veil's own black in either theme; main.tsx removes it for the old app, and the veil
+      every launch. The veil's own ground, paper by day and black at night; main.tsx removes it for the old app, and the veil
       removes it once it is up.
     -->
     <style>
       #boot { position: fixed; inset: 0; z-index: 999; background: #050506; }
+      html[data-v2-theme='light'] #boot { background: #f7f1e4; }
     </style>
   </head>
   <body>
