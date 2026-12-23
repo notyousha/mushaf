@@ -12,6 +12,15 @@ html[data-nav]::view-transition-new(*) {
   animation-timing-function: linear(0, 0.045, 0.16, 0.2694, 0.379, 0.4814, 0.5939, 0.6702, 0.7345, 0.788, 0.8415, 0.8751, 0.9022, 0.9237, 0.9444, 0.957, 0.9669, 0.9746, 0.9818, 0.9861, 0.9895, 0.992, 0.9944, 0.9957, 0.9968, 0.9976, 0.9983, 0.9987, 0.9991, 0.9993, 0.9995, 0.9996, 1);
 }
 
+/* A tap while a screen is still sliding in is for that screen: the moving pictures took it, and nothing happened. */
+html[data-nav]::view-transition {
+  pointer-events: none;
+}
+/* A face flies between the link that was tapped and the page it opens (places.ts). */
+html[data-nav]::view-transition-group(face) {
+  z-index: 2;
+}
+
 /* Deeper: the new screen comes in from the right over the old, which drifts a third and dims. Back reverses it exactly. */
 html[data-nav='push']::view-transition-old(root) {
   animation-name: vt-under-left;
@@ -136,13 +145,11 @@ html[data-nav]::view-transition-group(mini) {
   animation-duration: 220ms;
 }
 
+/* Only transform, opacity and filter below: a shadow or a corner in the same keyframes put the whole slide on the main
+   thread, where the new screen being built held it up. */
 @keyframes vt-from-right {
   from {
     transform: translateX(100%);
-    box-shadow: -20px 0 40px rgba(0, 0, 0, 0.35);
-  }
-  to {
-    box-shadow: -20px 0 40px rgba(0, 0, 0, 0);
   }
 }
 @keyframes vt-under-left {
@@ -160,7 +167,6 @@ html[data-nav]::view-transition-group(mini) {
   to {
     transform: scale(0.94);
     filter: brightness(0.6);
-    border-radius: 28px;
   }
 }
 @keyframes vt-from-left {

@@ -1925,6 +1925,10 @@ body:has(.v2 .hr) {
 }
 .hr-profile {
   touch-action: pan-y;
+  transition: translate 420ms var(--spring-glide);
+}
+.hr-profile[data-pulled] {
+  transition: none;
 }
 .hr-peers {
   display: grid;

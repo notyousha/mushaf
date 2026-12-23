@@ -12,7 +12,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   const el = useRef<HTMLDivElement | null>(null)
   const scrim = useRef<HTMLDivElement | null>(null)
-  const drag = useRef<{ y0: number; last: number; t: number; v: number; dy: number } | null>(null)
+  const drag = useRef<{ y0: number; last: number; t: number; v: number; dy: number; from: number } | null>(null)
   const closing = useRef(false)
 
   const close = (from = 0, v = 0) => {
@@ -25,6 +25,12 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
     const ms = Math.max(160, Math.min(380, ((h - from) / Math.max(v, 0.6)) * 1.1))
     scrim.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: 'forwards' })
     s.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${h + 24}px)` }], { duration: ms, easing: SHEET_EASE, fill: 'forwards' }).onfinish = onClose
+  }
+
+  /** Let go of short of closing: it springs back up. */
+  const home = (s: HTMLElement, from: number) => {
+    s.style.transform = ''
+    if (from && !reduced()) s.animate([{ transform: `translateY(${from}px)` }, { transform: 'translateY(0)' }], { duration: 380, easing: SHEET_EASE })
   }
 
   useEffect(() => {
@@ -47,9 +53,15 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
           // A long sheet scrolls its body instead; it is dragged down by the grabber and the Done row.
           const body = (e.target as HTMLElement).closest('.sh-sheet-body')
           if (body && body.scrollHeight > body.clientHeight) return
-          drag.current = { y0: e.clientY, last: e.clientY, t: performance.now(), v: 0, dy: 0 }
-          e.currentTarget.setPointerCapture(e.pointerId)
-          e.currentTarget.style.animation = 'none'
+          if (closing.current || !e.isPrimary) return
+          const s = e.currentTarget
+          // Caught while it still rises or springs home: held where it is, not snapped to its place.
+          const at = new DOMMatrixReadOnly(getComputedStyle(s).transform).m42
+          s.style.animation = 'none'
+          s.getAnimations().forEach((a) => a.cancel())
+          s.style.transform = at ? `translateY(${at}px)` : ''
+          drag.current = { y0: e.clientY - at, last: e.clientY, t: performance.now(), v: 0, dy: at, from: at }
+          s.setPointerCapture(e.pointerId)
         }}
         onPointerMove={(e) => {
           const d = drag.current
@@ -68,14 +80,16 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
           drag.current = null
           if (!d) return
           const s = e.currentTarget
+          // Held still before letting go: the last speed seen is not the finger's any more.
+          if (performance.now() - d.t > 80) d.v = 0
           const projected = d.dy + ((d.v * 1000) / 1000) * (0.998 / (1 - 0.998))
-          if (projected > s.offsetHeight / 3) return close(d.dy, Math.max(d.v, 0))
-          s.style.transform = ''
-          if (d.dy) s.animate([{ transform: `translateY(${d.dy}px)` }, { transform: 'translateY(0)' }], { duration: 380, easing: SHEET_EASE })
+          if (d.dy > d.from && projected > s.offsetHeight / 3) return close(d.dy, Math.max(d.v, 0))
+          home(s, d.dy)
         }}
         onPointerCancel={(e) => {
+          const d = drag.current
           drag.current = null
-          e.currentTarget.style.transform = ''
+          if (d) home(e.currentTarget, d.dy)
         }}
       >
         <span className="sh-grab" aria-hidden="true" />

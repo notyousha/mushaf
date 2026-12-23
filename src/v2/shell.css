@@ -3105,6 +3105,20 @@ html[data-v2-theme='light'] .v2 .pl {
   pointer-events: none;
   animation: mini-out 260ms ease-in forwards;
 }
+/* Play and pause turn into one another. */
+:is(.sh-mini-btn, .pl-play) > svg {
+  animation: icon-in 260ms var(--spring-move) backwards;
+}
+@keyframes icon-in {
+  from { opacity: 0; transform: scale(0.6); }
+}
+/* Another surah: its name comes in as the last one goes. */
+.sh-mini-text {
+  animation: mini-name 360ms var(--spring-glide) backwards;
+}
+@keyframes mini-name {
+  from { opacity: 0; translate: 14px 0; }
+}
 @keyframes mini-in {
   from { opacity: 0; transform: translateY(72px) scale(0.86); }
 }
@@ -3112,7 +3126,7 @@ html[data-v2-theme='light'] .v2 .pl {
   to { opacity: 0; transform: translateY(64px) scale(0.9); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sh-mini, .sh-mini.leaving { animation-duration: 1ms; }
+  .sh-mini, .sh-mini.leaving, .sh-mini-text, :is(.sh-mini-btn, .pl-play) > svg { animation-duration: 1ms; }
 }
 
 /* Player, Round 5 rest. A Haramain recording's artwork: the mosque at that prayer's hour, who led it, when. */

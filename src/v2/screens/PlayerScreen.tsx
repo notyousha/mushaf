@@ -235,6 +235,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
   const swipe = useSwipe((d) => {
     const to = d < 0 ? player.near.next : player.near.prev
     if (to) void player.play(now.reciter, to.surah)
+    return !!to
   })
   const upNext = now.reciter.surahs.filter((x) => x.url && x.surah > now.view.surah).slice(0, 12)
   const dragA = drag !== null && verses ? ayahAt(verses, drag * 1000) : 0
@@ -248,15 +249,15 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
         <span className="pl-where">{hp ? (hp.place === 'makkah' ? 'MASJID AL-HARAM' : 'AN-NABAWI') : (now.reciter.tagEn ?? 'STUDIO').toUpperCase()}</span>
         {isPrayer(now.reciter.id) ? <span className="pl-spacer" /> : <SaveButton now={now} />}
       </div>
-      <div className={`pl-art${playing ? '' : ' paused'}${swipe.dx ? ' dragging' : ''}${hp ? ' pl-art-hr' : ''}`} data-city={hp?.city} style={{ translate: `${swipe.dx}px 0` }} {...swipe.handlers}>
+      <div className={`pl-art${playing ? '' : ' paused'}${swipe.dir ? ' dragging' : ''}${hp ? ' pl-art-hr' : ''}`} data-city={hp?.city} {...swipe.handlers}>
         {hp && (
           <div className="pl-art-scene">
             <HaramainScene key={hp.city + hp.day} world={hp.city} place="card" day={hp.day} player={player} />
           </div>
         )}
-        {swipe.dx !== 0 && (
-          <span className={`pl-peek ${swipe.dx < 0 ? 'next' : 'prev'}`} aria-hidden="true">
-            {(swipe.dx < 0 ? player.near.next : player.near.prev)?.name ?? (swipe.dx < 0 ? 'Last surah' : 'First surah')}
+        {swipe.dir !== 0 && (
+          <span className={`pl-peek ${swipe.dir < 0 ? 'next' : 'prev'}`} aria-hidden="true">
+            {(swipe.dir < 0 ? player.near.next : player.near.prev)?.name ?? (swipe.dir < 0 ? 'Last surah' : 'First surah')}
           </span>
         )}
         <span className="pl-art-ar" dir="rtl">

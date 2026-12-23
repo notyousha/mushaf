@@ -23,10 +23,18 @@ export function walk(t: string[], next: string): string[] {
 
 /** Addresses put in place of the present one, whose `hashchange` is still to come. */
 const swaps: string[] = []
+let returned = false
+/** Whether the last change of address went back to a screen already walked through. */
+export const cameBack = () => returned
 if (typeof addEventListener !== 'undefined')
   addEventListener('hashchange', () => {
     const at = swaps.indexOf(location.hash)
-    if (at < 0) return void trail.splice(0, trail.length, ...walk(trail, location.hash))
+    if (at < 0) {
+      const next = walk(trail, location.hash)
+      returned = next.length < trail.length
+      return void trail.splice(0, trail.length, ...next)
+    }
+    returned = false
     swaps.splice(0, at + 1)
     trail[trail.length - 1] = location.hash
   })

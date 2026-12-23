@@ -1,5 +1,15 @@
 # Progress
 
+## 23 December 2026, sixth batch: smooth moving about
+
+- Back returns to the place a list was left at (`places.ts`), also when the list is still loading, and its rows do not slide in a second time (`data-back` in `enter.css`). The open tab tapped again goes to the top.
+- A face flies from the link tapped to the head of that person's page and back (`face` in `places.ts`), for imams, muadhins and reciters.
+- Screen slides move only transform, opacity and filter: a shadow in the same keyframes had put them on the main thread. Taps during a slide now count.
+- Mini player, player artwork and imam portrait: the finger writes to the element itself (`swipe.ts`); before, each move redrew the whole app. The pull no longer jumps at 140 px, and a finger that stopped before letting go is not a flick.
+- Sheets can be caught while still rising, and spring back when a drag is interrupted. Play and pause turn into one another; a new surah's name slides in.
+- `scripts/smooth-check.mjs` (workflow Look) checks these in a real browser. Two checks that were failing by themselves are repaired: Look had no WebKit installed, and the offline check pressed a button removed with the reader's redesign.
+- Not seen on a real phone yet.
+
 ## 23 December 2026, fifth batch: one glass in every view
 
 - `Cursor.tsx` is the glass behind the word being read in the printed page, large ayahs, translation and words, in reading, Recite and Hifz: it glides along a line and cross-fades to the next. Read words are blue and those to come grey in all of them (Hifz had no trail, translation had no glass).

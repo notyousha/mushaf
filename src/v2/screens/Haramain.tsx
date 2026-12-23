@@ -547,7 +547,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
     const all = Object.keys(IMAMS).filter((k) => IMAMS[k].mosque === v?.mosque && IMAMS[k].current === v?.current)
     const to = all[(all.indexOf(id) - d + all.length) % all.length]
     if (to && to !== id) replaceHash(`#/2/imam/${to}`)
-  })
+  }, 0.5)
   if (!v) return <Missing what="imam" />
   const person = v.roster ? people.find((p) => p.id === v.roster) : undefined
   const recs = recsBy(feed, id).filter((r) => recPrayers(r).length)
@@ -558,7 +558,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
   const places = person ? [...new Set(person.seasons.map((s) => s.place))] : []
   return (
     <Frame city={city} label={v.title}>
-      <section className="hr-profile" {...swipe.handlers} style={{ translate: `${swipe.dx * 0.5}px 0` }}>
+      <section className="hr-profile" data-pulled={swipe.dir ? '' : undefined} {...swipe.handlers}>
         <Face kind="imam" id={id} name={v.title} arch />
         <div className="hr-profile-head">
           <a className="hr-crumb" href="#/2/haramain/imams">

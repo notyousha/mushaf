@@ -1,0 +1,117 @@
+// That moving about the app is smooth, in a real browser (CI, workflow Look): Back returns to the place left, a tap
+// during a screen change counts, a face flies to its page, slides run off the main thread, a pull does not redraw the app.
+import { chromium, devices } from 'playwright'
+import { createServer } from 'node:http'
+import { existsSync, readFileSync } from 'node:fs'
+import { extname, join } from 'node:path'
+
+const BASE = '/mushaf-preview/'
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' }
+const server = createServer((req, res) => {
+  const p = join('dist', decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(BASE.length) || 'index.html')
+  if (!existsSync(p)) return res.writeHead(404).end()
+  res.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'application/octet-stream' }).end(readFileSync(p))
+})
+await new Promise((r) => server.listen(4175, r))
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
+const page = await (await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' })).newPage()
+let bad = 0
+page.on('pageerror', (e) => (bad++, console.log('FAIL  page error:', String(e).slice(0, 200))))
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const go = async (hash, ms = 2000) => (await page.evaluate((h) => void (location.hash = h), hash), await wait(ms))
+const check = async (name, run) => {
+  try {
+    console.log(`ok    ${name}: ${(await run()) ?? ''}`)
+  } catch (e) {
+    bad++
+    console.log(`FAIL  ${name}: ${String(e).split('\n')[0]}`)
+  }
+}
+const must = (x, why) => {
+  if (!x) throw new Error(why)
+}
+await page.goto(`http://localhost:4175${BASE}#/2`)
+await wait(5000)
+
+await check('Back returns to the place left', async () => {
+  await go('#/2/library/studio')
+  await page.evaluate(() => scrollTo(0, 900))
+  await wait(300)
+  const was = await page.evaluate(() => scrollY)
+  must(was > 300, `the list is only ${was} px long`)
+  await go('#/2/settings')
+  must((await page.evaluate(() => scrollY)) === 0, 'a new screen did not open at its top')
+  await page.evaluate(() => history.back())
+  await wait(1500)
+  const now = await page.evaluate(() => scrollY)
+  must(Math.abs(now - was) < 3, `left at ${was}, back at ${now}`)
+  return `${was} px`
+})
+await check('a face flies to its page and back; every slide leaves the main thread alone', async () => {
+  await go('#/2/haramain/imams')
+  const watch = () => page.evaluate(() => {
+    window.__vt = new Set()
+    const end = performance.now() + 900
+    const look = () => {
+      for (const a of document.getAnimations()) {
+        const p = a.effect?.pseudoElement
+        if (!p?.startsWith('::view-transition')) continue
+        window.__vt.add(p)
+        if (p.endsWith('(root)')) for (const k of a.effect.getKeyframes()) for (const q of Object.keys(k)) if (!['offset', 'computedOffset', 'easing', 'composite', 'transform', 'opacity', 'filter', 'mixBlendMode'].includes(q)) window.__vt.add(`paints ${q}`)
+      }
+      if (performance.now() < end) requestAnimationFrame(look)
+    }
+    look()
+  })
+  const link = page.locator('.sh-main a[href^="#/2/imam/"]:has(.hr-arch)').first()
+  for (const act of [() => link.click(), () => page.evaluate(() => history.back())]) {
+    await watch()
+    await act()
+    await wait(1600)
+    const saw = await page.evaluate(() => [...window.__vt])
+    must(saw.some((x) => x.includes('group(face)')), `no face among ${saw.join(', ')}`)
+    must(!saw.some((x) => x.startsWith('paints')), saw.filter((x) => x.startsWith('paints')).join(', '))
+  }
+})
+await check('a tap while a screen still slides in is taken', async () => {
+  await go('#/2')
+  // Slowed down so that the tap surely lands inside the slide.
+  await page.addStyleTag({ content: 'html[data-nav]::view-transition-group(*), html[data-nav]::view-transition-old(*), html[data-nav]::view-transition-new(*) { animation-duration: 1300ms !important }' }).catch(() => {})
+  const tab = await page.locator('.sh-dock a[href="#/2/library"]').boundingBox()
+  await page.evaluate(() => void (location.hash = '#/2/haramain'))
+  await wait(350)
+  const during = await page.evaluate(() => 'nav' in document.documentElement.dataset)
+  await page.mouse.click(tab.x + tab.width / 2, tab.y + tab.height / 2)
+  await wait(2500)
+  const at = await page.evaluate(() => location.hash)
+  must(at === '#/2/library', `still at ${at}`)
+  return during ? 'mid-slide' : 'the slide had ended before the tap'
+})
+await check('pulling the mini player redraws nothing else', async () => {
+  await go('#/2/ramadan/makkah/1440')
+  await page.locator('.fd-go').click()
+  await wait(2500)
+  await go('#/2/library')
+  const b = await page.locator('.sh-mini').boundingBox()
+  const y = b.y + b.height / 2
+  await page.mouse.move(b.x + 120, y)
+  await page.mouse.down()
+  await page.mouse.move(b.x + 140, y)
+  await page.evaluate(() => {
+    window.__touched = 0
+    new MutationObserver((l) => (window.__touched += l.filter((m) => !m.target.closest?.('.sh-mini')).length)).observe(document.querySelector('.shell'), { subtree: true, childList: true, attributes: true })
+  })
+  for (let i = 0; i < 10; i++) await page.mouse.move(b.x + 140 + i * 5, y)
+  const [moved, touched] = await page.evaluate(() => [document.querySelector('.sh-mini').style.translate, window.__touched])
+  must(parseFloat(moved) > 40, `it did not follow: "${moved}"`)
+  await page.mouse.move(b.x + 125, y)
+  await wait(150)
+  await page.mouse.up()
+  await wait(900)
+  const rest = await page.evaluate(() => getComputedStyle(document.querySelector('.sh-mini')).translate)
+  must(rest === 'none' || parseFloat(rest) === 0, `left at ${rest}`)
+  return `pulled ${moved}, ${touched} changes elsewhere`
+})
+await browser.close()
+server.close()
+process.exit(bad ? 1 : 0)

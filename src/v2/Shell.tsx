@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSwipe } from './swipe'
-import { wasSlid } from './nav'
+import { arrive, face, leave, lend } from './places'
+import { cameBack, wasSlid } from './nav'
 import { reciteHref } from './ReciteModes'
 import { flushSync } from 'react-dom'
 import { buildView, getReciters, loadCatalog, surahMeta } from '../catalog/load'
@@ -214,25 +215,38 @@ function ShellInner() {
     addEventListener('click', unlockSounds, { once: true, capture: true })
     const press = (e: MouseEvent) => (e.target as Element | null)?.closest?.('a[href^="#/2/recite"]:not([href^="#/2/reciter"]), a[href^="#/2/hifz"], .h-practice') && pressSound()
     addEventListener('click', press)
+    // The tab already open, tapped again: up to the top, as on iOS.
+    const top = (e: MouseEvent) =>
+      (e.target as Element | null)?.closest?.('.sh-dock a')?.getAttribute('href') === location.hash && scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    addEventListener('click', top)
     return () => {
       removeEventListener('click', unlockSounds, { capture: true })
       removeEventListener('click', press)
+      removeEventListener('click', top)
     }
   }, [])
 
   useEffect(() => {
     let prev = location.hash
+    // The screen drawn now: with two quick taps the address is already one ahead of it.
+    let shown = prev
     // Every screen opens at its top (below); the browser putting an old position back as well only fought that.
     history.scrollRestoration = 'manual'
     const on = () => {
       const next = location.hash
       const dir = navDirection(prev, next)
       prev = next
+      const back = cameBack()
+      const root = document.documentElement
       const apply = () => {
+        leave(shown, scrollY)
+        shown = next
+        // A screen come back to is as it was left: its rows do not all slide in again (enter.css).
+        root.toggleAttribute('data-back', back)
         flushSync(() => {
           setHash(next)
         })
-        scrollTo({ top: 0 })
+        arrive(next, back)
       }
       // Screens move the way they relate: deeper slides in from the trailing edge, back returns it,
       // the player rises, pages turn right to left as a mushaf does. Old browsers just switch.
@@ -240,17 +254,24 @@ function ShellInner() {
       const done = wasSlid()
       if (done || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
       // Two quick taps overlap: only the latest transition may clear the flag, or the second loses its motion and flashes.
-      const root = document.documentElement
       const mine = `${++turns}`
       root.dataset.nav = dir
       root.dataset.navId = mine
-      const turn = doc.startViewTransition(apply)
+      // The face on the link and the one at the head of its page are one picture, both ways.
+      const flight = face(shown, next, back)
+      let giveBack = lend(flight?.from)
+      const turn = doc.startViewTransition(() => {
+        giveBack()
+        apply()
+        giveBack = lend(flight?.to())
+      })
       // Never longer than this: a transition that hangs leaves its empty picture over the screen.
       const late = setTimeout(() => turn.skipTransition(), 1500)
       void turn.finished
         .catch(() => {})
         .finally(() => {
           clearTimeout(late)
+          giveBack()
           if (root.dataset.navId === mine) delete root.dataset.nav
         })
     }
@@ -600,12 +621,12 @@ function ShellInner() {
       </main>
 
       {mini && !native && (
-        <Glass radius={999} className={`sh-mini press${miniSwipe.dx ? ' dragging' : ''}${now && docked ? '' : ' leaving'}`} onAnimationEnd={(e) => e.animationName === 'mini-out' && setMini(null)} style={{ translate: `${miniSwipe.dx}px 0` }} {...miniSwipe.handlers}>
+        <Glass radius={999} className={`sh-mini press${miniSwipe.dir ? ' dragging' : ''}${now && docked ? '' : ' leaving'}`} onAnimationEnd={(e) => e.animationName === 'mini-out' && setMini(null)} {...miniSwipe.handlers}>
           <a className="sh-mini-info" href="#/2/player" aria-label={`Open the player: ${mini.view.nameEn}`}>
             <span className="sh-mini-tile" dir="rtl" aria-hidden="true">
               <FitAr text={plainAr(mini.view.name)} />
             </span>
-            <span className="sh-mini-text">
+            <span className="sh-mini-text" key={mini.view.surah}>
               <b>{mini.view.nameEn}</b>
               <span>{error || whoOf(mini)}</span>
             </span>

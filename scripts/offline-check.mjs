@@ -93,7 +93,8 @@ await check('offline: a page never opened before', async () => {
   return `${await page.locator('.rd-page [data-k]').count()} words`
 })
 await check('offline: its translation', async () => {
-  await page.click('.rd-tv')
+  // The view button goes round: printed page, translation, words.
+  await page.click('.rd-tools [aria-label^="View:"]')
   await page.waitForSelector('[data-page="345"] .vs-tr', { timeout: 15000 })
   await page.waitForTimeout(800)
   await page.screenshot({ path: 'shots/offline-translation.png' })
