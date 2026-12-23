@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSwipe } from './swipe'
 import { reciteHref } from './ReciteModes'
 import { flushSync } from 'react-dom'
@@ -38,8 +38,7 @@ import { isPrayer } from './salah'
 import type { Place } from '../catalog/mosques'
 import { HOME_RECITERS } from '../catalog/home'
 import './tokens.css'
-import './opening.css'
-import { Opening } from './Opening'
+import { playOpening } from './opening'
 import { holdUpdatesWhile } from '../pwa'
 import { createListenMeter, finish } from './finished'
 import { noteEnded, noteListening } from './history'
@@ -47,6 +46,8 @@ import { hushSounds, pressSound, unlockSounds } from './sounds'
 import './glass.css'
 import './shell.css'
 import './transitions.css'
+
+playOpening()
 
 /**
  * The Al Mauiza 2.0 shell, at #/2 while it grows beside the current app.
@@ -523,6 +524,8 @@ function ShellInner() {
   const barred = docked || (route.name === 'page' && route.mode === 'read')
   useEffect(() => publishChrome(!barred), [barred])
   useEffect(installTaste, [])
+  // The page's own first-frame ground (index.html #boot) steps aside once the app is drawn; the opening lies over both.
+  useLayoutEffect(() => document.getElementById('boot')?.remove(), [])
   // Apple's selection tick, once, for every control that picks: tabs, segments, switches, options and slider detents.
   useEffect(() => {
     const PICK = '[role="tab"], [role="switch"], [role="radio"], [aria-pressed], input[type="checkbox"]:not([data-tick]), input[type="radio"]'
@@ -544,7 +547,6 @@ function ShellInner() {
 
   return (
     <div className={`v2 shell${docked ? ' docked' : ''}${onPage ? ' on-page' : ''}${barred ? '' : ' no-bar'}${now && docked ? ' has-mini' : ''}`}>
-      <Opening />
       <main className="sh-main" key={lang} lang={lang}>
         {route.name === 'home' && (
           <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} player={player} />

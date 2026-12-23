@@ -1,5 +1,4 @@
-/* The opening veil (Opening.tsx). Only transform and opacity animate, so it holds 60 fps on a phone.
-   --t is how far in the opening already was when this was mounted (0 or less); every beat counts from it. */
+/* The opening veil (opening.ts). Only transform and opacity animate, so it holds 60 fps on a phone. */
 .op {
   position: fixed;
   inset: 0;
@@ -11,7 +10,7 @@
   direction: ltr;
 }
 .op:has(.op-name) {
-  animation: op-lift 450ms cubic-bezier(0.5, 0, 0.3, 1) calc(var(--t) + 2450ms) both;
+  animation: op-lift 450ms cubic-bezier(0.5, 0, 0.3, 1) 2450ms both;
 }
 .op.out {
   opacity: 0;
@@ -42,7 +41,7 @@
   inset: 0;
   background: var(--word) center / 100% 100% no-repeat;
   opacity: 0;
-  animation: op-al 620ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--t) + 1370ms) both;
+  animation: op-al 620ms cubic-bezier(0.2, 0.7, 0.2, 1) 1370ms both;
 }
 .op-al {
   clip-path: inset(0 74% 0 0);
@@ -59,7 +58,7 @@
   width: 61.7%;
   aspect-ratio: 780 / 569;
   perspective: 900px;
-  animation: op-dock 700ms cubic-bezier(0.62, 0, 0.16, 1) calc(var(--t) + 1150ms) both;
+  animation: op-dock 700ms cubic-bezier(0.62, 0, 0.16, 1) 1150ms both;
 }
 .op-half {
   top: 0;
@@ -68,7 +67,7 @@
   height: 100%;
   background: var(--mark) 0 0 / 200% 100% no-repeat;
   transform-origin: 100% 50%;
-  animation: op-open-l 780ms cubic-bezier(0.5, 0, 0.14, 1) calc(var(--t) + 100ms) both;
+  animation: op-open-l 780ms cubic-bezier(0.5, 0, 0.14, 1) 100ms both;
 }
 .op-half.right {
   left: 50%;
@@ -80,17 +79,17 @@
 .op-whole {
   inset: 0;
   background: var(--mark) center / 100% 100% no-repeat;
-  animation: op-show 120ms linear calc(var(--t) + 840ms) both;
+  animation: op-show 120ms linear 840ms both;
 }
 .op-seam {
   inset: 8% 0 2%;
   background: linear-gradient(transparent, #ffe9b4 30%, #ffe9b4 70%, transparent) center / 2px 100% no-repeat;
-  animation: op-seam 620ms ease-out var(--t) both;
+  animation: op-seam 620ms ease-out both;
 }
 .op-glow {
   inset: -55%;
   background: radial-gradient(closest-side, rgba(240, 190, 90, 0.42), rgba(214, 150, 50, 0.14) 52%, transparent);
-  animation: op-glow 1500ms ease-out calc(var(--t) + 560ms) both;
+  animation: op-glow 1500ms ease-out 560ms both;
 }
 /* The light that runs round: a bright band crossing, seen only where the artwork is. */
 .op-book > .op-shine {
@@ -102,14 +101,14 @@
 .op-shine i {
   inset: -20% 0;
   background: linear-gradient(105deg, transparent 36%, rgba(255, 250, 235, 0.8) 50%, transparent 64%);
-  animation: op-shine 850ms cubic-bezier(0.4, 0, 0.3, 1) calc(var(--t) + 760ms) both;
+  animation: op-shine 850ms cubic-bezier(0.4, 0, 0.3, 1) 760ms both;
 }
 .op-ar {
   position: absolute;
   left: 50%;
   top: 112%;
   width: 50%;
-  animation: op-ar 560ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--t) + 1640ms) both;
+  animation: op-ar 560ms cubic-bezier(0.2, 0.7, 0.2, 1) 1640ms both;
 }
 @keyframes op-open-l {
   from { transform: rotateY(89deg); }
@@ -164,7 +163,7 @@
   .op-ar {
     top: 182%;
     width: 54%;
-    animation-delay: calc(var(--t) + 950ms);
+    animation-delay: 950ms;
   }
   .op-name {
     --w: min(94vw, 480px, 90vh);
@@ -172,10 +171,10 @@
   }
   .op-book {
     left: 50%;
-    animation: op-hold 2400ms cubic-bezier(0.2, 0.6, 0.3, 1) var(--t) both;
+    animation: op-hold 2400ms cubic-bezier(0.2, 0.6, 0.3, 1) both;
   }
   .op:has(.op-name) {
-    animation-delay: calc(var(--t) + 2050ms);
+    animation-delay: 2050ms;
   }
 }
 @keyframes op-hold {
