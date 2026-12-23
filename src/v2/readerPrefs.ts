@@ -13,6 +13,22 @@ export type ReaderPrefs = {
   meaning: string
   /** The surah's name on the printed page: in the ornate band, or plain. */
   band: boolean
+  /** The letters' colour: the paper's own, or one of its two others (`INKS`). */
+  ink: InkId
+  /** A coloured paper deepens towards its foot, or stays plain. */
+  edges: 'plain' | 'tint'
+  /** What marks the word being read: a piece of glass, or a glow. */
+  cursor: 'glass' | 'glow'
+  /** The cursor takes the glass's colour. */
+  match: boolean
+  /** Recite and Hifz turn the page when the voice passes its end. */
+  follow: boolean
+  /** The bars leave by themselves while reading. */
+  hide: boolean
+  /** The phone stays lit while a page is open. */
+  awake: boolean
+  /** The bar above the page names the surah in Arabic. */
+  arabic: boolean
 }
 export const VERSE_SIZES = [26, 30, 34, 40, 48]
 /** The mushaf page's colour: read by PageScreen when it opens. */
@@ -21,14 +37,26 @@ export const PAPERS = [
   { id: 'white', label: 'White', bg: '#ffffff', ink: '#141210', dim: false },
   { id: 'cream', label: 'Cream', bg: '#f7f5f0', ink: '#1e1912', dim: false },
   { id: 'gold', label: 'Gold', bg: '#eedfbb', ink: '#2b2012', dim: false },
+  { id: 'green', label: 'Green', bg: '#e4ecdf', ink: '#17201a', dim: false },
+  { id: 'rose', label: 'Rose', bg: '#f2e3e2', ink: '#2a1718', dim: false },
+  { id: 'blue', label: 'Blue', bg: '#e6edf5', ink: '#141c28', dim: false },
   { id: 'grey', label: 'Grey', bg: '#2c2d31', ink: '#e8e4dc', dim: true },
   { id: 'dark', label: 'Dark', bg: '#17181b', ink: '#ece6db', dim: true },
   { id: 'black', label: 'Black', bg: '#000000', ink: '#e3ded4', dim: true },
 ] as const
 export type PaperId = (typeof PAPERS)[number]['id']
+/** Papers that have a deeper colour at the foot to show (`--paper-edge` in shell.css). */
+export const EDGED: readonly PaperId[] = ['gold', 'green', 'rose', 'blue']
+export const INKS = [
+  { id: 'std', label: 'Standard', light: '', dark: '' },
+  { id: 'soft', label: 'Soft', light: '#55514a', dark: '#bfbec6' },
+  { id: 'warm', label: 'Warm', light: '#5a3b1c', dark: '#f0dfb4' },
+] as const
+export type InkId = (typeof INKS)[number]['id']
+export const inkOn = (paper: (typeof PAPERS)[number], ink: InkId) => INKS.find((x) => x.id === ink)![paper.dim ? 'dark' : 'light'] || paper.ink
 
 const KEY = lsKey('v2-reader')
-const DEFAULTS: ReaderPrefs = { view: 'page', focus: false, verseSize: 34, meaning: '', band: true }
+const DEFAULTS: ReaderPrefs = { view: 'page', focus: false, verseSize: 34, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', match: false, follow: true, hide: false, awake: true, arabic: false }
 const read = (): ReaderPrefs => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ReaderPrefs>
@@ -38,6 +66,14 @@ const read = (): ReaderPrefs => {
       verseSize: VERSE_SIZES.includes(v.verseSize ?? 0) ? v.verseSize! : DEFAULTS.verseSize,
       meaning: typeof v.meaning === 'string' ? v.meaning : '',
       band: v.band !== false,
+      ink: INKS.find((x) => x.id === v.ink)?.id ?? 'std',
+      edges: v.edges === 'plain' ? 'plain' : 'tint',
+      cursor: v.cursor === 'glow' ? 'glow' : 'glass',
+      match: v.match === true,
+      follow: v.follow !== false,
+      hide: v.hide === true,
+      awake: v.awake !== false,
+      arabic: v.arabic === true,
     }
   } catch {
     return DEFAULTS

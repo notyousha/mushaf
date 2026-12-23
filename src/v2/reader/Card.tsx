@@ -4,19 +4,40 @@ import { GlassRange } from '../GlassRange'
 import { Lens, LensOn } from '../Lens'
 import { Switch } from '../Switch'
 import { SCRIPTS, setScript, useScript } from '../qf'
-import { PAPERS, VERSE_SIZES, setReader, useReader, type PaperId } from '../readerPrefs'
+import { GLASSES, setGlassHue, useGlassHue } from '../accent'
+import { EDGED, INKS, PAPERS, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
 import { t } from '../words'
 import { Icon, RdGlass } from './Bars'
 
 type Sub = 'theme' | 'marks' | 'screen'
 /** Switches of the card: the label says it, the knob shows it. */
-function Row({ id, icon, label, on, set }: { id: string; icon?: ReactNode; label: string; on: boolean; set: (on: boolean) => void }) {
+function Row({ id, icon, label, note, on, set }: { id: string; icon?: ReactNode; label: string; note?: string; on: boolean; set: (on: boolean) => void }) {
   return (
     <div className="rc-row">
       {icon}
-      <span id={id}>{label}</span>
+      <span>
+        <span id={id}>{label}</span>
+        {note && <small>{note}</small>}
+      </span>
       <Switch on={on} set={set} aria-labelledby={id} />
     </div>
+  )
+}
+
+/** A line of colours to choose from, the chosen one named at its end. */
+function Dots<T extends string>({ label, all, value, set }: { label: string; all: readonly { id: T; label: string; fill: string }[]; value: T; set: (id: T) => void }) {
+  return (
+    <>
+      <div className="rc-named">
+        <span>{label}</span>
+        <b>{t(all.find((x) => x.id === value)?.label ?? '')}</b>
+      </div>
+      <div className="rc-dots" role="radiogroup" aria-label={label}>
+        {all.map((x) => (
+          <button key={x.id} role="radio" aria-checked={x.id === value} aria-label={t(x.label)} style={{ background: x.fill }} onClick={() => set(x.id)} />
+        ))}
+      </div>
+    </>
   )
 }
 
@@ -54,6 +75,8 @@ export function Card({
 }) {
   const reader = useReader()
   const script = useScript()
+  const glass = useGlassHue()
+  const sheet = PAPERS.find((x) => x.id === paper)!
   const [sub, setSub] = useState<Sub | null>(null)
   const view = reader.view === 'verses' ? 'page' : reader.view
   // On the printed page the first step is the print itself, sized to the screen; past it the ayahs are set large.
@@ -76,7 +99,11 @@ export function Card({
         </button>
       </RdGlass>
       <b>{title}</b>
-      <span />
+      <RdGlass round className="rc-x">
+        <button onClick={onClose} aria-label={t('Close')}>
+          {Icon.close}
+        </button>
+      </RdGlass>
     </div>
   )
   return (
@@ -140,16 +167,24 @@ export function Card({
       )}
       {sub === 'theme' && (
         <div className="rc-page in" key="theme">
-          {head(t('Theme'))}
-          <div className="rc-themes all" role="group" aria-label={t('Page colour')}>
-            {PAPERS.map((p) => (
-              <div key={p.id}>
-                {swatch(p.id, <span dir="rtl" lang="ar">{word}</span>, t(p.label))}
-                <small aria-hidden="true">{t(p.label)}</small>
-              </div>
-            ))}
+          {head(t('Custom theme'))}
+          <div className="rc-look" aria-hidden="true">
+            <span dir="rtl" lang="ar">
+              {word}
+            </span>
           </div>
+          <Dots label={t('Paper')} all={PAPERS.map((p) => ({ id: p.id, label: p.label, fill: p.bg }))} value={paper} set={setPaper} />
+          <Dots label={t('Ink')} all={INKS.map((x) => ({ id: x.id, label: x.label, fill: inkOn(sheet, x.id) }))} value={reader.ink} set={(ink) => setReader({ ink })} />
+          <Dots label={t('Glass colour')} all={GLASSES.map((x) => ({ id: x.id, label: x.label, fill: x.dot || 'linear-gradient(135deg, #fff, #c9ccd4)' }))} value={glass} set={setGlassHue} />
           <div className="rc-list">
+            <label className={`rc-row${EDGED.includes(paper) ? '' : ' off'}`}>
+              {t('Page edges')}
+              <select value={reader.edges} disabled={!EDGED.includes(paper)} onChange={(e) => setReader({ edges: e.target.value as typeof reader.edges })}>
+                <option value="tint">{t('Tinted')}</option>
+                <option value="plain">{t('Plain')}</option>
+              </select>
+            </label>
+            <Row id="rc-match" label={t('Match cursor to theme')} on={reader.match} set={(match) => setReader({ match })} />
             <Row id="rc-auto" label={t('Follow light and dark')} on={auto} set={(on) => setPaper(on ? 'auto' : paper)} />
           </div>
         </div>
@@ -171,6 +206,30 @@ export function Card({
       {sub === 'screen' && (
         <div className="rc-page in" key="screen">
           {head(t('Reading and Screen'))}
+          <h3>{t('While you recite')}</h3>
+          <div className="rc-list">
+            <Row id="rc-follow" label={t('Follow my recitation')} note={t('Turns the page as you recite.')} on={reader.follow} set={(follow) => setReader({ follow })} />
+            <div className="rc-row">
+              {t('Reading cursor')}
+              <div className="rc-seg rc-two" data-glass-host="" role="tablist" aria-label={t('Reading cursor')}>
+                <Lens value={reader.cursor} />
+                {(['glow', 'glass'] as const).map((c) => (
+                  <button key={c} role="tab" aria-selected={reader.cursor === c} className={reader.cursor === c ? 'on' : ''} onClick={() => setReader({ cursor: c })}>
+                    {reader.cursor === c && <LensOn />}
+                    {t(c === 'glow' ? 'Glow' : 'Glass')}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Row id="rc-focus" label={t('Dim all but the line being read')} on={reader.focus} set={(focus) => setReader({ focus })} />
+          </div>
+          <h3>{t('Screen')}</h3>
+          <div className="rc-list">
+            <Row id="rc-hide" label={t('Hide controls while reading')} on={reader.hide} set={(hide) => setReader({ hide })} />
+            <Row id="rc-awake" label={t('Keep screen on')} on={reader.awake} set={(awake) => setReader({ awake })} />
+            <Row id="rc-arabic" label={t('Arabic page headings')} on={reader.arabic} set={(arabic) => setReader({ arabic })} />
+          </div>
+          <h3>{t('Text')}</h3>
           <div className="rc-list">
             <label className="rc-row">
               {t('Script')}
@@ -193,7 +252,6 @@ export function Card({
               </select>
             </label>
             <Row id="rc-band" label={t('Ornate surah names')} on={reader.band} set={(band) => setReader({ band })} />
-            <Row id="rc-focus" label={t('Dim all but the line being read')} on={reader.focus} set={(focus) => setReader({ focus })} />
           </div>
           <p className="rc-note">{t('Quran fonts, page data and word meanings are provided by the Quran Foundation.')}</p>
         </div>

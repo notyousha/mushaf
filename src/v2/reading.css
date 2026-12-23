@@ -325,6 +325,13 @@
 [data-turning] > .qf.pg-side:not(.qf-measure) {
   visibility: visible;
 }
+/* A page sliding out after a jump (pageTurn.ts). */
+.qf-left {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
 [data-turning] > .qf {
   will-change: translate;
 }

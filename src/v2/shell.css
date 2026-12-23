@@ -1431,6 +1431,34 @@ a.h-count {
   --paper-ink-2: #776241;
   --paper-rule: #bc9a55;
   --paper-mark: #7a571c;
+  --paper-edge: #d3b777;
+}
+.pg[data-paper='green'] {
+  --paper: #e4ecdf;
+  --paper-ink: #17201a;
+  --paper-ink-2: #566453;
+  --paper-rule: #a9bca3;
+  --paper-mark: #47684a;
+  --paper-edge: #a3bd9b;
+}
+.pg[data-paper='rose'] {
+  --paper: #f2e3e2;
+  --paper-ink: #2a1718;
+  --paper-ink-2: #765658;
+  --paper-rule: #d0a5a6;
+  --paper-mark: #8a4a53;
+  --paper-edge: #d5a3a7;
+}
+.pg[data-paper='blue'] {
+  --paper: #e6edf5;
+  --paper-ink: #141c28;
+  --paper-ink-2: #536276;
+  --paper-rule: #a6b9cf;
+  --paper-mark: #416289;
+  --paper-edge: #9cb6d3;
+}
+.pg[data-edges='tint'] {
+  background-image: linear-gradient(transparent 55%, var(--paper-edge, transparent));
 }
 .pg[data-paper='grey'] {
   --paper: #2c2d31;

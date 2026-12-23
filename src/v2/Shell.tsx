@@ -7,6 +7,7 @@ import { buildView, getReciters, loadCatalog, surahMeta } from '../catalog/load'
 import type { Reciter } from '../catalog/types'
 import { loadPosition, type Position } from '../db/prefs'
 import { loadLayout } from '../mushaf/data'
+import { warmPage } from './qf'
 import { surahPage } from '../mushaf/divisions'
 import { PlayerEngine } from '../player/engine'
 import { setNavAvailability, updateMetadata } from '../player/mediaSession'
@@ -137,6 +138,9 @@ const DEPTH: Record<string, number> = {
 const tabAt = (r: Route) => (r.name === 'page' ? (r.mode === 'read' ? 0 : 4) : ['', 'hub', 'home', 'haramain'].indexOf(r.name))
 
 /** How one screen relates to the next, for the transition between them. */
+/** The page a link to the reader opens. */
+const pageIn = (href: string) => Number(/\/(?:mushaf|recite|hifz)\/(\d+)/.exec(href)?.[1] ?? 0)
+
 export function navDirection(from: string, to: string): 'push' | 'pop' | 'up' | 'down' | 'next' | 'prev' | 'left' | 'right' | 'fade' {
   const a = parse(from, 1, 1)
   const b = parse(to, 1, 1)
@@ -264,6 +268,8 @@ function ShellInner() {
     const intent = (e: PointerEvent) => {
       // A recording's row: its host is reached while the finger is still down.
       warm((e.target as Element | null)?.closest?.<HTMLElement>('[data-warm]')?.dataset.warm)
+      const to = (e.target as Element | null)?.closest?.('a[href*="/mushaf/"], a[href*="/recite/"], a[href*="/hifz/"]')?.getAttribute('href')
+      if (to) warmPage(pageIn(to))
       if ((e.target as Element | null)?.closest?.('a[href^="#/2/mushaf"], a[href^="#/2/recite"], a[href^="#/2/hifz"], .h-practice, .h-today')) void loadLayout()
     }
     addEventListener('pointerdown', intent, { capture: true, passive: true })
@@ -275,7 +281,12 @@ function ShellInner() {
 
   // Once a screen has settled: the hosts of the recordings it lists.
   useEffect(() => {
-    const id = setTimeout(connect, 600)
+    const id = setTimeout(() => {
+      connect()
+      // And the page of the Quran it offers to open first, letters and all.
+      const to = document.querySelector('.sh-main a[href^="#/2/mushaf/"]')?.getAttribute('href')
+      if (to) warmPage(pageIn(to))
+    }, 600)
     return () => clearTimeout(id)
   }, [hash, reciters])
 

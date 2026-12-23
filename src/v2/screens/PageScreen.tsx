@@ -8,6 +8,7 @@ import { WordsPage } from '../WordsPage'
 import { cloneElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey } from '../../storage/ns'
 import { tintEdge, useTheme } from '../theme'
+import { useAwake } from '../awake'
 import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
@@ -21,7 +22,7 @@ import { awayFrom, vowelSlip, voiceMarks } from '../voiceMarks'
 import { replaceHash, replaceQuietly, slid } from '../nav'
 import { usePageTurn } from '../pageTurn'
 import { PauseIcon, PlayIcon, meta, type Player } from './common'
-import { PAPERS, PAPER_KEY, setReader, useReader, type PaperId } from '../readerPrefs'
+import { PAPERS, PAPER_KEY, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
 import { Verses, versesOf } from '../Verses'
 import { TranslationView } from '../TranslationView'
 import { TafsirSheet } from '../TafsirSheet'
@@ -395,7 +396,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       .then((p) => {
         ipPin.current = { ip: n, page: p }
         const href = `#/2/${route}/${p}`
-        if (p && p !== page) replace ? replaceHash(href) : (location.hash = href)
+        if (!p || p === page) return
+        slid()
+        replace ? replaceHash(href) : (location.hash = href)
       }, onQfFail)
   }
   const reach = (p: number) => {
@@ -416,19 +419,19 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     tv
       ? pageForKey(k).then((p) => p && p !== page && reach(p))
       : qfEd === 'indopak'
-      ? qfPageOf('indopak', k, ip ?? Math.round((page * PAGES.indopak) / 604)).then((n) => n !== ip && goIp(n, true), onQfFail)
+      ? qfPageOf('indopak', k, ip ?? Math.round((page * PAGES.indopak) / 604)).then((n) => n !== ip && slideTo(n > (ip ?? 0) ? 1 : -1, [n], () => goIp(n, true)), onQfFail)
       : pageOf(k).then((p) => {
-          if (p && p !== page) replaceHash(`#/2/${route}/${p}`)
+          if (p && p !== page) goPage(p, true)
         })
   // Reciting somewhere else in the Quran altogether: the listener has followed, and so does the page.
   movedTo.current = (s, k) => {
     judged.current = s
     setPicked(s)
-    if (!keys.includes(k)) void turnTo(k)
+    if (reader.follow && !keys.includes(k)) void turnTo(k)
   }
   // The voice reads on past this page: turn to where it is.
   useEffect(() => {
-    if (!voiceKey || keys.includes(voiceKey)) return
+    if (!reader.follow || !voiceKey || keys.includes(voiceKey)) return
     turned.current = true
     void turnTo(voiceKey)
     // On each new word only: a page turned by hand stays until the reader recites on.
@@ -506,13 +509,40 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       live = false
     }
   }, [near, printed?.ed, firstLeaf, !!facing])
+  /** Slides to a page once it can be drawn whole (a slow line waits 1.2 s at most); the last one asked for wins. */
+  const asking = useRef(0)
+  const slideTo = (d: 1 | -1, to: number[], go: () => void) => {
+    if (!printed || leaves.some((l) => !l.side && l.n === to[0])) return go()
+    const mine = ++asking.current
+    const ready = Promise.all(to.map((n) => readyQf(printed.ed, n))).catch(() => {})
+    void Promise.race([ready, new Promise((r) => setTimeout(r, 1200))]).then(() => {
+      if (mine !== asking.current) return
+      paging.jump(d, () => {
+        slid()
+        go()
+      })
+    })
+  }
+  const goPage = (p: number, replace = false) => {
+    const href = `#/2/${route}/${p}`
+    const go = () => (replace ? replaceHash(href) : void (location.hash = href))
+    // IndoPak's own page follows from the address, so its number is not known here.
+    if (printed?.ed === 'indopak') return paging.jump(p > page ? 1 : -1, () => (slid(), go()))
+    const mate = spread ? (p % 2 ? p + 1 : p - 1) : 0
+    slideTo(p > page ? 1 : -1, mate ? [p, mate] : [p], go)
+  }
+  /** One turn from a key: as a swipe looks, with no finger to follow. */
+  const flip = (d: 1 | -1) => {
+    const to = leaves.filter((l) => l.side === d).map((l) => l.n)
+    to.length ? slideTo(d, to, () => turn(d)) : turn(d)
+  }
   const paging = usePageTurn(pageEl, turn, [printed?.ed, printed?.n, !!facing, near])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       // Typing, or moving a slider: the arrows are theirs.
       if ((e.target as Element | null)?.closest?.('input, textarea, select, [role="dialog"]')) return
-      if (e.key === 'ArrowLeft') turn(1)
-      if (e.key === 'ArrowRight') turn(-1)
+      if (e.key === 'ArrowLeft') flip(1)
+      if (e.key === 'ArrowRight') flip(-1)
       if (e.key === 'ArrowDown' && mode === 'hifz') nextLine()
     }
     addEventListener('keydown', k)
@@ -743,6 +773,14 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     }
   }, [bare])
   useEffect(() => () => clearTimeout(bareTimer.current), [])
+  // Asked for in the settings: the bars leave by themselves, four seconds after the last thing done with them.
+  const busy = panel !== 'closed' || picker !== 'closed' || goTo || !!ayah || !!why || !!zoom
+  useEffect(() => {
+    if (!reader.hide || bare || busy || mode !== 'read') return
+    const id = setTimeout(() => !document.querySelector('.rd :focus-visible') && setBare(true), 4000)
+    return () => clearTimeout(id)
+  }, [reader.hide, bare, busy, mode, page])
+  useAwake(reader.awake)
   // Stable props, so the memoised page re-renders only when what it shows changes.
   const pageMarks = useMemo(() => (colours ? marks : Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== 'mistake' && v !== 'harakat'))), [colours, marks])
   const onWord = useCallback(
@@ -760,7 +798,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     [marks, mode, passage, pageSurahs, follow],
   )
   useEffect(() => setZoom(null), [page, mode])
-  const { ink, bg } = PAPERS.find((x) => x.id === paper)!
+  const sheet = PAPERS.find((x) => x.id === paper)!
+  const { bg } = sheet
+  const ink = inkOn(sheet, reader.ink)
   const print = { ed: qfEd ?? 'v4', tajweed: script === 'tajweed', reciting: mic.on, tone: dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light', ink, bg, current, ayahNow, onFail: onQfFail, band: reader.band } as const
   const heading = useCallback((n: number) => <SuraHead n={n} ink={ink} bg={bg} dim={dim} />, [ink, bg, dim])
   const drawWords = useCallback((n: number, now: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} />, [reader.verseSize, ink, bg, dim, script])
@@ -781,9 +821,16 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
             : t('Juz {n}', { n: juzOfPage(page) })
 
   return (
-    <div className={`pg rd pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}${reader.focus ? ' rd-focus' : ''}`} data-paper={paper}>
+    <div
+      className={`pg rd pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}${reader.focus ? ' rd-focus' : ''}${reader.cursor === 'glow' ? ' rd-glow' : ''}${reader.match ? ' rd-match' : ''}`}
+      data-paper={paper}
+      data-edges={reader.edges}
+      style={reader.ink === 'std' ? undefined : { ['--paper-ink' as string]: ink }}
+    >
+      <i className="edge" aria-hidden="true" />
       <TopPill
         name={name}
+        ar={reader.arabic && firstSurah ? meta(lastSurah ?? firstSurah).name : undefined}
         sub={sub}
         n={facing && qfN ? `${Math.min(qfN, facing)}–${Math.max(qfN, facing)}` : shownPage}
         open={picker === 'open'}
@@ -1078,7 +1125,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           }}
           onGo={(p) => {
             setPicker('closing')
-            if (p !== page) location.hash = `#/2/${route}/${p}`
+            if (p !== page) goPage(p)
           }}
           onGone={() => setPicker('closed')}
         />

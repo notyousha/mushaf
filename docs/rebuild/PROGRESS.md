@@ -1,5 +1,13 @@
 # Progress
 
+## 23 December 2026, fourth batch: page slides, custom theme, reading options
+
+- Jumps (picker, arrow keys, the voice) slide the page as a swipe does; the page is fetched while the picker rests on it and drawn in its first frame (`readyQf`, `drawnQf`, `warmPage`). All V4 `@font-face` rules go in at once. Nothing new is stored: the Quran Foundation's font terms need a Developer Console account for that; the browser's own cache already keeps pages (7 days) and fonts.
+- The page number rolls. New Home, Translation, Words and settings icons, drawn here.
+- Custom theme: Green, Rose and Blue papers, three inks, page edges, eight glass colours (whole app), cursor glass or glow and in the theme's colour. Reading and Screen: follow my recitation, hide controls, keep screen on, Arabic headings.
+- Memorisation switch back to its size. A paint-less fixed strip (`.edge`) stops iOS 26's blur over the top bar; not yet seen on a real iPhone.
+- "Advanced Tracker" from the sample is left out: the app has one tracker, and a second switch would do nothing.
+
 ## 23 December 2026, third batch: vibration, the samples' glass, plain buttons
 - Vibration everywhere it fits, from one place (`src/v2/feel.ts`, `haptic()` in `src/native/shell.ts`), with a switch in Settings. Works in Chrome on Android and so in the Play app. Safari has no vibration: only a tap on a real switch ticks (`Switch.tsx`); drags there need the native shell in `ios/`.
 - Reader glass measured from the owner's samples: listening pill, the word's lens (`--lens` in `glass.css`), bar hairlines. The words view colours what was read and shows the font's own medallions.

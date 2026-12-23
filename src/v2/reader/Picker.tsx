@@ -1,3 +1,4 @@
+import { warmPage } from '../qf'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { haptic } from '../../native/shell'
 import { juz, juzOfPage, surahOfPage, surahPage } from '../../mushaf/divisions'
@@ -46,6 +47,11 @@ export function Picker({ page, ink, bg, dim, marked, closing, onMark, onList, on
   }, [by])
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
   const now = stops[Math.min(at, stops.length - 1)]
+  // The page the row rests on is fetched while it is looked at, so choosing it turns to it at once.
+  useEffect(() => {
+    const id = setTimeout(() => warmPage(now.page), 180)
+    return () => clearTimeout(id)
+  }, [now.page])
   return (
     <div className={`rd-pick${closing ? ' closing' : ''}`} role="dialog" aria-label={t('Go to')} onAnimationEnd={(e) => closing && e.target === e.currentTarget && onGone()} onKeyDown={(e) => e.key === 'Escape' && onGo(page)} onClick={(e) => e.target === e.currentTarget && onGo(page)}>
       <div className="rd-pick-head">

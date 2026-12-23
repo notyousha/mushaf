@@ -109,11 +109,30 @@ export function loadQf(ed: Edition, n: number): Promise<QfPage> {
   return p
 }
 
-/** Fetches a page's words and its letters before it is turned to, so it is there the moment it is. */
-export async function readyQf(ed: Edition, n: number): Promise<void> {
-  if (n < 1 || n > PAGES[ed]) return
-  const p = await loadQf(ed, n)
-  await document.fonts.load(`40px '${familyOf(ed, n)}'`, p.rows.flatMap((r) => (r.kind === 'words' ? r.words.map((w) => w.g) : [])).join(''))
+/** All that drawing a page takes: its words, the bismillah's, and the letters of both. */
+export type Drawn = { page: QfPage; bism: QfWord[] }
+const drawn = new Map<string, Drawn>()
+/** A page that can be drawn this instant, or undefined. */
+export const drawnQf = (ed: Edition, n: number) => drawn.get(`${ed}/${n}`)
+
+/** A page of the app's 604 the reader is about to open: fetched while the finger is still on its way. IndoPak counts its own pages. */
+export const warmPage = (n: number) => void (scriptNow() !== 'indopak' && n && readyQf('v4', n).catch(() => {}))
+
+/** Fetches a page's words and its letters, side by side, so it is there the moment it is turned to. */
+export async function readyQf(ed: Edition, n: number): Promise<Drawn> {
+  if (n < 1 || n > PAGES[ed]) throw new Error(`no page ${n}`)
+  const have = drawnQf(ed, n)
+  if (have) return have
+  const face = (family: string, text = 'x') =>
+    document.fonts.load(`40px '${family}'`, text).then((f) => {
+      if (!f.length) throw new Error('font did not load')
+    })
+  const [page] = await Promise.all([loadQf(ed, n), face(familyOf(ed, n))])
+  const needs = page.rows.some((r) => r.kind === 'bismillah')
+  const [bism] = await Promise.all([needs ? bismillahOf(ed) : [], needs && face(familyOf(ed, 1)), page.rows.some((r) => r.kind === 'name') && face(namesFont(), 'surah001')])
+  const d = { page, bism }
+  drawn.set(`${ed}/${n}`, d)
+  return d
 }
 
 /** The words of 1:1, to draw every bismillah in the page's own hand. */
@@ -166,12 +185,15 @@ function css(id: string, text: string) {
   s.textContent = text
   document.head.append(s)
 }
+const every = (rule: (n: number) => string) => Array.from({ length: PAGES.v4 }, (_, i) => rule(i + 1)).join('')
 export function familyOf(ed: Edition, n: number) {
   if (ed === 'indopak') {
     css('qf-indopak', `@font-face{font-family:'qf-indopak';src:url('${FONTS}/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2') format('woff2');font-display:block}`)
     return 'qf-indopak'
   }
-  css(`qf4-${n}`, `@font-face{font-family:'qf4-${n}';src:url('${FONTS}/hafs/v4/colrv1/woff2/p${n}.woff2') format('woff2');font-display:block}`)
+  // All 604 at once, each still loading only when used: a sheet added for every page turned made Safari drop the
+  // loaded ones for a moment, and the page in front of the reader flickered.
+  css('qf4', every((k) => `@font-face{font-family:'qf4-${k}';src:url('${FONTS}/hafs/v4/colrv1/woff2/p${k}.woff2') format('woff2');font-display:block}`))
   return `qf4-${n}`
 }
 export const NAMES = 'qf-names'
@@ -194,9 +216,9 @@ export function paletteOf(n: number, tajweed: boolean, tone: 'light' | 'dark' | 
   const base = (tajweed ? 0 : 3) + (tone === 'dark' ? 1 : tone === 'sepia' ? 2 : 0)
   const letters = tajweed ? [0, 13] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 15]
   const over = [...letters.map((i) => `${i} ${ink}`), '14 rgba(0,0,0,0)', ...(tajweed && calm ? [3, 4, 9].map((i, k) => `${i} ${CALM[tone === 'dark' ? 'dark' : 'light'][k]}`) : []), ...(tajweed ? [] : [`10 ${ink}`, `11 ${ink}`, `12 ${bg}`])].join(',')
-  const name = `--qf4-${n}-${base}-${ink.slice(1)}-${bg.slice(1)}${calm ? '-calm' : ''}`
-  css(name, `@font-palette-values ${name}{font-family:'qf4-${n}';base-palette:${base};override-colors:${over}}`)
-  return name
+  const name = (k: number) => `--qf4-${k}-${base}-${ink.slice(1)}-${bg.slice(1)}${calm ? '-calm' : ''}`
+  css(name(0), every((k) => `@font-palette-values ${name(k)}{font-family:'qf4-${k}';base-palette:${base};override-colors:${over}}`))
+  return name(n)
 }
 
 /** Verse keys in reading order, for the page search. */

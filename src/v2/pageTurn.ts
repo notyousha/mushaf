@@ -52,11 +52,21 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -
     move(0)
     root.current?.removeAttribute('data-turning')
   }
+  /** The page left behind by a jump, as a picture of itself, until it has slid away. */
+  const left = useRef<{ box: HTMLElement; d: number } | null>(null)
   /** Another page is shown (or the same one in another print): it takes its place in the very frame it is drawn. */
   useLayoutEffect(() => {
     rest()
     place()
+    const l = left.current
+    const width = root.current?.clientWidth ?? 0
+    if (!l) return
+    left.current = null
+    const how = { duration: 460, easing: GLIDE }
+    for (const p of pages()) if (!p.dataset.side) p.animate([{ translate: `${-l.d * width}px 0` }, { translate: '0 0' }], how)
+    l.box.animate([{ translate: '0 0' }, { translate: `${l.d * width}px 0` }], { ...how, fill: 'forwards' }).onfinish = () => l.box.remove()
   }, shown)
+  useEffect(() => () => left.current?.box.remove(), [])
   useEffect(() => {
     if (!root.current || typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(place)
@@ -82,6 +92,33 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -
   const has = (d: number) => !!root.current?.querySelector(`:scope > [data-side="${d}"]`)
 
   return {
+    /** Goes to a page further off (the picker, an arrow key, the voice): this one slides out and that one in, as in a swipe. */
+    jump(d: 1 | -1, go: () => void) {
+      const el = root.current
+      const here = pages().filter((p) => !p.dataset.side)
+      if (el && here.length && here[0].animate && !calm()) {
+        run.current?.done()
+        el.querySelectorAll(':scope > .qf-left').forEach((x) => x.remove())
+        const box = document.createElement('div')
+        box.className = 'qf-left'
+        box.setAttribute('aria-hidden', 'true')
+        for (const p of here) {
+          const copy = p.cloneNode(true) as HTMLElement
+          Object.assign(copy.style, { position: 'absolute', margin: '0', left: `${p.offsetLeft}px`, top: `${p.offsetTop}px`, width: `${p.offsetWidth}px`, height: `${p.offsetHeight}px` })
+          copy.querySelectorAll('[data-k]').forEach((w) => w.removeAttribute('data-k'))
+          box.append(copy)
+        }
+        el.append(box)
+        left.current = { box, d }
+        // The page did not change after all: the picture never stays over it.
+        setTimeout(() => {
+          if (left.current?.box !== box) return
+          left.current = null
+          box.remove()
+        }, 1500)
+      }
+      go()
+    },
     down(e: RPE) {
       // A new touch while the last page is still settling: that one lands now.
       run.current?.done()

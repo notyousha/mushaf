@@ -35,9 +35,10 @@ export const Icon = {
     </svg>
   ),
   home: (
-    <svg width="25" height="25" viewBox="0 0 24 24" {...line}>
-      <path d="M4 10.6 12 4l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 19z" />
-      <path d="M9.6 20v-5.4h4.8V20" />
+    <svg width="27" height="27" viewBox="0 0 24 24" {...line}>
+      <path d="M2.800 11.800 12 4l9.200 7.800M16.800 7.600V4.600h2.200v5" />
+      <path d="M5.200 10.600v8.200a1.500 1.500 0 0 0 1.500 1.500h10.600a1.500 1.500 0 0 0 1.500-1.500v-8.200" />
+      <path d="M10 20v-4.600a.8.8 0 0 1 .8-.8h2.400a.8.8 0 0 1 .8.8V20z" fill="currentColor" />
     </svg>
   ),
   page: (
@@ -47,16 +48,16 @@ export const Icon = {
     </svg>
   ),
   translation: (
-    <svg width="26" height="26" viewBox="0 0 24 24" {...line}>
-      <path d="M20 5H9M20 9.500H5" />
-      <path d="M4 14.500h11M4 19h7" opacity="0.6" />
+    <svg width="31" height="31" viewBox="0 0 24 24" {...line}>
+      <path d="M8.300 14.200 5.600 16.500v-2.300H4.200a2 2 0 0 1-2-2V5.600a2 2 0 0 1 2-2h7.400a2 2 0 0 1 2 2v.8" strokeWidth={1.6} />
+      <path d="M5.400 11.400 7.700 6l2.100 4.600M6.300 9.500h2.900" strokeWidth={1.5} />
+      <path d="M12 8.600h8a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1.200v2.600l-2.900-2.600H12a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z" fill="currentColor" stroke="none" />
+      <path d="M13 12h6M16 10.600V12M18 12c-.5 2.200-2.300 3.900-4.700 4.700M14.200 12c.6 2.200 2.200 3.900 4.500 4.700" stroke="var(--paper)" strokeWidth={1.300} />
     </svg>
   ),
   words: (
-    <svg width="26" height="26" viewBox="0 0 24 24" {...line}>
-      <rect x="3.5" y="4.5" width="7.2" height="8.4" rx="1.8" />
-      <rect x="13.3" y="4.5" width="7.2" height="8.4" rx="1.8" />
-      <path d="M4.8 17.500h4.600M14.6 17.500h4.6" opacity="0.6" />
+    <svg width="27" height="27" viewBox="0 0 24 24" {...line}>
+      <path d="M3.500 5.500h11M18 5.500h2.500M3.500 10h4M11 10h4M18.500 10h2M3.500 14.500h8M15 14.500h5.500M3.500 19h9" />
     </svg>
   ),
   eye: (
@@ -66,10 +67,11 @@ export const Icon = {
     </svg>
   ),
   sliders: (
-    <svg width="25" height="25" viewBox="0 0 24 24" {...line}>
-      <path d="M4 8h8M18 8h2M4 16h2M12 16h8" />
-      <circle cx="15" cy="8" r="2.6" />
-      <circle cx="9" cy="16" r="2.6" />
+    <svg width="27" height="27" viewBox="0 0 24 24" {...line}>
+      <path d="M3 6h10.200M18.300 6H21M3 12h3.200M11.300 12H21M3 18h10.200M18.300 18H21" />
+      <rect x="13.200" y="4.200" width="5.100" height="3.600" rx="1.800" />
+      <rect x="6.200" y="10.200" width="5.100" height="3.600" rx="1.800" />
+      <rect x="13.200" y="16.200" width="5.100" height="3.600" rx="1.800" />
     </svg>
   ),
   mic: (
@@ -106,15 +108,28 @@ export const Icon = {
   ),
 }
 
+/** A number whose figures roll up as it grows and back down as it falls. The bar's button says it aloud. */
+function Rolling({ n }: { n: string }) {
+  const all = [...n]
+  return (
+    <i className="roll" aria-hidden="true">
+      {all.map((c, i) =>
+        // Counted from the end, so the units stay the units when a figure is gained or lost.
+        /\d/.test(c) ? <span key={all.length - i} data-n={c} style={{ ['--n' as string]: c }} /> : <b key={all.length - i}>{c}</b>,
+      )}
+    </i>
+  )
+}
+
 /** The one bar above the page: where the reader is. A tap opens the picker of surahs, juz and pages. */
-export function TopPill({ name, sub, n, open, still, warn, onClick }: { name: string; sub: ReactNode; n: ReactNode; open: boolean; still: boolean; warn?: boolean; onClick: () => void }) {
+export function TopPill({ name, ar, sub, n, open, still, warn, onClick }: { name: string; ar?: string; sub: ReactNode; n: ReactNode; open: boolean; still: boolean; warn?: boolean; onClick: () => void }) {
   return (
     <header className="rd-top">
       <RdGlass className="rd-pill">
         <button className="rd-where" onClick={onClick} aria-expanded={open} aria-label={t('{name}, page {n}. Go to another surah, juz or page', { name, n: String(n) })}>
           <span>
             <b>
-              {name}
+              {ar ? <span lang="ar" dir="rtl">{ar}</span> : name}
               {!still && (
                 <svg className={open ? 'up' : ''} width="15" height="15" viewBox="0 0 24 24" {...line} strokeWidth={2.6}>
                   <path d="M5.5 9 12 15.5 18.5 9" />
@@ -125,7 +140,7 @@ export function TopPill({ name, sub, n, open, still, warn, onClick }: { name: st
               {sub}
             </small>
           </span>
-          <i>{n}</i>
+          <Rolling n={String(n)} />
         </button>
       </RdGlass>
     </header>

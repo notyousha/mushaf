@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Mark } from './ReadingPage'
-import { bismillahOf, familyOf, loadQf, namesFont, paletteOf, type Edition, type QfPage as Page, type QfWord } from './qf'
+import { drawnQf, familyOf, namesFont, paletteOf, readyQf, type Edition, type Drawn, type QfWord } from './qf'
 import './reading.css'
 
 /** Read by screen readers, out of the line's flow so it never moves a word. */
@@ -46,7 +46,7 @@ export const readInkOf = (tone: 'light' | 'dark' | 'sepia') => (tone === 'dark' 
  * so the longest line fills the width, every line justified as printed. Never scrolls.
  */
 export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, tone, ink, bg, current = null, ayahNow = null, trail = null, marks = NO_MARKS, shown = null, onWord, onFail, side, band = true }: Props) {
-  const [data, setData] = useState<{ page: Page; bism: QfWord[] } | null>(null)
+  const [data, setData] = useState<Drawn | null>(() => drawnQf(ed, n) ?? null)
   const [failed, setFailed] = useState(false)
   // Said once it is the page shown: a neighbour that cannot load says nothing, and one brought in does not load again.
   useEffect(() => {
@@ -69,23 +69,15 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
 
   useEffect(() => {
     let live = true
-    setData(null)
+    // Already fetched, it is drawn in its first frame: a page that came in empty and filled a moment later flashed.
+    setData(drawnQf(ed, n) ?? null)
     setFailed(false)
-    setFs(0)
     widest.current = 0
     setShort([])
-    void (async () => {
-      const page = await loadQf(ed, n)
-      const needs = page.rows.some((r) => r.kind === 'bismillah')
-      const bism = needs ? await bismillahOf(ed) : []
-      const sample = (ws: QfWord[]) => ws.map((w) => w.g).join('')
-      const loads = [document.fonts.load(`40px '${familyOf(ed, n)}'`, sample(page.rows.flatMap((r) => (r.kind === 'words' ? r.words : []))))]
-      if (needs) loads.push(document.fonts.load(`40px '${familyOf(ed, 1)}'`, sample(bism)))
-      if (page.rows.some((r) => r.kind === 'name')) loads.push(document.fonts.load(`40px '${namesFont()}'`, 'surah001'))
-      const faces = await Promise.all(loads)
-      if (faces.some((f) => !f.length)) throw new Error('font did not load')
-      if (live) setData({ page, bism })
-    })().catch(() => live && setFailed(true))
+    readyQf(ed, n).then(
+      (d) => live && setData(d),
+      () => live && setFailed(true),
+    )
     return () => {
       live = false
     }

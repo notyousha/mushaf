@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { haptic, hapticsOn, setHaptics } from '../../native/shell'
 import type { Reciter } from '../../catalog/types'
 import { TRANSLATIONS } from '../../mushaf/translations'
-import { ACCENTS, setAccent, useAccent } from '../accent'
+import { ACCENTS, GLASSES, setAccent, setGlassHue, useAccent, useGlassHue } from '../accent'
 import { examsTaken } from '../exam'
 import { useFinished } from '../finished'
 import { PANELS, showPanel, useHiddenPanels } from '../homePanels'
@@ -110,6 +110,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
   const reader = useReader()
   const script = useScript()
   const hidden = useHiddenPanels()
+  const glass = useGlassHue()
   const [sounds, setSoundsShown] = useState(soundsOn)
   const [feel, setFeel] = useState(hapticsOn)
   const [paper, setPaper] = useState(() => localStorage.getItem(PAPER_KEY) ?? 'auto')
@@ -181,6 +182,19 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
               <button key={x.id} role="radio" aria-checked={paper === x.id} onClick={() => pickPaper(x.id)}>
                 <i style={{ background: x.bg }} />
                 {t(x.label)}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="st-row">
+          <span className="st-label" id="st-glass">
+            {t('Glass colour')}
+          </span>
+          <div className="st-dots" role="radiogroup" aria-labelledby="st-glass">
+            {GLASSES.map((g) => (
+              <button key={g.id} role="radio" aria-checked={glass === g.id} onClick={() => setGlassHue(g.id)}>
+                <i style={{ background: g.dot || 'linear-gradient(135deg, #fff, #c9ccd4)' }} />
+                {t(g.label)}
               </button>
             ))}
           </div>
