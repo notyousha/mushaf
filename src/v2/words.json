@@ -1042,5 +1042,1238 @@
   "یہ تلاوت {riwayah} میں ہے۔ ایپ کے صفحات حفص عن عاصم کے ہیں، اس لیے کچھ الفاظ سننے سے مختلف ہوں گے۔",
   "Récité selon {riwayah}. Les pages de l’app sont en Hafs d’après Asim : certains mots diffèrent de ce que vous entendez.",
   "यह तिलावत {riwayah} में है। ऐप के पन्ने हफ़्स अन आसिम के हैं, इसलिए कुछ शब्द सुनने से अलग होंगे।"
+ ],
+ "Reading settings": [
+  "إعدادات القراءة",
+  "پڑھنے کی ترتیبات",
+  "Réglages de lecture",
+  "पढ़ने की सेटिंग"
+ ],
+ "{name}, page {n}. Go to another surah, juz or page": [
+  "{name}، صفحة {n}. انتقل إلى سورة أو جزء أو صفحة أخرى",
+  "{name}، صفحہ {n}۔ کسی اور سورت، پارے یا صفحے پر جائیں",
+  "{name}, page {n}. Aller à une autre sourate, un autre juz ou une autre page",
+  "{name}, पृष्ठ {n}. दूसरी सूरह, पारा या पृष्ठ पर जाएँ"
+ ],
+ "Back": [
+  "رجوع",
+  "واپس",
+  "Retour",
+  "वापस"
+ ],
+ "View": [
+  "العرض",
+  "منظر",
+  "Affichage",
+  "दृश्य"
+ ],
+ "Words": [
+  "كلمات",
+  "الفاظ",
+  "Mots",
+  "शब्द"
+ ],
+ "Close": [
+  "إغلاق",
+  "بند کریں",
+  "Fermer",
+  "बंद करें"
+ ],
+ "Page colour": [
+  "لون الصفحة",
+  "صفحے کا رنگ",
+  "Couleur de la page",
+  "पृष्ठ का रंग"
+ ],
+ "More colours": [
+  "ألوان أخرى",
+  "مزید رنگ",
+  "Plus de couleurs",
+  "और रंग"
+ ],
+ "Text Size": [
+  "حجم الخط",
+  "متن کا سائز",
+  "Taille du texte",
+  "अक्षर का आकार"
+ ],
+ "{n} of {of}": [
+  "{n} من {of}",
+  "{of} میں سے {n}",
+  "{n} sur {of}",
+  "{of} में से {n}"
+ ],
+ "Mistakes and Tajweed": [
+  "الأخطاء والتجويد",
+  "غلطیاں اور تجوید",
+  "Erreurs et tajwid",
+  "ग़लतियाँ और तजवीद"
+ ],
+ "Reading and Screen": [
+  "القراءة والشاشة",
+  "پڑھائی اور اسکرین",
+  "Lecture et écran",
+  "पढ़ना और स्क्रीन"
+ ],
+ "Memorisation Mode": [
+  "وضع الحفظ",
+  "حفظ موڈ",
+  "Mode mémorisation",
+  "हिफ़्ज़ मोड"
+ ],
+ "Start this page over": [
+  "ابدأ هذه الصفحة من جديد",
+  "یہ صفحہ دوبارہ شروع کریں",
+  "Recommencer cette page",
+  "यह पृष्ठ फिर से शुरू करें"
+ ],
+ "Follow light and dark": [
+  "اتبع المظهر الفاتح والداكن",
+  "روشن اور تاریک کے مطابق",
+  "Suivre le mode clair ou sombre",
+  "लाइट और डार्क के अनुसार"
+ ],
+ "Tajweed colours": [
+  "ألوان التجويد",
+  "تجوید کے رنگ",
+  "Couleurs du tajwid",
+  "तजवीद के रंग"
+ ],
+ "Ornate surah names": [
+  "إطار مزخرف لأسماء السور",
+  "سورتوں کے نام آرائشی",
+  "Noms de sourates ornés",
+  "सजे हुए सूरह नाम"
+ ],
+ "Quran fonts, page data and word meanings are provided by the Quran Foundation.": [
+  "خطوط القرآن وبيانات الصفحات ومعاني الكلمات من مؤسسة القرآن (Quran Foundation).",
+  "قرآن کے فونٹ، صفحات کا ڈیٹا اور الفاظ کے معانی Quran Foundation کی طرف سے ہیں۔",
+  "Les polices, les données des pages et le sens des mots sont fournis par la Quran Foundation.",
+  "क़ुरआन के फ़ॉन्ट, पृष्ठों का डेटा और शब्दों के अर्थ Quran Foundation से हैं।"
+ ],
+ "Go to": [
+  "انتقل إلى",
+  "یہاں جائیں",
+  "Aller à",
+  "यहाँ जाएँ"
+ ],
+ "Remove bookmark": [
+  "إزالة العلامة",
+  "نشان ہٹائیں",
+  "Retirer le signet",
+  "बुकमार्क हटाएँ"
+ ],
+ "Bookmark this page": [
+  "ضع علامة على هذه الصفحة",
+  "اس صفحے پر نشان لگائیں",
+  "Marquer cette page",
+  "इस पृष्ठ को बुकमार्क करें"
+ ],
+ "Search the list, or open a bookmark": [
+  "ابحث في القائمة أو افتح علامة",
+  "فہرست میں تلاش کریں یا نشان کھولیں",
+  "Chercher dans la liste ou ouvrir un signet",
+  "सूची में खोजें या बुकमार्क खोलें"
+ ],
+ "Juz": [
+  "جزء",
+  "پارہ",
+  "Juz",
+  "पारा"
+ ],
+ "Surah": [
+  "سورة",
+  "سورت",
+  "Sourate",
+  "सूरह"
+ ],
+ "Page": [
+  "صفحة",
+  "صفحہ",
+  "Page",
+  "पृष्ठ"
+ ],
+ "Recite follows your voice. It needs a 48 MB download, once. Tap Recite to start it. Your voice stays on this phone.": [
+  "التسميع يتابع صوتك. يحتاج إلى تنزيل 48 ميغابايت مرة واحدة. اضغط «تسميع» للبدء. صوتك لا يغادر هذا الهاتف.",
+  "تلاوت آپ کی آواز کے ساتھ چلتی ہے۔ ایک بار 48 MB ڈاؤن لوڈ درکار ہے۔ شروع کرنے کے لیے دبائیں۔ آپ کی آواز اسی فون پر رہتی ہے۔",
+  "La récitation suit votre voix. Un téléchargement de 48 Mo, une seule fois. Touchez Réciter pour commencer. Votre voix reste sur ce téléphone.",
+  "तिलावत आपकी आवाज़ के साथ चलती है। एक बार 48 MB डाउनलोड चाहिए। शुरू करने के लिए दबाएँ। आपकी आवाज़ इसी फ़ोन पर रहती है।"
+ ],
+ "Listening…": [
+  "أستمع…",
+  "سن رہا ہے…",
+  "J’écoute…",
+  "सुन रहा है…"
+ ],
+ "Recite on from {ref}": [
+  "أكمل التسميع من {ref}",
+  "{ref} سے آگے پڑھیں",
+  "Continuez à partir de {ref}",
+  "{ref} से आगे पढ़ें"
+ ],
+ "{n} pages in a row": [
+  "{n} صفحات متتالية",
+  "مسلسل {n} صفحات",
+  "{n} pages de suite",
+  "लगातार {n} पृष्ठ"
+ ],
+ "Hold to see the page": [
+  "اضغط مطولًا لرؤية الصفحة",
+  "صفحہ دیکھنے کے لیے دبائے رکھیں",
+  "Maintenir pour voir la page",
+  "पृष्ठ देखने के लिए दबाए रखें"
+ ],
+ "View: {name}. Change it": [
+  "العرض: {name}. غيّره",
+  "منظر: {name}۔ بدلیں",
+  "Affichage : {name}. Changer",
+  "दृश्य: {name}. बदलें"
+ ],
+ "Play": [
+  "تشغيل",
+  "چلائیں",
+  "Lire",
+  "चलाएँ"
+ ],
+ "Words and their meanings need the internet.": [
+  "الكلمات ومعانيها تحتاج إلى الإنترنت.",
+  "الفاظ اور معانی کے لیے انٹرنیٹ درکار ہے۔",
+  "Les mots et leur sens demandent une connexion.",
+  "शब्दों और अर्थों के लिए इंटरनेट चाहिए।"
+ ],
+ "Loading the page": [
+  "جارٍ تحميل الصفحة",
+  "صفحہ لوڈ ہو رہا ہے",
+  "Chargement de la page",
+  "पृष्ठ लोड हो रहा है"
+ ],
+ "Ayah {n}": [
+  "آية {n}",
+  "آیت {n}",
+  "Verset {n}",
+  "आयत {n}"
+ ],
+ "Sections": [
+  "الأقسام"
+ ],
+ "Smaller": [
+  "أصغر"
+ ],
+ "Larger": [
+  "أكبر"
+ ],
+ "Microphone permission was declined.": [
+  "لم يُسمح باستخدام الميكروفون."
+ ],
+ "The microphone could not be opened.": [
+  "تعذر فتح الميكروفون."
+ ],
+ "Stop listening": [
+  "أوقف الاستماع"
+ ],
+ "Start listening": [
+  "ابدأ الاستماع"
+ ],
+ "of hizb": [
+  "من الحزب"
+ ],
+ "Hizb": [
+  "حزب"
+ ],
+ "Sajdah": [
+  "سجدة"
+ ],
+ "Mode": [
+  "الوضع"
+ ],
+ "· Ramadan": [
+  "· رمضان"
+ ],
+ "Ramadan": [
+  "رمضان"
+ ],
+ "Full biography and Haramain recordings": [
+  "السيرة الكاملة وتسجيلات الحرمين"
+ ],
+ "Source:": [
+  "المصدر:"
+ ],
+ "of 114 surahs": [
+  "من 114 سورة"
+ ],
+ "recordings": [
+  "تسجيلات"
+ ],
+ "Full mushaf": [
+  "المصحف كاملًا"
+ ],
+ "All 114 surahs": [
+  "كل السور الـ114"
+ ],
+ "Not recorded yet": [
+  "لم تُسجَّل بعد"
+ ],
+ "Playing": [
+  "يعمل الآن"
+ ],
+ "· Playing": [
+  "· يعمل الآن"
+ ],
+ "Paused": [
+  "متوقف"
+ ],
+ "· Paused": [
+  "· متوقف"
+ ],
+ "Taraweeh": [
+  "التراويح"
+ ],
+ "SURAH": [
+  "سورة"
+ ],
+ "ayahs": [
+  "آيات"
+ ],
+ "Every Ramadan of": [
+  "كل رمضانات"
+ ],
+ "in the time machine": [
+  "في آلة الزمن"
+ ],
+ "In the Haramain ·": [
+  "في الحرمين ·"
+ ],
+ "Studio ·": [
+  "الاستوديو ·"
+ ],
+ "Masjid Al Haram": [
+  "المسجد الحرام"
+ ],
+ "Masjid An Nabawi": [
+  "المسجد النبوي"
+ ],
+ "Studio recording": [
+  "تسجيل استوديو"
+ ],
+ "Ramadans": [
+  "رمضانات"
+ ],
+ "missed or wrong": [
+  "فائت أو خطأ"
+ ],
+ "By your own mark": [
+  "بتقييمك أنت"
+ ],
+ "Leave the exam": [
+  "اخرج من الاختبار"
+ ],
+ "Start,": [
+  "ابدأ،"
+ ],
+ "Last exam:": [
+  "آخر اختبار:"
+ ],
+ ". Best:": [
+  ". الأفضل:"
+ ],
+ ", ayah": [
+  "، آية"
+ ],
+ "Reciter, year or surah": [
+  "قارئ أو سنة أو سورة"
+ ],
+ "Where": [
+  "المكان"
+ ],
+ "Studio": [
+  "الاستوديو"
+ ],
+ "The imams": [
+  "الأئمة"
+ ],
+ "Led by": [
+  "إمامة"
+ ],
+ "Show all": [
+  "عرض الكل"
+ ],
+ "Every Ramadan ·": [
+  "كل رمضان ·"
+ ],
+ "AH": [
+  "هـ"
+ ],
+ "AH ·": [
+  "هـ ·"
+ ],
+ "All": [
+  "الكل"
+ ],
+ "Haramain imams": [
+  "أئمة الحرمين"
+ ],
+ "Complete": [
+  "كامل"
+ ],
+ "Murattal": [
+  "مرتل"
+ ],
+ "Mujawwad": [
+  "مجود"
+ ],
+ "Teaching": [
+  "معلم"
+ ],
+ "Downloaded": [
+  "المحفوظة"
+ ],
+ "Show": [
+  "عرض"
+ ],
+ "Recently played": [
+  "استُمع إليها مؤخرًا"
+ ],
+ "Every reciter": [
+  "كل القراء"
+ ],
+ "Looking at this device's downloads…": [
+  "جارٍ فحص المحفوظات على هذا الجهاز…"
+ ],
+ "Nothing is downloaded on this device yet. In the player, the arrow at the top right saves a surah for offline listening.": [
+  "لا شيء محفوظ على هذا الجهاز بعد. في المشغّل، السهم في أعلى اليمين يحفظ السورة للاستماع دون اتصال."
+ ],
+ "No reciter matches this filter.": [
+  "لا قارئ يطابق هذا الاختيار."
+ ],
+ "Complete · 114": [
+  "كامل · 114"
+ ],
+ "This Ramadan is not in the archive.": [
+  "رمضان هذا غير موجود في الأرشيف."
+ ],
+ "Download for offline listening": [
+  "تنزيل للاستماع دون اتصال"
+ ],
+ "Download": [
+  "تنزيل"
+ ],
+ "Find a surah": [
+  "ابحث عن سورة"
+ ],
+ "Find a surah in this Ramadan": [
+  "ابحث عن سورة في رمضان هذا"
+ ],
+ "Imams this Ramadan": [
+  "أئمة رمضان هذا"
+ ],
+ "No surah here matches.": [
+  "لا سورة هنا تطابق البحث."
+ ],
+ "The same Ramadan in": [
+  "رمضان نفسه في"
+ ],
+ "No studio recording yet": [
+  "لا تسجيل استوديو بعد"
+ ],
+ "Biography and this week's prayers": [
+  "السيرة وصلوات هذا الأسبوع"
+ ],
+ "Leading next": [
+  "الإمام التالي"
+ ],
+ "in": [
+  "في"
+ ],
+ "Search": [
+  "بحث"
+ ],
+ "Search reciters, Ramadans, surahs and the meaning": [
+  "ابحث في القراء والرمضانات والسور والمعاني"
+ ],
+ "Recent": [
+  "الأخيرة"
+ ],
+ "Clear": [
+  "مسح"
+ ],
+ "Names in English or Arabic, a year (2019 or 1440), a mosque, a surah, in any order.": [
+  "أسماء بالعربية أو الإنجليزية، سنة (2019 أو 1440)، مسجد، سورة، بأي ترتيب."
+ ],
+ "Nothing matches “": [
+  "لا نتائج لـ“"
+ ],
+ "People": [
+  "أشخاص"
+ ],
+ "Surahs": [
+  "السور"
+ ],
+ "in every Ramadan at": [
+  "في كل رمضان في"
+ ],
+ "Years": [
+  "السنوات"
+ ],
+ "Prayers": [
+  "الصلوات"
+ ],
+ "in the Haramain": [
+  "في الحرمين"
+ ],
+ "The latest days, Makkah and Madinah, with who led each": [
+  "آخر الأيام في مكة والمدينة، ومن أمّ كل صلاة"
+ ],
+ "Leads prayers at": [
+  "يؤم المصلين في"
+ ],
+ "Led prayers at": [
+  "أمّ المصلين في"
+ ],
+ "In the meaning": [
+  "في المعاني"
+ ],
+ "Saheeh International, via Tanzil. A translation of the meaning, not the Quran itself.": [
+  "صحيح إنترناشيونال عبر تنزيل. ترجمة للمعاني وليست القرآن نفسه."
+ ],
+ "Page 1 to 604 (now": [
+  "صفحة من 1 إلى 604 (الآن"
+ ],
+ "Page number": [
+  "رقم الصفحة"
+ ],
+ "Go": [
+  "اذهب"
+ ],
+ "Bookmarks": [
+  "العلامات"
+ ],
+ "No bookmarks yet. Tap the bookmark at the top of any page.": [
+  "لا علامات بعد. اضغط العلامة عند اختيار أي صفحة."
+ ],
+ "Today": [
+  "اليوم"
+ ],
+ "Imams": [
+  "الأئمة"
+ ],
+ "Muadhins": [
+  "المؤذنون"
+ ],
+ "Every day": [
+  "كل يوم"
+ ],
+ "Prayers, schedules, photographs and biographies from": [
+  "الصلوات والجداول والصور والسير من"
+ ],
+ "Haramain Recordings": [
+  "تسجيلات الحرمين"
+ ],
+ ", with their permission. Audio streams from Quran.com's QuranicAudio; video from YouTube.": [
+  "، بإذنهم. الصوت من QuranicAudio التابع لـ Quran.com، والمرئي من يوتيوب."
+ ],
+ "Mosque": [
+  "المسجد"
+ ],
+ "Showing what was loaded earlier.": [
+  "يُعرض ما حُمّل سابقًا."
+ ],
+ "Loading today's prayers from haramain.info…": [
+  "جارٍ تحميل صلوات اليوم من haramain.info…"
+ ],
+ "Every Prayer From": [
+  "كل صلاة من"
+ ],
+ "Recorded since 2006 by Haramain Recordings. Free to watch and listen.": [
+  "يسجلها Haramain Recordings منذ 2006. المشاهدة والاستماع مجانًا."
+ ],
+ "Watch Live": [
+  "شاهد مباشرة"
+ ],
+ "Today's prayers": [
+  "صلوات اليوم"
+ ],
+ "in Saudi Arabia,": [
+  "في السعودية،"
+ ],
+ "Times are worked out on this device by the Umm al-Qura method, in Saudi time. A prayer can be played once it is posted; Dhuhr and Asr, prayed silently, are posted as video.": [
+  "تُحسب الأوقات على هذا الجهاز بتقويم أم القرى وبتوقيت السعودية. يمكن تشغيل الصلاة بعد نشرها، والظهر والعصر صلاتان سريتان تُنشران مرئيًا."
+ ],
+ "The Imams of": [
+  "أئمة"
+ ],
+ "All imams": [
+  "كل الأئمة"
+ ],
+ "Earlier This Week": [
+  "في وقت سابق من هذا الأسبوع"
+ ],
+ "Day": [
+  "اليوم"
+ ],
+ "Watch": [
+  "شاهد"
+ ],
+ "Every day since 2006": [
+  "كل يوم منذ 2006"
+ ],
+ "Find any day's prayers in the archive.": [
+  "ابحث عن صلوات أي يوم في الأرشيف."
+ ],
+ "Today's prayers in": [
+  "صلوات اليوم في"
+ ],
+ ", Saudi time": [
+  "، بتوقيت السعودية"
+ ],
+ "Yesterday": [
+  "أمس"
+ ],
+ "Tomorrow": [
+  "غدًا"
+ ],
+ "here": [
+  "هنا"
+ ],
+ "Not announced": [
+  "لم يُعلن"
+ ],
+ "or": [
+  "أو"
+ ],
+ "Jumu'ah and Other Prayers": [
+  "الجمعة وصلوات أخرى"
+ ],
+ "Leading the prayers now": [
+  "أئمة الصلوات الآن"
+ ],
+ "Who led before": [
+  "أئمة سابقون"
+ ],
+ "Imams of": [
+  "أئمة"
+ ],
+ "Imam of": [
+  "إمام"
+ ],
+ "Led the prayers at": [
+  "أمّ المصلين في"
+ ],
+ "in the app": [
+  "في التطبيق"
+ ],
+ "Play the Latest": [
+  "شغّل الأحدث"
+ ],
+ "Complete Quran": [
+  "القرآن كاملًا"
+ ],
+ "His Ramadans": [
+  "رمضاناته"
+ ],
+ "Biography": [
+  "السيرة"
+ ],
+ "His Prayers This Week": [
+  "صلواته هذا الأسبوع"
+ ],
+ "No prayer of his has been posted in the last nine days.": [
+  "لم تُنشر له صلاة في الأيام التسعة الأخيرة."
+ ],
+ "min": [
+  "د"
+ ],
+ "Close video": [
+  "أغلق المرئي"
+ ],
+ "Ramadans He Led": [
+  "الرمضانات التي أمّ فيها"
+ ],
+ "Led": [
+  "أمّ في"
+ ],
+ "Ramadans on record in": [
+  "رمضانات مسجلة في"
+ ],
+ "to": [
+  "إلى"
+ ],
+ "Studio Recordings": [
+  "تسجيلات الاستوديو"
+ ],
+ "Other imams": [
+  "أئمة آخرون"
+ ],
+ "Previous": [
+  "السابق"
+ ],
+ "Next": [
+  "التالي"
+ ],
+ "Muadhins of": [
+  "مؤذنو"
+ ],
+ "Muadhin of": [
+  "مؤذن"
+ ],
+ "His Adhans This Week": [
+  "أذانه هذا الأسبوع"
+ ],
+ "No adhan of his has been posted in the last nine days.": [
+  "لم يُنشر له أذان في الأيام التسعة الأخيرة."
+ ],
+ "Adhan": [
+  "الأذان"
+ ],
+ "Adhan,": [
+  "أذان"
+ ],
+ "Live": [
+  "مباشر"
+ ],
+ "live": [
+  "مباشر"
+ ],
+ "Live From": [
+  "مباشر من"
+ ],
+ "Live from": [
+  "مباشر من"
+ ],
+ "You are offline. The live stream needs a connection.": [
+  "لا اتصال بالإنترنت، والبث المباشر يحتاج إليه."
+ ],
+ "The Saudi Broadcasting Authority's": [
+  "قناة"
+ ],
+ "Quran": [
+  "القرآن"
+ ],
+ "Sunnah": [
+  "السنة"
+ ],
+ "channel, on YouTube.": [
+  "من هيئة الإذاعة والتلفزيون السعودية، على يوتيوب."
+ ],
+ "Open it in YouTube": [
+  "افتحه في يوتيوب"
+ ],
+ "if it does not play here.": [
+  "إن لم يعمل هنا."
+ ],
+ "Ramadan Mubarak.": [
+  "رمضان مبارك."
+ ],
+ "Taraweeh from Makkah": [
+  "التراويح من مكة"
+ ],
+ "Eid Mubarak.": [
+  "عيد مبارك."
+ ],
+ "The first ten days of Dhul Hijjah.": [
+  "عشر ذي الحجة."
+ ],
+ "Friday.": [
+  "الجمعة."
+ ],
+ "Friday": [
+  "الجمعة"
+ ],
+ "Read Al-Kahf": [
+  "اقرأ سورة الكهف"
+ ],
+ "Al-Mau'iza": [
+  "الموعظة"
+ ],
+ "As-salāmu ʿalaykum.": [
+  "السلام عليكم."
+ ],
+ "Pick up where you left off.": [
+  "أكمل من حيث توقفت."
+ ],
+ "· page": [
+  "· صفحة"
+ ],
+ ", page": [
+  "، صفحة"
+ ],
+ "pages today": [
+  "صفحات اليوم"
+ ],
+ "Today’s pages are done": [
+  "أتممت صفحات اليوم"
+ ],
+ "due for revision": [
+  "حان وقت مراجعتها"
+ ],
+ "Weakest:": [
+  "الأضعف:"
+ ],
+ "Khatm complete": [
+  "اكتملت الختمة"
+ ],
+ "Khatm · juz": [
+  "الختمة · الجزء"
+ ],
+ "of 604, read in order": [
+  "من 604، بالترتيب"
+ ],
+ "Continue": [
+  "متابعة"
+ ],
+ "Start a new khatm": [
+  "ابدأ ختمة جديدة"
+ ],
+ "Your listening": [
+  "استماعك"
+ ],
+ "Left half heard": [
+  "لم تُكمل سماعها"
+ ],
+ "left": [
+  "متبقية"
+ ],
+ "Heard to the end:": [
+  "سُمعت كاملة:"
+ ],
+ "Prayer times in both cities": [
+  "مواقيت الصلاة في المدينتين"
+ ],
+ "Side by side": [
+  "جنبًا إلى جنب"
+ ],
+ "Saudi time": [
+  "بتوقيت السعودية"
+ ],
+ "Madinah is": [
+  "المدينة"
+ ],
+ "Jumu'ah": [
+  "الجمعة"
+ ],
+ "the same": [
+  "الوقت نفسه"
+ ],
+ "The last ten nights": [
+  "العشر الأواخر"
+ ],
+ "The first ten nights": [
+  "العشر الأوائل"
+ ],
+ "Night": [
+  "ليلة"
+ ],
+ "of Ramadan": [
+  "من رمضان"
+ ],
+ ", an odd night": [
+  "، ليلة وترية"
+ ],
+ "TIME MACHINE": [
+  "آلة الزمن"
+ ],
+ "The same surah, every Ramadan on record.": [
+  "السورة نفسها في كل رمضان مسجل."
+ ],
+ "Choose another surah": [
+  "اختر سورة أخرى"
+ ],
+ "No Ramadan from this mosque has": [
+  "لا رمضان من هذا المسجد فيه"
+ ],
+ "on record.": [
+  "مسجلة."
+ ],
+ "MB": [
+  "م.ب"
+ ],
+ "of 604 pages held,": [
+  "من 604 صفحة محفوظة،"
+ ],
+ "due for review. Gold fades as a page goes unrecited; a ring marks one not recited for three days. Tap a page to recite it.": [
+  "للمراجعة. يخفت الذهبي إذا طال ترك الصفحة، والحلقة تشير إلى صفحة لم تُقرأ منذ ثلاثة أيام. اضغط صفحة لتسميعها."
+ ],
+ "The last four weeks": [
+  "الأسابيع الأربعة الأخيرة"
+ ],
+ "You are reciting": [
+  "أنت تقرأ"
+ ],
+ ", not this page. Go back to the marked word, or turn to that page.": [
+  "، وليست هذه الصفحة. ارجع إلى الكلمة المعلّمة أو انتقل إلى تلك الصفحة."
+ ],
+ "Wrong word": [
+  "كلمة خاطئة"
+ ],
+ "Wrong words": [
+  "كلمات خاطئة"
+ ],
+ "Missed word": [
+  "كلمة فائتة"
+ ],
+ "Missed words": [
+  "كلمات فائتة"
+ ],
+ "Added word": [
+  "كلمة زائدة"
+ ],
+ "Added words": [
+  "كلمات زائدة"
+ ],
+ "Skipped": [
+  "متروكة"
+ ],
+ "Tashkeel": [
+  "التشكيل"
+ ],
+ "Left here": [
+  "توقفت هنا"
+ ],
+ "Undo mistake": [
+  "إلغاء الخطأ"
+ ],
+ "Heard:": [
+  "سُمع:"
+ ],
+ "Copied": [
+  "نُسخ"
+ ],
+ "Copy": [
+  "نسخ"
+ ],
+ "Play from here": [
+  "شغّل من هنا"
+ ],
+ "Repeat ×3": [
+  "كرر ×3"
+ ],
+ "Share": [
+  "مشاركة"
+ ],
+ "This session": [
+  "هذه الجلسة"
+ ],
+ "words,": [
+  "كلمة،"
+ ],
+ "min.": [
+  "د."
+ ],
+ "Play from ayah": [
+  "شغّل من الآية"
+ ],
+ "Ayah": [
+  "آية"
+ ],
+ "Sleep": [
+  "النوم"
+ ],
+ "Surah end": [
+  "نهاية السورة"
+ ],
+ "Close player": [
+  "أغلق المشغّل"
+ ],
+ "Nothing playing": [
+  "لا شيء يعمل"
+ ],
+ "Choose a Ramadan from the Haramain, or a studio recitation.": [
+  "اختر رمضان من الحرمين، أو تلاوة استوديو."
+ ],
+ "Repeat": [
+  "تكرار"
+ ],
+ "MASJID AL-HARAM": [
+  "المسجد الحرام"
+ ],
+ "AN-NABAWI": [
+  "النبوي"
+ ],
+ "STUDIO": [
+  "استوديو"
+ ],
+ "Last surah": [
+  "آخر سورة"
+ ],
+ "First surah": [
+  "أول سورة"
+ ],
+ "Position": [
+  "الموضع"
+ ],
+ "Back 10 seconds": [
+  "رجوع 10 ثوانٍ"
+ ],
+ "Forward 10 seconds": [
+  "تقديم 10 ثوانٍ"
+ ],
+ "Playback speed": [
+  "سرعة التشغيل"
+ ],
+ "Hear this surah from another imam": [
+  "اسمع هذه السورة من إمام آخر"
+ ],
+ "Voices": [
+  "الأصوات"
+ ],
+ "Up next:": [
+  "التالي:"
+ ],
+ "Up next": [
+  "التالي"
+ ],
+ "Nothing after this surah": [
+  "لا شيء بعد هذه السورة"
+ ],
+ "Repeating ayah": [
+  "تكرار الآية"
+ ],
+ "Repeating the surah": [
+  "تكرار السورة"
+ ],
+ "Repeat the surah": [
+  "كرر السورة"
+ ],
+ "Sleep timer:": [
+  "مؤقت النوم:"
+ ],
+ ", in order": [
+  "، بالترتيب"
+ ],
+ "No earlier surah from this reciter": [
+  "لا سورة قبلها لهذا القارئ"
+ ],
+ "No later surah from this reciter": [
+  "لا سورة بعدها لهذا القارئ"
+ ],
+ "Other voices": [
+  "أصوات أخرى"
+ ],
+ "From ayah": [
+  "من الآية"
+ ],
+ "where both recordings are timed, otherwise from the start.": [
+  "حيث يكون التسجيلان مؤقتين، وإلا فمن البداية."
+ ],
+ "From the start.": [
+  "من البداية."
+ ],
+ "Every Ramadan of this surah": [
+  "كل رمضانات هذه السورة"
+ ],
+ "Saved for offline. Tap to remove": [
+  "محفوظة دون اتصال. اضغط للإزالة"
+ ],
+ "Saving,": [
+  "جارٍ الحفظ،"
+ ],
+ "%. Tap to stop": [
+  "٪. اضغط للإيقاف"
+ ],
+ "Tap to try again": [
+  "اضغط لإعادة المحاولة"
+ ],
+ "Save for offline": [
+  "احفظ للاستماع دون اتصال"
+ ],
+ "Remove the saved copy of": [
+  "احذف النسخة المحفوظة من"
+ ],
+ "Ramadan in": [
+  "رمضان في"
+ ],
+ ", no recording found yet": [
+  "، لا تسجيل بعد"
+ ],
+ "one imam": [
+  "إمام واحد"
+ ],
+ ", imams not recorded": [
+  "، الأئمة غير مسجلين"
+ ],
+ "Open Ramadan": [
+  "افتح رمضان"
+ ],
+ "Jan": [
+  "يناير"
+ ],
+ "Feb": [
+  "فبراير"
+ ],
+ "Mar": [
+  "مارس"
+ ],
+ "Apr": [
+  "أبريل"
+ ],
+ "May": [
+  "مايو"
+ ],
+ "Jun": [
+  "يونيو"
+ ],
+ "Jul": [
+  "يوليو"
+ ],
+ "Aug": [
+  "أغسطس"
+ ],
+ "Sep": [
+  "سبتمبر"
+ ],
+ "Oct": [
+  "أكتوبر"
+ ],
+ "Nov": [
+  "نوفمبر"
+ ],
+ "Dec": [
+  "ديسمبر"
+ ],
+ "Year": [
+  "السنة"
+ ],
+ "Month": [
+  "الشهر"
+ ],
+ "none recorded": [
+  "لا تسجيل"
+ ],
+ "Marked days have prayers you can play.": [
+  "الأيام المعلّمة فيها صلوات يمكن تشغيلها."
+ ],
+ "Finding the days with prayers…": [
+  "جارٍ البحث عن أيام الصلوات…"
+ ],
+ "Go to a date": [
+  "انتقل إلى تاريخ"
+ ],
+ "THE HARAMAIN · DAILY PRAYERS": [
+  "الحرمان · الصلوات اليومية"
+ ],
+ "Every prayer posted from Makkah and Madinah.": [
+  "كل صلاة منشورة من مكة والمدينة."
+ ],
+ "Choose the day": [
+  "اختر اليوم"
+ ],
+ "Day before": [
+  "اليوم السابق"
+ ],
+ "Day after": [
+  "اليوم التالي"
+ ],
+ "Find a date": [
+  "ابحث عن تاريخ"
+ ],
+ "Loading the prayers": [
+  "جارٍ تحميل الصلوات"
+ ],
+ "No prayers are posted for this day yet.": [
+  "لم تُنشر صلوات هذا اليوم بعد."
+ ],
+ "Prayed silently · video": [
+  "صلاة سرية · مرئي"
+ ],
+ "Recorded and posted daily by": [
+  "يسجلها وينشرها يوميًا"
+ ],
+ "The Makkah Gate": [
+  "بوابة مكة"
+ ],
+ "The Cave of Hira": [
+  "غار حراء"
+ ],
+ "A star for each surah": [
+  "نجمة لكل سورة"
+ ],
+ "Recordings from": [
+  "تسجيلات من"
+ ],
+ "The Whole Quran, Recorded in the Studio": [
+  "القرآن كاملًا، مسجلًا في الاستوديو"
+ ],
+ "Scene:": [
+  "المشهد:"
+ ],
+ "leads": [
+  "يؤم"
+ ],
+ "was prayed at": [
+  "صُليت في"
+ ],
+ "there. Its recording shows here as soon as it is posted.": [
+  "هناك. يظهر تسجيلها هنا فور نشره."
+ ],
+ "Taraweeh in": [
+  "التراويح في"
+ ],
+ "The archive": [
+  "الأرشيف"
+ ],
+ "Paused at": [
+  "متوقف عند"
+ ],
+ "Continue reading": [
+  "أكمل القراءة"
+ ],
+ "Open the Mushaf": [
+  "افتح المصحف"
+ ],
+ "Last night's Taraweeh": [
+  "تراويح الليلة الماضية"
+ ],
+ "Could not read this device's storage.": [
+  "تعذرت قراءة مساحة هذا الجهاز."
+ ],
+ "Checking downloads": [
+  "جارٍ فحص المحفوظات"
+ ],
+ "Nothing saved yet": [
+  "لا شيء محفوظ بعد"
+ ],
+ "free": [
+  "متاحة"
+ ],
+ "Space used by saved recitations": [
+  "المساحة التي تشغلها التلاوات المحفوظة"
+ ],
+ "Unfinished downloads": [
+  "تنزيلات لم تكتمل"
+ ],
+ "The Ramadan of the year you were born": [
+  "رمضان سنة ميلادك"
+ ],
+ "Who led in": [
+  "من أمّ في"
+ ],
+ ", year by year": [
+  "، سنة بسنة"
+ ],
+ "Switch to dark": [
+  "المظهر الداكن"
+ ],
+ "Switch to light": [
+  "المظهر الفاتح"
+ ],
+ "Fajr": [
+  "الفجر"
+ ],
+ "Dhuhr": [
+  "الظهر"
+ ],
+ "Asr": [
+  "العصر"
+ ],
+ "Maghrib": [
+  "المغرب"
+ ],
+ "Isha": [
+  "العشاء"
+ ],
+ "Sunrise": [
+  "الشروق"
+ ],
+ "Latest": [
+  "الأحدث"
  ]
 }

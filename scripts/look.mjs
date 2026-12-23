@@ -309,6 +309,17 @@ for (const [n, w, h, scheme] of [['reader', 393, 852, 'light'], ['reader-night',
     await shot('hifz')
     await say('hifz')
   })
+for (const lang of ['ar', 'ur'])
+  await open(`lang-${lang}`, 393, 852, 'light', { [key('v2-lang')]: lang }, async (page, go, shot) => {
+    for (const [id, hash] of [['home', '#/2'], ['listen', '#/2/library'], ['haramain', '#/2/haramain'], ['settings', '#/2/settings'], ['reciter', '#/2/reciter/qdc-afasy']]) {
+      await go(hash)
+      await shot(id)
+    }
+    await go('#/2/mushaf/50', 4000)
+    await page.locator('.rd-tools button').nth(1).click()
+    await wait(900)
+    await shot('card')
+  })
 await open('recite', 393, 852, 'light', {}, async (page, go, shot) => {
   await go('#/2/mushaf/50', 4000)
   await page.getByRole('button', { name: 'Recite', exact: true }).click()

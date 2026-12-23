@@ -18,7 +18,7 @@ import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, notePlayed,
 import { buildPeople } from './people'
 import { Exam } from './screens/Exam'
 import { SettingsPage } from './screens/SettingsPage'
-import { t, useLang } from './words'
+import { addNames, t, useLang } from './words'
 import { downloading, restoreDownloads } from './downloads'
 import { useKeepReading } from './offline'
 import './accent'
@@ -251,7 +251,11 @@ function ShellInner() {
         })
     }
     addEventListener('hashchange', on)
-    void loadCatalog().then(setReciters)
+    addNames(Array.from({ length: 114 }, (_, i) => [meta(i + 1).nameEn, plainAr(meta(i + 1).name)] as const))
+    void loadCatalog().then((all) => {
+      addNames(all.flatMap((r) => [[r.nameEn, plainAr(r.name)], [r.tagEn ?? '', r.tag ?? '']] as const))
+      setReciters(all)
+    })
     void loadPosition().then(setResume)
     // The page each surah starts on, for "Read" and the Mushaf tab: from the 40 kB divisions table, which agrees
     // with the layout on all 114, so starting the app no longer fetches and parses the 2.6 MB layout.

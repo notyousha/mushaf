@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 /// <reference types="vitest" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -69,6 +70,8 @@ export default defineConfig({
   worker: { format: 'es' },
   plugins: [
     react(),
+    // The menus in Arabic and the other languages: src/v2/jsx.ts.
+    { name: 'said', config: () => ({ resolve: { alias: [{ find: /^react\/jsx-runtime$/, replacement: fileURLToPath(new URL('./src/v2/jsx.ts', import.meta.url)) }] } }) },
     reciteAssets(),
     VitePWA({
       /*
