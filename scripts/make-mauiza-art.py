@@ -161,6 +161,7 @@ for px in (180, 192, 512):
 # Android's circle crop keeps the middle 80%: the book's corners stay inside it.
 save(icon(512, 0.64), 'app-mauiza-maskable-512.png', optimize=True)
 for px in (512, 1024):
-    save(icon(px, 0.84), f'nowplaying-{px}.png', optimize=True)
+    # In 256 colours: these are kept on the phone, and the full ones are half a megabyte.
+    save(icon(px, 0.84).quantize(256, dither=Image.Dither.FLOYDSTEINBERG), f'nowplaying-{px}.png', optimize=True)
 icon(1024, 0.84).save(ROOT / 'ios/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png', optimize=True)
 print('word box', size, 'book: left %.2f%% top %.2f%% width %.2f%%' % (bx / W * 100, by / size[1] * 100, bw / W * 100), 'arabic', asize, 'width %.1f%%' % (asize[0] / W * 100))

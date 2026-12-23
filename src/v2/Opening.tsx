@@ -32,7 +32,7 @@ let startedAt: number | null = null
 /** The pictures drawn and ready, so the book never opens half painted; after a moment it goes on without them. */
 const ready = FIRST
   ? Promise.race([
-      Promise.all(ART.map((src) => Object.assign(new Image(), { src }).decode().catch(() => {}))),
+      Promise.all(ART.map((src) => Object.assign(new Image(), { src }).decode?.().catch(() => {}))),
       new Promise((r) => setTimeout(r, 900)),
     ])
   : null
