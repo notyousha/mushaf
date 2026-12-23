@@ -70,6 +70,18 @@ for (const [name, type, args] of [
       writeFileSync(`flicker/${name}-${scheme}.json`, JSON.stringify(marks))
     }
   }
+  // A computer's opening is its own: the book settles into the whole name.
+  if (name === 'chromium') {
+    const size = { width: 1366, height: 768 }
+    const ctx = await browser.newContext({ viewport: size, colorScheme: 'light', recordVideo: { dir: 'flicker', size } })
+    await ctx.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }))
+    const page = await ctx.newPage()
+    await page.goto('http://localhost:4173' + BASE + '#/2')
+    await wait(7000)
+    await ctx.close()
+    renameSync(await page.video().path(), 'flicker/chromium-pc.webm')
+    writeFileSync('flicker/chromium-pc.json', JSON.stringify([['launch', 0]]))
+  }
   await browser.close()
 }
 server.close()

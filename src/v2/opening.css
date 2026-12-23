@@ -159,6 +159,29 @@
 @keyframes op-lift {
   to { opacity: 0; transform: scale(1.05); visibility: hidden; }
 }
+/* A phone: the book alone, in the middle. */
+@media (max-width: 899px) {
+  .op-al,
+  .op-rest,
+  .op-ar {
+    display: none !important;
+  }
+  .op-name {
+    --w: min(94vw, 480px, 90vh);
+    margin-top: 0;
+  }
+  .op-book {
+    left: 50%;
+    animation: op-hold 2100ms cubic-bezier(0.2, 0.6, 0.3, 1) var(--t) both;
+  }
+  .op:has(.op-name) {
+    animation-delay: calc(var(--t) + 1750ms);
+  }
+}
+@keyframes op-hold {
+  from { transform: translate(-50%, -50%) scale(0.95); }
+  to { transform: translate(-50%, -50%) scale(1.03); }
+}
 @media (prefers-reduced-motion: reduce) {
   .op-name,
   .op-name * {

@@ -80,13 +80,33 @@ body:has(.v2.shell) {
   gap: 12px;
 }
 .h-mark {
-  /* The name with the book as its M (mauiza-logo.webp, 540 x 99), deeper gold on paper. Clear of the Kaaba's roof below it. */
-  height: 29px;
-  aspect-ratio: 540 / 99;
-  background: url('/mauiza-logo.webp') left center / contain no-repeat;
+  /* A phone shows the book alone; a wide screen the whole name, English and Arabic, deeper gold on paper. */
+  height: 38px;
+  aspect-ratio: 780 / 569;
+  background: url('/mauiza-mark.webp') left center / contain no-repeat;
 }
-html[data-v2-theme='light'] .h-mark {
-  background-image: url('/mauiza-logo-day.webp');
+@media (min-width: 900px) {
+  .h-mark {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    aspect-ratio: auto;
+    padding-left: 218px;
+    background: url('/mauiza-logo.webp') left center / auto 36px no-repeat;
+  }
+  .h-mark::after {
+    /* Its letters as tall as the English ones; the picture has room above and below for the marks. */
+    content: '';
+    width: 136px;
+    height: 58px;
+    background: url('/mauiza-arabic.webp') center / contain no-repeat;
+  }
+  html[data-v2-theme='light'] .h-mark {
+    background-image: url('/mauiza-logo-day.webp');
+  }
+  html[data-v2-theme='light'] .h-mark::after {
+    background-image: url('/mauiza-arabic-day.webp');
+  }
 }
 .h-actions {
   display: flex;
@@ -3537,8 +3557,7 @@ html[data-v2-theme='light'] .sh-sheet.g {
   --g-tint: rgba(255, 250, 241, 0.94) !important;
 }
 
-/* Narrow phones (360 px and the flip phones' cover screens): the header keeps its icons on screen. The
-   logo gives way. */
+/* Narrow phones (360 px and the flip phones' cover screens): the header keeps its icons on screen. */
 .h-top {
   gap: 8px;
   min-width: 0;
@@ -3549,18 +3568,10 @@ html[data-v2-theme='light'] .sh-sheet.g {
 .h-actions {
   flex-shrink: 0;
 }
-@media (max-width: 380px) {
-  .h-mark {
-    height: 25px;
-  }
-}
 @media (max-width: 300px) {
   .h-wrap {
     padding-left: 14px;
     padding-right: 14px;
-  }
-  .h-mark {
-    height: 21px;
   }
   .h-icon {
     width: 40px;
