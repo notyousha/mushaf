@@ -4,8 +4,8 @@ import { loadOpeningSound, openingSound, soundsOn } from './sounds'
 import { veilEdge } from './theme'
 
 /**
- * The opening, once per launch: the logo's book swings open on its spine and gold light runs round the ribbon. On a wide
- * screen it then settles into the name as its M, with the Arabic beneath. Under three seconds, over the loading app; a tap ends
+ * The opening, once per launch: the logo's book swings open on its spine and gold light runs round the ribbon. The
+ * Arabic name rises beneath; on a wide screen the book first settles into the English one as its M. Under three seconds, over the loading app; a tap ends
  * it; Reduce Motion gets the finished name and a short fade. The beats are in opening.css and scripts/make-opening-sound.py.
  */
 const KEY = 'v2-opened'
@@ -26,9 +26,9 @@ const FIRST = (() => {
   }
 })()
 const CALM = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
-/** As opening.css: the phone's opening is the book alone, and shorter. */
+/** As opening.css: the phone's opening is the book and the Arabic name, and shorter. */
 const WIDE = typeof matchMedia !== 'undefined' && matchMedia('(min-width: 900px)').matches
-const LENGTH = CALM ? 1100 : WIDE ? 2900 : 2200
+const LENGTH = CALM ? 1100 : WIDE ? 2900 : 2500
 /** When the book began to open; a later mount carries on from there. */
 let startedAt: number | null = null
 /** The pictures drawn and ready, so the book never opens half painted; after a moment it goes on without them. */
