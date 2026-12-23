@@ -158,13 +158,12 @@ html[data-v2-theme='light'] .v2 .g::before,
 @keyframes bubble-out {
   to {
     opacity: 0;
-    scale: 0.92;
   }
 }
 @keyframes bubble-in {
+  /* No scale: it applies outside the transform that places the glass, so far down a page it threw it upwards. */
   from {
     opacity: 0;
-    scale: 0.88;
   }
 }
 @media (prefers-reduced-motion: reduce) {

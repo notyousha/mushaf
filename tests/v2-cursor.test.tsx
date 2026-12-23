@@ -7,7 +7,10 @@ import { Verses, type VerseAyah } from '../src/v2/Verses'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-it('glides along a line and cross-fades to another', async () => {
+// jsdom has no canvas.
+HTMLCanvasElement.prototype.getContext = (() => null) as unknown as typeof HTMLCanvasElement.prototype.getContext
+
+it('glides on to the next line, and cross-fades to somewhere far off', async () => {
   const div = document.createElement('div')
   const root = createRoot(div)
   const put = (at: Box | null) => act(async () => root.render(<Cursor at={at} />))
@@ -15,11 +18,12 @@ it('glides along a line and cross-fades to another', async () => {
   await put({ x: 200, y: 10, w: 60, h: 40 })
   const first = live()
   await put({ x: 120, y: 12, w: 50, h: 40 })
+  await put({ x: 220, y: 300, w: 50, h: 40 })
   expect(live()).toBe(first)
   expect(div.querySelector('.gone')).toBeNull()
-  await put({ x: 200, y: 80, w: 60, h: 40 })
+  await put({ x: 200, y: 1200, w: 60, h: 40 })
   expect(live()).not.toBe(first)
-  expect(div.querySelector<HTMLElement>('.gone')!.style.transform).toBe('translate(120px, 12px)')
+  expect(div.querySelector<HTMLElement>('.gone')!.style.transform).toBe('translate(220px, 300px)')
   await put(null)
   expect(live()).toBeNull()
   await act(async () => root.unmount())

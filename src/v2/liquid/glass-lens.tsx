@@ -508,6 +508,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       if (!slide || byKey || !next || !old || !view.visible || reduced.matches) {
         target = next
         if (active && !pressed) stop()
+        if (!view.visible) ctx.clearRect(0, 0, canvas.width, canvas.height)
         return
       }
       selectedColor = keepColor
@@ -644,6 +645,11 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
     mo.observe(root, { attributes: true, attributeFilter: ['aria-orientation', 'data-orientation'] })
     const io = new IntersectionObserver(([entry]) => {
       view.visible = entry.isIntersecting
+      // Gone off the screen half way there: nothing draws it from here on, and its last frame would wait on the bar.
+      if (!view.visible && !pressed) {
+        if (active) stop()
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+      }
     })
     io.observe(root)
     const ro = new ResizeObserver(() => {

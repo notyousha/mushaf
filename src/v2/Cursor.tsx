@@ -3,8 +3,8 @@ import { useLayoutEffect, useState, type RefObject } from 'react'
 export type Box = { x: number; y: number; w: number; h: number }
 export const sameBox = (a: Box | null, b: Box | null) => a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h)
 
-/** Whether the glass glides from one word to the next, or leaves one line and comes up on another. */
-export const glides = (a: Box | null, b: Box | null) => !!a && !!b && Math.abs(a.y - b.y) <= Math.min(a.h, b.h) * 0.5
+/** Whether the glass glides to the next word (along the line, down to the next, on to the next ayah), or is too far off to. */
+export const glides = (a: Box | null, b: Box | null) => !!a && !!b && Math.abs(a.y - b.y) <= 480
 
 const order = (k: string) => {
   const [s, a, w = 0] = k.split(':').map(Number)
@@ -31,8 +31,8 @@ export function heardBy(first: string, last: string, current: string | null) {
 }
 
 /**
- * The glass behind the word being read, the same in every view. Along a line it glides. To another line it fades out where
- * it was while it comes up where it is wanted: swept across the page it crossed words nobody was reading.
+ * The glass behind the word being read, the same in every view. It glides from word to word and down to the next line or
+ * ayah. Sent somewhere else altogether, it fades out where it was while it comes up where it is wanted.
  */
 export function Cursor({ at }: { at: Box | null }) {
   const [now, setNow] = useState<{ at: Box | null; id: number; gone: Box | null }>({ at, id: 0, gone: null })
@@ -51,6 +51,20 @@ export function Cursor({ at }: { at: Box | null }) {
   )
 }
 
+let pen: CanvasRenderingContext2D | null | undefined
+/** How far a word's ink reaches above and below the middle of its line. */
+function inkOf(el: HTMLElement, size: number): [number, number] {
+  pen ??= document.createElement('canvas').getContext('2d')
+  if (!pen) return [size * 0.65, size * 0.65]
+  // A pause sign is set apart from the word and lowered in Safari (reader.css), which a canvas knows nothing of.
+  const stop = el.querySelector('.vs-stop')?.textContent ?? ''
+  pen.font = `${size}px ${getComputedStyle(el).fontFamily}`
+  const m = pen.measureText((el.textContent ?? '').replace(stop, '').replaceAll('\u200c', ''))
+  // The font's own height is centred on the line, so its baseline is this far below the middle.
+  const base = ((m.fontBoundingBoxAscent || size * 1.1) - (m.fontBoundingBoxDescent || size * 0.6)) / 2
+  return [m.actualBoundingBoxAscent - base, m.actualBoundingBoxDescent + base]
+}
+
 /** Where the glass goes behind a word laid out as ordinary text: `el` inside `root`, which holds the glass. */
 export function useWordBox(root: RefObject<HTMLElement | null>, word: string | null, deps: unknown[]): Box | null {
   const [box, setBox] = useState<Box | null>(null)
@@ -67,9 +81,11 @@ export function useWordBox(root: RefObject<HTMLElement | null>, word: string | n
         y += p.offsetTop
       }
       const size = parseFloat(getComputedStyle(el).fontSize) || 0
-      const h = Math.round(size * 1.66)
-      const w = Math.round(Math.max(h, el.offsetWidth + size * 0.7))
-      const next = { x: Math.round(x + (el.offsetWidth - w) / 2), y: Math.round(y + (el.offsetHeight - h) / 2), w, h }
+      // From the top of its highest mark to the foot of its lowest, not a set height: tall words stood out of the glass.
+      const [up, down] = inkOf(el, size)
+      const h = Math.round(Math.max(size * 1.5, up + down + size * 0.36))
+      const w = Math.round(Math.max(h, el.offsetWidth + size * 0.8))
+      const next = { x: Math.round(x + (el.offsetWidth - w) / 2), y: Math.round(y + el.offsetHeight / 2 + (down - up) / 2 - h / 2), w, h }
       setBox((b) => (sameBox(b, next) ? b : next))
     }
     measure()

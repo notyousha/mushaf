@@ -423,6 +423,39 @@ for (const lang of ['ar', 'ur'])
     await wait(900)
     await shot('card')
   })
+// To the reader and back while the dock's glass is still on its way: no glass may be left standing on the bar.
+await open('dock-return', 393, 852, 'light', {}, async (page, go, shot) => {
+  await wait(1500)
+  for (const [i, off] of [0, 150, 350].entries()) {
+    await go('#/2/mushaf/50', 2500 + off)
+    await go('#/2', 250)
+    await shot(`${i}-early`)
+    await wait(1600)
+    await shot(`${i}-late`)
+    console.log('LOOK recite dock', i, await page.evaluate(() => {
+      const c = document.querySelector('.sh-dock canvas')
+      const d = c && c.width ? c.getContext('2d').getImageData(0, 0, c.width, c.height).data : []
+      return `painted ${d.filter((v, k) => k % 4 === 3 && v > 8).length} of ${d.length / 4}, moving ${'glassMoving' in document.querySelector('.sh-dock').dataset}`
+    }))
+  }
+})
+// Every word on some pages, large: does the glass hold all of it?
+await open('glass-fit', 393, 852, 'light', { [key('v2-reader')]: JSON.stringify({ view: 'translation' }) }, async (page, go, shot) => {
+  await go('#/2/reciter/burhaji-nabawi', 3000)
+  await page.locator('.sh-surah').nth(11).click()
+  await wait(3000)
+  await go('#/2/mushaf/235', 5000)
+  for (let i = 0; i < 24; i++) {
+    await wait(700)
+    if (i % 3 === 0) await shot(`${i}`)
+    console.log('LOOK recite fit', i, await page.evaluate(() => {
+      const b = document.querySelector('.pg-page .bubble:not(.gone)')?.getBoundingClientRect(), w = document.querySelector('.pg-page .rp-now')
+      if (!b || !w) return 'none'
+      const r = w.getBoundingClientRect()
+      return `${w.dataset.k} glass ${[b.x, b.y, b.width, b.height].map(Math.round)} word ${[r.x, r.y, r.width, r.height].map(Math.round)} gone ${document.querySelectorAll('.bubble.gone').length}`
+    }))
+  }
+})
 // Reading along with a reciter, in each view: the page being read, and the one after it.
 for (const [who, surah, at] of [['qdc-afasy', 1, 1], ['qdc-afasy', 42, 483], ['burhaji-nabawi', 42, 483]])
 await open(`follow-views-${who}-${surah}`, 393, 852, 'light', {}, async (page, go, shot) => {
