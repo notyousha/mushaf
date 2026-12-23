@@ -1,6 +1,7 @@
 import { getAudio } from '../db/audio'
 import { savePosition } from '../db/prefs'
 import { directUrl, learnNode } from './directHost'
+import { exactClock, seekTable } from './exact'
 import {
   clearPosition,
   noteFact,
@@ -51,6 +52,7 @@ export type LoadResult =
  */
 export class PlayerEngine {
   readonly el: HTMLAudioElement
+  private readonly clock: ReturnType<typeof exactClock>
   private objectUrl: string | null = null
   private currentSurah: number | null = null
   private currentReciter: string | null = null
@@ -82,6 +84,8 @@ export class PlayerEngine {
     reciterId: string
     surah: number
     src: string
+    /** What a seek table applies to: the saved copy, or the address. */
+    source: Blob | string | null
     mode: PlaybackMode
     objectUrl: string | null
   } | null = null
@@ -107,6 +111,8 @@ export class PlayerEngine {
   constructor() {
     this.el = new Audio()
     this.el.preload = 'metadata'
+    // First, so that its own reloads reach no other listener.
+    this.clock = exactClock(this.el)
 
     /**
      * Whether the clock on the element is describing the surah we think it is.
@@ -243,8 +249,16 @@ export class PlayerEngine {
       // Assigning src already starts the resource selection algorithm. An
       // explicit load() on top of it throws away everything buffered and
       // re-fetches, which on a two-hour surah costs the listener real data.
+      this.clock.clear()
       this.el.src = src
     })
+  }
+
+  /** Seeks in this surah go to the exact frame, where its file needs that (exact.ts). */
+  private async exactly(reciterId: string, surah: number, source: Blob | string | null) {
+    const token = this.loadToken
+    const table = source && (await seekTable(reciterId, surah).catch(() => null))
+    if (table && token === this.loadToken) this.clock.use(table, source)
   }
 
   private describeError(): string {
@@ -337,6 +351,10 @@ export class PlayerEngine {
         this.currentSurah = surah
         this.currentReciter = reciterId
         this.mode = c.mode
+        // A start in the middle waits for the table; from the beginning it is in step without one.
+        const exact = this.exactly(reciterId, surah, saved ?? streamUrl)
+        if (startAt > 0) await exact
+        if (token !== this.loadToken) return superseded()
         if (startAt > 0) {
           try {
             this.el.currentTime = startAt
@@ -378,6 +396,7 @@ export class PlayerEngine {
       reciterId,
       surah,
       src,
+      source: saved ?? streamUrl,
       mode: saved ? 'offline' : 'streaming',
       objectUrl: saved ? src : null,
     }
@@ -418,7 +437,9 @@ export class PlayerEngine {
     this.lastSaved = 0
     this.mode = p.mode
     this.following = true
+    this.clock.clear()
     this.el.src = p.src
+    void this.exactly(p.reciterId, p.surah, p.source)
     this.el.playbackRate = this.rate
     void this.el.play().catch(() => {
       // Refused, which on a locked phone means the session was already gone.

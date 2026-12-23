@@ -619,6 +619,13 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   }, [voice.phase, totalWords])
   /** Recite was pressed while reading: when it is over, the page goes back to being read. */
   const came = useRef(false)
+  /** Recite was pressed with nothing downloaded yet: what it needs is said, for a while. */
+  const [asked, setAsked] = useState(false)
+  useEffect(() => {
+    if (!asked) return
+    const id = setTimeout(() => setAsked(false), 9000)
+    return () => clearTimeout(id)
+  }, [asked])
   const leave = () => {
     if (!came.current) return
     came.current = false
@@ -632,8 +639,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       slid()
       replaceHash(`#/2/recite/${page}`)
       // The first time there is a download to agree to: that is said first, and the next tap starts it.
-      if (!voice.stored) return
-    }
+      if (!voice.stored) return setAsked(true)
+    } else if (voice.stored === false && !asked && voice.phase === 'idle') return setAsked(true)
     setSummary(false)
     setPanel('closed')
     if (!passage) return
@@ -759,7 +766,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const drawWords = useCallback((n: number, now: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} />, [reader.verseSize, ink, bg, dim, script])
   /** The page can be browsed: held for an ayah's menu. While the reader recites, their fingers do not interrupt. */
   const free = mode === 'read' || (mode === 'recite' && !listening)
-  const quietNote = mode !== 'read' && voice.phase === 'idle' && voice.stored === false ? t('Recite follows your voice. It needs a 48 MB download, once. Tap Recite to start it. Your voice stays on this phone.') : ''
+  const quietNote = asked && mode !== 'read' && voice.phase === 'idle' && voice.stored === false ? t('Recite follows your voice. It needs a 48 MB download, once. Tap Recite to start it. Your voice stays on this phone.') : ''
   const sub =
     voice.phase === 'loading' && mode !== 'read'
       ? voice.cached || !voice.progress

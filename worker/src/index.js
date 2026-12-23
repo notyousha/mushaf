@@ -1,3 +1,4 @@
+import { answerFrom, rangeFrom } from './from.js'
 import { byPrayer, dateOk, latestDate, latestPosts, monthOf, monthOk, prayersOn } from './salah.js'
 import { RIWAYAT, servePages } from './pages.js'
 import { STREAMS, fetchRecent, mergePrayers, recsToPrayers, recsToVideos, withLastGood, withPosts } from './haramain.js'
@@ -1220,8 +1221,10 @@ export default {
       // Forward the conditional headers too. Passing Range alone meant an
       // If-Range resume validated nothing while still returning 206 — a
       // resume that looks correct and silently splices two different files.
-      const upstreamHeaders = {}
-      for (const h of ['Range', 'If-Range', 'If-None-Match']) {
+      // `?from=<byte>`: the same recording, starting there (src/player/exact.ts).
+      const from = Number(url.searchParams.get('from')) || 0
+      const upstreamHeaders = from > 0 ? { Range: rangeFrom(from, request.headers.get('Range')) } : {}
+      for (const h of from > 0 ? [] : ['Range', 'If-Range', 'If-None-Match']) {
         const v = request.headers.get(h)
         if (v) upstreamHeaders[h] = v
       }
@@ -1260,6 +1263,14 @@ export default {
         headers.set('Accept-Ranges', 'bytes')
       }
       headers.set('Cache-Control', 'public, max-age=86400')
+      if (from > 0) {
+        const range = answerFrom(from, headers.get('Content-Range'))
+        if (upstream.status !== 206 || !range) return new Response('No recording from there', { status: 416, headers: cors })
+        // Asked for whole, it is answered whole: what follows the byte is all there is.
+        if (request.headers.get('Range')) headers.set('Content-Range', range)
+        else headers.delete('Content-Range')
+        return new Response(upstream.body, { status: request.headers.get('Range') ? 206 : 200, headers })
+      }
 
       return new Response(upstream.body, { status: upstream.status, headers })
     } catch (err) {
