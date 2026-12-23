@@ -424,7 +424,7 @@ for (const lang of ['ar', 'ur'])
     await shot('card')
   })
 // Reading along with a reciter, in each view: the page being read, and the one after it.
-for (const [who, surah, at] of [['qdc-afasy', 1, 1], ['qdc-afasy', 42, 483], ['burhaji', 42, 483]])
+for (const [who, surah, at] of [['qdc-afasy', 1, 1], ['qdc-afasy', 42, 483], ['burhaji-nabawi', 42, 483]])
 await open(`follow-views-${who}-${surah}`, 393, 852, 'light', {}, async (page, go, shot) => {
   await go(`#/2/reciter/${who}`, 3000)
   await page.locator('.sh-surah').nth(surah - 1).click()
