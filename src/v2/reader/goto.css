@@ -1,4 +1,11 @@
 /* The list of surahs, juz and bookmarks over the page, and the mushafs to choose from (GoTo.tsx, Mushafs.tsx). */
+/* Solid: the page's own lines showing through ran across the names. */
+html .sh-sheet.g:has(.gt) {
+  --g-tint: #16191f !important;
+}
+html[data-v2-theme='light'] .sh-sheet.g:has(.gt) {
+  --g-tint: #fffaf1 !important;
+}
 .sh-sheet:has(.gt) {
   height: calc(100dvh - env(safe-area-inset-top) - 56px);
 }
@@ -75,7 +82,7 @@
   color: var(--ink);
   cursor: pointer;
 }
-.gt-tabs {
+.sh-seg2.gt-tabs {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .gt-list,
