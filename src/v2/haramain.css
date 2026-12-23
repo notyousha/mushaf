@@ -963,7 +963,7 @@ a:hover > .hr-arch img {
   position: absolute;
   z-index: -2;
   left: 50%;
-  top: -150px;
+  top: -210px;
   bottom: 0;
   width: calc(100vw / var(--zoom, 1));
   translate: -50% 0;
