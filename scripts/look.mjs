@@ -422,6 +422,92 @@ for (const [w, h] of [[393, 852], [1920, 945]])
       console.log('LOOK alive', w, hash, seen, '| picture', pic, '| answers in', Date.now() - t, 'ms')
     }
   })
+// The words view: a request that fails is asked again; the page returns to the recitation after a look around; the glass colour stays on the word.
+await open('rejoin', 393, 852, 'light', { [key('v2-glass-hue')]: 'violet' }, async (page, go, shot) => {
+  let refused = 0
+  await page.route('**/verses/by_page/**word_translation_language**', (r) => (refused < 4 ? (refused++, r.abort()) : r.continue()))
+  await go('#/2/reciter/qdc-afasy', 3000)
+  await page.locator('.sh-surah').nth(1).click()
+  await wait(2500)
+  await go('#/2/mushaf/2', 4000)
+  const inSight = () => page.evaluate(() => {
+    const r = document.querySelector('.pg-page .bubble:not(.gone)')?.getBoundingClientRect()
+    return !!r && r.height > 0 && r.top > 60 && r.bottom < innerHeight - 60
+  })
+  const until = async (what) => {
+    const t = Date.now()
+    while (Date.now() - t < 12000 && !(await inSight())) await wait(50)
+    console.log('LOOK rejoin', what, (await inSight()) ? `word in sight after ${Date.now() - t} ms` : 'NOT in sight in 12 s', page.url().split('#')[1])
+  }
+  await page.getByRole('button', { name: /^View/ }).click()
+  await until('translation opened')
+  await page.getByRole('button', { name: /^View/ }).click()
+  await until(`words opened, ${refused} requests refused`)
+  await shot('words')
+  await page.mouse.move(200, 400)
+  for (const far of [900, 6000, -4000]) {
+    for (let i = 0; i < 6; i++) {
+      await page.mouse.wheel(0, far / 6)
+      await wait(60)
+    }
+    console.log('LOOK rejoin away', far, 'in sight', await inSight(), page.url().split('#')[1])
+    await until(`after scrolling ${far}`)
+  }
+  await shot('back')
+  // Swiped to other pages in the printed view, then another view asked for.
+  await page.getByRole('button', { name: /^View/ }).click()
+  await wait(1500)
+  await go('#/2/mushaf/6', 2500)
+  await page.getByRole('button', { name: /^View/ }).click()
+  await until('from page 6 into translation')
+})
+// The two long lists, flicked: every frame, and whether the rows line up.
+await open('lists', 390, 844, 'light', {}, async (page, go, shot) => {
+  const cdp = await page.context().newCDPSession(page)
+  const flicked = async (what, box, across, rows) => {
+    for (const rate of [1, 5]) {
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate })
+      await page.evaluate(() => {
+        window.ticks = []
+        window.going = true
+        const f = (t) => (window.ticks.push(t), window.going && requestAnimationFrame(f))
+        requestAnimationFrame(f)
+      })
+      const b = await page.locator(box).first().boundingBox()
+      const [x, y] = [b.x + b.width / 2, Math.min(b.y + b.height / 2, 600)]
+      for (let i = 0; i < 6; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+        for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [across ? { x: x + k * 25, y } : { x, y: y - k * 40 }] })
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        await wait(200)
+      }
+      if (rate === 1) await shot(`${what} moving`)
+      await wait(1500)
+      console.log('LOOK lists', what, `slowed ${rate}x`, await page.evaluate((rows) => {
+        window.going = false
+        const g = window.ticks.slice(1).map((x, i) => x - window.ticks[i]).sort((a, b) => b - a)
+        const r = [...document.querySelectorAll(rows)].map((e) => e.getBoundingClientRect()).filter((r) => r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth)
+        return `longest frames ${g.slice(0, 4).map(Math.round)}, over 50 ms ${g.filter((x) => x > 50).length}, heights ${[...new Set(r.map((x) => Math.round(x.height)))]}, tops ${[...new Set(r.map((x) => Math.round(x.top)))].slice(0, 4)}, lefts ${[...new Set(r.map((x) => Math.round(x.left)))].slice(0, 5)}`
+      }, rows))
+    }
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    await shot(what)
+  }
+  await go('#/2/reciter/qdc-afasy', 3000)
+  await page.locator('.sh-surah').first().click()
+  await wait(1500)
+  await go('#/2/player', 3000)
+  await page.getByRole('button', { name: 'Surahs and what plays next' }).click()
+  await wait(1200)
+  await flicked('up next', '.sh-sheet-body', false, '.pl-q')
+  await go('#/2/mushaf/50', 5000)
+  await page.locator('.rd-where').first().click()
+  await wait(1500)
+  await flicked('surah row', '.rd-row-pages', true, '.rd-row-pages b')
+  await page.getByRole('button', { name: /Search the list/ }).click()
+  await wait(1200)
+  await flicked('surah list', '.gt-list', false, '.gt-row')
+})
 // Read is lit on a recording timed to its words, and only there.
 for (const scheme of ['light', 'dark'])
   await open(`read-lit-${scheme}`, 390, 844, scheme, {}, async (page, go, shot) => {

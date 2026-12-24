@@ -68,6 +68,16 @@ function inkOf(el: HTMLElement, size: number): [number, number] {
 }
 
 /** Where the glass goes behind a word laid out as ordinary text: `el` inside `root`, which holds the glass. */
+/** When the reader last moved a long scroll with their own finger. */
+export const movedAt = new WeakMap<Element, number>()
+/** How long the page stays where they put it before it goes back to the recitation. */
+export const LOOK_AROUND = 1500
+/** Brings the page to the word being recited: a line or two glides, anything further is there at once. */
+export function bringTo(box: HTMLElement, by: number) {
+  if (performance.now() - (movedAt.get(box) ?? -Infinity) < LOOK_AROUND) return
+  box.scrollBy({ top: by, behavior: Math.abs(by) > box.clientHeight * 1.2 || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+}
+
 export function useWordBox(root: RefObject<HTMLElement | null>, word: string | null, deps: unknown[]): Box | null {
   const [box, setBox] = useState<Box | null>(null)
   useLayoutEffect(() => {

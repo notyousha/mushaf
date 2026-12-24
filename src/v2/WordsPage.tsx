@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import type { Mark } from './ReadingPage'
 import { MARK_INK, readInkOf } from './QfPage'
-import { Cursor, stagesFrom, useWordBox } from './Cursor'
+import { bringTo, Cursor, stagesFrom, useWordBox } from './Cursor'
 import { SuraHead } from './SuraHead'
 import { familyOf, loadWords, paletteOf, type GlossWord } from './qf'
 import { meta } from './screens/common'
@@ -44,6 +44,7 @@ export const WordsPage = memo(function WordsPage({
   const root = useRef<HTMLDivElement>(null)
   const [words, setWords] = useState<GlossWord[] | null>(null)
   const [failed, setFailed] = useState(0)
+  const [tries, setTries] = useState(0)
   useEffect(() => {
     let live = true
     loadWords(n, lang).then(
@@ -53,7 +54,18 @@ export const WordsPage = memo(function WordsPage({
     return () => {
       live = false
     }
-  }, [n, lang])
+  }, [n, lang, tries])
+  // One request lost, among the many of a long scroll, left the page without its words for good: it asks again by itself.
+  useEffect(() => {
+    if (words || !failed) return
+    const again = () => setTries((x) => x + 1)
+    const id = failed < 7 ? setTimeout(again, Math.min(8000, 500 * 2 ** (failed - 1))) : 0
+    addEventListener('online', again)
+    return () => {
+      clearTimeout(id)
+      removeEventListener('online', again)
+    }
+  }, [words, failed])
   // The word being read stays in the middle of the screen.
   const at = current ?? (ayahNow ? `${ayahNow}:1` : null)
   useEffect(() => {
@@ -62,13 +74,16 @@ export const WordsPage = memo(function WordsPage({
     if (!el || !box) return
     const [r, b] = [el.getBoundingClientRect(), box.getBoundingClientRect()]
     if (r.top < b.top + b.height * 0.22 || r.bottom > b.top + b.height * 0.7)
-      box.scrollBy({ top: r.top - b.top - b.height * 0.32, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      bringTo(box, r.top - b.top - b.height * 0.32)
   }, [at, words])
   const box = useWordBox(root, current ? `[data-k="${current}"] > b` : null, [words, size])
   if (!words)
-    return failed ? (
+    return failed > 2 || (failed && !navigator.onLine) ? (
       <p className="tv-missing" role="alert">
-        {t('Words and their meanings need the internet.')}
+        {navigator.onLine ? t('The words of this page did not load.') : t('Words and their meanings need the internet.')}{' '}
+        <button className="press" onClick={() => setTries((x) => x + 1)}>
+          {t('Try again')}
+        </button>
       </p>
     ) : (
       <div className="wv wv-wait" role="status" aria-label={t('Loading the page')} />

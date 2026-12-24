@@ -127,6 +127,9 @@ html[data-v2-theme='light'] .sh-sheet.g:has(.gt) {
 }
 .gt-list details {
   margin-top: 8px;
+  /* Thirty juz of rows: only those on the screen are drawn. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
 }
 .gt-group {
   margin: 0;

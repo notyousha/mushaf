@@ -20,7 +20,6 @@ export type ReaderPrefs = {
   /** What marks the word being read: a piece of glass, or a glow. */
   cursor: 'glass' | 'glow'
   /** The cursor takes the glass's colour. */
-  match: boolean
   /** Recite and Hifz turn the page when the voice passes its end. */
   follow: boolean
   /** The bars leave by themselves while reading. */
@@ -56,7 +55,7 @@ export type InkId = (typeof INKS)[number]['id']
 export const inkOn = (paper: (typeof PAPERS)[number], ink: InkId) => INKS.find((x) => x.id === ink)![paper.dim ? 'dark' : 'light'] || paper.ink
 
 const KEY = lsKey('v2-reader')
-const DEFAULTS: ReaderPrefs = { view: 'page', focus: false, verseSize: 34, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', match: false, follow: true, hide: false, awake: true, arabic: false }
+const DEFAULTS: ReaderPrefs = { view: 'page', focus: false, verseSize: 34, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false }
 const read = (): ReaderPrefs => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ReaderPrefs>
@@ -69,7 +68,6 @@ const read = (): ReaderPrefs => {
       ink: INKS.find((x) => x.id === v.ink)?.id ?? 'std',
       edges: v.edges === 'plain' ? 'plain' : 'tint',
       cursor: v.cursor === 'glow' ? 'glow' : 'glass',
-      match: v.match === true,
       follow: v.follow !== false,
       hide: v.hide === true,
       awake: v.awake !== false,

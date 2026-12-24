@@ -1,6 +1,6 @@
 import { useDialogFocus } from '../dialogFocus'
 import { warmPage } from '../qf'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { haptic } from '../../native/shell'
 import { juz, juzOfPage, surahOfPage, surahPage } from '../../mushaf/divisions'
 import { Lens, LensOn } from '../Lens'
@@ -27,6 +27,9 @@ export function Picker({ page, ink, bg, dim, marked, closing, onMark, onList, on
   )
   const here = by === 'surah' ? surahOfPage(page) - 1 : by === 'juz' ? juzOfPage(page) - 1 : page - 1
   const [at, setAt] = useState(here)
+  /** Where the row last came to rest: only there are pages drawn, never while it is moving. */
+  const [rest, setRest] = useState(here)
+  const resting = useRef(0)
   const row = useRef<HTMLDivElement>(null)
   const frame = useRef(0)
   /** The one last felt under the thumb. */
@@ -42,11 +45,21 @@ export function Picker({ page, ink, bg, dim, marked, closing, onMark, onList, on
   }
   useEffect(() => {
     setAt(here)
+    setRest(here)
     seen.current = here
     const el = row.current
     if (el) el.scrollLeft = -here * STEP
   }, [by])
-  useEffect(() => () => cancelAnimationFrame(frame.current), [])
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current)
+      clearTimeout(resting.current)
+    },
+    [],
+  )
+  const latest = useRef(onGo)
+  latest.current = onGo
+  const go = useCallback((page: number) => latest.current(page), [])
   const box = useRef<HTMLDivElement | null>(null)
   useDialogFocus(box)
   const now = stops[Math.min(at, stops.length - 1)]
@@ -82,16 +95,12 @@ export function Picker({ page, ink, bg, dim, marked, closing, onMark, onList, on
         onScroll={() => {
           cancelAnimationFrame(frame.current)
           frame.current = requestAnimationFrame(middle)
+          clearTimeout(resting.current)
+          resting.current = window.setTimeout(() => setRest(seen.current), 160)
         }}
       >
         {stops.map((x, i) => (
-          <button key={`${by}-${i}`} className={i === at ? 'on' : ''} onClick={() => onGo(x.page)} aria-label={`${x.label}, ${t('Page {n}', { n: x.page })}`} aria-current={i === here ? 'page' : undefined}>
-            <span className="rd-leaf" aria-hidden="true">
-              {Math.abs(i - at) <= 3 && <Leaf n={x.page} ink={ink} bg={bg} dim={dim} />}
-            </span>
-            <b dir="auto">{x.label}</b>
-            <small dir="auto">{x.note}</small>
-          </button>
+          <Leap key={`${by}-${i}`} x={x} on={i === at} here={i === here} drawn={Math.abs(i - rest) <= 3} go={go} ink={ink} bg={bg} dim={dim} />
         ))}
       </div>
       <RdGlass className="rd-by">
@@ -110,6 +119,19 @@ export function Picker({ page, ink, bg, dim, marked, closing, onMark, onList, on
 }
 /** One page and the gap after it, as drawn in reader/bars.css. */
 const STEP = 106
+
+/** One place in the row. Sliding past it changes only the two whose turn it is, not all hundred and fourteen. */
+const Leap = memo(function Leap({ x, on, here, drawn, go, ink, bg, dim }: { x: Stop; on: boolean; here: boolean; drawn: boolean; go: (page: number) => void; ink: string; bg: string; dim: boolean }) {
+  return (
+    <button className={on ? 'on' : ''} onClick={() => go(x.page)} aria-label={`${x.label}, ${t('Page {n}', { n: x.page })}`} aria-current={here ? 'page' : undefined}>
+      <span className="rd-leaf" aria-hidden="true">
+        {drawn && <Leaf n={x.page} ink={ink} bg={bg} dim={dim} />}
+      </span>
+      <b dir="auto">{x.label}</b>
+      <small dir="auto">{x.note}</small>
+    </button>
+  )
+})
 
 /** A page drawn small, once the row has rested on it a moment: a flick through sixty does not fetch sixty. */
 function Leaf({ n, ink, bg, dim }: { n: number; ink: string; bg: string; dim: boolean }) {

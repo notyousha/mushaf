@@ -3094,7 +3094,7 @@ html[data-v2-theme='light'] .v2 .pl {
 }
 .pl-queue button {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   width: 100%;
   min-height: 48px;
@@ -3381,6 +3381,18 @@ html[data-v2-theme='light'] .v2 .pl {
 .sh-sheet-close {
   flex: none;
   color: var(--bg);
+}
+/* The thick material lets a twentieth through: blurring the screen behind it, unseen, cost every frame of a long list. */
+.sh-sheet .g-pane > i {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.sh-sheet:has(.pl-queue).g-A,
+.sh-sheet:has(.pl-queue).g-B {
+  --g-tint: #16191f;
+}
+html[data-v2-theme='light'] .sh-sheet:has(.pl-queue).g {
+  --g-tint: #fffaf1;
 }
 html[data-v2-theme='light'] .sh-sheet.g-A,
 html[data-v2-theme='light'] .sh-sheet.g-B {
@@ -3988,9 +4000,31 @@ html[data-v2-theme='light'] .sh-sheet.g {
 }
 
 /* The list of what plays next: the surah, and the button that puts it next. */
+/* One row, one height, one line under the whole of it; rows off the screen are not drawn. */
 .pl-q {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
+  height: 54px;
+  border-bottom: 1px solid var(--rule);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 54px;
+}
+.pl-queue .pl-q > button {
+  height: 100%;
+  min-height: 0;
+  padding-block: 0;
+  border: 0;
+  line-height: 1.3;
+}
+.pl-q b {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-q .pl-queue-n {
+  flex: none;
 }
 .pl-queue .pl-q-next {
   flex: none;

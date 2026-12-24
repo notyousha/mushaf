@@ -201,7 +201,7 @@ export function Card({
           </div>
           <Dots label={t('Paper')} all={PAPERS.map((p) => ({ id: p.id, label: p.label, fill: p.bg }))} value={paper} set={setPaper} />
           <Dots label={t('Ink')} all={INKS.map((x) => ({ id: x.id, label: x.label, fill: inkOn(sheet, x.id) }))} value={reader.ink} set={(ink) => setReader({ ink })} />
-          <Dots label={t('Glass colour')} all={GLASSES.map((x) => ({ id: x.id, label: x.label, fill: x.dot || 'linear-gradient(135deg, #fff, #c9ccd4)' }))} value={glass} set={setGlassHue} />
+          <Dots label={t('Reading cursor colour')} all={GLASSES.map((x) => ({ id: x.id, label: x.label, fill: x.dot || 'linear-gradient(135deg, #fff, #c9ccd4)' }))} value={glass} set={setGlassHue} />
           <div className="rc-list">
             <label className={`rc-row${EDGED.includes(paper) ? '' : ' off'}`}>
               {t('Page edges')}
@@ -210,7 +210,6 @@ export function Card({
                 <option value="plain">{t('Plain')}</option>
               </select>
             </label>
-            <Row id="rc-match" label={t('Match cursor to theme')} on={reader.match} set={(match) => setReader({ match })} />
             <Row id="rc-auto" label={t('Follow light and dark')} on={auto} set={(on) => setPaper(on ? 'auto' : paper)} />
           </div>
         </div>

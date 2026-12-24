@@ -1,6 +1,7 @@
 import { lastAtOrBefore, seekFor } from '../follow'
 import { noteMode } from '../ReciteModes'
 import { HifzBeta } from '../Notes'
+import { LOOK_AROUND } from '../Cursor'
 import { Icon, RdGlass, TopPill } from '../reader/Bars'
 import { Card } from '../reader/Card'
 import { Picker } from '../reader/Picker'
@@ -14,7 +15,7 @@ import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
 import { QfPage } from '../QfPage'
-import { PAGES, loadQf, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
+import { PAGES, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
 import { toggleBookmark, useBookmarks } from '../bookmarks'
 import { TEST_KEY, TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice } from '../practice'
 import { GoTo } from './GoTo'
@@ -147,7 +148,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const translated = reader.view === 'translation'
   const wordy = reader.view === 'words'
   const tv = mode === 'read' && (translated || wordy)
-  const meaning = meaningOf(reader.meaning, useLang())
+  const lang = useLang()
+  const meaning = meaningOf(reader.meaning, lang)
   const pageEl = useRef<HTMLDivElement>(null)
   useEffect(() => {
     void loadLayout().then(setLayout)
@@ -494,6 +496,51 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     turning.current = followKey
     void turnTo(followKey)
   }, [followKey, keys, player.playing, detached])
+
+  /** Back to the word being recited, at once. */
+  const [bring, setBring] = useState(0)
+  const rejoin = useRef(() => {})
+  rejoin.current = () => {
+    if (!followKey || !player.playing) return
+    setDetached(false)
+    turning.current = ''
+    setBring((n) => n + 1)
+  }
+  // Another view opens at the recitation, wherever the reader had browsed to in the last one.
+  const viewed = useRef(reader.view)
+  useEffect(() => {
+    if (viewed.current === reader.view) return
+    viewed.current = reader.view
+    rejoin.current()
+  }, [reader.view])
+  // In the long scroll the reader may look about; once the finger has rested, the page goes back to the recitation.
+  useEffect(() => {
+    const el = pageEl.current
+    if (!detached || !tv || !el) return
+    let id = 0
+    let down = false
+    const later = () => {
+      clearTimeout(id)
+      id = window.setTimeout(() => (down ? later() : rejoin.current()), LOOK_AROUND)
+    }
+    const touch = (e: TouchEvent) => ((down = e.touches.length > 0), later())
+    later()
+    el.addEventListener('scroll', later, { passive: true })
+    el.addEventListener('touchstart', touch, { passive: true })
+    el.addEventListener('touchend', touch)
+    el.addEventListener('touchcancel', touch)
+    return () => {
+      clearTimeout(id)
+      el.removeEventListener('scroll', later)
+      el.removeEventListener('touchstart', touch)
+      el.removeEventListener('touchend', touch)
+      el.removeEventListener('touchcancel', touch)
+    }
+  }, [detached, tv])
+  // Word by word is fetched as its button comes into view, so it opens with its words.
+  useEffect(() => {
+    if (panel === 'open' && !wordy) void loadWords(page, lang).catch(() => {})
+  }, [panel, wordy, page])
 
   // Page turning: swipe as in a printed mushaf (the next page lies to the left), or arrow keys.
   const turn = (d: number) => {
@@ -912,7 +959,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
 
   return (
     <div
-      className={`pg rd pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}${reader.focus ? ' rd-focus' : ''}${reader.cursor === 'glow' ? ' rd-glow' : ''}${reader.match ? ' rd-match' : ''}`}
+      className={`pg rd pg-mode-${mode}${night ? ' pg-night' : ''}${dim ? ' pg-dim' : ''}${reader.focus ? ' rd-focus' : ''}${reader.cursor === 'glow' ? ' rd-glow' : ''}`}
       data-paper={paper}
       data-edges={reader.edges}
       style={reader.ink === 'std' ? undefined : { ['--paper-ink' as string]: ink }}
@@ -1021,7 +1068,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           </div>
         )}
         {tv && layout && (
-          <TranslationView layout={layout} page={page} jump={jump} size={reader.verseSize} meaning={wordy ? '' : meaning} current={current} ayahNow={ayahNow} onPage={onScrolled} onMenu={onMenu} heading={heading} draw={wordy ? drawWords : undefined} />
+          <TranslationView layout={layout} page={page} jump={jump} bring={bring} size={reader.verseSize} meaning={wordy ? '' : meaning} current={current} ayahNow={ayahNow} onPage={onScrolled} onMenu={onMenu} heading={heading} draw={wordy ? drawWords : undefined} />
         )}
         {verses && (
           <Verses
@@ -1279,8 +1326,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
             <RdGlass className="rd-toast">
               <button
                 onClick={() => {
-                  setDetached(false)
-                  turning.current = ''
+                  rejoin.current()
                 }}
               >
                 {t('Back to {name}', { name: player.now.reciter.nameEn })}

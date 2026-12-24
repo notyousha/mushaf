@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Cursor, stagesFrom, useWordBox } from './Cursor'
+import { bringTo, Cursor, stagesFrom, useWordBox } from './Cursor'
 import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
 import type { Line } from '../mushaf/data'
 import { arabicDigits } from '../catalog/mosques'
@@ -96,7 +96,7 @@ export const Verses = memo(function Verses({
     const r = el.getBoundingClientRect()
     const b = box.getBoundingClientRect()
     if (r.top < b.top + b.height * 0.18 || r.bottom > b.top + b.height * 0.7)
-      box.scrollBy({ top: r.top - b.top - b.height * 0.32, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      bringTo(box, r.top - b.top - b.height * 0.32)
   }, [at, text])
   const [cs, ca] = (current ?? '').split(':').map(Number)
   const box = useWordBox(root, current ? `[data-k="${current}"]` : null, [ayahs, size, text])

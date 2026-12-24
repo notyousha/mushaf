@@ -129,7 +129,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         </div>
         <div className="st-row">
           <span className="st-label" id="st-glass">
-            {t('Glass colour')}
+            {t('Reading cursor colour')}
           </span>
           <div className="st-dots" role="radiogroup" aria-labelledby="st-glass">
             {GLASSES.map((g) => (

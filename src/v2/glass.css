@@ -35,11 +35,6 @@
 .g-C {
   background: var(--g-tint);
 }
-/* Glass in the reader's own colour (accent.ts): the hue through the pane, never over what stands on it. */
-html[data-glass-hue] .g-pane > i,
-html[data-glass-hue] .g-C {
-  background: color-mix(in srgb, var(--glass-hue) 30%, var(--g-tint));
-}
 .g.press:hover {
   filter: none;
 }
@@ -116,18 +111,18 @@ html[data-v2-theme='light'] .v2 .g::before,
   --lens: linear-gradient(#303031, #1c1c1d 38%, #121213);
   --lens-rim: inset 0 0 0 0.75px rgba(255, 255, 255, 0.3), inset 0 0.75px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.5);
 }
-/* The cursor in the glass's colour; clear glass stays clear (in the paper's gold it came out brown). */
-.pg.rd-match {
+/* The cursor in the reader's own colour (accent.ts), and nothing else: the bars stay clear. */
+html[data-glass-hue] .pg {
   --lens: linear-gradient(color-mix(in srgb, var(--glass-hue, #fff) 30%, #fff), color-mix(in srgb, var(--glass-hue, #fff) 20%, #fff));
 }
-.pg.rd-match:is(.pg-dim, .pg-night) {
+html[data-glass-hue] .pg:is(.pg-dim, .pg-night) {
   --lens: linear-gradient(color-mix(in srgb, var(--glass-hue, #303031) 48%, #1c1c1d), color-mix(in srgb, var(--glass-hue, #303031) 26%, #121213));
 }
 .pg.rd-glow {
   --lens: radial-gradient(closest-side, color-mix(in srgb, #f3c65c 62%, transparent), color-mix(in srgb, #f3c65c 26%, transparent) 62%, transparent);
   --lens-rim: none;
 }
-.pg.rd-glow.rd-match {
+html[data-glass-hue] .pg.rd-glow {
   --lens: radial-gradient(closest-side, color-mix(in srgb, var(--glass-hue, #f3c65c) 62%, transparent), color-mix(in srgb, var(--glass-hue, #f3c65c) 26%, transparent) 62%, transparent);
 }
 /* Reading bubble: sits behind the word, sized to its ink (see ReadingPage). */

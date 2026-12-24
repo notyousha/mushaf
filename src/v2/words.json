@@ -1247,6 +1247,12 @@
   "Les mots et leur sens demandent une connexion.",
   "शब्दों और अर्थों के लिए इंटरनेट चाहिए।"
  ],
+ "The words of this page did not load.": [
+  "لم تُحمَّل كلمات هذه الصفحة.",
+  "اس صفحے کے الفاظ لوڈ نہیں ہوئے۔",
+  "Les mots de cette page ne se sont pas chargés.",
+  "इस पृष्ठ के शब्द लोड नहीं हुए।"
+ ],
  "Loading the page": [
   "جارٍ تحميل الصفحة",
   "صفحہ لوڈ ہو رہا ہے",
@@ -2306,11 +2312,11 @@
   "Encre",
   "स्याही"
  ],
- "Glass colour": [
-  "لون الزجاج",
-  "شیشے کا رنگ",
-  "Couleur du verre",
-  "काँच का रंग"
+ "Reading cursor colour": [
+  "لون مؤشر القراءة",
+  "پڑھنے کے کرسر کا رنگ",
+  "Couleur du curseur de lecture",
+  "पढ़ने के कर्सर का रंग"
  ],
  "Page edges": [
   "حواف الصفحة",
@@ -2329,12 +2335,6 @@
   "رنگین",
   "Teintés",
   "रंगीन"
- ],
- "Match cursor to theme": [
-  "المؤشر بلون المظهر",
-  "کرسر تھیم کے رنگ میں",
-  "Curseur assorti au thème",
-  "कर्सर थीम के रंग में"
  ],
  "While you recite": [
   "أثناء التلاوة",

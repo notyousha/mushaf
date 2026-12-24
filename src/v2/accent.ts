@@ -3,7 +3,7 @@ import { lsKey, lsPut } from '../storage/ns'
 
 const subs = new Set<() => void>()
 
-/** The colour of the app's glass: the bars, the tab bar, the player's controls. Clear is glass as it always was. */
+/** The colour of the glass over the word being read, and of nothing else. Clear is glass as it always was. */
 export const GLASSES = [
   { id: 'clear', label: 'Clear', dot: '' },
   { id: 'gold', label: 'Gold', dot: '#dba93f' },

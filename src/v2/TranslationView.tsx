@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { hizbOfPage, juzOfPage } from '../mushaf/divisions'
 import type { Layout } from '../mushaf/data'
 import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
-import { heardBy } from './Cursor'
+import { bringTo, heardBy, movedAt } from './Cursor'
 import { Verses, versesOf } from './Verses'
 import { t } from './words'
 
@@ -18,6 +18,7 @@ export const TranslationView = memo(function TranslationView({
   layout,
   page,
   jump,
+  bring = 0,
   size,
   meaning,
   current,
@@ -32,6 +33,8 @@ export const TranslationView = memo(function TranslationView({
   page: number
   /** Changes when the reader asks for a page by name, even the one they are on. */
   jump: number
+  /** Changes when the page is to go to the word being recited, wherever the reader has scrolled to. */
+  bring?: number
   size: number
   meaning: string
   current: string | null
@@ -80,6 +83,16 @@ export const TranslationView = memo(function TranslationView({
     before.current = null
   })
 
+  useEffect(() => {
+    if (!bring) return
+    hand.current = false
+    const b = box()
+    movedAt.delete(b)
+    const word = following.current && root.current?.querySelector<HTMLElement>(`[data-k="${following.current}"]`)
+    // On a page not drawn here, the page itself changes, and its words bring themselves into view.
+    if (word) bringTo(b, word.getBoundingClientRect().top - b.getBoundingClientRect().top - b.clientHeight * 0.32)
+  }, [bring])
+
   // Another view of the page: it opens at the ayah being recited, wherever the reader had scrolled to in the last one.
   const wordy = !!draw
   useLayoutEffect(() => {
@@ -111,7 +124,10 @@ export const TranslationView = memo(function TranslationView({
   useEffect(() => {
     const b = box()
     let raf = 0
-    const touched = () => (hand.current = true)
+    const touched = () => {
+      hand.current = true
+      movedAt.set(b, performance.now())
+    }
     const look = () => {
       raf = 0
       const top = b.getBoundingClientRect().top
