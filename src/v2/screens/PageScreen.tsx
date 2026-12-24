@@ -15,7 +15,7 @@ import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
 import { QfPage } from '../QfPage'
-import { PAGES, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
+import { PAGES, drawnQf, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
 import { toggleBookmark, useBookmarks } from '../bookmarks'
 import { TEST_KEY, TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice } from '../practice'
 import { GoTo } from './GoTo'
@@ -26,7 +26,7 @@ import { replaceHash, replaceQuietly, slid } from '../nav'
 import { usePageTurn } from '../pageTurn'
 import { Beta, PauseIcon, PlayIcon, meta, plainAr, type Player } from './common'
 import { usePinch } from '../pinch'
-import { PAPERS, PAPER_KEY, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
+import { PAPERS, PAPER_KEY, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
 import { Verses, versesOf } from '../Verses'
 import { TranslationView } from '../TranslationView'
 import { TafsirSheet } from '../TafsirSheet'
@@ -246,7 +246,30 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   )
   const keys = useMemo(() => keyLines?.flat() ?? [], [keyLines])
   /** As ayahs in large type: chosen, or with their meaning while practising, or because the print could not load. */
-  const large = !tv && (reader.view === 'verses' || translated || qfFail)
+  // A printed page comes over the internet, and an empty one stood there until it had. Its ayahs, which are on the device,
+  // stand in: at once on the way back from the large ayahs, else after a moment.
+  const sheetId = qfEd && qfN && reader.view === 'page' ? `${qfEd}/${qfN}` : ''
+  const drawn = !sheetId || !!drawnQf(qfEd!, qfN!)
+  const [late, setLate] = useState('')
+  const [, arrived] = useState('')
+  const wasLarge = useRef(false)
+  const standIn = !drawn && (late === sheetId || wasLarge.current)
+  useEffect(() => {
+    if (drawn) return
+    let live = true
+    // Said by QfPage when it cannot be had; while the ayahs stand in there is no QfPage to say it.
+    readyQf(qfEd!, qfN!).then(
+      () => live && arrived(sheetId),
+      () => live && setQfFail(true),
+    )
+    const id = setTimeout(() => setLate(sheetId), 400)
+    return () => {
+      live = false
+      clearTimeout(id)
+    }
+  }, [sheetId, drawn])
+  const large = !tv && (reader.view === 'verses' || translated || qfFail || standIn)
+  useEffect(() => void (wasLarge.current = large || tv))
   /** The page across the spine, in the numbering of the print shown. Both prints open with 1 on the right and 2 on the left. */
   const facing = !spread || large || !qfN ? 0 : qfEd === 'indopak' ? (qfN % 2 ? qfN + 1 : qfN - 1) : partner
   const pageOf = useCallback((k: string) => pageForKey(k).then((p) => (qfEd === 'v4' && p ? qfPageOf('v4', k, p) : p)), [qfEd])
@@ -678,7 +701,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     clearTimeout(bareTimer.current)
     swipe.current = null
     lastTap.current = null
-    paging.cancel()
+    paging.cancel(true)
     setZoom(null)
     // The printed page at hand, so its words are there to fly to.
     if (holdN) void readyQf(qfEd ?? 'v4', holdN).catch(() => {})
@@ -1091,7 +1114,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         {verses && (
           <Verses
             ayahs={verses}
-            size={reader.verseSize}
+            size={standIn ? VERSE_SIZES[0] : reader.verseSize}
             marks={pageMarks}
             shown={peek ? null : shownAll}
             current={current}

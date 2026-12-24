@@ -556,6 +556,66 @@ for (const scheme of ['light', 'dark'])
       await shot(`${w}-back`)
     }
   })
+// Zooming out in every awkward moment: the page not here yet, still running from a flick, or just swiped to. Never an empty page.
+await open('zoom-blank', 390, 844, 'light', { [key('v2-reader')]: JSON.stringify({ view: 'verses', verseSize: 40 }) }, async (page, go, shot) => {
+  const cdp = await page.context().newCDPSession(page)
+  let slow = 0
+  await page.route('**/verses/by_page/**', async (r) => { if (slow) await wait(slow); await r.continue().catch(() => {}) })
+  const touch = (type, touchPoints = []) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+  const pinch = async (from, to) => {
+    const at = (g) => [{ x: 195 - g / 2, y: 420, id: 0 }, { x: 195 + g / 2, y: 422, id: 1 }]
+    await touch('touchStart', at(from))
+    for (let i = 1; i <= 12; i++) { await touch('touchMove', at(from + ((to - from) * i) / 12)); await wait(16) }
+    await touch('touchEnd')
+  }
+  const flick = async (dx, dy, n = 1) => {
+    for (let i = 0; i < n; i++) {
+      await touch('touchStart', [{ x: 150, y: 560 }])
+      for (let k = 1; k <= 6; k++) await touch('touchMove', [{ x: 150 + dx * k, y: 560 + dy * k }])
+      await touch('touchEnd')
+      await wait(70)
+    }
+  }
+  const seen = () => page.evaluate(() => {
+    const b = document.querySelector('.rd-page').getBoundingClientRect()
+    const words = [...document.querySelectorAll('.rd-page [data-k]')].filter((e) => {
+      const r = e.getBoundingClientRect()
+      return r.width && r.bottom > b.top && r.top < b.bottom && r.left >= -2 && r.right <= innerWidth + 2 && getComputedStyle(e).visibility === 'visible'
+    }).length
+    return { words, view: JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => k.endsWith('v2-reader')))).view, at: location.hash.slice(11), print: !!document.querySelector('.rd-page > .qf:not(.pg-held, .pg-side, .qf-loading)'), scroll: document.querySelector('.rd-page').scrollTop, stuck: document.querySelector('.rd-page').style.cssText }
+  })
+  const say = async (what) => {
+    const all = []
+    for (const ms of [120, 400, 900, 5000]) { await wait(ms); all.push(await seen()) }
+    console.log('LOOK zoom-blank', what, all.every((x) => x.words > 5) ? 'never empty' : 'EMPTY', JSON.stringify(all.map((x) => x.words)), JSON.stringify(all.at(-1)))
+  }
+  const large = async (n) => { await page.evaluate(([k]) => { const v = JSON.parse(localStorage.getItem(k)); return v }, [key('v2-reader')]); await go(`#/2/mushaf/${n}`, 2500); if ((await seen()).view === 'page') { await pinch(80, 240); await wait(1500) } }
+  await large(215)
+  slow = 4000
+  await flick(30, 0)
+  await wait(150)
+  await pinch(300, 40)
+  await wait(100)
+  await shot('not here yet')
+  await say('page not here yet')
+  slow = 0
+  for (const [what, before] of [['running from a flick', () => flick(0, -60, 2)], ['running back', () => flick(0, 60, 2)], ['just swiped', () => flick(30, 0, 1)]]) {
+    await large(220)
+    await wait(1200)
+    await before()
+    await pinch(300, 40)
+    await say(what)
+    await shot(what)
+  }
+  // From the printed page: five fast swipes, then larger and back.
+  await go('#/2/mushaf/230', 3000)
+  await flick(30, 0, 5)
+  await pinch(80, 260)
+  await say('larger after five swipes')
+  await pinch(300, 40)
+  await say('and back')
+  await shot('after swipes')
+})
 // Read is lit on a recording timed to its words, and only there.
 for (const scheme of ['light', 'dark'])
   await open(`read-lit-${scheme}`, 390, 844, scheme, {}, async (page, go, shot) => {

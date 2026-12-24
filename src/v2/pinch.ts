@@ -76,7 +76,7 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
     const still = () => {
       glide?.cancel()
       glide = null
-      Object.assign(el.style, { transform: '', willChange: '', transformOrigin: '', maskImage: '', transition: '' })
+      Object.assign(el.style, { transform: '', willChange: '', transformOrigin: '', maskImage: '', transition: '', overflow: '' })
     }
     /** The words of the view being read, not of the printed page kept beneath it. */
     const words = () => el.querySelectorAll<HTMLElement>('[data-k]:not(.pg-held *)')
@@ -149,6 +149,7 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
     }
     /** Let go: the page is set once, in the nearest size. */
     const settle = () => {
+      word ??= find(hub.x, hub.y)
       const old = sizeOf(readerNow())
       const size = restAt(old, want)
       const moves = !calm.matches && 'animate' in el
@@ -180,9 +181,10 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
           if (!next) break
           p = { ...p, ...next }
         }
-        flushSync(() => setReader({ view: p.view, verseSize: p.verseSize }))
+        // While it still scrolls: on the printed page, which does not, this would do nothing.
         if (p.view === 'page') el.scrollTop = 0
-        else stay()
+        flushSync(() => setReader({ view: p.view, verseSize: p.verseSize }))
+        if (p.view !== 'page') stay()
       }
       if (was) {
         still()
@@ -228,6 +230,8 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       want = from.size
       word = find(x, y)
       hub = { x, y }
+      // A page still running from the last flick stops here: it ran on under the zoom, and the printed page came up scrolled out of sight.
+      if (readerNow().view !== 'page') el.style.overflow = 'hidden'
       const box = el.getBoundingClientRect()
       if (!calm.matches) Object.assign(el.style, { willChange: 'transform', transition: 'none', transformOrigin: `${x - box.left}px ${y - box.top}px` })
       // Made smaller, the long page shows where it is cut off: softly.

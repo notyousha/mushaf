@@ -227,9 +227,17 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
       if (to) requestAnimationFrame(() => requestAnimationFrame(() => ahead.current && onAhead(ahead.current)))
       return true
     },
-    cancel() {
+    /** `now`: two fingers are on the page. The turns already made are made at once, not in the middle of the zoom. */
+    cancel(now = false) {
       const s = drag.current
       drag.current = null
+      if (now && (s?.on || ahead.current)) {
+        run.current?.stop.forEach((a) => a.cancel())
+        run.current = null
+        if (!ahead.current) return rest()
+        move(ahead.current * wide())
+        return follow()
+      }
       if (s?.on) glide(ahead.current * wide() + s.dx, ahead.current * wide(), 0, landed)
     },
   }
