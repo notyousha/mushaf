@@ -37,7 +37,7 @@ describe.skipIf(!files.length)('ayahs alike', () => {
           if (e.state === 'locked' && !heard.has(e.key)) heard.set(e.key, audioS)
         } else if (e.type === 'heard' && !heard.has(e.key)) heard.set(e.key, audioS)
         else if (e.type === 'mistake') {
-          if (e.status === 'confirmed') wrong.set(e.id, `${e.kind} ${e.key}`)
+          if (e.status === 'confirmed') wrong.set(e.id, `${e.kind} ${e.key} ${e.expected ?? ''}>${e.observed ?? ''}`)
           else if (e.status === 'resolved' || e.status === 'uncertain') wrong.delete(e.id)
         }
       },
@@ -60,6 +60,6 @@ describe.skipIf(!files.length)('ayahs alike', () => {
     // The first ayah may go by until its place is certain, and the last word is cut by the end of the file.
     const must = missed.filter((k) => ayah(k) > from && k !== due[due.length - 1])
     expect(must).toEqual([])
-    expect([...wrong.values()].filter((w) => !w.endsWith(due[due.length - 1]))).toEqual([])
+    expect([...wrong.values()].filter((w) => w.split(' ')[1] !== due[due.length - 1])).toEqual([])
   })
 })
