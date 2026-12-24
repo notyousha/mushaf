@@ -3,10 +3,10 @@ import { pagesOfJuz, surahsOnPage } from '../../mushaf/divisions'
 import { examsTaken } from '../exam'
 import { useFinished } from '../finished'
 import { initialOf, setMyName, useMyName } from '../me'
-import { activeDays, dayStreak, duePages, finishedPages, lastDays, pageMemory, usePractice } from '../practice'
+import { activeDays, dayStreak, corrected, duePages, finishedPages, lastDays, mistakes, pageMemory, TIMES, usePractice } from '../practice'
 import { t } from '../words'
 import { MemoryMap } from './MemoryMap'
-import { Chevron } from './common'
+import { Beta, Chevron } from './common'
 import '../settings.css'
 import '../me.css'
 
@@ -77,6 +77,8 @@ function Record() {
 }
 
 export function MePage() {
+  usePractice()
+  const toCorrect = mistakes().filter((m) => !corrected(m)).length
   const name = useMyName()
   const [naming, setNaming] = useState(false)
   usePractice()
@@ -137,6 +139,17 @@ export function MePage() {
         <small>{t('Your progress')}</small>
         <b>{title}</b>
         <span>{text}</span>
+        <i aria-hidden="true">
+          <Chevron />
+        </i>
+      </a>
+
+      <a className="me-card press" href="#/2/mistakes">
+        <small>
+          {t('My mistakes')} <Beta />
+        </small>
+        <b>{toCorrect ? (toCorrect === 1 ? t('{n} verse to correct', { n: 1 }) : t('{n} verses to correct', { n: toCorrect })) : t('Nothing to correct')}</b>
+        <span>{t('Each stays until you have read it correctly {n} times.', { n: TIMES })}</span>
         <i aria-hidden="true">
           <Chevron />
         </i>

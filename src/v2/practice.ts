@@ -105,10 +105,70 @@ export type Weak = { ref: string; n: number; page: number }
 export const weakAyahs = (): Weak[] =>
   Object.entries(read<Record<string, { n: number; page: number }>>(WEAK_KEY, {}))
     .map(([ref, v]) => ({ ref, ...v }))
+    .filter((v) => !corrected(saved()[v.ref]))
     .sort((a, b) => b.n - a.n)
 
-/** One slip in an ayah ("s:a"), counted once per session by the caller. */
-export function recordSlip(ref: string, page: number) {
+/**
+ * Every slip, by ayah: when, and on which words (`w` the word, `v` only its vowels). It is marked on the page until the
+ * ayah has been read rightly three times since the last slip, alone or with its page; the slips stay as the history.
+ */
+const MISTAKES_KEY = lsKey('v2-mistakes')
+export const TIMES = 3
+export type Slip = { at: number; w: number[]; v: number[] }
+/** `right`: the right readings since the last slip. `fixed`: each time the ayah was put right. */
+export type Saved = { page: number; slips: Slip[]; right: number[]; fixed: number[] }
+export const corrected = (m?: Saved) => !!m && m.right.length >= TIMES
+const saved = () => read<Record<string, Saved>>(MISTAKES_KEY, {})
+const putSaved = (all: Record<string, Saved>) => {
+  lsPut(MISTAKES_KEY, JSON.stringify(all))
+  changed()
+}
+const standing = (m: Saved) => (x: Slip) => !corrected(m) && x.at > (m.fixed[m.fixed.length - 1] ?? 0)
+/** All of them, the latest slip first. Ayahs slipped on before slips were dated come with none. */
+export const mistakes = (): (Saved & { ref: string })[] => {
+  const all = saved()
+  for (const [ref, x] of Object.entries(read<Record<string, { page: number }>>(WEAK_KEY, {}))) all[ref] ??= { page: x.page, slips: [], right: [], fixed: [] }
+  const last = (m: Saved) => m.slips[m.slips.length - 1]?.at ?? 0
+  return Object.entries(all)
+    .map(([ref, m]) => ({ ref, ...m }))
+    .sort((a, b) => last(b) - last(a))
+}
+/** The words of an ayah still to be mended, by number. */
+export function toMend(m: Saved): Map<number, 'word' | 'vowel'> {
+  const out = new Map<number, 'word' | 'vowel'>()
+  for (const s of m.slips.filter(standing(m))) {
+    for (const w of s.v) if (!out.has(w)) out.set(w, 'vowel')
+    for (const w of s.w) out.set(w, 'word')
+  }
+  return out
+}
+/** The ayah was read rightly: how many times now, towards three; 0 where it has no mistake to mend. */
+export function recordRight(ref: string): number {
+  const m = mistakes().find((x) => x.ref === ref)
+  if (!m || corrected(m)) return 0
+  const now = Date.now()
+  const right = [...m.right, now]
+  putSaved({ ...saved(), [ref]: { page: m.page, slips: m.slips, right, fixed: right.length >= TIMES ? [...m.fixed, now] : m.fixed } })
+  return right.length
+}
+/** The reader says it was no mistake: these words, or the whole ayah, leave the record. */
+export function takeBack(ref: string, words?: number[]) {
+  const all = saved()
+  const m = all[ref]
+  if (words && !m) return
+  const slips = words
+    ? m.slips.map((x) => (standing(m)(x) ? { at: x.at, w: x.w.filter((k) => !words.includes(k)), v: x.v.filter((k) => !words.includes(k)) } : x)).filter((x) => x.w.length || x.v.length)
+    : []
+  if (slips.length) return putSaved({ ...all, [ref]: { ...m, slips } })
+  delete all[ref]
+  putSaved(all)
+  forgetWeak(ref)
+}
+
+/** One reading of an ayah ("s:a") with slips in it. */
+export function recordSlip(ref: string, page: number, w: number[] = [], v: number[] = []) {
+  const m = saved()[ref]
+  putSaved({ ...saved(), [ref]: { page, slips: [...(m?.slips ?? []), { at: Date.now(), w, v }].slice(-100), right: [], fixed: m?.fixed ?? [] } })
   const all = read<Record<string, { n: number; page: number }>>(WEAK_KEY, {})
   all[ref] = { n: (all[ref]?.n ?? 0) + 1, page }
   lsPut(WEAK_KEY, JSON.stringify(all))
@@ -148,7 +208,7 @@ export function setDailyGoal(n: number) {
 /** Re-render on any change to the record. The snapshot is a string so React can compare it. */
 export const usePractice = () => {
   const snap = useSyncExternalStore(subscribe, () =>
-    JSON.stringify([dailyGoal(), todayPages().length, finishedPages().length, weakAyahs().slice(0, 3), duePages(), khatm()]),
+    JSON.stringify([dailyGoal(), todayPages().length, finishedPages().length, weakAyahs().slice(0, 3), duePages(), khatm(), localStorage.getItem(MISTAKES_KEY)]),
   )
   const [goal, today, finished, weak, due, kh] = JSON.parse(snap) as [number, number, number, Weak[], number[], number]
   return { goal, today, finished, weak, due, khatm: kh }

@@ -6,6 +6,8 @@ export type ReciteEvent =
   | { type: 'mistake'; id: string; status: 'due' | 'confirmed' | 'resolved' | 'uncertain'; kind: 'wrong' | 'omitted' | 'added' | 'skipped' | 'harakat'; key: string; confidence: number; timeMs: number; expected?: string; observed?: string }
   /** A word the second listener (judge.ts) found in the audio. */
   | { type: 'heard'; key: string }
+  /** A word each time it is said, and how many words its ayah has. */
+  | { type: 'said'; key: string; of: number }
   /** The reader is reciting somewhere else in the Quran: the passage from there is followed now. */
   | { type: 'moved'; surah: number; key: string }
   | { type: 'level'; db: number }

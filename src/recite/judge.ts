@@ -15,6 +15,8 @@ export type JudgeWord = {
 }
 export type JudgeEvent =
   | { type: 'heard'; key: string; frame: number }
+  /** A word each time it is said, the first time or again. */
+  | { type: 'said'; key: string; frame: number }
   /** Where the reader is now, new word or an old one read again. */
   | { type: 'at'; key: string; frame: number }
   | { type: 'skipped'; key: string; frame: number }
@@ -472,6 +474,7 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
     return at >= 0 && top - lead > o.spot && !rivalled(Math.min(ps[0]?.w ?? at, at), at + 1, margin) ? at : -1
   }
 
+  let saidTo = -Infinity
   function settle(final: boolean) {
     const ps = path(final)
     const paused = rest >= o.pause
@@ -518,6 +521,11 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
             emit({ type: 'skipped', key: words[m].key, frame: p.b })
           }
       if (missed.delete(p.w)) emit({ type: 'read', key: words[p.w].key, frame: p.b })
+      // The same saying is settled again as its last sound is held: one that began before the last ended is not new.
+      if (p.a >= saidTo - 2) {
+        saidTo = p.b
+        emit({ type: 'said', key: words[p.w].key, frame: p.b })
+      }
       if (!heard.has(p.w)) {
         heard.add(p.w)
         emit({ type: 'heard', key: words[p.w].key, frame: p.b })

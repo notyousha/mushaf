@@ -35,8 +35,8 @@ const NO_MARKS: Record<string, Mark> = {}
 /* The mark colours of tokens.css (light and gold paper) and shell.css .pg-dim (dark), as palette colours:
    CSS colour cannot reach the V4 colour glyphs. Keep in step with those tokens. */
 export const MARK_INK: Record<'light' | 'dark', Record<Exclude<Mark, 'next'>, string>> = {
-  light: { mistake: '#c62828', harakat: '#8a6400', tajweed: '#b86a00', unsure: '#9a938a' },
-  dark: { mistake: '#ff6f61', harakat: '#ffd23f', tajweed: '#f2a43a', unsure: '#8f8b84' },
+  light: { mistake: '#c62828', harakat: '#8a6400', tajweed: '#b86a00', unsure: '#9a938a', saved: '#a8434f' },
+  dark: { mistake: '#ff6f61', harakat: '#ffd23f', tajweed: '#f2a43a', unsure: '#8f8b84', saved: '#e8a29b' },
 }
 
 /** What the words already read are inked with. */

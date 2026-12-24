@@ -106,6 +106,12 @@ export const Chevron = ({ dir = 'left' }: { dir?: 'left' | 'down' }) => (
     <path d={dir === 'left' ? 'M14.5 5.5 8 12l6.5 6.5' : 'M6 9.5 12 15.5 18 9.5'} />
   </svg>
 )
+/** Beside whatever judges a recitation: it can still be wrong. */
+export const Beta = () => (
+  <span className="beta" title={t('Mistake detection is still being tested and can be wrong.')}>
+    {t('Beta')}
+  </span>
+)
 /** The way back at the top of a screen: to the screen before, or to `to` when this one was opened first. */
 export const Back = ({ to = '#/2' }: { to?: string }) => (
   <a className="tm-back press" href={to} onClick={goBack}>

@@ -2935,5 +2935,65 @@
  ],
  "That file is not a copy from Al Mau'iza. Nothing was changed.": [
   "هذا الملف ليس نسخة من الموعظة. لم يتغير شيء."
+ ],
+ "My mistakes": [
+  "أخطائي"
+ ],
+ "Beta": [
+  "تجريبي"
+ ],
+ "Mistake detection is still being tested and can be wrong.": [
+  "كشف الأخطاء ما زال تجريبيًا وقد يخطئ."
+ ],
+ "A mistake stays marked on the page until you have read its verse correctly {n} times, by itself or with the page.": [
+  "يبقى الخطأ معلّمًا على الصفحة حتى تقرأ آيته قراءة صحيحة {n} مرات، وحدها أو مع الصفحة."
+ ],
+ "To correct": [
+  "للتصحيح"
+ ],
+ "History": [
+  "السجل"
+ ],
+ "Read correctly {n} of {of} times": [
+  "قُرئت صحيحة {n} من {of} مرات"
+ ],
+ "Recite it": [
+  "اتلها"
+ ],
+ "From memory": [
+  "من حفظك"
+ ],
+ "Not a mistake": [
+  "ليس خطأً"
+ ],
+ "All corrected. Your history keeps what you have worked on.": [
+  "صُحّح الجميع. ويحفظ السجل ما عملت عليه."
+ ],
+ "Nothing to correct. Slips you make while reciting will be kept here.": [
+  "لا شيء للتصحيح. ستُحفظ هنا أخطاؤك أثناء التلاوة."
+ ],
+ "Corrected": [
+  "صُحّحت"
+ ],
+ "No history yet.": [
+  "لا سجل بعد."
+ ],
+ "{ref} corrected": [
+  "صُحّحت {ref}"
+ ],
+ "{ref} read correctly, {n} of {of}": [
+  "قُرئت {ref} صحيحة، {n} من {of}"
+ ],
+ "{n} verse to correct": [
+  "آية واحدة للتصحيح"
+ ],
+ "{n} verses to correct": [
+  "آيات للتصحيح: {n}"
+ ],
+ "Nothing to correct": [
+  "لا شيء للتصحيح"
+ ],
+ "Each stays until you have read it correctly {n} times.": [
+  "تبقى كل آية حتى تقرأها صحيحة {n} مرات."
  ]
 }

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { loadPosition, savePosition, type Position } from '../db/prefs'
 import { lsKey, lsPut } from '../storage/ns'
+import type { Saved } from './practice'
 
 /** The reader's first name, on this device only. */
 const NAME_KEY = lsKey('v2-name')
@@ -49,6 +50,25 @@ const JOIN: Record<string, (here: unknown, there: unknown) => unknown> = {
       for (const [p, v] of Object.entries(object(side))) {
         const m = object(v)
         if (isPage(Number(p)) && isTime(m.at) && !(out[p]?.at >= m.at)) out[p] = { at: m.at, clean: m.clean === true }
+      }
+    return out
+  },
+  'v2-mistakes': (a, b) => {
+    const out: Record<string, Saved> = {}
+    const times = (x: unknown) => array(x).filter(isTime) as number[]
+    const words = (x: unknown) => array(x).filter((n) => Number.isInteger(n) && (n as number) > 0 && (n as number) < 300) as number[]
+    for (const side of [a, b])
+      for (const [ref, v] of Object.entries(object(side))) {
+        const m = object(v)
+        if (!/^\d+:\d+$/.test(ref) || !isPage(m.page)) continue
+        const was = out[ref]
+        const slips = new Map((was?.slips ?? []).map((x) => [x.at, x]))
+        for (const y of array(m.slips).map(object)) if (isTime(y.at)) slips.set(y.at, { at: y.at, w: words(y.w), v: words(y.v) })
+        const all = [...slips.values()].sort((x, y) => x.at - y.at).slice(-100)
+        const last = all[all.length - 1]?.at ?? 0
+        const one = (xs: number[]) => [...new Set(xs)].sort((x, y) => x - y)
+        // Readings on both devices count together, but only those since the last slip on either.
+        out[ref] = { page: m.page, slips: all, right: one([...(was?.right ?? []), ...times(m.right)]).filter((x) => x > last), fixed: one([...(was?.fixed ?? []), ...times(m.fixed)]) }
       }
     return out
   },

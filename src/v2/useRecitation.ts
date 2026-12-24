@@ -3,6 +3,7 @@ import { createRecognizer, type Recognizer } from '../recite/client'
 import type { ReciteEvent } from '../recite/events'
 import { NS, lsKey, lsPut } from '../storage/ns'
 import { quiet } from './playTime'
+import { createReadings, type ReadDone } from './readings'
 import { pressSound } from './sounds'
 import { requestPersistence } from '../storage/quota'
 
@@ -24,7 +25,16 @@ export const mic = { on: false, stop: () => {} }
  * that the model loads from the phone as soon as the screen opens.
  * Audio never leaves the device (src/recite/client.ts).
  */
-export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: string) => void) {
+export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: string) => void, onRead?: ReadDone) {
+  const readRef = useRef(onRead)
+  readRef.current = onRead
+  const [readings] = useState(() => createReadings((...x) => readRef.current?.(...x)))
+  // Leaving the app may be the last we hear of it.
+  useEffect(() => {
+    const hidden = () => document.hidden && readings.end()
+    document.addEventListener('visibilitychange', hidden)
+    return () => document.removeEventListener('visibilitychange', hidden)
+  }, [readings])
   const movedRef = useRef(onMoved)
   movedRef.current = onMoved
   const rec = useRef<Recognizer | null>(null)
@@ -92,7 +102,11 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
         for (const id of mended) delete next[id]
         return next
       })
-    } else if (e.type === 'mistake') {
+    } else if (e.type === 'said') readings.said(e.key, e.of)
+    else if (e.type === 'ended') readings.end()
+    else if (e.type === 'mistake') {
+      if (e.status === 'confirmed') readings.slip(e.id, e.key, e.kind === 'harakat')
+      else if (e.status !== 'due') readings.mended(e.id)
       setMistakes((m) => {
         const next = { ...m }
         if (e.status === 'resolved' || e.status === 'uncertain') delete next[e.id]
@@ -114,7 +128,7 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
         rec.current = null
       }
     }
-  }, [])
+  }, [readings])
 
   const onEventRef = useRef(onEvent)
   onEventRef.current = onEvent
@@ -148,10 +162,11 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       rec.current?.dispose()
       rec.current = null
       levelEl.current?.style.setProperty('--lvl', '0')
+      readings.end()
       setPhase('idle')
       setPos(null)
     }
-  }, [enabled, load])
+  }, [enabled, load, readings])
 
   /** Call straight from the tap: the microphone has to open inside it. */
   const toggle = useCallback(
@@ -215,9 +230,10 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
 
   /** Start the page over: nothing heard, no mistakes. */
   const resetHeard = useCallback(() => {
+    readings.end()
     setHeard(new Set())
     setMistakes({})
-  }, [])
+  }, [readings])
 
-  return { phase, progress, cached, stored, pos, mistakes, heard, error, levelEl, toggle, retarget, resetHeard }
+  return { phase, progress, cached, stored, pos, mistakes, heard, error, levelEl, toggle, retarget, resetHeard, excuse: readings.excuse }
 }

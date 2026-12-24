@@ -7,15 +7,16 @@ import { haptic } from '../../native/shell'
 import { draw, examsTaken, markOf, recordExam, totalOf, type Question, type Result } from '../exam'
 import { ListenPill } from '../ListenPill'
 import { goBack } from '../nav'
-import { finishedPages, markToday, recordSlip } from '../practice'
+import { finishedPages, markToday, recordRight, recordSlip } from '../practice'
 import { ReciteModes } from '../ReciteModes'
 import { useReader } from '../readerPrefs'
 import { t } from '../words'
 import { wrongSound } from '../sounds'
 import { useRecitation } from '../useRecitation'
 import { Verses, versesOf, type VerseAyah } from '../Verses'
+import type { Mark } from '../ReadingPage'
 import { passedOver, voiceMarks } from '../voiceMarks'
-import { meta } from './common'
+import { Beta, meta } from './common'
 import '../reader.css'
 import '../exam.css'
 
@@ -68,7 +69,7 @@ export function Exam({ surah }: { surah: number }) {
   const q = questions[n] as Question | undefined
   const over = questions.length > 0 && !q
 
-  const voice = useRecitation(true)
+  const voice = useRecitation(true, undefined, (ref, words, vowels) => void (words.length || vowels.length || recordRight(ref)))
   const listening = voice.phase === 'listening'
   const answer = useMemo(() => q?.answer.flatMap((x) => x.w.map((w) => w[1])) ?? [], [q])
   const marks = useMemo(() => {
@@ -99,7 +100,11 @@ export function Exam({ surah }: { surah: number }) {
     setOpen(true)
     markToday()
     haptic(r.score >= 90 ? 'success' : 'warning')
-    for (const x of q?.answer ?? []) if (x.w.some(([, k]) => marks[k] === 'mistake' || marks[k] === 'harakat')) recordSlip(`${x.s}:${x.a}`, q!.page)
+    for (const x of q?.answer ?? []) {
+      const of = (kind: Mark) => x.w.flatMap(([, k]) => (marks[k] === kind ? [Number(k.split(':')[2])] : []))
+      const [words, vowels] = [of('mistake'), of('harakat')]
+      if (words.length || vowels.length) recordSlip(`${x.s}:${x.a}`, q!.page, words, vowels)
+    }
   }
   const finish = () => q && !marked && settle(markOf(q, voice.heard, marks, helped, passedOver(answer, voice.heard)))
   // The last word was heard: a moment for its marks to settle, then the score.
@@ -175,7 +180,9 @@ export function Exam({ surah }: { surah: number }) {
 
       {!questions.length && (
         <div className="ex-body">
-          <h1>{t('Exam')}</h1>
+          <h1>
+            {t('Exam')} <Beta />
+          </h1>
           <p className="ex-lead">{t('You are given an ayah at random. Recite on from it, here, and each answer is marked.')}</p>
           <h2 id="ex-from">{t('Take questions from')}</h2>
           <div className="ex-opts" role="radiogroup" aria-labelledby="ex-from">

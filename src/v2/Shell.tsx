@@ -21,6 +21,7 @@ import { buildPeople } from './people'
 import { Exam } from './screens/Exam'
 import { Avatar, MePage } from './screens/Me'
 import { useMyName } from './me'
+import { Mistakes } from './screens/Mistakes'
 import { SettingsPage } from './screens/SettingsPage'
 import { addNames, t, useLang } from './words'
 import { downloading, restoreDownloads } from './downloads'
@@ -76,6 +77,7 @@ type Route =
   | { name: 'challenge' }
   | { name: 'settings' }
   | { name: 'me' }
+  | { name: 'mistakes' }
   | { name: 'reciter'; id: string }
   | { name: 'surah'; n: number }
   | { name: 'search' }
@@ -115,6 +117,7 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
     return { name: 'page', mode: p[0] === 'mushaf' ? 'read' : (p[0] as Mode), page: pageOk(n) ? n : fallbackPage }
   if (p[0] === 'settings') return { name: 'settings' }
   if (p[0] === 'me') return { name: 'me' }
+  if (p[0] === 'mistakes') return { name: 'mistakes' }
   if (p[0] === 'challenge') return { name: 'challenge' }
   if (p[0] === 'reciters') return { name: 'hub', tab: 'studio' }
   if (p[0] === 'reciter' && p[1]) return { name: 'reciter', id: plain(p[1]) }
@@ -614,7 +617,7 @@ function ShellInner() {
         : 3
       : ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah', 'search'].includes(route.name)
         ? 1
-        : route.name === 'me'
+        : route.name === 'me' || route.name === 'mistakes'
           ? 4
           : 2
 
@@ -684,6 +687,7 @@ function ShellInner() {
         {route.name === 'challenge' && <Exam surah={lastSurah} />}
         {route.name === 'settings' && <SettingsPage byId={byId} />}
         {route.name === 'me' && <MePage />}
+        {route.name === 'mistakes' && <Mistakes />}
         {route.name === 'reciter' && byId.get(route.id) && (
           <div className="sh-pad">
             <Back to="#/2/library/studio" />

@@ -31,6 +31,11 @@ describe('the second listener', () => {
     expect(on('heard')).toEqual(['1', '2', '3', '4', '5', '6'])
     expect([...on('skipped'), ...on('vowel')]).toEqual([])
   })
+  it('tells every saying of a word, so an ayah read again can be counted', () => {
+    const on = listen(WORDS.join('') + WORDS.join(''))
+    expect(on('said')).toEqual(['1', '2', '3', '4', '5', '6', '1', '2', '3', '4', '5', '6'])
+    expect(on('heard')).toHaveLength(6)
+  })
   it('calls a word left out, and takes it back when the reader returns to it', () => {
     expect(listen('batasumidubilnasumkitab')('skipped')).toEqual(['3'])
     const back = listen('batasumidubilnasumlakandubilnasumkitab')
@@ -75,7 +80,7 @@ describe('the second listener', () => {
     const none = new Float32Array(V).fill(-9)
     none[0] = -0.05
     for (let i = 0; i < quiet; i++) j.push(none, none, () => true)
-    return events.filter((e) => e.type !== 'at').map((e) => `${e.type} ${e.key.slice(4)}`)
+    return events.filter((e) => e.type !== 'at' && e.type !== 'said').map((e) => `${e.type} ${e.key.slice(4)}`)
   }
   it('calls a wrong word when the reader stops on it, without waiting for the next', () => {
     expect(stop('batasumi' + 'kmudtin')).toEqual(['heard 1', 'heard 2', 'wrong 3'])

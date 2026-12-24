@@ -116,9 +116,13 @@ export function createEars(real: InferenceBackend, reference: unknown) {
      */
     open(p: Passage, session: number, post: (e: ReciteEvent) => void, moved: (key: string) => void, away?: (f: Found) => void, guessed = false): Place {
       const words: JudgeWord[] = []
+      const ofAyah = new Map<string, number>()
       for (let a = p.fromAyah; a <= p.toAyah; a++) {
         const x = ayahs.get(`${p.surah}:${a}`)
-        if (x) formsOf(x).forEach((forms, i) => words.push({ key: toKey({ surah: p.surah, ayah: a, word: i + 1 })!, forms }))
+        if (!x) continue
+        const forms = formsOf(x)
+        ofAyah.set(`${p.surah}:${a}`, forms.length)
+        forms.forEach((f, i) => words.push({ key: toKey({ surah: p.surah, ayah: a, word: i + 1 })!, forms: f }))
       }
       const index = new Map(words.map((w, i) => [w.key, i]))
       const mine: Place = { at: (k) => index.get(k) ?? -1, last: -1, heard: new Set(), failed: false }
@@ -152,7 +156,8 @@ export function createEars(real: InferenceBackend, reference: unknown) {
             for (const x of said) x.f()
           }
           post({ type: 'heard', key: e.key })
-        } else if (e.type === 'skipped') say('omitted', 'confirmed', e.key, e.frame)
+        } else if (e.type === 'said') post({ type: 'said', key: e.key, of: ofAyah.get(e.key.slice(0, e.key.lastIndexOf(':'))) ?? 0 })
+        else if (e.type === 'skipped') say('omitted', 'confirmed', e.key, e.frame)
         else if (e.type === 'wrong') say('wrong', 'confirmed', e.key, e.frame)
         else if (e.type === 'vowel') say('harakat', 'confirmed', e.key, e.frame, e.expected, e.observed)
         else {

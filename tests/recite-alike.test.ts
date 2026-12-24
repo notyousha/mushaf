@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createFollower } from '../src/recite/follow'
 import type { ReciteEvent } from '../src/recite/events'
+import { createReadings } from '../src/v2/readings'
 import { MODEL, loadEngine } from './recite-engine'
 
 const AUDIO = process.env.RECITE_AUDIO ?? ''
@@ -26,6 +27,9 @@ describe.skipIf(!files.length)('ayahs alike', () => {
     const pcm = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4)
     const heard = new Map<string, number>()
     const wrong = new Map<string, string>()
+    const right = new Set<string>()
+    const bad = new Set<string>()
+    const reads = createReadings((ref, w, v) => void (w.length || v.length ? bad : right).add(ref))
     const at: string[] = []
     let audioS = 0
     const f = createFollower(
@@ -35,8 +39,11 @@ describe.skipIf(!files.length)('ayahs alike', () => {
           const a = e.key.split(':').slice(0, 2).join(':')
           if (at[at.length - 1]?.split('@')[0] !== a) at.push(`${a}@${audioS.toFixed(1)}`)
           if (e.state === 'locked' && !heard.has(e.key)) heard.set(e.key, audioS)
-        } else if (e.type === 'heard' && !heard.has(e.key)) heard.set(e.key, audioS)
+        } else if (e.type === 'said') reads.said(e.key, e.of)
+        else if (e.type === 'heard' && !heard.has(e.key)) heard.set(e.key, audioS)
         else if (e.type === 'mistake') {
+          if (e.status === 'confirmed') reads.slip(e.id, e.key, e.kind === 'harakat')
+          else if (e.status !== 'due') reads.mended(e.id)
           if (e.status === 'confirmed') wrong.set(e.id, `${e.kind} ${e.key} ${e.expected ?? ''}>${e.observed ?? ''}`)
           else if (e.status === 'resolved' || e.status === 'uncertain') wrong.delete(e.id)
         }
@@ -55,6 +62,9 @@ describe.skipIf(!files.length)('ayahs alike', () => {
     }
     await f.idle()
     await f.stop()
+    // What the count towards three corrections would have been given: each ayah, read rightly or with a slip.
+    reads.end()
+    console.log('READ', JSON.stringify({ file, passage: `${surah}:${from}-${to}`, ayahs: to - from + 1, right: [...right], slipped: [...bad] }))
     const missed = due.filter((k) => !heard.has(k))
     console.log('ALIKE', JSON.stringify({ file, passage: `${surah}:${from}-${to}`, words: due.length, missed, wrong: [...wrong.values()], path: at }))
     // The first ayah may go by until its place is certain, and the last word is cut by the end of the file.

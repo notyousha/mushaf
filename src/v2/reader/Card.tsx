@@ -8,6 +8,7 @@ import { SCRIPTS, setScript, useScript } from '../qf'
 import { GLASSES, setGlassHue, useGlassHue } from '../accent'
 import { EDGED, INKS, PAPERS, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
 import { t } from '../words'
+import { Beta } from '../screens/common'
 import { Icon, RdGlass } from './Bars'
 
 type Sub = 'theme' | 'marks' | 'screen' | 'script' | 'meaning'
@@ -167,7 +168,11 @@ export function Card({
           </div>
           <div className="rc-list icons">
             <button className="rc-row press" onClick={() => setSub('marks')}>
-              {Icon.marks} <span>{t('Mistakes and Tajweed')}</span> {Icon.on}
+              {Icon.marks}{' '}
+              <span>
+                {t('Mistakes and Tajweed')} <Beta />
+              </span>{' '}
+              {Icon.on}
             </button>
             <button className="rc-row press" onClick={() => setSub('screen')}>
               {Icon.book} <span>{t('Reading and Screen')}</span> {Icon.on}
@@ -215,6 +220,9 @@ export function Card({
           {head(t('Mistakes and Tajweed'))}
           <div className="rc-list">
             <Row id="rc-taj" label={t('Tajweed colours')} on={script === 'tajweed'} set={(on) => setScript(on ? 'tajweed' : 'kfgqpc')} />
+            <a className="rc-row press" href="#/2/mistakes">
+              {t('My mistakes')} {Icon.on}
+            </a>
             <Row id="rc-mis" label={t('Colour mistakes on the page')} on={colours} set={setColours} />
           </div>
           <div className="rc-list">

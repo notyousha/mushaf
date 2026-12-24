@@ -7,7 +7,7 @@ import { rubs, sajdas } from '../mushaf/divisions'
 import './reading.css'
 
 /** `next`: the word the engine expects next, a faint cue, never a claim that it was said. */
-export type Mark = 'mistake' | 'harakat' | 'tajweed' | 'unsure' | 'next'
+export type Mark = 'mistake' | 'harakat' | 'tajweed' | 'unsure' | 'saved' | 'next'
 
 type Props = {
   page: Line[]

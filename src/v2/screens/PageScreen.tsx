@@ -15,14 +15,14 @@ import { ListenPill } from '../ListenPill'
 import { QfPage } from '../QfPage'
 import { PAGES, loadQf, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
 import { toggleBookmark, useBookmarks } from '../bookmarks'
-import { TEST_KEY, readInOrder, recordFinished, recordSlip } from '../practice'
+import { TEST_KEY, TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice } from '../practice'
 import { GoTo } from './GoTo'
 import { notePage } from '../recent'
 import { mic, useRecitation } from '../useRecitation'
 import { awayFrom, passedOver, vowelSlip, voiceMarks } from '../voiceMarks'
 import { replaceHash, replaceQuietly, slid } from '../nav'
 import { usePageTurn } from '../pageTurn'
-import { PauseIcon, PlayIcon, meta, plainAr, type Player } from './common'
+import { Beta, PauseIcon, PlayIcon, meta, plainAr, type Player } from './common'
 import { PAPERS, PAPER_KEY, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
 import { Verses, versesOf } from '../Verses'
 import { TranslationView } from '../TranslationView'
@@ -47,8 +47,6 @@ export const LAST_READ_KEY = lsKey('v2-last-read')
 const SESSION = new Map<string, { words: number; mistakes: number }>()
 /** Pages finished this session, so a finished page is counted (and buzzes) once. */
 const FINISHED = new Set<number>()
-/** Ayahs already counted as slipped this session, so one bad recitation counts once, not once per word. */
-const SLIPPED = new Set<string>()
 /** Pages finished in a row without a mistake, and the best run: kept on this device. */
 const STREAK_KEY = lsKey('v2-streak')
 type Streak = { now: number; best: number }
@@ -295,7 +293,23 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     setRepeat({ ayah: ref, from, to: verses[i + 1]?.[1][0] ?? playTime().d * 1000 - 250, left: 1, stop: true })
   }
   // Reciting and hifz: the voice moves the bubble, inside the passage declared from this page.
-  const voice = useRecitation(mode !== 'read', (s, k) => movedTo.current(s, k))
+  const voice = useRecitation(mode !== 'read', (s, k) => movedTo.current(s, k), (ref, words, vowels) => noted.current(ref, words, vowels))
+  // A whole ayah was read. Slips are kept until it is read rightly three times; each such reading is told, softly.
+  const [mended, setMended] = useState('')
+  const noted = useRef((ref: string, words: number[], vowels: number[]) =>
+    void pageForKey(`${ref}:1`).then((at) => {
+      if (words.length || vowels.length) return recordSlip(ref, at, words, vowels)
+      const n = recordRight(ref)
+      if (!n) return
+      setMended(n >= TIMES ? t('{ref} corrected', { ref }) : t('{ref} read correctly, {n} of {of}', { ref, n, of: TIMES }))
+      if (n >= TIMES) haptic('success')
+    }),
+  )
+  useEffect(() => {
+    if (!mended) return
+    const id = setTimeout(() => setMended(''), 5000)
+    return () => clearTimeout(id)
+  }, [mended])
   resetRef.current = voice.resetHeard
   const movedTo = useRef<(s: number, k: string) => void>(() => {})
   // A page can hold several surahs (604 holds three). One is followed at a time: the first, the next once the
@@ -619,25 +633,6 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     lsPut(STREAK_KEY, JSON.stringify(next))
     setStreak(next)
   }, [done, page, slipped.length])
-  // An ayah goes among the weakest when its page is left, by what still stands: a slip taken back or undone leaves nothing.
-  const standing = useRef<string[]>([])
-  useEffect(() => void (standing.current = slipped), [slipped.join()])
-  useEffect(() => {
-    const keep = () => {
-      for (const k of standing.current) {
-        const ref = k.split(':').slice(0, 2).join(':')
-        if (SLIPPED.has(ref)) continue
-        SLIPPED.add(ref)
-        recordSlip(ref, page)
-      }
-    }
-    const hidden = () => document.hidden && keep()
-    document.addEventListener('visibilitychange', hidden)
-    return () => {
-      document.removeEventListener('visibilitychange', hidden)
-      keep()
-    }
-  }, [page, mode])
   // A new slip while reciting is heard and felt as well as seen: a moment later, so one taken back at once stays silent.
   const slipCount = slipped.length
   const sounded = useRef(0)
@@ -754,12 +749,13 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     harakat: ['Tashkeel', 'Tashkeel'],
     missed: ['Missed word', 'Missed words'],
     away: ['Left here', 'Left here'],
+    saved: ['To correct', 'To correct'],
   } as const
   // The run of marked words a tap belongs to: neighbours in the same ayah with the same mark.
   const runOf = (k: string) => {
     const i = keys.indexOf(k)
     const ayah = k.slice(0, k.lastIndexOf(':') + 1)
-    const same = (j: number) => j >= 0 && j < keys.length && keys[j].startsWith(ayah) && marks[keys[j]] === marks[k]
+    const same = (j: number) => j >= 0 && j < keys.length && keys[j].startsWith(ayah) && pageMarks[keys[j]] === pageMarks[k]
     let a = i
     let b = i
     while (same(a - 1)) a--
@@ -767,6 +763,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     return keys.slice(a, b + 1)
   }
   const undo = (run: string[]) => {
+    voice.excuse(run)
+    takeBack(run[0].slice(0, run[0].lastIndexOf(':')), run.map((k) => Number(k.split(':')[2])))
     setUndone((u) => new Set([...u, ...run]))
     // In hifz the words stay in view: they were recited, or the reader has now seen them.
     setShown((s) => new Set([...s, ...run]))
@@ -811,10 +809,15 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   }, [reader.hide, bare, busy, mode, page])
   useAwake(reader.awake)
   // Stable props, so the memoised page re-renders only when what it shows changes.
-  const pageMarks = useMemo(() => (colours ? marks : Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== 'mistake' && v !== 'harakat'))), [colours, marks])
+  // Slips of other days, still to be mended, stand on the page too. Not in Mushaf, and in Hifz never on a word still hidden.
+  usePractice()
+  const kept = new Map<string, 'word' | 'vowel'>()
+  if (mode !== 'read') for (const m of mistakes()) if (!corrected(m)) for (const [w, kind] of toMend(m)) kept.set(`${m.ref}:${w}`, kind)
+  const keptHere = keys.filter((k) => kept.has(k) && (!shownAll || shownAll.has(k))).join()
+  const pageMarks = useMemo(() => (colours ? { ...Object.fromEntries(keptHere.split(',').filter(Boolean).map((k) => [k, 'saved' as const])), ...marks } : Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== 'mistake' && v !== 'harakat'))), [colours, marks, keptHere])
   const onWord = useCallback(
     (k: string) => {
-      if (marks[k] === 'mistake' || marks[k] === 'harakat') {
+      if (marks[k] === 'mistake' || marks[k] === 'harakat' || pageMarks[k] === 'saved') {
         const el = pageEl.current?.querySelector(`[data-k="${k}"]`)
         setHigh(!!el && el.getBoundingClientRect().top > innerHeight * 0.5)
         setWhy(k)
@@ -824,7 +827,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         if (s !== passage?.surah && pageSurahs.includes(s)) follow(s)
       }
     },
-    [marks, mode, passage, pageSurahs, follow],
+    [marks, pageMarks, mode, passage, pageSurahs, follow],
   )
   useEffect(() => setZoom(null), [page, mode])
   const sheet = PAPERS.find((x) => x.id === paper)!
@@ -861,7 +864,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       <TopPill
         name={name}
         ar={reader.arabic && firstSurah ? plainAr(meta(lastSurah ?? firstSurah).name) : undefined}
-        sub={sub}
+        sub={mode !== 'read' && (listening || recited > 0) ? <>{mended || sub} <Beta /></> : sub}
         n={facing && qfN ? `${Math.min(qfN, facing)}–${Math.max(qfN, facing)}` : shownPage}
         open={picker === 'open'}
         still={listening}
@@ -993,7 +996,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
 
       {why
         ? (lastCard.current = (() => {
-          const w = whyOf(why)
+          const old = pageMarks[why] === 'saved' ? mistakes().find((m) => why.startsWith(`${m.ref}:`)) : undefined
+          const w = old ? { kind: 'saved' as const, heard: '' } : whyOf(why)
           const run = runOf(why)
           const title = WHY[w.kind][run.length > 1 ? 1 : 0]
           const [sa, aa] = why.split(':')
@@ -1009,7 +1013,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
                 <span className="pg-why-ref">
                   {sa}:{aa}
                 </span>
-                <b>{title}</b>
+                <b>
+                  {title} <Beta />
+                </b>
                 <button className="pg-why-btn press" onClick={() => undo(run)} aria-label="Undo mistake" title="Undo mistake" autoFocus>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M9 14 4 9l5-5" />
@@ -1025,12 +1031,13 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
               <p className="pg-why-ayah" dir="rtl" lang="ar">
                 {from > 0 && '… '}
                 {ayah.slice(from, to).map((k) => (
-                  <span key={k} className={run.includes(k) ? `pg-why-${marks[k]}` : undefined}>
+                  <span key={k} className={run.includes(k) ? `pg-why-${pageMarks[k]}` : undefined}>
                     {text.get(k)}{' '}
                   </span>
                 ))}
                 {to < ayah.length && '…'}
               </p>
+              {old && <p className="pg-why-heard">{t('Read correctly {n} of {of} times', { n: old.right.length, of: TIMES })}</p>}
               {'vowel' in w && w.vowel && <p className="pg-why-heard">{w.vowel}</p>}
               {w.heard && (
                 <p className="pg-why-heard">
@@ -1278,7 +1285,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       </footer>
       {summary && mode !== 'read' && (
         <div className="rd-card" role="dialog" aria-label="This session">
-          <h2>{mode === 'hifz' ? t('{n}% right', { n: accuracy }) : t('This session')}</h2>
+          <h2>
+            {mode === 'hifz' ? t('{n}% right', { n: accuracy }) : t('This session')} <Beta />
+          </h2>
           <p>
             {pages} {pages === 1 ? 'page' : 'pages'}, {totalWords} words, {mode === 'hifz' ? `${totalMistakes} ${totalMistakes === 1 ? 'mistake' : 'mistakes'}, ` : ''}{Math.max(1, Math.round(listened.current.ms / 60000))} min.
             {worst ? ` ${mode === 'hifz' ? t('Recite again from:') : t('Hear it:')}` : ` ${t('No slips this session.')}`}

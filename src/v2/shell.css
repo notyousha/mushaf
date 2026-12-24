@@ -1749,6 +1749,9 @@ a.h-count {
 .pg-why-mistake {
   color: var(--mistake);
 }
+.pg-why-saved {
+  color: var(--mistake);
+}
 .pg-why-harakat {
   color: var(--harakat);
 }

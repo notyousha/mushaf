@@ -162,3 +162,99 @@
 .me-card > p:empty {
   display: none;
 }
+
+/* My mistakes. */
+.beta {
+  display: inline-block;
+  padding: 0.2em 0.55em;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  font: 600 11px/1.1 var(--font-ui);
+  letter-spacing: 0;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.st-page.mk {
+  columns: auto;
+  max-width: 720px;
+}
+.mk-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0;
+}
+.mk-tabs button,
+.mk-do > * {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(var(--fg-rgb), 0.08);
+  color: var(--ink);
+  font: 600 15px/44px var(--font-ui);
+  text-decoration: none;
+}
+.mk-tabs [aria-pressed='true'],
+.mk-do > :first-child {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.mk-list,
+.mk-past {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mk-ayah {
+  margin: 6px 0;
+  font: 400 24px/2.1 var(--font-quran);
+  text-align: right;
+}
+.mk-ayah .word {
+  color: var(--mistake);
+}
+.mk-ayah .vowel {
+  color: var(--harakat);
+}
+.me-card > .mk-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mk-count i {
+  display: flex;
+  gap: 5px;
+}
+.mk-count u {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+}
+.mk-count u.on {
+  background: var(--accent);
+}
+.mk-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mk-past a {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  color: inherit;
+  text-decoration: none;
+}
+.mk-past small {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.mk-none {
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.5;
+}
