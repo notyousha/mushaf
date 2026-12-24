@@ -18,3 +18,4 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | Buttons cut off on the narrowest phones | 05a0271 |
 | Arabic: a surah's banner showed its number, not its name (made in 05a0271, on the preview for about an hour) | dbfbe29 |
 | Listening worked its sound filter out again for every sample | ae16428 |
+| The welcome and "Who led" shared a class name: Home showed under the welcome, and "Who led" could cover the screen after it (made in 05a0271) | the commit after 3040b8a |

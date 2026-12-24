@@ -165,7 +165,7 @@ await tab.goto(origin + `#/2/mushaf/${(QUARTER - 1) * 151 + 1}`)
     for (let k = 0; k < 60; k++) {
       miss = await tab.evaluate((want) => {
         const el = new Map([...document.querySelectorAll('.rd-page [data-k]')].map((e) => [e.dataset.k, e.textContent]))
-        const m = want.filter(([k, w]) => (el.get(k) ?? '').replace(/\s/g, '') !== w.replace(/\s/g, ''))
+        const m = want.filter(([k, w]) => (el.get(k) ?? '').replace(/\s|\u200c$/g, '') !== w.replace(/\s/g, ''))
         return m.length ? { missing: m.length, of: want.length, first: m[0], saw: el.get(m[0][0]) ?? null } : null
       }, want)
       if (!miss) break

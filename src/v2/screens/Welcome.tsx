@@ -54,29 +54,29 @@ export function Welcome({ byId, player }: { byId: Map<string, Reciter>; player: 
     setWelcome(false)
   }
   return (
-    <div className="wl" role="dialog" aria-modal="true" aria-label={t('Welcome')} ref={box} tabIndex={-1}>
-      <header className="wl-top">
-        <span className="wl-dots" role="img" aria-label={t('Step {n} of {m}', { n: at + 1, m: STEPS.length })}>
+    <div className="hi" role="dialog" aria-modal="true" aria-label={t('Welcome')} ref={box} tabIndex={-1}>
+      <header className="hi-top">
+        <span className="hi-dots" role="img" aria-label={t('Step {n} of {m}', { n: at + 1, m: STEPS.length })}>
           {STEPS.map((s, i) => (
             <i key={s} className={i <= at ? 'on' : undefined} />
           ))}
         </span>
-        <button className="wl-skip press" onClick={() => leave()}>
+        <button className="hi-skip press" onClick={() => leave()}>
           {t('Skip')}
         </button>
       </header>
-      <div className="wl-step" key={step}>
+      <div className="hi-step" key={step}>
         {step === 'hello' && <Hello onNext={next} />}
         {step === 'mushaf' && <Script onNext={next} />}
         {step === 'wants' && (
           <>
             <h1>{t('What brings you here?')}</h1>
             <p>{t('Choose as many as you like. The app opens there first.')}</p>
-            <div className="wl-wants">
+            <div className="hi-wants">
               {WANTS.map(([id, name, d]) => (
                 <button
                   key={id}
-                  className="wl-want press"
+                  className="hi-want press"
                   aria-pressed={wants.has(id)}
                   onClick={() => {
                     haptic('selection')
@@ -98,12 +98,12 @@ export function Welcome({ byId, player }: { byId: Map<string, Reciter>; player: 
         {step === 'recite' && <Recite byId={byId} player={player} onNext={next} />}
         {step === 'years' && <Years onNext={next} />}
         {step === 'gift' && (
-          <div className="wl-mid">
-            <img className="wl-mark" src={`${import.meta.env.BASE_URL}mauiza-mark.webp`} alt="" />
+          <div className="hi-mid">
+            <img className="hi-mark" src={`${import.meta.env.BASE_URL}mauiza-mark.webp`} alt="" />
             <h1>{t('A gift for the Ummah')}</h1>
             <p>{t("Al Mau'iza was made as sadaqah jariyah, so that the Quran and the means to learn it are open to everyone.")}</p>
             <p>{t('No subscriptions. No adverts. Completely free.')}</p>
-            <p className="wl-dua">{t('May Allah accept it from us.')}</p>
+            <p className="hi-dua">{t('May Allah accept it from us.')}</p>
             <Go onClick={() => leave(startOf(wants))}>{t("Enter Al Mau'iza")}</Go>
           </div>
         )}
@@ -113,7 +113,7 @@ export function Welcome({ byId, player }: { byId: Map<string, Reciter>; player: 
 }
 
 const Go = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => (
-  <button className="wl-go press" onClick={onClick}>
+  <button className="hi-go press" onClick={onClick}>
     {children}
   </button>
 )
@@ -121,14 +121,14 @@ const Go = ({ onClick, children }: { onClick: () => void; children: React.ReactN
 function Hello({ onNext }: { onNext: () => void }) {
   const lang = useLang()
   return (
-    <div className="wl-mid">
-      <img className="wl-mark in" src={`${import.meta.env.BASE_URL}mauiza-mark.webp`} alt="" />
-      <p className="wl-salam" lang="ar" dir="rtl" translate="no">
+    <div className="hi-mid">
+      <img className="hi-mark in" src={`${import.meta.env.BASE_URL}mauiza-mark.webp`} alt="" />
+      <p className="hi-salam" lang="ar" dir="rtl" translate="no">
         السلام عليكم
       </p>
       <h1>{t("Welcome to Al Mau'iza")}</h1>
       <p>{t('Read, listen, recite and memorise the Quran.')}</p>
-      <div className="wl-langs" role="radiogroup" aria-label={t('Language')}>
+      <div className="hi-langs" role="radiogroup" aria-label={t('Language')}>
         {LANGS2.map((l) => (
           <button key={l.code} role="radio" aria-checked={lang === l.code} lang={l.code} translate="no" className="press" onClick={() => (haptic('selection'), setLang(l.code))}>
             {l.label}
@@ -196,8 +196,8 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
 
   if (done)
     return (
-      <div className="wl-mid" role="status">
-        <p className="wl-salam" lang="ar" dir="rtl" translate="no">
+      <div className="hi-mid" role="status">
+        <p className="hi-salam" lang="ar" dir="rtl" translate="no">
           ما شاء الله
         </p>
         <h1>{t('You have recited your first surah')}</h1>
@@ -227,22 +227,22 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
                   ? t('Try turning on Aeroplane Mode first. It still follows your recitation.')
                   : t('Tap the microphone and recite.')}
       </p>
-      <div className="ex-page rd-page wl-page">
+      <div className="ex-page rd-page hi-page">
         <Verses ayahs={ayahs} size={34} marks={marks} current={listening ? (voice.pos?.key ?? null) : sounding} />
       </div>
-      <div className="wl-count" role="img" aria-label={t('{n} of {m} ayahs', { n: read, m: 4 })}>
+      <div className="hi-count" role="img" aria-label={t('{n} of {m} ayahs', { n: read, m: 4 })}>
         {ayahs.map((x, i) => (
           <i key={x.a} className={i < read ? 'on' : undefined} />
         ))}
       </div>
       <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={listen} flowRef={(el) => (voice.levelEl.current = el)} />
-      <div className="wl-row">
+      <div className="hi-row">
         {reciter && !listening && (
-          <button className="wl-skip press" onClick={() => (mine ? player.toggle() : void player.play(reciter, SURAH))}>
+          <button className="hi-skip press" onClick={() => (mine ? player.toggle() : void player.play(reciter, SURAH))}>
             {mine && player.playing ? t('Pause the recording') : t('Hear it recited by Mishary Alafasy')}
           </button>
         )}
-        <button className="wl-skip press" onClick={onNext}>
+        <button className="hi-skip press" onClick={onNext}>
           {t('Skip for now')}
         </button>
       </div>
@@ -259,8 +259,8 @@ function Years({ onNext }: { onNext: () => void }) {
     return () => clearTimeout(timer)
   }, [i])
   return (
-    <div className="wl-mid">
-      <p className="wl-year" aria-hidden="true">
+    <div className="hi-mid">
+      <p className="hi-year" aria-hidden="true">
         <b key={i}>{YEARS[i]}</b>
       </p>
       <h1>{t('Travel through decades of Ramadan')}</h1>

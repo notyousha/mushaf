@@ -37,7 +37,7 @@ const CREDITS = [
   ['Ahmad Al-Hudhaify', 'Lectures from Al-Masjid Al-Haram', ...BY_4],
   ['Ahmad Al-Ajmy', 'أحمد زين', ...BY_SA_3],
   ['Nasser Al-Qatami', 'Ayman dhū alghiná', ...BY_SA_4],
-  ['Raad Al-Kurdi', 'Raadalkurdy', ...BY_SA_4],
+  ['Raad Muhammad Al-Kurdi', 'Raadalkurdy', ...BY_SA_4],
   ['Abdullah Al-Matroud', 'tvquran.com', ...BY_SA_4],
   ['Adel Al-Kalbani', 'I3bdulghani', ...BY_SA_3],
   ["Salah Ba'uthman", 'Salah.t.s', ...BY_SA_4],

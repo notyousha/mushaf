@@ -601,8 +601,8 @@ for (const [name, w, h, scheme, lang] of [['fresh-dark', 393, 852, 'dark', 'en']
     for (const n of ['hello', 'mushaf', 'wants', 'recite', 'years', 'gift']) {
       await wait(n === 'mushaf' ? 3000 : n === 'years' ? 3500 : 900)
       await shot(n)
-      if (n === 'recite') await page.locator('.wl-row .wl-skip').last().click()
-      else await page.locator('.wl-go').click()
+      if (n === 'recite') await page.locator('.hi-row .hi-skip').last().click()
+      else await page.locator('.hi-go').click()
     }
     await go('#/2/hifz/604', 4000)
     await shot('beta')

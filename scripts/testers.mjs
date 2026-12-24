@@ -168,7 +168,7 @@ for (const p of PERSONAS) {
   browser = await p.engine.launch()
   // bypassCSP: the app's CSP (rightly) refuses the injected axe script; only the test browser waives it.
   const ctx = await browser.newContext({ storageState: settled, ...p.device, bypassCSP: true, serviceWorkers: 'block', colorScheme: p.colorScheme, reducedMotion: p.reducedMotion, locale: p.locale })
-  if (p.lang) await ctx.addInitScript((l) => localStorage.setItem('mushaf-preview:v2-lang', l), p.lang)
+  if (p.lang) await ctx.addInitScript((l) => { try { localStorage.setItem('mushaf-preview:v2-lang', l) } catch { /* a frame of another site */ } }, p.lang)
   page = await ctx.newPage()
   page.on('pageerror', (e) => errs.push(String(e).split('\n')[0]))
   // WebKit logs Chromium's interactive-widget viewport key as an error; it is ignored, not broken.

@@ -104,7 +104,7 @@ for (const screen of SCREENS) {
     for (const c of controls) {
       if (Date.now() - t0 > 240_000) { note(screen, c, 'not reached: out of time from here on'); break }
       // "See the welcome again" was pressed: it stands over everything until it is closed.
-      if (await page.locator('.wl-skip').count()) await open(true)
+      if (await page.locator('.hi-skip').count()) await open(true)
       else if (!same) await open(true)
       const el = page.locator(CONTROL).nth(c.i)
       // The screen may have settled differently: only press what is still the same control.
