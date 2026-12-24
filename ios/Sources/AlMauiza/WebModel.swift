@@ -163,6 +163,12 @@ extension WebModel: WKScriptMessageHandler {
             note = Note(title: title, lines: p["lines"] as? [String] ?? [], button: p["button"] as? String ?? "OK")
         case "tight":
             tight = obj["payload"] as? Bool ?? false
+        #if DEBUG
+        // What a check running in the page has found (scripts/iphone/offline.js).
+        case "say":
+            print("SAY", obj["payload"] as? String ?? "")
+            fflush(stdout)
+        #endif
         case "theme":
             switch obj["payload"] as? String {
             case "light": look = .light

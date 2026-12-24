@@ -50,3 +50,31 @@ describe('the microphone', () => {
     expect(stop).toHaveBeenCalled()
   })
 })
+
+describe('the sound clock on an iPhone', () => {
+  it('is made again when opening the microphone has stopped it for good', async () => {
+    const made: { state: string }[] = []
+    vi.stubGlobal('Worker', class { postMessage() {} terminate() {} })
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        audioWorklet = { addModule: async () => {} }
+        state = made.length ? 'running' : 'interrupted'
+        constructor() {
+          made.push(this)
+        }
+        resume() {
+          return new Promise(() => {})
+        }
+        async close() {}
+        createMediaStreamSource = () => ({ connect() {}, disconnect() {} })
+      },
+    )
+    vi.stubGlobal('AudioWorkletNode', class { port = { postMessage() {} }; disconnect() {} })
+    vi.stubGlobal('MessageChannel', class { port1 = {}; port2 = {} })
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => ({ getTracks: () => [{ stop() {} }], getAudioTracks: () => [{}] }) } })
+    const { createRecognizer } = await import('../src/recite/client')
+    expect(await createRecognizer(() => {}).start({ surah: 1, fromAyah: 1, toAyah: 7 })).toBe(true)
+    expect(made.map((c) => c.state)).toEqual(['interrupted', 'running'])
+  })
+})

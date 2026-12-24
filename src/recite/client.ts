@@ -1,6 +1,12 @@
 import { NS } from '../storage/ns'
 import type { ReciteCommand, ReciteEvent } from './events'
 
+/** Asks for the sound clock until it runs; false when it does not within a second. */
+async function runs(ctx: AudioContext) {
+  if (ctx.state !== 'running') await Promise.race([Promise.resolve(ctx.resume()).catch(() => {}), new Promise((r) => setTimeout(r, 1000))])
+  return ctx.state === 'running'
+}
+
 /**
  * The page's side of on-device recitation. The worker loads the model and
  * runs it; this side owns the microphone, because AudioContext cannot live in
@@ -26,7 +32,7 @@ export function createRecognizer(onEvent: (e: ReciteEvent) => void) {
     /** Call from a tap: iOS only lets audio start inside the gesture, so the context is made before any await. False when it was stopped before it began. */
     async start(passage: { surah: number; fromAyah: number; toAyah: number }): Promise<boolean> {
       const mine = ++turn
-      const ctx = new AudioContext()
+      let ctx = new AudioContext()
       void ctx.resume()
       let stream: MediaStream | null = null
       const letGo = () => {
@@ -38,6 +44,13 @@ export function createRecognizer(onEvent: (e: ReciteEvent) => void) {
           // Browser processing distorts recitation more than it helps a phoneme model.
           audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
         })
+        // Going from playing to listening, an iPhone interrupts the clock made before the microphone opened, and it may
+        // never run again: the pill then stood there hearing nothing. One made now, with the microphone open, does.
+        if (mine === turn && !(await runs(ctx))) {
+          void ctx.close()
+          ctx = new AudioContext()
+          if (!(await runs(ctx))) throw new Error('The sound clock does not run')
+        }
         await ctx.audioWorklet.addModule(`${base}tap-worklet.js`)
         if (mine !== turn) {
           letGo()
@@ -52,7 +65,8 @@ export function createRecognizer(onEvent: (e: ReciteEvent) => void) {
         // A call, another app or an unplugged headset takes the microphone: said at once, never a pill that listens to nothing.
         const lost = () => mine === turn && onEvent({ type: 'error', stage: 'inference', message: 'The microphone was taken away' })
         stream.getAudioTracks()[0].onended = lost
-        ctx.onstatechange = () => ctx.state !== 'running' && lost()
+        const clock = ctx
+        clock.onstatechange = () => clock.state !== 'running' && mine === turn && void runs(clock).then((ok) => ok || lost())
         teardown = () => {
           src.disconnect()
           tap.disconnect()

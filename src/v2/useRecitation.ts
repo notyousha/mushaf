@@ -58,6 +58,8 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
   /** Slips from before the microphone was last started. */
   const carried = useRef(new Set<string>())
   const opening = useRef(false)
+  /** Sound has come in since the microphone was last started. */
+  const alive = useRef(false)
   const onEvent = useCallback((e: ReciteEvent) => {
     if (e.type === 'progress') {
       setCached(e.fromCache)
@@ -115,6 +117,8 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
         return next
       })
     } else if (e.type === 'level') {
+      // Digital silence is no microphone: a real one always has some noise.
+      if (e.db > -95) alive.current = true
       const x = Math.min(1, Math.max(0, (e.db + 60) / 45))
       // Rise fast, fall slowly, as the level-only pill did.
       smooth.current = x > smooth.current ? smooth.current + (x - smooth.current) * 0.6 : smooth.current + (x - smooth.current) * 0.25
@@ -186,6 +190,7 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       if (opening.current) return
       opening.current = true
       const mine = rec.current
+      alive.current = false
       setPos(null)
       carried.current = new Set(Object.keys(mistakes))
       setError('')
@@ -203,6 +208,15 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
           }
           // A reciter that began while the phone was asking.
           quiet.now()
+          // Woken already, so it should hear at once. When it does not, say so, and let the next tap begin afresh.
+          if (phase === 'ready')
+            setTimeout(() => {
+              if (rec.current !== mine || !mic.on || alive.current) return
+              mine.dispose()
+              rec.current = null
+              setError('Listening stopped after an error. Tap to try again.')
+              setPhase('error')
+            }, 3500)
         }
       } catch (err) {
         setError(

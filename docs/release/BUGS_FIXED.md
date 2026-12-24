@@ -61,3 +61,4 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | The welcome's sample mushaf pages were cream letters on white paper in the dark theme | scripts/look.mjs, `fresh-dark` mushaf |
 | Control Centre and the lock screen showed the app's name and icon for the surah kept ready under Continue: it was told the surah only after play was pressed | owner's iPhone picture; to be seen again on the phone |
 | In the light theme the now-playing bar's words went white on pale glass over a dark picture | simulator picture light-tight (ios.yml) |
+| Recite could stand open and hear nothing, most likely straight after a recitation had played (cause read from the code, not yet seen on an iPhone) | tests/v2-faults.test.ts; iphone-offline.yml |
