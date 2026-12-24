@@ -262,7 +262,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       () => live && arrived(sheetId),
       () => live && setQfFail(true),
     )
-    const id = setTimeout(() => setLate(sheetId), 400)
+    // At 400 ms the ayahs often came one frame before the print, and flashed (iPhone film, 24 December).
+    const id = setTimeout(() => setLate(sheetId), 900)
     return () => {
       live = false
       clearTimeout(id)
