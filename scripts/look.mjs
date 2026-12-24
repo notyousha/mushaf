@@ -427,13 +427,22 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
     }
     if (held) await shot(`${what}, fingers down`)
     const kept = await word()
-    if (slow) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 5 })
+    if (slow) {
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 5 })
+      await page.context().browser().startTracing(page, { categories: ['devtools.timeline', 'disabled-by-default-v8.cpu_profiler'] })
+    }
     await page.evaluate(() => (window.lifted = performance.now()))
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     const flying = await page.evaluate(() => document.querySelector('.rd-page').getAnimations({ subtree: true }).filter((a) => a.effect.getKeyframes().some((k) => /translate/.test(k.transform))).length)
     if (held) for (let i = 0; i < 3; i++) await shot(`${what}, let go ${i}`)
     await wait(1500)
-    if (slow) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    if (slow) {
+      // What the wait is made of: every step on the app's own thread over 4 ms, in order from the lift.
+      const all = JSON.parse((await page.context().browser().stopTracing()).toString()).traceEvents
+      const main = all.filter((e) => e.ph === 'X' && e.dur > 4000 && !/RunTask|Rasterize|Raster|ImageDecode|V8.GC/.test(e.name)).sort((a, b) => a.ts - b.ts)
+      for (const e of main.slice(0, 45)) console.log('LOOK cost', Math.round((e.ts - main[0].ts) / 1000), e.name, Math.round(e.dur / 1000), 'ms', e.args?.data?.functionName ?? e.args?.data?.type ?? '', e.args?.elementCount ?? e.args?.beginData?.dirtyObjects ?? '')
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    }
     await shot(what)
     const now = await page.evaluate((k) => ({
       ...(({ view, verseSize }) => ({ view, verseSize }))(JSON.parse(localStorage.getItem('mushaf-preview:v2-reader') ?? '{}')),
