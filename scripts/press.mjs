@@ -49,6 +49,7 @@ setInterval(async () => {
   const what = doing[0]
   doing = [what, Infinity]
   console.log('PRESS', id, 'HUNG at', what)
+  for (const l of trail) console.log('  before it:', l)
   try { console.log(execSync("top -H -b -n 1 -w 150 | sed -n '7,18p'; ps -eLo pid,tid,comm,stat,pcpu,wchan:24 | grep -iE 'headless|chrome|Comp|Viz|Gpu' | sort -k5 -rn | head -14").toString()) } catch { /* only for looking */ }
   for (let i = 0; i < 3; i++) {
     const p = await paused(null)
@@ -63,6 +64,8 @@ async function fresh() {
   ctx = await browser.newContext({ storageState: settled, viewport: { width: on.w, height: on.h }, colorScheme: on.scheme, hasTouch: on.touch, serviceWorkers: 'block' })
   await ctx.addInitScript((way) => {
     if (way === 'still') delete Document.prototype.startViewTransition
+    const css = { nofaces: '.fd-av{view-transition-name:none!important}', noart: '.sh-mini-tile,.pl-art{view-transition-name:none!important}', noanimations: '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}' }[way]
+    if (css) addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css })))
     if (way === 'noplay') HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('no', 'NotAllowedError'))
     if (way === 'nosession') delete Navigator.prototype.mediaSession
     if (way === 'nogl') {
