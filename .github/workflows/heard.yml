@@ -17,52 +17,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - name: ayyub-r1
-            files: >-
-              31 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/031.mp3
-              32 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/032.mp3
-              52 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/052.mp3
-              54 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/054.mp3
-              51 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/051.mp3
-          - name: ayyub-r2
-            files: >-
-              31 https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/031.mp3
-              32 https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/032.mp3
-              52 https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/052.mp3
-              54 https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/054.mp3
-              51 https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/051.mp3
-          - name: ajmy-qatami
-            files: >-
-              69 https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/069.mp3
-              70 https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/070.mp3
-              80 https://cdn.mp3quran.net/audio/nasser-qatami/r1/080.mp3
-              99 https://cdn.mp3quran.net/audio/nasser-qatami/r1/099.mp3
-              101 https://cdn.mp3quran.net/audio/nasser-qatami/r1/101.mp3
-              79 https://cdn.mp3quran.net/audio/nasser-qatami/r1/079.mp3
-              32 https://cdn.mp3quran.net/audio/raad-kurdi/r1/032.mp3
-              32 https://download.quranicaudio.com/quran/raad_mohammad_al_kurdi/mp3/032.mp3
-          - name: zahrani-abkar-ajmy
-            files: >-
-              69 https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/069.mp3
-              75 https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/075.mp3
-              75 https://cdn.mp3quran.net/audio/idrees-abkar/r1/075.mp3
-              69 https://download.quranicaudio.com/quran/ahmed_ibn_3ali_al-3ajamy/069.mp3
-              70 https://download.quranicaudio.com/quran/ahmed_ibn_3ali_al-3ajamy/070.mp3
-          - name: shamsan
-            files: >-
-              76 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/076.mp3
-              47 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/047.mp3
-              75 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/075.mp3
-              85 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/085.mp3
-              86 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/086.mp3
-              93 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/093.mp3
-              95 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/095.mp3
-              100 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/100.mp3
-              101 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/101.mp3
-              11 https://archive.org/download/Waleed-Al-Shamsan/011.mp3
-              78 https://archive.org/download/Waleed-Al-Shamsan/078.mp3
-    name: ${{ matrix.name }}
+        # One to a machine: the model needs up to half an hour for a long surah.
+        file:
+          - 52 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/052.mp3
+          - 54 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/054.mp3
+          - 69 https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/069.mp3
+          - 70 https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/070.mp3
+          - 79 https://cdn.mp3quran.net/audio/nasser-qatami/r1/079.mp3
+          - 80 https://cdn.mp3quran.net/audio/nasser-qatami/r1/080.mp3
+          - 99 https://cdn.mp3quran.net/audio/nasser-qatami/r1/099.mp3
+          - 101 https://cdn.mp3quran.net/audio/nasser-qatami/r1/101.mp3
+          - 69 https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/069.mp3
+          - 75 https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/075.mp3
+          - 75 https://cdn.mp3quran.net/audio/idrees-abkar/r1/075.mp3
+          - 32 https://cdn.mp3quran.net/audio/raad-kurdi/r1/032.mp3
+          - 47 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/047.mp3
+          - 75 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/075.mp3
+          - 85 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/085.mp3
+          - 86 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/086.mp3
+          - 93 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/093.mp3
+          - 95 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/095.mp3
+          - 100 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/100.mp3
+          - 101 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/101.mp3
+          - 11 https://archive.org/download/Waleed-Al-Shamsan/011.mp3
+          - 78 https://archive.org/download/Waleed-Al-Shamsan/078.mp3
+    name: ${{ matrix.file }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -75,4 +54,4 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: heard-tarteel-ai-whisper-base-ar-quran
-      - run: python scripts/align/heard.py ${{ matrix.files }}
+      - run: python scripts/align/heard.py ${{ matrix.file }}

@@ -71,7 +71,12 @@ if __name__ == '__main__':
         ayahs = [letters(a) for a in quran[surah]]
         share, worst, extra = match(said, ayahs)
         other = match(said, [letters(a) for a in quran[str(int(surah) % 114 + 1)]])[0]
-        more = f'{len(extra[0])} letters at {extra.start() / len(said):.0%}' if extra else 'none'
+        more = 'none'
+        if extra:
+            # Verses said again are found in this surah's own text; anything foreign is not.
+            piece = said[extra.start():extra.end()]
+            own = sum(n for _, _, n in SequenceMatcher(None, ''.join(ayahs), piece, autojunk=False).get_matching_blocks() if n >= 4) / len(piece)
+            more = f'{len(piece)} letters at {extra.start() / len(said):.0%}, {own:.0%} of them this surah again'
         print(f'HEARD {surah} {share:.1%} of text, heard/text {len(said) / sum(map(len, ayahs)):.2f}, {secs:.0f}s, weakest {worst}, extra {more}, control {other:.1%} {url}', flush=True)
         print(f'  opens: {said[:70]}\n  closes: {said[-70:]}', flush=True)
     sys.exit(failed)
