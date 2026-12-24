@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process'
 import { cpus, totalmem } from 'node:os'
 
 const EACH = Number(process.argv[2] || 60) * 1000
-const WAYS = ['all', 'direct', 'slow', 'quick', 'hasty']
+const WAYS = (process.env.WAYS || 'all,direct,slow,quick,hasty').split(',')
 let way = 'all'
 const server = spawn('npx', ['vite', 'preview', '--port', '4174', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -19,14 +19,14 @@ let dead = false
 async function open() {
   dead = false
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
-  const ctx = await browser.newContext({ storageState: settled, viewport: { width: 820, height: 1180 }, hasTouch: true, serviceWorkers: 'block' })
+  const ctx = await browser.newContext({ storageState: settled, viewport: way.startsWith('tabs') ? { width: 1280, height: 800 } : { width: 820, height: 1180 }, hasTouch: true, serviceWorkers: 'block' })
   await ctx.addInitScript((way) => {
-    if (way === 'still') delete Document.prototype.startViewTransition
-    if (way === 'nogl') {
+    if (way.endsWith('still')) delete Document.prototype.startViewTransition
+    if (way.endsWith('nogl')) {
       const get = HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : get.call(this, k, ...a) }
     }
-    const css = { nodock: '.sh-dock{view-transition-name:none!important}', nomini: '.sh-mini{view-transition-name:none!important}', nofaces: '.fd-av{view-transition-name:none!important}', notransitions: '*,*::before,*::after{transition:none!important}', noanimations: '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}' }[way]
+    const css = { nodock: '.sh-dock{view-transition-name:none!important}', nomini: '.sh-mini{view-transition-name:none!important}', 'tabs-noart': '.sh-mini-tile,.pl-art{view-transition-name:none!important}', 'tabs-nodock': '.sh-dock{view-transition-name:none!important}', 'tabs-noanimations': '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}', 'tabs-notransitions': '*,*::before,*::after{transition:none!important}', nofaces: '.fd-av{view-transition-name:none!important}', notransitions: '*,*::before,*::after{transition:none!important}', noanimations: '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}' }[way]
     if (css) addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css })))
   }, way)
   const page = await ctx.newPage()
@@ -57,6 +57,16 @@ for (const w of [...WAYS, ...WAYS]) {
   while (Date.now() - t0 < EACH) {
     let step = ''
     const ok = await Promise.race([(async () => {
+      // The bar's tabs with a real press: on 24 December the page stood still for good on the way to Listen, a recording playing.
+      if (way.startsWith('tabs')) {
+        const tab = (n) => (way === 'tabs-hash' ? page.evaluate((n) => (location.hash = document.querySelectorAll('.sh-dock .dock-tab')[n].getAttribute('href')), n) : page.locator('.sh-dock .dock-tab').nth(n).click({ timeout: 4000 }).catch(() => {}))
+        for (const at of ['#/2/person/sudais', '#/2/surah/67']) for (const n of [0, 1]) {
+          step = `${at} tab ${n}`
+          await to(page, '#/2/me', 500); await to(page, at, 1000); await tab(n); await wait(700)
+          if (await Promise.race([page.evaluate(() => 1), wait(6000).then(() => 0)]) !== 1) throw new Error('stands still')
+        }
+        return true
+      }
       step = 'studio'; await to(page, '#/2/library/studio', 1300)
       if (way !== 'noplayer') { step = 'player'; await to(page, way === 'page' ? '#/2/mushaf/50' : '#/2/player', way === 'hasty' ? 200 : 900) }
       if (way !== 'direct') { step = 'me'; await to(page, '#/2/me', way === 'slow' ? 1500 : way === 'quick' ? 460 : 500) }
@@ -69,6 +79,7 @@ for (const w of [...WAYS, ...WAYS]) {
     if (ok && !dead) continue
     crashes++
     total++
+    if (way.startsWith('tabs')) console.log('LOST', way, dead ? 'crash' : 'stands still', step)
     await Promise.race([browser.close(), wait(4000)])
     ;({ browser, page, cdp } = await open())
   }

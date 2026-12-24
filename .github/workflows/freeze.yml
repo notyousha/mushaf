@@ -6,6 +6,10 @@ on:
     branches: [rebuild]
     paths: ['scripts/crash.mjs', '.github/workflows/freeze.yml']
   workflow_dispatch:
+    inputs:
+      ways:
+        description: which ways, with commas
+        default: ''
 
 jobs:
   freeze:
@@ -28,4 +32,6 @@ jobs:
         run: npx vite build
       - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
       # A crash is told at once, not after the system has written a dump of it.
-      - run: sudo sysctl -w kernel.core_pattern=/dev/null && ulimit -c 0 && node scripts/crash.mjs
+      - env:
+          WAYS: ${{ inputs.ways }}
+        run: sudo sysctl -w kernel.core_pattern=/dev/null && ulimit -c 0 && node scripts/crash.mjs
