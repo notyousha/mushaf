@@ -10,12 +10,13 @@ on:
 
 jobs:
   run:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        part: [bars, marks, listen-1, listen-2]
+        # A push films the bars; the long listening is asked for by hand.
+        part: ${{ fromJSON(github.event_name == 'push' && '["bars"]' || '["bars","marks","listen-1","listen-2"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -81,7 +82,7 @@ jobs:
           retention-days: 14
   film:
     needs: run
-    if: always()
+    if: always() && github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
