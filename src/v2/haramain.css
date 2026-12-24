@@ -969,7 +969,12 @@ a:hover > .hr-arch img {
 /* The mark: the names on its parts. The scene behind reaches 150px above the stage, and so do these. */
 .hs-doors {
   position: absolute;
-  inset: -150px 0 0;
+  /* The scene's own box, so the names sit on the picture. */
+  top: -150px;
+  bottom: 0;
+  left: 50%;
+  width: calc(100vw / var(--zoom, 1));
+  translate: -50% 0;
   pointer-events: none;
 }
 .hs-door {
@@ -1037,6 +1042,21 @@ html[data-v2-theme='light'] .hs-name {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+}
+/* One line or two, the switch above stays where it is. */
+.hs[data-mark] .hs-title {
+  min-height: calc(2.1em + 0.16em);
+}
+.hs-toggle > button > svg {
+  display: block;
+  margin: auto;
+}
+/* The names reach up beside the header: only its buttons take the touch there. */
+:has(> .hs[data-mark]) > .h-top {
+  pointer-events: none;
+}
+:has(> .hs[data-mark]) > .h-top :is(a, button) {
+  pointer-events: auto;
 }
 /* While the mark itself stands on the screen, a phone's header does not repeat it. */
 .h-mark {
@@ -1841,11 +1861,13 @@ button.hs-hear .hs-hear-text {
     animation: none !important;
   }
 }
-@media (max-width: 340px) {
+@media (max-width: 379px) {
   .hs-toggle > button {
-    padding: 0 10px;
+    padding: 0 9px;
     font-size: 0.875rem;
   }
+}
+@media (max-width: 340px) {
   .hs-bento {
     grid-template-columns: 1fr;
   }

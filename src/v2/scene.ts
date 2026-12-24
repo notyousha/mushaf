@@ -65,7 +65,7 @@ type World = Exclude<Place, `mz-${string}`>
 type Look = { d: number; at: [number, number, number]; sx: number; sy: number; py: number; pit: number; yaw: number }
 /** Distance, what is looked at, and how far the picture sits from the centre: aside on a wide screen, up on a phone. */
 const LOOK: Record<World, Look> = {
-  mz: { d: 9.7, at: [0, 1.55, 0], sx: 0.36, sy: 0.02, py: 0.165, pit: 7, yaw: 0 },
+  mz: { d: 10.2, at: [0, 1.55, 0], sx: 0.36, sy: -0.03, py: 0.165, pit: 7, yaw: 0 },
   mk: { d: 9.7, at: [0.1, 1, 0], sx: 0.4, sy: 0.08, py: 0.14, pit: 15, yaw: -24 },
   md: { d: 10.6, at: [0.25, 2.1, -2.6], sx: 0.36, sy: -0.02, py: 0.04, pit: 9, yaw: 5 },
   hi: { d: 9.4, at: [0, 1.55, 0], sx: 0.38, sy: 0.06, py: 0.02, pit: 9, yaw: 14 },
@@ -242,11 +242,14 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     return 'now'
   }
   const HALF = Math.tan((20 * Math.PI) / 180)
+  // The room the mark and its names have on a phone: under the header, over the words.
+  const roof = 116
+  const sill = () => h - (opts.foot ?? 0) + 8
   /** How far the eye stands. The mark and its names need 5.1 units between the header and the words, so on a short phone it steps back. */
   const stand = (n: Place | 'now', wide: boolean) => {
     const { d } = look(n)
     const near = wide ? d : Math.max(d * 0.92, (3.15 * (d / 10.4)) / (HALF * (w / h)))
-    return onMark(n) && opts.foot && !wide ? near * Math.max(1, (5.1 * h) / (2 * HALF * near) / Math.max(120, h - opts.foot - 92)) : near
+    return onMark(n) && opts.foot && !wide ? near * Math.max(1, (5.1 * h) / (2 * HALF * near) / Math.max(120, sill() - roof)) : near
   }
   /** The mark's middle above the point looked at, and how many pixels one unit is there. */
   const markAt = (wide: boolean) => {
@@ -260,7 +263,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     if (opts.place === 'card') return 0.02
     if (wide) return look(n).sy
     if (!opts.foot) return look(n).py
-    if (onMark(n)) return 1 - (2 * ((92 + h - opts.foot) / 2 + markAt(wide).up)) / h
+    if (onMark(n)) return 1 - (2 * ((roof + Math.max(roof + 120, sill())) / 2 + markAt(wide).up)) / h
     return look(n).py + 0.76 - (h - opts.foot + 32) / h
   }
 

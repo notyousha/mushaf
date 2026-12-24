@@ -317,10 +317,10 @@ export function Sanctuary({
 
 const DOOR: Record<Door, { name: string; title: string; text: string }> = {
   rc: { name: 'Recite', title: 'Recite to the Page', text: 'Read aloud and each word is followed as you say it.' },
-  ex: { name: 'Hifz exam', title: 'Take a Hifz Exam', text: 'Questions from the part you choose, answered from memory.' },
+  ex: { name: 'Hifz exam', title: 'Take a Hifz Exam', text: 'Questions answered from memory.' },
   hf: { name: 'Hifz', title: 'Recite From Memory', text: 'The words are hidden until you say them.' },
   rd: { name: 'Read', title: 'Read the Mushaf', text: 'Page by page, from where you stopped.' },
-  mp: { name: 'Hifz map', title: 'Your Memorisation Map', text: 'Every page you have recited from memory, and those due again.' },
+  mp: { name: 'Hifz map', title: 'Your Memorisation Map', text: 'Pages recited, and those due again.' },
 }
 const DOOR_ORDER: Door[] = ['rd', 'hf', 'rc', 'ex', 'mp']
 

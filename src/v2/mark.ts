@@ -23,7 +23,7 @@ export const DOORS: Record<Door, [number, number, number, number]> = {
   mp: [0, -0.68, 1.9, 0.56],
 }
 
-type Dot = [x: number, y: number, z: number, r: number, g: number, b: number]
+type Dot = [x: number, y: number, z: number, r: number, g: number, b: number, a?: number]
 type Tint = [number, number, number]
 const GOLD: Tint = [1, 0.81, 0.47]
 const PALE: Tint = [0.96, 0.91, 0.82]
@@ -41,11 +41,11 @@ function pen(seed: number) {
     }
   }
   /** One line of a page: words are dashes, never letters. */
-  const words = (x0: number, x1: number, least: number, most: number, at: (x: number) => [number, number, number], k = 0.9) => {
+  const words = (x0: number, x1: number, least: number, most: number, at: (x: number) => [number, number, number], k = 0.9, rows = [-0.011, 0, 0.011]) => {
     for (let x = x0; x < x1 - least / 2; ) {
       const d = Math.min(least + (most - least) * r(), x1 - x)
       const n = Math.max(4, Math.round(d * 170))
-      for (const dy of [-0.011, 0, 0.011])
+      for (const dy of rows)
         for (let i = 0; i < n; i++) {
           const [a, b, c] = at(x + (d * i) / (n - 1))
           put(a, b + dy + 0.003 * (r() - 0.5), c, PALE, k)
@@ -97,16 +97,20 @@ const DRAW: Record<Door, (p: ReturnType<typeof pen>) => void> = {
   },
   // A microphone.
   rc: ({ put, line }) => {
-    const [w, h] = [0.27, 0.27]
-    for (let k = 0; k < 11; k++) {
-      const a = (k / 10) * 2 - 1
-      const x = Math.sin((a * Math.PI) / 2) * w
-      const cap = Math.sqrt(Math.max(0, w * w - x * x))
-      line([x, 0.3 - h - cap, cap], [x, 0.36 + h + cap, cap], 170, k === 0 || k === 10 ? GOLD : PALE, k === 0 || k === 10 ? 1 : 0.6)
+    // The capsule's outline, then its grille.
+    for (const q of [0.25, 0.265, 0.28]) {
+      for (let i = 0; i < 300; i++) {
+        const a = (Math.PI * i) / 299
+        put(Math.cos(a) * q, 0.56 + Math.sin(a) * q, 0, GOLD)
+        put(Math.cos(a) * q, 0.12 - Math.sin(a) * q, 0, GOLD)
+      }
+      for (const s of [-1, 1]) line([s * q, 0.12], [s * q, 0.56], 160, GOLD)
     }
-    for (let k = 0; k < 9; k++) for (let i = 0; i < 120; i++) {
-      const a = (i / 119) * Math.PI
-      put(Math.cos(a) * w, 0.33 + (k - 4) * 0.085, Math.sin(a) * w, GOLD, 0.8)
+    for (let k = 0; k < 8; k++) {
+      const y = 0.68 - k * 0.097
+      const over = Math.max(0, y - 0.56, 0.12 - y)
+      const x = Math.sqrt(0.0484 - over * over)
+      for (const d of [-0.008, 0.008]) line([-x, y + d], [x, y + d], 90, PALE, 0.8)
     }
     for (const q of [0.42, 0.435, 0.45, 0.465]) {
       for (let i = 0; i < 420; i++) {
@@ -158,7 +162,7 @@ function pagesDots(): Dot[] {
     ]
     for (let i = 0; i < 420; i++) put(...at(i / 419, 0.998), PALE, top ? 1 : 0.62)
     for (let i = 0; i < 300; i++) put(...at(1, i / 299), PALE, top ? 0.8 : 0.5)
-    if (top) for (let l = 0; l < 15; l++) words(0.09, 0.94, 0.04, 0.12, (u) => at(u, 0.17 + 0.052 * l), 0.7)
+    if (top) for (let l = 0; l < 15; l++) words(0.09, 0.94, 0.04, 0.12, (u) => at(u, 0.17 + 0.052 * l), 0.8, [0])
   })
   for (const dx of [-0.004, 0, 0.004]) for (let i = 0; i < 260; i++) put(dx, lerp(0.169, -0.717, i / 259), 0.05, [1, 0.86, 0.55])
   return dots
@@ -173,7 +177,8 @@ function ribbonDots(): Dot[] {
       for (let i = 0; i < (rim ? 340 : 60); i++) {
         const u = rim ? i / 339 : r()
         // The edges are drawn; between them only a fine glint here and there, so the gold stays smooth.
-        put(lerp(along(seg, 8, u, 0), along(seg, 8, u, 2), c), lerp(along(seg, 8, u, 1), along(seg, 8, u, 3), c), depth(c) + 0.006, [1, 0.86, 0.55], rim ? (j ? 0.55 : 1) : 0.3)
+        put(lerp(along(seg, 8, u, 0), along(seg, 8, u, 2), c), lerp(along(seg, 8, u, 1), along(seg, 8, u, 3), c), depth(c) + 0.006, [1, 0.86, 0.55], rim && j ? 0.55 : 1)
+        if (!rim) dots[dots.length - 1][6] = 0.2
       }
     }
   return dots
@@ -209,8 +214,9 @@ export function buildMark(name: Mark, density = 1): { data: Float32Array; count:
     const from = inner ? shown : ribbon
     const n = inner ? a++ : b++
     const q = from[n % from.length]
-    const s = inner && door ? 0.5 * SIZE : SIZE
-    data.set([q[0] * s, q[1] * s + MID, q[2] * s + (inner && door ? 0.5 : 0), q[3], q[4], q[5], n < from.length ? 1 : 0, G.solid, 0, 0, 0], g)
+    // What a door shows stands in the opening, under the dip of the ribbon.
+    const s = inner && door ? 0.44 * SIZE : SIZE
+    data.set([q[0] * s, q[1] * s + MID - (inner && door ? 0.24 * SIZE : 0), q[2] * s + (inner && door ? 0.5 : 0), q[3], q[4], q[5], n < from.length ? (q[6] ?? 1) : 0, G.solid, 0, 0, 0], g)
   }
   return { data, count }
 }
