@@ -1,10 +1,10 @@
 name: Freeze
 
-# Moves between screens over and over until the page stops answering, or does not (scripts/press.mjs, PRESS_ONLY).
+# Moves between screens over and over until the page stops answering, or does not (scripts/crash.mjs).
 on:
   push:
     branches: [rebuild]
-    paths: ['.github/workflows/freeze.yml']
+    paths: ['scripts/crash.mjs', '.github/workflows/freeze.yml']
   workflow_dispatch:
 
 jobs:
@@ -14,10 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # As the machine is (no sound card), with a sound card that plays to nobody, and with the app's own small sounds off.
-        way: [nocard, card, quiet]
-        copy: [1, 2, 3, 4]
-        only: ['#/2/library/studio #/2/ramadan/makkah/1440 #/2/surah/67']
+        way: [all, nomushaf, noread, still, nogl, nofonts, calm, english]
+        copy: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,18 +28,5 @@ jobs:
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
       - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
-      - if: matrix.way == 'card'
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq pulseaudio pulseaudio-utils libasound2-plugins > /dev/null
-          pulseaudio --start --exit-idle-time=-1
-          pactl load-module module-null-sink sink_name=nobody
-          pactl set-default-sink nobody
-          printf 'pcm.!default pulse\nctl.!default pulse\n' > ~/.asoundrc
-          pactl info | grep Default
-      # The app's own button test, on the screens where it froze.
-      - run: node scripts/press.mjs
-        env:
-          PRESS_ON: tablet
-          PRESS_ONLY: ${{ matrix.only }}
-          PRESS_WAY: ${{ matrix.way }}
-          DEBUG: pw:browser
+      # A crash is told at once, not after the system has written a dump of it.
+      - run: sudo sysctl -w kernel.core_pattern=/dev/null && ulimit -c 0 && node scripts/crash.mjs ${{ matrix.way }}
