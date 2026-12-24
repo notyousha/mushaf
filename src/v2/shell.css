@@ -2426,7 +2426,7 @@ button.fd-clear {
 
 /* Dragging the scrubber follows the finger exactly; the glide is only for playback. */
 .pl-scrub:active .pl-track i,
-.pl-scrub:active .pl-track b {
+.pl-scrub:active .pl-at {
   transition: none;
 }
 /* Long lists skip rendering rows that are off screen until they scroll near. */
