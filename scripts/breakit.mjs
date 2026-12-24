@@ -223,6 +223,7 @@ const CASES = {
     const order = () => page.locator('.pl-asked b').allInnerTexts()
     const was = await order()
     await page.locator('.pl-asked [aria-label^="Move"]').nth(1).click()
+    await wait(900) // the two rows change places
     const now = await order()
     is(was.length === 2 && now[0] === was[1] && now[1] === was[0], `what plays next is put in order (${was} -> ${now})`)
     await shot(page, 'queue')
