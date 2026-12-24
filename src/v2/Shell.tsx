@@ -1,4 +1,5 @@
 import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { fetchWantedVoice } from './offline'
 import { lsKey } from '../storage/ns'
 import { useSwipe } from './swipe'
 import { arrive, face, leave, lend } from './places'
