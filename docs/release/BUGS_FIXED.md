@@ -51,3 +51,4 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | Fast swiping: ten flicks froze for 1333 ms in all, now 367 (five times slower machine: 5216, now 3867) | scripts/look.mjs, `flick` |
 | The glass colour tinted every bar; it now colours only the word being read | src/v2/glass.css |
 | Word timings that failed to load once left the whole surah unfollowed; they are asked for again | 88a1369 |
+| Home stood without its scene after iOS took the graphics away, and the light behind it showed as a box as wide as the words (owner's picture). The scene is drawn anew, a still picture standing in meanwhile; the light runs the whole width | scripts/look.mjs, `scene-lost` |
