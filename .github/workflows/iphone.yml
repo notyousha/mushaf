@@ -1,0 +1,87 @@
+name: iPhone checks
+
+# In the app itself, in Apple's simulator (the real iOS WebKit): going between the Mushaf and Listen while a surah plays,
+# until the page dies or the time is up; the large ayahs filmed as they are followed; ten fast swipes, timed.
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild]
+    paths: ['.github/workflows/iphone.yml', 'scripts/iphone/**']
+
+jobs:
+  run:
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [marks, listen-1, listen-2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build the web side
+        run: npm ci && npx vite build
+        env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          brew install xcodegen >/dev/null
+          xcodegen generate
+          set -o pipefail
+          xcodebuild -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | grep -E "error|warning: unre|BUILD"
+          APP=$(find build/Build/Products -maxdepth 2 -name "*.app" -type d | head -1)
+          # Only this copy may read from the machine it runs on.
+          plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' "$APP/Info.plist"
+          echo "APP=$PWD/$APP" >> $GITHUB_ENV
+      - name: Check
+        run: |
+          mkdir -p site sim && cp -R dist site/mushaf-preview && touch sim/log.txt
+          python3 scripts/iphone/serve.py &
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'] in ('iPhone 17 Pro','iPhone 17 Pro Max')]; print(a[0]['udid'])")
+          xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b
+          xcrun simctl install "$U" "$APP"
+          start() {
+            xcrun simctl terminate "$U" com.almauiza.quran 2>/dev/null || true
+            SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/#/2/mushaf/1" SIMCTL_CHILD_START_JS="{const what='$1';$(cat scripts/iphone/page.js)}" xcrun simctl launch "$U" com.almauiza.quran
+          }
+          until_said() { for i in $(seq 1 "$2"); do grep -q "$1" sim/log.txt && return 0; sleep 1; done; echo "never said: $1"; }
+          start prefs; until_said "prefs done" 60; sleep 2
+          if [ "${{ matrix.part }}" = marks ]; then
+            start marks; until_said "marks FILM" 120
+            xcrun simctl io "$U" recordVideo --codec h264 --force sim/marks.mp4 & R=$!
+            until_said "marks CUT" 90; kill -INT $R; wait $R || true
+            xcrun simctl io "$U" screenshot sim/marks.png
+            start swipe; until_said "swipe again" 60; sleep 2
+            start swipe; until_said "swipe CUT" 90
+          else
+            start listen; sleep 720
+            xcrun simctl io "$U" screenshot sim/listen.png
+          fi
+          cat sim/log.txt
+          echo "SAID starts of listen: $(grep -c 'listen START' sim/log.txt)"
+          ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "webcontent\|AlMauiza" | tee sim/crashes.txt | sed 's/^/CRASHLOG /'
+          for f in $(head -3 sim/crashes.txt); do cp ~/Library/Logs/DiagnosticReports/"$f" sim/ || true; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-${{ matrix.part }}
+          path: sim/
+          retention-days: 14
+  film:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: iphone-marks, path: sim }
+      - run: sudo apt-get install -y ffmpeg >/dev/null && pip install -q numpy pillow && python3 scripts/iphone/marks.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: film, path: 'sim/drop-*.png' }
