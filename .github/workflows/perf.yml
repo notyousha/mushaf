@@ -14,31 +14,35 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        which: [before, now, now-full-speed]
+        # Two machines, each with both versions in turn: one machine can be half as fast again as another.
+        round: [1, 2]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: cp -r scripts /tmp/scripts
-      - if: matrix.which == 'before'
-        run: git checkout -q before-final-cycle
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - env:
+      - name: Build both
+        env:
           BASE_PATH: /mushaf-preview/
           VITE_STORAGE_NS: mushaf-preview
-        run: npx vite build
-      - run: ls -lS dist/assets | awk '{print "SIZE", int($5/1024) " KB", $NF}' | grep -E "js|css" | head -12; du -sk dist | awk '{print "SIZE", int($1/1024) " MB in all"}'
-      - run: mkdir -p scripts/lib && cp /tmp/scripts/*.mjs scripts/ && cp /tmp/scripts/lib/settled.mjs scripts/lib/ && npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
-      - run: node scripts/perf.mjs dist ${{ matrix.which }}
+        run: |
+          git worktree add -q ../before before-final-cycle
+          (cd ../before && npm ci && npx vite build) &
+          npm ci && npx vite build; wait $!
+          mv ../before/dist dist-before
+          for d in dist-before dist; do ls -lS $d/assets | awk -v d=$d '{print "SIZE", d, int($5/1024) " KB", $NF}' | grep -E "js|css" | head -6; done
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
+      - run: |
+          if [ ${{ matrix.round }} = 1 ]; then node scripts/perf.mjs dist-before before; node scripts/perf.mjs dist now
+          else node scripts/perf.mjs dist now; node scripts/perf.mjs dist-before before; fi
         env:
-          SLOW: ${{ matrix.which == 'now-full-speed' && 1 || 4 }}
+          SLOW: 4
       - uses: actions/upload-artifact@v4
         with:
-          name: perf-${{ matrix.which }}
+          name: perf-${{ matrix.round }}
           path: perf/
           retention-days: 90
 
