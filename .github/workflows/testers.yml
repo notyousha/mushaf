@@ -1,6 +1,6 @@
 name: Phone testers
 
-# Free stand-in for AI phone testers: five persona phones (WebKit and Chromium),
+# Free stand-in for AI phone testers: some forty phones, tablets and computers,
 # deterministic checks (sideways scroll, off-screen elements, tiny tap targets,
 # cut-off text, axe accessibility, console errors) and a tap-to-hide walk-through.
 # Report and screenshots are the artifact "testers"; REPORT.md is also the job summary.
@@ -11,6 +11,7 @@ on:
       - 'src/**'
       - 'index.html'
       - 'scripts/testers.mjs'
+      - 'scripts/testers-sum.mjs'
       - '.github/workflows/testers.yml'
   workflow_dispatch:
 
@@ -20,9 +21,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  testers:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,13 +36,49 @@ jobs:
           BASE_PATH: /mushaf-preview/
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
-      - run: npm i --no-save playwright@1.49.1 axe-core@4.10.2 && npx playwright install --with-deps chromium webkit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: testers-dist
+          path: dist
+          retention-days: 1
+
+  testers:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: testers-dist
+          path: dist
+      - run: npm i --no-save --ignore-scripts playwright@1.49.1 axe-core@4.10.2 && npx playwright install --with-deps chromium webkit firefox
       - run: node scripts/testers.mjs
-      - if: always()
-        run: test -f testers/REPORT.md && cat testers/REPORT.md >> "$GITHUB_STEP_SUMMARY" || true
+        env:
+          PART: ${{ matrix.part }}/6
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: testers
+          name: testers-${{ matrix.part }}
           path: testers/
           retention-days: 14
+
+  summary:
+    needs: testers
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: testers-[0-9]
+          path: all
+      - run: node scripts/testers-sum.mjs all | tee -a "$GITHUB_STEP_SUMMARY"

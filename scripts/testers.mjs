@@ -2,7 +2,7 @@
 // phones, a report of what broke), without a paid model: each persona is a real WebKit
 // or Chromium phone, the checks are deterministic, and the screenshots are read by a
 // person afterwards. Writes testers/REPORT.md, report.json and one screenshot per page.
-import { chromium, devices, webkit } from 'playwright'
+import { chromium, devices, firefox, webkit } from 'playwright'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -25,11 +25,13 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(4173, r))
 const origin = 'http://localhost:4173' + BASE
 
-// Who uses the app, on what. Locales change dates and digits; v2's own words are English only.
-const PERSONAS = [
+// Who uses the app, on what. `lang: 'ar'` is the whole app in Arabic. An Android phone the browser list does not have is
+// its size in dp on the Pixel's profile: an approximation of the screen, not of the phone.
+const android = (width, height) => ({ ...devices['Pixel 7'], viewport: { width, height } })
+const EVERYONE = [
   // Safari's text size control zooms the whole page, so 150% lays out like a screen two-thirds as wide.
   { id: 'sara', who: 'iPhone SE (the smallest iPhone) with Safari text zoomed to 150%', engine: webkit, device: { ...devices['iPhone SE'], viewport: { width: 250, height: 445 }, deviceScaleFactor: 3 } },
-  { id: 'omar', who: 'Pixel 7, dark mode, reduced motion, Arabic (Saudi) locale', engine: chromium, device: devices['Pixel 7'], colorScheme: 'dark', reducedMotion: 'reduce', locale: 'ar-SA' },
+  { id: 'omar', who: 'Pixel 7, dark mode, reduced motion, Arabic (Saudi) locale', engine: chromium, device: devices['Pixel 7'], colorScheme: 'dark', reducedMotion: 'reduce', locale: 'ar-SA', lang: 'ar' },
   { id: 'aisha', who: 'iPhone 15 Pro Max, light mode, Urdu (Pakistan) locale', engine: webkit, device: devices['iPhone 15 Pro Max'], colorScheme: 'light', locale: 'ur-PK' },
   { id: 'yusuf', who: 'a folded Galaxy Z Fold: 280 px wide, the narrowest phone', engine: chromium, device: { ...devices['Pixel 7'], viewport: { width: 280, height: 653 } } },
   { id: 'maryam', who: 'iPad mini in landscape', engine: webkit, device: devices['iPad Mini landscape'] },
@@ -50,11 +52,45 @@ const PERSONAS = [
     ['duo-inner-landscape', 'iPhone Duo, open, turned sideways', { ...devices['iPhone 15'], viewport: { width: 951, height: 669 } }],
     ['iphone-17-pro-landscape', 'iPhone 17 Pro on its side', { ...devices['iPhone 15'], viewport: { width: 874, height: 402 } }],
   ].map(([id, who, device]) => ({ id, who, engine: webkit, device })),
+  { id: 'fatimah', who: 'iPhone 17 Pro, the whole app in Arabic, dark', engine: webkit, device: { ...devices['iPhone 15'], viewport: { width: 402, height: 874 } }, colorScheme: 'dark', locale: 'ar-SA', lang: 'ar' },
+  { id: 'hasan', who: 'iPhone SE in Arabic, Safari text at 150%', engine: webkit, device: { ...devices['iPhone SE'], viewport: { width: 250, height: 445 }, deviceScaleFactor: 3 }, locale: 'ar-SA', lang: 'ar' },
+  ...[
+    ['android-small', 'a small, cheap Android phone', android(320, 640)],
+    ['galaxy-a', 'Samsung Galaxy A series', android(384, 832)],
+    ['galaxy-s', 'Samsung Galaxy S25', android(360, 780)],
+    ['galaxy-ultra', 'Samsung Galaxy S25 Ultra', android(412, 891)],
+    ['pixel-pro', 'Google Pixel 10 Pro XL', android(448, 997)],
+    ['flip-open', 'Samsung Galaxy Z Flip, open', android(412, 1004)],
+    ['flip-cover', 'Samsung Galaxy Z Flip, closed (cover screen)', android(360, 374)],
+    ['fold-open', 'Samsung Galaxy Z Fold, open', android(768, 884)],
+    ['pixel-fold', 'Google Pixel Fold, open, on its side', android(841, 701)],
+    ['surface-duo', 'Surface Duo, one screen', android(540, 720)],
+    ['android-split', 'an Android phone in split screen', android(412, 420)],
+    ['android-landscape', 'an Android phone on its side', android(915, 412)],
+    ['tablet-small', 'a small Android tablet', android(600, 960)],
+    ['tablet-large', 'a large Android tablet', android(1280, 800)],
+  ].map(([id, who, device], i) => ({ id, who, engine: chromium, device, colorScheme: i % 2 ? 'light' : 'dark' })),
+  { id: 'ipad', who: 'iPad Air, upright', engine: webkit, device: { ...devices['iPad Mini'], viewport: { width: 820, height: 1180 } } },
+  { id: 'ipad-pro', who: 'iPad Pro 13, on its side', engine: webkit, device: { ...devices['iPad Mini landscape'], viewport: { width: 1376, height: 1032 } }, colorScheme: 'dark' },
+  { id: 'laptop', who: 'a laptop', engine: chromium, device: { viewport: { width: 1366, height: 768 } } },
+  { id: 'monitor', who: 'a large monitor in Firefox', engine: firefox, device: { viewport: { width: 2560, height: 1300 } }, colorScheme: 'dark' },
 ]
+// PART=2/6: the second of six runs side by side.
+const [part, parts] = (process.env.PART ?? '1/1').split('/').map(Number)
+const PERSONAS = EVERYONE.filter((_, i) => i % parts === part - 1)
 
 const PAGES = [
   ['home', '#/2'],
+  ['makkah', '#/2/haramain/makkah'],
+  ['madinah', '#/2/haramain/madinah'],
   ['library', '#/2/library/makkah'],
+  ['studio', '#/2/library/studio'],
+  ['imam', '#/2/imam/sudais'],
+  ['live', '#/2/live/makkah'],
+  ['me', '#/2/me'],
+  ['settings', '#/2/settings'],
+  ['exam', '#/2/challenge'],
+  ['recite-50', '#/2/recite/50'],
   ['ramadan-1440', '#/2/ramadan/makkah/1440'],
   ['person', '#/2/person/sudais'],
   ['search', '#/2/search'],
@@ -110,6 +146,7 @@ for (const p of PERSONAS) {
   const browser = await p.engine.launch()
   // bypassCSP: the app's CSP (rightly) refuses the injected axe script; only the test browser waives it.
   const ctx = await browser.newContext({ ...p.device, bypassCSP: true, serviceWorkers: 'block', colorScheme: p.colorScheme, reducedMotion: p.reducedMotion, locale: p.locale })
+  if (p.lang) await ctx.addInitScript((l) => localStorage.setItem('mushaf-preview:v2-lang', l), p.lang)
   const page = await ctx.newPage()
   const errs = []
   page.on('pageerror', (e) => errs.push(String(e).split('\n')[0]))
@@ -122,7 +159,7 @@ for (const p of PERSONAS) {
     try {
       await page.goto('about:blank')
       await page.goto(origin + hash, { waitUntil: 'load', timeout: 30000 }).catch(() => {})
-      await page.waitForTimeout(3500)
+      await page.waitForTimeout(2500)
       if (id === 'search') await page.fill('.sh-input', 'mulk 2019').then(() => page.waitForTimeout(500)).catch(() => {})
       await page.screenshot({ path: `${OUT}/${p.id}-${id}.png` })
       const found = await page.evaluate(inspect)
