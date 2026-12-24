@@ -66,13 +66,10 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
     let hub = { x: 0, y: 0 }
     let landing = 0
     const calm = matchMedia('(prefers-reduced-motion: reduce)')
+    // Set outright, never through a transition: begun anew at each move of the fingers, on an iPhone saving its battery every other
+    // frame showed the size it had begun from, and the page shook.
     const stretch = () => {
       if (!calm.matches) el.style.transform = `scale(${want / sizeOf(readerNow())})`
-    }
-    /** From one reading of the fingers to the next the graphics chip moves the page: Safari halves the app's own frames when the battery is low. */
-    const follow = () => {
-      void el.offsetWidth
-      el.style.transition = 'transform 60ms linear'
     }
     /** How far the page is stretched at this moment, on its way there. */
     const scaleNow = () => Number(/^matrix\(([\d.]+)/.exec(getComputedStyle(el).transform)?.[1] ?? 1)
@@ -229,7 +226,6 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       // Made smaller, the long page shows where it is cut off: softly.
       if (!calm.matches && readerNow().view !== 'page') el.style.maskImage = 'linear-gradient(transparent, #000 12%, #000 88%, transparent)'
       if (at !== 1) stretch()
-      if (!calm.matches) follow()
       // On what was touched, not on the page: a word taken away by the new size still gets its finger's events.
       held = [...new Set([a.target, b.target])]
       for (const t of held) {
