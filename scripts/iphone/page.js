@@ -40,7 +40,7 @@ const start = async (surah) => {
     log('CUT')
   }
   if (what === 'swipe') {
-    const r = JSON.parse(localStorage.getItem(K + 'v2-reader'))
+    const r = JSON.parse(localStorage.getItem(K + 'v2-reader') ?? '{}')
     if (r.view !== 'page') { localStorage.setItem(K + 'v2-reader', JSON.stringify({ ...r, view: 'page' })); return log('again') }
     Element.prototype.setPointerCapture = () => {}
     for (const gap of [90, 250]) {

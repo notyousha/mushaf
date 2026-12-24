@@ -620,6 +620,22 @@ a.h-count {
 /* Glass sheets: what their lenses lie on. */
 .sh-sheet {
   --under: var(--bg);
+  /* Its own ink: over a light page in the dark theme it took the page's, dark on dark. */
+  color: var(--ink);
+}
+/* A sheet is a solid panel: what lies beneath showed through its words. */
+html .v2 .sh-sheet.g {
+  --g-tint: linear-gradient(#323236, #28272c);
+}
+html[data-v2-theme='light'] .v2 .sh-sheet.g {
+  --g-tint: linear-gradient(#fffdf8, #fbf5ea);
+}
+html .v2 .sh-sheet.g::before {
+  background: rgba(var(--fg-rgb), 0.1);
+}
+.sh-sheet .g-pane > i {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 /* A slider as iOS draws it (GlassRange.tsx). */
 .gr-row {

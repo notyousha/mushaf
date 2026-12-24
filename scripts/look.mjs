@@ -930,6 +930,24 @@ for (const lang of ['ar', 'ur'])
     await wait(900)
     await shot('card')
   })
+// A sheet over a white page in the dark theme, as on the owner's iPhone: solid, its heading readable, one button.
+for (const [name, scheme, lang] of [['sheet-dark', 'dark', 'en'], ['sheet-light', 'light', 'en'], ['sheet-ar', 'dark', 'ar']])
+  await open(name, 393, 852, scheme, { [key('v2-paper')]: 'white', [key('v2-lang')]: lang, [key('v2-hifz-beta-seen')]: '' }, async (page, go, shot) => {
+    await go('#/2/hifz/1', 4000)
+    await shot('beta')
+    console.log('LOOK', name, JSON.stringify(await page.evaluate(() => {
+      const s = document.querySelector('.sh-sheet')
+      const pane = s.querySelector('.g-pane > i') ?? s
+      return { heading: getComputedStyle(s.querySelector('h2')).color, ground: getComputedStyle(pane).backgroundImage, blur: getComputedStyle(pane).backdropFilter, buttons: s.querySelectorAll('button').length }
+    })))
+    await page.locator('.sh-sheet-close').click()
+    await wait(900)
+    console.log('LOOK', name, 'closed', !(await page.locator('.sh-sheet').count()), 'kept', await page.evaluate((k) => localStorage.getItem(k), key('v2-hifz-beta-seen')))
+    await go('#/2/mushaf/50', 3000)
+    await page.locator('.rd-head button, .rd-title').first().click()
+    await wait(1200)
+    await shot('goto')
+  })
 // The welcome from Settings, the note on Hifz, the report, what is ready offline; on an ordinary phone and the smallest.
 for (const [name, w, h, scheme, lang] of [['fresh-dark', 393, 852, 'dark', 'en'], ['fresh-ar', 393, 852, 'light', 'ar'], ['fresh-ar-small', 320, 568, 'dark', 'ar'], ['safari-fresh', 375, 667, 'light', 'en']])
   await open(name, w, h, scheme, { [key('v2-lang')]: lang, [key('v2-hifz-beta-seen')]: '' }, async (page, go, shot) => {

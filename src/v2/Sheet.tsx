@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useDialogFocus } from './dialogFocus'
 import { Glass } from './glass'
+import { t } from './words'
 
 const SHEET_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)' // iOS sheet curve, for the exit; entry uses --spring-sheet in CSS
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -10,7 +11,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
  * finger 1:1 (rubber-banding upwards); let go and Apple's momentum projection
  * decides: past a third of its height, it closes, otherwise it springs home.
  */
-export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ label, onClose, done, children }: { label: string; onClose: () => void; done?: string; children: ReactNode }) {
   const el = useRef<HTMLDivElement | null>(null)
   const scrim = useRef<HTMLDivElement | null>(null)
   const drag = useRef<{ y0: number; last: number; t: number; v: number; dy: number; from: number } | null>(null)
@@ -98,7 +99,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
         <span className="sh-grab" aria-hidden="true" />
         <div className="sh-sheet-body">{children}</div>
         <button className="sh-sheet-close press" onClick={() => close()}>
-          Done
+          {done ?? t('Done')}
         </button>
       </Glass>
     </div>

@@ -15,13 +15,10 @@ export function HifzBeta() {
     setOpen(false)
   }
   return (
-    <Sheet label={t('Memorise is in beta')} onClose={done}>
+    <Sheet label={t('Memorise is in beta')} onClose={done} done={t('I understand')}>
       <h2 className="h-h2">{t('Memorise is in beta')}</h2>
       <p className="h-sub">{t('The words are hidden and the app listens as you recite from memory, on this device.')}</p>
       <p className="h-sub">{t('It can miss a mistake, or mark a word you read well. Keep reciting to a teacher too.')}</p>
-      <button className="hs-go press" onClick={done}>
-        {t('I understand')}
-      </button>
     </Sheet>
   )
 }
