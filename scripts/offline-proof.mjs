@@ -7,7 +7,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { extname, join, resolve } from 'node:path'
 
 const BASE = '/mushaf-preview/'
+// Split over machines: some take the recitations, one takes the pages.
 const CYCLES = Number(process.env.CYCLES ?? 10)
+const PAGES = process.env.PAGES !== '0'
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webp': 'image/webp', '.mp3': 'audio/mpeg' }
 const server = createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname)
@@ -120,10 +122,12 @@ for (let i = 1; i <= CYCLES; i++) {
     say(false, `offline ${i}: ${String(e).split('\n')[0]}`)
     await page.screenshot({ path: `${out}/fail-${i}.png` }).catch(() => {})
   }
-  if (i < CYCLES) await ctx.close()
+  await ctx.close()
 }
 
 // 5. All 604 pages with no internet, against the app's own text.
+if (PAGES) {
+ctx = await launch(true)
 const layout = JSON.parse(readFileSync('data/mushaf-layout.json', 'utf8')).pages
 const wrongPages = []
 const tabs = await Promise.all([0, 1, 2, 3].map(() => ctx.newPage()))
@@ -149,6 +153,7 @@ await Promise.all(tabs.map(async (tab, at) => {
 report.pages = { checked: 604, wrong: wrongPages.length, list: wrongPages.slice(0, 20), seconds: Math.round((Date.now() - from) / 1000) }
 say(!wrongPages.length, `offline: 604 pages opened, ${604 - wrongPages.length} the same as the app's text word for word (${report.pages.seconds} s)${wrongPages.length ? ' ' + JSON.stringify(wrongPages.slice(0, 3)) : ''}`)
 await tabs[0].screenshot({ path: `${out}/page.png` })
-writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 1))
 await ctx.close()
+}
+writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 1))
 process.exit(bad ? 1 : 0)

@@ -14,6 +14,14 @@ jobs:
   offline:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: first five, cycles: 5, pages: 0 }
+          - { part: second five, cycles: 5, pages: 0 }
+          - { part: every page, cycles: 0, pages: 1 }
+    name: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,8 +40,11 @@ jobs:
           for a in 1 2 3 4; do curl -sSfL --retry 5 "https://everyayah.com/data/Alafasy_128kbps/11200$a.mp3" -o "$a.mp3"; echo "file $a.mp3" >> l.txt; done
           ffmpeg -loglevel error -f concat -i l.txt -af "adelay=1500,apad=pad_dur=3" -ar 48000 -ac 1 voice.wav
       - run: node scripts/offline-proof.mjs
+        env:
+          CYCLES: ${{ matrix.cycles }}
+          PAGES: ${{ matrix.pages }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: offline-proof
+          name: offline-proof ${{ matrix.part }}
           path: offline-proof/
