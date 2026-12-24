@@ -129,8 +129,11 @@ jobs:
           done
           # As a reader has it: the live app, bound to its own site.
           xcrun simctl terminate "$U" com.almauiza.quran 2>/dev/null || true
-          xcrun simctl launch "$U" com.almauiza.quran >/dev/null; sleep 20
+          SIMCTL_CHILD_START_JS="$past location.reload(); " xcrun simctl launch "$U" com.almauiza.quran >/dev/null; sleep 30
           xcrun simctl io "$U" screenshot sim/live.png >/dev/null 2>&1
+          xcrun simctl terminate "$U" com.almauiza.quran
+          SIMCTL_CHILD_START_JS="location.hash='#/2/mushaf/106'" xcrun simctl launch "$U" com.almauiza.quran >/dev/null; sleep 16
+          xcrun simctl io "$U" screenshot sim/live-mushaf.png >/dev/null 2>&1
           # The live site cannot be found: said, with a way to try again.
           xcrun simctl uninstall "$U" com.almauiza.quran; xcrun simctl install "$U" "$APP"
           echo "127.0.0.1 notyousha.github.io" | sudo tee -a /etc/hosts >/dev/null; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true

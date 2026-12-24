@@ -68,14 +68,14 @@ final class WebModel: NSObject, ObservableObject {
         #if DEBUG
         // The simulator run (.github/workflows/ios.yml) opens this build of the web app, on a screen of its choosing.
         let env = ProcessInfo.processInfo.environment
+        if let js = env["START_JS"] {
+            Task { [webView] in
+                try? await Task.sleep(for: .seconds(9))
+                _ = try? await webView.evaluateJavaScript(js)
+            }
+        }
         if let s = env["START_URL"], let url = URL(string: s) {
             webView.load(URLRequest(url: url))
-            if let js = env["START_JS"] {
-                Task { [webView] in
-                    try? await Task.sleep(for: .seconds(9))
-                    _ = try? await webView.evaluateJavaScript(js)
-                }
-            }
             return
         }
         #endif

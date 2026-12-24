@@ -2891,12 +2891,6 @@ html.is-native .shell .sh-main {
   background: #e6ddcd;
 }
 
-/* A sheet of settings is read, not glanced at: the thick material, so photos behind never cross its labels
-   (an AI tester found the labels unreadable over Home's photos where the blur was not drawn). */
-.sh-sheet.g-A,
-.sh-sheet.g-B {
-  --g-tint: rgba(22, 25, 32, 0.95);
-}
 
 /*
  * iPhone Duo (HIG, designing-for-iphone-duo: "Follow the system's vertical layout for toolbars, tab bars"):
@@ -3398,15 +3392,6 @@ html[data-v2-theme='light'] .v2 .pl {
   flex: none;
   color: var(--bg);
 }
-/* The thick material lets a twentieth through: blurring the screen behind it, unseen, cost every frame of a long list. */
-.sh-sheet .g-pane > i {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-html[data-v2-theme='light'] .sh-sheet.g-A,
-html[data-v2-theme='light'] .sh-sheet.g-B {
-  --g-tint: rgba(255, 250, 241, 0.96);
-}
 .pl-art-cap {
   box-sizing: border-box;
 }
@@ -3492,9 +3477,6 @@ html[data-v2-theme='light'] .sh-sheet.g-B {
 /* Selected segments and Done read on their ink fill in both themes. */
 .sh-seg2 button.on {
   color: var(--bg);
-}
-html[data-v2-theme='light'] .sh-sheet.g {
-  --g-tint: rgba(255, 250, 241, 0.94) !important;
 }
 
 /* Narrow phones (360 px and the flip phones' cover screens): the header keeps its icons on screen. */
