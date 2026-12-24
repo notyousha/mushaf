@@ -125,7 +125,7 @@ const Leap = memo(function Leap({ x, on, here, drawn, go, ink, bg, dim }: { x: S
   return (
     <button className={on ? 'on' : ''} onClick={() => go(x.page)} aria-label={`${x.label}, ${t('Page {n}', { n: x.page })}`} aria-current={here ? 'page' : undefined}>
       <span className="rd-leaf" aria-hidden="true">
-        {drawn && <Leaf n={x.page} ink={ink} bg={bg} dim={dim} />}
+        {drawn && <Leaf n={x.page} wait={on ? 60 : 260} ink={ink} bg={bg} dim={dim} />}
       </span>
       <b dir="auto">{x.label}</b>
       <small dir="auto">{x.note}</small>
@@ -134,10 +134,10 @@ const Leap = memo(function Leap({ x, on, here, drawn, go, ink, bg, dim }: { x: S
 })
 
 /** A page drawn small, once the row has rested on it a moment: a flick through sixty does not fetch sixty. */
-function Leaf({ n, ink, bg, dim }: { n: number; ink: string; bg: string; dim: boolean }) {
+function Leaf({ n, wait, ink, bg, dim }: { n: number; wait: number; ink: string; bg: string; dim: boolean }) {
   const [ready, setReady] = useState(false)
   useEffect(() => {
-    const id = setTimeout(() => setReady(true), 140)
+    const id = setTimeout(() => setReady(true), wait)
     return () => clearTimeout(id)
   }, [])
   return ready ? <QfPage ed="v4" n={n} tajweed={false} tone={dim ? 'dark' : 'light'} ink={ink} bg={bg} onFail={none} /> : null

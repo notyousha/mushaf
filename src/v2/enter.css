@@ -30,17 +30,10 @@ html[dir='rtl'] .v2 {
 :is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio, .fd-grid, .fd-strip, .st-group) > :nth-child(9) { --k: 8; }
 :is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio, .fd-grid, .fd-strip, .st-group) > :nth-child(n + 10) { --k: 9; }
 
-/* Rows further down slide in as they are scrolled to. They move and never fade: where a browser loses the scroll
-   timeline a faded row would stay invisible (it did, with the Haramain panels). */
-@supports (animation-timeline: view()) {
-  .sh-list > li:nth-child(n + 13),
-  .hr-list > li:nth-child(n + 13),
-  .hr-grid > li:nth-child(n + 13),
-  .pl-queue > li:nth-child(n + 13) {
-    animation: hs-lift linear backwards;
-    animation-timeline: view();
-    animation-range: entry 0% entry 90%;
-  }
+/* Rows further down are in their place already: sliding in as they were scrolled to, they stood crooked under a
+   fast finger and cost every frame of it. */
+:is(.sh-list, .hr-list, .hr-grid, .pl-queue) > li:nth-child(n + 13) {
+  animation: none;
 }
 
 /* Results change with every letter typed: rows that slid each time would never sit still. */

@@ -426,10 +426,10 @@ for (const [w, h] of [[393, 852], [1920, 945]])
 await open('rejoin', 393, 852, 'light', { [key('v2-glass-hue')]: 'violet' }, async (page, go, shot) => {
   let refused = 0
   await page.route('**/verses/by_page/**word_translation_language**', (r) => (refused < 4 ? (refused++, r.abort()) : r.continue()))
-  await go('#/2/reciter/qdc-afasy', 3000)
-  await page.locator('.sh-surah').nth(1).click()
+  await go('#/2/reciter/burhaji-nabawi', 3000)
+  await page.locator('.sh-surah').nth(6).click()
   await wait(2500)
-  await go('#/2/mushaf/2', 4000)
+  await go('#/2/mushaf/151', 4000)
   const inSight = () => page.evaluate(() => {
     const r = document.querySelector('.pg-page .bubble:not(.gone)')?.getBoundingClientRect()
     return !!r && r.height > 0 && r.top > 60 && r.bottom < innerHeight - 60
@@ -457,9 +457,9 @@ await open('rejoin', 393, 852, 'light', { [key('v2-glass-hue')]: 'violet' }, asy
   // Swiped to other pages in the printed view, then another view asked for.
   await page.getByRole('button', { name: /^View/ }).click()
   await wait(1500)
-  await go('#/2/mushaf/6', 2500)
+  await go('#/2/mushaf/156', 2500)
   await page.getByRole('button', { name: /^View/ }).click()
-  await until('from page 6 into translation')
+  await until('from page 156 into translation')
 })
 // The two long lists, flicked: every frame, and whether the rows line up.
 await open('lists', 390, 844, 'light', {}, async (page, go, shot) => {
@@ -473,6 +473,9 @@ await open('lists', 390, 844, 'light', {}, async (page, go, shot) => {
         const f = (t) => (window.ticks.push(t), window.going && requestAnimationFrame(f))
         requestAnimationFrame(f)
       })
+      await wait(1500)
+      // What the same screen costs with nobody touching it.
+      const still = await page.evaluate(() => { const g = window.ticks.slice(1).map((x, i) => x - window.ticks[i]).sort((a, b) => b - a); window.ticks = []; return g.slice(0, 3).map(Math.round) + ' of ' + g.length })
       const b = await page.locator(box).first().boundingBox()
       const [x, y] = [b.x + b.width / 2, Math.min(b.y + b.height / 2, 600)]
       for (let i = 0; i < 6; i++) {
@@ -481,9 +484,8 @@ await open('lists', 390, 844, 'light', {}, async (page, go, shot) => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
         await wait(200)
       }
-      if (rate === 1) await shot(`${what} moving`)
       await wait(1500)
-      console.log('LOOK lists', what, `slowed ${rate}x`, await page.evaluate((rows) => {
+      console.log('LOOK lists', what, `slowed ${rate}x`, `untouched ${still},`, await page.evaluate((rows) => {
         window.going = false
         const g = window.ticks.slice(1).map((x, i) => x - window.ticks[i]).sort((a, b) => b - a)
         const r = [...document.querySelectorAll(rows)].map((e) => e.getBoundingClientRect()).filter((r) => r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth)

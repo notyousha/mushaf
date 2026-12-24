@@ -3387,13 +3387,6 @@ html[data-v2-theme='light'] .v2 .pl {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.sh-sheet:has(.pl-queue).g-A,
-.sh-sheet:has(.pl-queue).g-B {
-  --g-tint: #16191f;
-}
-html[data-v2-theme='light'] .sh-sheet:has(.pl-queue).g {
-  --g-tint: #fffaf1;
-}
 html[data-v2-theme='light'] .sh-sheet.g-A,
 html[data-v2-theme='light'] .sh-sheet.g-B {
   --g-tint: rgba(255, 250, 241, 0.96);
