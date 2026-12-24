@@ -40,6 +40,17 @@ describe('the feel of the app', () => {
     expect(vibrate).toHaveBeenCalledTimes(1)
   })
 
+  it('on iPhone, leaves the tap that opens a menu alone', () => {
+    Object.defineProperty(navigator, 'vibrate', { value: undefined, configurable: true })
+    Object.defineProperty(window, 'ontouchstart', { value: null, configurable: true })
+    document.body.innerHTML = '<select><option>one</option></select><button>go</button>'
+    document.querySelector('select')!.click()
+    expect(document.querySelector('[data-tick]')).toBeNull()
+    document.querySelector('button')!.click()
+    expect(document.querySelector('[data-tick]')).not.toBeNull()
+    delete (window as { ontouchstart?: unknown }).ontouchstart
+  })
+
   it('is silent once turned off', () => {
     setHaptics(false)
     expect(hapticsOn()).toBe(false)

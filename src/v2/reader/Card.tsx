@@ -9,7 +9,7 @@ import { EDGED, INKS, PAPERS, VERSE_SIZES, inkOn, setReader, useReader, type Pap
 import { t } from '../words'
 import { Icon, RdGlass } from './Bars'
 
-type Sub = 'theme' | 'marks' | 'screen'
+type Sub = 'theme' | 'marks' | 'screen' | 'script' | 'meaning'
 /** Switches of the card: the label says it, the knob shows it. */
 function Row({ id, icon, label, note, on, set }: { id: string; icon?: ReactNode; label: string; note?: string; on: boolean; set: (on: boolean) => void }) {
   return (
@@ -38,6 +38,24 @@ function Dots<T extends string>({ label, all, value, set }: { label: string; all
         ))}
       </div>
     </>
+  )
+}
+
+/** One of a list to choose, the chosen one ticked. */
+function Choices<T extends string>({ label, all, value, set }: { label: string; all: readonly { id: T; label: string }[]; value: T; set: (id: T) => void }) {
+  return (
+    <div className="rc-list" role="radiogroup" aria-label={label}>
+      {all.map((x) => (
+        <button key={x.id} role="radio" aria-checked={x.id === value} className="rc-row press" onClick={() => set(x.id)}>
+          <span dir="auto">{x.label}</span>
+          {x.id === value && (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12.500 10 17.500 19 7" />
+            </svg>
+          )}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -91,10 +109,10 @@ export function Card({
       </button>
     )
   }
-  const head = (title: string) => (
+  const head = (title: string, back: Sub | null = null) => (
     <div className="rc-head">
       <RdGlass round className="rc-x">
-        <button onClick={() => setSub(null)} aria-label={t('Back')}>
+        <button onClick={() => setSub(back)} aria-label={t('Back')}>
           {Icon.back}
         </button>
       </RdGlass>
@@ -231,29 +249,41 @@ export function Card({
           </div>
           <h3>{t('Text')}</h3>
           <div className="rc-list">
-            <label className="rc-row">
-              {t('Script')}
-              <select value={script} onChange={(e) => setScript(e.target.value as (typeof SCRIPTS)[number]['id'])}>
-                {SCRIPTS.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {t(x.label)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="rc-row">
-              {t('Translation')}
-              <select value={meaning} onChange={(e) => setReader({ meaning: e.target.value })}>
-                {TRANSLATIONS.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <button className="rc-row press" onClick={() => setSub('script')}>
+              <span>{t('Script')}</span>
+              <span className="rc-now">{t(SCRIPTS.find((x) => x.id === script)!.label)}</span> {Icon.on}
+            </button>
+            <button className="rc-row press" onClick={() => setSub('meaning')}>
+              <span>{t('Translation')}</span>
+              <span className="rc-now" dir="auto">
+                {TRANSLATIONS.find((x) => x.id === meaning)?.name}
+              </span>{' '}
+              {Icon.on}
+            </button>
             <Row id="rc-band" label={t('Ornate surah names')} on={reader.band} set={(band) => setReader({ band })} />
           </div>
           <p className="rc-note">{t('Quran fonts, page data and word meanings are provided by the Quran Foundation.')}</p>
+        </div>
+      )}
+      {/* What is chosen is what shows: the script on the printed page, the translation under its ayahs. */}
+      {sub === 'script' && (
+        <div className="rc-page in" key="script">
+          {head(t('Script'), 'screen')}
+          <Choices
+            label={t('Script')}
+            all={SCRIPTS.map((x) => ({ id: x.id, label: t(x.label) }))}
+            value={script}
+            set={(id) => {
+              setScript(id)
+              setReader({ view: 'page' })
+            }}
+          />
+        </div>
+      )}
+      {sub === 'meaning' && (
+        <div className="rc-page in" key="meaning">
+          {head(t('Translation'), 'screen')}
+          <Choices label={t('Translation')} all={TRANSLATIONS.map((x) => ({ id: x.id, label: x.name }))} value={meaning} set={(id) => setReader({ meaning: id, view: 'translation' })} />
         </div>
       )}
     </div>

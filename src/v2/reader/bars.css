@@ -871,6 +871,15 @@ a.rc-row {
   flex: none;
   color: var(--paper-ink-2);
 }
+.rc-now {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--paper-ink-2);
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .rc-row select {
   max-width: 56%;
   height: 40px;

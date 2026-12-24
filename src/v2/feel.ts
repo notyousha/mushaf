@@ -12,6 +12,8 @@ export function installFeel() {
     if (!el || el.matches('[data-tick], [data-tick] *')) return
     // Safari has already played its own tick for a real switch.
     if (el.matches('input[switch]') && !navigator.vibrate && !isNativeShell()) return
+    // There the tick is a tap on a hidden switch, which can close the menu a select is opening.
+    if (el.matches('select') && !navigator.vibrate && !isNativeShell()) return
     haptic('selection')
   }
   const slide = (e: Event) => {

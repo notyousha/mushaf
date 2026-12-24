@@ -512,6 +512,13 @@ for (const [n, w, h, scheme] of [['reader', 393, 852, 'light'], ['reader-night',
     await page.getByText('Reading and Screen').click()
     await wait(600)
     await shot('card-screen')
+    for (const [row, name] of [['Script', 'card-script'], ['Translation', 'card-meaning']]) {
+      await page.locator('.rd-card2 .rc-row', { hasText: row }).last().click()
+      await wait(500)
+      await shot(name)
+      await page.getByRole('button', { name: 'Back', exact: true }).last().click()
+      await wait(500)
+    }
     await page.getByRole('tab', { name: 'Glow' }).click()
     await page.locator('.rd-card2 input[role="switch"]').nth(4).click({ force: true })
     await page.getByRole('button', { name: 'Back', exact: true }).last().click()
