@@ -3956,6 +3956,32 @@ html[data-v2-theme='light'] .sh-sheet.g {
   color: var(--ink-2);
   font: 600 18px var(--font-ui);
 }
+.pl-asked {
+  margin-bottom: 14px;
+}
+.pl-asked b {
+  flex: 1;
+  font: 500 15px var(--font-ui);
+}
+.pl-asked .pl-q-next svg {
+  rotate: 180deg;
+}
+.pl-asked .pl-q-next:disabled {
+  opacity: 0.25;
+}
+.pl-about {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font: 600 15px var(--font-ui);
+  text-decoration: none;
+}
+/* Pulled down to close: the finger moves the screen, not the page under it. */
+.pl-top,
+.pl-art {
+  touch-action: none;
+}
 .pl-queue [aria-current],
 .pl-queue .pl-q-next[aria-pressed='true'] {
   color: var(--accent);

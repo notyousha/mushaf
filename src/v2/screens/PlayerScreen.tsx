@@ -17,7 +17,7 @@ import { isPrayer, prayerName } from '../salah'
 import { Chevron, FitAr, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, plainAr, PLACE_NAME, yearOf, type Now, type Player, type Sleep } from './common'
 import { usePhotos } from './Find'
 import { Sheet } from '../Sheet'
-import { useSwipe } from '../swipe'
+import { usePullDown, useSwipe } from '../swipe'
 
 const RATES = [1, 1.25, 1.5, 0.75]
 
@@ -240,12 +240,14 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
     if (to) void player.play(now.reciter, to.surah)
     return !!to
   })
+  const close = () => (history.length > 1 ? history.back() : go(''))
+  const pull = usePullDown(close)
   const dragA = drag !== null && verses ? ayahAt(verses, drag * 1000) : 0
   const dragText = dragA && layout ? ayahsOfSurah(layout, now.view.surah).find((x) => x.ayah === dragA)?.text : null
   return (
-    <div className="pl">
+    <div className="pl" {...pull}>
       <div className="pl-top">
-        <button className="pl-close press" onClick={() => (history.length > 1 ? history.back() : go(''))} aria-label="Close player">
+        <button className="pl-close press" onClick={close} aria-label="Close player">
           <Chevron dir="down" />
         </button>
         <span className="pl-where">{hp ? (hp.place === 'makkah' ? 'Masjid Al Haram' : 'Masjid An Nabawi') : (now.reciter.tagEn ?? 'Studio')}</span>
@@ -397,6 +399,8 @@ function Queue({ player, place, onClose }: { player: Player; place: boolean; onC
   const now = player.now!
   const { asked, setAsked } = player
   const [q, setQ] = useState('')
+  const at = placeOf(now.reciter.id)
+  const recorded = at && { place: at, year: yearOf(now.reciter.id) }
   const has = searchSurahs(buildView(now.reciter, surahMeta).filter((v) => v.released), q)
   const row = (x: (typeof has)[number]) => {
     const { nameEn } = x
@@ -427,7 +431,27 @@ function Queue({ player, place, onClose }: { player: Player; place: boolean; onC
   return (
     <Sheet label="Surahs and what plays next" onClose={onClose}>
       <h2 className="h-h2">Play next</h2>
-      <p className="h-sub">{asked.length ? `${asked.map((n) => meta(n).nameEn).join(', then ')}` : 'Tap a surah to play it now, or + to play it next.'}</p>
+      {asked.length > 0 ? (
+        <ol className="pl-queue pl-asked" aria-label="Playing next, in this order">
+          {asked.map((n, i) => (
+            <li key={n} className="pl-q">
+              <span className="pl-queue-n">{i + 1}</span>
+              <b>{meta(n).nameEn}</b>
+              <button className="pl-q-next press" disabled={i === 0} aria-label={`Move ${meta(n).nameEn} up`} onClick={() => setAsked([...asked.slice(0, i - 1), n, asked[i - 1], ...asked.slice(i + 1)])}>
+                <Chevron dir="down" />
+              </button>
+              <button className="pl-q-next press" aria-label={`Take ${meta(n).nameEn} off the list`} onClick={() => setAsked(asked.filter((x) => x !== n))}>
+                ×
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="h-sub">Tap a surah to play it now, or + to play it next.</p>
+      )}
+      <a className="pl-about press" href={place && recorded ? `#/2/ramadan/${recorded.place}/${recorded.year}` : `#/2/reciter/${now.reciter.id}`}>
+        {place ? 'All of this Ramadan' : 'About this recording'}
+      </a>
       <input className="sh-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Surah name or number" aria-label="Surah name or number" />
       <ol className="pl-queue">{has.map(row)}</ol>
     </Sheet>

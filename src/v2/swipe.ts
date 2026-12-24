@@ -67,3 +67,48 @@ export function useSwipe(onSwipe: (dir: number) => boolean | void, pull = 1) {
     },
   }
 }
+
+/** A screen that is pulled down to close it: it follows the finger, and past a fifth of the window or on a flick it goes. */
+export function usePullDown(onClose: () => void) {
+  const st = useRef<{ x: number; y: number; id: number; on: boolean; t: number; last: number; speed: number } | null>(null)
+  const end = (el: HTMLElement, close: boolean) => {
+    st.current = null
+    if (close) {
+      haptic('light')
+      return onClose()
+    }
+    const from = el.style.translate
+    el.style.translate = ''
+    if (from && el.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ translate: from }, { translate: '0 0' }], { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+  }
+  return {
+    onPointerDown: (e: RPE) => {
+      if (!e.isPrimary || scrollY > 0 || (e.target as Element).closest('input, .pl-scrub, .pl-bar, [role=dialog]')) return
+      st.current = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, t: e.timeStamp, last: e.clientY, speed: 0 }
+    },
+    onPointerMove: (e: RPE) => {
+      const s = st.current
+      if (!s || s.id !== e.pointerId) return
+      if (!e.buttons) return end(e.currentTarget as HTMLElement, false)
+      const [dx, dy] = [e.clientX - s.x, e.clientY - s.y]
+      if (!s.on) {
+        if (Math.hypot(dx, dy) < 9) return
+        // Sideways is the cover's, up is the page's.
+        if (dy < Math.abs(dx) * 1.2) return void (st.current = null)
+        s.on = true
+        ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+      }
+      if (e.timeStamp > s.t) s.speed = (e.clientY - s.last) / (e.timeStamp - s.t)
+      s.t = e.timeStamp
+      s.last = e.clientY
+      ;(e.currentTarget as HTMLElement).style.translate = `0 ${Math.max(0, dy)}px`
+    },
+    onPointerUp: (e: RPE) => {
+      const s = st.current
+      if (!s || s.id !== e.pointerId) return
+      if (!s.on) return void (st.current = null)
+      end(e.currentTarget as HTMLElement, e.clientY - s.y > innerHeight / 5 || (s.speed > 0.6 && e.clientY - s.y > 24))
+    },
+    onPointerCancel: (e: RPE) => end(e.currentTarget as HTMLElement, false),
+  }
+}
