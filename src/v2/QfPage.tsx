@@ -92,11 +92,17 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
     const el = box.current
     if (!data || !el) return
     const lines = [...el.querySelectorAll<HTMLElement>('.qf-line[data-row]')]
+    let seen: { w: number; h: number; ends: number[] } | null = null
+    const end = (l: HTMLElement) => (l.lastElementChild as HTMLElement | null)?.offsetWidth ?? 0
     const fit = () => {
+      // Told of the size it has just set itself: the same box and the same letters need no second measure, which lays the whole page out twice.
+      const now = parseFloat(getComputedStyle(el).fontSize)
+      if (seen && seen.w === el.clientWidth && seen.h === el.clientHeight && lines.every((l, i) => Math.abs(end(l) - (seen!.ends[i] * now) / 100) < 2)) return
       const had = [el.className, el.style.fontSize]
       el.classList.add('qf-measure')
       el.style.fontSize = '100px'
       const ws = lines.map((l) => [Number(l.dataset.row), l.scrollWidth])
+      seen = { w: el.clientWidth, h: el.clientHeight, ends: lines.map(end) }
       ;[el.className, el.style.fontSize] = had
       widest.current = Math.max(1, ...ws.map((x) => x[1]))
       const next = ws.filter((x) => x[1] < widest.current * 0.72).map((x) => x[0])
