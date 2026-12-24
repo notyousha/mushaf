@@ -91,5 +91,5 @@ Recordings of prayers are credited in the app to those who publish them.
 
 Sizes: App Store screenshots 1320 by 2868 (6.9 inch) or 1206 by 2622 (6.3 inch), up to ten. Apple's pages disagree about which one
 is compulsory, so upload both. Play: two to eight, longest side at most 2.3 times the shortest, plus the 1024 by 500 graphic
-(`store/feature-graphic.png`, whose picture is of the old app and should be redone). From April 2027 Play also asks for three
+(Play's are made: `store/play-2.0/en` and `ar`, from `.github/workflows/store-shots.yml`; the App Store's are not). From April 2027 Play also asks for three
 foldable screenshots.

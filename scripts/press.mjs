@@ -183,5 +183,7 @@ for (const screen of SCREENS) {
 }
 writeFileSync(`press/${id}-${part}.json`, JSON.stringify({ pressed, found }, null, 1))
 console.log(`TOTAL ${id} ${part}/${of}: ${pressed} pressed, ${found.length} to look at`)
+doing = [`the end`, Infinity]
 await browser.close()
 server.close()
+process.exit(0)
