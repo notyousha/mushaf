@@ -1,10 +1,11 @@
 import { lsPut } from '../../storage/ns'
 import { SizeRange } from '../GlassRange'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { haptic, hapticsOn, setHaptics } from '../../native/shell'
 import type { Reciter } from '../../catalog/types'
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { GLASSES, setGlassHue, useGlassHue } from '../accent'
+import { restoreBackup, saveBackup } from '../me'
 import { PANELS, showPanel, useHiddenPanels } from '../homePanels'
 import { useGlass } from '../glass'
 import { setDailyGoal, usePractice } from '../practice'
@@ -196,6 +197,8 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         <Downloads byId={byId} />
       </Group>
 
+      <YourData />
+
       <Group title={t('About')}>
         <a className="st-row st-line st-go" href={`${import.meta.env.BASE_URL}privacy.html`}>
           <span className="st-label">{t('Privacy')}</span>
@@ -225,6 +228,51 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         </details>
       </Group>
     </div>
+  )
+}
+
+/** The reader's own copy of their progress, and the way in for a file saved by an earlier version. */
+function YourData() {
+  const [note, setNote] = useState('')
+  const file = useRef<HTMLInputElement | null>(null)
+  return (
+    <Group title={t('Your data')}>
+      <p className="st-note">{t('Your pages, bookmarks, exams and settings are kept on this device. Bringing in a copy adds to what is here and removes nothing.')}</p>
+      <div className="st-row st-line">
+        <button
+          className="sh-link press"
+          onClick={() =>
+            void saveBackup().then(
+              (ok) => ok && setNote(t('Copy saved. Keep the file somewhere safe.')),
+              () => setNote(t('The copy could not be made. Try again.')),
+            )
+          }
+        >
+          {t('Save a copy')}
+        </button>
+        <button className="sh-link press" onClick={() => file.current?.click()}>
+          {t('Bring in a copy')}
+        </button>
+        <input
+          ref={file}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f)
+              void restoreBackup(f).then(
+                () => location.reload(),
+                () => setNote(t("That file is not a copy from Al Mau'iza. Nothing was changed.")),
+              )
+          }}
+        />
+      </div>
+      <p className="st-note" role="status">
+        {note}
+      </p>
+    </Group>
   )
 }
 

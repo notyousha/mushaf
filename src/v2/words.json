@@ -2546,30 +2546,6 @@
  "{n} of 604 pages": [
   "{n} من 604 صفحة"
  ],
- "Backup": [
-  "نسخة احتياطية"
- ],
- "Keep your progress safe": [
-  "احفظ تقدمك"
- ],
- "Save a file with your pages, bookmarks, exams and settings, and open it on a new phone. Restoring adds to what is here and removes nothing. Downloads are not in it.": [
-  "احفظ ملفًا فيه صفحاتك وعلاماتك واختباراتك وإعداداتك، وافتحه على هاتف جديد. الاستعادة تضيف إلى ما هنا ولا تحذف شيئًا. ولا يشمل الملف التنزيلات."
- ],
- "Save a backup": [
-  "احفظ نسخة"
- ],
- "Restore a backup": [
-  "استعد نسخة"
- ],
- "Backup saved. Keep the file somewhere safe.": [
-  "حُفظت النسخة. احتفظ بالملف في مكان آمن."
- ],
- "The backup could not be made. Try again.": [
-  "تعذّر إنشاء النسخة. حاول مرة أخرى."
- ],
- "That file is not an Al Mau'iza backup. Nothing was changed.": [
-  "هذا الملف ليس نسخة من الموعظة. لم يتغير شيء."
- ],
  "{n} words not heard": [
   "{n} كلمة لم تُسمع"
  ],
@@ -2938,5 +2914,26 @@
  ],
  "About this recording": [
   "عن هذا التسجيل"
+ ],
+ "Your data": [
+  "بياناتك"
+ ],
+ "Your pages, bookmarks, exams and settings are kept on this device. Bringing in a copy adds to what is here and removes nothing.": [
+  "صفحاتك وعلاماتك واختباراتك وإعداداتك محفوظة على هذا الجهاز. وإضافة نسخة تزيد على ما هنا ولا تحذف شيئًا."
+ ],
+ "Save a copy": [
+  "احفظ نسخة"
+ ],
+ "Bring in a copy": [
+  "أضف نسخة"
+ ],
+ "Copy saved. Keep the file somewhere safe.": [
+  "حُفظت النسخة. احتفظ بالملف في مكان آمن."
+ ],
+ "The copy could not be made. Try again.": [
+  "تعذّر إنشاء النسخة. حاول مرة أخرى."
+ ],
+ "That file is not a copy from Al Mau'iza. Nothing was changed.": [
+  "هذا الملف ليس نسخة من الموعظة. لم يتغير شيء."
  ]
 }
