@@ -9,12 +9,10 @@ import table from './words.json'
  * layout does not turn round for Arabic and Urdu; only the words change. Never Quran text: that comes from its sources.
  */
 export type Lang2 = 'en' | 'ar' | 'ur' | 'fr' | 'hi'
+/** Urdu, French and Hindi have words in the table and come back here in a later update; whoever had one keeps the choice. */
 export const LANGS2: { code: Lang2; label: string }[] = [
   { code: 'en', label: 'English' },
   { code: 'ar', label: 'العربية' },
-  { code: 'ur', label: 'اردو' },
-  { code: 'fr', label: 'Français' },
-  { code: 'hi', label: 'हिन्दी' },
 ]
 const KEY = lsKey('v2-lang')
 const AT = { ar: 0, ur: 1, fr: 2, hi: 3 }

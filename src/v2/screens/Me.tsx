@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { pagesOfJuz, surahsOnPage } from '../../mushaf/divisions'
 import { examsTaken } from '../exam'
 import { useFinished } from '../finished'
-import { initialOf, restoreBackup, saveBackup, setMyName, useMyName } from '../me'
+import { initialOf, setMyName, useMyName } from '../me'
 import { activeDays, dayStreak, duePages, finishedPages, lastDays, pageMemory, usePractice } from '../practice'
 import { t } from '../words'
 import { MemoryMap } from './MemoryMap'
@@ -79,8 +79,6 @@ function Record() {
 export function MePage() {
   const name = useMyName()
   const [naming, setNaming] = useState(false)
-  const [note, setNote] = useState('')
-  const file = useRef<HTMLInputElement | null>(null)
   usePractice()
   const done = new Set(finishedPages())
   const share = (pages: number[]) => pages.filter((p) => done.has(p)).length / pages.length
@@ -94,21 +92,10 @@ export function MePage() {
     : last
       ? [t('Your next page awaits'), t('A little time today is a good place to go on from.'), next]
       : [t('Begin with one page'), t('The short surahs are a good place to start. What you recite is counted here.'), next]
-  const save = () => saveBackup().then((ok) => ok && setNote(t('Backup saved. Keep the file somewhere safe.')), () => setNote(t('The backup could not be made. Try again.')))
-  const restore = (f: File) =>
-    restoreBackup(f).then(
-      () => location.reload(),
-      () => setNote(t('That file is not an Al Mau\'iza backup. Nothing was changed.')),
-    )
 
   return (
     <div className="sh-pad st-page me">
       <div className="me-top">
-        <button className="h-icon press" onClick={() => void save()} aria-label={t('Save a backup')}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 15V3.5M8 7l4-3.5L16 7M7.5 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 20.5h12a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-1.5" />
-          </svg>
-        </button>
         <a className="h-icon press" href="#/2/settings" aria-label={t('Settings')}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
             <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
@@ -178,26 +165,6 @@ export function MePage() {
       </section>
 
       <Record />
-
-      <section className="me-card">
-        <small>{t('Backup')}</small>
-        <b>{t('Keep your progress safe')}</b>
-        <span>{t('Save a file with your pages, bookmarks, exams and settings, and open it on a new phone. Restoring adds to what is here and removes nothing. Downloads are not in it.')}</span>
-        <div className="me-do">
-          <button className="press" onClick={() => void save()}>
-            {t('Save a backup')}
-          </button>
-          <button className="press" onClick={() => file.current?.click()}>
-            {t('Restore a backup')}
-          </button>
-          <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ''
-            if (f) void restore(f)
-          }} />
-        </div>
-        <p role="status">{note}</p>
-      </section>
     </div>
   )
 }

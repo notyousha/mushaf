@@ -12,6 +12,9 @@ export type Player = {
   /** The audio's position in seconds, read now. Stable identity. To draw it, `usePlayTime`. */
   clock: () => number
   /** The released surahs either side of the one playing, by this reciter. */
+  /** Surahs asked for next, before the order goes on. */
+  asked: number[]
+  setAsked: (surahs: number[]) => void
   near: { prev: { surah: number; name: string } | null; next: { surah: number; name: string } | null }
   error: string
   play: (r: Reciter, surah: number, startAt?: number) => Promise<void>

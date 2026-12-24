@@ -171,10 +171,10 @@ function Mosque({ place, imam, people, byId }: { place: Place; imam?: string; pe
           </a>
         </div>
       ) : (
-        <h2 className="sh-h2">Every Ramadan · {rows.length}</h2>
+        <OneSurah place={place} byId={byId} />
       )}
       <div className="fd-years">
-        {rows.map((r) => (
+        {(chosen ? rows : []).map((r) => (
           <a key={r.year} className="fd-year press" href={ramadanHref(place, r.year, chosen ? { imam: chosen.id } : undefined)}>
             <b>{r.ce ?? r.year}</b>
             <span>{r.year} AH</span>
@@ -183,6 +183,36 @@ function Mosque({ place, imam, people, byId }: { place: Place; imam?: string; pe
         ))}
       </div>
     </>
+  )
+}
+
+/** One surah through the years: the slider finds a Ramadan, this finds a surah in all of them. */
+function OneSurah({ place, byId }: { place: Place; byId: Map<string, Reciter> }) {
+  const [q, setQ] = useState('')
+  const count = useMemo(() => {
+    const n = new Map<number, number>()
+    for (const { year } of yearRows(place)) for (const x of byId.get(`${placeRoute(place)}-${year}`)?.surahs ?? []) if (x.url) n.set(x.surah, (n.get(x.surah) ?? 0) + 1)
+    return n
+  }, [place, byId])
+  const list = searchSurahs(surahMeta, q).map((m) => m.surah).filter((n) => count.has(n))
+  return (
+    <section>
+      <h2 className="sh-h2">One surah, every Ramadan</h2>
+      <input className="sh-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Surah name or number" aria-label="Surah name or number" />
+      {list.length ? (
+        <div className="fd-strip fd-ones">
+          {list.map((n) => (
+            <a key={n} className="fd-one press" href={`#/2/library/${n}`}>
+              <b dir="rtl">{plainAr(meta(n).name)}</b>
+              <span>{meta(n).nameEn}</span>
+              <span>{ramadans(count.get(n)!)}</span>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <p className="sh-sub">No surah found. Try its number.</p>
+      )}
+    </section>
   )
 }
 

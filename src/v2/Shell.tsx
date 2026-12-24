@@ -26,11 +26,12 @@ import { addNames, t, useLang } from './words'
 import { downloading, restoreDownloads } from './downloads'
 import { useKeepReading } from './offline'
 import './accent'
-import { Back, FitAr, ICONS, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
+import { Back, FitAr, ICONS, SearchIcon, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { mic } from './useRecitation'
 import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from './playTime'
 import { surahArtwork } from './nowPlayingArt'
 import { installFeel } from './feel'
+import { useTight } from './tight'
 import { applyNativeInsets, isNativeShell, publishChrome, publishNowPlaying, publishTab } from '../native/shell'
 import { ScrollThumb } from './ScrollThumb'
 import { Home } from './screens/Home'
@@ -161,11 +162,12 @@ export function navDirection(from: string, to: string): 'push' | 'pop' | 'up' | 
 
 /** The reciter's next (or previous) surah that has a recording, or null. */
 /** The surahs either side of this one that the reciter has released, for the player's arrows. */
-function nearOf(r: Reciter, surah: number): Player['near'] {
+function nearOf(r: Reciter, surah: number, asked?: number): Player['near'] {
   const views = buildView(r, surahMeta).filter((v) => v.released)
   const i = views.findIndex((v) => v.surah === surah)
   const at = (k: number) => (i >= 0 && views[k] ? { surah: views[k].surah, name: views[k].nameEn } : null)
-  return { prev: at(i - 1), next: at(i + 1) }
+  const first = views.findIndex((v) => v.surah === asked)
+  return { prev: at(i - 1), next: first >= 0 ? at(first) : at(i + 1) }
 }
 
 function neighbour(r: Reciter, surah: number, dir: 1 | -1): number | null {
@@ -341,6 +343,20 @@ function ShellInner() {
   const route = parse(hash, lastSurah, lastPage)
 
   const warmedNext = useRef<unknown>(null)
+  const [asked, setAskedState] = useState<number[]>([])
+  const askedRef = useRef(asked)
+  const setAsked = useCallback((s: number[]) => {
+    askedRef.current = s
+    setAskedState(s)
+    // What was fetched ahead may no longer be next.
+    warmedNext.current = null
+  }, [])
+  const nextOf = (c: Now) => askedRef.current[0] ?? neighbour(c.reciter, c.view.surah, 1)
+  /** A surah has begun: it leaves the list, and another reciter's list means nothing here. */
+  const began = (r: Reciter, surah: number) => {
+    const q = askedRef.current
+    if (q.length) setAsked(current.current?.reciter.id === r.id ? q.filter((x) => x !== surah) : [])
+  }
   const getEngine = () => {
     if (engine.current) return engine.current
     const e = new PlayerEngine()
@@ -375,7 +391,7 @@ function ShellInner() {
       const c = current.current
       if (c && el.duration - el.currentTime < 20 && warmedNext.current !== c.view && !el.loop) {
         warmedNext.current = c.view
-        const n = neighbour(c.reciter, c.view.surah, 1)
+        const n = nextOf(c)
         const v = n ? buildView(c.reciter, surahMeta).find((x) => x.surah === n) : null
         warm(v?.url)
         if (v) void e.prepareNext(c.reciter.id, v.surah, v.url, v.fallbackUrl)
@@ -399,13 +415,14 @@ function ShellInner() {
         setSleepState(null)
         return
       }
-      const n = neighbour(c.reciter, c.view.surah, 1)
+      const n = nextOf(c)
       if (!n) return
       const view = buildView(c.reciter, surahMeta).find((v) => v.surah === n)
       if (!view || !e.isPrepared(c.reciter.id, n)) return void playRef.current(c.reciter, n)
       // Nothing awaited before the sound: a locked iPhone suspends the page in the silence between two surahs.
       e.startPrepared()
       cool()
+      began(c.reciter, n)
       current.current = { reciter: c.reciter, view }
       place.current = 0
       setError('')
@@ -420,7 +437,7 @@ function ShellInner() {
     e.handlers.current = {
       next: () => {
         const c = current.current
-        const n = c && neighbour(c.reciter, c.view.surah, 1)
+        const n = c && nextOf(c)
         if (c && n) void playRef.current(c.reciter, n)
       },
       prev: () => {
@@ -474,6 +491,7 @@ function ShellInner() {
     else if (current.current && !isPrayer(current.current.reciter.id)) void loadPosition().then(setResume)
     place.current = startAt
     setError('')
+    began(reciter, surah)
     setNow({ reciter, view })
     const e = getEngine()
     e.onError = setError
@@ -553,8 +571,10 @@ function ShellInner() {
     },
     sleep,
     setSleep,
-    near: now ? nearOf(now.reciter, now.view.surah) : { prev: null, next: null },
-  }), [now, playing, error, rate, loop, sleep, play, clock])
+    near: now ? nearOf(now.reciter, now.view.surah, asked[0]) : { prev: null, next: null },
+    asked,
+    setAsked,
+  }), [asked, setAsked, now, playing, error, rate, loop, sleep, play, clock])
 
   // Home in the middle (redesign brief, Round 1). Hifz is a mode of Recite, reached from its header.
   const lang = useLang()
@@ -598,13 +618,14 @@ function ShellInner() {
   const [mini, setMini] = useState(now)
   if (now && docked && mini !== now) setMini(now)
   useEffect(() => publishChrome(!barred), [barred])
+  const [tight, setTight] = useTight(!!now && docked && !native, location.hash)
   useEffect(installTaste, [])
   // The page's own first-frame ground (index.html #boot) steps aside once the app is drawn; the opening lies over both.
   useLayoutEffect(() => document.getElementById('boot')?.remove(), [])
   useEffect(installFeel, [])
 
   return (
-    <div className={`v2 shell${docked ? ' docked' : ''}${onPage ? ' on-page' : ''}${barred ? '' : ' no-bar'}${now && docked ? ' has-mini' : ''}`}>
+    <div className={`v2 shell${docked ? ' docked' : ''}${onPage ? ' on-page' : ''}${barred ? '' : ' no-bar'}${now && docked ? ' has-mini' : ''}${tight ? ' tight' : ''}`}>
       <main className="sh-main" key={lang} lang={lang}>
         {route.name === 'home' && (
           <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} player={player} open={route.open} />
@@ -656,6 +677,26 @@ function ShellInner() {
           </button>
           <MiniEdge />
         </Glass>
+      )}
+
+      {/* Scrolled down with a recitation on: the bar is its open tab's icon, the mini player and search. The icon opens the bar again. */}
+      {mini && !native && !onPage && (
+        <>
+          <Glass radius={999} className="sh-round sh-round-tab">
+            <button className="press" onClick={() => setTight(false)} aria-label="Show the tabs">
+              {tabs[active].face ?? (
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={tabs[active].d} />
+                </svg>
+              )}
+            </button>
+          </Glass>
+          <Glass radius={999} className="sh-round sh-round-find">
+            <a className="press" href="#/2/search" aria-label="Search">
+              <SearchIcon />
+            </a>
+          </Glass>
+        </>
       )}
 
       {/* Kept mounted so the lens can glide to the tab just tapped while the bar slides away, and back again. A native wrapper draws its own glass dock instead. */}

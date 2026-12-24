@@ -1,0 +1,31 @@
+# The final list (owner, 23 December 2026, night)
+
+In his order. Tick a line only with a proof (a check, a picture, or a person who tried it). `master` still moves only on his word.
+
+## A. Bugs and features
+- [ ] A gold (green) square stands behind the archive's rings on Listen, Makkah and Madinah.
+- [ ] Taraweeh archive: the grid of every year repeats what the slider does. Use the room for something useful.
+- [ ] Bottom bar: scrolled down, the playing surah shrinks into the bar between Home and Search; Home brings the full bar back. Ours, not a copy of his sample.
+- [ ] Player, full screen: the Makkah and Madinah scenes there too; a three-dot menu; a list to switch surah and choose what plays next.
+- [ ] No JSON file for a backup. (Sign-in replaces it.)
+- [ ] Remove the accents gold, emerald, sapphire, rose. Later, perhaps.
+- [ ] Languages: English and Arabic only. Urdu, French and Hindi come back in a later update; a reader who had one must not be left broken.
+
+## B. The nine steps
+1. Finish what waits. 2. New-user testers. 3. Press everything. 4. Design pass. 5. Recite and Hifz accuracy.
+6. Missing surahs. 7. Break it on purpose. 8. Speed. 9. Safety and code review. (`LAUNCH_AUDIT.md`)
+
+## C. Store preparation
+Secrets, debug logs, endpoints, unused files, offline and errors; ids, versions, icons, splash, permissions and their
+wording, signing (Android upload key kept safe; iOS certificate and profile).
+
+## D. Testers, at least ten rounds
+Every kind of device (iPhone 17 Pro Max, iPhone Duo, flip phones and the rest). Each round: testers report and give a grade, the faults
+are mended, and the next round begins. Until nothing is blocked, slow or in error.
+
+## E. After that
+- [ ] Sign in with Google (Play) and with Apple (App Store), so progress is kept. Email too, as agreed before.
+- [ ] Android: the features the web version could not have.
+- [ ] iPhone: Apple's own Liquid Glass, not the web imitation: the bottom bar, the Makkah/Madinah/Studio/Al Mau'iza pill, the
+  theme, search and settings pill, the Mushaf's bars and buttons, surah selection, sliders. Apple's own motion and haptics.
+- [ ] Vibration on both.

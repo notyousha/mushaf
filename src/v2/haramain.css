@@ -779,7 +779,7 @@ a:hover > .hr-arch img {
 
 /* ——— Profile ——— */
 /* The same light over the head of every page of a city or the studio. The mark's page keeps its plain ground. */
-.hr[data-city]:not([data-mark])::before {
+.hr[data-city]:not([data-mark], .rg-lib)::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;

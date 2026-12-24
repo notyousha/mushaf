@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { haptic, hapticsOn, setHaptics } from '../../native/shell'
 import type { Reciter } from '../../catalog/types'
 import { TRANSLATIONS } from '../../mushaf/translations'
-import { ACCENTS, GLASSES, setAccent, setGlassHue, useAccent, useGlassHue } from '../accent'
+import { GLASSES, setGlassHue, useGlassHue } from '../accent'
 import { PANELS, showPanel, useHiddenPanels } from '../homePanels'
 import { useGlass } from '../glass'
 import { setDailyGoal, usePractice } from '../practice'
@@ -51,7 +51,6 @@ function Switch({ label, on, onChange }: { label: string; on: boolean; onChange:
 export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
   const lang = useLang()
   const theme = useThemePref()
-  const accent = useAccent()
   const { mode, setMode } = useGlass()
   const photos = usePhotos()
   const tilt = useTiltSetting()
@@ -105,19 +104,6 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
 
       <Group title={t('Colours')}>
         <Seg label={t('Theme')} value={theme} options={[['auto', t('Automatic')], ['light', t('Light')], ['dark', t('Dark')]] as const} onPick={setThemePref} />
-        <div className="st-row">
-          <span className="st-label" id="st-accent">
-            {t('Accent')}
-          </span>
-          <div className="st-dots" role="radiogroup" aria-labelledby="st-accent">
-            {ACCENTS.map((a) => (
-              <button key={a.id} role="radio" aria-checked={accent === a.id} onClick={() => setAccent(a.id)}>
-                <i style={{ background: a.dot }} />
-                {t(a.label)}
-              </button>
-            ))}
-          </div>
-        </div>
         <div className="st-row">
           <span className="st-label" id="st-paper">
             {t('Mushaf page')}
@@ -215,6 +201,9 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
           <span className="st-label">{t('Open the current app')}</span>
           <span aria-hidden="true">›</span>
         </a>
+        <p className="st-row st-note">
+          Recordings of the prayers are from <a href="https://haramain.info/">Haramain Recordings</a> (haramain.info) and its YouTube channel; the audio streams from Quran.com's QuranicAudio. Live video is from the Saudi Broadcasting Authority (SBA).
+        </p>
         <details className="st-row st-credits">
           <summary>{t('Photo credits')}</summary>
           <p className="st-note">

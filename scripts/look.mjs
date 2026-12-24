@@ -79,6 +79,38 @@ for (const scheme of ['light', 'dark'])
     await shot('player')
   })
 
+// The bar drawing itself in under a recitation, the archive's rings and its surahs, and the player's list.
+for (const scheme of ['light', 'dark'])
+  await open(`bar-${scheme}`, 393, 852, scheme, {}, async (page, go, shot) => {
+    await go('#/2/library/makkah', 2500)
+    await shot('rings')
+    await page.locator('.fd-ones').scrollIntoViewIfNeeded()
+    await shot('ones')
+    await go('#/2/ramadan/makkah/1440', 2000)
+    await page.locator('.fd-go').click()
+    await wait(2500)
+    await go('#/2/library/studio', 2000)
+    await shot('open')
+    await page.mouse.wheel(0, 700)
+    await wait(150)
+    await shot('way')
+    await wait(900)
+    await shot('tight')
+    await page.getByRole('button', { name: 'Show the tabs' }).click()
+    await wait(800)
+    await shot('again')
+    await go('#/2/player')
+    await page.getByRole('button', { name: 'Surahs and what plays next' }).click()
+    await wait(700)
+    await page.getByRole('button', { name: /^Play .* next$/ }).nth(3).click()
+    await wait(300)
+    await shot('list')
+    await go('#/2/me')
+    await shot('me')
+    await go('#/2/settings')
+    await shot('settings')
+  })
+
 // Every vibration asked for while the real controls are dragged and pressed.
 await open('haptic', 393, 852, 'light', {}, async (page, go, shot) => {
   await page.evaluate(() => {

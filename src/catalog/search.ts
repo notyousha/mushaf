@@ -1,5 +1,7 @@
 import type { SurahView } from './types'
 
+type Named = Pick<SurahView, 'surah' | 'name' | 'nameEn' | 'translation' | 'ayahs'>
+
 /**
  * Finding a surah by name, in either script, however it is spelled.
  *
@@ -99,12 +101,12 @@ const asciiDigits = (s: string) =>
  * The ayah must exist in that surah.
  */
 export function parseReference(
-  surahs: SurahView[],
+  surahs: Named[],
   query: string,
 ): { surah: number; ayah: number } | null {
   const q = asciiDigits(query.trim())
   const num = /^(\d{1,3})\s*[:.\-،/]\s*(\d{1,3})$/.exec(q)
-  let surah: SurahView | undefined
+  let surah: Named | undefined
   let ayah: number
   if (num) {
     surah = surahs.find((s) => s.surah === Number(num[1]))
@@ -119,7 +121,7 @@ export function parseReference(
   return { surah: surah.surah, ayah }
 }
 
-export function searchSurahs(surahs: SurahView[], query: string): SurahView[] {
+export function searchSurahs<T extends Named>(surahs: T[], query: string): T[] {
   const q = asciiDigits(query.trim())
   if (!q) return surahs
 

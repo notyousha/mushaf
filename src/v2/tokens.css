@@ -221,12 +221,6 @@ html[data-v2-theme='light'] :where(.v2) :focus-visible {
 }
 
 /* The accent a reader picks in Settings (accent.ts); gold is the default above. Each is AA on its theme's background. */
-html[data-v2-accent='emerald'] .v2 { --accent: #8fd3b0; --on-accent: #0c1a13; }
-html[data-v2-accent='sapphire'] .v2 { --accent: #a9c4f5; --on-accent: #0d1524; }
-html[data-v2-accent='rose'] .v2 { --accent: #eeb3bf; --on-accent: #241014; }
-html[data-v2-theme='light'][data-v2-accent='emerald'] .v2 { --accent: #1c6a47; --on-accent: #ffffff; }
-html[data-v2-theme='light'][data-v2-accent='sapphire'] .v2 { --accent: #27509b; --on-accent: #ffffff; }
-html[data-v2-theme='light'][data-v2-accent='rose'] .v2 { --accent: #97324a; --on-accent: #ffffff; }
 
 /* Arabic menus are set in Cairo throughout (owner, 23 December), and Urdu ones with it. */
 html:is([data-v2-lang='ar'], [data-v2-lang='ur']) .v2 {

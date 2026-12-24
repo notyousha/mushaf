@@ -1319,6 +1319,28 @@ a.h-count {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.fd-one {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 116px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--bg-raised);
+  border: 1px solid var(--rule);
+  scroll-snap-align: start;
+}
+.fd-one b {
+  font: 600 21px/1.6 var(--font-ui);
+}
+.fd-one span {
+  font-size: 13px;
+}
+.fd-one span + span {
+  font-size: 12px;
+  color: var(--ink-sub);
+}
 .fd-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
@@ -3903,5 +3925,100 @@ html[data-v2-theme='light'] .sh-sheet.g {
     grid-area: 4 / 2;
     width: 100%;
     max-width: 564px;
+  }
+}
+
+/* The list of what plays next: the surah, and the button that puts it next. */
+.pl-q {
+  display: flex;
+  align-items: center;
+}
+.pl-queue .pl-q-next {
+  flex: none;
+  width: 44px;
+  justify-content: center;
+  border: 0;
+  color: var(--ink-2);
+  font: 600 18px var(--font-ui);
+}
+.pl-queue [aria-current],
+.pl-queue .pl-q-next[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+/* The bar drawn in: the open tab, the mini player and search on one line. */
+.sh-round {
+  display: none;
+}
+@media (max-width: 640px) and (max-aspect-ratio: 3/5) {
+  .sh-round {
+    display: block;
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom) + 14px);
+    width: var(--mini-h);
+    height: var(--mini-h);
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.6);
+    transition:
+      transform 420ms var(--spring-move),
+      opacity 180ms ease,
+      visibility 0s 200ms;
+  }
+  .sh-round-tab {
+    left: 12px;
+  }
+  .sh-round-find {
+    right: 12px;
+  }
+  .sh-round :is(a, button) {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: var(--ink);
+  }
+  .shell.tight .sh-round {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .shell.tight .sh-dock {
+    transform: translateY(24px) scale(0.92);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 300ms ease-out,
+      opacity 160ms ease,
+      visibility 0s 180ms;
+  }
+  .sh-mini {
+    transition:
+      translate 575ms var(--spring-sheet),
+      bottom 420ms var(--spring-move),
+      left 420ms var(--spring-move),
+      right 420ms var(--spring-move);
+  }
+  .shell.tight .sh-mini {
+    bottom: calc(env(safe-area-inset-bottom) + 14px);
+    left: calc(20px + var(--mini-h));
+    right: calc(20px + var(--mini-h));
+  }
+  .shell.docked.has-mini.tight::after {
+    height: calc(env(safe-area-inset-bottom) + 60px + var(--mini-h));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-round,
+  .shell .sh-mini,
+  .shell.tight .sh-dock {
+    transition-duration: 1ms;
   }
 }

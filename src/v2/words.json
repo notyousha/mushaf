@@ -2572,5 +2572,32 @@
  ],
  "{n} words not heard": [
   "{n} كلمة لم تُسمع"
+ ],
+ "One surah, every Ramadan": [
+  "سورة واحدة في كل رمضان"
+ ],
+ "Surah name or number": [
+  "اسم السورة أو رقمها"
+ ],
+ "No surah found. Try its number.": [
+  "لم نجد السورة. جرّب رقمها."
+ ],
+ "Show the tabs": [
+  "إظهار علامات التبويب"
+ ],
+ "Surahs and what plays next": [
+  "السور وما يُشغَّل بعد ذلك"
+ ],
+ "Play next": [
+  "التالي في التشغيل"
+ ],
+ "Tap a surah to play it now, or + to play it next.": [
+  "اضغط سورة لتشغيلها الآن، أو + لتشغيلها بعد الحالية."
+ ],
+ "Recordings of the prayers are from": [
+  "تسجيلات الصلوات من"
+ ],
+ "(haramain.info) and its YouTube channel; the audio streams from Quran.com's QuranicAudio. Live video is from the Saudi Broadcasting Authority (SBA).": [
+  "(haramain.info) وقناتها على يوتيوب؛ والصوت من QuranicAudio التابع لـ Quran.com. البث المباشر من هيئة الإذاعة والتلفزيون السعودية (SBA)."
  ]
 }

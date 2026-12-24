@@ -5,6 +5,8 @@ import { haptic } from '../../native/shell'
 import { PLACES, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, type Layout, type Timings } from '../../mushaf/data'
+import { buildView, surahMeta } from '../../catalog/load'
+import { searchSurahs } from '../../catalog/search'
 import { cancelDownload, removeDownload, startDownload, useDownload } from '../downloads'
 import { Glass } from '../glass'
 import { profileOf } from '../haramain'
@@ -237,7 +239,6 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
     if (to) void player.play(now.reciter, to.surah)
     return !!to
   })
-  const upNext = now.reciter.surahs.filter((x) => x.url && x.surah > now.view.surah).slice(0, 12)
   const dragA = drag !== null && verses ? ayahAt(verses, drag * 1000) : 0
   const dragText = dragA && layout ? ayahsOfSurah(layout, now.view.surah).find((x) => x.ayah === dragA)?.text : null
   return (
@@ -360,9 +361,6 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
         ) : (
           <span />
         )}
-        <button className="press" onClick={() => setQueue(true)} disabled={!upNext.length} aria-label={upNext.length ? `Up next: ${upNext.length} surahs` : 'Nothing after this surah'}>
-          Up next
-        </button>
         <button
           className={`press${player.loop || rep ? ' on' : ''}`}
           onClick={repeatNext}
@@ -377,32 +375,61 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           )}
           {sleepLabel(player.sleep)}
         </button>
+        {!isPrayer(now.reciter.id) && (
+          <button className={`press${player.asked.length ? ' on' : ''}`} onClick={() => setQueue(true)} aria-label="Surahs and what plays next">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.9" />
+              <circle cx="12" cy="12" r="1.9" />
+              <circle cx="19" cy="12" r="1.9" />
+            </svg>
+          </button>
+        )}
       </Glass>
       {voices && <Voices now={now} reciters={reciters} ayah={cur} onClose={() => setVoices(false)} onPick={(r, at) => void player.play(r, now.view.surah, at)} />}
-      {queue && (
-        <Sheet label="Up next" onClose={() => setQueue(false)}>
-          <h2 className="h-h2">Up next</h2>
-          <p className="h-sub">{place ? (now.view.voiceEn ?? now.reciter.nameEn) : now.reciter.nameEn}, in order</p>
-          <ol className="pl-queue">
-            {upNext.map((x) => (
-              <li key={x.surah}>
-                <button
-                  className="press"
-                  onClick={() => {
-                    setQueue(false)
-                    void player.play(now.reciter, x.surah)
-                  }}
-                >
-                  <span className="pl-queue-n">{x.surah}</span>
-                  <b>{meta(x.surah).nameEn}</b>
-                  {x.voiceEn && place ? <span>{x.voiceEn}</span> : null}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </Sheet>
-      )}
+      {queue && <Queue player={player} place={!!place} onClose={() => setQueue(false)} />}
     </div>
+  )
+}
+
+/** Every surah of this recording: a tap plays it, the button beside it puts it next. */
+function Queue({ player, place, onClose }: { player: Player; place: boolean; onClose: () => void }) {
+  const now = player.now!
+  const { asked, setAsked } = player
+  const [q, setQ] = useState('')
+  const has = searchSurahs(buildView(now.reciter, surahMeta).filter((v) => v.released), q)
+  const row = (x: (typeof has)[number]) => {
+    const { nameEn } = x
+    const at = asked.indexOf(x.surah)
+    const on = x.surah === now.view.surah
+    return (
+      <li key={x.surah} className="pl-q">
+        <button
+          className="press"
+          aria-current={on || undefined}
+          onClick={() => {
+            onClose()
+            if (!on) void player.play(now.reciter, x.surah)
+          }}
+        >
+          <span className="pl-queue-n">{x.surah}</span>
+          <b>{nameEn}</b>
+          {on ? <span>Playing</span> : x.voiceEn && place ? <span>{x.voiceEn}</span> : null}
+        </button>
+        {!on && (
+          <button className="pl-q-next press" aria-pressed={at >= 0} aria-label={at >= 0 ? `Take ${nameEn} off the list` : `Play ${nameEn} next`} onClick={() => setAsked(at >= 0 ? asked.filter((n) => n !== x.surah) : [...asked, x.surah])}>
+            {at >= 0 ? at + 1 : '+'}
+          </button>
+        )}
+      </li>
+    )
+  }
+  return (
+    <Sheet label="Surahs and what plays next" onClose={onClose}>
+      <h2 className="h-h2">Play next</h2>
+      <p className="h-sub">{asked.length ? `${asked.map((n) => meta(n).nameEn).join(', then ')}` : 'Tap a surah to play it now, or + to play it next.'}</p>
+      <input className="sh-input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Surah name or number" aria-label="Surah name or number" />
+      <ol className="pl-queue">{has.map(row)}</ol>
+    </Sheet>
   )
 }
 
