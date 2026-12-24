@@ -1,6 +1,6 @@
 import type { Heard } from './listen'
 import { STRIDE, body, buildWorld, rng } from './sceneGeometry'
-import { MID, SIZE, buildMark, markBody, type Place } from './mark'
+import { MID, SIZE, buildMark, markBody, wound, type Place } from './mark'
 
 /*
  * The live scene behind Home, the Haramain pages and the player's art: points of light over solid bodies, in
@@ -30,9 +30,9 @@ float wv=(sin(length(p.xz)*2.1-uT*1.9)*.5+.5)*fl; p.y+=wv*uLvl*.16*(1.-uOn);
 float ht=past((length(p.xz-vec2(0.,uCz))-1.9)*3.1+uHo)*fl*uOn; p.y+=ht*.3;
 if(du>.5)p+=vec3(sin(uT*.13+d*40.),sin(uT*.11+d*20.)*.6,cos(uT*.12+d*30.))*.35;
 float q=clamp(length(p.xz)/12.,0.,1.),i=ez(clamp((uI-q*.62-d*.05)/.33,0.,1.)),spark=0.;
-// The mark's first moments: the Quran opens on its spine, then the ribbon is drawn round it from the foot up both sides.
+// The mark's first moments: the Quran opens on its spine, then the ribbon is laid round it, left to right.
 if(uWr<1.&&gA.w>.5&&abs(gA.x-1.)<.1){if(gA.w<1.5){float a=(1.-uBk)*1.5,s=abs(p.x);p.x*=cos(a);p.z+=s*sin(a);i=smoothstep(0.,1.,uI*7.-d*.8);}
-else{float t=abs(atan(p.x,${MID.toFixed(2)}-p.y))/3.1416;i=step(t,uWr);spark=i*smoothstep(.09,0.,uWr-t);}}
+else{float t=fract(atan(-p.x,${MID.toFixed(2)}-p.y)/6.2832);i=step(t,uWr);spark=i*smoothstep(.09,0.,uWr-t);}}
 p=mix(vec3(p.x*.9,p.y-.7,p.z*.9),p,i);
 float up=p.y;if(uMir>0.)p.y=-p.y;vec4 v=uV*vec4(p,1.),c=mix(cA,cB,e);c.a+=spark; gl_Position=uP*v;
 vec4 gg=e<.5?gA:gB; float sz=gg.x>.5&&gg.x<1.5&&gg.z>0.?gg.z:1.;
@@ -67,7 +67,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-varying float s,h,m;varying vec3 q;uniform float uA,uDay,uGrow,uTop,uWr,uMir,uT;uniform vec3 uC;void main(){if(m>4.5&&uWr<1.&&abs(atan(q.x,${MID.toFixed(2)}-q.y))/3.1416>uWr)discard;if(uGrow<1.&&fract(sin(dot(floor(q*34.+.37),vec3(12.99,78.23,37.72)))*4375.85)>=uGrow*1.7-.7*clamp(h/uTop,0.,1.))discard;vec3 k=m<.5?uC:m<1.5?mix(vec3(.5,.54,.55),vec3(.99,.98,.94),uDay):mix(vec3(.05,.05,.045),vec3(.86,.76,.64),uDay);if(m>2.5)k=mix(vec3(.13,.15,.21),vec3(.99,.97,.93),uDay);if(m>3.5)k=mix(vec3(.05,.058,.085),vec3(.9,.84,.75),uDay);vec3 c=k*(.55+.45*s)*(m<.5?.8+.12*h:1.);if(m>4.5)c=mix(mix(vec3(.41,.27,.1),vec3(.71,.56,.32),min(1.,s/.47)),mix(vec3(.9,.78,.53),vec3(.99,.91,.73),max(0.,s-.8)/.2),smoothstep(.4,.85,s));float a=uA;if(uMir>0.)a*=uMir*max(0.,1.-h/2.4)*(.65+.35*sin(h*26.+q.x*2.+uT*1.7));gl_FragColor=vec4(c*a,a);}`
+varying float s,h,m;varying vec3 q;uniform float uA,uDay,uGrow,uTop,uSw,uMir,uT;uniform vec3 uC;void main(){if(uGrow<1.&&fract(sin(dot(floor(q*34.+.37),vec3(12.99,78.23,37.72)))*4375.85)>=uGrow*1.7-.7*clamp(h/uTop,0.,1.))discard;vec3 k=m<.5?uC:m<1.5?mix(vec3(.5,.54,.55),vec3(.99,.98,.94),uDay):mix(vec3(.05,.05,.045),vec3(.86,.76,.64),uDay);if(m>2.5)k=mix(vec3(.13,.15,.21),vec3(.99,.97,.93),uDay);if(m>3.5)k=mix(vec3(.05,.058,.085),vec3(.9,.84,.75),uDay);vec3 c=k*(.55+.45*s)*(m<.5?.8+.12*h:1.);if(m>4.5)c=mix(mix(vec3(.41,.27,.1),vec3(.71,.56,.32),min(1.,s/.47)),mix(vec3(.9,.78,.53),vec3(.99,.91,.73),max(0.,s-.8)/.2),smoothstep(.4,.85,s))+vec3(.6,.55,.42)*exp(-pow(abs(q.x+(q.y-2.)*.42-uSw)*2.,2.));float a=uA;if(uMir>0.)a*=uMir*max(0.,1.-h/2.4)*(.65+.35*sin(h*26.+q.x*2.+uT*1.7));gl_FragColor=vec4(c*a,a);}`
 
 type Look = { d: number; at: [number, number, number]; sx: number; sy: number; py: number; pit: number; yaw: number }
 /** Distance, what is looked at, and how far the picture sits from the centre: aside on a wide screen, up on a phone. */
@@ -170,7 +170,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const mesh = program(MV, MF)
   const names = (p: WebGLProgram, list: string) => Object.fromEntries(list.split(' ').map((n) => [n, gl.getUniformLocation(p, n)]))
   const U = names(points, 'uH uB uHo uS uOn uCz uTurn uDim uNear uP uV uT uM uI uPR uK uDay uOpen uLvl uBk uWr uMir uGo')
-  const MU = names(mesh, 'uP uV uA uC uDay uGrow uTop uWr uMir uT')
+  const MU = names(mesh, 'uP uV uA uC uDay uGrow uTop uSw uMir uT')
 
   const buffer = (d: Float32Array) => {
     const b = gl.createBuffer()!
@@ -206,6 +206,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   let held = false
   let back = false
   let intro = opts.still ? 1 : 0
+  /** The ribbon lies where it belongs; until then its body is sent again for every picture. */
+  let settled = opts.still
   // The mark's flight to the header's logo (1.6 s).
   let flight = 1
   let corner = [0, 0, 0]
@@ -222,7 +224,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     flight = 0
   }
   // The Quran opens slowly once, when the app does; coming back to Home it is quicker.
-  const opening = opts.world !== 'mz' ? 2.8 : opened ? 1.8 : 4.2
+  const opening = opts.world !== 'mz' ? 2.8 : opened ? 2.6 : 5.4
   if (opts.world === 'mz') opened = true
   let time = opts.still ? 2 : 0
   let open = opts.still ? 1 : 0
@@ -422,11 +424,13 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const part = (k: number, a: number, b: number) => ease(Math.max(0, Math.min(1, (k - a) / (b - a))))
     const gathered = part(intro, 0.3, 1)
     const show: [Place, number][] = from === to ? [[to, 1]] : [[from, 1 - part(morph, 0, 0.45)], [to, part(morph, 0.5, 1)]]
-    // On the mark the book opens first, then the ribbon goes round it.
-    const book = part(intro, 0.1, 0.52)
-    const wrap = part(intro, 0.46, 0.94)
+    // On the mark the book opens first, then the ribbon goes round it, then one light passes over the gold.
+    const book = part(intro, 0.06, 0.36)
+    const lay = Math.max(0, Math.min(1, (intro - 0.24) / 0.6))
+    const wrap = wound(lay)
+    const shine = -4.4 + 8.8 * part(intro, 0.82, 1)
     const water = from === to ? (to === 'mz' ? 1 : 0) : from === 'mz' ? 1 - part(morph, 0, 0.45) : to === 'mz' ? part(morph, 0.6, 1) : 0
-    gl.uniform1f(MU.uWr, wrap)
+    gl.uniform1f(MU.uSw, shine)
     gl.uniform1f(MU.uT, time)
     for (const [n, k] of show) {
       const al = fade * FILL[n][day ? 3 : 2]
@@ -439,6 +443,10 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       gl.uniform1f(MU.uA, al)
       gl.uniform3fv(MU.uC, FILL[n][day ? 1 : 0])
       gl.bindBuffer(gl.ARRAY_BUFFER, s.solid)
+      if (n === 'mz' && !settled) {
+        gl.bufferData(gl.ARRAY_BUFFER, markBody(lay, time), gl.DYNAMIC_DRAW)
+        settled = lay === 1
+      }
       attr(mesh, 'aP', 3, 4, 0)
       attr(mesh, 'aS', 1, 4, 3)
       gl.uniform1f(MU.uMir, 0)

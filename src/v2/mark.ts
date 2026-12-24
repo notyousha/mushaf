@@ -159,17 +159,102 @@ export function buildMark(density = 1): { data: Float32Array; count: number } {
   return { data, count }
 }
 
-/** The ribbon as a body: triangles of x, y, z and light, in material 5, the logo's gold (scene.ts). */
-export function markBody(): number[] {
-  const out: number[] = []
-  const ACROSS = [0, 0.36, 0.64, 1]
-  RIBBON.forEach((seg, n) => {
-    const m = seg.length / 8
-    const at = (i: number, j: number) => {
-      const [x, y, z] = onRibbon(n, i / (m - 1), ACROSS[j])
-      return [x * SIZE, y * SIZE + MID, z * SIZE, 50 + Math.min(0.99, seg[i * 8 + 4 + j] / 1000)]
+const ACROSS = [0, 0.36, 0.64, 1]
+type Rung = { s: number; mid: number[]; p: number[]; light: number[] }
+/** The ribbon as one stroke: from the spine's foot up the left side, over both arches, down the right and back. `s` is how far along. */
+const STROKE: Rung[] = []
+RIBBON.forEach((seg, n) => {
+  const m = seg.length / 8
+  for (let i = 0; i < m; i++) {
+    const p = ACROSS.flatMap((c) => {
+      const [x, y, z] = onRibbon(n, i / (m - 1), c)
+      return [x * SIZE, y * SIZE + MID, z * SIZE]
+    })
+    const mid = [0, 1, 2].map((k) => (p[k] + p[9 + k]) / 2)
+    const last = STROKE[STROKE.length - 1]
+    STROKE.push({ s: last ? last.s + Math.hypot(mid[0] - last.mid[0], mid[1] - last.mid[1]) : 0, mid, p, light: ACROSS.map((_, j) => Math.min(0.99, seg[i * 8 + 4 + j] / 1000)) })
+  }
+})
+const LONG = STROKE[STROKE.length - 1].s
+/** Its middle line, smoothed, for where the end being laid is and which way it heads. */
+const LINE = Array.from({ length: 201 }, (_, i) => {
+  let [w, x, y, z] = [0, 0, 0, 0]
+  for (const r of STROKE) {
+    const g = Math.exp(-(((r.s - (i / 200) * LONG) / 0.29) ** 2))
+    w += g
+    x += g * r.mid[0]
+    y += g * r.mid[1]
+    z += g * r.mid[2]
+  }
+  return [x / w, y / w, z / w]
+})
+const lineAt = (s: number) => {
+  const u = Math.max(0, Math.min(1, s / LONG)) * 200
+  const i = Math.min(199, Math.floor(u))
+  return LINE[i].map((v, k) => lerp(v, LINE[i + 1][k], u - i))
+}
+/** How far the ribbon is laid when `k` (0 to 1) of its time has gone: it flies in from outside the picture first. */
+const laid = (k: number) => lerp(-8.2, LONG + 1, lerp(k, k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k), 0.62))
+/** The same as a share of the way round, from the foot up the left side, for the lights along it (scene.ts). */
+export function wound(k: number) {
+  const f = laid(k) - 0.9
+  if (f <= 0 || k >= 1) return k >= 1 ? 1 : 0
+  const [x, y] = lineAt(f)
+  const a = Math.atan2(-x, MID - y) / (2 * Math.PI)
+  return f > LONG * 0.97 ? 1 : f < LONG * 0.03 ? Math.max(0, a) : a < 0 ? a + 1 : a
+}
+
+const BODY = new Float32Array((STROKE.length - 1) * 3 * 6 * 4)
+/**
+ * The ribbon as a body: triangles of x, y, z and light, in material 5, the logo's gold (scene.ts). While `k` is under 1
+ * what is not laid yet flies loose from the end that is, waving, as in the logo's film (mauiza-reveal/film.js).
+ */
+export function markBody(k = 1, time = 0): Float32Array {
+  const f = k < 1 ? laid(k) : LONG + 9
+  const from = lineAt(f)
+  const [p, q] = [lineAt(Math.max(0, Math.min(LONG, f)) - 0.14), lineAt(Math.max(0, Math.min(LONG, f)) + 0.14)]
+  const unit = (v: number[]) => v.map((x) => x / (Math.hypot(...v) || 1))
+  const way = unit(q.map((v, i) => v - p[i]))
+  const turn = lerp(-2.5, 0.75, ease(-0.1, 1, Math.max(0, Math.min(1, f / LONG))))
+  const out = unit([Math.cos(turn) * 0.8, Math.sin(turn) * 0.8 + 0.25, 0.3])
+  const side = unit([-out[1], out[0], 0])
+  const deep = [out[1] * side[2] - out[2] * side[1], out[2] * side[0] - out[0] * side[2], out[0] * side[1] - out[1] * side[0]]
+  const now = STROKE.map((r) => {
+    const u = r.s - f
+    const loose = ease(-1, 0.12, u)
+    if (!loose) return r
+    const up = Math.max(u, 0)
+    const g = u < 0 ? u : 0.9 * (1 - Math.exp(-up / 0.9))
+    const h = up - Math.max(0, g)
+    const wave = ease(0, 2.7, up)
+    const tw = up / 1.87 - time * 1.5 + 0.6
+    const sway = wave * 0.57 * Math.sin(up / 1.27 - time * 3.2)
+    const mid = from.map((v, i) => v + way[i] * g + out[i] * h + side[i] * sway + (i === 2 ? wave * 0.45 * Math.cos(up / 1.57 - time * 2.6) + 0.21 * ease(-0.6, 0.6, u) : 0))
+    return {
+      p: r.p.map((v, i) => lerp(v, mid[i % 3] + (side[i % 3] * Math.cos(tw) + deep[i % 3] * Math.sin(tw)) * 0.35 * (1 - 2 * ACROSS[Math.floor(i / 3)]), loose)),
+      light: r.light.map((v, j) => lerp(v, 0.55 + 0.4 * Math.sin(tw * 1.6 + up + j * 0.35), loose)),
     }
-    for (let i = 0; i + 1 < m; i++) for (let j = 0; j < 3; j++) out.push(...at(i, j), ...at(i + 1, j), ...at(i, j + 1), ...at(i, j + 1), ...at(i + 1, j), ...at(i + 1, j + 1))
   })
-  return out
+  const m = STROKE.length / RIBBON.length
+  let o = 0
+  const put = (i: number, j: number) => {
+    const { p, light } = now[i]
+    BODY[o++] = p[j * 3]
+    BODY[o++] = p[j * 3 + 1]
+    BODY[o++] = p[j * 3 + 2]
+    BODY[o++] = 50 + light[j]
+  }
+  for (let i = 0; i + 1 < STROKE.length; i++) {
+    // Two lengths fold over each other where they meet; only in the loose part does one run on into the next.
+    const next = i % m === m - 1 && STROKE[i].s - f < 0.12 ? i : i + 1
+    for (let j = 0; j < 3; j++) {
+      put(i, j)
+      put(next, j)
+      put(i, j + 1)
+      put(i, j + 1)
+      put(next, j)
+      put(next, j + 1)
+    }
+  }
+  return BODY
 }

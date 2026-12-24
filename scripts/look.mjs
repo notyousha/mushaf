@@ -131,9 +131,9 @@ for (const [who, w, h, scheme] of [['mark-dark', 393, 852, 'dark'], ['mark-light
   await open(who, w, h, scheme, {}, async (page, go, shot) => {
     const door = (d) => page.locator(`.hs-door[data-door=${d}]`)
     await door('rd').waitFor()
-    for (const n of [1, 2, 3, 4, 5]) {
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
       await shot('open' + n)
-      await wait(500)
+      await wait(350)
     }
     await wait(7000)
     await shot('0')
