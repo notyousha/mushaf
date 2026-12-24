@@ -16,6 +16,7 @@ import { setTilt, useTiltSetting } from '../tilt'
 import { LANGS2, setLang, t, useLang } from '../words'
 import { setPhotos, usePhotos } from './Find'
 import { useCity } from './Haramain'
+import { inAndroidApp, reminderAt, setReminder } from '../../native/android'
 import { Back } from './common'
 import { Downloads, Group, OfflineReading, Seg } from './settingsParts'
 import '../settings.css'
@@ -157,6 +158,8 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         <Seg label={t('Daily goal, pages recited')} value={goal} options={[[0, t('Off')], [1, '1'], [2, '2'], [5, '5']] as const} onPick={setDailyGoal} />
       </Group>
 
+      {inAndroidApp && <Reminder />}
+
       <Group title={t('Sounds and vibration')}>
         <Switch
           label={t('Opening, button and mistake sounds')}
@@ -221,5 +224,38 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         </details>
       </Group>
     </div>
+  )
+}
+
+/** In the Android app only: its own notification, once a day. */
+function Reminder() {
+  const [at, setAt] = useState(reminderAt)
+  const two = (n: number) => String(n).padStart(2, '0')
+  const [time, setTime] = useState(at === null ? '20:00' : `${two(Math.floor(at / 60))}:${two(at % 60)}`)
+  const minute = () => {
+    const [h, m] = time.split(':').map(Number)
+    return h * 60 + m
+  }
+  const put = (to: number | null) => {
+    setAt(to)
+    setReminder(to)
+  }
+  return (
+    <Group title={t('Daily reminder')}>
+      <div className="st-row st-line">
+        <span className="st-label">{t('A notification at this time every day')}</span>
+        <input className="st-select" type="time" required value={time} onChange={(e) => e.target.value && setTime(e.target.value)} aria-label={t('Time of the reminder')} />
+      </div>
+      <div className="st-row st-line">
+        <button className="sh-link press" onClick={() => put(minute())} disabled={at === minute()}>
+          {at === minute() ? t('Reminder set') : t('Set the reminder')}
+        </button>
+        {at !== null && (
+          <button className="sh-link press" onClick={() => put(null)}>
+            {t('Turn it off')}
+          </button>
+        )}
+      </div>
+    </Group>
   )
 }

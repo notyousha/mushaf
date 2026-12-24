@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="read">Read</string>
+    <string name="recite">Recite</string>
+    <string name="hifz">Hifz</string>
+    <string name="listen">Listen</string>
+    <string name="widget_about">Read, recite, memorise or listen in one tap</string>
+    <string name="reminder">Daily reminder</string>
+    <string name="remind_title">Time for your Quran</string>
+    <string name="remind_text">A page a day keeps it close.</string>
+    <string name="remind_on">Daily reminder set</string>
+    <string name="remind_off">Daily reminder off</string>
+    <string name="remind_refused">Notifications are off for Al Mau\'iza. Turn them on in the phone\'s settings.</string>
+</resources>

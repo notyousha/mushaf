@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="read">اقرأ</string>
+    <string name="recite">اتلُ</string>
+    <string name="hifz">حفظ</string>
+    <string name="listen">استمع</string>
+    <string name="widget_about">القراءة والتلاوة والحفظ والاستماع بضغطة واحدة</string>
+    <string name="reminder">تذكير يومي</string>
+    <string name="remind_title">حان وقت وردك من القرآن</string>
+    <string name="remind_text">صفحة كل يوم تبقيك قريبًا منه.</string>
+    <string name="remind_on">ضُبط التذكير اليومي</string>
+    <string name="remind_off">أُوقف التذكير اليومي</string>
+    <string name="remind_refused">الإشعارات متوقفة لتطبيق الموعظة. فعّلها من إعدادات الهاتف.</string>
+</resources>
