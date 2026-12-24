@@ -484,7 +484,7 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(transparent 48%, color-mix(in oklab, var(--glow) 62%, transparent));
+  background: linear-gradient(transparent 72%, color-mix(in oklab, var(--glow) 34%, transparent));
 }
 .hr-face img,
 .hr-arch img {
