@@ -177,7 +177,7 @@ for (const screen of SCREENS) {
         else await target.click({ timeout: 2500 })
       } catch (e) {
         const why = String(e)
-        note(screen, c, /intercepts pointer/.test(why) ? 'covered by ' + (/<[^>]{0,120}>/.exec(why.slice(why.indexOf('intercepts') - 220))?.[0] ?? '?') : /outside of the viewport|not stable/.test(why) ? 'cannot be reached' : why.split('\n')[0].slice(0, 120))
+        note(screen, c, /intercepts pointer/.test(why) ? 'covered by ' + (/<[^>]{0,120}>/.exec(why.slice(why.indexOf('intercepts') - 220))?.[0] ?? '?') : /outside of the viewport/.test(why) ? 'cannot be reached' : /not stable/.test(why) ? 'would not keep still' : why.split('\n')[0].slice(0, 120))
         same = false
         continue
       }
