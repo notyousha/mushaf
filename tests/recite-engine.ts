@@ -26,3 +26,51 @@ export async function loadEngine(): Promise<{ engine: Engine; ears: Ears }> {
   const ears = createEars(backend, reference)
   return { ears, engine: createEngine({ reference: loadReferenceIndex(reference), phrases: phrases as never, model: { manifest: tier.manifest as never, backend: ears.backend, supported: tier.supported as never } }) }
 }
+
+export type Heard = { words: number; heard: number; wrong: string[]; missed: string[]; elsewhere: number; firstWordS: number | null; computeRatio: number }
+/** A recording through the app's own follower, as fast as this machine can: what it heard of the words due, and what it called wrong. */
+export async function hear(pcm: Float32Array, passage: { surah: number; from: number; to: number }, keys: string[]): Promise<Heard> {
+  const { createFollower } = await import('../src/recite/follow')
+  const real = await loadEngine()
+  const ayah = (k: string) => Number(k.split(':')[1])
+  const due = keys.filter((k) => ayah(k) >= passage.from && ayah(k) <= passage.to)
+  const heard = new Set<string>()
+  const wrong = new Map<string, string>()
+  let at = 0
+  let first: number | null = null
+  let stray = 0
+  const f = createFollower(
+    real.engine,
+    (e) => {
+      if (e.type === 'heard' || (e.type === 'position' && e.key && e.state === 'locked')) {
+        if (!due.includes(e.key!)) stray++
+        first ??= at
+        heard.add(e.key!)
+      } else if (e.type === 'mistake') {
+        if (e.status === 'confirmed') wrong.set(e.id, `${e.kind} ${e.key}`)
+        else if (e.status === 'resolved' || e.status === 'uncertain') wrong.delete(e.id)
+      }
+    },
+    20,
+    real.ears,
+  )
+  await f.start({ surah: passage.surah, fromAyah: passage.from, toAyah: passage.to })
+  const t0 = performance.now()
+  // A second at a time, each finished before the next: nothing is dropped for being behind.
+  for (let i = 0; i < pcm.length; i += 16000) {
+    for (let j = i; j < Math.min(i + 16000, pcm.length); j += 640) f.push(pcm.slice(j, j + 640), 16000)
+    at = (i + 16000) / 16000
+    await f.idle()
+  }
+  const took = (performance.now() - t0) / 1000
+  await f.stop()
+  return {
+    words: due.length,
+    heard: due.filter((k) => heard.has(k)).length,
+    wrong: [...wrong.values()],
+    missed: due.filter((k) => !heard.has(k)),
+    elsewhere: stray,
+    firstWordS: first,
+    computeRatio: +(took / (pcm.length / 16000)).toFixed(3),
+  }
+}
