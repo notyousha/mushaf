@@ -35,7 +35,7 @@ def heard(url):
     lp, frame = emissions(x)
     proc, _ = load_model()
     ids = torch.unique_consecutive(lp.argmax(-1)).tolist()
-    return letters(proc.tokenizer.convert_tokens_to_string([proc.tokenizer.convert_ids_to_tokens(i) for i in ids if i != proc.tokenizer.pad_token_id])), len(x) / 16000
+    return letters(''.join(proc.tokenizer.convert_ids_to_tokens(i) for i in ids if i != proc.tokenizer.pad_token_id)), len(x) / 16000
 
 
 def match(said, ayahs):
@@ -57,11 +57,13 @@ def match(said, ayahs):
 if __name__ == '__main__':
     quran = json.load(open('data/quran-text.json', encoding='utf8'))
     sys.stdout.reconfigure(encoding='utf8')
+    failed = 0
     for surah, url in zip(sys.argv[1::2], sys.argv[2::2]):
         try:
             said, secs = heard(url)
         except Exception as e:  # one dead link must not hide the others' results
             print(f'HEARD {surah} FAILED {type(e).__name__}: {e} {url}', flush=True)
+            failed = 1
             continue
         ayahs = [letters(a) for a in quran[surah]]
         share, worst, extra = match(said, ayahs)
@@ -69,3 +71,4 @@ if __name__ == '__main__':
         more = f'{len(extra[0])} letters at {extra.start() / len(said):.0%}' if extra else 'none'
         print(f'HEARD {surah} {share:.1%} of text, heard/text {len(said) / sum(map(len, ayahs)):.2f}, {secs:.0f}s, weakest {worst}, extra {more}, control {other:.1%} {url}', flush=True)
         print(f'  opens: {said[:70]}\n  closes: {said[-70:]}', flush=True)
+    sys.exit(failed)
