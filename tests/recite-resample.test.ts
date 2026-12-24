@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-// @ts-expect-error the engine's own, reached by its file, to be held against
 import { Resampler } from '../node_modules/@tilawa/core/dist/runtime/audio.js'
 import { createResampler } from '../src/recite/resample'
 

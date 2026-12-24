@@ -10,6 +10,7 @@
   color: var(--ink);
   font-family: var(--font-ui);
   outline: none;
+  --paper-ink: var(--ink);
 }
 .wl-top {
   display: flex;
@@ -34,7 +35,7 @@
 }
 .wl-dots .on,
 .wl-count .on {
-  background: var(--tint);
+  background: var(--accent);
 }
 .wl-count {
   justify-content: center;
@@ -75,7 +76,8 @@
   font: 600 clamp(24px, 7vw, 32px) / 1.2 var(--font-ui);
   text-wrap: balance;
 }
-.wl p {
+/* Never the ayahs, whose type is their own. */
+.wl :where(p:not(.vs-ar)) {
   margin: 0;
   color: var(--ink-sub);
   font-size: 16px;
@@ -102,7 +104,7 @@
   }
 }
 .wl .wl-salam {
-  color: var(--tint);
+  color: var(--accent);
   font: 600 clamp(28px, 9vw, 40px) / 1.5 var(--font-ar);
 }
 .wl .wl-dua {
@@ -129,7 +131,7 @@
 }
 .wl-langs [aria-checked='true'],
 .wl-want[aria-pressed='true'] {
-  border-color: var(--tint);
+  border-color: var(--accent);
   background: color-mix(in oklab, var(--tint) 18%, transparent);
 }
 .wl-wants {
@@ -146,7 +148,7 @@
 }
 .wl-want svg {
   flex: none;
-  color: var(--tint);
+  color: var(--accent);
 }
 .wl-go {
   flex: none;
@@ -161,7 +163,7 @@
   cursor: pointer;
 }
 .wl :focus-visible {
-  outline: 2px solid var(--tint);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 .wl .ms-all {
@@ -185,7 +187,7 @@
 .wl .wl-year {
   height: 1.15em;
   overflow: hidden;
-  color: var(--tint);
+  color: var(--accent);
   font: 700 clamp(72px, 24vw, 128px) / 1.15 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
