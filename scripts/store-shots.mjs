@@ -28,9 +28,14 @@ const SHOTS = [
   ['page', 'light', 'The page as it is printed', 'الصفحة كما طُبعت', (p) => go(p, '#/2/mushaf/106', 7000)],
   ['recite', 'light', 'Recite, and the page follows (Beta)', 'اتلُ فتتبعك الصفحة (تجريبي)', async (p) => {
     await go(p, '#/2/recite/50', 5000)
-    await p.waitForFunction(() => !document.querySelector('.rd-recite')?.disabled, null, { timeout: 180000 })
-    await p.locator('.rd-recite').first().click()
-    await p.waitForFunction(() => document.querySelectorAll('.pg-page .rp-read, .pg-page .qf-w[style]').length > 14, null, { timeout: 60000 })
+    // The first tap asks, the second fetches the model, the third listens.
+    await p.locator('.rd-recite').click()
+    await wait(1500)
+    await p.locator('.rd-recite').click()
+    await p.waitForFunction(() => document.querySelector('.rd-recite:not([disabled]):not(.busy)'), null, { timeout: 180000 })
+    await p.locator('.rd-recite').click()
+    await p.locator('.pg-page .bubble:not(.gone)').first().waitFor({ state: 'attached', timeout: 60000 })
+    await wait(14000)
   }],
   ['mistakes', 'light', 'Each mistake stays until you mend it', 'يبقى الخطأ حتى تصححه', (p) => go(p, '#/2/mistakes', 3500)],
   ['hifz', 'dark', 'Recite from memory', 'اتلُ من حفظك', async (p) => {
@@ -40,8 +45,8 @@ const SHOTS = [
   }],
   ['archive', 'dark', 'Taraweeh from Makkah and Madinah, year by year', 'تراويح مكة والمدينة سنةً بعد سنة', (p) => go(p, '#/2/library/makkah', 7000)],
   ['player', 'dark', 'Listen, and save it for offline', 'استمع واحفظ للاستماع بلا إنترنت', async (p) => { await play(p); await go(p, '#/2/player', 9000) }],
-  ['settings', 'light', 'Your page, your colours', 'صفحتك بألوانك', async (p) => { await go(p, '#/2/mushaf/106', 6000); await p.locator('.rd-tools button').last().click(); await wait(1500) }],
-  ['home', 'dark', 'Free, no adverts, no account', 'مجاني بلا إعلانات ولا حساب', (p) => go(p, '#/2', 12000)],
+  ['settings', 'light', 'Your page, your colours', 'صفحتك بألوانك', async (p) => { await go(p, '#/2/mushaf/106', 6000); await p.locator('.rd-tools > button:not(.rd-recite)').last().click(); await wait(1500) }],
+  ['home', 'dark', 'Free, no adverts, no account', 'مجاني بلا إعلانات ولا حساب', (p) => go(p, '#/2', 30000)],
 ]
 /** The picture under its caption, drawn on the app's own page so that its fonts are there. */
 const frame = async (page, png, caption, dark, ar) => {

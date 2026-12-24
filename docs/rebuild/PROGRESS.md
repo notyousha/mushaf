@@ -1,5 +1,12 @@
 # Progress
 
+## 24 Dec 2026: the final cycle
+
+- State, scores and what is left: `../release/FINAL_RELEASE_REPORT.md` (84 of 100), `../release/RELEASE_PROGRESS.md`, `../release/REMAINING_OWNER_ACTIONS.md`. Dashboard: `../release/qa.html`.
+- The Arabic app had shown the words of an ayah in reverse in Large ayahs (preview only, 23 to 24 December). Cause: `unicode-bidi: plaintext` on lines made of boxes. Text rules for Arabic must leave alone whatever sets its own `dir`. `scripts/order.mjs` measures it.
+- A stylesheet loaded late stays loaded: a class name must belong to one screen (`tests/v2-welcome.test.ts`).
+- Next, once the owner has given the keys: accounts and cloud saving, a TestFlight build, then the whole regression again.
+
 ## 23 Dec 2026, ninth batch: each tab its own, and speed
 
 - The mark's tab holds only the Quran (practice, khatm, bookmarks, surahs read often, the juz); Makkah and Madinah only their own recordings, live stream and Taraweeh; Studio only studio recordings (`QuranPanels`, `here` in `Sanctuary.tsx`).
