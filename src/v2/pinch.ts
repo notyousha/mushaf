@@ -81,11 +81,13 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       glide = null
       Object.assign(el.style, { transform: '', willChange: '', transformOrigin: '', maskImage: '', transition: '' })
     }
+    /** The words of the view being read, not of the printed page kept beneath it. */
+    const words = () => el.querySelectorAll<HTMLElement>('[data-k]:not(.pg-held *)')
     /** Every word on the screen: its middle and its width. */
     const places = () => {
       const view = el.getBoundingClientRect()
       const at = new Map<string, { x: number; y: number; w: number }>()
-      for (const w of el.querySelectorAll<HTMLElement>('[data-k]')) {
+      for (const w of words()) {
         const b = w.getBoundingClientRect()
         if (b.width && b.bottom > view.top && b.top < view.bottom && b.right > view.left && b.left < view.right) at.set(w.dataset.k!, { x: b.left + b.width / 2, y: middle(b), w: b.width })
       }
@@ -95,7 +97,7 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
     const others = (box: Element, view: DOMRect, into: Element[] = []) => {
       for (const c of box.children) {
         const b = c.getBoundingClientRect()
-        if (c.hasAttribute('data-k') || b.bottom < view.top || b.top > view.bottom) continue
+        if (c.hasAttribute('data-k') || c.matches('.pg-held') || b.bottom < view.top || b.top > view.bottom) continue
         if (c.querySelector('[data-k]')) others(c, view, into)
         else into.push(c)
       }
@@ -106,15 +108,22 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       const moves: [Element, Keyframe][] = []
       const now = places()
       const view = el.getBoundingClientRect()
-      for (const w of el.querySelectorAll<HTMLElement>('[data-k]')) {
+      const lines = new Map<Element, boolean>()
+      for (const w of words()) {
+        const line = w.closest('.qf-line')
+        if (line) lines.set(line, !!lines.get(line) || was.has(w.dataset.k!))
+      }
+      for (const w of words()) {
         const from = was.get(w.dataset.k!)
         if (!from) {
-          if (now.has(w.dataset.k!)) moves.push([w, { opacity: 0 }])
+          // A printed line none of them flies to comes up whole: a layer for each of its words was too much for a phone.
+          if (now.has(w.dataset.k!) && lines.get(w.closest('.qf-line')!) !== false) moves.push([w, { opacity: 0 }])
           continue
         }
         const b = w.getBoundingClientRect()
         if (b.width) moves.push([w, { transform: `translate(${from.x - b.left - b.width / 2}px, ${from.y - middle(b)}px) scale(${from.w / b.width})` }])
       }
+      for (const [line, flown] of lines) if (!flown) moves.push([line, { opacity: 0 }])
       for (const o of others(el, view)) moves.push([o, { opacity: 0 }])
       flights = moves.map(([w, k]) => w.animate([{ ...k, offset: 0 }], { duration: 560, easing: SETTLE }))
     }

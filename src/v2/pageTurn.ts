@@ -24,7 +24,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -1) => void, shown: unknown[]) {
   const drag = useRef<{ x: number; y: number; id: number; on: boolean; from: number; dx: number; seen: [number, number][] } | null>(null)
   const run = useRef<{ stop: Animation[]; done: () => void } | null>(null)
-  const pages = () => [...(root.current?.querySelectorAll<HTMLElement>(':scope > .qf') ?? [])]
+  const pages = () => [...(root.current?.querySelectorAll<HTMLElement>(':scope > .qf:not(.pg-held)') ?? [])]
 
   /** Lays each page out of sight a full width away from the one it will take the place of. */
   const place = () => {

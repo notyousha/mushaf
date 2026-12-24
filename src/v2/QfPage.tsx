@@ -29,6 +29,8 @@ type Props = {
   band?: boolean
   /** Waiting out of sight beside the page shown (pageTurn.ts): 1 the next, -1 the previous. */
   side?: 1 | -1
+  /** Drawn and measured beneath the large ayahs, out of sight, until the reader zooms back out to it. */
+  held?: boolean
 }
 
 const NO_MARKS: Record<string, Mark> = {}
@@ -46,13 +48,13 @@ export const readInkOf = (tone: 'light' | 'dark' | 'sepia') => (tone === 'dark' 
  * One printed page, whole on the screen: fifteen lines spread over the height available, the type sized
  * so the longest line fills the width, every line justified as printed. Never scrolls.
  */
-export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, tone, ink, bg, current = null, ayahNow = null, trail = null, marks = NO_MARKS, shown = null, onWord, onFail, side, band = true }: Props) {
+export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, tone, ink, bg, current = null, ayahNow = null, trail = null, marks = NO_MARKS, shown = null, onWord, onFail, side, held = false, band = true }: Props) {
   const [data, setData] = useState<Drawn | null>(() => drawnQf(ed, n) ?? null)
   const [failed, setFailed] = useState(false)
   // Said once it is the page shown: a neighbour that cannot load says nothing, and one brought in does not load again.
   useEffect(() => {
-    if (failed && !side) onFail()
-  }, [failed, side, onFail])
+    if (failed && !side && !held) onFail()
+  }, [failed, side, held, onFail])
   const [fs, setFs] = useState(0)
   const box = useRef<HTMLDivElement>(null)
   const widest = useRef(0)
@@ -175,15 +177,15 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
     )
   }
 
-  if (!data) return <div className={`qf qf-loading${side ? ' pg-side' : ''}`} data-n={n} data-side={side} ref={box} aria-label={side ? undefined : 'Loading the page'} aria-hidden={side ? true : undefined} role={side ? undefined : 'status'} />
+  if (!data) return <div className={`qf qf-loading${side ? ' pg-side' : ''}${held ? ' pg-held' : ''}`} data-n={n} data-side={side} ref={box} aria-label={side || held ? undefined : 'Loading the page'} aria-hidden={side || held ? true : undefined} role={side || held ? undefined : 'status'} />
   const rows = data.page.rows
   return (
     <div
       ref={box}
-      className={`qf rp-quick qf-${ed}${fs ? '' : ' qf-measure'}${rows.length < 15 ? ' qf-short' : ''}${side ? ' pg-side' : ''}`}
+      className={`qf rp-quick qf-${ed}${fs ? '' : ' qf-measure'}${rows.length < 15 ? ' qf-short' : ''}${side ? ' pg-side' : ''}${held ? ' pg-held' : ''}`}
       data-n={n}
       data-side={side}
-      aria-hidden={side ? true : undefined}
+      aria-hidden={side || held ? true : undefined}
       // --qf-w: the lines' printed width at this size. Where the height sets the type (a phone on its side)
       // the rows keep it and centre, instead of the words spreading across the screen. The box itself keeps
       // its size, so this never feeds back into the measuring above.

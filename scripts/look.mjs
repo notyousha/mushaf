@@ -50,7 +50,7 @@ async function open(name, w, h, scheme, prefs, steps) {
 const key = (k) => `${NS}:${k}`
 const spread = (page) =>
   page.evaluate(() => {
-    const q = [...document.querySelectorAll('.rd-page > .qf:not(.pg-side)')].map((e) => [Math.round(e.getBoundingClientRect().left), +getComputedStyle(e).opacity, !!e.querySelector('[data-now]'), e.querySelector('[data-k]')?.dataset.k])
+    const q = [...document.querySelectorAll('.rd-page > .qf:not(.pg-side, .pg-held)')].map((e) => [Math.round(e.getBoundingClientRect().left), +getComputedStyle(e).opacity, !!e.querySelector('[data-now]'), e.querySelector('[data-k]')?.dataset.k])
     return JSON.stringify({ title: document.querySelector('.rd-where')?.textContent, pages: q })
   })
 
@@ -403,7 +403,7 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
   await go('#/2/mushaf/50', 5000)
   const cdp = await page.context().newCDPSession(page)
   const [x, y] = [195, 400]
-  const pinch = async (from, to, what, held) => {
+  const pinch = async (from, to, what, held, slow) => {
     const at = (g) => [{ x: x - g / 2, y, id: 0 }, { x: x + g / 2, y: y + 2, id: 1 }]
     const word = () => page.evaluate(([x, y]) => { const e = [0, 14, -14, 28, -28].map((d) => document.elementFromPoint(x, y + d)?.closest('[data-k]')).find(Boolean); if (!e) return null; const b = e.getBoundingClientRect(); return [e.dataset.k, Math.round(b.top + b.height / 2)] }, [x, y])
     const was = await word()
@@ -427,11 +427,13 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
     }
     if (held) await shot(`${what}, fingers down`)
     const kept = await word()
+    if (slow) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 5 })
     await page.evaluate(() => (window.lifted = performance.now()))
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     const flying = await page.evaluate(() => document.querySelector('.rd-page').getAnimations({ subtree: true }).filter((a) => a.effect.getKeyframes().some((k) => /translate/.test(k.transform))).length)
     if (held) for (let i = 0; i < 3; i++) await shot(`${what}, let go ${i}`)
     await wait(1500)
+    if (slow) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
     await shot(what)
     const now = await page.evaluate((k) => ({
       ...(({ view, verseSize }) => ({ view, verseSize }))(JSON.parse(localStorage.getItem('mushaf-preview:v2-reader') ?? '{}')),
@@ -457,6 +459,9 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
   // Seen while held, which stops the frames: so not measured above.
   await pinch(100, 200, 'held apart', true)
   await pinch(200, 110, 'held together', true)
+  await pinch(100, 200, 'apart again')
+  await wait(1200)
+  await pinch(200, 110, 'together, a slow phone', false, true)
 })
 // Tafsir: from an ayah's menu, in Arabic and in English.
 for (const [w, h, scheme] of [[390, 844, 'light'], [390, 844, 'dark'], [1366, 768, 'light']])
@@ -590,7 +595,7 @@ for (const [n, w, h, scheme] of [['reader', 393, 852, 'light'], ['reader-night',
     const clipped = () => page.evaluate(() => {
       const wide = [...document.querySelectorAll('.rd-top, .rd-bar, .rd-pick, .rd-card2, .rd-page')].map((e) => [e.className.split(' ')[0], e.getBoundingClientRect()]).filter(([, b]) => b.left < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1).map(([c, b]) => `${c} ${Math.round(b.left)}..${Math.round(b.right)} to ${Math.round(b.bottom)}`)
       const at = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && `${q} ${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)}` }
-      return [at('.rd-pill'), at('.rd-tools'), at('.rd-page > :is(.qf, .tv, .wv):not(.pg-side)'), at('.rd-card2'), 'out: ' + (wide.join('; ') || 'none')].join(' | ')
+      return [at('.rd-pill'), at('.rd-tools'), at('.rd-page > :is(.qf, .tv, .wv):not(.pg-side, .pg-held)'), at('.rd-card2'), 'out: ' + (wide.join('; ') || 'none')].join(' | ')
     })
     const say = async (what) => console.log('LOOK', n, what, await clipped())
     for (const [id, at] of [['page', 50], ['opening', 2], ['three', 604]]) {

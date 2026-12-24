@@ -167,7 +167,7 @@ await tab.goto(origin + `#/2/mushaf/${(QUARTER - 1) * 151 + 1}`)
       miss = await tab.evaluate((want) => {
         // The print, still on the device from when it was opened with internet, is drawn in the codes of its own font:
         // there every word's place is checked, not its letters.
-        const print = !!document.querySelector('.rd-page .qf:not(.pg-side):not(.qf-loading)')
+        const print = !!document.querySelector('.rd-page .qf:not(.pg-side, .pg-held):not(.qf-loading)')
         const el = new Map([...document.querySelectorAll('.rd-page [data-k]')].map((e) => [e.dataset.k, e.textContent]))
         const m = want.filter(([k, w]) => print ? !el.has(k) : (el.get(k) ?? '').replace(/\s|\u200c$/g, '') !== w.replace(/\s/g, ''))
         return m.length ? { missing: m.length, of: want.length, first: m[0], saw: el.get(m[0][0]) ?? null } : print ? 'print' : null

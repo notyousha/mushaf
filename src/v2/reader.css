@@ -178,8 +178,16 @@
 .vs-ar.ruled {
   background: repeating-linear-gradient(transparent 0 calc(2.3em - 1px), color-mix(in srgb, var(--accent) 40%, transparent) calc(2.3em - 1px) 2.3em);
 }
+/* The ayah stands over the glass as one sheet. Word by word, Safari made and dropped a layer for each as the glass passed. */
+.vs-ar {
+  position: relative;
+  z-index: 1;
+}
 .vs-ar .rp-word {
   display: inline-block;
+  z-index: auto;
+  /* Clear, and takes no room: it widens what Safari repaints as a word changes colour, so a mark reaching past the word's box is not cut off. */
+  box-shadow: 0 0 0 0.4em transparent;
 }
 /* The font hangs a pause sign from the letter before it. After a space there is none, and Safari leaves the sign at its
    full height, up in the line above; Chrome lowers it by itself. */

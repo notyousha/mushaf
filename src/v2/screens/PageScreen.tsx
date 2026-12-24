@@ -512,13 +512,40 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const swipe = useRef<{ x: number; y: number } | null>(null)
   // The pages either side, drawn out of sight once this one is up, so they come in under the finger.
   const [near, setNear] = useState(false)
+  const nearIn = useRef(150)
   useEffect(() => {
+    if (large || tv) {
+      // Back from the large ayahs, the pages beside this one wait until its words have landed.
+      nearIn.current = 900
+      return setNear(false)
+    }
     if (near || !qfData) return
-    const id = setTimeout(() => setNear(true), 150)
+    const id = setTimeout(() => setNear(true), nearIn.current)
     return () => clearTimeout(id)
-  }, [near, qfData])
+  }, [near, qfData, large, tv])
+  // Beneath the large ayahs the printed page is kept drawn and measured: built as the fingers let go, it held the words still.
+  const [held, setHeld] = useState('')
+  // With a meaning there is no print chosen (qfEd): it is the King Fahd page the fingers come back to; IndoPak's own number is not known there.
+  const holdN = wordy || qfFail ? null : tv ? (script === 'indopak' ? null : page) : qfN
+  const holds = holdN ? `${qfEd ?? 'v4'}-${holdN}` : ''
+  useEffect(() => {
+    if (!holds || held === holds) return
+    const el = pageEl.current
+    let id = 0
+    const later = () => {
+      clearTimeout(id)
+      id = window.setTimeout(() => (el?.style.transform ? later() : setHeld(holds)), 500)
+    }
+    later()
+    el?.addEventListener('scroll', later, { passive: true })
+    return () => {
+      clearTimeout(id)
+      el?.removeEventListener('scroll', later)
+    }
+  }, [holds, held])
   const printed: { ed: Edition; n: number } | null = !large && !wordy && qfEd && qfN ? { ed: qfEd, n: qfN } : null
-  const leaves: { n: number; side?: 1 | -1 }[] = []
+  const leaves: { n: number; side?: 1 | -1; held?: boolean }[] = []
+  if ((large || tv) && holdN && held === holds) leaves.push({ n: holdN, held: true })
   if (printed) {
     const first = facing ? Math.min(printed.n, facing) : printed.n
     const each = facing ? 2 : 1
@@ -581,7 +608,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     paging.cancel()
     setZoom(null)
     // The printed page at hand, so its words are there to fly to.
-    if (qfEd && qfN) void readyQf(qfEd, qfN).catch(() => {})
+    if (holdN) void readyQf(qfEd ?? 'v4', holdN).catch(() => {})
   })
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -1008,9 +1035,10 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           <WordsPage n={qfN} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={current} ayahNow={ayahNow} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={onWord} />
         )}
         {/* Keyed by page, so a page turned to, or across the spine, only changes its part and does not load again. */}
-        {!verses &&
-          leaves.map(({ n, side }) =>
-            n === qfN ? (
+        {leaves.map(({ n, side, held }) =>
+            held ? (
+              <QfPage key={`${qfEd ?? 'v4'}-${n}`} n={n} {...print} {...ASIDE} held shown={mode === 'hifz' ? COVERED : null} />
+            ) : n === qfN ? (
               <QfPage key={`${qfEd}-${n}`} n={n} {...print} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={mode === 'read' ? undefined : onWord} />
             ) : (
               <QfPage key={`${qfEd}-${n}`} n={n} {...print} {...(side && ASIDE)} side={side} shown={mode === 'hifz' ? COVERED : null} />
