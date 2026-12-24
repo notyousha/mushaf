@@ -45,7 +45,7 @@ jobs:
           mkdir -p site sim && cp -R dist site/mushaf-preview && touch sim/log.txt
           python3 scripts/iphone/serve.py &
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'] in ('iPhone 17 Pro','iPhone 17 Pro Max')]; print(a[0]['udid'])")
-          xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b
+          bash scripts/iphone/boot.sh "$U"
           xcrun simctl install "$U" "$APP"
           start() {
             xcrun simctl terminate "$U" com.almauiza.quran 2>/dev/null || true

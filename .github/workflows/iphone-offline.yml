@@ -44,7 +44,7 @@ jobs:
         run: |
           mkdir sim
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
-          xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b
+          bash scripts/iphone/boot.sh "$U"
           xcrun simctl install "$U" "$APP"
           xcrun simctl privacy "$U" grant microphone com.almauiza.quran
           run() { # what, seconds at most
