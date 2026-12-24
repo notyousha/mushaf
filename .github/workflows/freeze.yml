@@ -14,7 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        way: [all, still, nofontevents, nosize, nosmooth, nocontainer, noblur, nogc, noplayer]
+        way: [all, nosmooth, noblur, nogc, english]
+        copy: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

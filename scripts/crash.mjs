@@ -28,7 +28,7 @@ async function open() {
   page.on('crash', () => (dead = true))
   const cdp = await ctx.newCDPSession(page)
   await page.goto('http://localhost:4174/mushaf-preview/#/2')
-  await page.evaluate(() => localStorage.setItem('mushaf-preview:v2-lang', 'ar'))
+  await page.evaluate((l) => localStorage.setItem('mushaf-preview:v2-lang', l), way === 'english' ? 'en' : 'ar')
   await page.reload()
   await wait(3000)
   await to(page, '#/2/ramadan/makkah/1440', 2500)

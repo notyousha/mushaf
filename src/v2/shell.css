@@ -906,7 +906,6 @@ a.h-count {
   right: 0;
   top: 7.5px;
   height: 5px;
-  container-type: inline-size;
   border-radius: 3px;
   background: rgba(var(--fg-rgb), 0.14);
 }
@@ -919,13 +918,18 @@ a.h-count {
   border-radius: 3px;
   background: var(--ink);
 }
+/* As wide as the track and moved as a layer: the knob glides all the while a surah plays. Not in cqw: Chrome's page
+   process died when such a glide was under way as the player slid off (scripts/crash.mjs). */
+.pl-at {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--p) * 100%));
+  transition: transform 260ms linear;
+}
 .pl-track b {
   position: absolute;
   top: -7.5px;
   left: -15px;
-  /* Moved as a layer: this glides all the while a surah plays. 100cqw is the track's width. */
-  transform: translateX(calc(var(--p) * 100cqw));
-  transition: transform 260ms linear;
   width: 30px;
   height: 20px;
   border-radius: 10px;

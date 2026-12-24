@@ -291,7 +291,9 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
         <label className="pl-scrub" style={{ ['--p' as string]: p }}>
           <span className="pl-track" data-track="" aria-hidden="true">
             <i />
-            <b data-knob="" />
+            <span className="pl-at">
+              <b data-knob="" />
+            </span>
           </span>
           {drag !== null && dragA > 0 && (
             <span className="pl-drag" style={{ ['--x' as string]: time.d ? drag / time.d : 0 }} aria-hidden="true">
