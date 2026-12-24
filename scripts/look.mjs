@@ -584,6 +584,29 @@ for (const lang of ['ar', 'ur'])
     await wait(900)
     await shot('card')
   })
+// The welcome from Settings, the note on Hifz, the report, what is ready offline; on an ordinary phone and the smallest.
+for (const [name, w, h, scheme, lang] of [['fresh-dark', 393, 852, 'dark', 'en'], ['fresh-ar', 393, 852, 'light', 'ar'], ['fresh-ar-small', 320, 568, 'dark', 'ar'], ['safari-fresh', 375, 667, 'light', 'en']])
+  await open(name, w, h, scheme, { [key('v2-lang')]: lang, [key('v2-hifz-beta-seen')]: '' }, async (page, go, shot) => {
+    await go('#/2/settings', 2000)
+    await page.locator('.st-voice').scrollIntoViewIfNeeded()
+    await shot('offline')
+    const rows = page.locator('button.st-go')
+    await rows.nth(1).click()
+    await wait(900)
+    await shot('report')
+    await page.keyboard.press('Escape')
+    await wait(700)
+    await rows.nth(0).click()
+    await wait(1600)
+    for (const n of ['hello', 'mushaf', 'wants', 'recite', 'years', 'gift']) {
+      await wait(n === 'mushaf' ? 3000 : n === 'years' ? 3500 : 900)
+      await shot(n)
+      if (n === 'recite') await page.locator('.wl-row .wl-skip').last().click()
+      else await page.locator('.wl-go').click()
+    }
+    await go('#/2/hifz/604', 4000)
+    await shot('beta')
+  })
 // Mistakes kept until they are mended: on the page, in the list, in the history.
 const DAY = 864e5
 const KEPT = {
