@@ -86,6 +86,7 @@ export function setReader(p: Partial<ReaderPrefs>) {
   lsPut(KEY, JSON.stringify(now))
   subs.forEach((f) => f())
 }
+export const readerNow = () => now
 export const useReader = () =>
   useSyncExternalStore(
     (f) => (subs.add(f), () => subs.delete(f)),

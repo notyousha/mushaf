@@ -24,6 +24,7 @@ import { awayFrom, passedOver, vowelSlip, voiceMarks } from '../voiceMarks'
 import { replaceHash, replaceQuietly, slid } from '../nav'
 import { usePageTurn } from '../pageTurn'
 import { Beta, PauseIcon, PlayIcon, meta, plainAr, type Player } from './common'
+import { usePinch } from '../pinch'
 import { PAPERS, PAPER_KEY, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
 import { Verses, versesOf } from '../Verses'
 import { TranslationView } from '../TranslationView'
@@ -572,6 +573,14 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     to.length ? slideTo(d, to, () => turn(d)) : turn(d)
   }
   const paging = usePageTurn(pageEl, turn, [printed?.ed, printed?.n, !!facing, near])
+  usePinch(pageEl, () => {
+    clearTimeout(holdTimer.current)
+    clearTimeout(bareTimer.current)
+    swipe.current = null
+    lastTap.current = null
+    paging.cancel()
+    setZoom(null)
+  })
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       // Typing, or moving a slider: the arrows are theirs.

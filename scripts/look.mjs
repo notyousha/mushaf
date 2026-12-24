@@ -368,6 +368,40 @@ for (const [w, h, scheme, at] of [[390, 844, 'light', 50], [390, 844, 'dark', 60
     console.log('LOOK swipe', w, scheme, 'previous', await drag(-1))
     console.log('LOOK swipe', w, scheme, 'previous again', await drag(-1))
   })
+// Two real fingers on the page: apart for larger ayahs, together for the printed page again. The word between them stays.
+await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
+  await go('#/2/mushaf/50', 5000)
+  const cdp = await page.context().newCDPSession(page)
+  const [x, y] = [195, 400]
+  const pinch = async (from, to, what) => {
+    const at = (g) => [{ x: x - g / 2, y, id: 0 }, { x: x + g / 2, y: y + 2, id: 1 }]
+    const word = () => page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y)?.closest('[data-k]'); return e && [e.dataset.k, Math.round(e.getBoundingClientRect().top)] }, [x, y])
+    const was = await word()
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from).slice(0, 1) })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from) })
+    for (let i = 1; i <= 30; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(from + ((to - from) * i) / 30) })
+      await wait(16)
+      if (i === 24) await shot(`${what}-held`)
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await wait(1500)
+    await shot(what)
+    const now = await page.evaluate((k) => ({
+      ...(({ view, verseSize }) => ({ view, verseSize }))(JSON.parse(localStorage.getItem('mushaf-preview:v2-reader') ?? '{}')),
+      page: location.hash, whole: visualViewport.scale, left: document.querySelector('.rd-page').style.transform,
+      top: k && Math.round(document.querySelector(`.rd-page [data-k="${k}"]`)?.getBoundingClientRect().top ?? -1),
+    }), was?.[0])
+    console.log('LOOK pinch', what, 'word', JSON.stringify(was), JSON.stringify(now))
+  }
+  await pinch(80, 130, 'a little apart')
+  await pinch(60, 300, 'far apart')
+  await page.evaluate(() => (document.querySelector('.rd-page').scrollTop += 900))
+  await wait(600)
+  await pinch(200, 150, 'a little together')
+  await pinch(320, 60, 'together')
+  await pinch(200, 100, 'together on the printed page')
+})
 // Tafsir: from an ayah's menu, in Arabic and in English.
 for (const [w, h, scheme] of [[390, 844, 'light'], [390, 844, 'dark'], [1366, 768, 'light']])
   await open(`tafsir-${w}-${scheme}`, w, h, scheme, { [key('v2-reader')]: JSON.stringify({ view: 'translation' }) }, async (page, go, shot) => {
