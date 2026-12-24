@@ -13,6 +13,11 @@ on:
       - 'src/native/**'
       - '.github/workflows/ios.yml'
 
+# A newer push makes the older one's pictures worthless; a run by hand stands by itself.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-26

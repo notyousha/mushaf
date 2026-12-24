@@ -7,6 +7,11 @@ on:
     paths: ['src/v2/**', 'src/pwa.ts', 'index.html', 'scripts/flicker.*', '.github/workflows/flicker.yml']
   workflow_dispatch:
 
+# A newer push makes the older one's pictures worthless; a run by hand stands by itself.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   film:
     runs-on: ubuntu-24.04
