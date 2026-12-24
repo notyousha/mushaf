@@ -530,6 +530,32 @@ await open('lists', 390, 844, 'light', {}, async (page, go, shot) => {
   await wait(1200)
   await flicked('surah list', '.gt-list', false, '.gt-row')
 })
+// The graphics taken away, as an iPhone does: the scene comes back by itself, and its light has no edges.
+for (const scheme of ['light', 'dark'])
+  await open(`scene-lost-${scheme}`, 393, 852, scheme, {}, async (page, go, shot) => {
+    const drawn = () => page.evaluate(() => {
+      const c = document.querySelector('.hr-canvas')
+      if (!c) return 'no scene'
+      const d = document.createElement('canvas')
+      d.width = d.height = 60
+      const x = d.getContext('2d')
+      x.drawImage(c, 0, 0, 60, 60)
+      return `${x.getImageData(0, 0, 60, 60).data.filter((v, i) => i % 4 === 3 && v > 20).length} of 3600 drawn`
+    })
+    for (const w of ['Makkah', 'Madinah']) {
+      await page.locator('.hs-toggle button', { hasText: w }).click()
+      await wait(5000)
+      await shot(w)
+      const was = await drawn()
+      await page.evaluate(() => document.querySelector('.hr-canvas').getContext('webgl').getExtension('WEBGL_lose_context').loseContext())
+      await wait(100)
+      const gone = await drawn()
+      await shot(`${w}-gone`)
+      await wait(6000)
+      console.log('LOOK scene lost', scheme, w, was, '| taken:', gone, '| after 6 s:', await drawn(), '| still picture', await page.locator('.hr-scene-still').count())
+      await shot(`${w}-back`)
+    }
+  })
 // Read is lit on a recording timed to its words, and only there.
 for (const scheme of ['light', 'dark'])
   await open(`read-lit-${scheme}`, 390, 844, scheme, {}, async (page, go, shot) => {

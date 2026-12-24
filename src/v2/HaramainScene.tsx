@@ -54,7 +54,29 @@ export function HaramainScene({
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const ear = still ? null : listener()
     const box = host.current
+    let losses = 0
+    let when = 0
+    let again = 0
+    // Drawn anew once the app is in view; the still picture stands there meanwhile, and for good if it keeps being taken.
+    const lost = () => {
+      scene.current?.destroy()
+      scene.current = null
+      if (handle) handle.current = null
+      setPicture(true)
+      if (performance.now() - when > 60000) losses = 0
+      when = performance.now()
+      if (++losses > 4) return
+      clearTimeout(again)
+      again = window.setTimeout(revive, 300 * 2 ** (losses - 1))
+    }
+    const revive = () => {
+      document.removeEventListener('visibilitychange', revive)
+      if (document.hidden) document.addEventListener('visibilitychange', revive)
+      else start()
+    }
     const start = () => {
+      scene.current?.destroy()
+      scene.current = null
       try {
         scene.current = mountScene(box, {
           world: first.current,
@@ -62,6 +84,7 @@ export function HaramainScene({
           foot,
           still,
           place,
+          onLost: lost,
           sound: ear
             ? {
                 read: () => {
@@ -96,6 +119,8 @@ export function HaramainScene({
     else start()
     return () => {
       wait.disconnect()
+      clearTimeout(again)
+      document.removeEventListener('visibilitychange', revive)
       scene.current?.destroy()
       scene.current = null
       if (handle) handle.current = null

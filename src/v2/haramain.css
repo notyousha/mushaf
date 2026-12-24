@@ -783,9 +783,14 @@ a:hover > .hr-arch img {
 .hr[data-city]:not([data-mark], .rg-lib)::before {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
+  /* From one side of the screen to the other, and out of nothing at the top: as wide as the words, it stood there as a box. */
+  top: 0;
+  left: 50%;
   z-index: -2;
+  width: calc(100vw / var(--zoom, 1));
   height: min(620px, 80vh);
+  translate: -50% 0;
+  mask-image: linear-gradient(transparent, #000 120px);
   pointer-events: none;
   background: linear-gradient(color-mix(in oklab, var(--glow) 34%, transparent), color-mix(in oklab, var(--glow) 12%, transparent) 45%, transparent);
 }

@@ -100,6 +100,8 @@ export type SceneOptions = {
   world: Place
   /** One frame and no motion: Reduce Motion. */
   still: boolean
+  /** The graphics were taken from the page (iOS does, in the background or short of memory): nothing here draws again. */
+  onLost?: () => void
   /** The hero (text on the left on a wide screen) or a card. */
   place: 'hero' | 'card'
   /** Each frame: is a recitation playing, and what can be heard of it (listen.ts). */
@@ -532,6 +534,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     else draw(now)
   }
   const run = () => {
+    // Taken while the app was away, Safari does not always say so.
+    if (gl.isContextLost()) return void (canvas.isConnected && lost(new Event('webglcontextlost')))
     const go = seen && !document.hidden && !opts.still
     if (go && !raf) {
       last = 0
@@ -561,6 +565,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     cancelAnimationFrame(raf)
     raf = 0
     canvas.remove()
+    opts.onLost?.()
   }
   canvas.addEventListener('webglcontextlost', lost)
   resize()
