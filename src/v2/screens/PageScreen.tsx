@@ -158,7 +158,20 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const playingSurah = player.now?.view.surah ?? null
   useEffect(() => {
     setTimings(null)
-    if (rid) void loadSurahTimings(rid, playingSurah).then(setTimings, () => setTimings(null))
+    if (!rid) return
+    let id = 0
+    let live = true
+    // A request lost must not leave the whole surah unfollowed: it is asked for again.
+    const load = (wait: number) =>
+      void loadSurahTimings(rid, playingSurah).then(
+        (x) => live && setTimings(x),
+        () => live && (id = window.setTimeout(() => load(Math.min(wait * 2, 30000)), wait)),
+      )
+    load(1000)
+    return () => {
+      live = false
+      clearTimeout(id)
+    }
   }, [rid, playingSurah])
   const resetRef = useRef(() => {})
   useEffect(() => setShown(new Set()), [page, mode])

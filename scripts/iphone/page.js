@@ -29,10 +29,10 @@ const start = async (surah) => {
     }
   }
   if (what === 'marks') {
-    await start(2)
-    const r = await (await fetch('https://api.qurancdn.com/api/qdc/audio/reciters/6/audio_files?chapter=2&segments=true')).json()
-    const at = r.audio_files[0].verse_timings.find((v) => v.verse_key === '2:230').timestamp_from
-    await go('#/2/mushaf/36', 3000)
+    await start(6)
+    const r = await (await fetch('https://api.qurancdn.com/api/qdc/audio/reciters/6/audio_files?chapter=6&segments=true')).json()
+    const at = r.audio_files[0].verse_timings.find((v) => v.verse_key === '6:19').timestamp_from
+    await go('#/2/mushaf/130', 3000)
     el.currentTime = at / 1000
     await wait(2500)
     log('FILM', location.hash, 'glass', document.querySelectorAll('.bubble').length, 'read', document.querySelectorAll('.rp-read').length)
