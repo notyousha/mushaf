@@ -1,6 +1,6 @@
 // On 24 December the browser's own page process died (SEGV at 4) some seconds after the full player had been opened and left with a
 // recording begun. The same few moves over and over, each run with one suspect left out, to find which one brings it about.
-// It was the mini player: playing its own entrance or exit while the slide held a picture of it by name (Shell.tsx).
+// It was the mini player's own name in the slide (transitions.css). It must stay at none: a crash here fails the run.
 // Some machines do it all the time and some never, so every run goes through all the ways on its own machine, twice.
 //   node scripts/crash.mjs [seconds for each way]
 import { settled } from './lib/settled.mjs'
@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process'
 import { cpus, totalmem } from 'node:os'
 
 const EACH = Number(process.argv[2] || 60) * 1000
-const WAYS = ['all', 'direct', 'hasty', 'quick', 'nomini']
+const WAYS = ['all', 'direct', 'slow', 'quick', 'hasty']
 let way = 'all'
 const server = spawn('npx', ['vite', 'preview', '--port', '4174', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))

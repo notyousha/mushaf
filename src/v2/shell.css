@@ -918,8 +918,7 @@ a.h-count {
   border-radius: 3px;
   background: var(--ink);
 }
-/* As wide as the track and moved as a layer: the knob glides all the while a surah plays. Not in cqw: Chrome's page
-   process died when such a glide was under way as the player slid off (scripts/crash.mjs). */
+/* As wide as the track and moved as a layer: the knob glides all the while a surah plays. */
 .pl-at {
   position: absolute;
   inset: 0;

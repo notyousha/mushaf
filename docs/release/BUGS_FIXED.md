@@ -35,3 +35,4 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | A copy of one's data left out the chosen tafsir and a single bookmark from the first version, and restoring could hide that bookmark | tested |
 | iPhone: the privacy page had no way back; an outside link might have brought up "No internet" (the second was never seen, only read in the code) | |
 | Arabic: the small and the large letter stood at the wrong ends of the text size slider (found in the store pictures, not by the reviewer) | |
+| With a recording playing, opening or leaving the full player could end the whole page (Chrome's page process crashed, signal 11). Seen in desktop Chromium on test machines, never tried on a real phone. Cause: the mini player was a named part of the screen slide | the commit after c8616c3; before it 0 of about 160 rounds crashed with the name off, while the same machines crashed with it on |

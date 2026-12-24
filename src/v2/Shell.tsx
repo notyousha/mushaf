@@ -256,15 +256,6 @@ function ShellInner() {
     let running: { finished: Promise<void>; skipTransition: () => void } | null = null
     // Every screen opens at its top (below); the browser putting an old position back as well only fought that.
     history.scrollRestoration = 'manual'
-    // Chrome's page process dies when the slide holds a picture of the mini player by name while that plays a motion of its
-    // own, coming or going (scripts/crash.mjs). Until it is over it belongs to its screen; at rest it stays put.
-    const unnameMini = () => {
-      const mini = document.querySelector<HTMLElement>('.sh-mini')
-      const own = mini?.getAnimations?.({ subtree: true }) ?? []
-      if (!mini || !own.length) return
-      mini.style.viewTransitionName = 'none'
-      void Promise.allSettled(own.map((a) => a.finished)).then(() => (mini.style.viewTransitionName = ''))
-    }
     const on = () => {
       const next = location.hash
       const dir = navDirection(prev, next)
@@ -290,17 +281,12 @@ function ShellInner() {
       const mine = `${++turns}`
       root.dataset.nav = dir
       root.dataset.navId = mine
-      // A page has no mini player: it stays on the screen that is covered, and does not hang over the page (transitions.css).
-      // Nor has the player, which is the mini player itself.
-      root.toggleAttribute('data-to-page', ['page', 'player'].includes(parse(next, 1, 1).name))
       // The face on the link and the one at the head of its page are one picture, both ways.
       const flight = face(shown, next, back)
       let giveBack = lend(flight?.from)
-      unnameMini()
       const turn = doc.startViewTransition(() => {
         giveBack()
         apply()
-        unnameMini()
         giveBack = lend(flight?.to())
       })
       // Never longer than this: a transition that hangs leaves its empty picture over the screen.

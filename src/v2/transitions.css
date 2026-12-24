@@ -147,9 +147,8 @@ html[data-nav='fade']::view-transition-new(root) {
 html[data-nav] .sh-dock {
   view-transition-name: dock;
 }
-html[data-nav]:not([data-to-page]) .sh-mini {
-  view-transition-name: mini;
-}
+/* Never the mini player: with a name of its own it killed Chrome's page process as the player opened or closed
+   (scripts/crash.mjs). It moves with its screen. */
 /* Going as the player opens: it is on the screen that is covered, so it is not seen a second time over the player. */
 html[data-nav='up'] .sh-mini.leaving {
   visibility: hidden;
@@ -160,9 +159,8 @@ html[data-nav] .rd-top {
 html[data-nav] .rd-foot {
   view-transition-name: pg-pill;
 }
-/* The dock and mini player stay put while screens move beneath them. */
-html[data-nav]::view-transition-group(dock),
-html[data-nav]::view-transition-group(mini) {
+/* The dock stays put while screens move beneath it. */
+html[data-nav]::view-transition-group(dock) {
   animation-duration: 220ms;
 }
 
