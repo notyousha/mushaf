@@ -36,12 +36,30 @@ const SCREENS = [
 
 const browser = await (on.engine ?? chromium).launch(on.engine ? {} : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] })
 const errs = []
-let page, ctx
+let page, ctx, cdp
+/** What is being pressed and since when. A page that no longer answers is a fault of its own: say where, and what it was running. */
+let doing = ['start', Date.now()]
+const paused = (how) => new Promise((ok) => { cdp?.once('Debugger.paused', ok); cdp?.send('Debugger.pause').catch(() => {}); setTimeout(() => ok(how), 8000) })
+setInterval(async () => {
+  if (Date.now() - doing[1] < 45_000) return
+  const what = doing[0]
+  doing = [what, Infinity]
+  console.log('PRESS', id, 'HUNG at', what)
+  for (let i = 0; i < 3; i++) {
+    const p = await paused(null)
+    console.log('PRESS', id, 'HUNG in', p ? p.callFrames.slice(0, 12).map((c) => `${c.functionName || '?'} ${c.url.split('/').pop()}:${c.location.lineNumber + 1}:${c.location.columnNumber}`).join(' < ') : 'no script: nothing answered')
+    await cdp?.send('Debugger.resume').catch(() => {})
+    await wait(300)
+  }
+  process.exit(1)
+}, 5000)
 async function fresh() {
   await ctx?.close()
   ctx = await browser.newContext({ storageState: settled, viewport: { width: on.w, height: on.h }, colorScheme: on.scheme, hasTouch: on.touch, serviceWorkers: 'block' })
   page = await ctx.newPage()
   page.setDefaultTimeout(4000)
+  cdp = on.engine ? null : await ctx.newCDPSession(page)
+  await cdp?.send('Debugger.enable')
   page.on('pageerror', (e) => errs.push(String(e).split('\n')[0].slice(0, 160)))
   page.on('dialog', (d) => { said = d.message(); void d.dismiss() })
   await page.goto('http://localhost:4173' + BASE + '#/2')
@@ -82,6 +100,7 @@ const note = (screen, c, what) => {
 await fresh()
 for (const screen of SCREENS) {
   const t0 = Date.now()
+  doing = [`${screen} opening`, t0]
   const open = async (again) => {
     if (again) {
       await page.evaluate(() => (location.hash = '#/2/me'))
@@ -102,6 +121,7 @@ for (const screen of SCREENS) {
     if (!controls.length) note(screen, { label: '', kind: '' }, 'no controls at all')
     let same = true
     for (const c of controls) {
+      doing = [`${screen} ${JSON.stringify(c.label)} ${c.kind}`, Date.now()]
       if (Date.now() - t0 > 240_000) { note(screen, c, 'not reached: out of time from here on'); break }
       // "See the welcome again" was pressed: it stands over everything until it is closed.
       if (await page.locator('.hi-skip').count()) await open(true)
