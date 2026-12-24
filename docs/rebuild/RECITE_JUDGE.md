@@ -118,6 +118,13 @@ The two thresholds for a wrong word went up (7.65 and 1.3 from 6.95 and 0.8). On
 vowel marks from 3 to 2; on the second set of correct clips from 4 to 2; professional reciters have 1 in 2,999 words. The price:
 swapped words that sound alike are caught 61% of the time (64% before), changed vowels 50 of 106 (55 before).
 
+## 24 December 2026: ayahs that sound alike, recited whole
+
+Fourteen passages of ayahs that open or end alike (24:41-44, 55:14-28, 77:15-28 and others), each by Alafasy, Husary, Minshawy and
+Ghamadi (`tests/recite-alike.test.ts`, run in CI). No word passed over past the first ayah. Six false marks, all in Husary's slow
+recitation and all of a vowel: 6:153:7, 24:41:5, 30:23:13, 55:18:4, 55:21:4, 55:28:4. The last rise of the threshold cost 5 of the
+55 changed vowels it caught; another has not been tried, so they stand as a known limit.
+
 ## What it does not do
 
 - About half of changed vowels are missed. A reader who stops drops the ending, so there is nothing to hear. It is set to stay

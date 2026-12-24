@@ -10,20 +10,24 @@ adb root; sleep 3; adb wait-for-device
 adb install -r "$(find out -name '*debug*.apk' | head -1)"
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null
 
-adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "'almauiza://remind?at=750'" $P
+adb shell am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "'almauiza://remind?at=750'" $P
 sleep 2; shot set
 ok 'a reminder is set' "adb shell dumpsys alarm | grep -A3 $P | grep -q 'RTC_WAKEUP\|remind'"
 adb shell am broadcast -n $P/.Reminder -a remind; sleep 3
 ok 'it shows' "adb shell dumpsys notification --noredact | grep -q 'pkg=$P'"
 adb shell cmd statusbar expand-notifications; sleep 2; shot notification; adb shell cmd statusbar collapse
-adb shell am start -W -a android.intent.action.VIEW -d "'almauiza://remind?at=99999'" $P; sleep 1
+adb shell am start -a android.intent.action.VIEW -d "'almauiza://remind?at=99999'" $P; sleep 1
 ok 'a wrong time changes nothing' "adb shell cat /data/data/$P/shared_prefs/reminder.xml | grep -q 'value=\"750\"'"
-adb shell am start -W -a android.intent.action.VIEW -d "'almauiza://remind?at=-1'" $P; sleep 1
+adb shell am start -a android.intent.action.VIEW -d "'almauiza://remind?at=-1'" $P; sleep 1
 ok 'it is turned off' "! adb shell dumpsys alarm | grep -q '$P/.Reminder'"
 ok 'the widget is offered' "adb shell dumpsys appwidget | grep -q '$P.*QuranWidget'"
 ok 'four shortcuts' "[ \$(adb shell dumpsys shortcut | grep -c 'id=shortcut[0-3]') -ge 4 ]"
+# Chrome's own welcome would stand in front of the app.
+adb shell "echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line"
+adb shell am set-debug-app --persistent com.android.chrome
+adb shell am force-stop com.android.chrome
 adb logcat -c
-adb shell am start -W -n $P/.LauncherActivity; sleep 12; shot open
+adb shell am start -n $P/.LauncherActivity; sleep 20; shot open; adb shell input swipe 500 1600 500 600 300; sleep 3; shot scrolled
 ok 'it opens without a crash' "! adb logcat -d | grep -A2 'FATAL EXCEPTION' | grep -q $P"
 adb logcat -d | grep -A12 'FATAL EXCEPTION' | head -40
 exit $bad
