@@ -62,3 +62,11 @@ describe('Haramain daily prayers (worker/src/salah.js)', () => {
     expect(parsePost('Makkah Fajr - 1st May 2026', '(Surah Yasin) Sheikh Download https://evil.example/x.mp3')).toBeNull()
   })
 })
+
+describe('the prayers in Arabic', () => {
+  it('says the surname the feed gives, and nothing for one it does not know', async () => {
+    const { imamInArabic } = await import('../src/v2/salah')
+    const say = ['Sheikh Dosary', 'Prof. Dr. Abdullah Juhany', "Sheikh Mu'ayqali", 'Dr. Ali Hudhaify', 'Sheikh Hudhayfi', 'Sheikh Ale Sheikh', "Sheikh Bu'ayjaan", 'Sheikh Thubayty', 'Dr. Salaah Al Budair', 'Sheikh Qaasim', 'Sheikh Somebody'].map(imamInArabic)
+    expect(say).toEqual(['الشيخ الدوسري', 'الشيخ الجهني', 'الشيخ المعيقلي', 'الشيخ علي الحذيفي', 'الشيخ الحذيفي', 'الشيخ آل الشيخ', 'الشيخ البعيجان', 'الشيخ الثبيتي', 'الشيخ البدير', 'الشيخ القاسم', ''])
+  })
+})

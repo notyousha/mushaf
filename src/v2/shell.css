@@ -1092,6 +1092,19 @@ a.h-count {
   display: inline-flex;
   align-items: center;
 }
+button.sh-link {
+  min-width: 0;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(var(--fg-rgb), 0.08);
+  color: var(--ink);
+  font: 500 15px var(--font-ui);
+  cursor: pointer;
+}
+button.sh-link:disabled {
+  cursor: default;
+}
 .sh-sub {
   display: block;
   font-size: var(--t-sm);

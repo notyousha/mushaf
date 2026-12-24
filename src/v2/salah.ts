@@ -1,5 +1,6 @@
 import type { Place } from '../catalog/mosques'
 import type { Reciter } from '../catalog/types'
+import { addNames } from './words'
 
 /** Photos are kept a year on the device, so a replaced one needs a new file name. */
 const NEWER: Record<string, string> = { dosari: 'dosari-2' }
@@ -47,6 +48,36 @@ export const PRAYER_NAME: Record<string, string> = {
 }
 export const prayerName = (p: string) => PRAYER_NAME[p] ?? p.charAt(0).toUpperCase() + p.slice(1)
 
+/** The feed names most imams by surname alone, spelt as each poster likes. Said in Arabic the same way: the surname, no more. */
+const SURNAMES: [RegExp, string][] = [
+  [/sudais/i, 'السديس'],
+  [/shuraim/i, 'الشريم'],
+  [/juhan[iy]/i, 'الجهني'],
+  [/mu'?a[iy]q[ai]?l[iy]/i, 'المعيقلي'],
+  [/baleela/i, 'بليلة'],
+  [/doss?ar[iy]/i, 'الدوسري'],
+  [/turki/i, 'التركي'],
+  [/shamsan/i, 'الشمسان'],
+  [/ghazz?awi/i, 'غزاوي'],
+  [/khayy?at/i, 'خياط'],
+  [/humaid/i, 'ابن حميد'],
+  [/ali.*hudh?a[iy]f[iy]/i, 'علي الحذيفي'],
+  [/ahmad.*hudh?a[iy]f[iy]/i, 'أحمد الحذيفي'],
+  [/hudh?a[iy]f[iy]/i, 'الحذيفي'],
+  [/thuba[iy]t[iy]/i, 'الثبيتي'],
+  [/buda[iy]r/i, 'البدير'],
+  [/qaa?sim/i, 'القاسم'],
+  [/bu'?a[iy]jaa?n/i, 'البعيجان'],
+  [/muhann?a/i, 'المهنا'],
+  [/qarafi/i, 'القرافي'],
+  [/b[ua]rhaji/i, 'برهجي'],
+  [/maghamsi/i, 'المغامسي'],
+  [/a[ae]?l[e]? (ash-?)?sh[ae][iy]kh/i, 'آل الشيخ'],
+]
+export const imamInArabic = (name: string) => {
+  const hit = SURNAMES.find(([re]) => re.test(name))
+  return hit ? `الشيخ ${hit[1]}` : ''
+}
 const days = new Map<string, { at: number; p: Promise<Day> }>()
 /**
  * One day ("YYYY-MM-DD"), or the newest posted when none is given. Failures are not kept, so a retry asks again.
@@ -59,7 +90,9 @@ export function loadPrayers(date = ''): Promise<Day> {
   if (!p) {
     p = fetch(`${WORKER}/salah${date ? `?date=${date}` : ''}`).then(async (r) => {
       if (!r.ok) throw new Error(`The prayers could not be loaded (${r.status}).`)
-      return r.json()
+      const day = (await r.json()) as Day
+      addNames([...day.prayers, ...(day.videos ?? [])].map((x) => [x.imam, imamInArabic(x.imam)] as const))
+      return day
     })
     p.catch(() => days.delete(date))
     days.set(date, { at: Date.now(), p })

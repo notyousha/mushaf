@@ -9,7 +9,7 @@ import { Mushafs } from '../reader/Mushafs'
 import '../reader/goto.css'
 import { recentPages } from '../recent'
 import { useLang } from '../words'
-import { meta, plainAr } from './common'
+import { isArabic, meta, plainAr } from './common'
 
 type Tab = 'surah' | 'juz' | 'bookmarks'
 
@@ -58,7 +58,7 @@ export function GoTo({ page, route, ink, bg, dim, onClose }: { page: number; rou
             </span>
           </span>
           <small>
-            {m.translation} · <span>{m.revelation}</span> · {m.ayahs} <span>ayahs</span>
+            {!isArabic() && `${m.translation} · `}<span>{m.revelation}</span> · {m.ayahs} <span>ayahs</span>
           </small>
           <span className="gt-pg">{surahPage(s)}</span>
         </button>

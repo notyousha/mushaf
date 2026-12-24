@@ -19,7 +19,7 @@ import { Rings } from './Rings'
 import { WhoLed } from './WhoLed'
 import '../haramain.css'
 import { imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
-import { Back, FitAr, Name, PauseIcon, PlayIcon, plainAr, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
+import { Back, FitAr, glossOf, Name, PauseIcon, PlayIcon, plainAr, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
 
 // ——— Photos: on unless the reader turns them off (Settings) ———
 
@@ -686,7 +686,7 @@ export function SearchAll({ people, onPlay }: { people: Person[]; onPlay: (surah
                   <span className="sh-num">{m.surah}</span>
                   <span className="sh-surah-text">
                     <b><Lit text={m.nameEn} q={q} /></b>
-                    <span className="sh-sub"><Lit text={m.translation} q={q} /></span>
+                    <span className="sh-sub"><Lit text={glossOf(m)} q={q} /></span>
                   </span>
                   <span className="sh-item-ar" dir="rtl">
                     {plainAr(m.name)}

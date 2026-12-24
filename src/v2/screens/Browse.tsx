@@ -2,7 +2,7 @@ import { replaceHash } from '../nav'
 import { useId, useState } from 'react'
 import { buildView, surahMeta } from '../../catalog/load'
 import type { Reciter } from '../../catalog/types'
-import { Back, PLACE_NAME, placeOf, plainAr, yearOf, type Now } from './common'
+import { Back, glossOf, PLACE_NAME, placeOf, plainAr, yearOf, type Now } from './common'
 import { Avatar, photoVt } from './Find'
 import { aboutOf, type About } from '../bios'
 import { useSaved } from '../downloads'
@@ -169,7 +169,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
                 <span className="sh-num">{v.surah}</span>
                 <span className="sh-surah-text">
                   <b>{v.nameEn}</b>
-                  <span className="sh-sub">{v.released ? (v.voiceEn ?? v.translation) : 'Not recorded yet'}</span>
+                  <span className="sh-sub">{v.released ? (v.voiceEn ?? glossOf(v)) : 'Not recorded yet'}</span>
                 </span>
                 <span className="sh-item-ar" dir="rtl">
                   {plainAr(v.name)}
@@ -209,7 +209,7 @@ export function SurahPage({ n, reciters, now, onPlay }: { n: number; reciters: R
           <span className="sh-eyebrow">SURAH {n}</span>
           <h1 className="sh-h1">{meta.nameEn}</h1>
           <p className="sh-sub">
-            {meta.translation} · {meta.ayahs} ayahs
+            {glossOf(meta)} · {meta.ayahs} ayahs
           </p>
         </div>
         <span className="sh-surah-ar" dir="rtl">

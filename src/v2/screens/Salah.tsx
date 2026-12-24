@@ -4,7 +4,14 @@ import { PLACES } from '../../catalog/mosques'
 import { whenFresh } from '../haramain'
 import { Embed } from './Haramain'
 import { FIRST_MONTH, prayerName, loadMonth, loadPrayers, makkahToday, prayerReciter, shiftDay, type Day } from '../salah'
-import { Back, PLACE_NAME, go, plainAr, type Player } from './common'
+import { Back, isArabic, PLACE_NAME, go, plainAr, type Player } from './common'
+
+/** "Kahf: Ayaah 32-48" by the surah's own name. */
+export const passageInArabic = (p: { passage: string; surahs: number[] }) => {
+  const names = p.surahs.map((s) => plainAr(surahMeta[s - 1].name))
+  const ayahs = names.length === 1 ? (/[\d][\d\s&,-]*$/.exec(p.passage)?.[0] ?? '') : ''
+  return `${names.join('، ')} ${ayahs}`.trim()
+}
 
 const hijri = (d: string, opts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura', { ...opts, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`))
@@ -210,7 +217,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
                           <b>
                             {prayerName(p.prayer)} · {p.imam}
                           </b>
-                          <span className="sh-sub">{p.passage}</span>
+                          <span className="sh-sub">{isArabic() ? passageInArabic(p) : p.passage}</span>
                         </span>
                         {first && (
                           <span className="sh-item-ar" dir="rtl">

@@ -53,6 +53,9 @@ export const meta = (n: number) => surahMeta.find((m) => m.surah === n)!
  * A name as a heading: without vowel marks, as on a cover. Cairo has no glyph for the Uthmani sukun, so a marked name
  * fell back to another font halfway through a word. For titles only; Quran text is never passed through this.
  */
+export const isArabic = () => document.documentElement.dataset.v2Lang === 'ar'
+/** What a surah's name means, for who does not know it from the name: in Arabic, where it was revealed instead. */
+export const glossOf = (m: { translation: string; revelation: string }) => (isArabic() ? m.revelation : m.translation)
 export const plainAr = (s: string) => s.normalize('NFC').replace(/[\u0610-\u061a\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, '').replace(/\u0671/g, '\u0627')
 
 /** An Arabic name that shrinks until it fits its box. The box's own width must not come from the name. */
