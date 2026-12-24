@@ -4,7 +4,7 @@ import { playTime } from './playTime'
 import { useEffect, useRef, useState, type MutableRefObject } from 'react'
 import { listener } from './listen'
 import { mountScene, type Scene } from './scene'
-import { isMark, type Place } from './mark'
+import { type Place } from './mark'
 import type { Player } from './screens/common'
 import { liveScenes, useTheme } from './theme'
 
@@ -110,7 +110,7 @@ export function HaramainScene({
     <div
       ref={host}
       className={`hr-scene hr-scene-${place}${picture ? ' hr-scene-still' : ''}`}
-      style={picture ? { backgroundImage: `url(${import.meta.env.BASE_URL}scene-${isMark(world) ? 'mz' : world}-${day ? 'day' : 'night'}.webp)` } : undefined}
+      style={picture ? { backgroundImage: `url(${import.meta.env.BASE_URL}scene-${world}-${day ? 'day' : 'night'}.webp)` } : undefined}
       aria-hidden="true"
     />
   )

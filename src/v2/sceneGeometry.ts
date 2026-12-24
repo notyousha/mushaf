@@ -242,12 +242,18 @@ export function buildWorld(name: World, k = 1, finished: ReadonlySet<number> = n
   }
 
   if (name === 'st') {
-    // Rings of sound over the ground, and through them the road: four lanes each way, lamps in moving streaks.
+    // The desert the gate stands in: lines of sand rising into dunes on both sides, and through them the road,
+    // four lanes each way, lamps in moving streaks. Sound still travels out over it.
     for (let r = 0; r < RINGS; r++) {
-      const R = 1.35 + 0.34 * r, d = r / (RINGS - 1)
+      const d = r / (RINGS - 1)
       for (let i = 0; i < PER; i++) {
-        const t = ((i + 0.5 * c()) / PER) * TAU, q = R + (c() - 0.5) * 0.045, x = Math.cos(t) * q
-        if (Math.abs(x) > 1.72) { put(x, 0.02 + 0.02 * c(), Math.sin(t) * q, [0.66 + 0.1 * d, 0.8, 1], 0.5 - 0.26 * d, G.floor, 0); continue }
+        const x = ((i + 0.5 * c()) / PER - 0.5) * 18, far = Math.min(1, Math.max(0, (Math.abs(x) - 2.6) / 4))
+        if (Math.abs(x) > 1.72) {
+          const z = 4.6 - 13 * d + 0.55 * Math.sin(x * 0.62 + r * 0.5) + (c() - 0.5) * 0.04
+          const crest = (1 - Math.abs(Math.sin(x * 0.42 + z * 0.34 + Math.sign(x)))) ** 1.6
+          put(x, 0.02 + far * far * (0.18 + 0.85 * crest), z, crest > 0.72 ? [1, 0.88, 0.66] : [0.66, 0.78, 1], (0.2 + 0.42 * crest) * (1 - 0.45 * d), G.floor, 0)
+          continue
+        }
         const away = c() < 0.5 ? -1 : 1, lane = (4 * c()) | 0, edge = c() < 0.16
         if (edge) { put(away * (c() < 0.5 ? 0.17 : 1.66), 0.02, rnd(-9, 9), WHITE, 0.4, G.road); continue }
         // a streak: bright at the lamp, thinning behind it

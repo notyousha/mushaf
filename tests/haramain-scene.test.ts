@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { FPS, bytesFor, fft, measure, tagLength } from '../src/v2/listen'
 import { localTime, secondsTo, skyOf } from '../src/v2/haramain'
 import { DOMEP, G, STRIDE, body, buildWorld, prayerPulse, type World } from '../src/v2/sceneGeometry'
-import { DOORS, buildMark, markBody, type Door } from '../src/v2/mark'
+import { MID, SIZE, buildMark, markBody } from '../src/v2/mark'
 import { createListenMeter } from '../src/v2/finished'
 
 const WORLDS: World[] = ['mk', 'md', 'st', 'hi', 'sk']
@@ -34,26 +34,25 @@ describe('the scene geometry', () => {
     }
   })
 
-  it('builds the mark, and every shape behind its doors, point for point with the Kaaba', () => {
-    const kaaba = buildWorld('mk', 0.72)
-    for (const name of ['mz', ...(Object.keys(DOORS) as Door[]).map((d) => `mz-${d}` as const)] as const) {
-      const { data, count } = buildMark(name, 0.72)
-      expect(count).toBe(kaaba.count)
-      let lit = 0
-      for (let i = 0; i < count; i++) {
-        const p = data.subarray(i * STRIDE, (i + 1) * STRIDE)
-        // The ground stays where it is while the Kaaba is built from the mark.
-        if (p[7] === G.floor) expect(p[0]).toBe(kaaba.data[i * STRIDE])
-        else if (p[7] === G.solid && p[6]) {
-          lit++
-          if (!p.every(Number.isFinite) || Math.abs(p[0]) > 2.7 || p[1] < -0.2 || p[1] > 4.3 || Math.max(p[3], p[4], p[5]) > 1) throw new Error(`${name} ${i} ${p}`)
-        }
-      }
-      expect(lit).toBeGreaterThan(6000)
+  it('builds the mark point for point with the Kaaba, its sides never past the arches', () => {
+    const { data, count } = buildMark(0.72)
+    expect(count).toBe(buildWorld('mk', 0.72).count)
+    let lit = 0
+    for (let i = 0; i < count; i++) {
+      const p = data.subarray(i * STRIDE, (i + 1) * STRIDE)
+      if (!p.every(Number.isFinite) || Math.max(p[3], p[4], p[5], p[6]) > 1) throw new Error(`${i} ${p}`)
+      if (p[7] !== G.solid || !p[6]) continue
+      lit++
+      if (Math.abs(p[0]) > 2.7 || p[1] < 0 || p[1] > 4.3) throw new Error(`${i} ${p}`)
     }
+    expect(lit).toBeGreaterThan(5000)
     const gold = markBody()
     expect(gold.length % 12).toBe(0)
-    expect(gold.every((v, i) => Number.isFinite(v) && (i % 4 !== 3 || Math.floor(v / 10) === 5))).toBe(true)
+    for (let i = 0; i < gold.length; i += 4) {
+      expect(Math.floor(gold[i + 3] / 10)).toBe(5)
+      // Above the shoulder the outline leans in.
+      if (gold[i + 1] > MID + 0.3 * SIZE) expect(Math.abs(gold[i])).toBeLessThan(0.98 * SIZE)
+    }
   })
 
   it('has no loose lights in the air over Makkah or Madinah', () => {

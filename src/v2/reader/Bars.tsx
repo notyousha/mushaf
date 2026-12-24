@@ -101,6 +101,11 @@ export const Icon = {
       <path d="M15 15l5 5" />
     </svg>
   ),
+  surahs: (
+    <svg width="22" height="22" viewBox="0 0 24 24" {...line}>
+      <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
+    </svg>
+  ),
   mark: (on: boolean) => (
     <svg width="21" height="21" viewBox="0 0 24 24" {...line} fill={on ? 'currentColor' : 'none'}>
       <path d="M6.5 4h11v16l-5.5-4-5.5 4z" />

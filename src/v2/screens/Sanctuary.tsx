@@ -137,7 +137,7 @@ export function Sanctuary({
   }
   const [studioScene, setStudioScene] = useState(() => SCENES.find((s) => s.id === localStorage.getItem(SCENE_KEY)) ?? SCENES[0])
   const isMark = world === 'mz'
-  const shown = world === 'st' ? studioScene.id : isMark && door ? (`mz-${door}` as const) : world
+  const shown = world === 'st' ? studioScene.id : world
   const finished = useFinished()
   const nextScene = () => {
     const s = SCENES[(SCENES.indexOf(studioScene) + 1) % SCENES.length]

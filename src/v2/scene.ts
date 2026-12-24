@@ -1,6 +1,6 @@
 import type { Heard } from './listen'
 import { STRIDE, body, buildWorld, rng } from './sceneGeometry'
-import { MID, SIZE, buildMark, isMark, markBody, type Place } from './mark'
+import { MID, SIZE, buildMark, markBody, type Place } from './mark'
 
 /*
  * The live scene behind Home, the Haramain pages and the player's art: points of light over solid bodies, in
@@ -10,7 +10,7 @@ import { MID, SIZE, buildMark, isMark, markBody, type Place } from './mark'
 
 const VS = `precision highp float;
 attribute vec3 aA,aB; attribute vec4 cA,cB,gA,gB; attribute vec2 aR;
-uniform mat4 uP,uV; uniform float uT,uM,uI,uPR,uK,uOpen,uLvl; uniform float uH[32],uB[16],uHo,uS,uOn,uCz,uTurn,uDim,uNear,uFly; uniform mediump float uDay; varying vec4 vC;
+uniform mat4 uP,uV; uniform float uT,uM,uI,uPR,uK,uOpen,uLvl; uniform float uH[32],uB[16],uHo,uS,uOn,uCz,uTurn,uDim,uNear,uBk,uWr,uMir; uniform vec4 uGo; uniform mediump float uDay; varying vec4 vC;
 float band(float i){return uB[int(clamp(i,0.,15.))];}
 float past(float x){x=clamp(x,0.,30.);int i=int(x);return mix(uH[i],uH[i+1],fract(x));}
 float ez(float t){return t<.5?4.*t*t*t:1.-pow(-2.*t+2.,3.)/2.;}
@@ -24,16 +24,21 @@ return p;}
 void main(){
 float d=aR.x,e=ez(clamp((uM-d*.38)/.62,0.,1.));
 vec3 p=mix(live(aA,gA),live(aB,gB),e);
-float dr=6.2832*fract(d*47.);p+=vec3(cos(dr)*.7,.9,sin(dr)*.7)*4.*e*(1.-e)*(.4+d)*uFly;
+float dr=6.2832*fract(d*47.);p+=vec3(cos(dr)*.7,.9,sin(dr)*.7)*4.*e*(1.-e)*(.4+d);
 float fl=mix(gA.x>1.5&&gA.x<2.5?1.:0.,gB.x>1.5&&gB.x<2.5?1.:0.,e), du=gA.x<.5&&gB.x<.5?1.:0.;
 float wv=(sin(length(p.xz)*2.1-uT*1.9)*.5+.5)*fl; p.y+=wv*uLvl*.16*(1.-uOn);
 float ht=past((length(p.xz-vec2(0.,uCz))-1.9)*3.1+uHo)*fl*uOn; p.y+=ht*.3;
 if(du>.5)p+=vec3(sin(uT*.13+d*40.),sin(uT*.11+d*20.)*.6,cos(uT*.12+d*30.))*.35;
-float q=clamp(length(p.xz)/12.,0.,1.),i=ez(clamp((uI-q*.62-d*.05)/.33,0.,1.));p=mix(vec3(p.x*.9,p.y-.7,p.z*.9),p,i);
-vec4 v=uV*vec4(p,1.),c=mix(cA,cB,e); gl_Position=uP*v;
+float q=clamp(length(p.xz)/12.,0.,1.),i=ez(clamp((uI-q*.62-d*.05)/.33,0.,1.)),spark=0.;
+// The mark's first moments: the Quran opens on its spine, then the ribbon is drawn round it from the foot up both sides.
+if(uWr<1.&&gA.w>.5&&abs(gA.x-1.)<.1){if(gA.w<1.5){float a=(1.-uBk)*1.5,s=abs(p.x);p.x*=cos(a);p.z+=s*sin(a);i=smoothstep(0.,1.,uI*7.-d*.8);}
+else{float t=abs(atan(p.x,${MID.toFixed(2)}-p.y))/3.1416;i=step(t,uWr);spark=i*smoothstep(.09,0.,uWr-t);}}
+p=mix(vec3(p.x*.9,p.y-.7,p.z*.9),p,i);
+float up=p.y;if(uMir>0.)p.y=-p.y;vec4 v=uV*vec4(p,1.),c=mix(cA,cB,e);c.a+=spark; gl_Position=uP*v;
 vec4 gg=e<.5?gA:gB; float sz=gg.x>.5&&gg.x<1.5&&gg.z>0.?gg.z:1.;
 gl_PointSize=clamp((.5+aR.y*.8)*sz*(1.+ht*mix(.2,.5,uDay))*uPR*uK/-v.z,1.2,14.*uPR);
 float b=c.a*(1.+wv*uLvl*1.1)*i*(du>.5?.6+.4*sin(uT*1.3+d*60.):1.);
+if(uMir>0.)b*=fl>.5||du>.5?0.:uMir*max(0.,1.-up/2.4)*(.65+.35*sin(up*26.+p.x*2.+uT*1.7));
 float hi=max(c.r,max(c.g,c.b)),lo=min(c.r,min(c.g,c.b)),sat=smoothstep(.16,.4,hi-lo);
 if(gg.x>.5&&gg.x<1.5)b*=1.+uS*uOn*mix(.06+.6*sat,.25+1.1*sat,uDay);
 if(gg.x>4.5&&gg.x<5.5)b*=1.+uOn*(2.2*smoothstep(.12,-.05,gg.z-uS*1.6+.55*clamp(abs(p.x)/11.,0.,1.))-.25);
@@ -46,25 +51,27 @@ vec3 lit=mix(c.rgb,pow(c.rgb/max(hi,.01),vec3(2.4))*hi,min(1.,ht*1.2)*(1.-uDay))
 lit*=mix(vec3(.84,.74,.58),vec3(1.),max(sat,uDay));
 vec3 ink=mix(vec3(.2,.165,.115),c.rgb*vec3(.66,.56,.42),sat);
 if(c.b>c.r+.15)ink=c.rgb*vec3(.32,.42,.62);
-vC=vec4(mix(lit,ink,uDay),uDim*mix(b,min(1.,b*(du>.5?.5:1.45)),uDay));}`
+vC=vec4(mix(lit,ink,uDay),uDim*mix(b,min(1.,b*(du>.5?.5:1.45)),uDay));
+// Leaving the mark: its points stream to the corner and build the small logo there. uGo is that logo's middle, its half height, and how far along.
+if(uGo.w>0.){float g=ez(clamp(uGo.w*1.6-aR.x*.6,0.,1.)),as=uP[1][1]/uP[0][0];vec4 s=uP*uV*vec4(aA,1.);vec2 a=s.xy/s.w,t=uGo.xy+vec2(aA.x/as,aA.y-${MID.toFixed(2)})/${(SIZE * 0.73).toFixed(3)}*uGo.z;
+a=mix(a,t,g)+vec2(-(t-a).y,(t-a).x)*(aR.y-.35)*.5*sin(3.1416*g);gl_Position=vec4(a,-1.,1.);gl_PointSize=mix(2.6,1.5,g)*uPR;
+vC=vec4(mix(vec3(1.,.86,.55),vec3(.66,.45,.13),uDay),gA.w>.5&&gA.w<2.5&&cA.a+aR.y>.55?.75*smoothstep(0.,.08,uGo.w)*(1.-smoothstep(.92,1.,uGo.w)):0.);}}`
 const FS = `precision mediump float; varying vec4 vC; uniform float uDay;
 void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q),a=mix(.8*smoothstep(.13,.045,r)+.26*max(0.,exp(-r*11.)-.064),smoothstep(.2,.09,r),uDay)*vC.a;if(a<=0.)discard;
 gl_FragColor=vec4(vC.rgb*a,mix(a*max(vC.r,max(vC.g,vC.b)),a,uDay));}`
 // aS is the light on a face, plus ten times its material: 0 the world's own, 1 white, 2 stone, 5 the logo's gold, measured from it
 // A body gathers grain by grain from the ground up as uGrow goes 0 to 1, as its points do.
-const MV = `precision highp float;attribute vec3 aP;attribute float aS;uniform mat4 uP,uV;varying float s,h,m;varying vec3 q;void main(){q=aP;m=floor(aS/10.+.01);s=aS-m*10.;h=aP.y;gl_Position=uP*uV*vec4(aP,1.);}`
+const MV = `precision highp float;attribute vec3 aP;attribute float aS;uniform mat4 uP,uV;uniform float uMir;varying float s,h,m;varying vec3 q;void main(){q=aP;m=floor(aS/10.+.01);s=aS-m*10.;h=aP.y;gl_Position=uP*uV*vec4(aP.x,uMir>0.?-aP.y:aP.y,aP.z,1.);}`
 const MF = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
 #endif
-varying float s,h,m;varying vec3 q;uniform float uA,uDay,uGrow,uTop;uniform vec3 uC;void main(){if(uGrow<1.&&fract(sin(dot(floor(q*34.+.37),vec3(12.99,78.23,37.72)))*4375.85)>=uGrow*1.7-.7*clamp(h/uTop,0.,1.))discard;vec3 k=m<.5?uC:m<1.5?mix(vec3(.5,.54,.55),vec3(.99,.98,.94),uDay):mix(vec3(.05,.05,.045),vec3(.86,.76,.64),uDay);if(m>2.5)k=mix(vec3(.13,.15,.21),vec3(.99,.97,.93),uDay);if(m>3.5)k=mix(vec3(.05,.058,.085),vec3(.9,.84,.75),uDay);vec3 c=k*(.55+.45*s)*(m<.5?.8+.12*h:1.);if(m>4.5)c=mix(mix(vec3(.41,.27,.1),vec3(.71,.56,.32),min(1.,s/.47)),mix(vec3(.9,.78,.53),vec3(.99,.91,.73),max(0.,s-.8)/.2),smoothstep(.4,.85,s));gl_FragColor=vec4(c*uA,uA);}`
+varying float s,h,m;varying vec3 q;uniform float uA,uDay,uGrow,uTop,uWr,uMir,uT;uniform vec3 uC;void main(){if(m>4.5&&uWr<1.&&abs(atan(q.x,${MID.toFixed(2)}-q.y))/3.1416>uWr)discard;if(uGrow<1.&&fract(sin(dot(floor(q*34.+.37),vec3(12.99,78.23,37.72)))*4375.85)>=uGrow*1.7-.7*clamp(h/uTop,0.,1.))discard;vec3 k=m<.5?uC:m<1.5?mix(vec3(.5,.54,.55),vec3(.99,.98,.94),uDay):mix(vec3(.05,.05,.045),vec3(.86,.76,.64),uDay);if(m>2.5)k=mix(vec3(.13,.15,.21),vec3(.99,.97,.93),uDay);if(m>3.5)k=mix(vec3(.05,.058,.085),vec3(.9,.84,.75),uDay);vec3 c=k*(.55+.45*s)*(m<.5?.8+.12*h:1.);if(m>4.5)c=mix(mix(vec3(.41,.27,.1),vec3(.71,.56,.32),min(1.,s/.47)),mix(vec3(.9,.78,.53),vec3(.99,.91,.73),max(0.,s-.8)/.2),smoothstep(.4,.85,s));float a=uA;if(uMir>0.)a*=uMir*max(0.,1.-h/2.4)*(.65+.35*sin(h*26.+q.x*2.+uT*1.7));gl_FragColor=vec4(c*a,a);}`
 
-/** Every place with a picture of its own; the mark's other shapes share its. */
-type World = Exclude<Place, `mz-${string}`>
 type Look = { d: number; at: [number, number, number]; sx: number; sy: number; py: number; pit: number; yaw: number }
 /** Distance, what is looked at, and how far the picture sits from the centre: aside on a wide screen, up on a phone. */
-const LOOK: Record<World, Look> = {
+const LOOK: Record<Place, Look> = {
   mz: { d: 10.2, at: [0, 1.55, 0], sx: 0.36, sy: -0.03, py: 0.165, pit: 7, yaw: 0 },
   mk: { d: 9.7, at: [0.1, 1, 0], sx: 0.4, sy: 0.08, py: 0.14, pit: 15, yaw: -24 },
   md: { d: 10.6, at: [0.25, 2.1, -2.6], sx: 0.36, sy: -0.02, py: 0.04, pit: 9, yaw: 5 },
@@ -73,7 +80,7 @@ const LOOK: Record<World, Look> = {
   st: { d: 9, at: [0, 1.1, 0], sx: 0.36, sy: 0.08, py: 0.08, pit: 22, yaw: 20 },
 }
 /** The bodies' own colour by night and by day, and how solid they are by each. */
-const FILL: Record<World, [number[], number[], number, number]> = {
+const FILL: Record<Place, [number[], number[], number, number]> = {
   mz: [[0, 0, 0], [0, 0, 0], 1, 1],
   mk: [[0.03, 0.033, 0.04], [0.075, 0.068, 0.06], 1, 1],
   md: [[0.02, 0.1, 0.05], [0.2, 0.42, 0.26], 0.92, 0.92],
@@ -132,6 +139,8 @@ export type Scene = {
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
+let opened = false
+
 /** Puts the scene in `host` (filled, behind its content). Null where WebGL is not available, so the host shows its still picture. */
 export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null {
   const canvas = document.createElement('canvas')
@@ -160,8 +169,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const points = program(VS, FS)
   const mesh = program(MV, MF)
   const names = (p: WebGLProgram, list: string) => Object.fromEntries(list.split(' ').map((n) => [n, gl.getUniformLocation(p, n)]))
-  const U = names(points, 'uH uB uHo uS uOn uCz uTurn uDim uNear uP uV uT uM uI uPR uK uDay uOpen uLvl uFly')
-  const MU = names(mesh, 'uP uV uA uC uDay uGrow uTop')
+  const U = names(points, 'uH uB uHo uS uOn uCz uTurn uDim uNear uP uV uT uM uI uPR uK uDay uOpen uLvl uBk uWr uMir uGo')
+  const MU = names(mesh, 'uP uV uA uC uDay uGrow uTop uWr uMir uT')
 
   const buffer = (d: Float32Array) => {
     const b = gl.createBuffer()!
@@ -171,34 +180,48 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   }
   // A phone gets three points in four; a card is small, so half.
   const density = opts.place === 'card' ? 0.5 : Math.min(screen.width, screen.height) < 700 ? 0.72 : 1
-  const worlds: Partial<Record<Place | 'now', { data?: Float32Array; b: WebGLBuffer; solid: WebGLBuffer; corners: number; top: number }>> = {}
+  const worlds: Partial<Record<Place, { b: WebGLBuffer; solid: WebGLBuffer; corners: number; top: number }>> = {}
   let count = 0
-  const world = (w: Place | 'now') => {
+  const world = (w: Place) => {
     const had = worlds[w]
-    if (had || w === 'now') return had!
-    const mark = isMark(w)
-    const built = mark ? buildMark(w, density) : buildWorld(w, density, opts.finished?.(), !!opts.lanterns && (w === 'mk' || w === 'md'))
+    if (had) return had
+    const built = w === 'mz' ? buildMark(density) : buildWorld(w, density, opts.finished?.(), !!opts.lanterns && (w === 'mk' || w === 'md'))
     count = built.count
-    const solid = mark ? (w === 'mz' ? markBody() : []) : body[w]()
+    const solid = w === 'mz' ? markBody() : body[w]()
     let top = 0
     for (let i = 1; i < solid.length; i += 4) top = Math.max(top, solid[i])
-    return (worlds[w] = { data: mark ? built.data : undefined, b: buffer(built.data), solid: buffer(new Float32Array(solid)), corners: solid.length / 4, top })
+    return (worlds[w] = { b: buffer(built.data), solid: buffer(new Float32Array(solid)), corners: solid.length / 4, top })
   }
   world(opts.world)
   const r = rng(5)
-  const dice = Float32Array.from({ length: count * 2 }, r)
-  const random = buffer(dice)
+  const random = buffer(Float32Array.from({ length: count * 2 }, r))
   gl.enable(gl.BLEND)
   gl.enable(gl.DEPTH_TEST)
   gl.depthFunc(gl.LEQUAL)
   host.appendChild(canvas)
 
-  let from: Place | 'now' = opts.world
+  let from: Place = opts.world
   let to: Place = opts.world
   let morph = 1
   let held = false
   let back = false
   let intro = opts.still ? 1 : 0
+  // The mark's flight to the header's logo (1.6 s; shell.css turns that logo solid as it lands).
+  let flight = 1
+  let corner = [0, 0, 0]
+  const fly = () => {
+    const l = document.querySelector('.h-mark')?.getBoundingClientRect()
+    if (!l || opts.still) return
+    const c = canvas.getBoundingClientRect()
+    // A wide header has the whole name, in a row 36 of its 78 high, the book a little left of its middle.
+    const name = l.width > 100
+    const high = name ? l.height * (36 / 78) : l.height
+    corner = [((l.left + (name ? l.width * 0.368 : high * 0.685) - c.left) / c.width) * 2 - 1, 1 - ((l.top + high / 2 - c.top) / c.height) * 2, high / c.height]
+    flight = 0
+  }
+  // The Quran opens slowly once, when the app does; coming back to Home it is quicker.
+  const opening = opts.world !== 'mz' ? 2.8 : opened ? 1.8 : 4.2
+  if (opts.world === 'mz') opened = true
   let time = opts.still ? 2 : 0
   let open = opts.still ? 1 : 0
   let day = opts.day ? 1 : 0
@@ -225,31 +248,15 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   let raf = 0
   let seen = true
 
-  const onMark = (n: Place | 'now') => n === 'now' || isMark(n)
-  const look = (n: Place | 'now') => LOOK[n === 'now' || isMark(n) ? 'mz' : n]
-  /** The points as they stand now, part of the way between two shapes of the mark, so the next change starts from there. */
-  const freeze = (): Place | 'now' => {
-    const [a, b] = [world(from).data, world(to).data]
-    if (morph === 1 || !a || !b) return to
-    const out = b.slice()
-    for (let i = 0; i < count; i++) {
-      const k = Math.max(0, Math.min(1, (morph - dice[i * 2] * 0.38) / 0.62))
-      const e = k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2
-      for (let j = i * STRIDE; j < i * STRIDE + 7; j++) out[j] = a[j] + (b[j] - a[j]) * e
-    }
-    if (worlds.now) gl.deleteBuffer(worlds.now.b)
-    worlds.now = { ...world('mz'), data: out, b: buffer(out) }
-    return 'now'
-  }
   const HALF = Math.tan((20 * Math.PI) / 180)
   // The room the mark has on a phone: under the header, over the words.
   const roof = 116
   const sill = () => h - (opts.foot ?? 0) + 8
   /** How far the eye stands. The mark needs 4.3 units between the header and the words, so on a short phone it steps back. */
-  const stand = (n: Place | 'now', wide: boolean) => {
-    const { d } = look(n)
+  const stand = (n: Place, wide: boolean) => {
+    const { d } = LOOK[n]
     const near = wide ? d : Math.max(d * 0.92, (3.15 * (d / 10.4)) / (HALF * (w / h)))
-    return onMark(n) && opts.foot && !wide ? near * Math.max(1, (4.3 * h) / (2 * HALF * near) / Math.max(120, sill() - roof)) : near
+    return n === 'mz' && opts.foot && !wide ? near * Math.max(1, (4.3 * h) / (2 * HALF * near) / Math.max(120, sill() - roof)) : near
   }
   /** The mark's middle above the point looked at, and how many pixels one unit is there. */
   const markAt = (wide: boolean) => {
@@ -259,12 +266,12 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     return { up: up * Math.cos(pit) * one, one }
   }
   /** How far the picture sits above the centre. On a phone the mark stands midway between the header and the words. */
-  const rise = (n: Place | 'now', wide: boolean) => {
+  const rise = (n: Place, wide: boolean) => {
     if (opts.place === 'card') return 0.02
-    if (wide) return look(n).sy
-    if (!opts.foot) return look(n).py
-    if (onMark(n)) return 1 - (2 * ((roof + Math.max(roof + 120, sill())) / 2 + markAt(wide).up)) / h
-    return look(n).py + 0.76 - (h - opts.foot + 32) / h
+    if (wide) return LOOK[n].sy
+    if (!opts.foot) return LOOK[n].py
+    if (n === 'mz') return 1 - (2 * ((roof + Math.max(roof + 120, sill())) / 2 + markAt(wide).up)) / h
+    return LOOK[n].py + 0.76 - (h - opts.foot + 32) / h
   }
 
   const resize = () => {
@@ -329,8 +336,9 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
         return
       }
       time += dt
-      intro = Math.min(1, intro + dt / 2.8)
-      if (!held && morph < 1) morph = Math.min(1, morph + dt / (onMark(from) && isMark(to) ? 0.62 : back ? 0.9 : 2.2))
+      intro = Math.min(1, intro + dt / opening)
+      flight = Math.min(1, flight + dt / 1.6)
+      if (!held && morph < 1) morph = Math.min(1, morph + dt / (back ? 0.9 : 2.2))
       if (morph === 1) back = false
       const shade = to === 'md' && intro > 0.8 && morph > 0.7 && (opts.shade?.() ?? true) ? 1 : 0
       open += (shade - open) * Math.min(1, dt * 1.4)
@@ -345,8 +353,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const wide = opts.place === 'hero' && aspect > 1.05
     const dir = document.documentElement.dir === 'rtl' ? -1 : 1
     const e = morph < 0.5 ? 4 * morph ** 3 : 1 - (-2 * morph + 2) ** 3 / 2
-    const a = look(from)
-    const b = look(to)
+    const a = LOOK[from]
+    const b = LOOK[to]
     const at = [0, 1, 2].map((i) => mix(a.at[i], b.at[i], e))
     const tan = HALF
     const dist = mix(stand(from, wide), stand(to, wide), e) * (1 - 0.62 * close)
@@ -407,14 +415,19 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const ease = (k: number) => k * k * (3 - 2 * k)
     const part = (k: number, a: number, b: number) => ease(Math.max(0, Math.min(1, (k - a) / (b - a))))
     const gathered = part(intro, 0.3, 1)
-    // Every shape of the mark has the one gold ribbon.
-    const solidOf = (n: Place | 'now'): World => (n === 'now' || isMark(n) ? 'mz' : n)
-    const show: [World, number][] = solidOf(from) === solidOf(to) ? [[solidOf(to), 1]] : [[solidOf(from), 1 - part(morph, 0, 0.45)], [solidOf(to), part(morph, 0.5, 1)]]
+    const show: [Place, number][] = from === to ? [[to, 1]] : [[from, 1 - part(morph, 0, 0.45)], [to, part(morph, 0.5, 1)]]
+    // On the mark the book opens first, then the ribbon goes round it.
+    const book = part(intro, 0.1, 0.52)
+    const wrap = part(intro, 0.46, 0.94)
+    const water = from === to ? (to === 'mz' ? 1 : 0) : from === 'mz' ? 1 - part(morph, 0, 0.45) : to === 'mz' ? part(morph, 0.6, 1) : 0
+    gl.uniform1f(MU.uWr, wrap)
+    gl.uniform1f(MU.uT, time)
     for (const [n, k] of show) {
       const al = fade * FILL[n][day ? 3 : 2]
       const s = world(n)
       if (al < 0.02 || !s.corners || k * gathered < 0.005) continue
-      gl.uniform1f(MU.uGrow, k * gathered)
+      const grown = n === 'mz' ? k : k * gathered
+      gl.uniform1f(MU.uGrow, grown)
       gl.uniform1f(MU.uTop, s.top)
       gl.depthMask(al > 0.45)
       gl.uniform1f(MU.uA, al)
@@ -422,7 +435,13 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       gl.bindBuffer(gl.ARRAY_BUFFER, s.solid)
       attr(mesh, 'aP', 3, 4, 0)
       attr(mesh, 'aS', 1, 4, 3)
+      gl.uniform1f(MU.uMir, 0)
       gl.drawArrays(gl.TRIANGLES, 0, s.corners)
+      if (n === 'mz') {
+        // Its reflection in the water.
+        gl.uniform1f(MU.uMir, day ? 0.3 : 0.42)
+        gl.drawArrays(gl.TRIANGLES, 0, s.corners)
+      }
     }
 
     // Then the points, tested against the bodies but not writing depth, so they blend among themselves.
@@ -451,7 +470,10 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     // On the drive the eye does pass close to things.
     gl.uniform1f(U.uNear, drive < 1 ? 0.01 : dist)
     gl.uniform1f(U.uLvl, 0.35)
-    gl.uniform1f(U.uFly, onMark(from) && isMark(to) ? 0 : 1)
+    gl.uniform1f(U.uBk, book)
+    gl.uniform1f(U.uWr, wrap)
+    gl.uniform1f(U.uMir, 0)
+    gl.uniform4f(U.uGo, 0, 0, 0, 0)
     gl.uniform1fv(U.uH, hist)
     gl.uniform1fv(U.uB, bands)
     gl.uniform1f(U.uHo, 1 - lag)
@@ -461,6 +483,19 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     // By night light adds up but never past the colour of the lamp itself (a screen blend), so crossings do not burn white.
     gl.blendFunc(day ? gl.ONE : gl.ONE_MINUS_DST_COLOR, day ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE)
     gl.drawArrays(gl.POINTS, 0, count)
+    if (water > 0.01) {
+      gl.uniform1f(U.uMir, 0.4 * water)
+      gl.drawArrays(gl.POINTS, 0, count)
+    }
+    if (flight < 1) {
+      gl.uniform1f(U.uMir, 0)
+      gl.uniform4f(U.uGo, corner[0], corner[1], corner[2], Math.max(0.001, flight))
+      gl.bindBuffer(gl.ARRAY_BUFFER, world('mz').b)
+      attr(points, 'aA', 3, STRIDE, 0)
+      attr(points, 'cA', 4, STRIDE, 3)
+      attr(points, 'gA', 4, STRIDE, 7)
+      gl.drawArrays(gl.POINTS, 0, count)
+    }
   }
 
   const frame = (now: number) => {
@@ -506,7 +541,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     setWorld: (n) => {
       if (n === to) return
       world(n)
-      from = isMark(n) ? freeze() : to
+      if (to === 'mz') fly()
+      from = to
       to = n
       morph = opts.still ? 1 : 0
       back = false
@@ -526,8 +562,11 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     drop: (there) => {
       if (!held) return
       held = false
-      if (there) return
-      const n = from === 'now' ? 'mz' : from
+      if (there) {
+        if (from === 'mz') fly()
+        return
+      }
+      const n = from
       from = to
       to = n
       morph = 1 - morph

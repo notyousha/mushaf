@@ -1229,6 +1229,11 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
                   <span key={reader.view}>{translated ? Icon.translation : wordy ? Icon.words : Icon.page}</span>
                 </button>
               )}
+              {mode === 'read' && (
+                <button className="rd-list" aria-label={t('Surahs')} onClick={() => setGoTo(true)}>
+                  {Icon.surahs}
+                </button>
+              )}
               <button className={panel === 'open' ? 'on' : ''} aria-label={t('Reading settings')} aria-expanded={panel === 'open'} onClick={() => setPanel((p) => (p === 'open' ? 'closing' : 'open'))}>
                 {Icon.sliders}
               </button>

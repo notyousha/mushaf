@@ -187,6 +187,10 @@
   border-radius: 20px;
   transition: background-color 220ms ease, scale var(--dur-press) var(--spring-press);
 }
+/* With the surah list there are three, and Recite keeps room for its word. */
+.rd-tools:has(.rd-list) > button:not(.rd-recite) {
+  width: 44px;
+}
 .rd-tools > button > span {
   display: grid;
   animation: rd-swap 320ms var(--spring-move) both;

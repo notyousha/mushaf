@@ -131,23 +131,26 @@ for (const [who, w, h, scheme] of [['mark-dark', 393, 852, 'dark'], ['mark-light
   await open(who, w, h, scheme, {}, async (page, go, shot) => {
     const door = (d) => page.locator(`.hs-door[data-door=${d}]`)
     await door('rd').waitFor()
-    await wait(9000)
+    for (const n of [1, 2, 3, 4, 5]) {
+      await shot('open' + n)
+      await wait(500)
+    }
+    await wait(7000)
     await shot('0')
     console.log('LOOK', who, JSON.stringify(await page.evaluate(() => {
       const r = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && [b.left, b.top, b.right, b.bottom].map(Math.round) }
       return { wide: document.documentElement.scrollWidth - innerWidth, pick: r('.hs-toggle'), map: r('.hs-door[data-door=mp]'), recite: r('.hs-door[data-door=rc]'), go: r('.hs-go'), dock: r('.dock, nav[class*=dock]') }
     })))
-    if (who !== 'mark-small') for (const d of ['rc', 'ex', 'hf', 'rd', 'mp']) {
-      await door(d).hover()
-      await wait(3500)
-      await shot(d)
-    }
-    await page.mouse.move(2, 2)
     await page.click('.hs-toggle > button:nth-of-type(2)')
-    await wait(1200)
-    await shot('way')
-    await wait(7000)
+    for (const n of [1, 2, 3, 4, 5]) {
+      await wait(250)
+      await shot('way' + n)
+    }
+    await wait(6000)
     await shot('makkah')
+    await page.click('.hs-toggle > button:nth-of-type(4)')
+    await wait(8000)
+    await shot('studio')
     await page.click('.hs-toggle > button:nth-of-type(1)')
     await wait(8000)
     await page.click('button.hs-go')
@@ -313,9 +316,8 @@ for (const focus of [false, true])
 // The Go to list scrolls up and down only, on every tab.
 await open('goto', 390, 844, 'light', {}, async (page, go, shot) => {
   await go('#/2/mushaf/6')
-  await page.locator('.rd-where').click()
-  await wait(600)
-  await page.getByRole('button', { name: 'Search the list, or open a bookmark' }).click()
+  await shot('bar')
+  await page.locator('.rd-list').click()
   await wait(900)
   for (const tab of [0, 1, 2]) {
     await page.locator('.gt-tabs button').nth(tab).click()
