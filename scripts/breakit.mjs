@@ -35,6 +35,17 @@ async function start(ctx, hash = '#/2') {
   page.errs = []
   page.setDefaultTimeout(8000)
   page.on('pageerror', (e) => page.errs.push(String(e).split('\n')[0].slice(0, 200)))
+  // What the recitation's own element goes through: it is not in the document, so it is caught as it is made.
+  await page.addInitScript(() => {
+    const A = window.Audio, log = (window.heard = [])
+    window.Audio = function (...a) {
+      const e = new A(...a)
+      for (const k of ['loadstart', 'loadedmetadata', 'seeking', 'seeked', 'waiting', 'stalled', 'playing', 'pause', 'error', 'ended'])
+        e.addEventListener(k, () => { window.audio = e; log.push(`${k}@${Math.round(e.currentTime)}`) })
+      return e
+    }
+    window.Audio.prototype = A.prototype
+  })
   await page.goto(URL0 + hash)
   await wait(3500)
   return page
@@ -71,7 +82,10 @@ const CASES = {
     await page.evaluate(() => { const b = document.querySelector('input[type=range]'); if (b) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(b, String(Number(b.max) * 0.7)); b.dispatchEvent(new Event('input', { bubbles: true })); b.dispatchEvent(new Event('change', { bubbles: true })) } })
     for (const s of [1, 14]) {
       await wait(s * 1000)
-      console.log('BREAK note', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('input[type=range]')].map((b) => [b.className, b.value, b.max, b.getAttribute('aria-valuetext')]))))
+      console.log('BREAK note', JSON.stringify(await page.evaluate(() => {
+        const e = window.audio, spans = (r) => Array.from({ length: r.length }, (_, i) => `${Math.round(r.start(i))}-${Math.round(r.end(i))}`).join()
+        return e && { at: Math.round(e.currentTime), can: spans(e.seekable), has: spans(e.buffered), ready: e.readyState, paused: e.paused, error: e.error?.message, host: new URL(e.src).host, slider: document.querySelector('input[type=range]')?.value, heard: window.heard.slice(-14).join(' ') }
+      })))
     }
     await shot(page, 'offline-player')
     is(await page.locator('.pl-error').count() > 0, `internet lost in mid-surah: the player says so ("${await page.locator('.pl-error').first().innerText().catch(() => '')}")`)
