@@ -1,10 +1,10 @@
 name: Freeze
 
-# Moves between screens over and over until the page stops answering, or does not (scripts/freeze.mjs).
+# Moves between screens over and over until the page stops answering, or does not (scripts/press.mjs, PRESS_ONLY).
 on:
   push:
     branches: [rebuild]
-    paths: ['scripts/freeze.mjs', '.github/workflows/freeze.yml']
+    paths: ['.github/workflows/freeze.yml']
   workflow_dispatch:
 
 jobs:
@@ -14,8 +14,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        way: [all, still, nogl, noplay]
-        from: ['#/2/surah/67', '#/2/person/sudais']
+        way: [all, still, nogl]
+        copy: [1, 2]
+        only: ['#/2/library/studio #/2/ramadan/makkah/1440 #/2/surah/67']
+        include:
+          - { way: all, copy: 3, only: '#/2/surah/67' }
+          - { way: all, copy: 4, only: '#/2/library/studio #/2/surah/67' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,6 +32,9 @@ jobs:
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
       - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
-      - run: node scripts/freeze.mjs "${{ matrix.way }}" "${{ matrix.from }}"
+      # The app's own button test, on the screens where it froze.
+      - run: node scripts/press.mjs
         env:
-          MINUTES: 8
+          PRESS_ON: tablet
+          PRESS_ONLY: ${{ matrix.only }}
+          PRESS_WAY: ${{ matrix.way }}

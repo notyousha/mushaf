@@ -1,6 +1,7 @@
 // Presses every button, link, switch, list and slider on every kind of screen, and reports the ones that do nothing,
 // are covered, or raise an error (.github/workflows/press.yml). PRESS_ON picks the device, PRESS_PART "1/3" a third of the screens.
 import { settled } from './lib/settled.mjs'
+import { execSync } from 'node:child_process'
 import { chromium, webkit } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -32,7 +33,8 @@ const SCREENS = [
   '#/2', '#/2/haramain/makkah', '#/2/haramain/madinah', '#/2/library/makkah', '#/2/library/madinah', '#/2/library/studio', '#/2/library/makkah?imam=sudais',
   '#/2/library/36', '#/2/ramadan/makkah/1440', '#/2/ramadan/madinah/1443', '#/2/person/sudais', '#/2/surah/67', '#/2/search', '#/2/salah', '#/2/haramain/imams',
   '#/2/haramain/muadhins', '#/2/imam/sudais', '#/2/live/makkah', '#/2/me', '#/2/mistakes', '#/2/settings', '#/2/challenge', '#/2/player', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50',
-].filter((_, i) => i % of === part - 1)
+].filter((h, i) => (process.env.PRESS_ONLY ? process.env.PRESS_ONLY.split(' ').includes(h) : i % of === part - 1))
+if (process.env.PRESS_ONLY) SCREENS.push(...SCREENS, ...SCREENS, ...SCREENS)
 
 const browser = await (on.engine ?? chromium).launch(on.engine ? {} : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] })
 const errs = []
@@ -45,10 +47,11 @@ setInterval(async () => {
   const what = doing[0]
   doing = [what, Infinity]
   console.log('PRESS', id, 'HUNG at', what)
+  try { console.log(execSync("top -H -b -n 1 -w 150 | sed -n '7,18p'; ps -eLo pid,tid,comm,stat,pcpu,wchan:24 | grep -iE 'headless|chrome|Comp|Viz|Gpu' | sort -k5 -rn | head -14").toString()) } catch { /* only for looking */ }
   for (let i = 0; i < 3; i++) {
     const p = await paused(null)
     console.log('PRESS', id, 'HUNG in', p ? p.callFrames.slice(0, 12).map((c) => `${c.functionName || '?'} ${c.url.split('/').pop()}:${c.location.lineNumber + 1}:${c.location.columnNumber}`).join(' < ') : 'no script: nothing answered')
-    await cdp?.send('Debugger.resume').catch(() => {})
+    cdp?.send('Debugger.resume').catch(() => {})
     await wait(300)
   }
   process.exit(1)
@@ -56,6 +59,13 @@ setInterval(async () => {
 async function fresh() {
   await ctx?.close()
   ctx = await browser.newContext({ storageState: settled, viewport: { width: on.w, height: on.h }, colorScheme: on.scheme, hasTouch: on.touch, serviceWorkers: 'block' })
+  await ctx.addInitScript((way) => {
+    if (way === 'still') delete Document.prototype.startViewTransition
+    if (way === 'nogl') {
+      const get = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : get.call(this, k, ...a) }
+    }
+  }, process.env.PRESS_WAY ?? '')
   page = await ctx.newPage()
   page.setDefaultTimeout(4000)
   cdp = on.engine ? null : await ctx.newCDPSession(page)
