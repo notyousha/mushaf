@@ -5,7 +5,7 @@ from PIL import Image
 
 FPS, W, H, JUMP = 25, 96, 208, 0.09
 lines = ['| Film | Action | Flashes | Worst jump | At |', '|---|---|---|---|---|']
-for f in sorted(glob.glob('flicker/*.webm')):
+for f in sorted(set(glob.glob('flicker/*.webm')) - set(glob.glob('flicker/marks-*.webm'))):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-vf', f'fps={FPS},scale={W}:{H}', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True, check=True).stdout
     v = np.frombuffer(raw, 'u1').reshape(-1, H, W).astype('f4') / 255
     # 6 x 13 tiles of 16 px: big enough that moving points average out.
@@ -28,5 +28,20 @@ for f in sorted(glob.glob('flicker/*.webm')):
         if worst > JUMP:
             s = v[max(0, at - 3):at + 6]
             Image.fromarray((np.concatenate(list(s), 1) * 255).astype('u1')).save(f"{f[:-5]}-{what.replace(' ', '_')}.png")
+# Ink that drops out of a followed word and comes back within a fifth of a second, at full size.
+for f in sorted(glob.glob('flicker/marks-*.webm')):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-vf', f'fps={FPS}', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True, check=True).stdout
+    v = np.frombuffer(raw, 'u1').reshape(-1, 844, 390)[int(json.load(open(f[:-4] + 'json'))[0][1] * FPS):, 100:740]
+    drops = []
+    for t in range(1, len(v) - 5):
+        ink = v[t - 1] < 185
+        # The page scrolling moves everything: only a picture that is otherwise still counts.
+        if (abs(v[t].astype('i2') - v[t - 1]) > 60).mean() > 0.01: continue
+        back = (v[t + 1:t + 6] < 185).any(0)
+        drops.append((int((ink & (v[t] > 225) & back).sum()), t))
+    drops.sort(reverse=True)
+    lines.append(f'| {os.path.basename(f)[:-5]} | ink dropped | {sum(n > 12 for n, _ in drops)} | {drops[0][0] if drops else 0} px | of {len(drops)} still frames |')
+    for i, (n, t) in enumerate(drops[:2]):
+        Image.fromarray(np.concatenate(list(v[t - 1:t + 3]), 1)).save(f'{f[:-5]}-{i}.png')
 open('flicker/REPORT.md', 'w').write('\n'.join(lines))
 print('\n'.join(lines))

@@ -71,6 +71,26 @@ for (const [name, type, args] of [
       writeFileSync(`flicker/${name}-${scheme}.json`, JSON.stringify(marks))
     }
   }
+  // Large ayahs followed word by word: does a mark ever drop out of a word as the glass passes it?
+  for (const verseSize of [40]) {
+    const size = { width: 390, height: 844 }
+    const ctx = await browser.newContext({ storageState: settled, viewport: size, colorScheme: 'light', recordVideo: { dir: 'flicker', size } })
+    await ctx.addInitScript((s) => { if (!sessionStorage.set) localStorage.setItem('mushaf-preview:v2-reader', JSON.stringify({ ...JSON.parse(localStorage.getItem('mushaf-preview:v2-reader') ?? '{}'), view: 'verses', verseSize: s })), (sessionStorage.set = 1) }, verseSize)
+    const t0 = Date.now()
+    const page = await ctx.newPage()
+    await page.goto('http://localhost:4173' + BASE + '#/2/reciter/qdc-husary')
+    await wait(4000)
+    await page.locator('[data-warm]').first().click().catch((e) => console.log(name, 'marks', String(e).slice(0, 90)))
+    await wait(1500)
+    await page.evaluate(() => (location.hash = '#/2/mushaf/1'))
+    await wait(3000)
+    const from = (Date.now() - t0) / 1000
+    await wait(24000)
+    console.log(name, 'marks', await page.evaluate(() => `${document.querySelectorAll('.rp-read').length} words read, ${document.querySelectorAll('.bubble').length} glass, ${document.querySelectorAll('.vs-ayah').length} ayahs`))
+    await ctx.close()
+    renameSync(await page.video().path(), `flicker/marks-${name}.webm`)
+    writeFileSync(`flicker/marks-${name}.json`, JSON.stringify([['followed', from]]))
+  }
   // A computer's opening is its own: the book settles into the whole name.
   if (name === 'chromium') {
     const size = { width: 1366, height: 768 }
