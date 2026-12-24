@@ -144,7 +144,7 @@ await open('haptic', 393, 852, 'light', {}, async (page, go, shot) => {
   }
   await wait(3000)
   await felt('footer bar dragged', 2, () => drag('[role="tablist"][aria-label="Sections"]', 0.12, 0.85))
-  await go('#/2', 2500)
+  await go('#/2/haramain/makkah', 2500)
   await felt('taraweeh years', 5, () => drag('.gr input[type="range"]', 0.9, 0.2))
   await go('#/2/settings', 1500)
   await felt('a switch', 1, () => page.locator('.rd-switch input').first().click())
@@ -376,7 +376,7 @@ for (const [w, h, scheme] of [[390, 844, 'light'], [390, 844, 'dark'], [1366, 76
     await wait(600)
     await shot('menu')
     await page.getByRole('button', { name: 'Tafsir' }).click()
-    for (const id of ['en-kathir', 'en-maarif', 'ar-mokhtasar', 'ar-kathir', 'ur-kathir', 'fr-mokhtasar', 'hi-mokhtasar']) {
+    for (const id of ['en-kathir', 'en-maarif', 'ar-mokhtasar', 'ar-kathir']) {
       await page.locator('.tf-pick').selectOption(id)
       await wait(3500)
       console.log('LOOK tafsir', w, id, (await page.locator('.tf-text').innerText()).length, 'letters;', (await page.locator('.tf-by').innerText()).slice(0, 90))
