@@ -4,6 +4,9 @@ name: iPhone offline
 # internet, with a connection that answers nothing, and with none.
 on:
   workflow_dispatch:
+  push:
+    branches: [rebuild]
+    paths: ['.github/workflows/iphone-offline.yml', 'scripts/iphone/offline.js']
 
 jobs:
   run:
