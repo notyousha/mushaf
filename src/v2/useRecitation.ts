@@ -8,7 +8,7 @@ import { pressSound } from './sounds'
 import { requestPersistence } from '../storage/quota'
 
 /** Set once the model has loaded on this device: from then on it is read from the phone, so it may preload. */
-const READY_KEY = lsKey('v2-recite-model')
+export const READY_KEY = lsKey('v2-recite-model')
 
 export type VoicePos = Extract<ReciteEvent, { type: 'position' }>
 export type VoiceMistake = Extract<ReciteEvent, { type: 'mistake' }>

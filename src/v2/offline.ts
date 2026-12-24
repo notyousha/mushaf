@@ -1,4 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createRecognizer, type Recognizer } from '../recite/client'
+import { NS, lsPut } from '../storage/ns'
+import { requestPersistence } from '../storage/quota'
+import { READY_KEY } from './useRecitation'
 import { TRANSLATIONS, defaultFor } from '../mushaf/translations'
 import { useReader } from './readerPrefs'
 import { useLang, type Lang2 } from './words'
@@ -65,4 +69,48 @@ export function useOfflineReading() {
     setBusy(false)
   }
   return { state, busy, failed, saveTranslations }
+}
+
+/** Voice following needs the model, the text it matches against and the runtime, all three on this device. */
+async function voiceKept(): Promise<boolean> {
+  if (!hasSW()) return false
+  const own = (await (await caches.open(`${NS}-recite-models`)).keys()).map((r) => r.url)
+  const runtime = await caches.match(`${BASE}recite/v3/runtime/ort-wasm-simd-threaded.wasm`)
+  return own.length > 1 && own.some((u) => u.includes('reference')) && !!runtime
+}
+
+/** For Settings: is voice following ready with no internet, and fetching it here, before it is needed. `got` is the share that has come. */
+export function useOfflineVoice() {
+  const [ready, setReady] = useState<boolean | null>(null)
+  const [got, setGot] = useState<number | null>(null)
+  const [failed, setFailed] = useState(false)
+  const rec = useRef<Recognizer | null>(null)
+  const drop = () => {
+    rec.current?.dispose()
+    rec.current = null
+    setGot(null)
+  }
+  useEffect(() => {
+    void voiceKept().then(setReady, () => setReady(false))
+    return () => rec.current?.dispose()
+  }, [])
+  const save = () => {
+    if (rec.current) return
+    setFailed(false)
+    setGot(0)
+    void requestPersistence()
+    rec.current = createRecognizer((e) => {
+      if (e.type === 'progress') e.stage === 'model' && setGot(e.loaded / e.total)
+      else if (e.type === 'ready') {
+        lsPut(READY_KEY, '1')
+        void voiceKept().then(setReady, () => setReady(false))
+        drop()
+      } else if (e.type === 'error') {
+        setFailed(true)
+        drop()
+      }
+    })
+    rec.current.load()
+  }
+  return { ready, got, failed, save, stop: drop }
 }

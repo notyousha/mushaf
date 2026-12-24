@@ -5,7 +5,7 @@ import { listDownloaded, type SavedEntry } from '../../db/audio'
 import { getQuota } from '../../storage/quota'
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { pauseDownloads, removeDownload, queued, resumeDownloads, stopAll, useDownloads, useQueue } from '../downloads'
-import { useOfflineReading } from '../offline'
+import { useOfflineReading, useOfflineVoice } from '../offline'
 import { mb } from '../SaveAll'
 import { t } from '../words'
 
@@ -38,6 +38,7 @@ export function Seg<T extends string | number | boolean>({ label, value, options
 /** What can be read with no internet, and the one thing left to fetch: the other translations. */
 export function OfflineReading() {
   const { state, busy, failed, saveTranslations } = useOfflineReading()
+  const voice = useOfflineVoice()
   if (!state)
     return (
       <div className="st-row" role="status" aria-label={t('Checking')}>
@@ -66,6 +67,29 @@ export function OfflineReading() {
         ) : (
           <button className="st-remove st-do press" disabled={busy} onClick={() => void saveTranslations()}>
             {busy ? t('Saving') : t('Save all')}
+          </button>
+        )}
+      </div>
+      <div className="st-row st-line st-voice">
+        <span className="st-label">
+          {t('Voice following, for Recite and Memorise')}
+          <span className="st-sub" role="status">
+            {voice.got !== null
+              ? t('Downloading voice following: {n}%', { n: Math.round(voice.got * 100) })
+              : voice.failed
+                ? t('Could not save them. Check the internet and try again.')
+                : voice.ready
+                  ? t('Ready without internet')
+                  : voice.ready === null
+                    ? t('Checking')
+                    : t('Not on this device yet: a 48 MB download, once')}
+          </span>
+        </span>
+        {voice.ready ? (
+          <span className="st-ok" aria-hidden="true">✓</span>
+        ) : (
+          <button className="st-remove st-do press" disabled={voice.ready === null} onClick={voice.got !== null ? voice.stop : voice.save}>
+            {voice.got !== null ? t('Stop') : t('Save')}
           </button>
         )}
       </div>
