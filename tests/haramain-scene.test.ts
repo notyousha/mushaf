@@ -51,7 +51,7 @@ describe('the scene geometry', () => {
     for (let i = 0; i < gold.length; i += 4) {
       expect(Math.floor(gold[i + 3] / 10)).toBe(5)
       // Above the shoulder the outline leans in.
-      if (gold[i + 1] > MID + 0.3 * SIZE) expect(Math.abs(gold[i])).toBeLessThan(0.98 * SIZE)
+      if (gold[i + 1] > MID + 0.3 * SIZE) expect(Math.abs(gold[i])).toBeLessThan(1.01 * SIZE)
     }
   })
 

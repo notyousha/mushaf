@@ -131,7 +131,7 @@ html[data-nav='fade']::view-transition-new(root) {
 html[data-nav] .sh-dock {
   view-transition-name: dock;
 }
-html[data-nav] .sh-mini {
+html[data-nav]:not([data-to-page]) .sh-mini {
   view-transition-name: mini;
 }
 html[data-nav] .rd-top {

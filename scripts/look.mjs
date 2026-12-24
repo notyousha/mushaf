@@ -158,6 +158,12 @@ for (const [who, w, h, scheme] of [['mark-dark', 393, 852, 'dark'], ['mark-light
     await shot('journey')
     await page.keyboard.press('Escape')
     await wait(1200)
+    await go('#/2/mushaf/1')
+    await page.evaluate(() => (location.hash = '#/2'))
+    for (const n of [1, 2, 3, 4]) {
+      await wait(500)
+      await shot('back' + n)
+    }
     await go('#/2/library')
     await go('#/2')
     for (const [d, want] of [['rc', '#/2/recite/1'], ['ex', '#/2/challenge'], ['hf', '#/2/hifz/1'], ['rd', '#/2/mushaf/1']]) {

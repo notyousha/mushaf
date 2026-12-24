@@ -200,12 +200,14 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   gl.depthFunc(gl.LEQUAL)
   host.appendChild(canvas)
 
-  let from: Place = opts.world
+  /** The ribbon's opening is the app's: later the mark gathers out of the Kaaba's points, as when it is chosen from Makkah. */
+  const again = opened && opts.world === 'mz' && !opts.still
+  let from: Place = again ? 'mk' : opts.world
   let to: Place = opts.world
-  let morph = 1
+  let morph = again ? 0 : 1
   let held = false
   let back = false
-  let intro = opts.still ? 1 : 0
+  let intro = opts.still || again ? 1 : 0
   /** The ribbon lies where it belongs; until then its body is sent again for every picture. */
   let settled = opts.still
   // The mark's flight to the header's logo (1.6 s).
@@ -223,8 +225,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     corner = [((l.left + (name ? l.width * 0.368 : high * 0.685) - c.left) / c.width) * 2 - 1, 1 - ((l.top + high / 2 - c.top) / c.height) * 2, high / c.height]
     flight = 0
   }
-  // The Quran opens slowly once, when the app does; coming back to Home it is quicker.
-  const opening = opts.world !== 'mz' ? 2.8 : opened ? 2.6 : 5.4
+  // The Quran opens slowly, once, when the app does.
+  const opening = opts.world === 'mz' ? 5.4 : 2.8
   if (opts.world === 'mz') opened = true
   let time = opts.still ? 2 : 0
   let open = opts.still ? 1 : 0

@@ -115,6 +115,22 @@ await check('pulling the mini player redraws nothing else', async () => {
   must(rest === 'none' || parseFloat(rest) === 0, `left at ${rest}`)
   return `pulled ${moved}, ${touched} changes elsewhere`
 })
+await check('the mini player does not hang over a page that opens', async () => {
+  must(await page.locator('.sh-mini').count(), 'nothing is playing')
+  const seen = await page.evaluate(async () => {
+    const seen = new Set()
+    location.hash = '#/2/mushaf/50'
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => requestAnimationFrame(r))
+      if (document.querySelector('.rd-page') && document.querySelector('.sh-mini')) seen.add('the bar itself')
+      for (const a of document.getAnimations()) if (/\(mini\)/.test(a.effect?.pseudoElement ?? '')) seen.add(a.effect.pseudoElement)
+    }
+    return [...seen].join(', ')
+  })
+  must(!seen, `over the page: ${seen}`)
+  await go('#/2/library')
+  must(await page.locator('.sh-mini').count(), 'it did not come back')
+})
 await check('Home does not jump when the prayer feed arrives', async () => {
   const rec = { id: 'x', c: 'mk', d: '2026-12-23', p: 'fajr', s: [[2, '1-5']], im: ['juhany'], parts: [{ u: 'x.mp3' }] }
   const fresh = await browser.newContext({ viewport: { width: 390, height: 763 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block' })

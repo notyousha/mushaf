@@ -258,6 +258,8 @@ function ShellInner() {
       const mine = `${++turns}`
       root.dataset.nav = dir
       root.dataset.navId = mine
+      // A page has no mini player: it stays on the screen that is covered, and does not hang over the page (transitions.css).
+      root.toggleAttribute('data-to-page', parse(next, 1, 1).name === 'page')
       // The face on the link and the one at the head of its page are one picture, both ways.
       const flight = face(shown, next, back)
       let giveBack = lend(flight?.from)
@@ -633,7 +635,7 @@ function ShellInner() {
         {route.name === 'search' && <SearchAllM people={people} onPlay={playSurah} />}
       </main>
 
-      {mini && !native && (
+      {mini && !native && !onPage && (
         <Glass radius={999} className={`sh-mini press${miniSwipe.dir ? ' dragging' : ''}${now && docked ? '' : ' leaving'}`} onAnimationEnd={(e) => e.animationName === 'mini-out' && setMini(null)} {...miniSwipe.handlers}>
           <a className="sh-mini-info" href="#/2/player" aria-label={`Open the player: ${mini.view.nameEn}`}>
             <span className="sh-mini-tile" dir="rtl" aria-hidden="true">

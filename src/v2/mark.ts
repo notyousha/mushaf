@@ -56,14 +56,17 @@ function onRibbon(n: number, u: number, c: number): [number, number, number] {
   let x = lerp(along(seg, 8, u, 0), along(seg, 8, u, 2), c)
   const y = lerp(along(seg, 8, u, 1), along(seg, 8, u, 3), c)
   let z = 0.16 - 0.34 * c
+  let near = 1
   // An arch's back edge comes forward to meet the side at its outer end, so the outline runs on in one curve.
   if (isArch(n)) z = lerp(z, 0.16, ease(0.4, 0, n === 2 ? u : 1 - u))
   // A side goes up just behind its arch (further back, the eye would see between them) and never shows past it.
   if (isSide(n) && y > 0) {
     z = Math.min(z, lerp(0.16, 0.05, ease(0, 0.12, y)))
+    // Being further back it would look a little smaller, and leave a step where the arch ends: this much wider mends it.
+    near = 1 + (0.16 - z) / (10.2 / SIZE)
     x = Math.sign(x) * Math.min(Math.abs(x), shoulder(n === 1 ? 2 : 3, y) - 0.005)
   }
-  return [x, y, z]
+  return [x * near, y, z]
 }
 
 function pagesDots(): Dot[] {
@@ -71,19 +74,20 @@ function pagesDots(): Dot[] {
   const r = rng(11)
   PAGES.forEach((pg, n) => {
     const top = n < 2
-    const put = (u: number, v: number, k: number) =>
+    const put = (u: number, v: number, k: number, c = PALE, a = 1) =>
       dots.push([
         lerp(along(pg, 4, u, 0), along(pg, 4, u, 2), v),
         lerp(along(pg, 4, u, 1), along(pg, 4, u, 3), v),
         (top ? 0.02 : -0.07) + 0.1 * Math.sin(Math.PI * Math.min(1, u * 1.15)),
-        PALE[0] * k,
-        PALE[1] * k,
-        PALE[2] * k,
-        1,
+        c[0] * k,
+        c[1] * k,
+        c[2] * k,
+        a,
       ])
     for (let i = 0; i < 420; i++) put(i / 419, 0.998, top ? 1 : 0.62)
     // The outer edge, from the first line down; of the pages under it only the foot shows.
-    for (let i = 0; i < 300; i++) put(1, lerp(top ? 0.14 : 0.94, 1, i / 299), top ? 0.8 : 0.5)
+    // Gold, so that by day it is not one more black line.
+    for (let i = 0; i < 300; i++) put(1, lerp(top ? 0.14 : 0.94, 1, i / 299), 1, [1, 0.8, 0.46], 0.6)
     // Fifteen lines, as in the Mushaf. Words are dashes, never letters.
     if (top)
       for (let l = 0; l < 15; l++)
@@ -108,8 +112,8 @@ function ribbonDots(): Dot[] {
     for (let i = 0; i < (isSide(n) ? 0 : 620); i++) {
       const [x, y, z] = onRibbon(n, i / 619, c)
       // It dies away where an arch comes down onto its side.
-      const k = isArch(n) ? ease(0, 0.16, n === 2 ? i / 619 : 1 - i / 619) : 0.5
-      dots.push([x, y, z + 0.006, Math.max(k, 0.5), 0.88 * Math.max(k, 0.5), 0.6 * Math.max(k, 0.5), Math.min(1, k * 2)])
+      const k = isArch(n) ? ease(0.03, 0.22, n === 2 ? i / 619 : 1 - i / 619) : 0.5
+      dots.push([x, y, z + 0.006, 1, 0.88, 0.6, k])
     }
     // Unlit on the gold, so it stays smooth: they catch the light as the ribbon is drawn, and as they fly to Makkah.
     for (let i = 0; i < 760; i++) dots.push([...onRibbon(n, r(), r()), 1, 0.86, 0.55, 0])
