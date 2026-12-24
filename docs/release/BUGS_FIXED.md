@@ -1,0 +1,20 @@
+# Faults fixed since `before-final-cycle`
+
+Written from the history of `rebuild`; the reasons are in the commits.
+
+| What went wrong | Fixed in |
+| --- | --- |
+| A full phone crashed a page or stopped the player | 5ef0328 |
+| A microphone taken by a call left a listener that heard nothing | 5ef0328 |
+| Links to other sites stranded the iPhone app | 5ef0328 |
+| A finger that stopped before lifting was taken for a flick in the player | d0f045e |
+| Older backup files could no longer be brought in | 14621ea |
+| A reading's second slip counted the first as mended | ada9ee8 |
+| A mistake's card showed words still hidden in Hifz | f7bffd2 |
+| The iPhone app did not open offline, and stopped when locked | 50b177a |
+| The Mushaf forgot where it was left | 94ca889 |
+| 45 recordings had the wrong size, so downloads failed their check | 94ca889 |
+| iPad Settings lost or overlapped its cards | 05a0271 |
+| Buttons cut off on the narrowest phones | 05a0271 |
+| Arabic: a surah's banner showed its number, not its name (made in 05a0271, on the preview for about an hour) | dbfbe29 |
+| Listening worked its sound filter out again for every sample | ae16428 |
