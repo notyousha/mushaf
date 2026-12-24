@@ -1,3 +1,4 @@
+import { createResampler } from './resample'
 import type { Engine, EngineEvent, TilawaSession } from '@tilawa/core'
 import { toKey } from './keys'
 import type { ReciteEvent } from './events'
@@ -56,6 +57,9 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
     )
     return p
   }
+  /** One microphone's sound, in one piece, whatever session hears it. */
+  let heardAt = 0
+  let to16k = createResampler(16000)
   let audioMs = 0
   let computeMs = 0
   let lastStats = 0
@@ -191,8 +195,12 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
 
   return {
     /** Audio from the microphone, in order. Calls need not wait for each other. */
-    push(pcm: Float32Array, rate: number) {
-      audioMs += (pcm.length / rate) * 1000
+    push(raw: Float32Array, from: number) {
+      audioMs += (raw.length / from) * 1000
+      if (from !== heardAt) to16k = createResampler((heardAt = from))
+      const pcm = to16k(raw)
+      const rate = Number.isInteger(from) ? 16000 : from
+      if (!pcm.length) return
       if (session) return feed(session, pcm, rate)
       if (held && heldS < holdMaxS) {
         held.push({ pcm, rate })
@@ -208,6 +216,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
       heldS = 0
       target = p
       audioMs = computeMs = 0
+      heardAt = 0
       return serial(async () => {
         if (old) await close(old)
         ears?.fresh()

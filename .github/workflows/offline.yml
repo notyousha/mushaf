@@ -38,7 +38,7 @@ jobs:
         run: |
           command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
           for a in 1 2 3 4; do curl -sSfL --retry 5 "https://everyayah.com/data/Alafasy_128kbps/11200$a.mp3" -o "$a.mp3"; echo "file $a.mp3" >> l.txt; done
-          ffmpeg -loglevel error -f concat -i l.txt -af "adelay=1500,apad=pad_dur=3" -ar 48000 -ac 1 voice.wav
+          ffmpeg -loglevel error -f concat -i l.txt -af "adelay=1500:all=1,apad=pad_dur=3" -ar 48000 -ac 1 voice.wav
       - run: node scripts/offline-proof.mjs
         env:
           CYCLES: ${{ matrix.cycles }}

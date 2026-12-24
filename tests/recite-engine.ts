@@ -29,7 +29,7 @@ export async function loadEngine(): Promise<{ engine: Engine; ears: Ears }> {
 
 export type Heard = { words: number; heard: number; wrong: string[]; missed: string[]; elsewhere: number; firstWordS: number | null; computeRatio: number }
 /** A recording through the app's own follower, as fast as this machine can: what it heard of the words due, and what it called wrong. */
-export async function hear(pcm: Float32Array, passage: { surah: number; from: number; to: number }, keys: string[]): Promise<Heard> {
+export async function hear(pcm: Float32Array, passage: { surah: number; from: number; to: number }, keys: string[], rate = 16000): Promise<Heard> {
   const { createFollower } = await import('../src/recite/follow')
   const real = await loadEngine()
   const ayah = (k: string) => Number(k.split(':')[1])
@@ -57,9 +57,9 @@ export async function hear(pcm: Float32Array, passage: { surah: number; from: nu
   await f.start({ surah: passage.surah, fromAyah: passage.from, toAyah: passage.to })
   const t0 = performance.now()
   // A second at a time, each finished before the next: nothing is dropped for being behind.
-  for (let i = 0; i < pcm.length; i += 16000) {
-    for (let j = i; j < Math.min(i + 16000, pcm.length); j += 640) f.push(pcm.slice(j, j + 640), 16000)
-    at = (i + 16000) / 16000
+  for (let i = 0; i < pcm.length; i += rate) {
+    for (let j = i; j < Math.min(i + rate, pcm.length); j += rate / 25) f.push(pcm.slice(j, j + rate / 25), rate)
+    at = (i + rate) / rate
     await f.idle()
   }
   const took = (performance.now() - t0) / 1000
@@ -71,6 +71,6 @@ export async function hear(pcm: Float32Array, passage: { surah: number; from: nu
     missed: due.filter((k) => !heard.has(k)),
     elsewhere: stray,
     firstWordS: first,
-    computeRatio: +(took / (pcm.length / 16000)).toFixed(3),
+    computeRatio: +(took / (pcm.length / rate)).toFixed(3),
   }
 }
