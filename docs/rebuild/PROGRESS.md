@@ -1,6 +1,15 @@
 # Progress
 
 
+
+## 24 December, afternoon: the pinch, downloads, what is still open
+
+- **Done:** two-finger zoom (`src/v2/pinch.ts`): stretched while held, set once on letting go, every word flies to its place. Measured by `look.yml` with `only=^pinch$`. Weak spot: 83 to 200 ms on letting go back to the printed page (QfPage is mounted and measured then).
+- **Done:** downloads on all 8 hosts, both engines (run 51620374844). Staggered tanween in the font. The Me circle. Uncaught errors on a full device (bf1dcd7).
+- **Open, Listen crash in Safari's engine:** 2 of 6 press runs, 3 in about 280 loops, then 0 in 472 (run 51622339030). Cause unknown, nothing mended. Run 51626607702 repeats the ways that crashed and prints the engine's stack (`STACK` lines).
+- **Open, `breakit` offline:** on 2d4e405 the player did not say the internet was lost, but the test's own skip had not taken (still at 0:20). Run 51628489429 prints the slider (`BREAK note`).
+- **Then:** Press, Speed, Store pictures on the last commit; update and run `final.py`; the final report. BUGS_FIXED.md row on the crash still blames only Chromium 143: wrong, it was seen in Safari's engine too.
+
 ## 24 Dec, morning: the page crash is fixed (3b91825)
 
 - Cause: the mini player was a named part of the screen slide. Without the name: 0 crashes in over 800 rounds on six machines (freeze run 51588144233), where the version before still crashed.
