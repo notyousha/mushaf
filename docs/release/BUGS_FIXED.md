@@ -44,3 +44,10 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | On letting go of the player's slider, the skip could be undone at once: the slider keeps whole seconds and was given fractions, and took its own rounding for a new choice. The place skipped to also shows at once now | scripts/breakit.mjs, `offline` |
 | Zooming out to the printed page stood still for a moment on letting go: three pages were built at once, and the one shown was measured twice. The page is now kept ready beneath the large ayahs, its neighbours wait, and it is measured once. The longest frame went from 100 to 133 ms down to 50 | scripts/look.mjs, `pinch` |
 | Large ayahs followed word by word: marks said to vanish for a moment on an iPhone. Each ayah is now one layer and a word's repainted area is wider. **Not proven:** filmed before and after, no mark dropped out in either | scripts/flicker.mjs, `marks` |
+| Zooming with two fingers shook between two sizes on an iPhone in Low Power Mode (owner's film: every other frame at an older size). A transition was begun anew at each move of the fingers; the size is now set outright. **To confirm on the phone:** Low Power Mode cannot be simulated | f67d15b, owner's film |
+| Words and their meanings stayed at "need the internet" after one lost request while online. They are asked for again, up to seven times and on coming back online, with a Try again button | scripts/look.mjs, `rejoin` (first four requests refused) |
+| The page did not go back to the recitation after a look around. Another view opens at the word at once; after scrolling, 1.5 to 1.7 s | scripts/look.mjs, `rejoin` |
+| Rows of long lists stood 34 px to the side and slid in while scrolling. They are in their place; the searched list and the picker draw less | scripts/look.mjs, `lists` |
+| Fast swiping: ten flicks froze for 1333 ms in all, now 367 (five times slower machine: 5216, now 3867) | scripts/look.mjs, `flick` |
+| The glass colour tinted every bar; it now colours only the word being read | src/v2/glass.css |
+| Word timings that failed to load once left the whole surah unfollowed; they are asked for again | 88a1369 |
