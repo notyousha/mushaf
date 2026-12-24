@@ -493,6 +493,26 @@ await open('lists', 390, 844, 'light', {}, async (page, go, shot) => {
       }, rows))
     }
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    // What the time goes on, once more from where it lies.
+    await page.context().browser().startTracing(page, { categories: ['devtools.timeline', 'disabled-by-default-v8.cpu_profiler'] })
+    const b = await page.locator(box).first().boundingBox()
+    const [x, y] = [b.x + b.width / 2, Math.min(b.y + b.height / 2, 600)]
+    for (let i = 0; i < 3; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+      for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [across ? { x: x - k * 25, y } : { x, y: y + k * 40 }] })
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await wait(200)
+    }
+    await wait(800)
+    const all = JSON.parse((await page.context().browser().stopTracing()).toString()).traceEvents
+    const sum = {}
+    for (const e of all) if (e.ph === 'X' && e.dur > 8000) {
+      const s = (sum[`${e.name} ${e.args?.data?.type ?? e.args?.data?.functionName ?? ''}`] ??= [0, 0, 0])
+      s[0]++
+      s[1] += e.dur / 1000
+      s[2] = Math.max(s[2], e.dur / 1000)
+    }
+    for (const [n, [c, t, m]] of Object.entries(sum).sort((a, b) => b[1][1] - a[1][1]).slice(0, 9)) console.log('LOOK lists', what, 'cost', n, c, 'times', Math.round(t), 'ms, longest', Math.round(m))
     await shot(what)
   }
   await go('#/2/reciter/qdc-afasy', 3000)

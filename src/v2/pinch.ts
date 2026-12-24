@@ -134,6 +134,13 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       return null
     }
     const stay = () => {
+      // While a recitation plays, the word being recited is what the reader wants to land on.
+      const said = el.dataset.said && readerNow().view !== 'page' && el.querySelector(`[data-k="${el.dataset.said}"]`)
+      if (said) {
+        const b = el.getBoundingClientRect()
+        el.scrollTop += said.getBoundingClientRect().top - b.top - b.height * 0.32
+        return
+      }
       const now = word && readerNow().view !== 'page' && el.querySelector(`[data-k="${word.k}"]`)
       if (!word || !now) return
       el.scrollTop += middle(now.getBoundingClientRect()) - word.y

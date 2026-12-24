@@ -514,29 +514,34 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     rejoin.current()
   }, [reader.view])
   // In the long scroll the reader may look about; once the finger has rested, the page goes back to the recitation.
+  const readAlong = tv && player.playing && !!followKey
   useEffect(() => {
     const el = pageEl.current
-    if (!detached || !tv || !el) return
+    if (!readAlong || !el) return
     let id = 0
     let down = false
     const later = () => {
       clearTimeout(id)
-      id = window.setTimeout(() => (down ? later() : rejoin.current()), LOOK_AROUND)
+      id = window.setTimeout(() => (down ? later() : ((id = 0), rejoin.current())), LOOK_AROUND)
     }
-    const touch = (e: TouchEvent) => ((down = e.touches.length > 0), later())
-    later()
-    el.addEventListener('scroll', later, { passive: true })
-    el.addEventListener('touchstart', touch, { passive: true })
-    el.addEventListener('touchend', touch)
-    el.addEventListener('touchcancel', touch)
+    // Only a finger or a wheel sets it off; the scroll it leaves running puts it off.
+    const moved = (e: Event) => ((down = e.type === 'touchmove' && e.isTrusted), later())
+    const up = () => (down = false)
+    const on = () => id && later()
+    el.addEventListener('touchmove', moved, { passive: true })
+    el.addEventListener('wheel', moved, { passive: true })
+    el.addEventListener('scroll', on, { passive: true })
+    el.addEventListener('touchend', up)
+    el.addEventListener('touchcancel', up)
     return () => {
       clearTimeout(id)
-      el.removeEventListener('scroll', later)
-      el.removeEventListener('touchstart', touch)
-      el.removeEventListener('touchend', touch)
-      el.removeEventListener('touchcancel', touch)
+      el.removeEventListener('touchmove', moved)
+      el.removeEventListener('wheel', moved)
+      el.removeEventListener('scroll', on)
+      el.removeEventListener('touchend', up)
+      el.removeEventListener('touchcancel', up)
     }
-  }, [detached, tv])
+  }, [readAlong])
   // Word by word is fetched as its button comes into view, so it opens with its words.
   useEffect(() => {
     if (panel === 'open' && !wordy) void loadWords(page, lang).catch(() => {})
@@ -985,7 +990,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         </button>
       )}
       <div
-        ref={pageEl}
+        ref={pageEl} data-said={(player.playing && followKey) || undefined}
         className={`rd-page pg-page${facing ? ' pg-spread' : ''}${trail ? ' pg-follow' : ''}${printed ? ' rd-print' : ' rd-long'}`}
         dir={facing ? 'rtl' : undefined}
         onPointerDown={(e) => {
