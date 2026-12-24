@@ -360,7 +360,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           Voices
         </button>
         {page ? (
-          <a className="press" href={`#/2/mushaf/${page}`}>
+          <a className={`press${verses ? ' pl-lit' : ''}`} href={`#/2/mushaf/${page}`}>
             Read
           </a>
         ) : (

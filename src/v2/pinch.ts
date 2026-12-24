@@ -31,6 +31,9 @@ export const give = (want: number) => {
 const apart = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
 /** Apple's own curve for things that settle: it sets off gently and comes to rest long. */
 const SETTLE = 'cubic-bezier(0.32, 0.72, 0, 1)'
+/** How far, and how slowly, the words drift outwards while the printed page is built. */
+const DRIFT = 0.1
+const DRIFT_MS = 500
 const middle = (r: DOMRect) => r.top + r.height / 2
 
 /** The size the letters come to rest at when let go at `want`. */
@@ -59,6 +62,9 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
     let want = 0
     let glide: Animation | null = null
     let flights: Animation[] = []
+    /** Where the fingers came down: what the page is stretched from. */
+    let hub = { x: 0, y: 0 }
+    let landing = 0
     const calm = matchMedia('(prefers-reduced-motion: reduce)')
     const stretch = () => {
       if (!calm.matches) el.style.transform = `scale(${want / sizeOf(readerNow())})`
@@ -133,9 +139,26 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       const old = sizeOf(readerNow())
       const size = restAt(old, want)
       const moves = !calm.matches && 'animate' in el
+      if (!moves || size === old || size !== SIZES[0]) return land(old, size, moves)
+      // Building the printed page holds the app up for a tenth of a second. So the words set off first, on the graphics chip,
+      // which goes on without the app, and fly on from where that has brought them.
+      const s = scaleNow()
+      el.style.transition = 'none'
+      el.style.transform = `scale(${s})`
+      glide = el.animate({ transform: [`scale(${s})`, `scale(${s * (1 + DRIFT)})`] }, { duration: DRIFT_MS, fill: 'forwards' })
+      landing = requestAnimationFrame(() => (landing = requestAnimationFrame(() => {
+        landing = 0
+        const now = scaleNow()
+        const since = performance.now()
+        land(old, size, moves, () => Math.min(s * (1 + DRIFT), now + (s * DRIFT * (performance.now() - since)) / DRIFT_MS) / now)
+      })))
+    }
+    /** `gone`: how much further the graphics chip has stretched the page meanwhile. */
+    const land = (old: number, size: number, moves: boolean, gone?: () => number) => {
       const was = moves && size !== old ? places() : null
       if (was) flights.forEach((a) => a.cancel())
       const reached = scaleNow() * old
+      glide?.cancel()
       Object.assign(el.style, { transition: 'none', transform: '' })
       if (size !== old) {
         let p = readerNow()
@@ -150,6 +173,8 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       }
       if (was) {
         still()
+        const k = gone?.() ?? 1
+        for (const p of was.values()) Object.assign(p, { x: hub.x + (p.x - hub.x) * k, y: hub.y + (p.y - hub.y) * k, w: p.w * k })
         fly(was)
       } else if (moves) {
         glide = el.animate({ transform: [`scale(${reached / size})`, 'scale(1)'] }, { duration: 420, easing: SETTLE })
@@ -182,12 +207,14 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       off.current()
       // Caught while still gliding: on from the size it has reached.
       const at = scaleNow()
+      cancelAnimationFrame(landing)
       still()
       const [a, b] = [e.touches[0], e.touches[1]]
       const [x, y] = [(a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2]
       from = { gap: apart(e.touches), size: sizeOf(readerNow()) * at }
       want = from.size
       word = find(x, y)
+      hub = { x, y }
       const box = el.getBoundingClientRect()
       if (!calm.matches) Object.assign(el.style, { willChange: 'transform', transition: 'none', transformOrigin: `${x - box.left}px ${y - box.top}px` })
       // Made smaller, the long page shows where it is cut off: softly.
@@ -208,6 +235,7 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
     el.addEventListener('gesturestart', own)
     return () => {
       drop()
+      cancelAnimationFrame(landing)
       still()
       el.removeEventListener('touchstart', start)
       el.removeEventListener('gesturestart', own)

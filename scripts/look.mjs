@@ -386,6 +386,18 @@ for (const [w, h] of [[393, 852], [1920, 945]])
       console.log('LOOK alive', w, hash, seen, '| picture', pic, '| answers in', Date.now() - t, 'ms')
     }
   })
+// Read is lit on a recording timed to its words, and only there.
+for (const scheme of ['light', 'dark'])
+  await open(`read-lit-${scheme}`, 390, 844, scheme, {}, async (page, go, shot) => {
+    for (const who of ['qdc-husary', 'maasrawi-khalaf']) {
+      await go(`#/2/reciter/${who}`, 3000)
+      await page.locator('[data-warm]').first().click()
+      await wait(1500)
+      await go('#/2/player', 4000)
+      await shot(who)
+      console.log('LOOK read-lit', scheme, who, await page.locator('.pl-lit').count(), await page.locator('.pl-sub, .pl h1').first().innerText().catch(() => ''))
+    }
+  })
 // Two real fingers on the page: apart for larger ayahs, together for the printed page again. The word between them stays.
 await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
   await go('#/2/mushaf/50', 5000)
