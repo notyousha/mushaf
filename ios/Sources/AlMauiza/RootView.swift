@@ -83,7 +83,8 @@ private struct Tabs: UIViewControllerRepresentable {
 
     func updateUIViewController(_ tabs: UITabBarController, context: Context) {
         let direction: UITraitEnvironmentLayoutDirection = model.arabic ? .rightToLeft : .leftToRight
-        if tabs.traitOverrides.layoutDirection != direction { tabs.traitOverrides.layoutDirection = direction }
+        // Reading an override nobody has set raises an exception.
+        if !tabs.traitOverrides.contains(UITraitLayoutDirection.self) || tabs.traitOverrides.layoutDirection != direction { tabs.traitOverrides.layoutDirection = direction }
         for (tab, holder) in zip(AppTab.allCases, tabs.viewControllers ?? []) where holder.tabBarItem.title != tab.title(model.arabic) {
             holder.tabBarItem.title = tab.title(model.arabic)
         }
@@ -100,15 +101,20 @@ private struct Tabs: UIViewControllerRepresentable {
         init(_ model: WebModel) { self.model = model }
 
         func tabBarController(_ tabs: UITabBarController, shouldSelect holder: UIViewController) -> Bool {
-            if let tab = (holder as? WebHolder)?.tab { model.select(tab) }
+            if let tab = (holder as? WebHolder)?.place { model.select(tab) }
             return true
+        }
+
+        /// Every tab is the same web view: a cross-fade between them would only dim it.
+        func tabBarController(_ tabs: UITabBarController, animationControllerForTransitionFrom from: UIViewController, to: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? {
+            AtOnce()
         }
 
         func show(in tabs: UITabBarController) {
             let hidden = model.chromeHidden || model.covered
             // The reader's play button grows out of the bar where it last stood (IslandLayer).
             if hidden, !tabs.isTabBarHidden, let v = bar?.view, v.window != nil { model.nowFrame = v.convert(v.bounds, to: nil) }
-            if let now = model.now, !hidden {
+            if let now = model.now, !model.chromeHidden {
                 let shown = NowPlayingBar(now: now, model: model)
                 if let bar {
                     bar.rootView = shown
@@ -125,14 +131,26 @@ private struct Tabs: UIViewControllerRepresentable {
     }
 }
 
+private final class AtOnce: NSObject, UIViewControllerAnimatedTransitioning {
+    func transitionDuration(using context: (any UIViewControllerContextTransitioning)?) -> TimeInterval { 0 }
+
+    func animateTransition(using context: any UIViewControllerContextTransitioning) {
+        if let to = context.view(forKey: .to) {
+            to.frame = context.containerView.bounds
+            context.containerView.addSubview(to)
+        }
+        context.completeTransition(true)
+    }
+}
+
 /// One tab. It takes the shared web view when it is shown.
 private final class WebHolder: UIViewController {
-    let tab: AppTab
+    let place: AppTab
     private let web: WKWebView
 
     init(web: WKWebView, tab: AppTab) {
         self.web = web
-        self.tab = tab
+        place = tab
         super.init(nibName: nil, bundle: nil)
         tabBarItem = UITabBarItem(title: tab.title(false), image: UIImage(systemName: tab.symbol), selectedImage: UIImage(systemName: tab.symbol + ".fill"))
         setContentScrollView(web.scrollView)
@@ -140,8 +158,9 @@ private final class WebHolder: UIViewController {
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
 
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
+    /// Not in viewWillAppear, where this tab is not yet in the window and the web view would leave it for a moment.
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
         web.frame = view.bounds
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(web)

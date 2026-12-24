@@ -9,6 +9,8 @@ struct Piece: Decodable, Equatable {
     var label: String
     var on: Bool
     var off: Bool
+    /// Works while it is held down, not on a tap.
+    var hold: Bool?
     var x: CGFloat
     var w: CGFloat
 }
@@ -57,6 +59,7 @@ final class IslandLayer {
     private var icons: [String: UIImage] = [:]
     private var dim: [Int: CGFloat] = [:]
     var press: (Int, Int) -> Void = { _, _ in }
+    var hold: (Int, Int, Bool) -> Void = { _, _, _ in }
     var slide: (Int, Float, String) -> Void = { _, _, _ in }
     var nowFrame: () -> CGRect? = { nil }
 
@@ -229,6 +232,12 @@ final class IslandLayer {
             for n in g.contentView.subviews.count..<max(g.contentView.subviews.count, i.pieces.count) {
                 let b = UIButton(configuration: .plain())
                 b.addAction(UIAction { [weak self] _ in self?.press(i.id, n) }, for: .touchUpInside)
+                for (down, event) in [(true, UIControl.Event.touchDown), (false, [.touchUpInside, .touchUpOutside, .touchCancel])] {
+                    b.addAction(UIAction { [weak self] _ in
+                        guard let now = self?.drawn[i.id]?.island.pieces, n < now.count, now[n].hold == true else { return }
+                        self?.hold(i.id, n, down)
+                    }, for: event)
+                }
                 g.contentView.addSubview(b)
             }
             for b in g.contentView.subviews.dropFirst(i.pieces.count) { b.removeFromSuperview() }

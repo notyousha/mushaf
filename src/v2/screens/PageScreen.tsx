@@ -1412,9 +1412,11 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
                 <button
                   className={peek ? 'on' : ''}
                   aria-label={t('Hold to see the page')}
+                  data-hold=""
                   aria-pressed={peek}
                   onPointerDown={(e) => {
-                    e.currentTarget.setPointerCapture(e.pointerId)
+                    // The iPhone shell's own press has no pointer to hold on to.
+                    if (e.isTrusted) e.currentTarget.setPointerCapture(e.pointerId)
                     setPeek(true)
                   }}
                   onPointerUp={() => setPeek(false)}
@@ -1432,11 +1434,11 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
                 </button>
               )}
               {mode === 'read' && (
-                <button className="rd-list" aria-label={t('Surahs')} onClick={() => setGoTo(true)}>
+                <button className="rd-list" aria-label={t('Surahs')} onClick={() => (closePanel(), setPicker('closed'), setGoTo(true))}>
                   {Icon.surahs}
                 </button>
               )}
-              <button className={panel === 'open' ? 'on' : ''} aria-label={t('Reading settings')} aria-expanded={panel === 'open'} onClick={() => setPanel((p) => (p === 'open' ? 'closing' : 'open'))}>
+              <button className={panel === 'open' ? 'on' : ''} aria-label={t('Reading settings')} aria-expanded={panel === 'open'} onClick={() => (setPicker((p) => (p === 'open' ? 'closing' : p)), setPanel((p) => (p === 'open' ? 'closing' : 'open')))}>
                 {Icon.sliders}
               </button>
               <button className={`rd-recite${voice.phase === 'loading' && mode !== 'read' ? ' busy' : ''}`} onClick={recite} disabled={voice.phase === 'loading' && !voice.stored && mode !== 'read'}>

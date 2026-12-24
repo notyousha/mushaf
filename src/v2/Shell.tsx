@@ -632,7 +632,7 @@ function ShellInner() {
   useEffect(() => applyNativeInsets(), [])
   useEffect(() => {
     if (isNativeShell()) publishTab(tabs[active].id)
-  }, [active, tabs])
+  }, [tabs[active].id])
   useEffect(() => {
     if (!isNativeShell()) return
     // Progress is a snapshot at each track or play/pause change, not pushed every frame (as v1 does).
@@ -646,9 +646,8 @@ function ShellInner() {
   // The mini player stays until it has sunk away: what it last showed, for that long.
   const [mini, setMini] = useState(now)
   if (now && docked && mini !== now) setMini(now)
-  // Voice following chosen in the welcome comes down behind the app. Not beside the reader's own listener, which loads the same.
-  const listens = route.name === 'page' || route.name === 'challenge' || route.name === 'settings'
-  useEffect(() => (welcome || listens ? undefined : fetchWantedVoice()), [welcome, listens])
+  // Voice following chosen in the welcome comes down behind the app, whichever screen is open.
+  useEffect(() => (welcome ? undefined : fetchWantedVoice()), [welcome])
   // Nor does the bar stand over the opening.
   const [opened, setOpened] = useState(() => !document.querySelector('.op'))
   useEffect(() => {
@@ -658,7 +657,7 @@ function ShellInner() {
     return () => removeEventListener('opening-done', done)
   }, [])
   useEffect(() => publishChrome(!barred || !opened), [barred, opened])
-  const [tight, setTight] = useTight(!!now && docked, location.hash)
+  const [tight, setTight] = useTight(!!now && docked && !native, location.hash)
   useEffect(() => publishTight(tight), [tight])
   useEffect(installNativeGlass, [])
   const forShell = useRef({ tabs: () => {}, toggle: () => {}, next: () => {} })

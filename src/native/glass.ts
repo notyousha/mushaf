@@ -6,7 +6,7 @@ import { isNativeShell, send } from './shell'
  * sliders, where they stand and what is on them, and the shell draws each in Liquid Glass at that spot (ios/, Islands).
  * A press comes back as a click on the web control, which stays in place, unseen, so nothing else about it changes.
  */
-export type Piece = { icon?: string; title?: string; sub?: string; end?: string; label: string; on: boolean; off: boolean; x: number; w: number }
+export type Piece = { icon?: string; title?: string; sub?: string; end?: string; label: string; on: boolean; off: boolean; hold?: boolean; x: number; w: number }
 export type Island = {
   id: number
   kind: 'bar' | 'segment' | 'slider'
@@ -45,8 +45,10 @@ const idOf = (el: Element) => {
 /** Drawings go across once each, as a picture the shell tints. */
 const icons = new Map<string, string>()
 function iconOf(svg: SVGElement): string {
-  const w = svg.getBoundingClientRect().width || 24
-  const h = svg.getBoundingClientRect().height || 24
+  // Not getBoundingClientRect: a card that is opening scales its icons, and each size would be a new drawing.
+  const { width, height } = getComputedStyle(svg)
+  const w = parseFloat(width) || 24
+  const h = parseFloat(height) || 24
   const copy = svg.cloneNode(true) as SVGElement
   copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
   copy.setAttribute('width', String(w * 3))
@@ -75,6 +77,7 @@ export function pieceOf(el: HTMLElement, left = 0): Piece {
   const plain = title ? '' : words(el)
   return {
     icon: svg?.getBoundingClientRect().width ? iconOf(svg) : undefined,
+    hold: 'hold' in el.dataset || undefined,
     title: title && !title.closest('.roll') ? words(title) : plain || undefined,
     sub: words(el.querySelector('small')) || undefined,
     end: n || undefined,
@@ -86,10 +89,14 @@ export function pieceOf(el: HTMLElement, left = 0): Piece {
   }
 }
 
+/** A panel that opens, is dragged and closes: the shell would trail behind it, so the web draws what is on it. */
+const PANEL = '.sh-sheet, .rd-card2, .rd-pick'
+
 /** Null: the web draws this one. 'away': nobody does for now; were the web's own shown meanwhile, it would flash. */
 function islandOf(el: HTMLElement): Island | 'away' | null {
+  if (el.closest(PANEL)) return null
   const b = el.getBoundingClientRect()
-  if (b.width < 20 || b.height < 8 || b.bottom < -200 || b.top > innerHeight + 200) return null
+  if (b.width < 20 || b.height < 8 || b.bottom < -2 * innerHeight || b.top > 3 * innerHeight) return null
   const cs = getComputedStyle(el)
   if (cs.visibility === 'hidden' || cs.display === 'none') return null
   let fixed = false
@@ -102,6 +109,8 @@ function islandOf(el: HTMLElement): Island | 'away' | null {
     // Inside a box that scrolls by itself the shell cannot follow: that one keeps the web's own look.
     if (p !== el && /auto|scroll/.test(s.overflowY + s.overflowX) && (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1)) return null
   }
+  // The screen is still sliding in; its glass would already stand where it is going.
+  if (!fixed && document.documentElement.dataset.nav) away = true
   const range = el.querySelector<HTMLInputElement>('input[type=range]')
   const pieces = range ? [] : [...el.querySelectorAll<HTMLElement>(PRESS)].map((x) => pieceOf(x, b.left))
   // Glass with only words in it (a passing notice), or a field to type in, stays with the web.
@@ -166,11 +175,15 @@ const answer = {
     const el = known.get(id)
     el?.querySelectorAll<HTMLElement>(PRESS)[i]?.click()
   },
+  hold(id: number, i: number, down: boolean) {
+    const el = known.get(id)?.querySelectorAll<HTMLElement>(PRESS)[i]
+    el?.dispatchEvent(new PointerEvent(down ? 'pointerdown' : 'pointerup', { bubbles: true }))
+  },
   /** The tab bar's and the now-playing bar's own buttons: 'tabs', 'toggle', 'next'. */
   tell: (what: string) => dispatchEvent(new CustomEvent(`native-${what}`)),
   slide(id: number, value: number, phase: 'down' | 'move' | 'up') {
     const input = known.get(id)?.querySelector<HTMLInputElement>('input[type=range]')
-    if (!input) return
+    if (!input || (phase === 'move' && input.value === String(value))) return
     if (phase === 'down') input.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
     // React reads the value through the element's own setter.
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, String(value))
@@ -198,10 +211,11 @@ export function installNativeGlass() {
     // A bar just put up is the shell's from its first frame; look() gives back the few that are not.
     for (const m of list)
       for (const n of m.addedNodes)
-        if (n instanceof HTMLElement) for (const el of [n, ...n.querySelectorAll<HTMLElement>(HOSTS)]) if (el.matches(HOSTS) && el.querySelector(PRESS) && !el.querySelector('input:not([type=range]), textarea')) el.setAttribute('data-native', '')
+        if (n instanceof HTMLElement) for (const el of [n, ...n.querySelectorAll<HTMLElement>(HOSTS)]) if (el.matches(HOSTS) && !el.closest(PANEL) && el.querySelector(PRESS) && !el.querySelector('input:not([type=range]), textarea')) el.setAttribute('data-native', '')
     // Our own mark, and the scene's and the clock's ticking styles, are not news.
-    if (list.some((m) => m.type === 'childList' || m.attributeName !== 'data-native')) soon()
-  }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-checked', 'aria-pressed', 'aria-expanded', 'disabled', 'open', 'data-v2-theme', 'hidden'] })
+    // Nor is the word being recited: a page of the Mushaf holds no bars.
+    if (list.some((m) => m.attributeName !== 'data-native' && !(m.target instanceof Element ? m.target : m.target.parentElement)?.closest('.pg-page'))) soon()
+  }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-checked', 'aria-pressed', 'aria-expanded', 'disabled', 'open', 'data-v2-theme', 'data-nav', 'hidden'] })
   addEventListener('scrollend', soon)
   addEventListener('scroll', () => (due ||= window.setTimeout(run, 120)), { passive: true })
   addEventListener('resize', soon)

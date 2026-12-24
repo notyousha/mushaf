@@ -18,7 +18,10 @@ export function createRecognizer(onEvent: (e: ReciteEvent) => void) {
   let turn = 0
 
   return {
-    load: () => send({ type: 'load', base: `${base}v3/`, cache: `${NS}-recite-models` }),
+    load: () => {
+      dispatchEvent(new Event('voice-load'))
+      send({ type: 'load', base: `${base}v3/`, cache: `${NS}-recite-models` })
+    },
 
     /** Call from a tap: iOS only lets audio start inside the gesture, so the context is made before any await. False when it was stopped before it began. */
     async start(passage: { surah: number; fromAyah: number; toAyah: number }): Promise<boolean> {

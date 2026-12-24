@@ -105,6 +105,8 @@ export function fetchWantedVoice(): () => void {
           } else if (e.type === 'error') end()
         })
         rec.load()
+        // Anyone else who begins to load it takes over: never two downloads of one file.
+        addEventListener('voice-load', end, { once: true })
       })
       .catch(() => {})
   // Once the first screen has settled.
@@ -114,6 +116,7 @@ export function fetchWantedVoice(): () => void {
     live = false
     clearTimeout(wait)
     removeEventListener('online', go)
+    removeEventListener('voice-load', end)
     end()
   }
 }

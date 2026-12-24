@@ -64,6 +64,7 @@ final class WebModel: NSObject, ObservableObject {
         islands = IslandLayer(scroll: webView.scrollView)
         super.init()
         islands.press = { [weak self] id, n in self?.call("press(\(id), \(n))") }
+        islands.hold = { [weak self] id, n, down in self?.call("hold(\(id), \(n), \(down))") }
         islands.nowFrame = { [weak self] in self?.now == nil ? nil : self?.nowFrame }
         islands.slide = { [weak self] id, value, phase in self?.call("slide(\(id), \(value), '\(phase)')") }
 
@@ -218,6 +219,10 @@ extension WebModel: WKNavigationDelegate {
 
     /// The system took the page's memory back while the app was away: without this it returns to an empty screen.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        islands.show([])
+        now = nil
+        covered = false
+        chromeHidden = true
         webView.reload()
     }
 }
