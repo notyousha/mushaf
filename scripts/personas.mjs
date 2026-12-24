@@ -101,7 +101,7 @@ const PEOPLE = {
     await errand('read on to the next page', async () => { await page.keyboard.press('ArrowLeft'); await wait(1200); at(/mushaf\/29[45]/) })
     await errand('find the translation', async () => { await tap(/Reading settings/); await tap(/^View/).catch(() => {}); await tap(/Translation/); await sees(/Praise|slave|servant|Allah/i) ; })
     await errand('keep a bookmark', async () => { await tap(/^Close$/); await tap(/Go to another surah/); await tap(/Bookmark this page/); await sees(/Remove bookmark/) })
-    await errand('come back to the bookmark from Home', async () => { await tap(/^Home$/); await tap(/^Mushaf/); await tap(/Go to another surah/); await tap(/Search the list/); await tap(/^Bookmarks$/); await tap(/Kahf/); await wait(1500); at(/29[345]/) })
+    await errand('come back to the bookmark from Home', async () => { await tap(/^Home$/); await tap(/^Mushaf/); await tap(/Go to another surah/); await tap(/Search the list/); await tap(/^Bookmarks$/); await tap(/^Page 29[345]/); await wait(1500); at(/29[345]/) })
     await errand('listen to a reciter', async () => { await tap(/^Home$/); await tap(/^Listen/); await tap(/^Studio$/); await tap(/Abdul Basit|Husary|Afasy/); await tap(/Faatiha|Play/); await playing() })
   },
   async older() {
