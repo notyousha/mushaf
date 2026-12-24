@@ -391,7 +391,7 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
   await go('#/2/mushaf/50', 5000)
   const cdp = await page.context().newCDPSession(page)
   const [x, y] = [195, 400]
-  const pinch = async (from, to, what) => {
+  const pinch = async (from, to, what, held) => {
     const at = (g) => [{ x: x - g / 2, y, id: 0 }, { x: x + g / 2, y: y + 2, id: 1 }]
     const word = () => page.evaluate(([x, y]) => { const e = [0, 14, -14, 28, -28].map((d) => document.elementFromPoint(x, y + d)?.closest('[data-k]')).find(Boolean); return e && [e.dataset.k, Math.round(e.getBoundingClientRect().top)] }, [x, y])
     const was = await word()
@@ -412,8 +412,9 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
     for (let i = 1; i <= 30; i++) {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(from + ((to - from) * i) / 30) })
       await wait(16)
-      if (i === 24) await shot(`${what}-held`)
     }
+    if (held) await shot(`${what}, fingers down`)
+    await page.evaluate(() => (window.lifted = performance.now()))
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await wait(1500)
     await shot(what)
@@ -426,7 +427,7 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
       window.sizing = false
       const s = window.sizes
       const jump = Math.max(...s.slice(1).map((x, i) => Math.abs(x[1] / s[i][1] - 1)))
-      return `${s.length} frames, largest jump ${(jump * 100).toFixed(1)}%, longest frame ${Math.round(Math.max(...s.slice(1).map((x, i) => x[0] - s[i][0])))} ms, pages left over ${document.querySelectorAll('.rd-page').length - 1}`
+      return `${s.length} frames, largest jump ${(jump * 100).toFixed(1)}%, longest frame ${['fingers down', 'let go'].map((k, up) => `${k} ${Math.round(Math.max(0, ...s.slice(1).map((x, i) => (+(x[0] > window.lifted) === up ? x[0] - s[i][0] : 0))))}`).join(', ')} ms, card open ${!![...document.querySelectorAll('[role=dialog]')].find((e) => e.getBoundingClientRect().height)}, pages left over ${document.querySelectorAll('.rd-page').length - 1}`
     })
     console.log('LOOK pinch', what, smooth, '|', 'word', JSON.stringify(was), JSON.stringify(now))
   }
@@ -437,6 +438,9 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
   await pinch(200, 150, 'a little together')
   await pinch(320, 60, 'together')
   await pinch(200, 100, 'together on the printed page')
+  // Seen while held, which stops the frames: so not measured above.
+  await pinch(100, 200, 'held apart', true)
+  await pinch(200, 110, 'held together', true)
 })
 // Tafsir: from an ayah's menu, in Arabic and in English.
 for (const [w, h, scheme] of [[390, 844, 'light'], [390, 844, 'dark'], [1366, 768, 'light']])

@@ -905,6 +905,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         className={`rd-page pg-page${facing ? ' pg-spread' : ''}${trail ? ' pg-follow' : ''}${printed ? ' rd-print' : ' rd-long'}`}
         dir={facing ? 'rtl' : undefined}
         onPointerDown={(e) => {
+          // A second finger: the first one's hold would open the ayah's card in the middle of a pinch.
+          clearTimeout(holdTimer.current)
           swipe.current = { x: e.clientX, y: e.clientY }
           paging.down(e)
           wasBusy.current = panel === 'open' || !!why || !!ayah || !!zoom

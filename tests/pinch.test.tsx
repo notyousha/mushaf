@@ -1,7 +1,7 @@
 import { act, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { give, passed, pinchStep, usePinch } from '../src/v2/pinch'
+import { give, pinchStep, restAt, usePinch } from '../src/v2/pinch'
 import { VERSE_SIZES, readerNow, setReader } from '../src/v2/readerPrefs'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
@@ -37,12 +37,9 @@ describe('two fingers on the page', () => {
   it('from the translation, closing past the smallest size gives the printed page', () => {
     expect(pinchStep({ view: 'translation', verseSize: VERSE_SIZES[0] }, -1)).toEqual({ view: 'page' })
   })
-  it('the letters never jump: at a change of size the page is stretched by no more than a tenth or so', () => {
-    for (let want = 15; want < 70; want += 0.5) {
-      let now = 26
-      for (let d = passed(now, give(want)), n = 0; d && n < 9; n++, d = passed(now, give(want))) now = [26 / 1.2, ...VERSE_SIZES][[26 / 1.2, ...VERSE_SIZES].indexOf(now) + d]
-      expect(Math.abs(give(want) / now - 1)).toBeLessThan(0.13)
-    }
+  it('comes to rest at the nearest size, never more than a tenth or so from where the fingers left it', () => {
+    for (let want = 15; want < 70; want += 0.5)
+      for (const now of VERSE_SIZES) expect(Math.abs(give(want) / restAt(now, give(want)) - 1)).toBeLessThan(0.13)
   })
   it('apart enlarges, together returns the printed page, and one finger does nothing', () => {
     const box = document.body.appendChild(document.createElement('div'))
@@ -57,15 +54,19 @@ describe('two fingers on the page', () => {
     touch(el, 'touchmove', 105)
     expect(readerNow().view).toBe('page')
     expect((el as HTMLElement).style.transform).toMatch(/^scale\(1\.05/)
-    touch(el, 'touchmove', 125)
-    expect(readerNow()).toMatchObject({ view: 'verses', verseSize: 26 })
+    // While the fingers are down the page is only stretched: nothing is set anew.
     touch(el, 'touchmove', 139)
-    expect(readerNow().verseSize).toBe(30)
-    // A fast spread goes through several sizes in one move.
-    touch(el, 'touchmove', 400)
-    expect(readerNow().verseSize).toBe(48)
-    touch(el, 'touchmove', 100)
     expect(readerNow().view).toBe('page')
+    expect((el as HTMLElement).style.transform).toMatch(/^scale\(1\.39/)
+    touch(el, 'touchend', 139, 1)
+    expect(readerNow()).toMatchObject({ view: 'verses', verseSize: 30 })
+    expect((el as HTMLElement).style.transform).toBe('')
+    touch(el, 'touchstart', 100)
+    touch(el, 'touchmove', 400)
+    touch(el, 'touchend', 400, 1)
+    expect(readerNow().verseSize).toBe(48)
+    touch(el, 'touchstart', 300)
+    touch(el, 'touchmove', 100)
     touch(el, 'touchend', 100, 1)
     touch(el, 'touchmove', 400)
     expect(readerNow().view).toBe('page')
