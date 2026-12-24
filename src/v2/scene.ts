@@ -1,6 +1,7 @@
 import type { Heard } from './listen'
-import { STRIDE, body, buildWorld, rng } from './sceneGeometry'
-import { MID, SIZE, buildMark, markBody, wound, type Place } from './mark'
+import { STRIDE, rng } from './sceneGeometry'
+import { MID, SIZE, markBody, wound, type Place } from './mark'
+import { buildAhead, placeBuilt } from './worlds'
 
 /*
  * The live scene behind Home, the Haramain pages and the player's art: points of light over solid bodies, in
@@ -10,13 +11,13 @@ import { MID, SIZE, buildMark, markBody, wound, type Place } from './mark'
 
 const VS = `precision highp float;
 attribute vec3 aA,aB; attribute vec4 cA,cB,gA,gB; attribute vec2 aR;
-uniform mat4 uP,uV; uniform float uT,uM,uI,uPR,uK,uOpen,uLvl; uniform float uH[32],uB[16],uHo,uS,uOn,uCz,uTurn,uDim,uNear,uBk,uWr,uMir; uniform vec4 uGo; uniform mediump float uDay; varying vec4 vC;
+uniform mat4 uP,uV; uniform float uT,uM,uI,uPR,uK,uOpen,uLvl; uniform float uH[32],uB[16],uHo,uS,uOn,uCz,uTurn,uDim,uNear,uBk,uWr,uMir,uMk; uniform vec4 uGo; uniform mediump float uDay; varying vec4 vC;
 float band(float i){return uB[int(clamp(i,0.,15.))];}
 float past(float x){x=clamp(x,0.,30.);int i=int(x);return mix(uH[i],uH[i+1],fract(x));}
 float ez(float t){return t<.5?4.*t*t*t:1.-pow(-2.*t+2.,3.)/2.;}
 vec3 live(vec3 p, vec4 g){
 if(g.y!=0.){float r=uT*g.y,c=cos(r),s=sin(r);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}
-if(abs(g.x-3.)<.5){vec3 o=p-vec3(g.z,1.15,g.w);float r=length(o.xz);p=vec3(g.z,1.15,g.w)+mix(vec3(o.x*.08,-r*.8,o.z*.08),o,uOpen);}
+if(abs(g.x-3.)<.5){vec3 o=p-vec3(g.z,1.15,g.w);float r=length(o.xz);p=vec3(g.z,1.15,g.w)+mix(vec3(o.x*.24,.18-r*.75,o.z*.24),o,uOpen);}
 if(abs(g.x-4.)<.5){float a=atan(p.z,p.x);p.y*=mix(.62+.38*sin(a*4.-uT*.8),.12+1.25*band(abs(mod(g.z,30.)-15.)),uOn);}
 if(abs(g.x-8.)<.5&&uTurn>0.){float t=3.14159*uTurn,r=-p.x;p=mix(vec3(mix(p.x,r,uTurn),p.yz),vec3(-r*cos(t),1.62+r*sin(t)*.92,p.z),sin(t));}
 if(abs(g.x-7.)<.5&&g.z!=0.)p.z=mod(p.z+uT*g.z+9.,18.)-9.;
@@ -33,6 +34,9 @@ float q=clamp(length(p.xz)/12.,0.,1.),i=ez(clamp((uI-q*.62-d*.05)/.33,0.,1.)),sp
 // The mark's first moments: the Quran opens on its spine, then the ribbon is laid round it, left to right.
 if(uWr<1.&&gA.w>.5&&abs(gA.x-1.)<.1){if(gA.w<1.5){float a=(1.-uBk)*1.5,s=abs(p.x);p.x*=cos(a);p.z+=s*sin(a);i=smoothstep(0.,1.,uI*7.-d*.8);}
 else{float t=fract(atan(-p.x,${MID.toFixed(2)}-p.y)/6.2832);i=step(t,uWr);spark=i*smoothstep(.09,0.,uWr-t);}}
+// The recitation in the mark: grains lift off the ribbon, each stretch of it with its own pitch, and the pages breathe.
+if(uMk>0.&&uOn>0.&&gA.w>.5&&gA.w<2.5&&abs(gA.x-1.)<.1){vec2 o=p.xy-vec2(0.,${MID.toFixed(2)});float l=length(o)+.01;
+if(gA.w>1.5)p.xy+=o/l*band(abs(atan(o.x,-o.y))*4.9)*(.06+.5*d*d)*uMk*uOn;else p.z+=uS*uOn*uMk*(.05+.3*d*d);}
 p=mix(vec3(p.x*.9,p.y-.7,p.z*.9),p,i);
 float up=p.y;if(uMir>0.)p.y=-p.y;vec4 v=uV*vec4(p,1.),c=mix(cA,cB,e);c.a+=spark; gl_Position=uP*v;
 vec4 gg=e<.5?gA:gB; float sz=gg.x>.5&&gg.x<1.5&&gg.z>0.?gg.z:1.;
@@ -102,7 +106,7 @@ export type SceneOptions = {
   sound?: { read: (dt: number) => Heard & { playing: boolean }; rest: () => void }
   /** 0-1, the prayer pulse (sceneGeometry.prayerPulse). */
   pulse?: (t: number) => number
-  /** Are the courtyard's umbrellas open? They are from Fajr to Maghrib. */
+  /** Are the courtyard's umbrellas open? They are from Fajr to Maghrib, and while a recitation plays. */
   shade?: () => boolean
   /** How the phone is held, -1 to 1 each way: the eye leans with it. */
   lean?: () => readonly [number, number]
@@ -169,7 +173,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const points = program(VS, FS)
   const mesh = program(MV, MF)
   const names = (p: WebGLProgram, list: string) => Object.fromEntries(list.split(' ').map((n) => [n, gl.getUniformLocation(p, n)]))
-  const U = names(points, 'uH uB uHo uS uOn uCz uTurn uDim uNear uP uV uT uM uI uPR uK uDay uOpen uLvl uBk uWr uMir uGo')
+  const U = names(points, 'uH uB uHo uS uOn uCz uTurn uDim uNear uP uV uT uM uI uPR uK uDay uOpen uLvl uBk uWr uMir uMk uGo')
   const MU = names(mesh, 'uP uV uA uC uDay uGrow uTop uSw uMir uT')
 
   const buffer = (d: Float32Array) => {
@@ -185,14 +189,15 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const world = (w: Place) => {
     const had = worlds[w]
     if (had) return had
-    const built = w === 'mz' ? buildMark(density) : buildWorld(w, density, opts.finished?.(), !!opts.lanterns && (w === 'mk' || w === 'md'))
+    const built = placeBuilt(w, density, !!opts.lanterns, opts.finished?.())
     count = built.count
-    const solid = w === 'mz' ? markBody() : body[w]()
+    const { solid } = built
     let top = 0
     for (let i = 1; i < solid.length; i += 4) top = Math.max(top, solid[i])
-    return (worlds[w] = { b: buffer(built.data), solid: buffer(new Float32Array(solid)), corners: solid.length / 4, top })
+    return (worlds[w] = { b: buffer(built.data), solid: buffer(solid), corners: solid.length / 4, top })
   }
   world(opts.world)
+  if (opts.place === 'hero' && !opts.still) buildAhead(['mz', 'mk', 'md', 'st'], density, !!opts.lanterns)
   const r = rng(5)
   const random = buffer(Float32Array.from({ length: count * 2 }, r))
   gl.enable(gl.BLEND)
@@ -285,7 +290,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     h = host.clientHeight
     if (!w || !h) return
     // The screen's own sharpness, within what a phone's GPU fills every frame.
-    pr = Math.min(devicePixelRatio || 1, 3, Math.sqrt(3.2e6 / (w * h))) * sharp
+    pr = Math.min(devicePixelRatio || 1, 3, Math.sqrt(2.2e6 / (w * h))) * sharp
     canvas.width = Math.round(w * pr)
     canvas.height = Math.round(h * pr)
     draw(performance.now(), true)
@@ -334,7 +339,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       // that used to leave the scene blurred for good.
       slow = slow * 0.95 + dt * 1000 * 0.05
       if (time < 6) slow = 16
-      if (++slowFrames > 150 && slow > 30 && sharp > 0.75) {
+      if (++slowFrames > 150 && slow > 21 && sharp > 0.75) {
         sharp *= 0.85
         slowFrames = 0
         slow = 16
@@ -494,6 +499,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     gl.uniform1fv(U.uB, bands)
     gl.uniform1f(U.uHo, 1 - lag)
     gl.uniform1f(U.uS, voice)
+    gl.uniform1f(U.uMk, water)
     gl.uniform1f(U.uOn, on)
     gl.uniform1f(U.uCz, mix(from === 'md' ? -3.7 : 0, to === 'md' ? -3.7 : 0, e))
     // By night light adds up but never past the colour of the lamp itself (a screen blend), so crossings do not burn white.
@@ -516,7 +522,9 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame)
-    draw(now)
+    // While screens slide the scene holds still, and the whole frame is theirs.
+    if (document.documentElement.dataset.nav) last = 0
+    else draw(now)
   }
   const run = () => {
     const go = seen && !document.hidden && !opts.still

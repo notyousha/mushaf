@@ -260,3 +260,8 @@ html[data-sweep='dusk']::view-transition-new(root) {
     --sweep: 136%;
   }
 }
+
+/* A photographed bar loses what its glass blurs, and the screens slid visibly through it: for the slide it stands on solid ground. */
+html[data-nav] :is(.sh-dock, .sh-mini) .g-pane > i {
+  background: linear-gradient(var(--g-tint), var(--g-tint)), var(--bg);
+}

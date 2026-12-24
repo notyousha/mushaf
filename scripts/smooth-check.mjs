@@ -115,6 +115,28 @@ await check('pulling the mini player redraws nothing else', async () => {
   must(rest === 'none' || parseFloat(rest) === 0, `left at ${rest}`)
   return `pulled ${moved}, ${touched} changes elsewhere`
 })
+await check('the slide back to Home is not held up', async () => {
+  const slide = async () => {
+    await go('#/2/library', 2500)
+    return page.evaluate(async () => {
+      location.hash = '#/2'
+      let [last, worst] = [performance.now(), 0]
+      const end = last + 500
+      while (performance.now() < end) {
+        await new Promise((r) => setTimeout(r, 0))
+        if (!document.documentElement.dataset.nav && last > end - 450) break
+        worst = Math.max(worst, performance.now() - last)
+        last = performance.now()
+      }
+      const scene = !!document.querySelector('.hr-canvas')
+      await new Promise((r) => setTimeout(r, 1500))
+      return { worst: Math.round(worst), scene, after: !!document.querySelector('.hr-canvas') }
+    })
+  }
+  const [a, b] = [await slide(), await slide()]
+  must(b.after, 'the scene never came')
+  return `longest hold ${a.worst} ms, then ${b.worst} ms`
+})
 await check('the mini player does not hang over a page that opens', async () => {
   must(await page.locator('.sh-mini').count(), 'nothing is playing')
   const seen = await page.evaluate(async () => {

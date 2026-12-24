@@ -46,6 +46,8 @@ export function HaramainScene({
   const theme = useTheme() === 'light'
   const day = lit ?? theme
   const firstDay = useRef(day)
+  first.current = world
+  firstDay.current = day
   const [picture, setPicture] = useState(false)
   useTilting()
 
@@ -53,35 +55,49 @@ export function HaramainScene({
     if (!host.current) return
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const ear = still ? null : listener()
-    try {
-      scene.current = mountScene(host.current, {
-        world: first.current,
-        day: firstDay.current,
-        foot,
-        still,
-        place,
-        sound: ear
-          ? {
-              read: () => {
-                const p = live.current.player
-                const playing = !!p?.playing
-                return { playing, ...ear.read(p?.now?.view.url, playing, p?.clock() ?? 0, playTime().d || 0) }
-              },
-              rest: () => {},
-            }
-          : undefined,
-        pulse: (t) => live.current.pulse?.(t) ?? 0,
-        lean: tiltNow,
-        lanterns: ramadanNight('mk') !== null,
-        finished: () => live.current.finished ?? new Set(),
-        shade: () => live.current.shade?.() ?? true,
-      })
-    } catch (e) {
-      console.warn('Haramain scene', e)
+    const box = host.current
+    const start = () => {
+      try {
+        scene.current = mountScene(box, {
+          world: first.current,
+          day: firstDay.current,
+          foot,
+          still,
+          place,
+          sound: ear
+            ? {
+                read: () => {
+                  const p = live.current.player
+                  const playing = !!p?.playing
+                  return { playing, ...ear.read(p?.now?.view.url, playing, p?.clock() ?? 0, playTime().d || 0) }
+                },
+                rest: () => {},
+              }
+            : undefined,
+          pulse: (t) => live.current.pulse?.(t) ?? 0,
+          lean: tiltNow,
+          lanterns: ramadanNight('mk') !== null,
+          finished: () => live.current.finished ?? new Set(),
+          shade: () => live.current.shade?.() ?? true,
+        })
+      } catch (e) {
+        console.warn('Haramain scene', e)
+      }
+      setPicture(!scene.current)
+      if (handle) handle.current = scene.current
+      dispatchEvent(new Event('hr-scene'))
     }
-    setPicture(!scene.current)
-    if (handle) handle.current = scene.current
+    // Shaders and points take the page a moment: not in the middle of the slide that brings this screen.
+    const root = document.documentElement
+    const wait = new MutationObserver(() => {
+      if (root.dataset.nav) return
+      wait.disconnect()
+      start()
+    })
+    if (root.dataset.nav) wait.observe(root, { attributeFilter: ['data-nav'] })
+    else start()
     return () => {
+      wait.disconnect()
       scene.current?.destroy()
       scene.current = null
       if (handle) handle.current = null

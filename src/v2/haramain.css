@@ -2177,3 +2177,74 @@ body:has(.v2 .hr) {
 .hs-arches .next .hs-arch > :is(.hr-arch, .hr-face) {
   transition: none;
 }
+
+/* The scene starts once the screen stands still, and comes up out of the ground. */
+.hr-canvas {
+  animation: hr-canvas-in 360ms ease-out backwards;
+}
+@keyframes hr-canvas-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The mark's tab: bookmarks, surahs read often and the thirty juz. */
+.hq-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hq-strip a {
+  flex: none;
+  max-width: 220px;
+  padding: 14px 18px;
+  border-radius: 18px;
+}
+.hq-surahs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
+  gap: 10px;
+}
+.hq-surahs a {
+  padding: 18px 16px 14px;
+  border-radius: 22px;
+  text-align: center;
+}
+.hq-surahs [lang='ar'] {
+  color: var(--tint);
+  font: 600 1.75rem/1.5 var(--font-ar, inherit);
+}
+.hq-juz {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 8px;
+}
+.hq-juz a {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hq-strip a,
+.hq-surahs a,
+.hq-juz a {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  text-decoration: none;
+}
+.hq-strip a,
+.hq-surahs a {
+  display: grid;
+  gap: 2px;
+}
+.hq-strip span,
+.hq-surahs small {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

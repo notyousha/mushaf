@@ -6,7 +6,8 @@ import { surahSeconds } from '../../catalog/mosques'
 import { placeRoute, voicesOf } from '../people'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
-import { surahOfPage, surahPage } from '../../mushaf/divisions'
+import { juzOfPage, surahOfPage, surahPage } from '../../mushaf/divisions'
+import { useBookmarks } from '../bookmarks'
 import { HOME_RECITERS } from '../../catalog/home'
 import { lsKey } from '../../storage/ns'
 import {
@@ -168,6 +169,8 @@ export function Sanctuary({
   const isStudio = world === 'st'
   const sun = prayerTimes(strip.date, 'md')
   const place = CITY_PLACE[city]
+  // Each tab offers only its own recordings.
+  const here = new Map([...byId].filter(([id]) => placeOf(id) === (isStudio ? null : place)))
   const hidden = useHiddenPanels()
 
   return (
@@ -182,7 +185,7 @@ export function Sanctuary({
           handle={scene}
           foot={330}
           pulse={(t) => (isStudio || isMark ? 0 : prayerPulse(strip.next.wait, sinceLast, t))}
-          shade={() => strip.minute >= sun.fajr && strip.minute < sun.maghrib}
+          shade={() => player.playing || (strip.minute >= sun.fajr && strip.minute < sun.maghrib)}
         />
         {isMark && <Doors scene={scene} onHold={hold} onEnter={enter} />}
         <div className="hs-words">
@@ -284,8 +287,8 @@ export function Sanctuary({
         </p>
       )}
 
-      <Filling player={player} byId={byId} resume={resume} onResume={onResume} />
-      {!hidden.has('kept') && <KeptSurahs byId={byId} player={player} except={resume ? `${resume.reciterId}:${resume.surah}` : ''} onResume={onResume} />}
+      {!isMark && <Filling player={player} byId={here} resume={resume} onResume={onResume} />}
+      {!isMark && !hidden.has('kept') && <KeptSurahs byId={here} player={player} except={resume ? `${resume.reciterId}:${resume.surah}` : ''} onResume={onResume} />}
 
       {journey && <Journey onClose={() => setJourney(false)} />}
       {isMark ? null : isStudio ? (
@@ -353,7 +356,13 @@ function Doors({ scene, onHold, onEnter }: { scene: MutableRefObject<Scene | nul
     // After the scene has measured the same box.
     const ro = new ResizeObserver(() => requestAnimationFrame(() => setAt(scene.current?.mark() ?? { x: host.clientWidth / 2, y: host.clientHeight * 0.32, k: Math.min(170, host.clientWidth * 0.42) })))
     ro.observe(host)
-    return () => ro.disconnect()
+    // The scene starts after the slide that brought this screen (HaramainScene.tsx).
+    const ready = () => setAt((was) => scene.current?.mark() ?? was)
+    addEventListener('hr-scene', ready)
+    return () => {
+      ro.disconnect()
+      removeEventListener('hr-scene', ready)
+    }
   }, [scene])
   return (
     <div ref={el} className="hs-doors">
@@ -563,7 +572,7 @@ function useDrag(world: Stop, onWorld: (w: Stop) => void, scene: MutableRefObjec
 /** The surah left half heard: its Arabic name is the progress bar, filling from the right as it is listened to. */
 function Filling({ player, byId, resume, onResume }: { player: Player; byId: Map<string, Reciter>; resume: Position | null; onResume: (r: Reciter, surah: number, seconds: number) => void }) {
   const time = usePlayTime()
-  const live = player.now && !isPrayer(player.now.reciter.id) ? player.now : null
+  const live = player.now && !isPrayer(player.now.reciter.id) && byId.has(player.now.reciter.id) ? player.now : null
   const r = live ? live.reciter : resume ? byId.get(resume.reciterId) : undefined
   const surah = live ? live.view.surah : resume?.surah
   if (!r || !surah) return null
@@ -608,12 +617,11 @@ function Bento({ city, feed, player }: { city: City; feed: ReturnType<typeof use
   const rp = usePlayRec(player)
   const taraweeh = feed?.recs.filter((r) => r.c === city && r.p === 'taraweeh' && recPrayers(r).length).sort((a, b) => b.d.localeCompare(a.d))[0]
   const latest = latestOf(feed, city)
-  const read = Number(localStorage.getItem(LAST_READ_KEY)) || 0
   const im = latest ? (latest.parts[0]?.im ?? latest.im[0]) : null
   const base = import.meta.env.BASE_URL
-  const kahf = isFriday(new Date().toISOString().slice(0, 10))
+  const live = CITY_PLACE[city]
   return (
-    <section className="hs-bento" aria-label="Latest, live and reading">
+    <section className="hs-bento" aria-label="Latest and live">
       {latest && (
         <button key={latest.id} className={`hs-tile hs-latest press${rp.on(latest) ? ' on' : ''}`} onClick={() => rp.play(latest)}>
           {im && IMAMS[im] && photos && <img src={imamPhoto(im)} alt="" decoding="async" />}
@@ -625,43 +633,73 @@ function Bento({ city, feed, player }: { city: City; feed: ReturnType<typeof use
           <span>{passageOf(latest.s)}</span>
         </button>
       )}
-      {(['makkah', 'madinah'] as const).map((p) => (
-        <a key={p} className="hs-tile hs-livetile press" href={`#/2/live/${p}`}>
-          <img src={`${base}place-${p}.webp`} alt="" loading="lazy" decoding="async" />
-          <b>
-            <i className="hr-dot" aria-hidden="true" />
-            {p === 'makkah' ? 'Makkah' : 'Madinah'} live
-          </b>
-        </a>
-      ))}
-      <a className={`hs-tile press${taraweeh || kahf ? '' : ' hs-full'}`} href={`#/2/mushaf/${read || 1}`}>
-        <span className="hs-big" aria-hidden="true">
-          {read || 1}
-        </span>
-        <b>{read ? 'Continue reading' : 'Open the Mushaf'}</b>
-        <span>
-          {meta(surahOfPage(read || 1)).nameEn}, page {read || 1}
-        </span>
+      <a className={`hs-tile hs-livetile press${taraweeh ? '' : ' hs-full'}`} href={`#/2/live/${live}`}>
+        <img src={`${base}place-${live}.webp`} alt="" loading="lazy" decoding="async" />
+        <b>
+          <i className="hr-dot" aria-hidden="true" />
+          {CITY_NAME[city]} live
+        </b>
       </a>
-      {taraweeh ? (
+      {taraweeh && (
         <button className={`hs-tile press${rp.on(taraweeh) ? ' on' : ''}`} onClick={() => rp.play(taraweeh)}>
           <b>Last night's Taraweeh</b>
           <span>
             {shortName(taraweeh.parts[0]?.im ?? taraweeh.im[0])}, {dayShort(taraweeh.d)}
           </span>
         </button>
-      ) : (
-        kahf && (
-          <a className="hs-tile press" href={`#/2/mushaf/${surahPage(18)}`}>
-            <span className="hs-big" lang="ar" aria-hidden="true">
-              {plainAr(meta(18).name)}
-            </span>
-            <b>Friday</b>
-            <span>Read {meta(18).nameEn}</span>
-          </a>
-        )
       )}
     </section>
+  )
+}
+
+/** The page each juz begins on. */
+const JUZ = Array.from({ length: 30 }, (_, i) => Array.from({ length: 604 }, (_, p) => p + 1).find((p) => juzOfPage(p) === i + 1) ?? 1)
+/** Surahs many keep to by day or by week; Friday's is first on a Friday. */
+const OFTEN = [36, 67, 56, 18, 32, 55]
+/** The mark's own part of Home: the Quran, and nothing of the recordings. */
+export function QuranPanels() {
+  const marks = useBookmarks()
+  const often = isFriday(new Date().toISOString().slice(0, 10)) ? [18, ...OFTEN.filter((n) => n !== 18)] : OFTEN
+  return (
+    <>
+      {marks.length > 0 && (
+        <section className="hs-sec" aria-label="Bookmarks">
+          <h2 className="hs-h2">Your bookmarks</h2>
+          <div className="hq-strip">
+            {marks.map((b) => (
+              <a key={b.page} className="press" href={`#/2/mushaf/${b.page}`}>
+                <b>{meta(surahOfPage(b.page)).nameEn}</b>
+                <span>{b.note || `Page ${b.page}`}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="hs-sec" aria-label="Surahs read often">
+        <h2 className="hs-h2">Read often</h2>
+        <div className="hq-surahs">
+          {often.map((n) => (
+            <a key={n} className="press" href={`#/2/mushaf/${surahPage(n)}`}>
+              <span lang="ar" dir="rtl" aria-hidden="true">
+                {plainAr(meta(n).name)}
+              </span>
+              <b>{meta(n).nameEn}</b>
+              <small>{meta(n).ayahs} ayahs</small>
+            </a>
+          ))}
+        </div>
+      </section>
+      <section className="hs-sec" aria-label="The thirty juz">
+        <h2 className="hs-h2">Open a juz</h2>
+        <div className="hq-juz">
+          {JUZ.map((page, i) => (
+            <a key={page} className="press" href={`#/2/mushaf/${page}`} aria-label={`Juz ${i + 1}, page ${page}`}>
+              {i + 1}
+            </a>
+          ))}
+        </div>
+      </section>
+    </>
   )
 }
 

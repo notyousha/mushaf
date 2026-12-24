@@ -1,7 +1,6 @@
 import { ThemeButton } from '../ThemeButton'
-import { Sanctuary, useWorld } from './Sanctuary'
+import { QuranPanels, Sanctuary, useWorld } from './Sanctuary'
 import { useState } from 'react'
-import { HOME_RECITERS } from '../../catalog/home'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import type { Person } from '../people'
@@ -11,11 +10,7 @@ import { t } from '../words'
 import { TEST_KEY, finishedPages, resetKhatm, usePractice } from '../practice'
 import { MemoryMap } from './MemoryMap'
 import { LAST_PRACTICE_KEY } from './PageScreen'
-import { Avatar, photoVt } from './Find'
-import { meta, Name, type Player, SearchIcon } from './common'
-
-// The prototype's studio tiles: one quiet tint each, in turn.
-const TINTS = ['#1E2430', '#2A231B', '#1C2824', '#2A1E24']
+import { meta, type Player, SearchIcon } from './common'
 
 /**
  * The greeting through the year: Ramadan, the ten days of Dhul Hijjah, Eid, and Friday's Al-Kahf.
@@ -57,7 +52,8 @@ export function Home({
   const prac = usePractice()
   const [world, city, setWorld] = useWorld()
   const season = seasonOf(new Date())
-  const hidden = useHiddenPanels()
+  // The pages read and learnt belong to the mark; the other tabs hold their recordings.
+  const practising = !useHiddenPanels().has('practice') && world === 'mz'
   const [map, setMap] = useState(false)
   const testMe = () => {
     const all = finishedPages()
@@ -73,7 +69,6 @@ export function Home({
       return null
     }
   })()
-  const studio = HOME_RECITERS.map((id) => byId.get(id)).filter((r): r is Reciter => !!r)
   const rr = resume ? byId.get(resume.reciterId) : undefined
   const m = resume && rr ? meta(resume.surah) : null
 
@@ -115,7 +110,7 @@ export function Home({
 
       <Sanctuary player={player} reciters={reciters} byId={byId} resume={resume} onResume={onResume} world={world} city={city} onWorld={setWorld} onMap={() => setMap(true)} />
 
-      {practice && !hidden.has('practice') && (
+      {practice && practising && (
         <a className="h-practice press" href={`#/2/${practice.mode}/${practice.page}`}>
           <span className="h-practice-icon" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -138,7 +133,7 @@ export function Home({
         </a>
       )}
 
-      {(prac.goal > 0 || prac.finished > 0) && !hidden.has('practice') && (
+      {(prac.goal > 0 || prac.finished > 0) && practising && (
         <div className="h-today">
           {prac.goal > 0 && (
             <span className="h-ring" role="img" aria-label={`${prac.today} of ${prac.goal} pages today`}>
@@ -195,7 +190,7 @@ export function Home({
       )}
 
       {map && <MemoryMap onClose={() => setMap(false)} />}
-      {prac.khatm > 0 && !hidden.has('practice') && (
+      {prac.khatm > 0 && practising && (
         <div className="h-khatm">
           <span className="h-khatm-text">
             <b>{prac.khatm >= 604 ? 'Khatm complete' : `Khatm · juz ${juzOfPage(prac.khatm)} of 30`}</b>
@@ -210,31 +205,7 @@ export function Home({
           </span>
         </div>
       )}
-      {world !== 'st' && (
-        <>
-          <div className="h-h2row">
-            <h2 className="h-h2">{t('Studio recordings')}</h2>
-            <a className="h-count" href="#/2/library/studio">
-              {t('See all')}
-            </a>
-          </div>
-          <div className="h-row">
-            {studio.map((r, i) => {
-              const n = r.surahs.filter((s) => s.url).length
-              const count = n >= 114 ? '114' : `${n} of 114 surahs so far`
-              return (
-                <a key={r.id} className="h-studio press" href={`#/2/reciter/${encodeURIComponent(r.id)}`}>
-                  <Avatar person={{ id: r.id, name: r.name, photo: r.photo ?? null, frame: r.frames?.card ?? null }} size={136} round={false} tint={TINTS[i % TINTS.length]} vt={photoVt(r.id)} />
-                  <span className="h-studio-text">
-                    <b><Name text={r.nameEn} /></b>
-                    <span>{r.tagEn ? `${r.tagEn} · ${count}` : n >= 114 ? 'Complete · 114' : count}</span>
-                  </span>
-                </a>
-              )
-            })}
-          </div>
-        </>
-      )}
+      {world === 'mz' && <QuranPanels />}
     </div>
   )
 }

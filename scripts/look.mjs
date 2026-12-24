@@ -147,12 +147,37 @@ for (const [who, w, h, scheme] of [['mark-dark', 393, 852, 'dark'], ['mark-light
       await shot('way' + n)
     }
     await wait(6000)
+    // What stands under each tab: only its own.
+    const under = async (n) => {
+      console.log('LOOK', who, n, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.h-wrap h2, .hs-tile b, .h-khatm, .h-today, .h-practice')].map((e) => e.textContent.trim().slice(0, 34)))))
+      await page.evaluate(() => scrollTo(0, innerHeight * 0.8))
+      await wait(900)
+      await shot('under-' + n)
+      await page.evaluate(() => scrollTo(0, 0))
+      await wait(500)
+    }
     await shot('makkah')
+    await under('makkah')
+    await page.click('.hs-toggle > button:nth-of-type(3)')
+    await wait(7000)
+    await shot('madinah')
+    await under('madinah')
+    const hear = page.locator('.hs-do button').first()
+    if (await hear.count()) {
+      await hear.click()
+      await wait(6000)
+      await shot('madinah-play')
+      await page.click('.hs-toggle > button:nth-of-type(1)')
+      await wait(6000)
+      await shot('mark-play')
+    }
     await page.click('.hs-toggle > button:nth-of-type(4)')
-    await wait(8000)
+    await wait(7000)
     await shot('studio')
+    await under('studio')
     await page.click('.hs-toggle > button:nth-of-type(1)')
-    await wait(8000)
+    await wait(7000)
+    await under('mark')
     await page.click('button.hs-go')
     await wait(1500)
     await shot('journey')
@@ -164,6 +189,9 @@ for (const [who, w, h, scheme] of [['mark-dark', 393, 852, 'dark'], ['mark-light
       await wait(500)
       await shot('back' + n)
     }
+    page.evaluate(() => (location.hash = '#/2/library'))
+    await wait(130)
+    await shot('slide')
     await go('#/2/library')
     await go('#/2')
     for (const [d, want] of [['rc', '#/2/recite/1'], ['ex', '#/2/challenge'], ['hf', '#/2/hifz/1'], ['rd', '#/2/mushaf/1']]) {
