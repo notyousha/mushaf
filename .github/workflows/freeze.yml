@@ -64,6 +64,8 @@ jobs:
             # Its own program, by the name in the core: with another's the frames have no names.
             exe=$(find ~/.cache/ms-playwright -name "$(echo "$c" | cut -d. -f2)*" -type f -perm -u+x | grep -v '\.so' | head -1)
             echo "STACK $c $exe"
-            lib=$(find ~/.cache/ms-playwright/webkit-*/minibrowser-wpe -type d -name '*lib*' | tr '\n' ':')
-            gdb -batch -ex "set solib-search-path $lib" -ex "file $exe" -ex "core-file $c" -ex 'info signal' -ex 'bt 40' "$exe" 2>&1 | grep -E '^#|terminated|signal' | cut -c1-260 | sed 's/^/STACK /'
+            # Who sent the signal (si_code -6: itself), and every address on the stack that has a name: the frames themselves are lost.
+            gdb -batch -ex 'p $_siginfo.si_code' -ex 'p $_siginfo._sifields._kill.si_pid' -ex 'info threads' -ex 'x/900a $rsp' "$exe" "$c" 2>/dev/null | grep -E '^\$|^\*|<[A-Za-z_]' | cut -c1-330 | head -70 | sed 's/^/STACK /'
+            gdb -batch -ex 'info sharedlibrary' "$exe" "$c" 2>/dev/null | awk '{print $1,$2,$NF}' | grep -iE 'webkit|javascriptcore|libc\.|stdc|glib-2|gst|EGL|gallium|GL' | head -14 | sed 's/^/STACK lib /'
+            gdb -batch -ex 'x/900a $rsp' "$exe" "$c" 2>/dev/null | grep -oE '0x7f[0-9a-f]{10}' | head -40 | tr '\n' ' ' | sed 's/^/STACK raw /'; echo
           done
