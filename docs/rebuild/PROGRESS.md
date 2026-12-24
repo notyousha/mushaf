@@ -6,9 +6,9 @@
 
 - **Done:** two-finger zoom (`src/v2/pinch.ts`): stretched while held, set once on letting go, every word flies to its place. Measured by `look.yml` with `only=^pinch$`. Weak spot: 83 to 200 ms on letting go back to the printed page (QfPage is mounted and measured then).
 - **Done:** downloads on all 8 hosts, both engines (run 51620374844). Staggered tanween in the font. The Me circle. Uncaught errors on a full device (bf1dcd7).
-- **Open, Listen crash in Safari's engine:** 2 of 6 press runs, 3 in about 280 loops, then 0 in 472 (run 51622339030). Cause unknown, nothing mended. Run 51626607702 repeats the ways that crashed and prints the engine's stack (`STACK` lines).
-- **Open, `breakit` offline:** on 2d4e405 the player did not say the internet was lost, but the test's own skip had not taken (still at 0:20). Run 51628489429 prints the slider (`BREAK note`).
-- **Then:** Press, Speed, Store pictures on the last commit; update and run `final.py`; the final report. BUGS_FIXED.md row on the crash still blames only Chromium 143: wrong, it was seen in Safari's engine too.
+- **Open, Listen crash in Safari's engine:** about 1 in 60 rounds; the engine stops itself (SIGABRT). Nothing mended. Run 51633079957 prints its own reason (`SAID` and `WHY` lines in the job logs).
+- **Mended, to be confirmed:** a skip on the player's slider was undone by its own rounding (9487fbc). Break it run 51634425466, `offline`: "the skip holds". The lost-internet message itself was right all along.
+- **Then:** Press, Speed, Store pictures on the last commit; update and run `final.py`; the final report. `final.py` still calls the crash mended: it is not. Lower the accuracy marks of the earlier cycles for the tanween.
 
 ## 24 Dec, morning: the page crash is fixed (3b91825)
 
