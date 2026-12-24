@@ -584,6 +584,22 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   }, [panel, wordy, page])
 
   // Page turning: swipe as in a printed mushaf (the next page lies to the left), or arrow keys.
+  /** The way the large ayahs were turned, and their slide in. The app's own slide took no finger until it had ended: a zoom begun meanwhile was lost. */
+  const entering = useRef(0)
+  const slide = useRef<Animation | null>(null)
+  const pageWas = useRef(page)
+  useLayoutEffect(() => {
+    const el = pageEl.current
+    const d = entering.current
+    entering.current = 0
+    if (pageWas.current === page) return
+    pageWas.current = page
+    if (!large || !el) return
+    // A new page is read from its top, not from where the last one was left.
+    el.scrollTop = 0
+    if (d && 'animate' in el && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      slide.current = el.animate([{ translate: `${-60 * Math.sign(d)}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.22, 0.75, 0.25, 1)' })
+  }, [page, large])
   const turn = (d: number) => {
     if (qfEd === 'indopak' && ip) {
       const n = Math.min(PAGES.indopak, Math.max(1, facing ? (ip % 2 ? ip : ip - 1) + d * 2 : ip + d))
@@ -594,7 +610,13 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     // A spread turns a whole opening: from the right-hand (odd) page of this one to that of the next.
     const from = spread && page % 2 === 0 ? page - 1 : page
     const p = Math.min(604, Math.max(1, from + d * (spread ? 2 : 1)))
-    if (p !== page) location.hash = `#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`
+    if (p !== page) {
+      if (large) {
+        slid()
+        entering.current = d
+      }
+      location.hash = `#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`
+    }
     if (mode === 'read' && followKey && player.playing) setDetached(true)
   }
   const swipe = useRef<{ x: number; y: number } | null>(null)
@@ -702,6 +724,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     swipe.current = null
     lastTap.current = null
     paging.cancel(true)
+    slide.current?.cancel()
     setZoom(null)
     // The printed page at hand, so its words are there to fly to.
     if (holdN) void readyQf(qfEd ?? 'v4', holdN).catch(() => {})

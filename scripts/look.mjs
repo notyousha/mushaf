@@ -587,7 +587,7 @@ await open('zoom-blank', 390, 844, 'light', { [key('v2-reader')]: JSON.stringify
   const say = async (what) => {
     const all = []
     for (const ms of [120, 400, 900, 5000]) { await wait(ms); all.push(await seen()) }
-    console.log('LOOK zoom-blank', what, all.every((x) => x.words > 5) ? 'never empty' : 'EMPTY', JSON.stringify(all.map((x) => x.words)), JSON.stringify(all.at(-1)))
+    console.log('LOOK zoom-blank', what, all.every((x) => x.words > 5) ? 'never empty' : 'EMPTY', what.startsWith('larger') || all.at(-1).print ? 'and zoomed' : 'NOT ZOOMED', JSON.stringify(all.map((x) => x.words)), JSON.stringify(all.at(-1)))
   }
   const large = async (n) => { await page.evaluate(([k]) => { const v = JSON.parse(localStorage.getItem(k)); return v }, [key('v2-reader')]); await go(`#/2/mushaf/${n}`, 2500); if ((await seen()).view === 'page') { await pinch(80, 240); await wait(1500) } }
   await large(215)
@@ -599,6 +599,7 @@ await open('zoom-blank', 390, 844, 'light', { [key('v2-reader')]: JSON.stringify
   await shot('not here yet')
   await say('page not here yet')
   slow = 0
+  await wait(3000)
   for (const [what, before] of [['running from a flick', () => flick(0, -60, 2)], ['running back', () => flick(0, 60, 2)], ['just swiped', () => flick(30, 0, 1)]]) {
     await large(220)
     await wait(1200)
@@ -608,6 +609,9 @@ await open('zoom-blank', 390, 844, 'light', { [key('v2-reader')]: JSON.stringify
     await shot(what)
   }
   // From the printed page: five fast swipes, then larger and back.
+  await large(229)
+  await pinch(300, 40)
+  await wait(1500)
   await go('#/2/mushaf/230', 3000)
   await flick(30, 0, 5)
   await pinch(80, 260)
