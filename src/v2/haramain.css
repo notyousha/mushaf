@@ -1030,10 +1030,10 @@ html[data-v2-theme='light'] .hs-name {
   pointer-events: auto;
 }
 /* While the mark itself stands on the screen the header does not repeat it. As the page leaves it, its points fly to
-   this corner (scene.ts, 1.6 s), the logo turns solid as they land, and one light passes over it. */
+   this corner (scene.ts, which holds data-coming until they land), it turns solid, and one light passes over it. */
 .h-mark {
   position: relative;
-  transition: opacity 0.4s 1.1s;
+  transition: opacity 0.4s;
 }
 .h-mark::before {
   content: '';
@@ -1042,7 +1042,7 @@ html[data-v2-theme='light'] .hs-name {
   background: linear-gradient(105deg, transparent 42%, #fff 50%, transparent 58%) 0 0 / 300% 100% no-repeat;
   -webkit-mask: url('/mauiza-mark.webp') left center / contain no-repeat;
   mask: url('/mauiza-mark.webp') left center / contain no-repeat;
-  transition: background-position 1.1s 1.3s ease-in-out;
+  transition: background-position 1.1s 0.25s ease-in-out;
 }
 @media (min-width: 900px) {
   .h-mark::before {
@@ -1050,11 +1050,13 @@ html[data-v2-theme='light'] .hs-name {
     mask: url('/mauiza-logo.webp') center top / auto 36px no-repeat;
   }
 }
+.h-mark[data-coming],
 :has(> .hs[data-mark]) > .h-top .h-mark {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s;
 }
+.h-mark[data-coming]::before,
 :has(> .hs[data-mark]) > .h-top .h-mark::before {
   background-position: 100% 0;
   transition: none;

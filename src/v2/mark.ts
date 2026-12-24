@@ -58,10 +58,10 @@ function onRibbon(n: number, u: number, c: number): [number, number, number] {
   let z = 0.16 - 0.34 * c
   // An arch's back edge comes forward to meet the side at its outer end, so the outline runs on in one curve.
   if (isArch(n)) z = lerp(z, 0.16, ease(0.4, 0, n === 2 ? u : 1 - u))
-  // A side goes up behind its arch and never shows past it.
+  // A side goes up just behind its arch (further back, the eye would see between them) and never shows past it.
   if (isSide(n) && y > 0) {
-    z = lerp(z, -0.22, ease(0, 0.3, y))
-    x = Math.sign(x) * Math.min(Math.abs(x), shoulder(n === 1 ? 2 : 3, y) - 0.03)
+    z = Math.min(z, lerp(0.16, 0.05, ease(0, 0.12, y)))
+    x = Math.sign(x) * Math.min(Math.abs(x), shoulder(n === 1 ? 2 : 3, y) - 0.005)
   }
   return [x, y, z]
 }
@@ -82,7 +82,8 @@ function pagesDots(): Dot[] {
         1,
       ])
     for (let i = 0; i < 420; i++) put(i / 419, 0.998, top ? 1 : 0.62)
-    for (let i = 0; i < 300; i++) put(1, i / 299, top ? 0.8 : 0.5)
+    // The outer edge, from the first line down; of the pages under it only the foot shows.
+    for (let i = 0; i < 300; i++) put(1, lerp(top ? 0.14 : 0.94, 1, i / 299), top ? 0.8 : 0.5)
     // Fifteen lines, as in the Mushaf. Words are dashes, never letters.
     if (top)
       for (let l = 0; l < 15; l++)
@@ -105,8 +106,9 @@ function ribbonDots(): Dot[] {
     const c = isArch(n) ? 0 : 1
     for (let i = 0; i < 620; i++) {
       const [x, y, z] = onRibbon(n, i / 619, c)
-      const k = isArch(n) ? 1 : 0.5
-      dots.push([x, y, z + 0.006, k, 0.88 * k, 0.6 * k, 1])
+      // It dies away where an arch comes down onto its side.
+      const k = isArch(n) ? ease(0, 0.16, n === 2 ? i / 619 : 1 - i / 619) : 0.5
+      dots.push([x, y, z + 0.006, Math.max(k, 0.5), 0.88 * Math.max(k, 0.5), 0.6 * Math.max(k, 0.5), Math.min(1, k * 2)])
     }
     // Unlit on the gold, so it stays smooth: they catch the light as the ribbon is drawn, and as they fly to Makkah.
     for (let i = 0; i < 760; i++) dots.push([...onRibbon(n, r(), r()), 1, 0.86, 0.55, 0])

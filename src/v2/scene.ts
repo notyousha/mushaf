@@ -206,12 +206,14 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   let held = false
   let back = false
   let intro = opts.still ? 1 : 0
-  // The mark's flight to the header's logo (1.6 s; shell.css turns that logo solid as it lands).
+  // The mark's flight to the header's logo (1.6 s).
   let flight = 1
   let corner = [0, 0, 0]
+  const logo = () => document.querySelector('.h-mark')
   const fly = () => {
-    const l = document.querySelector('.h-mark')?.getBoundingClientRect()
+    const l = logo()?.getBoundingClientRect()
     if (!l || opts.still) return
+    logo()?.setAttribute('data-coming', '')
     const c = canvas.getBoundingClientRect()
     // A wide header has the whole name, in a row 36 of its 78 high, the book a little left of its middle.
     const name = l.width > 100
@@ -337,7 +339,11 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       }
       time += dt
       intro = Math.min(1, intro + dt / opening)
-      flight = Math.min(1, flight + dt / 1.6)
+      if (flight < 1) {
+        flight = Math.min(1, flight + dt / 1.6)
+        // Most have landed: the logo turns solid (haramain.css).
+        if (flight > 0.7) logo()?.removeAttribute('data-coming')
+      }
       if (!held && morph < 1) morph = Math.min(1, morph + dt / (back ? 0.9 : 2.2))
       if (morph === 1) back = false
       const shade = to === 'md' && intro > 0.8 && morph > 0.7 && (opts.shade?.() ?? true) ? 1 : 0
@@ -611,6 +617,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       return copy
     },
     destroy: () => {
+      logo()?.removeAttribute('data-coming')
       cancelAnimationFrame(raf)
       raf = 0
       opts.sound?.rest()

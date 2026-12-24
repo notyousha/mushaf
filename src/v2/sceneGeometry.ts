@@ -247,11 +247,13 @@ export function buildWorld(name: World, k = 1, finished: ReadonlySet<number> = n
     for (let r = 0; r < RINGS; r++) {
       const d = r / (RINGS - 1)
       for (let i = 0; i < PER; i++) {
-        const x = ((i + 0.5 * c()) / PER - 0.5) * 18, far = Math.min(1, Math.max(0, (Math.abs(x) - 2.6) / 4))
+        const x = ((i + 0.5 * c()) / PER - 0.5) * 18, far = Math.min(1, Math.max(0, (Math.abs(x) - 1.9) / 2.2))
         if (Math.abs(x) > 1.72) {
           const z = 4.6 - 13 * d + 0.55 * Math.sin(x * 0.62 + r * 0.5) + (c() - 0.5) * 0.04
           const crest = (1 - Math.abs(Math.sin(x * 0.42 + z * 0.34 + Math.sign(x)))) ** 1.6
-          put(x, 0.02 + far * far * (0.18 + 0.85 * crest), z, crest > 0.72 ? [1, 0.88, 0.66] : [0.66, 0.78, 1], (0.2 + 0.42 * crest) * (1 - 0.45 * d), G.floor, 0)
+          // Low beside the gate, so it stands clear, and high behind it.
+          const back = Math.min(1, Math.max(0.2, (0.6 - z) / 3))
+          put(x, 0.02 + far * back * (0.2 + 1.5 * crest), z, [1, 0.72 + 0.14 * crest, 0.42 + 0.2 * crest], (0.24 + 0.5 * crest) * (1 - 0.35 * d), G.floor, 0)
           continue
         }
         const away = c() < 0.5 ? -1 : 1, lane = (4 * c()) | 0, edge = c() < 0.16
