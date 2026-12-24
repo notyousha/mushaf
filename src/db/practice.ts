@@ -109,8 +109,7 @@ export async function markReviewed(
     // held cleanly, so the streak starts over rather than merely pausing.
     streak: stumbles > 0 ? 0 : (existing?.streak ?? 0) + 1,
   }
-  void store.put(next, page)
-  await tx.done
+  await Promise.all([store.put(next, page), tx.done])
   return next
 }
 
@@ -139,7 +138,6 @@ export async function addPeek(page: number, ms: number, at: number): Promise<Pag
     peeks: (existing?.peeks ?? 0) + 1,
     peekMs: (existing?.peekMs ?? 0) + Math.max(0, ms),
   }
-  void store.put(next, page)
-  await tx.done
+  await Promise.all([store.put(next, page), tx.done])
   return next
 }

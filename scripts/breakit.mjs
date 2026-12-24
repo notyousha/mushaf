@@ -69,7 +69,10 @@ const CASES = {
     await ctx.setOffline(true)
     // Past what was fetched already.
     await page.evaluate(() => { const b = document.querySelector('input[type=range]'); if (b) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(b, String(Number(b.max) * 0.7)); b.dispatchEvent(new Event('input', { bubbles: true })); b.dispatchEvent(new Event('change', { bubbles: true })) } })
-    await wait(15000)
+    for (const s of [1, 14]) {
+      await wait(s * 1000)
+      console.log('BREAK note', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('input[type=range]')].map((b) => [b.className, b.value, b.max, b.getAttribute('aria-valuetext')]))))
+    }
     await shot(page, 'offline-player')
     is(await page.locator('.pl-error').count() > 0, `internet lost in mid-surah: the player says so ("${await page.locator('.pl-error').first().innerText().catch(() => '')}")`)
     await go(page, '#/2')

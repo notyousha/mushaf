@@ -142,13 +142,13 @@ export class PlayerEngine {
       }
       if (positionIsReal() && Math.abs(t - this.lastSaved) > 5) {
         this.lastSaved = t
-        void savePosition(this.currentReciter!, this.currentSurah!, t)
+        void savePosition(this.currentReciter!, this.currentSurah!, t).catch(() => {}) // a full device: the place is lost, the recitation goes on
       }
     })
 
     const flush = () => {
       if (positionIsReal()) {
-        void savePosition(this.currentReciter!, this.currentSurah!, this.el.currentTime)
+        void savePosition(this.currentReciter!, this.currentSurah!, this.el.currentTime).catch(() => {})
       }
     }
     this.el.addEventListener('pause', flush)
