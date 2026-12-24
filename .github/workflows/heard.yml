@@ -24,6 +24,7 @@ jobs:
               32 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/032.mp3
               52 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/052.mp3
               54 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/054.mp3
+              51 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/051.mp3
           - name: ayyub-r2
             files: >-
               31 https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/031.mp3
@@ -50,6 +51,7 @@ jobs:
               70 https://download.quranicaudio.com/quran/ahmed_ibn_3ali_al-3ajamy/070.mp3
           - name: shamsan
             files: >-
+              76 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/076.mp3
               47 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/047.mp3
               75 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/075.mp3
               85 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/085.mp3
@@ -72,5 +74,5 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: align-model-HamzaSidhu786-wav2vec2-base-word-by-word-quran-asr
+          key: heard-tarteel-ai-whisper-base-ar-quran
       - run: python scripts/align/heard.py ${{ matrix.files }}

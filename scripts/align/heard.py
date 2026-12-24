@@ -3,7 +3,9 @@ Is this file the surah it claims to be, whole and read once?
 
     python scripts/align/heard.py <surah> <url> [<surah> <url> ...]
 
-Decodes the audio with the aligner's model and matches the letters heard against the Quran text. Prints the share
+Transcribes the audio with a Whisper model trained on recitation (tarteel-ai/whisper-base-ar-quran, Apache 2.0) and
+matches the letters heard against the Quran text. The aligner's own model cannot do this: it follows a known text but
+heard only noise in recordings known to be right, so always run a known one beside those in question. Prints the share
 of the text heard, the weakest ayahs, and the longest stretch heard that is not in the text (a repeat, or another
 surah in the same file). The last figure is a control: the same audio against a different surah.
 """
@@ -16,15 +18,17 @@ import tempfile
 import urllib.request
 from difflib import SequenceMatcher
 
-import torch
+from transformers import pipeline
 
-from ctc import emissions, load_model, read_audio
+from ctc import read_audio
 
-FOLD = str.maketrans({**dict.fromkeys('أإآٱٰ', 'ا'), 'ى': 'ي', 'ة': 'ه', 'ؤ': 'و', 'ئ': 'ي'})
+# Alif, hamza and the small letters are written differently in the Mushaf and in the model's spelling: left out of both.
+FOLD = str.maketrans({**dict.fromkeys('أإآٱاء', ''), 'ى': 'ي', 'ة': 'ه', 'ؤ': 'و', 'ئ': 'ي'})
+_asr = []
 
 
 def letters(s):
-    return re.sub('[^ء-ي]', '', s.translate(FOLD)).replace('ء', '')
+    return re.sub('[^ء-ي]', '', s.translate(FOLD))
 
 
 def heard(url):
@@ -32,10 +36,9 @@ def heard(url):
         f.write(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'curl/8'}), timeout=300).read())
     x = read_audio(f.name)
     os.unlink(f.name)
-    lp, frame = emissions(x)
-    proc, _ = load_model()
-    ids = torch.unique_consecutive(lp.argmax(-1)).tolist()
-    return letters(''.join(proc.tokenizer.convert_ids_to_tokens(i) for i in ids if i != proc.tokenizer.pad_token_id)), len(x) / 16000
+    if not _asr:
+        _asr.append(pipeline('automatic-speech-recognition', model='tarteel-ai/whisper-base-ar-quran', chunk_length_s=30, stride_length_s=5))
+    return letters(_asr[0]({'raw': x.numpy(), 'sampling_rate': 16000})['text']), len(x) / 16000
 
 
 def match(said, ayahs):
