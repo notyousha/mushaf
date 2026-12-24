@@ -2,6 +2,15 @@
 
 
 
+## 24 December, evening: the iPhone app from the owner's own phone
+
+- Owner's bug list from the phone is in the code (docs/release/BUGS_FIXED.md, last rows). Build add0189 (`Al-Mauiza-NEW-24-Dec-2.ipa`, given to the owner to test) opens and runs in Apple's simulator; pictures of Home, Listen, Me, the reader and the player seen in light, dark and Arabic.
+- After that build: the now-playing bar's words in the light theme (2693e6d), not yet compiled or seen. It needs another IPA.
+- `taps.yml` puts a finger on every button in the simulator, `iphone.yml` part `bars` films the bars for flashes. Neither has run yet: GitHub is short of Macs. Read them first.
+- Not seen on any iPhone: the welcome, the Memorise note as Apple's sheet, whether the bars still flash, the tab bar drawing in on a scroll by finger, the surah's name in Control Centre.
+- Speed: `perf.yml` now measures both versions on one machine; this version and `before-final-cycle` are about equal.
+- Then: the last full round on the final commit, `final.py`, the 26-point report.
+
 ## 24 December, afternoon: the pinch, downloads, what is still open
 
 - **Done:** two-finger zoom (`src/v2/pinch.ts`): stretched while held, set once on letting go, every word flies to its place. Measured by `look.yml` with `only=^pinch$`. Weak spot: 83 to 200 ms on letting go back to the printed page (QfPage is mounted and measured then).
