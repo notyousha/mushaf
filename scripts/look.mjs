@@ -669,7 +669,7 @@ await open(name, 393, 852, scheme, {}, async (page, go, shot) => {
 })
 await safari?.close()
 // Words fading on the printed page: on a sheet of their own (as while they fade) they must show all the ink they show without.
-await open('safari-fade', 390, 844, 'light', {}, async ({ page, go }) => {
+await open('safari-fade', 390, 844, 'light', {}, async (page, go) => {
   const shotAt = async (css) => {
     const tag = await page.addStyleTag({ content: css })
     await wait(700)
