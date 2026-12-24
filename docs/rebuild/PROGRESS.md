@@ -5,7 +5,8 @@
 
 - Cause: the mini player was a named part of the screen slide. Without the name: 0 crashes in over 800 rounds on six machines (freeze run 51588144233), where the version before still crashed.
 - Running on this commit: Press everything, Personas, Break it, Hard conditions, Ayahs alike, iOS build, and the preview build. Passed already: Check, Page fit, Offline proof, Flicker, Phone testers.
-- Next: read those, look at the Safari live-page hang, add cycle 11 to the scores, fill in and run the report generator (final.py in the scratchpad), then the morning report.
+- Later the same morning: three of 18 press runs still stopped (Listen tab). The cause is the browser: Chromium 143 crashes, Chromium 161 does not (0 in about 350 rounds of the build that crashed). All checks moved to today's browser (b65f9dc) and everything started again on it: those are the runs to read. The Safari live page went through in the last run.
+- Next: read those, add cycle 11 to the scores, fill in and run the report generator (final.py in the scratchpad), then the morning report.
 
 ## 24 Dec 2026: the final cycle
 
