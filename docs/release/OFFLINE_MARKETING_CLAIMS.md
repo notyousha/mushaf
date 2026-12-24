@@ -11,7 +11,7 @@ Linux machine. **None of it is a real phone yet**, which is why most lines carry
 | 4 | Offline mistake detection | VERIFIED WITH CONDITIONS | The same, and it is in beta: it misses mistakes (RECITATION_MODEL_AUDIT.md) |
 | 5 | Offline Tajweed correction | **INCORRECT** | The app does not judge tajweed at all. It shows tajweed colours, online |
 | 6 | Memorise the Quran offline | VERIFIED WITH CONDITIONS | After the download |
-| 7 | Hifz examinations offline | NOT VERIFIED | Uses the same listener; no offline run of an exam has been made |
+| 7 | Hifz examinations offline | VERIFIED WITH CONDITIONS | In Chromium with the server gone: a question on al-Ikhlas asked, the answer heard and marked (`scripts/offline-proof.mjs`). No real phone |
 | 8 | Downloaded Haramain recordings offline | VERIFIED WITH CONDITIONS | Those the reader saved |
 | 9 | No internet required after installation | **INCORRECT** | The first opening needs it |
 | 10 | No internet required after initial setup | VERIFIED WITH CONDITIONS | For what is marked A or B in OFFLINE_DEPENDENCY_MAP.md. Not live, not the printed page |

@@ -272,7 +272,7 @@ export function Sanctuary({
           {!isStudio && !isMark && (
             <p className="hs-now">
               {strip.next.name} {t('in {n}', { n: '' })}<Countdown wait={strip.next.wait} time={strip.slots.find((s) => s.state === 'next')?.time} /> · <span style={{ whiteSpace: 'nowrap' }}>{hijriLabel(strip.date)}</span>
-              {strip.next.imam && IMAMS[strip.next.imam] && <> · {shortName(strip.next.imam)} leads</>}
+              {strip.next.imam && IMAMS[strip.next.imam] && <>&nbsp;· {shortName(strip.next.imam)} leads</>}
             </p>
           )}
         </div>
