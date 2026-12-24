@@ -2212,7 +2212,6 @@ body:has(.v2 .hr) {
   text-align: center;
 }
 .hq-surahs [lang='ar'] {
-  color: var(--tint);
   font: 600 1.75rem/1.5 var(--font-ar, inherit);
 }
 .hq-juz {

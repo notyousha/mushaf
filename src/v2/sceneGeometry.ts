@@ -200,6 +200,8 @@ export function buildWorld(name: World, k = 1, finished: ReadonlySet<number> = n
         if (u < 0.83) return put(0, T + 0.08 + 0.38 * c(), Z, GOLD, 0.8, G.solid, 0, S); const q = rnd(0.55, 5.73) + Math.PI / 2; put(Math.cos(q) * 0.07, T + 0.52 + Math.sin(q) * 0.07, Z, GOLD, 1, G.solid, 0, S) }],
     ]))
     const umb: [number, number][] = [], F = Z + 1.8
+    // The near row stands where a phone's narrow picture reaches; the far ones only a wide screen shows.
+    for (const x of [0.92, 2.5]) umb.push([x, 0.1], [-x, 0.1], [x, 0.1], [-x, 0.1])
     for (const x of [3.1, 4.75, 6.4, 8.05]) umb.push([x, -1.05], [-x, -1.05])
     // a minaret of the mosque: square foot, muqarnas balcony, the chevron band, two more balconies, lantern, bulb
     const minaret = (x: number, y0: number, z: number, k: number): void => {
@@ -224,10 +226,10 @@ export function buildWorld(name: World, k = 1, finished: ReadonlySet<number> = n
     }
     sect(AROUND, () => pick([
       // the courtyard umbrellas, kept from our scene; they open as you arrive
-      [0.2, () => { const [x, z] = umb[(umb.length * c()) | 0], u = c()
+      [0.3, () => { const [x, z] = umb[(umb.length * c()) | 0], u = c()
         if (u < 0.12) return put(x, 1.15 * c(), z, SILVER, 0.5)
         let a = rnd(-1, 1), b = rnd(-1, 1); if (u < 0.5) { const s = (4 * c()) | 0; a = s < 2 ? a : s === 2 ? 1 : -1; b = s < 2 ? (s ? 1 : -1) : b } else if (u < 0.72) b = c() < 0.5 ? a : -a
-        const m = Math.max(Math.abs(a), Math.abs(b)); put(x + a * 0.7, 1.15 + 0.26 * m ** 1.6, z + b * 0.7, u < 0.72 ? MARBLE : PALE, u < 0.5 ? 0.5 : u < 0.72 ? 0.3 : 0.2, G.umbrella, 0, x, z) }],
+        const m = Math.max(Math.abs(a), Math.abs(b)); put(x + a * 0.7, 1.15 + 0.26 * m ** 1.6, z + b * 0.7, u < 0.72 ? MARBLE : PALE, u < 0.5 ? 0.85 : u < 0.72 ? 0.55 : 0.35, G.umbrella, 0, x, z) }],
       // the wall: a row of small merlons, two ruled courses, and round arches filled with lattice
       [0.07, () => { const i = Math.floor(rnd(-52, 52)), t = c() * TAU; put(i * 0.17 + 0.05 * Math.cos(t) * (Math.sin(t) > 0 ? 1 - 0.6 * Math.sin(t) : 1), YB + 0.05 + 0.055 * Math.sin(t), F, WHITE, 0.62 * Math.exp(-Math.abs(i) / 46), G.solid, 0, S) }],
       [0.06, () => { const x = rnd(-9, 9); put(x, [YB - 0.02, 0.74, 0.7][(3 * c()) | 0], F, STONE, 0.5 * Math.exp(-Math.abs(x) / 8), G.solid, 0, S) }],
