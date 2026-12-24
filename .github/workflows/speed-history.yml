@@ -1,0 +1,37 @@
+name: Speed, version by version
+
+# One machine, one browser, several versions of the app in turn, round after round: which change made it slower or quicker.
+on:
+  workflow_dispatch:
+    inputs:
+      commits: { description: 'Versions to compare, oldest first', required: true }
+  push:
+    branches: [rebuild]
+    paths: ['.github/workflows/speed-history.yml', 'scripts/speed-history.mjs']
+
+jobs:
+  versions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      COMMITS: ${{ inputs.commits || 'before-final-cycle 8e39ca1 abbf4d2 94ca889 05a0271 HEAD' }}
+      BASE_PATH: /mushaf-preview/
+      VITE_STORAGE_NS: mushaf-preview
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && cp -r scripts /tmp/scripts && git rev-parse HEAD > /tmp/head
+      - run: |
+          mkdir -p /tmp/v
+          for c in $COMMITS; do
+            [ $c = HEAD ] && r=$(cat /tmp/head) || r=$c
+            git checkout -qf $r
+            npx vite build --outDir /tmp/v/$c > /dev/null 2>&1 || echo "$c did not build"
+          done
+      - run: git checkout -qf $(cat /tmp/head) && npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      - run: node scripts/speed-history.mjs /tmp/v $COMMITS
