@@ -1,0 +1,280 @@
+{
+ "at": "2026-12-24T06:22:59.982Z",
+ "recordings": 14999,
+ "right": 7880,
+ "sizeCompared": 7880,
+ "unread": 0,
+ "notAsked": 7074,
+ "faults": [
+  {
+   "r": "dosari",
+   "n": 21,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/d/21.mp3",
+   "why": "size 37692009, catalogue 37691585"
+  },
+  {
+   "r": "dosari",
+   "n": 51,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/d/51.mp3",
+   "why": "size 6738381, catalogue 6810549"
+  },
+  {
+   "r": "dosari",
+   "n": 31,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/d/31.mp3",
+   "why": "size 9601819, catalogue 9705076"
+  },
+  {
+   "r": "dosari",
+   "n": 11,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/d/11.mp3",
+   "why": "size 66005026, catalogue 66004602"
+  },
+  {
+   "r": "dosari",
+   "n": 41,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/d/41.mp3",
+   "why": "size 15121806, catalogue 15284988"
+  },
+  {
+   "r": "dosari",
+   "n": 61,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/d/61.mp3",
+   "why": "size 7259957, catalogue 7259533"
+  },
+  {
+   "r": "dosari",
+   "n": 101,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/d/101.mp3",
+   "why": "size 1618568, catalogue 1618144"
+  },
+  {
+   "r": "dosari",
+   "n": 81,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/d/81.mp3",
+   "why": "size 4069824, catalogue 4069400"
+  },
+  {
+   "r": "dosari",
+   "n": 71,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/d/71.mp3",
+   "why": "size 7964565, catalogue 7964141"
+  },
+  {
+   "r": "dosari",
+   "n": 91,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/d/91.mp3",
+   "why": "size 2482548, catalogue 2482124"
+  },
+  {
+   "r": "buayjan",
+   "n": 7,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/bu/7.mp3",
+   "why": "size 46929754, catalogue 90917773"
+  },
+  {
+   "r": "buayjan",
+   "n": 17,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/bu/17.mp3",
+   "why": "size 40271643, catalogue 40271219"
+  },
+  {
+   "r": "buayjan",
+   "n": 27,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/bu/27.mp3",
+   "why": "size 33070246, catalogue 33069822"
+  },
+  {
+   "r": "buayjan",
+   "n": 37,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/bu/37.mp3",
+   "why": "size 25654508, catalogue 25654084"
+  },
+  {
+   "r": "buayjan",
+   "n": 47,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/bu/47.mp3",
+   "why": "size 14962845, catalogue 14962317"
+  },
+  {
+   "r": "buayjan",
+   "n": 57,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/bu/57.mp3",
+   "why": "size 12410353, catalogue 14498250"
+  },
+  {
+   "r": "buayjan",
+   "n": 67,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/bu/67.mp3",
+   "why": "size 7261656, catalogue 8523470"
+  },
+  {
+   "r": "buayjan",
+   "n": 77,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/bu/77.mp3",
+   "why": "size 5058028, catalogue 5857210"
+  },
+  {
+   "r": "buayjan",
+   "n": 97,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/bu/97.mp3",
+   "why": "size 891521, catalogue 1022951"
+  },
+  {
+   "r": "buayjan",
+   "n": 87,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/bu/87.mp3",
+   "why": "size 1847956, catalogue 2139580"
+  },
+  {
+   "r": "buayjan",
+   "n": 107,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/bu/107.mp3",
+   "why": "size 1020939, catalogue 632458"
+  },
+  {
+   "r": "shuraim",
+   "n": 5,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/sr/5.mp3",
+   "why": "size 71414513, catalogue 70749446"
+  },
+  {
+   "r": "qarafi",
+   "n": 1,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/qa/1.mp3",
+   "why": "size 813809, catalogue 815124"
+  },
+  {
+   "r": "qarafi",
+   "n": 11,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/qa/11.mp3",
+   "why": "size 61425623, catalogue 61425579"
+  },
+  {
+   "r": "qarafi",
+   "n": 21,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/qa/21.mp3",
+   "why": "size 36376284, catalogue 36376240"
+  },
+  {
+   "r": "qarafi",
+   "n": 41,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/qa/41.mp3",
+   "why": "size 26927063, catalogue 26927019"
+  },
+  {
+   "r": "qarafi",
+   "n": 31,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/qa/31.mp3",
+   "why": "size 14869150, catalogue 14869106"
+  },
+  {
+   "r": "qarafi",
+   "n": 61,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/qa/61.mp3",
+   "why": "size 7854959, catalogue 7854915"
+  },
+  {
+   "r": "qarafi",
+   "n": 51,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/qa/51.mp3",
+   "why": "size 13939399, catalogue 13940533"
+  },
+  {
+   "r": "qarafi",
+   "n": 71,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/qa/71.mp3",
+   "why": "size 6940844, catalogue 6940800"
+  },
+  {
+   "r": "qarafi",
+   "n": 81,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/qa/81.mp3",
+   "why": "size 4105238, catalogue 4105194"
+  },
+  {
+   "r": "qarafi",
+   "n": 91,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/qa/91.mp3",
+   "why": "size 2341032, catalogue 2340988"
+  },
+  {
+   "r": "qarafi",
+   "n": 101,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/qa/101.mp3",
+   "why": "size 686252, catalogue 686208"
+  },
+  {
+   "r": "qarafi",
+   "n": 111,
+   "url": "https://mushaf-audio.mushaftarteel.workers.dev/qa/111.mp3",
+   "why": "size 402092, catalogue 402048"
+  },
+  {
+   "r": "muhanna",
+   "n": 27,
+   "url": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/027.mp3",
+   "why": "size 10042157, catalogue 10033032"
+  },
+  {
+   "r": "muhanna",
+   "n": 7,
+   "url": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/007.mp3",
+   "why": "size 27615960, catalogue 27589278"
+  },
+  {
+   "r": "muhanna",
+   "n": 17,
+   "url": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/017.mp3",
+   "why": "size 11503940, catalogue 11493354"
+  },
+  {
+   "r": "muhanna",
+   "n": 37,
+   "url": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/037.mp3",
+   "why": "size 8749506, catalogue 8741672"
+  },
+  {
+   "r": "muhanna",
+   "n": 67,
+   "url": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/067.mp3",
+   "why": "size 2818381, catalogue 2816472"
+  },
+  {
+   "r": "muhanna",
+   "n": 77,
+   "url": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/077.mp3",
+   "why": "size 2098047, catalogue 2096858"
+  },
+  {
+   "r": "muhanna",
+   "n": 47,
+   "url": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/047.mp3",
+   "why": "size 4325755, catalogue 4322340"
+  },
+  {
+   "r": "muhanna",
+   "n": 57,
+   "url": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/057.mp3",
+   "why": "size 4596846, catalogue 4593160"
+  },
+  {
+   "r": "muhanna",
+   "n": 87,
+   "url": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/087.mp3",
+   "why": "size 697472, catalogue 697682"
+  },
+  {
+   "r": "muhanna",
+   "n": 97,
+   "url": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/097.mp3",
+   "why": "size 272257, catalogue 272892"
+  },
+  {
+   "r": "muhanna",
+   "n": 107,
+   "url": "https://cdn.mp3quran.net/audio/khalid-mohanna/r1/107.mp3",
+   "why": "size 318798, catalogue 319386"
+  }
+ ]
+}

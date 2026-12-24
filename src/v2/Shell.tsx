@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lsKey } from '../storage/ns'
 import { useSwipe } from './swipe'
 import { arrive, face, leave, lend } from './places'
 import { cameBack, wasSlid } from './nav'
@@ -354,7 +355,8 @@ function ShellInner() {
   useKeepReading()
   const people = useMemo(() => buildPeople(reciters), [reciters])
   const lastSurah = now?.view.surah ?? resume?.surah ?? 67
-  const lastPage = firstPage.get(lastSurah) ?? 1
+  // The Mushaf opens where it was left; for a reader who has not opened it yet, at what he is listening to, or the beginning.
+  const lastPage = Number(localStorage.getItem(lsKey('v2-last-read'))) || (now && firstPage.get(now.view.surah)) || 1
   const route = parse(hash, lastSurah, lastPage)
 
   const warmedNext = useRef<unknown>(null)

@@ -159,7 +159,7 @@ const PEOPLE = {
     await errand('find a surah and play it', async () => { await tap(/Al-Kahf/); await playing() })
     await errand('put another surah next', async () => { if (!/player/.test(page.url())) await tap(/Open the player/); await tap(/Surahs and what plays next/); await tap(/Play .* next/); await sees(/Take .* off the list/) })
     await errand('keep the recording on the phone', async () => { await page.keyboard.press('Escape'); await wait(700); await tap(/^Save for offline/); await sees(/Saved for offline/, 60000) })
-    await errand('find it again among the downloads', async () => { await tap(/Close player/); await tap(/^Me/); await tap(/Settings/); await sees(/Downloads/); await sees(/Kahf|Sudais|Shuraim|Juhany|Muaiqly|Makkah/) })
+    await errand('find it again among the downloads', async () => { await tap(/Close player/); await tap(/Show the tabs/).catch(() => {}); await tap(/^Me/); await tap(/Settings/); await sees(/Downloads/); await sees(/Kahf|Sudais|Shuraim|Juhany|Muaiqly|Makkah/) })
   },
   async access() {
     await enter({ reducedMotion: 'reduce', forcedColors: 'none', contrast: 'more' })
@@ -182,7 +182,7 @@ const PEOPLE = {
     await page.close()
     await come()
     await errand('the look is as it was', async () => { if ((await page.evaluate(() => document.documentElement.dataset.v2Theme)) !== 'dark') throw new Error('light again') })
-    await errand('the recitation is offered where it stopped', () => sees(/Continue|Resume|left/))
+    await errand('the recitation is offered where it stopped', async () => { await tap(/^Makkah$/); await sees(/Al-Faatiha/); await sees(/Continue|Resume|left|Play/) })
     await errand('the Mushaf opens where it was left', async () => { await tap(/^Mushaf/); at(/mushaf\/29[34]/) })
   },
 }

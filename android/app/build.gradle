@@ -83,8 +83,8 @@ android {
         applicationId "com.almauiza.quran"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 26110602
-        versionName "1.0.1"
+        versionCode 26122401
+        versionName "2.0.0"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
