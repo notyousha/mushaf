@@ -9,27 +9,32 @@ Branch `rebuild`. Restore point before this cycle: tag `before-final-cycle` (8ca
 | --- | --- | --- |
 | 01 | Pending work, live-page crash, preview | Done and live. Update again after each batch |
 | 02 | Golden square; duplicate archive years | Done, seen in pictures (light, dark) |
-| 03 | Bottom bar that shrinks with the player in it | Done on phones, seen in pictures |
-| 04 | Full player, ⋯ menu, queue | Partly: queue and switching surah done. To check: remaining time, download, sleep, open page, drag to reorder |
-| 05 | Accents gone, English and Arabic only | Done. The English and Arabic strings still need the full audit |
-| 06 | Native Liquid Glass (iOS shell) | Written (`ios/`), waiting for its first Mac build and pictures |
-| 07 | Android | Reminder, widget, shortcuts written; build failed on a lint rule, fixed, building again |
+| 03 | Bottom bar that shrinks with the player in it | Done; seen on the web and in the iPhone simulator |
+| 04 | Full player | Done on the web: remaining time, download and removal, sleep, repeat, voices, open the page, order what plays next, pull down to close. Lock screen, calls and Bluetooth need a real phone |
+| 05 | Accents gone, English and Arabic only | Done |
+| 06 | Native Liquid Glass (iOS shell) | Builds; genuine system glass seen in the simulator, light, dark and Arabic. Not on a real phone |
+| 07 | Android | Reminder, widget and shortcuts pass on Android 10 and 15 emulators. The app opens the live site, which is still the old version |
 | 08 | Haptics | Web and iOS shell done. Never felt on a real phone |
 | 09 | Eight personas | To do |
-| 10 | Every control pressed | First run: 1,809 presses on six devices, one real fault (Safari, shared cover), fixed. Run again after each batch |
-| 11 | Device matrix | 17 profiles in `scripts/testers.mjs`; flip phones to add |
+| 10 | Every control pressed | 1,809 presses, one real fault, fixed. Runs again on every change to it |
+| 11 | Device matrix | 37 device profiles, no blockers (8e39ca1) |
 | 12 | Design audit, screen by screen | To do |
-| 13 | Quran accuracy | Look-alike ayahs: 14 passages by four reciters, no word missed; six false mistakes, all on Al-Husary |
+| 13 | Quran accuracy | Look-alike ayahs: 14 passages by four reciters, no word missed after the first ayah; a few false vowel marks on Al-Husary |
 | 14 | Haramain audit | 16 surahs added earlier; report to write |
-| 15 | Break it on purpose | Code review found and fixed 20 faults; live failure tests to do |
-| 16 | Performance | To measure |
-| 17 | Security | Secret scan clean; dependency audit to do |
-| 18, 19 | Ten graded cycles | 0 of 10 |
-| 20, 21 | Accounts, cloud saving | Blocked for the server half: no backend exists, and making one needs the owner's account |
+| 15 | Break it on purpose | Six kinds: offline, server faults, full phone, no microphone, closed half way, hurried. Two real faults found and fixed |
+| 16 | Performance | Measured against the start of this cycle: equal or faster everywhere but search (28 to 66 ms slower on a slowed phone); memory flat over 30 rounds of the tabs |
+| 17 | Security | Secret scan clean; nothing known against what ships (`npm audit --omit=dev`: 0) |
+| 18, 19 | Ten graded cycles | To write up from the runs, with an independent review |
+| 20 | Accounts, cloud saving | Blocked: no backend exists, and making one needs the owner's account |
+| 21 | Backup | A copy can be saved or brought in under Settings, Your data; damaged files change nothing (tests). The synced version waits for 20 |
 | 22, 23 | Production configuration, signing | To do; the upload key exists on the owner's laptop only |
-| 24 | Privacy and store papers | Privacy page being made true to the new app |
+| 24 | Privacy and store papers | Privacy page to be read through again |
 | 25 | Full pass after accounts | After 20 |
 | 26, 27, 28 | Listing, reports, morning report | To do |
+
+Added by the owner on 24 December: mistakes are kept on the page until their verse has been read correctly three times, by itself or
+with the page, with a history of all of them (Me, My mistakes); a new slip starts the count again. On real recitation 206 of 208 verses
+were counted as read correctly. Mistake detection carries a Beta tag wherever it judges.
 
 ## Decisions
 
@@ -38,6 +43,5 @@ Branch `rebuild`. Restore point before this cycle: tag `before-final-cycle` (8ca
 
 ## Next
 
-1. Results for 5ef0328: Check, Android build, iOS build and pictures, Phone testers, Ayahs alike.
-2. The six false mistakes on Al-Husary.
-3. Cycle 01.
+1. Pictures of the mistakes screen; iPhone pictures of abbf4d2.
+2. Independent review, then the graded cycles and the reports.
