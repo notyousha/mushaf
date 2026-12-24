@@ -395,6 +395,18 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
     const at = (g) => [{ x: x - g / 2, y, id: 0 }, { x: x + g / 2, y: y + 2, id: 1 }]
     const word = () => page.evaluate(([x, y]) => { const e = [0, 14, -14, 28, -28].map((d) => document.elementFromPoint(x, y + d)?.closest('[data-k]')).find(Boolean); return e && [e.dataset.k, Math.round(e.getBoundingClientRect().top)] }, [x, y])
     const was = await word()
+    // The size of the letters as seen in every frame: the largest jump between two, and the longest frame.
+    await page.evaluate(() => {
+      const el = document.querySelector('.rd-page')
+      const all = (window.sizes = [])
+      window.sizing = true
+      const f = (t) => {
+        const p = JSON.parse(localStorage.getItem('mushaf-preview:v2-reader') ?? '{}')
+        all.push([t, (p.view === 'verses' ? p.verseSize : 26 / 1.2) * new DOMMatrix(getComputedStyle(el).transform).a])
+        if (window.sizing) requestAnimationFrame(f)
+      }
+      requestAnimationFrame(f)
+    })
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from).slice(0, 1) })
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from) })
     for (let i = 1; i <= 30; i++) {
@@ -410,7 +422,13 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
       page: location.hash, whole: visualViewport.scale, left: document.querySelector('.rd-page').style.transform,
       top: k && Math.round(document.querySelector(`.rd-page [data-k="${k}"]`)?.getBoundingClientRect().top ?? -1),
     }), was?.[0])
-    console.log('LOOK pinch', what, 'word', JSON.stringify(was), JSON.stringify(now))
+    const smooth = await page.evaluate(() => {
+      window.sizing = false
+      const s = window.sizes
+      const jump = Math.max(...s.slice(1).map((x, i) => Math.abs(x[1] / s[i][1] - 1)))
+      return `${s.length} frames, largest jump ${(jump * 100).toFixed(1)}%, longest frame ${Math.round(Math.max(...s.slice(1).map((x, i) => x[0] - s[i][0])))} ms, pages left over ${document.querySelectorAll('.rd-page').length - 1}`
+    })
+    console.log('LOOK pinch', what, smooth, '|', 'word', JSON.stringify(was), JSON.stringify(now))
   }
   await pinch(80, 130, 'a little apart')
   await pinch(60, 300, 'far apart')
