@@ -241,7 +241,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
         })}
 
       <p className="sh-sub">
-        Recorded and posted daily by <a href="http://www.haramain.info/">Haramain Recordings</a>; the audio streams from Quran.com's QuranicAudio. A Jumu'ah khutbah, or a prayer posted without its surahs named, is not listed: the player names a recording by its surah.
+        Recorded and posted daily by <a href="https://haramain.info/">Haramain Recordings</a>; the audio streams from Quran.com's QuranicAudio. A Jumu'ah khutbah, or a prayer posted without its surahs named, is not listed: the player names a recording by its surah.
       </p>
     </div>
   )
