@@ -1045,7 +1045,7 @@ html[data-v2-theme='light'] .hs-name {
   border: 0;
   border-radius: 99px;
   background: var(--tint);
-  color: var(--on-tint);
+  /* Outside the Haramain screens the tint is its plain gold, and nothing names its ink. */ color: var(--on-tint, #1d1606);
   font: 600 1rem/52px var(--font-ui);
   text-decoration: none;
   white-space: nowrap;

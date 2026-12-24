@@ -19,3 +19,5 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | Arabic: a surah's banner showed its number, not its name (made in 05a0271, on the preview for about an hour) | dbfbe29 |
 | Listening worked its sound filter out again for every sample | ae16428 |
 | The welcome and "Who led" shared a class name: Home showed under the welcome, and "Who led" could cover the screen after it (made in 05a0271) | the commit after 3040b8a |
+| **Arabic app: the words of an ayah ran in reverse order in Large ayahs, the exam and the welcome.** Each word was right, their order was not. On the preview from 23 to 24 December (ddda437), never in the Play app. The printed page was not touched. `scripts/order.mjs` now measures the order in every view, both languages, two browser engines | the second commit after 3040b8a |
+| Pale writing on the gold buttons of the welcome and the notes, dark look | the same |

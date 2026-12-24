@@ -249,7 +249,7 @@ function YourData() {
   const file = useRef<HTMLInputElement | null>(null)
   return (
     <Group title={t('Your data')}>
-      <p className="st-note">{t('Your pages, bookmarks, exams and settings are kept on this device. Bringing in a copy adds to what is here and removes nothing.')}</p>
+      <p className="st-row st-note">{t('Your pages, bookmarks, exams and settings are kept on this device. Bringing in a copy adds to what is here and removes nothing.')}</p>
       <div className="st-row st-line">
         <button
           className="sh-link press"
@@ -281,7 +281,7 @@ function YourData() {
           }}
         />
       </div>
-      <p className="st-note" role="status">
+      <p className="st-row st-note" role="status">
         {note}
       </p>
     </Group>

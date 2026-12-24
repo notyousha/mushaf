@@ -158,7 +158,7 @@
   border: 0;
   border-radius: 27px;
   background: var(--tint);
-  color: var(--on-tint);
+  color: var(--on-tint, #1d1606);
   font: 600 17px var(--font-ui);
   cursor: pointer;
 }

@@ -227,8 +227,10 @@ html:is([data-v2-lang='ar'], [data-v2-lang='ur']) .v2 {
   --font-ui: 'Cairo', 'Figtree', -apple-system, system-ui, sans-serif;
   letter-spacing: 0;
 }
-/* A line in Arabic letters reads from the right even where a number or a Latin name begins it; the layout stays. */
-html:is([data-v2-lang='ar'], [data-v2-lang='ur']) .v2 :is(p, h1, h2, h3, b, small, label, .hs-now) {
+/* A line in Arabic letters reads from the right even where a number or a Latin name begins it; the layout stays.
+   Never a line that says its own way: an ayah's words are boxes, in which no letter is looked for, and it would run
+   from the left with its words in reverse. */
+html:is([data-v2-lang='ar'], [data-v2-lang='ur']) .v2 :is(p, h1, h2, h3, b, small, label, .hs-now):not([dir]) {
   unicode-bidi: plaintext;
 }
 /* The side is still the layout's, left or centred, whichever way the line reads. */

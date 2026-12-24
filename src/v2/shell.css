@@ -2847,7 +2847,7 @@ html.is-native .shell .sh-main {
    (an AI tester found the labels unreadable over Home's photos where the blur was not drawn). */
 .sh-sheet.g-A,
 .sh-sheet.g-B {
-  --g-tint: rgba(22, 25, 32, 0.86);
+  --g-tint: rgba(22, 25, 32, 0.95);
 }
 
 /*
@@ -3259,6 +3259,11 @@ html[data-v2-theme='light'] .v2 .pl {
   line-height: 1.45;
   color: var(--ink-2);
 }
+/* Said aloud once there is something to say; no empty row before. */
+.st-row.st-note:empty {
+  min-height: 0;
+  padding: 0;
+}
 .st-meter {
   height: 8px;
   border-radius: 4px;
@@ -3347,7 +3352,7 @@ html[data-v2-theme='light'] .v2 .pl {
 }
 html[data-v2-theme='light'] .sh-sheet.g-A,
 html[data-v2-theme='light'] .sh-sheet.g-B {
-  --g-tint: rgba(255, 250, 241, 0.92);
+  --g-tint: rgba(255, 250, 241, 0.96);
 }
 .pl-art-cap {
   box-sizing: border-box;

@@ -186,7 +186,7 @@ export function Downloads({ byId }: { byId: Map<string, Reciter> }) {
       <div className="st-row">
         <span className="st-label">
           {list.length ? `${mb(used)} in ${list.length} ${list.length === 1 ? 'surah' : 'surahs'}` : 'Nothing saved yet'}
-          {free > 0 && <span className="st-sub"> · {mb(free)} free</span>}
+          {free > 0 && <span className="st-sub">{mb(free)} free</span>}
         </span>
         <span className="st-meter" role="meter" aria-label="Space used by saved recitations" aria-valuenow={used} aria-valuemin={0} aria-valuemax={used + free}>
           <i style={{ width: `${used + free ? Math.max(used ? 1.5 : 0, (used / (used + free)) * 100) : 0}%` }} />
