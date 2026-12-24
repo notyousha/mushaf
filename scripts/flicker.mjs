@@ -1,5 +1,6 @@
 // Films the launch and every switch (theme, mosque, tabs) in Chromium and WebKit, so a flash can be seen and
 // counted (scripts/flicker.py). Runs in CI: .github/workflows/flicker.yml.
+import { settled } from './lib/settled.mjs'
 import { chromium, devices, webkit } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
@@ -23,7 +24,7 @@ for (const [name, type, args] of [
   const browser = await type.launch({ args })
   for (const scheme of ['dark', 'light']) {
     const d = devices['iPhone 14']
-    const ctx = await browser.newContext({ ...d, defaultBrowserType: undefined, deviceScaleFactor: 1, colorScheme: scheme, recordVideo: { dir: 'flicker', size: d.viewport } })
+    const ctx = await browser.newContext({ storageState: settled, ...d, defaultBrowserType: undefined, deviceScaleFactor: 1, colorScheme: scheme, recordVideo: { dir: 'flicker', size: d.viewport } })
     // The opening is skipped under automation; here it is the thing being filmed.
     await ctx.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }))
     const t0 = Date.now()
@@ -73,7 +74,7 @@ for (const [name, type, args] of [
   // A computer's opening is its own: the book settles into the whole name.
   if (name === 'chromium') {
     const size = { width: 1366, height: 768 }
-    const ctx = await browser.newContext({ viewport: size, colorScheme: 'light', recordVideo: { dir: 'flicker', size } })
+    const ctx = await browser.newContext({ storageState: settled, viewport: size, colorScheme: 'light', recordVideo: { dir: 'flicker', size } })
     await ctx.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }))
     const page = await ctx.newPage()
     await page.goto('http://localhost:4173' + BASE + '#/2')

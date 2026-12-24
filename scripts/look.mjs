@@ -1,5 +1,6 @@
 // Stills of a computer's window and of the reader's states, with what they claim measured (.github/workflows/look.yml).
 // Serves the built app and drives it in Chromium; the page data and fonts come from the live services.
+import { settled } from './lib/settled.mjs'
 import { webkit, chromium } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -24,7 +25,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 let safari = null
 async function open(name, w, h, scheme, prefs, steps) {
   if (!ONLY.test(name)) return
-  const ctx = await (name.startsWith('safari-') ? (safari ??= await webkit.launch()) : browser).newContext({ viewport: { width: w, height: h }, colorScheme: scheme, serviceWorkers: 'block' })
+  const ctx = await (name.startsWith('safari-') ? (safari ??= await webkit.launch()) : browser).newContext({ storageState: settled, viewport: { width: w, height: h }, colorScheme: scheme, serviceWorkers: 'block' })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('LOOK error', name, String(e).slice(0, 200)))
   await page.goto('http://localhost:4173' + BASE + '#/2')

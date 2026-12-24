@@ -1117,3 +1117,25 @@ a.rc-row {
     transition: none;
   }
 }
+
+/* The narrowest screens: the bar keeps inside the window and Recite is its microphone alone (its name stays for a screen reader). */
+@media (max-width: 300px) {
+  .rd-bar {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .rd-tools {
+    width: auto;
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+  .rd-tools > .rd-recite {
+    flex: none;
+    width: 44px;
+    font-size: 0;
+    gap: 0;
+  }
+  .rd-tools svg {
+    flex: none;
+  }
+}

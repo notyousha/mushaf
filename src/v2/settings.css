@@ -182,10 +182,53 @@
   .st-page > :is(h1, .tm-back) {
     column-span: all;
   }
+  /* WebKit draws a moving group in the wrong column, or not at all. */
+  .st-page,
+  .v2 .st-page * {
+    animation: none !important;
+  }
   .st-page > * {
     break-inside: avoid;
   }
   .st-page .st-h {
     break-after: avoid;
   }
+}
+
+button.st-go {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.st-report {
+  width: 100%;
+  margin: 6px 0 12px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  border: 1px solid rgba(var(--fg-rgb), 0.18);
+  border-radius: 16px;
+  background: rgba(var(--fg-rgb), 0.05);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font-ui);
+  resize: vertical;
+}
+.st-about {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.st-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.hs-go[aria-disabled='true'] {
+  opacity: 0.45;
 }

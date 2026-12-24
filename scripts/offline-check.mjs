@@ -1,5 +1,6 @@
 // The app with the internet cut off, in a real browser with its real service worker (CI only). It must open, show a page
 // never opened before, show the translation, and play a surah that was downloaded. Also: the translation view's scrolling.
+import { settled } from './lib/settled.mjs'
 import { chromium, devices } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -19,7 +20,7 @@ await new Promise((r) => server.listen(4174, r))
 const origin = 'http://localhost:4174' + BASE
 mkdirSync('shots', { recursive: true })
 const browser = await chromium.launch()
-const ctx = await browser.newContext({ ...devices['Pixel 7'] })
+const ctx = await browser.newContext({ storageState: settled, ...devices['Pixel 7'] })
 const page = await ctx.newPage()
 page.on('pageerror', (e) => console.log('page error:', String(e)))
 let bad = 0

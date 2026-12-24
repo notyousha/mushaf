@@ -1,6 +1,7 @@
 // Screenshots, bubble-fit checks and a frame-time baseline, run in CI (the
 // owner's laptop cannot run a browser). Serves dist/ at /mushaf-preview/ and
 // writes everything to shots/. WebKit stands in for the iPhone.
+import { settled } from './lib/settled.mjs'
 import { chromium, devices, webkit } from 'playwright'
 import { createServer } from 'node:http'
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
@@ -84,7 +85,7 @@ const report = { bubble: {}, frames: {}, errors: {}, scene: {} }
 
 async function run(name, browserType, device, pages = PAGES) {
   const browser = await browserType.launch()
-  let ctx = await browser.newContext({ ...device, serviceWorkers: 'block' })
+  let ctx = await browser.newContext({ storageState: settled, ...device, serviceWorkers: 'block' })
   const errs = []
   let page
   const fresh = async () => {
@@ -112,7 +113,7 @@ async function run(name, browserType, device, pages = PAGES) {
     // A crashed WebKit page can leave its context unable to close or open pages: start a new one.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms))
     await Promise.race([ctx.close().catch(() => {}), wait(5000)])
-    ctx = await browser.newContext({ ...device, serviceWorkers: 'block' })
+    ctx = await browser.newContext({ storageState: settled, ...device, serviceWorkers: 'block' })
     await fresh()
    }
   }
@@ -353,7 +354,7 @@ for (const w of [1024, 1280, 1600])
 report.keys = {}
 {
   const browser = await chromium.launch()
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' })
+  const ctx = await browser.newContext({ storageState: settled, viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' })
   const page = await ctx.newPage()
   for (const [id, hash] of [['home', '#/2'], ['studio', '#/2/library/studio'], ['haramain', '#/2/haramain'], ['search', '#/2/search'], ['mushaf', '#/2/mushaf/604']]) {
     try {
@@ -394,7 +395,7 @@ await run('fold', chromium, { viewport: { width: 673, height: 841 }, deviceScale
   const browser = await chromium.launch()
   for (const w of ['mk', 'md', 'st', 'hi', 'sk'])
     for (const t of ['night', 'day']) {
-      const ctx = await browser.newContext({ viewport: { width: 900, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
+      const ctx = await browser.newContext({ storageState: settled, viewport: { width: 900, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' })
       const page = await ctx.newPage()
       await page.goto(origin + 'privacy.html', { waitUntil: 'domcontentloaded' }).catch(() => {})
       await page.evaluate(([w, t]) => {

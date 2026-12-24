@@ -1,5 +1,6 @@
 // That moving about the app is smooth, in a real browser (CI, workflow Look): Back returns to the place left, a tap
 // during a screen change counts, a face flies to its page, slides run off the main thread, a pull does not redraw the app.
+import { settled } from './lib/settled.mjs'
 import { chromium, devices } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -15,7 +16,7 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(4175, r))
 mkdirSync('look', { recursive: true })
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
-const page = await (await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' })).newPage()
+const page = await (await browser.newContext({ storageState: settled, ...devices['Pixel 7'], serviceWorkers: 'block' })).newPage()
 let bad = 0
 page.on('pageerror', (e) => (bad++, console.log('FAIL  page error:', String(e).slice(0, 200))))
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -155,7 +156,7 @@ await check('the mini player does not hang over a page that opens', async () => 
 })
 await check('Back from the live page', async () => {
   // The feed names today's stream only after the page is drawn: the frame then has a second address.
-  const p = await (await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' })).newPage()
+  const p = await (await browser.newContext({ storageState: settled, ...devices['Pixel 7'], serviceWorkers: 'block' })).newPage()
   const errors = []
   p.on('pageerror', (e) => errors.push(String(e.stack ?? e).slice(0, 700)))
   p.on('console', (m) => m.type() === 'error' && /crashed/.test(m.text()) && errors.push(m.text().slice(0, 900)))
@@ -181,7 +182,7 @@ await check('Back from the live page', async () => {
 })
 await check('Home does not jump when the prayer feed arrives', async () => {
   const rec = { id: 'x', c: 'mk', d: '2026-12-23', p: 'fajr', s: [[2, '1-5']], im: ['juhany'], parts: [{ u: 'x.mp3' }] }
-  const fresh = await browser.newContext({ viewport: { width: 390, height: 763 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block' })
+  const fresh = await browser.newContext({ storageState: settled, viewport: { width: 390, height: 763 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block' })
   const said = []
   for (const visit of ['first', 'second']) {
     const p = await fresh.newPage()
@@ -213,7 +214,7 @@ await check('Home does not jump when the prayer feed arrives', async () => {
 })
 for (const scheme of ['dark', 'light'])
   await check(`the surah list and the mushafs, ${scheme}`, async () => {
-    const p = await (await browser.newContext({ viewport: { width: 390, height: 763 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: scheme, serviceWorkers: 'block' })).newPage()
+    const p = await (await browser.newContext({ storageState: settled, viewport: { width: 390, height: 763 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: scheme, serviceWorkers: 'block' })).newPage()
     await p.goto(`http://localhost:4175${BASE}#/2/mushaf/50`)
     // Stayed on for over five seconds: it is a recent page.
     await wait(9000)
@@ -240,7 +241,7 @@ for (const scheme of ['dark', 'light'])
   })
 await check('pictures of Home and the Haramain, both cities', async () => {
   for (const scheme of ['dark', 'light']) {
-    const p = await (await browser.newContext({ viewport: { width: 390, height: 763 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: scheme, serviceWorkers: 'block' })).newPage()
+    const p = await (await browser.newContext({ storageState: settled, viewport: { width: 390, height: 763 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: scheme, serviceWorkers: 'block' })).newPage()
     for (const [name, hash] of [['home', '#/2'], ['haramain', '#/2/haramain']]) {
       await p.goto(`http://localhost:4175${BASE}${hash}`)
       await wait(5000)

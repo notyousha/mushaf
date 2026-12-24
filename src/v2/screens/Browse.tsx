@@ -169,7 +169,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
                 <span className="sh-num">{v.surah}</span>
                 <span className="sh-surah-text">
                   <b>{v.nameEn}</b>
-                  <span className="sh-sub">{v.released ? (v.voiceEn ?? glossOf(v)) : 'Not recorded yet'}</span>
+                  <span className="sh-sub">{v.released ? (v.voiceEn ?? glossOf(surahMeta[v.surah - 1])) : 'Not recorded yet'}</span>
                 </span>
                 <span className="sh-item-ar" dir="rtl">
                   {plainAr(v.name)}

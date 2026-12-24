@@ -292,7 +292,6 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           <span className="pl-track" data-track="" aria-hidden="true">
             <i />
             <b data-knob="" />
-            {verses && time.d > 0 && verses.map(([n, st]) => (n > 1 && st[0] / 1000 < time.d ? <u key={n} style={{ left: `${(st[0] / 1000 / time.d) * 100}%` }} /> : null))}
           </span>
           {drag !== null && dragA > 0 && (
             <span className="pl-drag" style={{ ['--x' as string]: time.d ? drag / time.d : 0 }} aria-hidden="true">

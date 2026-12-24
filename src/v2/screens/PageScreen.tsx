@@ -1,5 +1,6 @@
 import { lastAtOrBefore, seekFor } from '../follow'
 import { noteMode } from '../ReciteModes'
+import { HifzBeta } from '../Notes'
 import { Icon, RdGlass, TopPill } from '../reader/Bars'
 import { Card } from '../reader/Card'
 import { Picker } from '../reader/Picker'
@@ -1211,6 +1212,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         />
       )}
 
+      {mode === 'hifz' && <HifzBeta />}
       <footer className={`rd-bar${listening ? ' listening' : ''}`}>
         {warning || quietNote ? (
           <RdGlass className={`rd-toast${warning ? ' warn' : ''}`} role={warning ? 'alert' : 'status'}>

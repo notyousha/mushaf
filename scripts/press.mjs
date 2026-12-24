@@ -1,5 +1,6 @@
 // Presses every button, link, switch, list and slider on every kind of screen, and reports the ones that do nothing,
 // are covered, or raise an error (.github/workflows/press.yml). PRESS_ON picks the device, PRESS_PART "1/3" a third of the screens.
+import { settled } from './lib/settled.mjs'
 import { chromium, webkit } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -38,7 +39,7 @@ const errs = []
 let page, ctx
 async function fresh() {
   await ctx?.close()
-  ctx = await browser.newContext({ viewport: { width: on.w, height: on.h }, colorScheme: on.scheme, hasTouch: on.touch, serviceWorkers: 'block' })
+  ctx = await browser.newContext({ storageState: settled, viewport: { width: on.w, height: on.h }, colorScheme: on.scheme, hasTouch: on.touch, serviceWorkers: 'block' })
   page = await ctx.newPage()
   page.setDefaultTimeout(4000)
   page.on('pageerror', (e) => errs.push(String(e).split('\n')[0].slice(0, 160)))

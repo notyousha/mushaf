@@ -2995,5 +2995,134 @@
  ],
  "Each stays until you have read it correctly {n} times.": [
   "تبقى كل آية حتى تقرأها صحيحة {n} مرات."
+ ],
+ "Memorise is in beta": [
+  "ميزة الحفظ تجريبية"
+ ],
+ "The words are hidden and the app listens as you recite from memory, on this device.": [
+  "تُخفى الكلمات ويستمع التطبيق إليك وأنت تتلو من حفظك، على هذا الجهاز."
+ ],
+ "It can miss a mistake, or mark a word you read well. Keep reciting to a teacher too.": [
+  "قد يفوته خطأ، أو يعلّم على كلمة قرأتها صحيحة. فواصل القراءة على معلّم."
+ ],
+ "I understand": [
+  "فهمت"
+ ],
+ "Report a problem": [
+  "الإبلاغ عن مشكلة"
+ ],
+ "Say what went wrong, and on which page or recording.": [
+  "اذكر ما المشكلة، وفي أي صفحة أو تسجيل."
+ ],
+ "What went wrong": [
+  "ما المشكلة"
+ ],
+ "What is sent with it": [
+  "ما يُرسل معها"
+ ],
+ "Send by email": [
+  "إرسال بالبريد"
+ ],
+ "Copy instead": [
+  "نسخ بدلًا من ذلك"
+ ],
+ "Welcome": [
+  "مرحبًا"
+ ],
+ "Step {n} of {m}": [
+  "الخطوة {n} من {m}"
+ ],
+ "Skip": [
+  "تخطٍّ"
+ ],
+ "What brings you here?": [
+  "ما الذي جاء بك؟"
+ ],
+ "Choose as many as you like. The app opens there first.": [
+  "اختر ما شئت، وسيُفتح التطبيق عليه أولًا."
+ ],
+ "Read the Quran": [
+  "قراءة القرآن"
+ ],
+ "Improve my recitation": [
+  "تحسين تلاوتي"
+ ],
+ "Memorise and revise": [
+  "الحفظ والمراجعة"
+ ],
+ "Listen to Makkah and Madinah": [
+  "الاستماع إلى مكة والمدينة"
+ ],
+ "A gift for the Ummah": [
+  "هدية للأمة"
+ ],
+ "Al Mau'iza was made as sadaqah jariyah, so that the Quran and the means to learn it are open to everyone.": [
+  "صُنع تطبيق الموعظة صدقةً جارية، ليكون القرآن ووسائل تعلّمه متاحةً للجميع."
+ ],
+ "No subscriptions. No adverts. Completely free.": [
+  "بلا اشتراكات. بلا إعلانات. مجاني تمامًا."
+ ],
+ "May Allah accept it from us.": [
+  "تقبّل الله منا."
+ ],
+ "Enter Al Mau'iza": [
+  "ادخل إلى الموعظة"
+ ],
+ "Welcome to Al Mau'iza": [
+  "مرحبًا بك في الموعظة"
+ ],
+ "Read, listen, recite and memorise the Quran.": [
+  "اقرأ القرآن واستمع إليه واتله واحفظه."
+ ],
+ "Get started": [
+  "ابدأ"
+ ],
+ "Choose your mushaf": [
+  "اختر مصحفك"
+ ],
+ "You can change it at any time.": [
+  "يمكنك تغييره في أي وقت."
+ ],
+ "You have recited your first surah": [
+  "أتممت تلاوة سورتك الأولى"
+ ],
+ "Your recitation was followed on this device. Your voice was not sent anywhere.": [
+  "جرت متابعة تلاوتك على هذا الجهاز، ولم يُرسل صوتك إلى أي مكان."
+ ],
+ "No internet. Just you and the Quran.": [
+  "بلا إنترنت. أنت والقرآن فقط."
+ ],
+ "And it is completely free.": [
+  "وهو مجاني تمامًا."
+ ],
+ "Recite Surah Al-Ikhlas": [
+  "اتلُ سورة الإخلاص"
+ ],
+ "Listening. Take your time.": [
+  "أستمع إليك. خذ وقتك."
+ ],
+ "Try turning on Aeroplane Mode first. It still follows your recitation.": [
+  "جرّب تشغيل وضع الطيران أولًا، وسيظل يتابع تلاوتك."
+ ],
+ "{n} of {m} ayahs": [
+  "{n} من {m} آيات"
+ ],
+ "Pause the recording": [
+  "إيقاف التسجيل"
+ ],
+ "Hear it recited by Mishary Alafasy": [
+  "استمع إليها بصوت مشاري العفاسي"
+ ],
+ "Skip for now": [
+  "تخطٍّ الآن"
+ ],
+ "Travel through decades of Ramadan": [
+  "تنقّل بين عقود من رمضان"
+ ],
+ "Taraweeh from Makkah and Madinah, year by year, as far back as 1414. Save any of it to hear without internet.": [
+  "صلاة التراويح من مكة والمدينة، سنةً بسنة، منذ عام 1414. واحفظ ما شئت منها لتسمعه بلا إنترنت."
+ ],
+ "See the welcome again": [
+  "عرض الترحيب مرة أخرى"
  ]
 }

@@ -92,7 +92,9 @@ const SHAPES: [RegExp, (...x: string[]) => string][] = [
   [/^(\d+) recordings?$/, (n) => many(n, 'تسجيل واحد', 'تسجيلان', 'تسجيلات', 'تسجيلًا')],
   [/^(\d+) studio recordings?$/, (n) => many(n, 'تسجيل استوديو واحد', 'تسجيلا استوديو', 'تسجيلات استوديو', 'تسجيل استوديو')],
   [/^(\d+) Ramadans? in the app$/, (n) => `${many(n, 'رمضان واحد', 'رمضانان', 'رمضانات', 'رمضانًا')} في التطبيق`],
-  [/^(\d+) Ramadans?$/, (n) => many(n, 'رمضان واحد', 'رمضانان', 'رمضانات', 'رمضانًا')],
+  // A day of the month, not a count.
+  [/^(\d+) Ramadan$/, (n) => (n === '1' ? 'رمضان واحد' : `${n} رمضان`)],
+  [/^(\d+) Ramadans$/, (n) => many(n, 'رمضان واحد', 'رمضانان', 'رمضانات', 'رمضانًا')],
   [/^Start, (\d+) questions?$/, (n) => `ابدأ، ${many(n, 'سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا')}`],
   [/^Page (\d+)$/, (n) => `الصفحة ${n}`],
   [/^Note for page (\d+)$/, (n) => `ملاحظة على الصفحة ${n}`],
@@ -151,8 +153,18 @@ function composed(k: string): string | undefined {
   if (cut[0] !== ' · ' && [[x, a], [y, b]].some(([s, was]) => s === was && /[A-Za-z]{3}/.test(s))) return undefined
   return x === a && y === b ? undefined : x + (cut[0] === ', ' ? '، ' : cut[0] === ' & ' ? ' و' : cut[0]) + y
 }
+/** The numbers of the Arabic menus are Arabic's own (the owner, 24 December): ٠١٢٣. One joined to Latin letters, as in MP3, is part of a name. */
+const figures = (s: string) => s.replace(/[A-Za-z0-9]+/g, (x) => (/\D/.test(x) ? x : x.replace(/\d/g, (d) => String.fromCharCode(0x660 + +d))))
+/** Counted nouns that stand apart from their number: plural from three to ten, otherwise the singular (30 آية). */
+const ONE: Record<string, string> = { ayahs: 'آية', surahs: 'سورة', pages: 'صفحة', recordings: 'تسجيلًا', imams: 'إمامًا' }
+const told = (s: string, before?: unknown) => {
+  if (now !== 'ar') return said(s)
+  const k = s.trim()
+  const n = ONE[k] && /(\d+)\D*$/.exec(String(before ?? ''))
+  return figures(n && !(+n[1] % 100 >= 3 && +n[1] % 100 <= 10) ? s.replace(k, ONE[k]) : said(s))
+}
 function speak() {
-  setSay(now === 'en' ? null : said)
+  setSay(now === 'en' ? null : told)
   if (typeof document === 'undefined') return
   document.documentElement.dataset.v2Lang = now
   document.documentElement.dir = now === 'ar' || now === 'ur' ? 'rtl' : 'ltr'
@@ -161,5 +173,6 @@ speak()
 export function t(text: string, with_: Record<string, string | number> = {}): string {
   // Not in the list: a name, a date or a counted thing, said as the screen says them.
   const found = now === 'en' ? text : (WORDS[text]?.[AT[now]] ?? said(text))
-  return found.replace(/\{(\w+)\}/g, (m, k: string) => (k in with_ ? (now === 'en' ? String(with_[k]) : said(String(with_[k]))) : m))
+  const all = found.replace(/\{(\w+)\}/g, (m, k: string) => (k in with_ ? (now === 'en' ? String(with_[k]) : said(String(with_[k]))) : m))
+  return now === 'ar' ? figures(all) : all
 }

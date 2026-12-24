@@ -1,5 +1,6 @@
 // How fast the app is, in numbers (.github/workflows/perf.yml): the same steps on two builds, on a phone-sized Chromium
 // slowed four times, over a 10 Mbit line. A runner in a data centre is not a phone: compare the two columns, not one with a promise.
+import { settled } from './lib/settled.mjs'
 import { chromium } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -31,7 +32,7 @@ const put = (k, v) => {
 }
 
 async function open(serviceWorkers = 'block') {
-  const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers })
+  const ctx = await browser.newContext({ storageState: settled, viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers })
   await ctx.addInitScript(() => {
     window.__long = 0
     window.__lcp = 0

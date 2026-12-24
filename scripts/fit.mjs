@@ -1,6 +1,7 @@
 // Is a King Fahd page as wide as its frame after switching between Read, Recite, Hifz and Exam? In Safari's engine the
 // page font can drop out for a moment on a switch, and a page measured then is drawn narrow with its words cut off.
 // `node scripts/fit.mjs [address]`: dist/ by default, or a build already online.
+import { settled } from './lib/settled.mjs'
 import { devices, webkit } from 'playwright'
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
@@ -11,7 +12,7 @@ mkdirSync('shots', { recursive: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 if (server) await wait(4000)
 const browser = await webkit.launch()
-let page = await (await browser.newContext({ ...devices['iPhone 14'], serviceWorkers: 'block' })).newPage()
+let page = await (await browser.newContext({ storageState: settled, ...devices['iPhone 14'], serviceWorkers: 'block' })).newPage()
 /** The page's worst line: how far its words' printed width is from the row they sit in (1 is right). */
 const worst = () =>
   page.evaluate(() => {
@@ -54,7 +55,7 @@ for (const n of [24, 516]) {
   }
 }
 // The font said to be ready when it is not, and arriving two seconds later: what a dropped font looks like to the page.
-const late = await browser.newContext({ ...devices['iPhone 14'], serviceWorkers: 'block' })
+const late = await browser.newContext({ storageState: settled, ...devices['iPhone 14'], serviceWorkers: 'block' })
 await late.addInitScript(() => (document.fonts.load = () => Promise.resolve([1])))
 await late.route(/\.woff2/, async (r) => (await wait(2000), r.continue()))
 page = await late.newPage()

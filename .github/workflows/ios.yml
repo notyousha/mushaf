@@ -113,6 +113,8 @@ jobs:
             xcrun simctl io "$U" screenshot "sim/$1.png" >/dev/null 2>&1
           }
           play="location.hash='#/2/ramadan/makkah/1440'; setTimeout(()=>document.querySelector('.fd-go').click(),2500);"
+          past="for (const k of ['v2-welcome','v2-hifz-beta-seen']) localStorage.setItem('mushaf-preview:'+k,'1');"
+          take welcome "" "$past" 14
           for look in dark light; do
             xcrun simctl ui "$U" appearance $look
             take $look-home ""
@@ -135,7 +137,7 @@ jobs:
           xcrun simctl launch "$U" com.almauiza.quran >/dev/null; sleep 12
           xcrun simctl io "$U" screenshot sim/unreachable.png >/dev/null 2>&1
           # In Arabic everything turns round, the shell's own bar too. The choice is kept, so these come last.
-          take ar-home "" "for (const k of ['v2-lang','mushaf-preview:v2-lang','mushaf:v2-lang']) localStorage.setItem(k,'ar'); location.reload()" 22
+          take ar-home "" "$past for (const k of ['v2-lang','mushaf-preview:v2-lang','mushaf:v2-lang']) localStorage.setItem(k,'ar'); location.reload()" 22
           take ar-listen /library/makkah
           take ar-mini /me "$play setTimeout(()=>location.hash='#/2/library/studio',6000)" 21
           take ar-player /me "$play setTimeout(()=>location.hash='#/2/player',6000)" 21

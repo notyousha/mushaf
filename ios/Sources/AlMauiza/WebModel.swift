@@ -185,6 +185,11 @@ extension WebModel: WKScriptMessageHandler {
 extension WebModel: WKNavigationDelegate {
     /// The app's own pages stay here. A link to another site opens there: this view has no way back from it.
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
+        // A report to the maker opens in Mail.
+        if let url = action.request.url, url.scheme == "mailto" {
+            UIApplication.shared.open(url)
+            return decisionHandler(.cancel)
+        }
         guard let url = action.request.url, action.navigationType == .linkActivated, action.targetFrame?.isMainFrame ?? true,
               let home = webView.url?.host, let host = url.host, host != home
         else { return decisionHandler(.allow) }

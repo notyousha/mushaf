@@ -1,5 +1,6 @@
 // Eight simulated readers (.github/workflows/personas.yml): scripts, not people. Each has a list of errands and does them by
 // what the screen says, the names of buttons and links, never by an address; an errand it cannot find the way to has failed.
+import { settled } from './lib/settled.mjs'
 import { chromium } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -26,7 +27,7 @@ const done = []
 let ctx, page, taps
 const errs = []
 async function enter(opts = {}) {
-  ctx = await browser.newContext({ ...PHONE, ...opts })
+  ctx = await browser.newContext({ storageState: settled, ...PHONE, ...opts })
   await come()
 }
 async function come() {
@@ -95,8 +96,16 @@ const toSurah = async (typed, name) => {
 
 const PEOPLE = {
   async first() {
-    await enter()
-    await errand('open the app and read what it is', () => sees(/Read, Recite and/))
+    await enter({ storageState: undefined })
+    await errand('go through the welcome', async () => {
+      await sees(/Welcome to Al Mau/); await page.screenshot({ path: 'personas/welcome-1.png' }); await tap(/^Get started$/)
+      await sees(/Choose your mushaf/); await wait(2500); await page.screenshot({ path: 'personas/welcome-2.png' }); await tap(/^Continue$/)
+      await tap(/^Read the Quran$/); await page.screenshot({ path: 'personas/welcome-3.png' }); await tap(/^Continue$/)
+      await sees(/Recite Surah Al-Ikhlas/); await wait(1500); await page.screenshot({ path: 'personas/welcome-4.png' }); await tap(/^Skip for now$/)
+      await sees(/Travel through decades/); await wait(3200); await page.screenshot({ path: 'personas/welcome-5.png' }); await tap(/^Continue$/)
+      await sees(/A gift for the Ummah/); await page.screenshot({ path: 'personas/welcome-6.png' }); await tap(/^Enter Al Mau/); await wait(1500); at(/mushaf\/1/)
+    })
+    await errand('open the app and read what it is', async () => { await tap(/^Home$/); await sees(/Read, Recite and/) })
     await errand('find Surah Al-Kahf', async () => { await tap(/^Mushaf/); await toSurah('kahf', /Kahf/); at(/mushaf\/29[34]/) })
     await errand('read on to the next page', async () => { await page.keyboard.press('ArrowLeft'); await wait(1200); at(/mushaf\/29[45]/) })
     await errand('find the translation', async () => { await tap(/Reading settings/); await tap(/^View/).catch(() => {}); await tap(/Translation/); await sees(/Praise|slave|servant|Allah/i) ; })

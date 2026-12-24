@@ -1,5 +1,6 @@
 // Breaks the app on purpose, as life does (.github/workflows/breakit.yml), and checks that it says so, keeps what was
 // done and goes on: internet lost in mid-surah, a server failing, storage full, the microphone refused, closed while saving.
+import { settled } from './lib/settled.mjs'
 import { chromium } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -25,7 +26,7 @@ const is = (ok, what) => {
 }
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream'] })
 async function open(opts = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, hasTouch: true, serviceWorkers: 'allow', ...opts })
+  const ctx = await browser.newContext({ storageState: settled, viewport: { width: 402, height: 874 }, hasTouch: true, serviceWorkers: 'allow', ...opts })
   const page = await start(ctx)
   return { ctx, page }
 }

@@ -3032,17 +3032,7 @@ html[data-v2-theme='light'] .v2 .pl {
   -webkit-mask-image: linear-gradient(transparent, #000 80%);
   mask-image: linear-gradient(transparent, #000 80%);
 }
-/* Ayah ticks on the scrubber, where the recording is timed; while dragging, a bubble names the ayah. */
-.pl-track u {
-  position: absolute;
-  top: 50%;
-  width: 2px;
-  height: 9px;
-  border-radius: 1px;
-  translate: -50% -50%;
-  background: rgba(var(--fg-rgb), 0.32);
-  pointer-events: none;
-}
+/* While dragging, a bubble names the ayah. */
 .pl-drag {
   position: absolute;
   bottom: calc(100% + 10px);
@@ -4160,4 +4150,27 @@ html[dir='rtl'] .rg-num {
 }
 html.is-native .h-actions {
   border-radius: 22px;
+}
+
+/* The bar is at the side: nothing at the foot of the screen to fade under. */
+@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
+  .shell.docked:not(.has-mini)::after {
+    height: calc(env(safe-area-inset-bottom) + 16px);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (max-width: 300px) {
+  .rm-seg {
+    gap: 0;
+    grid-template-columns: repeat(4, auto);
+  }
+  .rm-seg a {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .sh-dock a,
+  .sh-dock button {
+    font-size: 9.5px;
+  }
 }

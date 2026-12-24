@@ -2,6 +2,7 @@
 // phones, a report of what broke), without a paid model: each persona is a real WebKit
 // or Chromium phone, the checks are deterministic, and the screenshots are read by a
 // person afterwards. Writes testers/REPORT.md, report.json and one screenshot per page.
+import { settled } from './lib/settled.mjs'
 import { chromium, devices, firefox, webkit } from 'playwright'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
@@ -166,7 +167,7 @@ for (const p of PERSONAS) {
   const open = async () => {
   browser = await p.engine.launch()
   // bypassCSP: the app's CSP (rightly) refuses the injected axe script; only the test browser waives it.
-  const ctx = await browser.newContext({ ...p.device, bypassCSP: true, serviceWorkers: 'block', colorScheme: p.colorScheme, reducedMotion: p.reducedMotion, locale: p.locale })
+  const ctx = await browser.newContext({ storageState: settled, ...p.device, bypassCSP: true, serviceWorkers: 'block', colorScheme: p.colorScheme, reducedMotion: p.reducedMotion, locale: p.locale })
   if (p.lang) await ctx.addInitScript((l) => localStorage.setItem('mushaf-preview:v2-lang', l), p.lang)
   page = await ctx.newPage()
   page.on('pageerror', (e) => errs.push(String(e).split('\n')[0]))

@@ -52,7 +52,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
         aria-label={label}
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => {
-          if ((e.target as HTMLElement).closest('button, a, input, summary, [data-scroll]')) return
+          if ((e.target as HTMLElement).closest('button, a, input, textarea, summary, [data-scroll]')) return
           // A long sheet scrolls its body instead; it is dragged down by the grabber and the Done row.
           const body = (e.target as HTMLElement).closest('.sh-sheet-body')
           if (body && body.scrollHeight > body.clientHeight) return

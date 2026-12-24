@@ -6,6 +6,8 @@ import type { Reciter } from '../../catalog/types'
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { GLASSES, setGlassHue, useGlassHue } from '../accent'
 import { restoreBackup, saveBackup } from '../me'
+import { ReportProblem } from '../Notes'
+import { setWelcome } from '../welcome'
 import { PANELS, showPanel, useHiddenPanels } from '../homePanels'
 import { useGlass } from '../glass'
 import { setDailyGoal, usePractice } from '../practice'
@@ -56,6 +58,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
   const theme = useThemePref()
   const { mode, setMode } = useGlass()
   const photos = usePhotos()
+  const [report, setReport] = useState(false)
   const tilt = useTiltSetting()
   const { goal } = usePractice()
   const [city, setCity] = useCity()
@@ -200,6 +203,15 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
       <YourData />
 
       <Group title={t('About')}>
+        <button className="st-row st-line st-go" onClick={() => setWelcome(true)}>
+          <span className="st-label">{t('See the welcome again')}</span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <button className="st-row st-line st-go" onClick={() => setReport(true)}>
+          <span className="st-label">{t('Report a problem')}</span>
+          <span aria-hidden="true">›</span>
+        </button>
+        {report && <ReportProblem onClose={() => setReport(false)} />}
         <a className="st-row st-line st-go" href={`${import.meta.env.BASE_URL}privacy.html`}>
           <span className="st-label">{t('Privacy')}</span>
           <span aria-hidden="true">›</span>

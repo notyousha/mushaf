@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { lsKey } from '../storage/ns'
 import { useSwipe } from './swipe'
 import { arrive, face, leave, lend } from './places'
@@ -50,6 +50,7 @@ import type { Place } from '../catalog/mosques'
 import { HOME_RECITERS } from '../catalog/home'
 import './tokens.css'
 import { playOpening } from './opening'
+import { useWelcome } from './welcome'
 import { holdUpdatesWhile } from '../pwa'
 import { createListenMeter, finish } from './finished'
 import { noteEnded, noteListening } from './history'
@@ -637,7 +638,8 @@ function ShellInner() {
   // The player and the challenge own the whole screen; the native bar sinks away as the web one does.
   // So does the reader (owner's samples, 23 December): its own bar has a way Home.
   const onPage = route.name === 'page'
-  const barred = docked
+  const welcome = useWelcome()
+  const barred = docked && !welcome
   // The mini player stays until it has sunk away: what it last showed, for that long.
   const [mini, setMini] = useState(now)
   if (now && docked && mini !== now) setMini(now)
@@ -667,7 +669,12 @@ function ShellInner() {
 
   return (
     <div className={`v2 shell${docked ? ' docked' : ''}${onPage ? ' on-page' : ''}${barred ? '' : ' no-bar'}${now && docked ? ' has-mini' : ''}${tight ? ' tight' : ''}`}>
-      <main className="sh-main" key={lang} lang={lang}>
+      {welcome && (
+        <Suspense fallback={null}>
+          <Welcome byId={byId} player={player} />
+        </Suspense>
+      )}
+      <main className="sh-main" key={lang} lang={lang} {...(welcome && { inert: '' as unknown as boolean })}>
         {route.name === 'home' && (
           <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} player={player} open={route.open} />
         )}
@@ -755,6 +762,7 @@ function ShellInner() {
  * plays, and without these every tick re-rendered Home's cards, the library and search as well.
  */
 const HomeM = memo(Home)
+const Welcome = lazy(() => import('./screens/Welcome').then((m) => ({ default: m.Welcome })))
 const LibraryHubM = memo(LibraryHub)
 const PersonPageM = memo(PersonPage)
 const SearchAllM = memo(SearchAll)

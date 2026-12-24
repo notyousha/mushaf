@@ -2257,3 +2257,25 @@ body:has(.v2 .hr) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* The narrowest screens, and large text on small ones: the switch takes the row and nothing runs off it. */
+@media (max-width: 339px) {
+  .hs-toggle {
+    width: 100%;
+    grid-template-columns: auto repeat(3, auto);
+  }
+  .hs-toggle > button {
+    padding: 0 6px;
+    font-size: 0.8125rem;
+  }
+  .hs-do {
+    flex-wrap: wrap;
+  }
+}
+/* Short and wide (a phone on its side, a flip's cover): the bar stands at the side, so the words need no room below. */
+@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
+  .hs-stage,
+  .h-greet-plain + .hs .hs-stage {
+    min-height: max(210px, 100svh - 150px);
+  }
+}

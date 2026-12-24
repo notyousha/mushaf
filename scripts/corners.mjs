@@ -1,5 +1,6 @@
 // Is the glass clipped to its pill? Close-ups of the tab bar and the mini player in WebKit on a Mac: at rest, over
 // scrolled content, just after a change of tab and while pulled. 'was' is the published preview, 'now' this build.
+import { settled } from './lib/settled.mjs'
 import { devices, webkit } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -20,7 +21,7 @@ const browser = await webkit.launch()
 console.log('CORNERS WebKit', browser.version())
 for (const [when, origin] of [['was', 'https://notyousha.github.io'], ['now', 'http://localhost:4173']])
   for (const scheme of ['light', 'dark']) {
-    const ctx = await browser.newContext({ ...devices['iPhone 15 Pro'], colorScheme: scheme, serviceWorkers: 'block' })
+    const ctx = await browser.newContext({ storageState: settled, ...devices['iPhone 15 Pro'], colorScheme: scheme, serviceWorkers: 'block' })
     const page = await ctx.newPage()
     page.on('pageerror', (e) => console.log('CORNERS error', when, String(e).slice(0, 200)))
     try {
@@ -66,7 +67,7 @@ for (const [when, origin] of [['was', 'https://notyousha.github.io'], ['now', 'h
     await ctx.close()
   }
 {
-  const ctx = await browser.newContext({ ...devices['iPhone 15 Pro'], colorScheme: 'dark', serviceWorkers: 'block' })
+  const ctx = await browser.newContext({ storageState: settled, ...devices['iPhone 15 Pro'], colorScheme: 'dark', serviceWorkers: 'block' })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('CORNERS error lens', String(e).slice(0, 200)))
   await page.goto('http://localhost:4173' + BASE + '#/2')
