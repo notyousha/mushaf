@@ -58,7 +58,9 @@ jobs:
         run: |
           sudo apt-get install -y gdb >/dev/null
           for c in $(ls /tmp/core.* | head -2); do
-            exe=$(find ~/.cache/ms-playwright -name 'WebKitWebProcess' -type f | head -1)
+            # Its own program, by the name in the core: with another's the frames have no names.
+            exe=$(find ~/.cache/ms-playwright -name "$(echo "$c" | cut -d. -f2)*" -type f -perm -u+x | grep -v '\.so' | head -1)
             echo "STACK $c $exe"
-            gdb -batch -ex 'bt 28' "$exe" "$c" 2>/dev/null | grep -E '^#' | cut -c1-240 | sed 's/^/STACK /'
+            lib=$(find ~/.cache/ms-playwright/webkit-*/minibrowser-wpe -type d -name '*lib*' | tr '\n' ':')
+            gdb -batch -ex "set solib-search-path $lib" -ex "file $exe" -ex "core-file $c" -ex 'info signal' -ex 'bt 40' "$exe" 2>&1 | grep -E '^#|terminated|signal' | cut -c1-260 | sed 's/^/STACK /'
           done
