@@ -71,4 +71,4 @@ jobs:
         env:
           RECITE_AUDIO: ${{ runner.temp }}/audio
           HARD: ${{ matrix.at }}
-        run: npx vitest run tests/recite-hard.test.ts --pool=forks --poolOptions.forks.maxForks=1
+        run: npx vitest run tests/recite-hard.test.ts --pool=forks --poolOptions.forks.singleFork
