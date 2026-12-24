@@ -84,7 +84,7 @@ const CASES = {
       await wait(s * 1000)
       console.log('BREAK note', JSON.stringify(await page.evaluate(() => {
         const e = window.audio, spans = (r) => Array.from({ length: r.length }, (_, i) => `${Math.round(r.start(i))}-${Math.round(r.end(i))}`).join()
-        return e && { at: Math.round(e.currentTime), can: spans(e.seekable), has: spans(e.buffered), ready: e.readyState, paused: e.paused, error: e.error?.message, host: new URL(e.src).host, slider: document.querySelector('input[type=range]')?.value, heard: window.heard.slice(-14).join(' ') }
+        return e && { at: Math.round(e.currentTime), can: spans(e.seekable), has: spans(e.buffered), ready: e.readyState, paused: e.paused, error: e.error?.message, host: new URL(e.src).host, slider: document.querySelector('input[type=range]')?.value, heard: window.heard.slice(-22).join(' ') }
       })))
     }
     await shot(page, 'offline-player')
@@ -230,7 +230,9 @@ const CASES = {
   },
 }
 const only = process.env.BREAK
-for (const [n, f] of Object.entries(CASES)) if (!only || only === n) await f().catch((e) => is(false, `${n}: ${String(e).split('\n')[0]}`))
+for (const [n, f] of Object.entries(CASES)) if (!only || only === n)
+  // Lost internet fails now and then only: four times over.
+  for (let i = n === 'offline' && only ? 4 : 1; i--; ) await f().catch((e) => is(false, `${n}: ${String(e).split('\n')[0]}`))
 await browser.close()
 server.close()
 process.exit(bad ? 1 : 0)

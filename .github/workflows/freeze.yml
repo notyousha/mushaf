@@ -50,12 +50,15 @@ jobs:
           PRESS_WAY: ${{ inputs.way }}
           SECONDS_EACH: ${{ inputs.device == 'safari' && '90' || '' }}
           ENGINE: ${{ inputs.device == 'safari' && 'webkit' || '' }}
-          DEBUG: ${{ inputs.device == 'safari' && inputs.press && 'pw:browser' || '' }}
+          DEBUG: ${{ inputs.device == 'safari' && 'pw:browser' || '' }}
           PRESS_ON: ${{ inputs.device || matrix.copy > 3 && 'tablet' || 'computer' }}
-        run: sudo sysctl -w kernel.core_pattern=${{ inputs.device == 'safari' && '/tmp/core.%e.%p' || '/dev/null' }} && ulimit -c ${{ inputs.device == 'safari' && 'unlimited' || '0' }} && mkdir -p press && node scripts/${{ inputs.press && 'press' || 'crash' }}.mjs
+        run: sudo sysctl -w kernel.core_pattern=${{ inputs.device == 'safari' && '/tmp/core.%e.%p' || '/dev/null' }} && ulimit -c ${{ inputs.device == 'safari' && 'unlimited' || '0' }} && mkdir -p press && node scripts/${{ inputs.press && 'press' || 'crash' }}.mjs 2> browser.log
       # Where Safari's engine was when it died.
       - if: failure() && inputs.device == 'safari'
         run: |
+          # It stops itself (SIGABRT), and says why on its way out.
+          grep -vE 'pw:browser <(launching|launched|ws)' browser.log | cut -c1-300 | sort | uniq -c | sort -rn | head -12 | sed 's/^/SAID /'
+          grep -niE 'abort|assert|terminate|malloc|corrupt|fatal|RELEASE|crash' browser.log | cut -c1-300 | tail -20 | sed 's/^/WHY /'
           sudo apt-get install -y gdb >/dev/null
           for c in $(ls /tmp/core.* | head -2); do
             # Its own program, by the name in the core: with another's the frames have no names.
