@@ -19,6 +19,7 @@ let dead = false
 async function open() {
   dead = false
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
+  if (way === WAYS[0]) console.log('CHROMIUM', browser.version())
   const ctx = await browser.newContext({ storageState: settled, viewport: /^(tabs|listen)/.test(way) ? { width: 1280, height: 800 } : { width: 820, height: 1180 }, hasTouch: true, serviceWorkers: 'block' })
   await ctx.addInitScript((way) => {
     if (way.endsWith('still')) delete Document.prototype.startViewTransition

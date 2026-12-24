@@ -13,6 +13,9 @@ on:
       press:
         description: instead, scripts/press.mjs on these addresses
         default: ''
+      browser:
+        description: another Playwright, and so another Chromium
+        default: ''
       way:
         description: PRESS_WAY for that
         default: ''
@@ -36,7 +39,7 @@ jobs:
           BASE_PATH: /mushaf-preview/
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
-      - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      - run: npm i --no-save playwright@${{ inputs.browser || '1.57.0' }} && npx playwright install --with-deps chromium
       # A crash is told at once, not after the system has written a dump of it.
       - env:
           WAYS: ${{ inputs.ways }}

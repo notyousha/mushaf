@@ -121,6 +121,7 @@ const note = (screen, c, what) => {
   console.log('PRESS', id, screen, what, JSON.stringify(c.label), c.kind)
 }
 await fresh()
+console.log('BROWSER', browser.version())
 for (const screen of SCREENS) {
   const t0 = Date.now()
   doing = [`${screen} opening`, t0]
