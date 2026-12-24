@@ -7,10 +7,10 @@ on:
     branches: [rebuild]
   workflow_dispatch:
 
-# A newer push makes the older one's pictures worthless; a run by hand stands by itself.
+# One at a time: a run under way finishes, and only the newest push waits behind it. A run by hand stands by itself.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref || github.run_id }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   shots:
