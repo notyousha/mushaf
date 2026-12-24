@@ -9,6 +9,8 @@ import { gzipSync } from 'node:zlib'
 
 const DIR = process.argv[2] || 'dist'
 const NAME = process.argv[3] || 'now'
+const SLOW = Number(process.env.SLOW ?? 4)
+const ROUNDS = 11
 const PORT = Number(process.argv[4] || 4173)
 const BASE = '/mushaf-preview/'
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' }
@@ -23,7 +25,8 @@ createServer((req, res) => {
 }).listen(PORT)
 const URL0 = `http://localhost:${PORT}${BASE}`
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1]
+const at = (a, q) => [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))]
+const mid = (a) => at(a, 0.5)
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--enable-precise-memory-info', '--js-flags=--expose-gc'] })
 const out = {}
 const put = (k, v) => {
@@ -41,7 +44,7 @@ async function open(serviceWorkers = 'block') {
   })
   const page = await ctx.newPage()
   const cdp = await ctx.newCDPSession(page)
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: SLOW })
   await cdp.send('Network.enable')
   await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 60, downloadThroughput: 1.25e6, uploadThroughput: 4e5 })
   return { ctx, page, cdp }
@@ -88,7 +91,7 @@ const vitals = (page) => page.evaluate(() => ({ fcp: performance.getEntriesByNam
         while (!document.querySelector(s) && performance.now() - t < 15000) await new Promise((r) => requestAnimationFrame(r))
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
         const ms = performance.now() - t
-        await new Promise((r) => setTimeout(r, 1200))
+        await new Promise((r) => setTimeout(r, 900))
         return { ms, long: window.__long - long }
       },
       [act, sel],
@@ -105,13 +108,63 @@ const vitals = (page) => page.evaluate(() => ({ fcp: performance.getEntriesByNam
     ['Home', to('#/2'), '.hs-stage'],
   ]
   const got = Object.fromEntries(LEGS.map(([n]) => [n, []]))
-  for (let i = 0; i < 4; i++) for (const [n, act, sel] of LEGS) got[n].push(await step(act, sel))
+  for (let i = 0; i < ROUNDS; i++) for (const [n, act, sel] of LEGS) got[n].push(await step(act, sel))
   // The first time a screen is opened it is fetched too; after that it is the app alone.
   for (const [n] of LEGS) {
     put(`${n}: first time ms`, got[n][0].ms)
     put(`${n}: again ms`, mid(got[n].slice(1).map((x) => x.ms)))
   }
-  put('blocked in 32 screen changes ms', LEGS.flatMap(([n]) => got[n]).reduce((a, x) => a + x.long, 0))
+  // The nine in ten of the slowest legs, and the main thread held, a change.
+  for (const [n] of LEGS) {
+    put(`${n}: 95 in 100 within ms`, at(got[n].slice(1).map((x) => x.ms), 0.95))
+    put(`${n}: held, a time ms`, mid(got[n].slice(1).map((x) => x.long)))
+  }
+  put('blocked in 32 screen changes ms', LEGS.flatMap(([n]) => got[n].slice(0, 4)).reduce((a, x) => a + x.long, 0))
+  // A finger on the tabs: from the touch to the next picture drawn, as the browser itself reports it.
+  await page.evaluate(() => {
+    window.__taps = []
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => e.interactionId && window.__taps.push([e.interactionId, e.duration]))).observe({ type: 'event', durationThreshold: 16 })
+  })
+  const tapped = async () => {
+    const by = new Map()
+    for (const [id, d] of await page.evaluate(() => window.__taps.splice(0))) by.set(id, Math.max(by.get(id) ?? 0, d))
+    return [...by.values()]
+  }
+  await page.evaluate(() => (location.hash = '#/2'))
+  await wait(1500)
+  for (let i = 0; i < 20; i++) {
+    const t = page.locator('.sh-dock .dock-tab').nth([1, 0, 4, 0][i % 4])
+    await t.tap({ timeout: 5000 }).catch(() => {})
+    await wait(900)
+    if (!(await page.locator('.sh-dock .dock-tab').count())) await page.evaluate(() => (location.hash = '#/2'))
+  }
+  const taps = await tapped()
+  if (taps.length) {
+    put('a tap on a tab, to the next picture ms', mid(taps))
+    put('a tap on a tab, 95 in 100 within ms', at(taps, 0.95))
+  }
+  // Typing in search: from the last letter to its results drawn.
+  const found = []
+  for (let i = 0; i < 6; i++) {
+    await page.evaluate(() => (location.hash = '#/2/search'))
+    await wait(1200)
+    const word = ['kahf', 'mulk', 'yaseen', 'husary', 'rahman', 'sudais'][i]
+    found.push(await page.evaluate(async (w) => {
+      const el = document.querySelector('.sh-input')
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
+      const before = document.querySelector('main').textContent
+      const t = performance.now()
+      set.call(el, w)
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+      while (document.querySelector('main').textContent === before && performance.now() - t < 8000) await new Promise((r) => requestAnimationFrame(r))
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      return performance.now() - t
+    }, word))
+    await page.evaluate(() => (location.hash = '#/2'))
+    await wait(500)
+  }
+  put('search, typed to found ms', mid(found))
+  put('search, slowest of six ms', Math.max(...found))
   // Sound: from the tap to it being heard.
   await page.evaluate(() => (location.hash = '#/2/ramadan/makkah/1440'))
   await wait(2500)
