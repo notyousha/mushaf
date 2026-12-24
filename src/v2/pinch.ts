@@ -29,6 +29,8 @@ export const give = (want: number) => {
 }
 
 const apart = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
+/** Apple's own curve for things that settle: it sets off gently and comes to rest long. */
+const SETTLE = 'cubic-bezier(0.32, 0.72, 0, 1)'
 const middle = (r: DOMRect) => r.top + r.height / 2
 
 /** The size the letters come to rest at when let go at `want`. */
@@ -61,10 +63,17 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
     const stretch = () => {
       if (!calm.matches) el.style.transform = `scale(${want / sizeOf(readerNow())})`
     }
+    /** From one reading of the fingers to the next the graphics chip moves the page: Safari halves the app's own frames when the battery is low. */
+    const follow = () => {
+      void el.offsetWidth
+      el.style.transition = 'transform 60ms linear'
+    }
+    /** How far the page is stretched at this moment, on its way there. */
+    const scaleNow = () => Number(/^matrix\(([\d.]+)/.exec(getComputedStyle(el).transform)?.[1] ?? 1)
     const still = () => {
       glide?.cancel()
       glide = null
-      Object.assign(el.style, { transform: '', willChange: '', transformOrigin: '', maskImage: '' })
+      Object.assign(el.style, { transform: '', willChange: '', transformOrigin: '', maskImage: '', transition: '' })
     }
     /** Every word on the screen: its middle and its width. */
     const places = () => {
@@ -101,7 +110,7 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
         if (b.width) moves.push([w, { transform: `translate(${from.x - b.left - b.width / 2}px, ${from.y - middle(b)}px) scale(${from.w / b.width})` }])
       }
       for (const o of others(el, view)) moves.push([o, { opacity: 0 }])
-      flights = moves.map(([w, k]) => w.animate([{ ...k, offset: 0 }], { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }))
+      flights = moves.map(([w, k]) => w.animate([{ ...k, offset: 0 }], { duration: 560, easing: SETTLE }))
     }
     const find = (x: number, y: number) => {
       // The space between two lines belongs to no word: the nearest one, up or down.
@@ -126,7 +135,8 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       const moves = !calm.matches && 'animate' in el
       const was = moves && size !== old ? places() : null
       if (was) flights.forEach((a) => a.cancel())
-      el.style.transform = ''
+      const reached = scaleNow() * old
+      Object.assign(el.style, { transition: 'none', transform: '' })
       if (size !== old) {
         let p = readerNow()
         while (sizeOf(p) !== size) {
@@ -142,7 +152,7 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
         still()
         fly(was)
       } else if (moves) {
-        glide = el.animate({ transform: [`scale(${want / size})`, 'scale(1)'] }, { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+        glide = el.animate({ transform: [`scale(${reached / size})`, 'scale(1)'] }, { duration: 420, easing: SETTLE })
         glide.onfinish = still
       } else still()
     }
@@ -171,7 +181,7 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       if (e.cancelable) e.preventDefault()
       off.current()
       // Caught while still gliding: on from the size it has reached.
-      const at = Number(/^matrix\(([\d.]+)/.exec(getComputedStyle(el).transform)?.[1] ?? 1)
+      const at = scaleNow()
       still()
       const [a, b] = [e.touches[0], e.touches[1]]
       const [x, y] = [(a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2]
@@ -179,10 +189,11 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       want = from.size
       word = find(x, y)
       const box = el.getBoundingClientRect()
-      if (!calm.matches) Object.assign(el.style, { willChange: 'transform', transformOrigin: `${x - box.left}px ${y - box.top}px` })
+      if (!calm.matches) Object.assign(el.style, { willChange: 'transform', transition: 'none', transformOrigin: `${x - box.left}px ${y - box.top}px` })
       // Made smaller, the long page shows where it is cut off: softly.
       if (!calm.matches && readerNow().view !== 'page') el.style.maskImage = 'linear-gradient(transparent, #000 12%, #000 88%, transparent)'
       if (at !== 1) stretch()
+      if (!calm.matches) follow()
       // On what was touched, not on the page: a word taken away by the new size still gets its finger's events.
       held = [...new Set([a.target, b.target])]
       for (const t of held) {
