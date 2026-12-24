@@ -368,6 +368,24 @@ for (const [w, h, scheme, at] of [[390, 844, 'light', 50], [390, 844, 'dark', 60
     console.log('LOOK swipe', w, scheme, 'previous', await drag(-1))
     console.log('LOOK swipe', w, scheme, 'previous again', await drag(-1))
   })
+// Is Makkah alive while a picture of it is asked for? Frames drawn, the longest wait between two, and how long an answer and a picture take.
+for (const [w, h] of [[393, 852], [1920, 945]])
+  await open(`alive-${w}`, w, h, 'light', {}, async (page, go) => {
+    for (const hash of ['#/2', '#/2/library/makkah', '#/2/haramain/makkah', '#/2/haramain/madinah']) {
+      await go(hash, 4000)
+      const seen = await page.evaluate(() => new Promise((ok) => {
+        let n = 0, long = 0, was = performance.now()
+        const t0 = was
+        const f = (t) => { n++; long = Math.max(long, t - was); was = t; t - t0 < 5000 ? requestAnimationFrame(f) : ok(`${n} frames in 5 s, longest wait ${Math.round(long)} ms`) }
+        requestAnimationFrame(f)
+      }))
+      let t = Date.now()
+      const pic = await page.screenshot({ timeout: 45000 }).then(() => `${Date.now() - t} ms`, () => 'none in 45 s')
+      t = Date.now()
+      await page.evaluate(() => 1)
+      console.log('LOOK alive', w, hash, seen, '| picture', pic, '| answers in', Date.now() - t, 'ms')
+    }
+  })
 // Two real fingers on the page: apart for larger ayahs, together for the printed page again. The word between them stays.
 await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
   await go('#/2/mushaf/50', 5000)
