@@ -1,5 +1,15 @@
 # Progress
 
+## 23 Dec 2026, eighth batch: the opening, the flight, the recordings
+
+- Home's opening: the Quran opens, then the ribbon flies in and is laid left to right, as in the owner's film (`mauiza-reveal/film.js`, ported to `markBody(k, time)` in `src/v2/mark.ts`), then one light. 5.4 s the first time, 2.6 s after that.
+- The mark's shapes for each door (heart, grid and the rest) are gone; its floor is still water with a reflection, and Studio's is sand dunes, so neither shares the Kaaba's rings.
+- Leaving the mark, its points fly to the header and the logo there turns solid (`uGo` in `scene.ts`, `data-coming` in `haramain.css`).
+- The page's bar has the surah list (`.rd-list`), one tap instead of two.
+- Four or more recordings of one reciter go behind one row and a sheet sorted by reader (`Takes` in `Browse.tsx`).
+- No blur on Home's title as it comes in: an iPhone drew a pink line at its edge. Not confirmed on a phone yet.
+- Surahs the length check turned away are listened to in CI (`scripts/align/heard.py`, `heard.yml`), beside recordings known to be right. The aligner's own model cannot transcribe: it failed the known ones too.
+
 ## 23 December 2026, seventh batch: Home opens on the mark
 
 - Home has a first stop before Makkah: the Al Mau'iza mark in the scene's own points, its ribbon a solid body in gold measured from the logo (`mark.ts`, `markShape.ts`). The app always opens there; within a visit Home stays where it was left. The small logo in the header goes back to it.

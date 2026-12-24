@@ -104,7 +104,8 @@ function ribbonDots(): Dot[] {
   RIBBON.forEach((_, n) => {
     // One line of light, on the edge the logo has it: under the arches, and on the inner edge elsewhere.
     const c = isArch(n) ? 0 : 1
-    for (let i = 0; i < 620; i++) {
+    // The sides have the page's edge beside them, and a second line there only doubles it.
+    for (let i = 0; i < (isSide(n) ? 0 : 620); i++) {
       const [x, y, z] = onRibbon(n, i / 619, c)
       // It dies away where an arch comes down onto its side.
       const k = isArch(n) ? ease(0, 0.16, n === 2 ? i / 619 : 1 - i / 619) : 0.5
