@@ -381,6 +381,14 @@
   padding: 0.3em 0;
   margin: -0.3em 0;
 }
+/* A tail that reaches past the word's sides needs room as well: while a word fades Safari draws it on a sheet of its own,
+   cut to its box and what stands in it, and the tail blinked. This stands in it, takes no taps and moves nothing. */
+.qf:not(.qf-measure) .qf-w::before {
+  content: '';
+  position: absolute;
+  inset: -0.5em;
+  pointer-events: none;
+}
 .qf-tap {
   cursor: pointer;
 }

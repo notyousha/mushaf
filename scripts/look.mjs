@@ -668,5 +668,38 @@ await open(name, 393, 852, scheme, {}, async (page, go, shot) => {
   await shot('over')
 })
 await safari?.close()
+// Words fading on the printed page: on a sheet of their own (as while they fade) they must show all the ink they show without.
+await open('safari-fade', 390, 844, 'light', {}, async ({ page, go }) => {
+  const shotAt = async (css) => {
+    const tag = await page.addStyleTag({ content: css })
+    await wait(700)
+    const png = (await page.screenshot()).toString('base64')
+    await tag.evaluate((e) => e.remove())
+    return png
+  }
+  const still = '.qf-line > .qf-w { opacity: 0.6 !important; transition: none !important; }'
+  const lost = (a, b) =>
+    page.evaluate(async ([a, b]) => {
+      const [x, y] = await Promise.all([a, b].map(async (s) => {
+        const img = new Image()
+        img.src = 'data:image/png;base64,' + s
+        await img.decode()
+        const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }).getContext('2d')
+        c.drawImage(img, 0, 0)
+        return c.getImageData(0, 0, img.width, img.height).data
+      }))
+      let ink = 0, gone = 0
+      for (let i = 1; i < x.length; i += 4) if (x[i] < 170) (ink++, y[i] - x[i] > 40 && gone++)
+      return { ink, gone }
+    }, [a, b])
+  for (const n of [3, 50, 255, 582]) {
+    await go('#/2/mushaf/' + n, 5000)
+    const plain = await shotAt(still)
+    const again = await shotAt(still)
+    const own = await shotAt(still + '.qf-line > .qf-w { will-change: opacity; }')
+    const bare = await shotAt(still + '.qf-line > .qf-w { will-change: opacity; } .qf-w::before { display: none !important; }')
+    console.log('LOOK safari-fade', n, await page.locator('.qf:not(.pg-side) .qf-w').count(), 'words; same twice', JSON.stringify(await lost(plain, again)), 'now', JSON.stringify(await lost(plain, own)), 'before the fix', JSON.stringify(await lost(plain, bare)))
+  }
+})
 await browser.close()
 server.close()
