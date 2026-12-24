@@ -117,6 +117,8 @@ function inspect() {
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true
     return false
   }
+  // What is still sliding in is measured where it lands.
+  for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().iterations !== Infinity) try { a.finish() } catch {}
   const sideways = Math.max(0, document.documentElement.scrollWidth - W)
   const over = []
   const small = []
@@ -179,7 +181,7 @@ for (const p of PERSONAS) {
         .then(() =>
           page.evaluate(async () => {
             const res = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'], resultTypes: ['violations'] })
-            return res.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help }))
+            return res.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, help: v.help, on: v.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} ${(n.any[0]?.data?.contrastRatio ?? '')}`) }))
           }),
         )
         .catch((e) => [{ id: 'scanner', impact: 'serious', n: 0, help: `axe could not run: ${String(e).split('\n')[0].slice(0, 120)}` }])

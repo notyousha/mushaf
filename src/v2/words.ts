@@ -70,6 +70,10 @@ const SHAPES: [RegExp, (...x: string[]) => string][] = [
   [/^(\d+:\d+) left$/, (x) => `بقي ${x}`],
   [/^from (\d+:\d+)$/, (x) => `من ${x}`],
   [/^Juz (\d+), page (\d+)$/, (j, p) => `الجزء ${j}، الصفحة ${p}`],
+  // A day in a longer line: "Wed, 23 Dec".
+  [/^(\d+) (\w{3})$/, (n, m) => (/[ء-ي]/.test(m) ? `${n} ${m}` : '')],
+  [/^(.+) — (.+)$/, (a, b) => (/[ء-ي]/.test(a) && /[ء-ي]/.test(b) ? `${a}، ${b}` : '')],
+  [/^(.+) \(also (.+)\)$/, (a, b) => (/[ء-ي]/.test(a) ? `${a} (${b})` : '')],
   [/^Play from ayah (\d+)$/, (n) => `تشغيل من الآية ${n}`],
   [/^Play (.+) next$/, (x) => `تشغيل ${x} بعد هذه`],
   [/^Take (.+) off the list$/, (x) => `إزالة ${x} من القائمة`],
@@ -127,7 +131,7 @@ const SHAPES: [RegExp, (...x: string[]) => string][] = [
   [/^(Play|Pause) (.+)$/, (a, x) => `${a === 'Play' ? 'تشغيل' : 'إيقاف'} ${x}`],
   [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/, (d) => WEEKDAYS[d]],
   [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),? (\d+) (\w{3})\w*$/, (d, n, m) => `${WEEKDAYS[d]} ${n} ${WORDS[m]?.[0] ?? m}`],
-  [/^(\d+) (\w{3})\w* (\d{4})$/, (n, m, y) => (WORDS[m] && +y > 1600 ? `${n} ${WORDS[m][0]} ${y}` : '')],
+  [/^(\d+) (\w{3})\w* (\d{4})$/, (n, m, y) => (/[ء-ي]/.test(m) && +y > 1600 ? `${n} ${m} ${y}` : '')],
   [/^(\d+) (.+) (\d{4})$/, (n, m, y) => (HIJRI_EN.some((r) => r.test(m)) ? `${n} ${HIJRI[HIJRI_EN.findIndex((r) => r.test(m))]} ${y}` : '')],
   // A surah with its ayahs: "Al-Anbiyaa 16-40".
   [/^(.+) (\d+(?:-\d+)?)$/, (x, n) => (/[ء-ي]/.test(x) ? `${x} ${n}` : '')],
@@ -155,5 +159,5 @@ function speak() {
 speak()
 export function t(text: string, with_: Record<string, string | number> = {}): string {
   const found = (now === 'en' ? undefined : WORDS[text]?.[AT[now]]) ?? text
-  return found.replace(/\{(\w+)\}/g, (m, k: string) => (k in with_ ? String(with_[k]) : m))
+  return found.replace(/\{(\w+)\}/g, (m, k: string) => (k in with_ ? (now === 'en' ? String(with_[k]) : said(String(with_[k]))) : m))
 }

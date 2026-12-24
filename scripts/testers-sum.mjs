@@ -21,7 +21,7 @@ for (const [who, r] of Object.entries(all)) {
     for (const s of x.small) add(false, `tap target ${s.px} px: ${s.what}`, page, who)
     for (const c of x.cut) add(false, `text cut off: ${c.what}`, page, who)
     for (const s of x.english ?? []) add(false, `left in English: ${s}`, page, who)
-    for (const a of x.axe) if (a.impact === 'critical' || a.impact === 'serious') add(false, `accessibility, ${a.id}: ${a.help}`, page, who)
+    for (const a of x.axe) if (a.impact === 'critical' || a.impact === 'serious') add(false, `accessibility, ${a.id}: ${a.help} ${(a.on ?? []).join(' | ')}`, page, who)
     for (const e of x.errors) add(false, `console: ${e}`, page, who)
   }
   if (!(r.flow?.hid && r.flow?.back)) add(true, `tap to hide the bars: ${r.flow?.failed ?? 'did not hide and come back'}`, 'mushaf-604', who)

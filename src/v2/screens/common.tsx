@@ -1,3 +1,4 @@
+import { t } from '../words'
 import { useLayoutEffect, useRef } from 'react'
 import { PLACES, ceOf, type Place } from '../../catalog/mosques'
 import { surahMeta } from '../../catalog/load'
@@ -93,12 +94,6 @@ export function whoOf(now: Now): string {
   return `${now.view.voiceEn ?? PLACE_NAME[place]} · ${PLACE_SHORT[place]} ${yearOf(now.reciter.id)}`
 }
 
-/** "MASJID AL-HARAM · 1447", or the studio recording's own label. */
-export function eyebrowOf(r: Reciter): string {
-  const place = placeOf(r.id)
-  if (place) return `${PLACE_NAME[place]} · ${yearOf(r.id)}`
-  return r.tagEn ?? 'Studio recording'
-}
 
 export const ceYear = (r: Reciter) => {
   const place = placeOf(r.id)
@@ -163,7 +158,7 @@ export const ICONS = {
  */
 export const Name = ({ text }: { text: string }) => (
   <>
-    {text.split(' ').map((w, i) => (
+    {t(text).split(' ').map((w, i) => (
       <span key={i}>
         {i ? ' ' : ''}
         {w.includes('-') ? <span style={{ whiteSpace: 'nowrap' }}>{w}</span> : w}

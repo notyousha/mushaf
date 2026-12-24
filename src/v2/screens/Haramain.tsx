@@ -566,7 +566,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
         <section className="hr-bio">
           <h2>Biography</h2>
           {v.bio.map((p, i) => (
-            <p key={i}>{p}</p>
+            <p key={i} lang="en" dir="ltr">{p}</p>
           ))}
           {v.source && (
             <p className="hr-source">
@@ -578,7 +578,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
               {v.facts.map(([k, val]) => (
                 <div key={k}>
                   <dt>{k}</dt>
-                  <dd>{val}</dd>
+                  <dd dir="auto">{val}</dd>
                 </div>
               ))}
             </dl>

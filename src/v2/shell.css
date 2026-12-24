@@ -4081,3 +4081,7 @@ html[dir='rtl'] .rd-switch[data-on]::after {
     translate: calc(100% + 28px + env(safe-area-inset-right)) 0;
   }
 }
+/* A glow or a rail wider than the screen is cut, never a page that scrolls sideways. */
+.v2.shell {
+  overflow-x: clip;
+}

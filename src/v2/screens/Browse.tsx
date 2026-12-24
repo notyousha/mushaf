@@ -27,20 +27,20 @@ function AboutReciter({ about, name }: { about: About; name: string }) {
         {about.title && `${about.title} · `}
         <span dir="rtl">{about.nameAr}</span>
       </p>
-      <p className="rc-bio-lead">{about.lead}</p>
+      <p className="rc-bio-lead" lang="en" dir="ltr">{about.lead}</p>
       {more && (
         <>
           <div className={`rc-bio-fold${open ? ' open' : ''}`} id={id}>
             <div>
               {about.rest.map((p) => (
-                <p key={p}>{p}</p>
+                <p key={p} lang="en" dir="ltr">{p}</p>
               ))}
               {about.facts.length > 0 && (
                 <dl className="rc-bio-facts">
                   {about.facts.map(([k, v]) => (
                     <div key={k}>
                       <dt>{k}</dt>
-                      <dd>{v}</dd>
+                      <dd dir="auto">{v}</dd>
                     </div>
                   ))}
                 </dl>
