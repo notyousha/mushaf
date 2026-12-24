@@ -22,6 +22,9 @@ targets:
         CFBundleName: Al Mau'iza
         UILaunchScreen: {}
         NSMicrophoneUsageDescription: Al Mau'iza listens while you recite, on your device only. Nothing is recorded or sent anywhere.
+        # A recitation goes on with the phone locked.
+        UIBackgroundModes: [audio]
+        WKAppBoundDomains: [notyousha.github.io]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false

@@ -24,6 +24,8 @@ final class WebModel: NSObject, ObservableObject {
     /// The reader's own choice; none is the phone's.
     @Published var look: ColorScheme?
     @Published var arabic = false
+    /// The very first opening found no internet: nothing is kept on the phone yet to show.
+    @Published var unreachable = false
 
     let webView: WKWebView
     /// The web app's own bars, switches and sliders, in Apple's glass.
@@ -37,6 +39,12 @@ final class WebModel: NSObject, ObservableObject {
         config.allowsInlineMediaPlayback = true
         // Recite opens the microphone from a tap; do not demand a second gesture.
         config.mediaTypesRequiringUserActionForPlayback = []
+        // Only a view bound to its own site (WKAppBoundDomains) may keep the app on the phone to open without internet.
+        #if DEBUG
+        config.limitsNavigationsToAppBoundDomains = ProcessInfo.processInfo.environment["START_URL"] == nil
+        #else
+        config.limitsNavigationsToAppBoundDomains = true
+        #endif
 
         let controller = WKUserContentController()
         // Declare the native shell before the app boots, so the web dock stands
@@ -71,6 +79,11 @@ final class WebModel: NSObject, ObservableObject {
             return
         }
         #endif
+        open()
+    }
+
+    func open() {
+        unreachable = false
         webView.load(URLRequest(url: Self.startURL))
     }
 
@@ -178,6 +191,15 @@ extension WebModel: WKNavigationDelegate {
         UIApplication.shared.open(url)
         decisionHandler(.cancel)
     }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if (error as NSError).code != NSURLErrorCancelled { unreachable = true }
+    }
+
+    /// The system took the page's memory back while the app was away: without this it returns to an empty screen.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        webView.reload()
+    }
 }
 
 extension WebModel: WKUIDelegate {
@@ -190,6 +212,7 @@ extension WebModel: WKUIDelegate {
         type: WKMediaCaptureType,
         decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void
     ) {
-        decisionHandler(.grant)
+        // The app's own page only, never a video or a page set inside it.
+        decisionHandler(frame.isMainFrame && type == .microphone ? .grant : .deny)
     }
 }

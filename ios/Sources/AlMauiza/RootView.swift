@@ -11,10 +11,28 @@ struct RootView: View {
             WebContainer(webView: model.webView).ignoresSafeArea()
             IslandContainer(view: model.islands.overlay).ignoresSafeArea()
             Chrome(model: model)
+            if model.unreachable { Unreachable(again: model.open) }
         }
         .tint(Color.mauizaGold)
         .preferredColorScheme(model.look)
         .environment(\.layoutDirection, model.arabic ? .rightToLeft : .leftToRight)
+    }
+}
+
+/// Shown before the web app has ever come, so it cannot know the reader's language: it says it in both.
+private struct Unreachable: View {
+    let again: () -> Void
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("No internet\nلا يوجد اتصال", systemImage: "wifi.slash")
+        } description: {
+            Text("Al Mau'iza needs the internet the first time it opens.\nيحتاج التطبيق إلى الإنترنت عند فتحه أول مرة.")
+        } actions: {
+            Button("Try again · أعد المحاولة", action: again).buttonStyle(.glassProminent)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemBackground))
     }
 }
 

@@ -1,4 +1,4 @@
-# Al Mauiza for iPhone (native wrapper)
+# Al Mau'iza for iPhone (native wrapper)
 
 A thin native iOS app that shows the web app full-screen under a **real Apple
 Liquid Glass** dock and now-playing bar. The whole Quran app still runs in the
@@ -8,7 +8,7 @@ can draw, using the bridge already in `src/native/shell.ts`.
 ## What it does
 
 - Loads the v2 app (`#/2`) in one `WKWebView`.
-- Draws the five-tab dock (Home, Mushaf, Recite, Hifz, Library) and the
+- Draws the tab bar (Mushaf, Listen, Home, Recite, Me) and the
   now-playing bar in Liquid Glass; a tap navigates the web app.
 - The web app hides its own dock and bar when it sees the native shell, and
   pushes the active tab and what is playing across the bridge.
@@ -59,18 +59,17 @@ several GB of free RAM.
    ```
    Or `xtool build` then `xtool install <the .ipa>`.
 7. On the iPhone, trust the profile: **Settings > General > VPN & Device
-   Management**, then open Al Mauiza.
+   Management**, then open Al Mau'iza.
 
-## Before the first build
+## What the app declares
 
-- **Microphone.** Recite needs `NSMicrophoneUsageDescription` in the app's
-  `Info.plist`, e.g. "Al Mauiza listens while you recite, on your device only."
-  Add it the way the current xtool version wants (an `Info.plist` entry or a
-  key in `xtool.yml`); check `xtool help` / the docs for the exact field.
-- **Display name and icon.** Set the name to "Al Mauiza" and use the icons in
-  `../store/` (`icon-512.png`). Wire these per the xtool version's config.
-- **iOS 26.** `Package.swift` sets a 26.0 minimum, because the glass APIs
-  (`.glassEffect`, `GlassEffectContainer`) are iOS 26 only.
+All of it is in `project.yml` (the Info.plist) and `Resources/`:
+
+- the microphone sentence, background audio, and `WKAppBoundDomains` (`notyousha.github.io`), without which a web view may
+  not keep the app on the phone to open offline;
+- `PrivacyInfo.xcprivacy`: no tracking, nothing collected, no listed API used by the Swift code;
+- `ITSAppUsesNonExemptEncryption: false`: only the system's own HTTPS;
+- a 1024 px icon with no transparency. iOS 26 is the minimum, because the glass is.
 
 ## The alternative: cloud Mac + TestFlight
 
