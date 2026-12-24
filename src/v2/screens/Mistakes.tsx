@@ -5,8 +5,9 @@ import { t } from '../words'
 import { Back, Beta, meta } from './common'
 import '../me.css'
 
-const day = (at: number) => new Date(at).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-const when = (x: Slip) => new Date(x.at).toLocaleTimeString(document.documentElement.lang || undefined, { hour: 'numeric', minute: '2-digit' })
+const locale = () => (document.documentElement.dataset.v2Lang === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB')
+const day = (at: number) => new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
+const when = (x: Slip) => new Date(x.at).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })
 
 /** The ayah with the words slipped on in colour, its text from the app's own layout. A long one shows what stands round them. */
 function Words({ layout, of, page, marked }: { layout: Layout; of: string; page: number; marked: Map<number, 'word' | 'vowel'> }) {
@@ -49,7 +50,7 @@ export function Mistakes() {
     .sort((a, b) => b.at - a.at)
   const place = (ref: string) => `${t(meta(Number(ref.split(':')[0])).nameEn)} ${ref}`
   return (
-    <div className="h st-page mk">
+    <div className="sh-pad st-page mk">
       <Back to="#/2/me" />
       <h1 className="h-h1">
         {t('My mistakes')} <Beta />

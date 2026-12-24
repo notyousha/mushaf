@@ -5,7 +5,7 @@ import { Card } from '../reader/Card'
 import { Picker } from '../reader/Picker'
 import { SuraHead } from '../SuraHead'
 import { WordsPage } from '../WordsPage'
-import { cloneElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
+import { cloneElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey, lsPut } from '../../storage/ns'
 import { tintEdge, useTheme } from '../theme'
 import { useAwake } from '../awake'
@@ -389,6 +389,11 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     setUndone(new Set())
     setWhy(null)
   }, [page])
+  // A card opened with the words in view must not stand over a page that hides them, not for one frame.
+  useLayoutEffect(() => {
+    lastCard.current = null
+    setWhy(null)
+  }, [mode])
   const passed = useMemo(() => (mode === 'hifz' ? passedOver(keys, voice.heard) : []), [mode, keys, voice.heard])
   const marks = useMemo(() => {
     // Mistakes stay after the microphone stops, so the reading can be gone over; the live cues do not.
@@ -1032,7 +1037,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
                 {from > 0 && '… '}
                 {ayah.slice(from, to).map((k) => (
                   <span key={k} className={run.includes(k) ? `pg-why-${pageMarks[k]}` : undefined}>
-                    {text.get(k)}{' '}
+                    {shownAll && !shownAll.has(k) ? '…' : text.get(k)}{' '}
                   </span>
                 ))}
                 {to < ayah.length && '…'}

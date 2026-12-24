@@ -605,6 +605,7 @@ for (const [name, scheme, lang] of [['kept-light', 'light', 'en'], ['kept-dark',
     await wait(700)
     await shot('why')
     await go('#/2/hifz/42', 3500)
+    if (await page.locator('.pg-why').count()) throw new Error('a card from Recite stands over the hidden page')
     await shot('hifz')
   })
 // To the reader and back while the dock's glass is still on its way: no glass may be left standing on the bar.
