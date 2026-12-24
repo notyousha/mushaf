@@ -86,7 +86,7 @@ export const Icon = {
     </svg>
   ),
   back: (
-    <svg width="21" height="21" viewBox="0 0 24 24" {...line} strokeWidth={2.2}>
+    <svg className="chev-back" width="21" height="21" viewBox="0 0 24 24" {...line} strokeWidth={2.2}>
       <path d="M14.5 5.5 8 12l6.5 6.5" />
     </svg>
   ),

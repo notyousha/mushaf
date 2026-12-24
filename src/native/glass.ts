@@ -1,3 +1,4 @@
+import { themePref } from '../v2/theme'
 import { isNativeShell, send } from './shell'
 
 /**
@@ -69,7 +70,7 @@ export function pieceOf(el: HTMLElement, left = 0): Piece {
   const n = [...el.querySelectorAll<HTMLElement>('.roll [data-n], .roll b')].map((x) => x.dataset.n ?? x.textContent).join('')
   const plain = title ? '' : words(el)
   return {
-    icon: svg ? iconOf(svg) : undefined,
+    icon: svg?.getBoundingClientRect().width ? iconOf(svg) : undefined,
     title: title && !title.closest('.roll') ? words(title) : plain || undefined,
     sub: words(el.querySelector('small')) || undefined,
     end: n || undefined,
@@ -123,8 +124,11 @@ function islandOf(el: HTMLElement): Island | null {
 
 let sent = ''
 let theme: string | undefined
+let lang: string | undefined
 function look() {
-  if (theme !== document.documentElement.dataset.v2Theme) send('theme', (theme = document.documentElement.dataset.v2Theme))
+  // The choice, not what shows: told "dark" on a dark phone, the shell held the page dark for good.
+  if (theme !== themePref()) send('theme', (theme = themePref()))
+  if (lang !== document.documentElement.dataset.v2Lang) send('lang', (lang = document.documentElement.dataset.v2Lang))
   const all: Island[] = []
   const drawn = new Set<Element>()
   for (const el of document.querySelectorAll<HTMLElement>(HOSTS)) {

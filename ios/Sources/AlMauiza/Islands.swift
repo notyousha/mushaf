@@ -182,8 +182,9 @@ final class IslandLayer {
         c.baseForegroundColor = p.on ? .mauizaGold : .label
         c.background.backgroundColor = .clear
         c.titleLineBreakMode = .byTruncatingTail
-        if let key = p.icon, p.title == nil || p.sub != nil || p.end != nil {
-            c.image = p.end == nil ? icons[key] : nil
+        if let key = p.icon, p.end == nil {
+            c.image = icons[key]
+            c.imagePadding = 6
         }
         if let t = p.title {
             c.attributedTitle = AttributedString(p.end.map { "\(t)  \($0)" } ?? t, attributes: .init([.font: UIFont.preferredFont(forTextStyle: p.sub == nil ? .subheadline : .headline)]))

@@ -4056,10 +4056,10 @@ html[data-v2-lang='ar'] :is(.sh-item-ar, .gt-ar, .hr-full-ar, .fd-hero-ar, .sh-s
   display: none;
 }
 html[dir='rtl'] .st-select {
-  background-position: 19px 55%, 13px 55%, 0 0;
+  background-position: 13px 55%, 19px 55%, 0 0;
 }
 html[dir='rtl'] .ex-select {
-  background-position: 22px 55%, 16px 55%, 0 0;
+  background-position: 16px 55%, 22px 55%, 0 0;
 }
 html[dir='rtl'] .chev-back {
   scale: -1 1;
@@ -4084,4 +4084,32 @@ html[dir='rtl'] .rd-switch[data-on]::after {
 /* A glow or a rail wider than the screen is cut, never a page that scrolls sideways. */
 .v2.shell {
   overflow-x: clip;
+}
+html[dir='rtl'] .rg-num {
+  text-align: right;
+}
+
+/* What scrolls up fades out under the phone's clock instead of colliding with it. Nothing at rest, nor where there is no clock. */
+@supports (animation-timeline: scroll()) {
+  .shell:not(.on-page)::before {
+    content: '';
+    position: fixed;
+    inset: 0 -40px auto;
+    height: calc(env(safe-area-inset-top) * 1.25);
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(var(--bg) 30%, color-mix(in srgb, var(--bg) 60%, transparent) 70%, transparent);
+    opacity: 0;
+    animation: under-clock linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 48px;
+  }
+  @keyframes under-clock {
+    to {
+      opacity: 1;
+    }
+  }
+}
+html.is-native .h-actions {
+  border-radius: 22px;
 }

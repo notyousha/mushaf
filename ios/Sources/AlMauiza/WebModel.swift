@@ -21,7 +21,9 @@ final class WebModel: NSObject, ObservableObject {
     @Published var chromeHidden = false
     /// Scrolled down under a recitation: the tab bar draws in to one button, with the recitation beside it.
     @Published var tight = false
-    @Published var dark = true
+    /// The reader's own choice; none is the phone's.
+    @Published var look: ColorScheme?
+    @Published var arabic = false
 
     let webView: WKWebView
     /// The web app's own bars, switches and sliders, in Apple's glass.
@@ -137,7 +139,13 @@ extension WebModel: WKScriptMessageHandler {
         case "tight":
             tight = obj["payload"] as? Bool ?? false
         case "theme":
-            dark = obj["payload"] as? String != "light"
+            switch obj["payload"] as? String {
+            case "light": look = .light
+            case "dark": look = .dark
+            default: look = nil
+            }
+        case "lang":
+            arabic = obj["payload"] as? String == "ar"
         case "chrome":
             chromeHidden = obj["payload"] as? Bool ?? false
         case "haptic":

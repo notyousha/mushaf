@@ -125,6 +125,11 @@ jobs:
             take $look-tight /me "$play setTimeout(()=>location.hash='#/2/library/studio',6000); setTimeout(()=>scrollTo({top:700,behavior:'smooth'}),9000)" 23
             take $look-player /me "$play setTimeout(()=>location.hash='#/2/player',6000)" 21
           done
+          # In Arabic everything turns round, the shell's own bar too. The choice is kept, so these come last.
+          take ar-home "" "for (const k of ['v2-lang','mushaf-preview:v2-lang','mushaf:v2-lang']) localStorage.setItem(k,'ar'); location.reload()" 22
+          take ar-listen /library/makkah
+          take ar-mini /me "$play setTimeout(()=>location.hash='#/2/library/studio',6000)" 21
+          take ar-player /me "$play setTimeout(()=>location.hash='#/2/player',6000)" 21
       - uses: actions/upload-artifact@v4
         if: always()
         with:

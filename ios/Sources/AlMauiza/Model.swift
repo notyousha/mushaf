@@ -18,13 +18,13 @@ enum AppTab: String, CaseIterable, Hashable {
         }
     }
 
-    var title: String {
+    func title(_ arabic: Bool) -> String {
         switch self {
-        case .home: "Home"
-        case .mushaf: "Mushaf"
-        case .recite: "Recite"
-        case .listen: "Listen"
-        case .me: "Me"
+        case .home: arabic ? "الرئيسية" : "Home"
+        case .mushaf: arabic ? "المصحف" : "Mushaf"
+        case .recite: arabic ? "تلاوة" : "Recite"
+        case .listen: arabic ? "استماع" : "Listen"
+        case .me: arabic ? "أنا" : "Me"
         }
     }
 

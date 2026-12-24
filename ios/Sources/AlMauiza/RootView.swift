@@ -13,7 +13,8 @@ struct RootView: View {
             Chrome(model: model)
         }
         .tint(Color.mauizaGold)
-        .preferredColorScheme(model.dark ? .dark : .light)
+        .preferredColorScheme(model.look)
+        .environment(\.layoutDirection, model.arabic ? .rightToLeft : .leftToRight)
     }
 }
 
@@ -29,11 +30,11 @@ private struct Chrome: View {
         GlassEffectContainer(spacing: 10) {
             if tight, let now = model.now {
                 HStack(spacing: 10) {
-                    round(model.selection.symbol + (model.selection == .recite || model.selection == .listen ? "" : ".fill"), "Show the tabs") { model.tell("tabs") }
+                    round(model.selection.symbol + (model.selection == .recite || model.selection == .listen ? "" : ".fill"), model.arabic ? "أظهر الأقسام" : "Show the tabs") { model.tell("tabs") }
                         .glassEffectID("tabs", in: glass)
                     NowPlayingBar(now: now, narrow: true, model: model)
                         .glassEffectID("now", in: glass)
-                    round("magnifyingglass", "Search") { model.search() }
+                    round("magnifyingglass", model.arabic ? "بحث" : "Search") { model.search() }
                         .glassEffectID("search", in: glass)
                 }
                 .padding(.horizontal, 20)
@@ -44,7 +45,7 @@ private struct Chrome: View {
                             .glassEffectID("now", in: glass)
                             .padding(.horizontal, 20)
                     }
-                    TabBar(selection: model.selection, onSelect: model.select)
+                    TabBar(selection: model.selection, arabic: model.arabic, onSelect: model.select)
                         .frame(height: 64)
                 }
             }
@@ -89,18 +90,18 @@ private struct NowPlayingBar: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .accessibilityHint("Opens the player")
+            .accessibilityHint(model.arabic ? "يفتح المشغّل" : "Opens the player")
             Button { model.tell("toggle") } label: {
                 Image(systemName: now.playing ? "pause.fill" : "play.fill")
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 40, height: 44)
             }
-            .accessibilityLabel(now.playing ? "Pause" : "Play")
+            .accessibilityLabel(model.arabic ? (now.playing ? "إيقاف مؤقت" : "تشغيل") : now.playing ? "Pause" : "Play")
             if !narrow {
                 Button { model.tell("next") } label: {
                     Image(systemName: "forward.fill").frame(width: 40, height: 44)
                 }
-                .accessibilityLabel("Next surah")
+                .accessibilityLabel(model.arabic ? "السورة التالية" : "Next surah")
             }
         }
         .font(.system(size: 18))
@@ -115,6 +116,7 @@ private struct NowPlayingBar: View {
 /// Apple's tab bar by itself: the web view behind it changes, not a stack of screens.
 private struct TabBar: UIViewRepresentable {
     let selection: AppTab
+    let arabic: Bool
     let onSelect: (AppTab) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -122,7 +124,7 @@ private struct TabBar: UIViewRepresentable {
     func makeUIView(context: Context) -> UITabBar {
         let bar = UITabBar()
         bar.items = AppTab.allCases.enumerated().map { n, tab in
-            let item = UITabBarItem(title: tab.title, image: UIImage(systemName: tab.symbol), tag: n)
+            let item = UITabBarItem(title: tab.title(arabic), image: UIImage(systemName: tab.symbol), tag: n)
             item.selectedImage = UIImage(systemName: tab.symbol + ".fill")
             return item
         }
@@ -132,6 +134,8 @@ private struct TabBar: UIViewRepresentable {
 
     func updateUIView(_ bar: UITabBar, context: Context) {
         context.coordinator.onSelect = onSelect
+        bar.semanticContentAttribute = arabic ? .forceRightToLeft : .forceLeftToRight
+        for (item, tab) in zip(bar.items ?? [], AppTab.allCases) where item.title != tab.title(arabic) { item.title = tab.title(arabic) }
         let n = AppTab.allCases.firstIndex(of: selection) ?? 0
         if bar.selectedItem?.tag != n { bar.selectedItem = bar.items?[n] }
     }
