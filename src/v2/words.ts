@@ -6,7 +6,7 @@ import table from './words.json'
 /**
  * The words of the 2.0 menus in the reader's language: the tab bar, Settings, the reading and reciting screens, Exam
  * and Home's own headings. The English is the key, so a phrase not in the table yet simply shows in English. The
- * layout does not turn round for Arabic and Urdu; only the words change. Never Quran text: that comes from its sources.
+ * layout turns round with it (html[dir]). Never Quran text: that comes from its sources.
  */
 export type Lang2 = 'en' | 'ar' | 'ur' | 'fr' | 'hi'
 /** Urdu, French and Hindi have words in the table and come back here in a later update; whoever had one keeps the choice. */
@@ -130,7 +130,9 @@ function composed(k: string): string | undefined {
 }
 function speak() {
   setSay(now === 'en' ? null : said)
-  if (typeof document !== 'undefined') document.documentElement.dataset.v2Lang = now
+  if (typeof document === 'undefined') return
+  document.documentElement.dataset.v2Lang = now
+  document.documentElement.dir = now === 'ar' || now === 'ur' ? 'rtl' : 'ltr'
 }
 speak()
 export function t(text: string, with_: Record<string, string | number> = {}): string {

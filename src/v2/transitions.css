@@ -39,6 +39,22 @@ html[data-nav='pop']::view-transition-new(root) {
   animation-direction: reverse;
 }
 
+/* Arabic reads the other way, so deeper is to the left. */
+html[dir='rtl'][data-nav='push']::view-transition-old(root),
+html[dir='rtl'][data-nav='pop']::view-transition-new(root) {
+  animation-name: vt-under-right;
+}
+html[dir='rtl'][data-nav='push']::view-transition-new(root),
+html[dir='rtl'][data-nav='pop']::view-transition-old(root) {
+  animation-name: vt-from-left;
+}
+@keyframes vt-under-right {
+  to {
+    transform: translateX(30%);
+    filter: brightness(0.7);
+  }
+}
+
 /* The player rises from the mini player and goes back down to it. */
 html[data-nav='up']::view-transition-old(root) {
   animation-name: vt-recede;

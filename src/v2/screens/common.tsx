@@ -107,7 +107,7 @@ export const ceYear = (r: Reciter) => {
 }
 
 export const Chevron = ({ dir = 'left' }: { dir?: 'left' | 'down' }) => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg className={dir === 'left' ? 'chev-back' : undefined} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={dir === 'left' ? 'M14.5 5.5 8 12l6.5 6.5' : 'M6 9.5 12 15.5 18 9.5'} />
   </svg>
 )

@@ -250,7 +250,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-right: -12px;
+  margin-inline-end: -12px;
   padding: 0;
   border: 0;
   border-radius: 22px;
@@ -394,7 +394,7 @@
   content: '';
   position: absolute;
   top: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   width: 36px;
   height: 24px;
   border-radius: 12px;

@@ -1998,7 +1998,7 @@ body:has(.v2 .hr) {
 }
 .hp-kept i {
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   bottom: 0;
   height: 3px;
   background: var(--tint);
@@ -2144,8 +2144,8 @@ body:has(.v2 .hr) {
 }
 .wl th {
   position: sticky;
-  left: 0;
-  padding-right: 12px;
+  inset-inline-start: 0;
+  padding-inline-end: 12px;
   background: var(--bg);
   text-align: start;
   font-weight: 500;

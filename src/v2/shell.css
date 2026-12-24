@@ -154,7 +154,7 @@ body:has(.v2.shell) {
   border: 1px solid rgba(var(--fg-rgb), 0.06);
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .h-resume-tile {
@@ -343,8 +343,8 @@ a.h-count {
 /* Mini player, above the dock */
 .sh-mini {
   position: fixed;
-  left: 12px;
-  right: 12px;
+  inset-inline-start: 12px;
+  inset-inline-end: 12px;
   bottom: calc(env(safe-area-inset-bottom) + 24px + var(--dock-h));
   max-width: var(--bar-w);
   margin: 0 auto;
@@ -413,8 +413,8 @@ a.h-count {
 /* Dock */
 .sh-dock {
   position: fixed;
-  left: 12px;
-  right: 12px;
+  inset-inline-start: 12px;
+  inset-inline-end: 12px;
   bottom: calc(env(safe-area-inset-bottom) + 14px);
   max-width: var(--bar-w);
   margin: 0 auto;
@@ -717,7 +717,7 @@ a.h-count {
 }
 .tm-rail {
   position: absolute;
-  left: 47px;
+  inset-inline-start: 47px;
   top: 36px;
   bottom: 12px;
   width: 1px;
@@ -732,7 +732,7 @@ a.h-count {
   display: flex;
   gap: 16px;
   width: 100%;
-  text-align: left;
+  text-align: start;
   border: 0;
   background: transparent;
   border-radius: 20px;
@@ -1140,7 +1140,7 @@ a.h-count {
   border-radius: var(--r-md);
   background: none;
   color: inherit;
-  text-align: left;
+  text-align: start;
   font: inherit;
   text-decoration: none;
   cursor: pointer;
@@ -1388,7 +1388,7 @@ a.h-count {
   cursor: pointer;
 }
 .fd-chip:not(:has(.fd-av)) {
-  padding-left: 14px;
+  padding-inline-start: 14px;
 }
 .fd-chip.on {
   background: #e9dfc9;
@@ -2422,12 +2422,12 @@ a.sh-item:not(:has(.sh-item-ar)) {
   position: relative;
   /* The row is content-box with negative margins: take back from the width what the chevron adds to the padding. */
   width: calc(100% - 18px);
-  padding-right: calc(var(--s-3) + 18px);
+  padding-inline-end: calc(var(--s-3) + 18px);
 }
 a.sh-item:not(:has(.sh-item-ar))::after {
   content: '';
   position: absolute;
-  right: var(--s-3);
+  inset-inline-end: var(--s-3);
   top: 50%;
   width: 8px;
   height: 8px;
@@ -2720,7 +2720,7 @@ html.is-native .shell .sh-main {
    a glass capsule once pressed. The hit area is wider than the bar it draws. */
 .sthumb {
   position: fixed;
-  right: 0;
+  inset-inline-end: 0;
   width: 30px;
   z-index: 8;
   touch-action: none;
@@ -2731,7 +2731,7 @@ html.is-native .shell .sh-main {
 .sthumb::before {
   content: '';
   position: absolute;
-  right: 3px;
+  inset-inline-end: 3px;
   top: 0;
   bottom: 0;
   width: 5px;
@@ -2749,7 +2749,7 @@ html.is-native .shell .sh-main {
   transition-duration: 120ms;
 }
 .sthumb.grab::before {
-  right: 4px;
+  inset-inline-end: 4px;
   width: 22px;
   background: color-mix(in srgb, var(--ink) 40%, var(--bg));
   box-shadow:
@@ -2835,11 +2835,11 @@ html.is-native .shell .sh-main {
 @media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
   .v2.shell {
     --rail: calc(env(safe-area-inset-left) + 88px);
-    padding-left: var(--rail);
+    padding-inline-start: var(--rail);
   }
   .sh-dock {
-    left: calc(env(safe-area-inset-left) + 12px);
-    right: auto;
+    inset-inline-start: calc(env(safe-area-inset-left) + 12px);
+    inset-inline-end: auto;
     top: 0;
     bottom: 0;
     margin: auto 0;
@@ -2865,16 +2865,16 @@ html.is-native .shell .sh-main {
     padding-bottom: calc(env(safe-area-inset-bottom) + 90px);
   }
   .sh-mini {
-    left: calc(var(--rail) + 4px);
+    inset-inline-start: calc(var(--rail) + 4px);
     bottom: calc(env(safe-area-inset-bottom) + 14px);
   }
   /* The Mushaf: the paper runs under the bar's column; its own bars centre on what is left. */
   /* Full-screen surfaces (the player, the challenge) send the bar away and take the width back. */
   .shell:not(.docked) {
-    padding-left: 0;
+    padding-inline-start: 0;
   }
   .shell.on-page .pg {
-    padding-left: var(--rail);
+    padding-inline-start: var(--rail);
   }
 }
 
@@ -3544,7 +3544,7 @@ html[data-v2-theme='light'] .sh-sheet.g {
   display: inline-block;
   width: 8px;
   height: 22px;
-  margin-right: 8px;
+  margin-inline-end: 8px;
   vertical-align: -5px;
 }
 .pl-candle::before {
@@ -3559,7 +3559,7 @@ html[data-v2-theme='light'] .sh-sheet.g {
 .pl-candle::after {
   content: '';
   position: absolute;
-  left: 2px;
+  inset-inline-start: 2px;
   bottom: calc(5px + 12px * var(--left));
   width: 4px;
   height: 6px;
@@ -3702,12 +3702,12 @@ html[data-v2-theme='light'] .sh-sheet.g {
   background: rgba(var(--fg-rgb), 0.09);
   color: var(--ink);
   font: 600 15px/1.25 var(--font-ui);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .sv-btn.two,
 .sv-head + .sv-bar + .sv-acts .sv-btn {
-  padding-left: 18px;
+  padding-inline-start: 18px;
 }
 .sv-btn small {
   display: block;
@@ -3780,7 +3780,7 @@ html[data-v2-theme='light'] .sh-sheet.g {
   flex: 1;
   min-width: 0;
   width: auto;
-  margin-right: 0;
+  margin-inline-end: 0;
 }
 .sv-one {
   flex: none;
@@ -3788,7 +3788,7 @@ html[data-v2-theme='light'] .sh-sheet.g {
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-right: -10px;
+  margin-inline-end: -10px;
   padding: 0;
   border: 0;
   border-radius: 22px;
@@ -3972,10 +3972,10 @@ html[data-v2-theme='light'] .sh-sheet.g {
       visibility 0s 200ms;
   }
   .sh-round-tab {
-    left: 12px;
+    inset-inline-start: 12px;
   }
   .sh-round-find {
-    right: 12px;
+    inset-inline-end: 12px;
   }
   .sh-round :is(a, button) {
     display: grid;
@@ -4032,4 +4032,32 @@ html[data-v2-theme='light'] .sh-sheet.g {
    keyboard or a screen reader. */
 html.is-native [data-native] {
   opacity: 0 !important;
+}
+
+/*
+ * Arabic turns the whole layout round (words.ts sets html[dir]). What runs with time or is a page of the Mushaf keeps
+ * its own way: Apple leaves playback controls and scrubbers as they are too.
+ */
+html[dir='rtl'] :is(.pl-scrub, .pl-times, .pl-controls, .gr, .rd-print:not([dir])) {
+  direction: ltr;
+}
+html[dir='rtl'] .chev-back {
+  scale: -1 1;
+}
+html[dir='rtl'] a.sh-item:not(:has(.sh-item-ar))::after {
+  transform: translateY(-50%) rotate(-135deg);
+}
+html[dir='rtl'] :is(.fd-hero-ar, .fd-person .sh-item-ar) {
+  text-align: right;
+}
+html[dir='rtl'] .rd-switch[data-on]::after {
+  translate: -20px 0;
+}
+@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
+  html[dir='rtl'] .sh-dock.away {
+    transform: translateX(calc(100% + 28px + env(safe-area-inset-right)));
+  }
+  html[dir='rtl'] .is-bare .shell.on-page .sh-dock {
+    translate: calc(100% + 28px + env(safe-area-inset-right)) 0;
+  }
 }
