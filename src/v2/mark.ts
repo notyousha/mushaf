@@ -125,7 +125,7 @@ const DRAW: Record<Door, (p: ReturnType<typeof pen>) => void> = {
   // A page, passed.
   ex: ({ page, line, dots }) => {
     page(0.0001, 0.62, 0.84, 0)
-    for (const d of dots) for (const i of [3, 4, 5]) d[i] *= 0.5
+    for (const d of dots) for (const i of [3, 4, 5] as const) d[i] *= 0.5
     for (let k = 0; k < 9; k++) {
       const o = (k - 4) * 0.014
       line([-0.42 + o, 0.0 + o, 0.3], [-0.1 + o, -0.34 + o, 0.3], 150, GOLD, 1)
