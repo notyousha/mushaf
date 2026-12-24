@@ -81,6 +81,9 @@ body:has(.v2.shell) {
 }
 .h-mark {
   /* A phone shows the book alone; a wide screen the whole name, English and Arabic, deeper gold on paper. */
+  padding: 0;
+  border: 0;
+  cursor: pointer;
   height: 38px;
   aspect-ratio: 780 / 569;
   background: url('/mauiza-mark.webp') left center / contain no-repeat;

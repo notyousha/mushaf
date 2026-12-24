@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { FPS, bytesFor, fft, measure, tagLength } from '../src/v2/listen'
 import { localTime, secondsTo, skyOf } from '../src/v2/haramain'
 import { DOMEP, G, STRIDE, body, buildWorld, prayerPulse, type World } from '../src/v2/sceneGeometry'
+import { DOORS, buildMark, markBody, type Door } from '../src/v2/mark'
 import { createListenMeter } from '../src/v2/finished'
 
 const WORLDS: World[] = ['mk', 'md', 'st', 'hi', 'sk']
@@ -31,6 +32,28 @@ describe('the scene geometry', () => {
       expect(body[w]().every(Number.isFinite)).toBe(true)
       expect(body[w]().length % 12).toBe(0)
     }
+  })
+
+  it('builds the mark, and every shape behind its doors, point for point with the Kaaba', () => {
+    const kaaba = buildWorld('mk', 0.72)
+    for (const name of ['mz', ...(Object.keys(DOORS) as Door[]).map((d) => `mz-${d}` as const)] as const) {
+      const { data, count } = buildMark(name, 0.72)
+      expect(count).toBe(kaaba.count)
+      let lit = 0
+      for (let i = 0; i < count; i++) {
+        const p = data.subarray(i * STRIDE, (i + 1) * STRIDE)
+        // The ground stays where it is while the Kaaba is built from the mark.
+        if (p[7] === G.floor) expect(p[0]).toBe(kaaba.data[i * STRIDE])
+        else if (p[7] === G.solid && p[6]) {
+          lit++
+          if (!p.every(Number.isFinite) || Math.abs(p[0]) > 2.7 || p[1] < -0.2 || p[1] > 4.3 || Math.max(p[3], p[4], p[5]) > 1) throw new Error(`${name} ${i} ${p}`)
+        }
+      }
+      expect(lit).toBeGreaterThan(6000)
+    }
+    const gold = markBody()
+    expect(gold.length % 12).toBe(0)
+    expect(gold.every((v, i) => Number.isFinite(v) && (i % 4 !== 3 || Math.floor(v / 10) === 5))).toBe(true)
   })
 
   it('has no loose lights in the air over Makkah or Madinah', () => {

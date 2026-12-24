@@ -405,6 +405,8 @@ await run('fold', chromium, { viewport: { width: 673, height: 841 }, deviceScale
       }, [w, t])
       await page.goto('about:blank')
       await page.goto(origin + '#/2', { waitUntil: 'networkidle' }).catch(() => {})
+      // Home opens on the mark.
+      await page.evaluate((n) => document.querySelectorAll('.hs-toggle > button')[n]?.click(), w === 'mz' ? 0 : w === 'mk' ? 1 : w === 'md' ? 2 : 3)
       await page.addStyleTag({
         content: `*,*::before,*::after{visibility:hidden!important;background:none!important;mask:none!important;-webkit-mask:none!important}
         .hr-scene-hero{position:fixed!important;inset:0!important;width:900px!important;height:900px!important;translate:none!important}.hr-scene-hero,.hr-canvas{visibility:visible!important}`,

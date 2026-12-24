@@ -39,21 +39,26 @@ import { HaramainScene } from '../HaramainScene'
 import { isPrayer, prayerName } from '../salah'
 import type { Scene } from '../scene'
 import { prayerPulse, type World } from '../sceneGeometry'
+import { DOORS, type Door } from '../mark'
 import { useFinished } from '../finished'
 import { Face, dayShort, useCity, usePlayRec } from './Haramain'
 import { readPlayed, usePhotos } from './Find'
 import { FitAr, fmt, meta, Name, plainAr, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
-import { LAST_READ_KEY } from './PageScreen'
+import { LAST_PRACTICE_KEY, LAST_READ_KEY } from './PageScreen'
+import { Sheet } from '../Sheet'
+import { Seg } from './settingsParts'
+import { setDailyGoal, usePractice } from '../practice'
 import { Rings } from './Rings'
 import { KeptSurahs, RamadanNights } from './HomePanels'
 import { useHiddenPanels } from '../homePanels'
 import { t } from '../words'
 import '../haramain.css'
 
-const WORLDS: World[] = ['mk', 'md', 'st']
-const WORLD_NAME: Partial<Record<World, string>> = { mk: 'Makkah', md: 'Madinah', st: 'Studio' }
+/** Where Home can stand: the mark, whose parts open the Quran and Hifz, then the three places to listen. */
+export type Stop = 'mz' | 'mk' | 'md' | 'st'
+const WORLDS: Stop[] = ['mz', 'mk', 'md', 'st']
+const WORLD_NAME: Record<Exclude<Stop, 'mz'>, string> = { mk: 'Makkah', md: 'Madinah', st: 'Studio' }
 const WORLD_AR: Partial<Record<World, string>> = { ...MOSQUE_AR, st: 'تسجيلات الأستوديو' }
-const STUDIO_KEY = lsKey('v2-home-studio')
 /** The three scenes the studio can stand before. */
 const SCENES: { id: Extract<World, 'st' | 'hi' | 'sk'>; name: string }[] = [
   { id: 'st', name: 'The Makkah Gate' },
@@ -62,16 +67,20 @@ const SCENES: { id: Extract<World, 'st' | 'hi' | 'sk'>; name: string }[] = [
 ]
 const SCENE_KEY = lsKey('v2-studio-scene')
 
-/** Makkah, Madinah or the studio recordings: the mosque is shared with the Haramain pages, the studio is Home's own. */
-export function useWorld(): [World, City, (w: World) => void] {
+// The app always opens on the mark; after that Home is as it was left.
+let stop: Stop = 'mz'
+
+/** The mark, Makkah, Madinah or the studio recordings: the mosque is shared with the Haramain pages, the rest is Home's own. */
+export function useWorld(): [Stop, City, (w: Stop) => void] {
   const [city, setCity] = useCity()
-  const [studio, setStudio] = useState(() => localStorage.getItem(STUDIO_KEY) === '1')
+  const [at, setAt] = useState(stop)
   return [
-    studio ? 'st' : city,
+    // The Haramain pages may have changed the mosque since.
+    at === 'mk' || at === 'md' ? city : at,
     city,
     (w) => {
-      localStorage.setItem(STUDIO_KEY, w === 'st' ? '1' : '0')
-      setStudio(w === 'st')
+      stop = w
+      setAt(w)
       if (w === 'mk' || w === 'md') setCity(w)
     },
   ]
@@ -95,15 +104,17 @@ export function Sanctuary({
   world,
   city,
   onWorld,
+  onMap,
 }: {
   player: Player
   reciters: Reciter[]
   byId: Map<string, Reciter>
   resume: Position | null
   onResume: (r: Reciter, surah: number, seconds: number) => void
-  world: World
+  world: Stop
   city: City
-  onWorld: (w: World) => void
+  onWorld: (w: Stop) => void
+  onMap: () => void
 }) {
   const { feed, error } = useHaramain()
   // Until the feed answers, what it last said: the play button is there from the first frame.
@@ -117,12 +128,16 @@ export function Sanctuary({
   const lastBegan = [...strip.slots].reverse().find((x) => x.state === 'past')
   const sinceLast = lastBegan ? strip.minute - lastBegan.time : 99
   const scene = useRef<Scene | null>(null)
-  const pick = (w: World) => {
+  const [door, setDoor] = useState<Door | null>(null)
+  const [journey, setJourney] = useState(false)
+  const pick = (w: Stop) => {
     if (w !== world) haptic('light')
+    setDoor(null)
     onWorld(w)
   }
   const [studioScene, setStudioScene] = useState(() => SCENES.find((s) => s.id === localStorage.getItem(SCENE_KEY)) ?? SCENES[0])
-  const shown = world === 'st' ? studioScene.id : world
+  const isMark = world === 'mz'
+  const shown = world === 'st' ? studioScene.id : isMark && door ? (`mz-${door}` as const) : world
   const finished = useFinished()
   const nextScene = () => {
     const s = SCENES[(SCENES.indexOf(studioScene) + 1) % SCENES.length]
@@ -130,7 +145,17 @@ export function Sanctuary({
     haptic('light')
     setStudioScene(s)
   }
-  const drag = useDrag(world, pick, scene, (w) => (w === 'st' ? studioScene.id : w))
+  const pages = lastPages()
+  const enter = (d: Door) => {
+    haptic('light')
+    if (d === 'mp') return onMap()
+    location.hash = { rc: `#/2/recite/${pages.recite}`, ex: '#/2/challenge', hf: `#/2/hifz/${pages.hifz ?? pages.read}`, rd: `#/2/mushaf/${pages.read}` }[d]
+  }
+  const hold = (d: Door | null) => {
+    if (d && d !== door) haptic('selection')
+    setDoor(d)
+  }
+  const drag = useDrag(world, pick, scene, (w) => (w === 'st' ? studioScene.id : w), hold, enter)
   const sky = skyOf(strip.date, strip.minute, city)
   const [rise] = useState(() => !risen)
   useEffect(() => {
@@ -146,9 +171,9 @@ export function Sanctuary({
   const hidden = useHiddenPanels()
 
   return (
-    <div className={`hr hs${rise ? ' hs-rise' : ''}`} data-city={world} style={{ '--dir': 1 } as CSSProperties}>
-      <section className="hs-stage hr-hero-scene" aria-label={isStudio ? 'Studio recordings' : `${CITY_NAME[city]} now`} {...drag}>
-        {!isStudio && <span className="hs-sky" data-sky={sky} aria-hidden="true" />}
+    <div className={`hr hs${rise ? ' hs-rise' : ''}`} data-city={isMark ? 'mk' : world} data-mark={isMark ? '' : undefined} style={{ '--dir': 1 } as CSSProperties}>
+      <section className="hs-stage hr-hero-scene" aria-label={isMark ? 'Al Mau\'iza' : isStudio ? 'Studio recordings' : `${CITY_NAME[city]} now`} {...drag}>
+        {!isStudio && !isMark && <span className="hs-sky" data-sky={sky} aria-hidden="true" />}
         <HaramainScene
           world={shown}
           finished={finished}
@@ -156,29 +181,49 @@ export function Sanctuary({
           player={player}
           handle={scene}
           foot={330}
-          pulse={(t) => (isStudio ? 0 : prayerPulse(strip.next.wait, sinceLast, t))}
+          pulse={(t) => (isStudio || isMark ? 0 : prayerPulse(strip.next.wait, sinceLast, t))}
           shade={() => strip.minute >= sun.fajr && strip.minute < sun.maghrib}
         />
+        {isMark && <Doors scene={scene} door={door} onHold={hold} onEnter={enter} />}
         <div className="hs-words">
           <div className="hs-pick">
             <div className="hr-toggle hs-toggle" data-glass-host="" role="radiogroup" aria-label="Recordings from">
               <Lens value={world} />
               {WORLDS.map((w) => (
-                <button key={w} role="radio" aria-checked={world === w} className={world === w ? 'on' : ''} onClick={() => pick(w)}>
+                <button key={w} role="radio" aria-label={w === 'mz' ? 'Quran and Hifz' : undefined} aria-checked={world === w} className={world === w ? 'on' : ''} onClick={() => pick(w)}>
                   {world === w && <LensOn />}
-                  {WORLD_NAME[w]}
+                  {w === 'mz' ? <MarkIcon /> : WORLD_NAME[w]}
                 </button>
               ))}
             </div>
-            <span className="hr-ar" dir="rtl" lang="ar" key={world}>
-              {WORLD_AR[world]}
-            </span>
+            {isMark ? (
+              <span className="hs-name" role="img" aria-label="Al Mau'iza" />
+            ) : (
+              <span className="hr-ar" dir="rtl" lang="ar" key={world}>
+                {WORLD_AR[world]}
+              </span>
+            )}
           </div>
           <h1 className="hs-title" key={world}>
-            {isStudio ? 'The Whole Quran, Recorded in the Studio' : `Prayer by Prayer, From ${CITY_NAME[city]}`}
+            {isMark ? (door ? DOOR[door].title : 'Read, Recite and Memorise the Quran') : isStudio ? 'The Whole Quran, Recorded in the Studio' : `Prayer by Prayer, From ${CITY_NAME[city]}`}
           </h1>
           <div className="hs-do">
-            {isStudio
+            {isMark ? (
+              <>
+                {pages.hifz ? (
+                  <a className="hs-go press" href={`#/2/hifz/${pages.hifz}`}>
+                    Continue Hifz, page {pages.hifz}
+                  </a>
+                ) : (
+                  <button className="hs-go press" onClick={() => setJourney(true)}>
+                    Start Hifz journey
+                  </button>
+                )}
+                <a className="hr-live press" href={`#/2/mushaf/${pages.read}`}>
+                  Read, page {pages.read}
+                </a>
+              </>
+            ) : isStudio
               ? first && (
                   <Hear on={firstOn && player.playing} heard={firstOn} url={first.surahs[0]?.url} onClick={() => (firstOn ? player.toggle() : void player.play(first, 1))} title={meta(1).nameEn} sub={<Name text={first.nameEn} />} />
                 )
@@ -203,7 +248,7 @@ export function Sanctuary({
                     }
                   />
                 )}
-            {!isStudio && (
+            {!isStudio && !isMark && (
               <a className="hr-live press" href={`#/2/live/${place}`} aria-label={`Watch ${CITY_NAME[city]} live`}>
                 <i className="hr-dot" aria-hidden="true" />
                 Live
@@ -223,7 +268,8 @@ export function Sanctuary({
               </button>
             </p>
           )}
-          {!isStudio && (
+          {isMark && <p className="hs-now">{door ? DOOR[door].text : 'Hold any part of the logo to see where it leads.'}</p>}
+          {!isStudio && !isMark && (
             <p className="hs-now">
               {strip.next.name} {t('in {n}', { n: '' })}<Countdown wait={strip.next.wait} time={strip.slots.find((s) => s.state === 'next')?.time} /> · <span style={{ whiteSpace: 'nowrap' }}>{hijriLabel(strip.date)}</span>
               {strip.next.imam && IMAMS[strip.next.imam] && <> · {shortName(strip.next.imam)} leads</>}
@@ -232,7 +278,7 @@ export function Sanctuary({
         </div>
       </section>
       {/* Beneath the scene, not in it: arriving with the feed, it pushed everything above it up. */}
-      {!isStudio && feed && due && (
+      {!isStudio && !isMark && feed && due && (
         <p className="hs-now hs-due" role="status">
           {due.name} was prayed at {hhmm(due.time)} there. Its recording shows here as soon as it is posted.
         </p>
@@ -241,7 +287,8 @@ export function Sanctuary({
       <Filling player={player} byId={byId} resume={resume} onResume={onResume} />
       {!hidden.has('kept') && <KeptSurahs byId={byId} player={player} except={resume ? `${resume.reciterId}:${resume.surah}` : ''} onResume={onResume} />}
 
-      {isStudio ? (
+      {journey && <Journey onClose={() => setJourney(false)} />}
+      {isMark ? null : isStudio ? (
         <section className="hs-sec" aria-label="Studio recordings">
           <h2 className="hs-h2">
             Every reciter <a href="#/2/library/studio">See all {studio.length}</a>
@@ -265,6 +312,96 @@ export function Sanctuary({
         </>
       )}
     </div>
+  )
+}
+
+const DOOR: Record<Door, { name: string; title: string; text: string }> = {
+  rc: { name: 'Recite', title: 'Recite to the Page', text: 'Read aloud and each word is followed as you say it.' },
+  ex: { name: 'Hifz exam', title: 'Take a Hifz Exam', text: 'Questions from the part you choose, answered from memory.' },
+  hf: { name: 'Hifz', title: 'Recite From Memory', text: 'The words are hidden until you say them.' },
+  rd: { name: 'Read', title: 'Read the Mushaf', text: 'Page by page, from where you stopped.' },
+  mp: { name: 'Hifz map', title: 'Your Memorisation Map', text: 'Every page you have recited from memory, and those due again.' },
+}
+const DOOR_ORDER: Door[] = ['rd', 'hf', 'rc', 'ex', 'mp']
+
+/** The page last read, and those last recited or memorised here. */
+function lastPages() {
+  const read = Number(localStorage.getItem(LAST_READ_KEY)) || 1
+  let p: { mode?: string; page?: number } | null = null
+  try {
+    p = JSON.parse(localStorage.getItem(LAST_PRACTICE_KEY) ?? 'null')
+  } catch {
+    // A damaged note counts as none.
+  }
+  const page = p?.page && p.page >= 1 && p.page <= 604 ? p.page : null
+  return { read, recite: p?.mode === 'recite' && page ? page : read, hifz: p?.mode === 'hifz' ? page : null }
+}
+
+const MarkIcon = () => (
+  <svg width="27" height="21" viewBox="0 0 54 42" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M27 12C19 3 5 1 4 12L3 36c8-3 17-2 24 4 7-6 16-7 24-4L50 12C49 1 35 3 27 12zm0 0v28" />
+  </svg>
+)
+
+/** The names on the mark, each a button as large as its part. */
+function Doors({ scene, door, onHold, onEnter }: { scene: MutableRefObject<Scene | null>; door: Door | null; onHold: (d: Door | null) => void; onEnter: (d: Door) => void }) {
+  const el = useRef<HTMLDivElement>(null)
+  const [at, setAt] = useState<{ x: number; y: number; k: number } | null>(null)
+  useEffect(() => {
+    const host = el.current
+    if (!host) return
+    // After the scene has measured the same box.
+    const ro = new ResizeObserver(() => requestAnimationFrame(() => setAt(scene.current?.mark() ?? { x: host.clientWidth / 2, y: host.clientHeight * 0.32, k: Math.min(170, host.clientWidth * 0.42) })))
+    ro.observe(host)
+    return () => ro.disconnect()
+  }, [scene])
+  return (
+    <div ref={el} className="hs-doors" data-held={door ? '' : undefined}>
+      {at &&
+        DOOR_ORDER.map((d) => {
+          const [x, y, w, h] = DOORS[d]
+          return (
+            <button
+              key={d}
+              className={`hs-door${door === d ? ' on' : ''}`}
+              data-door={d}
+              style={{ left: at.x + (x - w / 2) * at.k, top: at.y - (y + h / 2) * at.k, width: w * at.k, height: h * at.k }}
+              onClick={() => onEnter(d)}
+              onContextMenu={(e) => e.preventDefault()}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && onHold(d)}
+              onPointerLeave={(e) => e.pointerType === 'mouse' && onHold(null)}
+              onFocus={(e) => e.currentTarget.matches(':focus-visible') && onHold(d)}
+              onBlur={() => onHold(null)}
+            >
+              <span>{DOOR[d].name}</span>
+            </button>
+          )
+        })}
+    </div>
+  )
+}
+
+/** The first step of memorising: where to begin and how much a day. Both are the app's own Hifz page and daily goal. */
+function Journey({ onClose }: { onClose: () => void }) {
+  const { goal } = usePractice()
+  const [page, setPage] = useState(604)
+  const [pages, setPages] = useState(goal || 1)
+  return (
+    <Sheet label="Start Hifz journey" onClose={onClose}>
+      <h2 className="h-h2">Start your Hifz journey</h2>
+      <p className="h-sub">Choose where to begin and how much to recite each day. You can change both at any time.</p>
+      <Seg label="Begin with" value={page} options={[[604, 'Short surahs'], [582, "Juz ʿAmma"], [2, 'Al-Baqarah']] as const} onPick={setPage} />
+      <Seg label="Pages a day" value={pages} options={[[1, '1'], [2, '2'], [5, '5']] as const} onPick={setPages} />
+      <button
+        className="hs-go press"
+        onClick={() => {
+          setDailyGoal(pages)
+          location.hash = `#/2/hifz/${page}`
+        }}
+      >
+        Begin at page {page}
+      </button>
+    </Sheet>
   )
 }
 
@@ -362,13 +499,23 @@ function usePinch(scene: MutableRefObject<Scene | null>) {
   }
 }
 
-function useDrag(world: World, onWorld: (w: World) => void, scene: MutableRefObject<Scene | null>, sceneOf: (w: World) => World) {
-  const at = useRef<{ x: number; y: number; to: World | null; k: number } | null>(null)
+const doorAt = (x: number, y: number) => (document.elementFromPoint(x, y)?.closest<HTMLElement>('.hs-door')?.dataset.door as Door | undefined) ?? null
+
+function useDrag(world: Stop, onWorld: (w: Stop) => void, scene: MutableRefObject<Scene | null>, sceneOf: (w: Stop) => World | 'mz', onHold: (d: Door | null) => void, onEnter: (d: Door) => void) {
+  // `on`: the part of the mark first pressed; `roam`: held long enough that the finger now looks round the mark, not swipes.
+  const at = useRef<{ x: number; y: number; to: Stop | null; k: number; t: number; on: Door | null; roam: boolean } | null>(null)
   const pinch = usePinch(scene)
   const end = (e: PointerEvent<HTMLElement>) => {
     pinch.end(e)
     const d = at.current
     at.current = null
+    if (d?.on && !d.to) {
+      const now = e.type === 'pointerup' ? doorAt(e.clientX, e.clientY) : null
+      onHold(null)
+      // Let go on the part first pressed, the button's own click opens it.
+      if (d.roam && now && now !== d.on) onEnter(now)
+      return
+    }
     // A plain touch on the scene sends one ring of light out over the floor.
     if (d && !d.to && e.type === 'pointerup') scene.current?.ring()
     if (!d?.to) return
@@ -383,18 +530,23 @@ function useDrag(world: World, onWorld: (w: World) => void, scene: MutableRefObj
         at.current = null
         return
       }
-      if (e.pointerType !== 'mouse' && !(e.target as Element).closest('button, a')) at.current = { x: e.clientX, y: e.clientY, to: null, k: 0 }
+      const on = (e.target as Element).closest<HTMLElement>('.hs-door')?.dataset.door as Door | undefined
+      if (e.pointerType !== 'mouse' && (on || !(e.target as Element).closest('button, a'))) at.current = { x: e.clientX, y: e.clientY, to: null, k: 0, t: e.timeStamp, on: on ?? null, roam: false }
+      if (on && at.current) onHold(on)
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {
       if (pinch.move(e)) return
       const d = at.current
       if (!d) return
+      if (d.on && !d.to && e.timeStamp - d.t > 220) d.roam = true
+      if (d.roam) return onHold(doorAt(e.clientX, e.clientY))
       const dx = e.clientX - d.x
       if (!d.to && (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(e.clientY - d.y) * 1.4)) return
       if (!d.to) {
         const next = WORLDS[WORLDS.indexOf(world) + (dx < 0 ? 1 : -1)]
         if (!next) return void (at.current = null)
         d.to = next
+        if (d.on) onHold(null)
         e.currentTarget.setPointerCapture(e.pointerId)
       }
       const towards = WORLDS.indexOf(d.to) > WORLDS.indexOf(world) ? -dx : dx

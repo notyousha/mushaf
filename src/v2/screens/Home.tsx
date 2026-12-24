@@ -81,7 +81,7 @@ export function Home({
     <div className="h-wrap">
       <header className="h-top">
         <div className="h-brand">
-          <span className="h-mark" role="img" aria-label="Al Mau'iza" />
+          <button className="h-mark press" onClick={() => setWorld('mz')} aria-label="Al Mau'iza: Quran and Hifz" />
         </div>
         <div className="h-actions">
           <ThemeButton />
@@ -113,7 +113,7 @@ export function Home({
         )}
       </p>
 
-      <Sanctuary player={player} reciters={reciters} byId={byId} resume={resume} onResume={onResume} world={world} city={city} onWorld={setWorld} />
+      <Sanctuary player={player} reciters={reciters} byId={byId} resume={resume} onResume={onResume} world={world} city={city} onWorld={setWorld} onMap={() => setMap(true)} />
 
       {practice && !hidden.has('practice') && (
         <a className="h-practice press" href={`#/2/${practice.mode}/${practice.page}`}>

@@ -126,6 +126,45 @@ await open('haptic', 393, 852, 'light', {}, async (page, go, shot) => {
   }))
 })
 
+// Home on the mark: what each part turns into, the way to Makkah and back, and a press that opens the page it names.
+for (const [who, w, h, scheme] of [['mark-dark', 393, 852, 'dark'], ['mark-light', 393, 852, 'light'], ['mark-small', 360, 640, 'dark'], ['mark-wide', 1366, 768, 'dark']])
+  await open(who, w, h, scheme, {}, async (page, go, shot) => {
+    const door = (d) => page.locator(`.hs-door[data-door=${d}]`)
+    await door('rd').waitFor()
+    await wait(9000)
+    await shot('0')
+    console.log('LOOK', who, JSON.stringify(await page.evaluate(() => {
+      const r = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && [b.left, b.top, b.right, b.bottom].map(Math.round) }
+      return { wide: document.documentElement.scrollWidth - innerWidth, pick: r('.hs-toggle'), map: r('.hs-door[data-door=mp] span'), recite: r('.hs-door[data-door=rc] span'), go: r('.hs-go'), dock: r('.dock, nav[class*=dock]') }
+    })))
+    if (who !== 'mark-small') for (const d of ['rc', 'ex', 'hf', 'rd', 'mp']) {
+      await door(d).hover()
+      await wait(3500)
+      await shot(d)
+    }
+    await page.mouse.move(2, 2)
+    await page.click('.hs-toggle > button:nth-of-type(2)')
+    await wait(1200)
+    await shot('way')
+    await wait(7000)
+    await shot('makkah')
+    await page.click('.hs-toggle > button:nth-of-type(1)')
+    await wait(8000)
+    await page.click('button.hs-go')
+    await wait(1500)
+    await shot('journey')
+    await page.keyboard.press('Escape')
+    await wait(1200)
+    await go('#/2/library')
+    await go('#/2')
+    for (const [d, want] of [['rc', '#/2/recite/1'], ['ex', '#/2/challenge'], ['hf', '#/2/hifz/1'], ['rd', '#/2/mushaf/1']]) {
+      await door(d).click()
+      await wait(1500)
+      const got = await page.evaluate(() => location.hash)
+      console.log('LOOK', who, d, got.startsWith(want) ? 'opens' : 'WRONG', got)
+      await go('#/2', 2500)
+    }
+  })
 for (const [w, h, scheme] of [[1920, 945, 'light'], [1366, 768, 'dark']])
   await open(`${w}`, w, h, scheme, {}, async (page, go, shot) => {
     await wait(4000)

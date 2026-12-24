@@ -966,6 +966,89 @@ a:hover > .hr-arch img {
     margin-top: 28px;
   }
 }
+/* The mark: the names on its parts. The scene behind reaches 150px above the stage, and so do these. */
+.hs-doors {
+  position: absolute;
+  inset: -150px 0 0;
+  pointer-events: none;
+}
+.hs-door {
+  position: absolute;
+  display: grid;
+  place-items: end center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 1.0625rem/1.4 var(--font-ui);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hs-door:is([data-door='rc'], [data-door='ex']) {
+  place-items: start center;
+}
+.hs-door span {
+  text-shadow: 0 0 10px var(--ground), 0 0 10px var(--ground), 0 0 20px var(--ground);
+  transition: opacity 0.25s, color 0.2s, transform 0.35s var(--ease);
+}
+.hs-door:is([data-door='hf'], [data-door='rd']) span {
+  margin-bottom: 8px;
+  padding: 2px 13px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ground) 82%, transparent);
+  text-shadow: none;
+}
+.hs-doors[data-held] .hs-door span {
+  opacity: 0.5;
+}
+.hs-doors[data-held] .hs-door:is([data-door='hf'], [data-door='rd']) span {
+  opacity: 0;
+}
+.hs-doors[data-held] .hs-door.on:is([data-door='rc'], [data-door='ex'], [data-door='mp']) span {
+  opacity: 1;
+  color: var(--tint);
+  transform: scale(1.1);
+}
+.hs-door:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 4px;
+  border-radius: 20px;
+}
+/* The name in Arabic, from the logo's own drawing. */
+.hs-name {
+  width: 96px;
+  height: 40px;
+  background: url('/mauiza-arabic.webp') left center / contain no-repeat;
+}
+html[data-v2-theme='light'] .hs-name {
+  background-image: url('/mauiza-arabic-day.webp');
+}
+.hs-go {
+  min-height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--tint);
+  color: var(--on-tint);
+  font: 600 1rem/52px var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* While the mark itself stands on the screen, a phone's header does not repeat it. */
+.h-mark {
+  transition: opacity 0.4s;
+}
+@media (max-width: 899px) {
+  :has(> .hs[data-mark]) > .h-top .h-mark {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 /* The light over the mosque now, by its own prayer times. */
 .hs-sky {
   position: absolute;
@@ -1033,7 +1116,7 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   gap: 12px 22px;
 }
 .hs-toggle {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: auto repeat(3, 1fr);
   background: color-mix(in srgb, var(--raise-2) 92%, transparent);
 }
 .hs-toggle .lens-on {
