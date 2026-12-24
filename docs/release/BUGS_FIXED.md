@@ -62,3 +62,5 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | Control Centre and the lock screen showed the app's name and icon for the surah kept ready under Continue: it was told the surah only after play was pressed | owner's iPhone picture; to be seen again on the phone |
 | In the light theme the now-playing bar's words went white on pale glass over a dark picture | simulator picture light-tight (ios.yml) |
 | Recite could stand open and hear nothing, most likely straight after a recitation had played (cause read from the code, not yet seen on an iPhone) | tests/v2-faults.test.ts; iphone-offline.yml |
+| With no internet a surah's heading read "112 surah": its name font had not come | iphone-offline.yml, picture plane-60 |
+| iPhone app: a surah not saved, tapped with no internet, did nothing and said nothing: the reason was written only on the web bar | iphone-offline.yml "a surah never saved" |

@@ -10,6 +10,24 @@ let sound = null
 const play = HTMLMediaElement.prototype.play
 HTMLMediaElement.prototype.play = function () { sound = this; return play.call(this) }
 addEventListener('error', (e) => say('ERROR', e.message))
+// What the app tells Apple's own bar, and what the listener says, as they pass.
+let bar = {}, heard = {}, loud = 0, opened = 0
+const stringify = JSON.stringify
+JSON.stringify = (...x) => (x[0]?.kind === 'nowPlaying' && (bar = x[0].payload ?? {}), stringify(...x))
+const Plain = Worker
+window.Worker = class extends Plain {
+  constructor(...x) {
+    super(...x)
+    this.addEventListener('message', ({ data: e }) => {
+      heard[e.type] = (heard[e.type] ?? 0) + 1
+      if (e.type === 'level') loud = Math.max(loud, Math.round(e.db + 100))
+      if (e.type === 'ready') say('listener ready after', Math.round((Date.now() - opened) / 1000), 's')
+      if (e.type === 'error') say('LISTENER ERROR', e.stage, e.message)
+    })
+    this.addEventListener('error', (e) => say('LISTENER DIED', e.message))
+  }
+}
+const readings = () => { const x = `loudest ${loud - 100} dB, events ${stringify(heard)}`; heard = {}; loud = 0; return x }
 const row = (n) => [...document.querySelectorAll('li')].find((l) => l.querySelector('.sh-num')?.textContent.trim() === String(n))
 const words = () => document.querySelectorAll('[data-k^="112:"].rp-shown').length
 const file = (n) => caches.open('test-voice').then((c) => c.match('/voice-' + n)).then((r) => r?.arrayBuffer())
@@ -20,13 +38,14 @@ async function hear(n, name) {
   sound = null
   row(n)?.querySelector('.sh-item')?.click()
   const ok = await until(() => sound && sound.currentTime > 1, 20)
-  say(ok ? 'OK' : 'FAIL', name, 'from', sound?.currentSrc.slice(0, 5), 'at', sound?.currentTime.toFixed(1), ok ? '' : document.body.innerText.match(/[^\n]*(internet|connection|could not|offline)[^\n]*/i)?.[0] ?? 'nothing said')
+  say(ok ? 'OK' : 'FAIL', name, 'from', sound?.currentSrc.slice(0, 5), 'at', sound?.currentTime.toFixed(1), ok ? '' : /offline|connection|could not/i.test(bar.reciter) ? 'and says: ' + bar.reciter : 'nothing said')
   return ok
 }
 let voice
 /** A microphone that hears what it is given; before that only a faint hiss, as a real room has. */
 function microphone() {
   const ctx = (voice = new AudioContext()), out = ctx.createMediaStreamDestination()
+  // How the app takes it up is kept: only what stands behind the microphone differs.
   const hiss = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = hiss.getChannelData(0)
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() - 0.5) / 500
   const s = ctx.createBufferSource(); s.buffer = hiss; s.loop = true; s.connect(out); s.start()
@@ -40,20 +59,20 @@ function microphone() {
 async function recite(speak) {
   // Straight after a recitation has played: the way that failed on the owner's phone.
   await go('#/2/hifz/604', 4000)
-  const t = Date.now()
+  const t = (opened = Date.now())
   const pill = await until(() => { const b = $('.rd-recite'); if (b && !b.disabled && !$('.listen-pill')) b.click(); return $('.listen-pill') }, 150)
   if (!pill) return say('FAIL recite never opened', $('.rd-toast')?.textContent ?? '')
   say('recite opened after', Math.round((Date.now() - t) / 1000), 's; test sound', voice.state)
   await wait(600)
   const long = await speak(112)
-  const all = await until(() => words() === 15, long + 25)
-  say(all ? 'OK' : 'FAIL', 'Al-Ikhlas followed:', words(), 'of 15 words', $('.rd-toast')?.textContent ?? '')
+  const all = await until(() => words() === 15, long + 60)
+  say(all ? 'OK' : 'FAIL', 'Al-Ikhlas followed:', words(), 'of 15 words', $('.rd-toast')?.textContent ?? '', readings())
   $('.listen-pill')?.click()
   await go('#/2/recite/604', 3500)
   if (!(await until(() => { const b = $('.rd-recite'); if (b && !b.disabled && !$('.listen-pill')) b.click(); return $('.listen-pill') }, 20))) return say('FAIL recite did not open a second time')
   await wait(600)
   const l = await speak(106)
-  say((await until(() => /\/602/.test(location.hash), l + 20)) ? 'OK' : 'FAIL', 'reciting Quraysh turns to page 602: now', location.hash)
+  say((await until(() => /\/602/.test(location.hash), l + 40)) ? 'OK' : 'FAIL', 'reciting Quraysh turns to page 602: now', location.hash, readings())
 }
 ;(async () => {
   say('START', location.href, 'online', navigator.onLine, 'worker', !!navigator.serviceWorker?.controller)

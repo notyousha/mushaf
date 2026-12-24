@@ -1,7 +1,8 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Mark } from './ReadingPage'
 import { Cursor, sameBox, type Box } from './Cursor'
-import { drawnQf, familyOf, namesFont, paletteOf, readyQf, type Edition, type Drawn, type QfWord } from './qf'
+import { SuraName } from './SuraHead'
+import { drawnQf, familyOf, paletteOf, readyQf, type Edition, type Drawn, type QfWord } from './qf'
 import './reading.css'
 
 /** Read by screen readers, out of the line's flow so it never moves a word. */
@@ -207,11 +208,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
         if (r.kind === 'name')
           return (
             <div key={i} className={`qf-row rp-header qf-name${band ? '' : ' plain'}`}>
-              {/* The font's own drawings: the word surah, and this one's name. */}
-              <span style={{ fontFamily: `'${namesFont()}'` }} role="img" aria-label={`Surah ${r.surah}`}>
-                <i translate="no">surah</i>
-                <i translate="no">{String(r.surah).padStart(3, '0')}</i>
-              </span>
+              <SuraName n={r.surah} />
             </div>
           )
         if (r.kind === 'bismillah')
