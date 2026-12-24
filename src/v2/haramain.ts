@@ -3,7 +3,7 @@ import data from '../../data/haramain.json'
 import roster from '../../data/imams.json'
 import { addNames } from './words'
 import { surahMeta } from '../catalog/load'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 import type { Place } from '../catalog/mosques'
 import { WORKER, imamFile, makkahToday, prayerName, shiftDay, type Prayer } from './salah'
 
@@ -322,7 +322,7 @@ export type Known = Pick<Feed, 'recs' | 'weeks'>
 export function remember(feed: Feed) {
   try {
     const recs = (['mk', 'md'] as const).flatMap((c) => latestOf(feed, c) ?? [])
-    localStorage.setItem(LAST, JSON.stringify({ recs, weeks: feed.weeks }))
+    lsPut(LAST, JSON.stringify({ recs, weeks: feed.weeks }))
   } catch {
     // Full or private storage: the feed is only awaited, as before.
   }

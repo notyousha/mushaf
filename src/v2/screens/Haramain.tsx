@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNod
 import { quiet } from '../playTime'
 import { useSwipe } from '../swipe'
 import { yearRows } from '../../catalog/mosques'
-import { lsKey } from '../../storage/ns'
+import { lsKey, lsPut } from '../../storage/ns'
 import {
   CITY_NAME,
   CHANNEL,
@@ -61,7 +61,7 @@ export function useCity(initial?: City): [City, (c: City) => void] {
   return [
     city,
     (c) => {
-      localStorage.setItem(CITY_KEY, c)
+      lsPut(CITY_KEY, c)
       setCity(c)
     },
   ]
@@ -780,10 +780,10 @@ export function LivePage({ city }: { city: City }) {
   )
 }
 
-function Missing({ what }: { what: string }) {
+export function Missing({ what, to = '#/2/haramain' }: { what: string; to?: string }) {
   return (
     <div className="sh-pad">
-      <Back to="#/2/haramain" />
+      <Back to={to} />
       <p className="tm-empty">There is no {what} at this address.</p>
     </div>
   )

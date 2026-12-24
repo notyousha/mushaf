@@ -8,7 +8,7 @@ import type { Reciter } from '../../catalog/types'
 import { pageForKey } from '../../mushaf/data'
 import { loadTranslation } from '../../mushaf/translations'
 import { listDownloaded } from '../../db/audio'
-import { lsKey } from '../../storage/ns'
+import { lsKey, lsPut } from '../../storage/ns'
 import { useDownloads, useQueue, useSaved } from '../downloads'
 import { ArrowDown, SaveAll, SaveOne } from '../SaveAll'
 import { Glass } from '../glass'
@@ -26,7 +26,7 @@ const PHOTOS = lsKey('v2-photos')
 const photoListeners = new Set<() => void>()
 export const photosOn = () => localStorage.getItem(PHOTOS) !== 'off'
 export function setPhotos(on: boolean) {
-  localStorage.setItem(PHOTOS, on ? 'on' : 'off')
+  lsPut(PHOTOS, on ? 'on' : 'off')
   photoListeners.forEach((f) => f())
 }
 export const usePhotos = () =>
@@ -106,7 +106,7 @@ export const lastLibTab = (): LibTab => {
 // ——— Library: Makkah | Madinah | Studio ———
 
 export function LibraryHub({ tab, imam, people, byId }: { tab: LibTab; imam?: string; people: Person[]; byId: Map<string, Reciter> }) {
-  useEffect(() => localStorage.setItem(TAB_KEY, tab), [tab])
+  useEffect(() => lsPut(TAB_KEY, tab), [tab])
   return (
     <div className="sh-pad fd">
       <div className="fd-top">
@@ -226,7 +226,7 @@ export const readPlayed = (): string[] => {
     return []
   }
 }
-export const notePlayed = (id: string) => localStorage.setItem(PLAYED_KEY, JSON.stringify([id, ...readPlayed().filter((x) => x !== id)].slice(0, 12)))
+export const notePlayed = (id: string) => lsPut(PLAYED_KEY, JSON.stringify([id, ...readPlayed().filter((x) => x !== id)].slice(0, 12)))
 
 const FILTERS = [
   ['all', 'All'],
@@ -605,7 +605,7 @@ export function SearchAll({ people, onPlay }: { people: Person[]; onPlay: (surah
     const t = q.trim()
     if (!t) return
     const next = [t, ...readRecent().filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 6)
-    localStorage.setItem(RECENT_KEY, JSON.stringify(next))
+    lsPut(RECENT_KEY, JSON.stringify(next))
   }
   const s = r.surahs[0]?.surah
   const empty = q.trim() && !r.people.length && !r.ramadans.length && !r.surahs.length && !meaning.length && !pr.prayers.length && !pr.imams.length

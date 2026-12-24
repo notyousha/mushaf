@@ -11,6 +11,15 @@ export const IS_PREVIEW = NS !== 'mushaf'
 /** localStorage key: `mushaf:theme` in production, `mushaf-preview:theme` in the preview. */
 export const lsKey = (name: string, sep = ':'): string => NS + sep + name
 
+/** Remembers a choice. A full or blocked storage must never stop what the reader was doing, so the choice is only lost. */
+export function lsPut(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // Nothing to do: it holds until the app is closed.
+  }
+}
+
 /** Cache Storage names this build owns (Workbox runtime caches are prefixed in vite.config.ts). */
 export const ownsCache = (cacheName: string): boolean =>
   !IS_PREVIEW || cacheName.startsWith(NS + '-') || cacheName.includes(import.meta.env.BASE_URL)

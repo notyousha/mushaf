@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore, type RefObject } from 'react'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /**
  * The Haramain cards' photos shift a few pixels as the phone tilts. Off until
@@ -26,7 +26,7 @@ export async function setTilt(on: boolean): Promise<boolean> {
     const ask = (window.DeviceOrientationEvent as Askable | undefined)?.requestPermission
     if (ask && (await ask().catch(() => 'denied')) !== 'granted') return false
   }
-  localStorage.setItem(KEY, on ? 'on' : 'off')
+  lsPut(KEY, on ? 'on' : 'off')
   listeners.forEach((f) => f())
   return true
 }

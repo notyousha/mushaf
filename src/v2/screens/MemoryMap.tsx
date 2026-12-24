@@ -4,7 +4,7 @@ import { hijriLabel } from '../haramain'
 import { Sheet } from '../Sheet'
 
 const DAY = 86400e3
-const iso = (t: number) => new Date(t).toISOString().slice(0, 10)
+const iso = (t: number) => new Date(t).toLocaleDateString('en-CA')
 /** Hijri day of the month alone, for the calendar's cells. */
 const hDay = (t: number) => new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso(t)}T12:00:00Z`))
 

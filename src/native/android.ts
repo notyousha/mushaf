@@ -1,4 +1,4 @@
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /**
  * The Android app opens the site with `?android=2` (android/app/build.gradle): that release can do what a page cannot,
@@ -25,6 +25,6 @@ export const reminderAt = (): number | null => {
 export const reminderLink = (minute: number | null) => `intent://remind?at=${minute ?? -1}#Intent;scheme=almauiza;package=com.almauiza.quran;end`
 
 export function setReminder(minute: number | null) {
-  minute === null ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, String(minute))
+  minute === null ? localStorage.removeItem(KEY) : lsPut(KEY, String(minute))
   location.href = reminderLink(minute)
 }

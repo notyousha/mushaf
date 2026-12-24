@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { loadPosition, savePosition, type Position } from '../db/prefs'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /** The reader's first name, on this device only. */
 const NAME_KEY = lsKey('v2-name')
@@ -12,7 +12,7 @@ export const useMyName = () =>
   )
 export function setMyName(name: string) {
   const v = name.trim().slice(0, 40)
-  if (v) localStorage.setItem(NAME_KEY, v)
+  if (v) lsPut(NAME_KEY, v)
   else localStorage.removeItem(NAME_KEY)
   subs.forEach((f) => f())
 }

@@ -40,7 +40,7 @@ import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
 import { PlayerScreen } from './screens/PlayerScreen'
 import { SalahPage } from './screens/Salah'
-import { HaramainPeople, ImamPage, LivePage, MuadhinPage, cityOf, lastCity } from './screens/Haramain'
+import { HaramainPeople, ImamPage, LivePage, Missing, MuadhinPage, cityOf, lastCity } from './screens/Haramain'
 import type { City } from './haramain'
 import { isPrayer } from './salah'
 import type { Place } from '../catalog/mosques'
@@ -90,6 +90,13 @@ const pageOk = (n: number) => n >= 1 && n <= 604
 function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route {
   const [path, query = ''] = hash.replace(/^#\/2\/?/, '').split('?')
   const p = path.split('/')
+  const plain = (x: string) => {
+    try {
+      return decodeURIComponent(x)
+    } catch {
+      return x
+    }
+  }
   const n = Number(p[1])
   const isPlace = (x?: string): x is Place => x === 'makkah' || x === 'madinah'
   if (p[0] === 'library' && (isPlace(p[1]) || p[1] === 'studio'))
@@ -99,7 +106,7 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
     const q = new URLSearchParams(query)
     return { name: 'ramadan', place: p[1], year: Number(p[2]), imam: q.get('imam') ?? undefined, s: Number(q.get('s')) || undefined }
   }
-  if (p[0] === 'person' && p[1]) return { name: 'person', id: decodeURIComponent(p[1]) }
+  if (p[0] === 'person' && p[1]) return { name: 'person', id: plain(p[1]) }
   if (p[0] === 'library')
     return { name: 'library', surah: surahOk(n) ? n : fallbackSurah, place: p[2] === 'makkah' || p[2] === 'madinah' ? p[2] : undefined }
   if (p[0] === 'player') return { name: 'player' }
@@ -109,15 +116,15 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   if (p[0] === 'me') return { name: 'me' }
   if (p[0] === 'challenge') return { name: 'challenge' }
   if (p[0] === 'reciters') return { name: 'hub', tab: 'studio' }
-  if (p[0] === 'reciter' && p[1]) return { name: 'reciter', id: decodeURIComponent(p[1]) }
+  if (p[0] === 'reciter' && p[1]) return { name: 'reciter', id: plain(p[1]) }
   if (p[0] === 'surah' && surahOk(n)) return { name: 'surah', n }
   if (p[0] === 'search') return { name: 'search' }
   if (p[0] === 'salah') return { name: 'salah', date: /^\d{4}-\d{2}-\d{2}$/.test(p[1] ?? '') ? p[1] : undefined }
   if (p[0] === 'haramain' && (p[1] === 'imams' || p[1] === 'muadhins')) return { name: 'hrpeople', kind: p[1] }
   // Once a tab of its own; its Makkah and Madinah are Home's now.
   if (p[0] === 'haramain') return { name: 'home', open: cityOf(p[1]) ?? lastCity() }
-  if (p[0] === 'imam' && p[1]) return { name: 'imam', id: decodeURIComponent(p[1]) }
-  if (p[0] === 'muadhin' && p[1]) return { name: 'muadhin', id: decodeURIComponent(p[1]) }
+  if (p[0] === 'imam' && p[1]) return { name: 'imam', id: plain(p[1]) }
+  if (p[0] === 'muadhin' && p[1]) return { name: 'muadhin', id: plain(p[1]) }
   if (p[0] === 'live') return { name: 'live', city: cityOf(p[1]) ?? 'mk' }
   return { name: 'home' }
 }
@@ -209,7 +216,9 @@ function ShellInner() {
     sleepRef.current = s
     setSleepState(s)
   }
+  const loopRef = useRef(false)
   const setLoop = (on: boolean) => {
+    loopRef.current = on
     if (engine.current) engine.current.el.loop = on
     setLoopState(on)
   }
@@ -351,6 +360,8 @@ function ShellInner() {
     setAskedState(s)
     // What was fetched ahead may no longer be next.
     warmedNext.current = null
+    const c = current.current
+    if (c && engine.current) setNavAvailability(nextOf(c) !== null, engine.current.handlers)
   }, [])
   const nextOf = (c: Now) => askedRef.current[0] ?? neighbour(c.reciter, c.view.surah, 1)
   /** A surah has begun: it leaves the list, and another reciter's list means nothing here. */
@@ -467,6 +478,7 @@ function ShellInner() {
     const e = engine.current
     const c = current.current
     if (!e) return
+    if (mic.on) mic.stop()
     if (c && !e.isReady(c.reciter.id, c.view.surah)) void playRef.current(c.reciter, c.view.surah, place.current)
     else void e.play()
   }
@@ -478,7 +490,7 @@ function ShellInner() {
     const place = placeOf(reciter.id)
     const album = place ? `${PLACE_NAME[place]} · Ramadan ${yearOf(reciter.id)}` : (isPrayer(reciter.id) && reciter.mushafEn) || view.nameEn
     updateMetadata(view, artist, import.meta.env.BASE_URL, undefined, album)
-    setNavAvailability(neighbour(reciter, surah, 1) !== null, e.handlers)
+    setNavAvailability(nextOf({ reciter, view }) !== null, e.handlers)
     const art = await surahArtwork(view, place ? `SURAH ${surah} · RAMADAN ${yearOf(reciter.id)}` : `SURAH ${surah}`)
     // Only if this is still the track playing: a quick skip must not get the previous surah's art.
     if (art && current.current?.view === view) updateMetadata(view, artist, import.meta.env.BASE_URL, [{ src: art, sizes: '512x512', type: 'image/png' }], album)
@@ -487,6 +499,7 @@ function ShellInner() {
     const view = buildView(reciter, surahMeta).find((v) => v.surah === surah)
     if (!view || !view.released) return
     hushSounds()
+    if (mic.on) mic.stop()
     if (!isPrayer(reciter.id)) notePlayed(reciter.id)
     // A prayer takes the player: Continue offers the surah it interrupted, where it was left.
     else if (current.current && !isPrayer(current.current.reciter.id)) void loadPosition().then(setResume)
@@ -506,10 +519,12 @@ function ShellInner() {
       if (!r.superseded) setError(r.reason)
       return
     }
-    e.el.loop = loop
+    // The microphone was opened while it loaded: it would hear the reciter.
+    if (mic.on) return
+    e.el.loop = loopRef.current
     await e.play()
     void announce(e, reciter, view)
-  }, [loop])
+  }, [])
   const playRef = useRef(play)
   playRef.current = play
   // Warm the Continue card's surah: its metadata and first bytes arrive before the tap, so the tap only has to play.
@@ -654,6 +669,8 @@ function ShellInner() {
           <RamadanPage key={`${route.place}-${route.year}`} place={route.place} year={route.year} imam={route.imam} focus={route.s} people={people} byId={byId} player={player} />
         )}
         {route.name === 'person' && people.find((x) => x.id === route.id) && <PersonPageM person={people.find((x) => x.id === route.id)!} />}
+        {route.name === 'person' && people.length > 0 && !people.some((x) => x.id === route.id) && <Missing what="reciter" to="#/2/library" />}
+        {route.name === 'reciter' && reciters.length > 0 && !byId.has(route.id) && <Missing what="reciter" to="#/2/library/studio" />}
         {route.name === 'salah' && <SalahPage key={route.date ?? 'latest'} date={route.date} player={player} />}
         {route.name === 'hrpeople' && <HaramainPeople key={route.kind} kind={route.kind} />}
         {route.name === 'imam' && <ImamPage key={route.id} id={route.id} player={player} people={people} />}

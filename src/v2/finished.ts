@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 import { markToday } from './practice'
 
 /** Surahs listened to their end on this device. Each lights its star in the studio's sky. */
@@ -44,6 +44,6 @@ export function finish(n: number) {
   markToday()
   if (now.has(n)) return
   now = new Set([...now, n])
-  localStorage.setItem(KEY, JSON.stringify([...now].sort((a, b) => a - b)))
+  lsPut(KEY, JSON.stringify([...now].sort((a, b) => a - b)))
   subs.forEach((f) => f())
 }

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /** How the reader likes the page: shared by the Mushaf, Recite, Hifz, Exam and Settings. Kept on this device. */
 export type ReaderPrefs = {
@@ -83,7 +83,7 @@ let now = read()
 const subs = new Set<() => void>()
 export function setReader(p: Partial<ReaderPrefs>) {
   now = { ...now, ...p }
-  localStorage.setItem(KEY, JSON.stringify(now))
+  lsPut(KEY, JSON.stringify(now))
   subs.forEach((f) => f())
 }
 export const useReader = () =>

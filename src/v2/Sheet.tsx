@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useDialogFocus } from './dialogFocus'
 import { Glass } from './glass'
 
 const SHEET_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)' // iOS sheet curve, for the exit; entry uses --spring-sheet in CSS
@@ -14,6 +15,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
   const scrim = useRef<HTMLDivElement | null>(null)
   const drag = useRef<{ y0: number; last: number; t: number; v: number; dy: number; from: number } | null>(null)
   const closing = useRef(false)
+  useDialogFocus(el)
 
   const close = (from = 0, v = 0) => {
     if (closing.current) return
@@ -46,6 +48,7 @@ export function Sheet({ label, onClose, children }: { label: string; onClose: ()
         elRef={el}
         className="sh-sheet"
         role="dialog"
+        aria-modal="true"
         aria-label={label}
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => {

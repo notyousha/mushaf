@@ -1,3 +1,4 @@
+import { lsPut } from '../../storage/ns'
 import { ThemeButton } from '../ThemeButton'
 import { QuranPanels, Sanctuary, useWorld } from './Sanctuary'
 import { useEffect, useState } from 'react'
@@ -68,7 +69,7 @@ export function Home({
   const testMe = () => {
     const all = finishedPages()
     const p = all[Math.floor(Math.random() * all.length)]
-    localStorage.setItem(TEST_KEY, String(p))
+    lsPut(TEST_KEY, String(p))
     location.hash = `#/2/hifz/${p}`
   }
   const practice = (() => {

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 import { setSay } from './jsx'
 import table from './words.json'
 
@@ -20,7 +20,7 @@ let now: Lang2 = LANGS2.find((l) => l.code === (typeof localStorage === 'undefin
 const subs = new Set<() => void>()
 export function setLang(l: Lang2) {
   now = l
-  localStorage.setItem(KEY, l)
+  lsPut(KEY, l)
   speak()
   subs.forEach((f) => f())
 }

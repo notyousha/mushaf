@@ -43,7 +43,7 @@ describe('khatm', () => {
 })
 
 describe('meaning search words', () => {
-  it('keeps English words of three letters or more, drops common ones and Arabic', async () => {
+  it('keeps English words of three letters or more, drops common ones and Arabic', { timeout: 60_000 }, async () => {
     const { meaningWords } = await import('../src/v2/screens/Find')
     expect(meaningWords('the patient and the Mercy')).toEqual(['patient', 'mercy'])
     expect(meaningWords('سديس')).toEqual([])

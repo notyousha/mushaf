@@ -1,4 +1,4 @@
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /** The pages read lately, newest first, on this device only. */
 export type Recent = { page: number; at: number }
@@ -17,4 +17,4 @@ export function recentPages(): Recent[] {
     return []
   }
 }
-export const notePage = (page: number) => localStorage.setItem(KEY, JSON.stringify(visit(recentPages(), page, Date.now())))
+export const notePage = (page: number) => lsPut(KEY, JSON.stringify(visit(recentPages(), page, Date.now())))

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRecognizer, type Recognizer } from '../recite/client'
 import type { ReciteEvent } from '../recite/events'
-import { NS, lsKey } from '../storage/ns'
+import { NS, lsKey, lsPut } from '../storage/ns'
 import { quiet } from './playTime'
 import { pressSound } from './sounds'
 import { requestPersistence } from '../storage/quota'
@@ -15,7 +15,7 @@ export type Passage = { surah: number; fromAyah: number; toAyah: number }
 type Phase = 'idle' | 'loading' | 'ready' | 'listening' | 'error'
 
 /** Whether a reader is being listened to now: a new build waits for them. */
-export const mic = { on: false }
+export const mic = { on: false, stop: () => {} }
 
 /**
  * On-device recitation for the Recite and Hifz screens. The first tap
@@ -60,7 +60,7 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
         setPhase('loading')
       }
     } else if (e.type === 'ready') {
-      localStorage.setItem(READY_KEY, '1')
+      lsPut(READY_KEY, '1')
       setStored(true)
       // Ask the phone to keep the model: without this iOS may clear it, and the 48 MB download comes back.
       void requestPersistence()
@@ -108,6 +108,11 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       setError(e.stage === 'load' ? 'The recognition model could not load. Check the connection and try again.' : 'Listening stopped after an error. Tap to try again.')
       rec.current?.stop()
       setPhase(rec.current && e.stage === 'inference' ? 'ready' : 'error')
+      // What failed to start does not start again: the next tap makes a new one.
+      if (e.stage === 'load') {
+        rec.current?.dispose()
+        rec.current = null
+      }
     }
   }, [])
 
@@ -171,7 +176,18 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       // Or it would hear the reciter and credit the reader with it.
       quiet.now()
       try {
-        if ((await mine.start(passage)) && rec.current === mine) setPhase('listening')
+        if ((await mine.start(passage)) && rec.current === mine) {
+          setPhase('listening')
+          mic.on = true
+          mic.stop = () => {
+            mic.on = false
+            mine.stop()
+            levelEl.current?.style.setProperty('--lvl', '0')
+            setPhase((p) => (p === 'listening' ? 'ready' : p))
+          }
+          // A reciter that began while the phone was asking.
+          quiet.now()
+        }
       } catch (err) {
         setError(
           err instanceof DOMException && err.name === 'NotAllowedError'

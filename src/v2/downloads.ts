@@ -6,7 +6,7 @@ import { OutOfSpaceError } from '../download/chunked'
 import { DownloadQueue, type Job } from '../download/queue'
 import { loadSurahTimings } from '../mushaf/data'
 import { CatalogSource } from '../sources/CatalogSource'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 import { getQuota, requestPersistence } from '../storage/quota'
 
 /**
@@ -102,7 +102,7 @@ q.subscribe((s) => {
   const next = JSON.stringify(line)
   if (next !== known) {
     known = next
-    localStorage.setItem(KEY, next)
+    lsPut(KEY, next)
     void keepAwake()
   }
   ping()

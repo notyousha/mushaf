@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
+import { useDialogFocus } from '../dialogFocus'
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { GlassRange } from '../GlassRange'
 import { Lens, LensOn } from '../Lens'
@@ -96,6 +97,8 @@ export function Card({
   const glass = useGlassHue()
   const sheet = PAPERS.find((x) => x.id === paper)!
   const [sub, setSub] = useState<Sub | null>(null)
+  const box = useRef<HTMLDivElement | null>(null)
+  useDialogFocus(box, sub)
   const view = reader.view === 'verses' ? 'page' : reader.view
   // On the printed page the first step is the print itself, sized to the screen; past it the ayahs are set large.
   const steps = view === 'page' ? [0, ...VERSE_SIZES] : VERSE_SIZES
@@ -125,7 +128,7 @@ export function Card({
     </div>
   )
   return (
-    <div className={`rd-card2${closing ? ' closing' : ''}`} role="dialog" aria-label={t('Reading settings')} onAnimationEnd={(e) => closing && e.target === e.currentTarget && onGone()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <div ref={box} className={`rd-card2${closing ? ' closing' : ''}`} role="dialog" aria-label={t('Reading settings')} onAnimationEnd={(e) => closing && e.target === e.currentTarget && onGone()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       {sub === null && (
         <div className="rc-page" key="main">
           <div className="rc-top">

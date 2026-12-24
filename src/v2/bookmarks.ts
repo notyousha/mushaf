@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /**
  * Bookmarks: any number of pages, each with an optional note, newest first,
@@ -22,7 +22,7 @@ const read = (): Bookmark[] => {
   return old >= 1 && old <= 604 ? [{ page: old, note: '', at: 0 }] : []
 }
 const write = (list: Bookmark[]) => {
-  localStorage.setItem(KEY, JSON.stringify(list))
+  lsPut(KEY, JSON.stringify(list))
   listeners.forEach((f) => f())
 }
 

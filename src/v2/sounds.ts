@@ -1,4 +1,4 @@
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /**
  * The app's own sounds: a short tune of ours when the app opens (a file), and the rest made on the spot from sine waves
@@ -7,7 +7,7 @@ import { lsKey } from '../storage/ns'
  */
 const KEY = lsKey('v2-sounds')
 export const soundsOn = () => localStorage.getItem(KEY) !== 'off'
-export const setSounds = (on: boolean) => (on ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, 'off'))
+export const setSounds = (on: boolean) => (on ? localStorage.removeItem(KEY) : lsPut(KEY, 'off'))
 
 let ctx: AudioContext | null = null
 const context = () => (typeof AudioContext === 'undefined' ? null : (ctx ??= new AudioContext()))

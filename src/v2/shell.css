@@ -3182,6 +3182,10 @@ html[data-v2-theme='light'] .v2 .pl {
 .pl-art {
   view-transition-name: np-art;
 }
+/* One name, one picture: with both on the screen Safari gives up the whole movement. */
+.shell:has(.pl-art) .sh-mini-tile {
+  view-transition-name: none;
+}
 /* Listen, Round 8: studio reciters as arch portraits, filter chips, honest empty lines. */
 .fd-card .fd-av {
   aspect-ratio: 3 / 4;

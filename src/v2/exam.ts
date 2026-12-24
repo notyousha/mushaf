@@ -1,4 +1,4 @@
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 import type { VerseAyah } from './Verses'
 import type { Mark } from './ReadingPage'
 
@@ -11,6 +11,8 @@ export type Result = {
   missed: number
   tashkeel: number
   helped: number
+  /** Gone past without being heard clearly: neither right nor wrong. */
+  unclear?: number
   /** 0 to 100. */
   score: number
   /** Marked by the reader, not by the microphone. */
@@ -37,10 +39,12 @@ export function draw(pool: (VerseAyah & { page: number })[], count: number, foll
 }
 
 /** A word missed, wrong or shown costs the word; a slip in its tashkeel costs half. */
-export function markOf(q: Question, heard: ReadonlySet<string>, marks: Record<string, Mark>, helped: ReadonlySet<string>): Result {
+export function markOf(q: Question, heard: ReadonlySet<string>, marks: Record<string, Mark>, helped: ReadonlySet<string>, passed: string[] = []): Result {
   const keys = q.answer.flatMap((x) => x.w.map((w) => w[1]))
   const help = keys.filter((k) => helped.has(k)).length
-  const missed = keys.filter((k) => !helped.has(k) && (marks[k] === 'mistake' || !heard.has(k))).length
+  const missed = keys.filter((k) => !helped.has(k) && (marks[k] === 'mistake' || (!heard.has(k) && !passed.includes(k)))).length
+  const unclear = passed.filter((k) => !helped.has(k) && marks[k] !== 'mistake').length
+  const counted = keys.length - unclear
   const tashkeel = keys.filter((k) => !helped.has(k) && heard.has(k) && marks[k] === 'harakat').length
   return {
     ref: `${q.ask.s}:${q.ask.a}`,
@@ -49,7 +53,8 @@ export function markOf(q: Question, heard: ReadonlySet<string>, marks: Record<st
     missed,
     tashkeel,
     helped: help,
-    score: keys.length ? Math.round((100 * Math.max(0, keys.length - missed - help - tashkeel / 2)) / keys.length) : 0,
+    unclear,
+    score: counted ? Math.round((100 * Math.max(0, counted - missed - help - tashkeel / 2)) / counted) : 0,
   }
 }
 export const totalOf = (rs: Result[]) => (rs.length ? Math.round(rs.reduce((n, r) => n + r.score, 0) / rs.length) : 0)
@@ -65,4 +70,4 @@ export function examsTaken(): Exam[] {
     return []
   }
 }
-export const recordExam = (e: Exam) => localStorage.setItem(KEY, JSON.stringify([e, ...examsTaken()].slice(0, 100)))
+export const recordExam = (e: Exam) => lsPut(KEY, JSON.stringify([e, ...examsTaken()].slice(0, 100)))

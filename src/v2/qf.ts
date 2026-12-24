@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /**
  * The King Fahd Complex's printed page, drawn with the Quran Foundation's page fonts.
@@ -21,7 +21,7 @@ const SCRIPT_KEY = lsKey('v2-script')
 const listeners = new Set<() => void>()
 export const scriptNow = (): Script => (SCRIPTS.find((s) => s.id === localStorage.getItem(SCRIPT_KEY))?.id ?? 'kfgqpc')
 export function setScript(s: Script) {
-  localStorage.setItem(SCRIPT_KEY, s)
+  lsPut(SCRIPT_KEY, s)
   listeners.forEach((f) => f())
 }
 export const useScript = () =>

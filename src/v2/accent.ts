@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 const subs = new Set<() => void>()
 
@@ -27,7 +27,7 @@ const stain = () => {
 stain()
 export function setGlassHue(g: GlassHue) {
   hue = g
-  localStorage.setItem(GLASS_KEY, g)
+  lsPut(GLASS_KEY, g)
   stain()
   subs.forEach((f) => f())
 }

@@ -162,7 +162,14 @@ extension WebModel: WKScriptMessageHandler {
 }
 
 extension WebModel: WKNavigationDelegate {
-    // Keep every navigation inside the web view; nothing opens Safari.
+    /// The app's own pages stay here. A link to another site opens there: this view has no way back from it.
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
+        guard let url = action.request.url, action.navigationType == .linkActivated, action.targetFrame?.isMainFrame ?? true,
+              let home = webView.url?.host, let host = url.host, host != home
+        else { return decisionHandler(.allow) }
+        UIApplication.shared.open(url)
+        decisionHandler(.cancel)
+    }
 }
 
 extension WebModel: WKUIDelegate {

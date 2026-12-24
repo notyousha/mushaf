@@ -6,7 +6,7 @@ import { Picker } from '../reader/Picker'
 import { SuraHead } from '../SuraHead'
 import { WordsPage } from '../WordsPage'
 import { cloneElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
-import { lsKey } from '../../storage/ns'
+import { lsKey, lsPut } from '../../storage/ns'
 import { tintEdge, useTheme } from '../theme'
 import { useAwake } from '../awake'
 import type { Reciter } from '../../catalog/types'
@@ -32,7 +32,7 @@ import { juzOfPage } from '../../mushaf/divisions'
 import '../reader.css'
 import '../reader/bars.css'
 import { t, useLang } from '../words'
-import { usePlayTime } from '../playTime'
+import { playTime, usePlayTime } from '../playTime'
 import { wrongSound } from '../sounds'
 import { haptic, publishChrome } from '../../native/shell'
 
@@ -44,7 +44,7 @@ export const LAST_PRACTICE_KEY = lsKey('v2-last-practice')
 /** The last page opened to read, for Home's Continue reading. */
 export const LAST_READ_KEY = lsKey('v2-last-read')
 /** This session's recitation, page by page: words recited and mistakes, for the counts under the page. In memory only. */
-const SESSION = new Map<number, { words: number; mistakes: number }>()
+const SESSION = new Map<string, { words: number; mistakes: number }>()
 /** Pages finished this session, so a finished page is counted (and buzzes) once. */
 const FINISHED = new Set<number>()
 /** Ayahs already counted as slipped this session, so one bad recitation counts once, not once per word. */
@@ -158,7 +158,12 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     setTimings(null)
     if (rid) void loadSurahTimings(rid, playingSurah).then(setTimings, () => setTimings(null))
   }, [rid, playingSurah])
+  const resetRef = useRef(() => {})
   useEffect(() => setShown(new Set()), [page, mode])
+  // From memory starts with nothing said: what was read with the words in view is not it.
+  useEffect(() => {
+    if (mode === 'hifz') resetRef.current()
+  }, [mode])
 
   const lines = layout?.pages[page - 1] ?? null
   // Reading on a wide screen shows the open mushaf: the odd page on the right, the even page on the left.
@@ -285,12 +290,13 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     const i = verses?.findIndex(([n]) => n === a) ?? -1
     if (!verses || i < 0) return
     const from = verses[i][1][0]
-    const to = verses[i + 1]?.[1][0] ?? Infinity
     await player.play(r, s, from / 1000)
-    setRepeat({ ayah: ref, from, to, left: 1, stop: true })
+    // The last ayah ends a moment before the file does, or the next surah would begin.
+    setRepeat({ ayah: ref, from, to: verses[i + 1]?.[1][0] ?? playTime().d * 1000 - 250, left: 1, stop: true })
   }
   // Reciting and hifz: the voice moves the bubble, inside the passage declared from this page.
   const voice = useRecitation(mode !== 'read', (s, k) => movedTo.current(s, k))
+  resetRef.current = voice.resetHeard
   const movedTo = useRef<(s: number, k: string) => void>(() => {})
   // A page can hold several surahs (604 holds three). One is followed at a time: the first, the next once the
   // last word of one is heard, or the one whose word the reader taps in Recite.
@@ -349,9 +355,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   useEffect(() => {
     if (mode !== 'read') {
       noteMode(mode)
-      localStorage.setItem(LAST_PRACTICE_KEY, JSON.stringify({ mode, page }))
+      lsPut(LAST_PRACTICE_KEY, JSON.stringify({ mode, page }))
     }
-    else localStorage.setItem(LAST_READ_KEY, String(page))
+    else lsPut(LAST_READ_KEY, String(page))
   }, [mode, page])
   // The card leaves the way it came: the last one stays a moment, frozen, while it slides down.
   const lastCard = useRef<ReactElement | null>(null)
@@ -587,9 +593,10 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const recited = keys.filter((k) => voice.heard.has(k) || marks[k] === 'mistake' || marks[k] === 'harakat').length
   useEffect(() => {
     if (mode === 'read') return
-    if (recited) SESSION.set(page, { words: recited, mistakes: slipped.length })
+    if (recited) SESSION.set(`${mode}:${page}`, { words: recited, mistakes: slipped.length })
   }, [mode, page, recited, slipped.length])
-  const others = [...SESSION].filter(([p]) => p !== page).map(([, v]) => v)
+  // Read with the words in view, or from memory: two different sessions.
+  const others = [...SESSION].filter(([p]) => p.startsWith(`${mode}:`) && p !== `${mode}:${page}`).map(([, v]) => v)
   const pages = others.length + (recited ? 1 : 0)
   const totalMistakes = others.reduce((a, v) => a + v.mistakes, 0) + slipped.length
   const totalWords = others.reduce((a, v) => a + v.words, 0) + recited
@@ -601,24 +608,36 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   useEffect(() => {
     if (!done || FINISHED.has(page)) return
     FINISHED.add(page)
-    recordFinished(page, slipped.length === 0)
+    // Only what was recited from memory says anything about memory.
+    recordFinished(page, mode === 'hifz' ? slipped.length === 0 : undefined)
     setGlow(Date.now())
     // Apple's success for a clean page, a warning otherwise. The native app plays it on iPhone too.
     haptic(slipped.length ? 'warning' : 'success')
     const s = readStreak()
     const now = slipped.length ? 0 : s.now + 1
     const next = { now, best: Math.max(s.best, now) }
-    localStorage.setItem(STREAK_KEY, JSON.stringify(next))
+    lsPut(STREAK_KEY, JSON.stringify(next))
     setStreak(next)
   }, [done, page, slipped.length])
+  // An ayah goes among the weakest when its page is left, by what still stands: a slip taken back or undone leaves nothing.
+  const standing = useRef<string[]>([])
+  useEffect(() => void (standing.current = slipped), [slipped.join()])
   useEffect(() => {
-    for (const k of slipped) {
-      const ref = k.split(':').slice(0, 2).join(':')
-      if (SLIPPED.has(ref)) continue
-      SLIPPED.add(ref)
-      recordSlip(ref, page)
+    const keep = () => {
+      for (const k of standing.current) {
+        const ref = k.split(':').slice(0, 2).join(':')
+        if (SLIPPED.has(ref)) continue
+        SLIPPED.add(ref)
+        recordSlip(ref, page)
+      }
     }
-  }, [slipped.join(), page])
+    const hidden = () => document.hidden && keep()
+    document.addEventListener('visibilitychange', hidden)
+    return () => {
+      document.removeEventListener('visibilitychange', hidden)
+      keep()
+    }
+  }, [page, mode])
   // A new slip while reciting is heard and felt as well as seen: a moment later, so one taken back at once stays silent.
   const slipCount = slipped.length
   const sounded = useRef(0)
@@ -710,7 +729,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     setUndone(new Set())
     setWhy(null)
     voice.resetHeard()
-    SESSION.delete(page)
+    SESSION.delete(`${mode}:${page}`)
     FINISHED.delete(page)
     setTestFrom(null)
     setSummary(false)
@@ -1148,14 +1167,14 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           paper={paper}
           auto={auto}
           setPaper={(p) => {
-            localStorage.setItem(PAPER_KEY, p)
+            lsPut(PAPER_KEY, p)
             setAuto(p === 'auto')
             if (p !== 'auto') setPaper(p)
           }}
           meaning={meaning}
           colours={colours}
           setColours={(on) => {
-            localStorage.setItem(COLOURS_KEY, on ? '1' : '0')
+            lsPut(COLOURS_KEY, on ? '1' : '0')
             setColours(on)
           }}
           hifz={mode === 'hifz'}

@@ -9,7 +9,7 @@ import type { Position } from '../../db/prefs'
 import { juzOfPage, surahOfPage, surahPage } from '../../mushaf/divisions'
 import { useBookmarks } from '../bookmarks'
 import { HOME_RECITERS } from '../../catalog/home'
-import { lsKey } from '../../storage/ns'
+import { lsKey, lsPut } from '../../storage/ns'
 import {
   CITY_NAME,
   CITY_PLACE,
@@ -141,7 +141,7 @@ export function Sanctuary({
   const finished = useFinished()
   const nextScene = () => {
     const s = SCENES[(SCENES.indexOf(studioScene) + 1) % SCENES.length]
-    localStorage.setItem(SCENE_KEY, s.id)
+    lsPut(SCENE_KEY, s.id)
     haptic('light')
     setStudioScene(s)
   }

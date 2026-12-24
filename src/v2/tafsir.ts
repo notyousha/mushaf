@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 import type { Lang2 } from './words'
 
 /**
@@ -27,7 +27,7 @@ export const creditOf = (x: Tafsir) => (x.enc ? 'QuranEnc.com' : 'Quran Foundati
 const KEY = lsKey('v2-tafsir')
 const subs = new Set<() => void>()
 export function setTafsir(id: string) {
-  localStorage.setItem(KEY, id)
+  lsPut(KEY, id)
   subs.forEach((f) => f())
 }
 /** The reader's choice, or the first in the app's language. */

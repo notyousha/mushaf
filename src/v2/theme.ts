@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /**
  * The 2.0 theme: Auto (the phone's setting), Light ("Mushaf paper") or Dark (night).
@@ -133,7 +133,7 @@ export function setThemePref(p: ThemePref) {
   apply(() => {
     pref = p
     if (p === 'auto') localStorage.removeItem(KEY)
-    else localStorage.setItem(KEY, p)
+    else lsPut(KEY, p)
   })
 }
 

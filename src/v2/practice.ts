@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /**
  * The reader's practice record, kept on this device only: pages finished
@@ -43,7 +43,7 @@ export function activeDays(): string[] {
 export function markToday() {
   const days = read<string[]>(DAYS_KEY, [])
   if (days.includes(today())) return
-  localStorage.setItem(DAYS_KEY, JSON.stringify([...days, today()].slice(-800)))
+  lsPut(DAYS_KEY, JSON.stringify([...days, today()].slice(-800)))
   changed()
 }
 const before = (day: string, n: number) => {
@@ -90,16 +90,14 @@ export const duePages = (now = Date.now()): number[] =>
     .sort((a, b) => a[1].at - b[1].at)
     .map(([p]) => Number(p))
 
-/** A page recited to its last word. */
-export function recordFinished(page: number, clean = false) {
+/** A page recited to its last word; `clean` only when it was from memory. */
+export function recordFinished(page: number, clean?: boolean) {
   markToday()
-  const mem = pageMemory()
-  mem[page] = { at: Date.now(), clean }
-  localStorage.setItem(MEMORY_KEY, JSON.stringify(mem))
+  if (clean !== undefined) lsPut(MEMORY_KEY, JSON.stringify({ ...pageMemory(), [page]: { at: Date.now(), clean } }))
   const all = finishedPages()
-  if (!all.includes(page)) localStorage.setItem(FINISHED_KEY, JSON.stringify([...all, page]))
+  if (!all.includes(page)) lsPut(FINISHED_KEY, JSON.stringify([...all, page]))
   const t = todayPages()
-  if (!t.includes(page)) localStorage.setItem(TODAY_KEY, JSON.stringify({ date: today(), pages: [...t, page] }))
+  if (!t.includes(page)) lsPut(TODAY_KEY, JSON.stringify({ date: today(), pages: [...t, page] }))
   changed()
 }
 
@@ -113,13 +111,13 @@ export const weakAyahs = (): Weak[] =>
 export function recordSlip(ref: string, page: number) {
   const all = read<Record<string, { n: number; page: number }>>(WEAK_KEY, {})
   all[ref] = { n: (all[ref]?.n ?? 0) + 1, page }
-  localStorage.setItem(WEAK_KEY, JSON.stringify(all))
+  lsPut(WEAK_KEY, JSON.stringify(all))
   changed()
 }
 export function forgetWeak(ref: string) {
   const all = read<Record<string, { n: number; page: number }>>(WEAK_KEY, {})
   delete all[ref]
-  localStorage.setItem(WEAK_KEY, JSON.stringify(all))
+  lsPut(WEAK_KEY, JSON.stringify(all))
   changed()
 }
 
@@ -132,7 +130,7 @@ export const khatm = (): number => Number(localStorage.getItem(KHATM_KEY)) || 0
 export function readInOrder(page: number) {
   const k = khatm()
   if (k === 0 ? page !== 1 : page <= k || page > k + 2) return
-  localStorage.setItem(KHATM_KEY, String(page))
+  lsPut(KHATM_KEY, String(page))
   markToday()
   changed()
 }
@@ -143,7 +141,7 @@ export function resetKhatm() {
 
 export const dailyGoal = (): number => Number(localStorage.getItem(GOAL_KEY)) || 0
 export function setDailyGoal(n: number) {
-  localStorage.setItem(GOAL_KEY, String(n))
+  lsPut(GOAL_KEY, String(n))
   changed()
 }
 

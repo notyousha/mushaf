@@ -1,3 +1,4 @@
+import { lsPut } from '../../storage/ns'
 import { SizeRange } from '../GlassRange'
 import { useState } from 'react'
 import { haptic, hapticsOn, setHaptics } from '../../native/shell'
@@ -65,7 +66,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
   const [feel, setFeel] = useState(hapticsOn)
   const [paper, setPaper] = useState(() => localStorage.getItem(PAPER_KEY) ?? 'auto')
   const pickPaper = (id: string) => {
-    localStorage.setItem(PAPER_KEY, id)
+    lsPut(PAPER_KEY, id)
     setPaper(id)
   }
   return (

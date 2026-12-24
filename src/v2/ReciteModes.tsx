@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { t } from './words'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /** Reading, reciting, reciting from memory and being tested: one control, in the same place on each. */
 export type ReciteMode = 'recite' | 'hifz' | 'challenge'
@@ -14,7 +14,7 @@ export const reciteHref = (page: number) => {
 }
 
 /** Remembers the mode, for the dock's Recite tab. */
-export const noteMode = (m: ReciteMode) => localStorage.setItem(KEY, m)
+export const noteMode = (m: ReciteMode) => lsPut(KEY, m)
 
 const LABEL = { mushaf: 'Read', recite: 'Recite', hifz: 'Hifz', challenge: 'Exam' } as const
 

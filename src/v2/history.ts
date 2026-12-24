@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /** What has been listened to on this device: surahs left half heard, surahs heard to their end, and by whom. */
 export type Kept = { r: string; s: number; t: number; d: number; at: number }
@@ -18,7 +18,7 @@ let now: State = (() => {
 const subs = new Set<() => void>()
 const save = (s: State) => {
   now = s
-  localStorage.setItem(KEY, JSON.stringify(s))
+  lsPut(KEY, JSON.stringify(s))
   subs.forEach((f) => f())
 }
 

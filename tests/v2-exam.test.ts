@@ -25,6 +25,8 @@ describe('the exam', () => {
     const r = markOf(q, heard, { [k(2)]: 'mistake', [k(3)]: 'harakat' }, new Set([k(9)]))
     expect(r).toMatchObject({ words: 10, missed: 2, tashkeel: 1, helped: 1, score: 65 })
     expect(markOf(q, new Set([...heard, k(9), k(10)]), {}, new Set()).score).toBe(100)
+    // Gone past unheard: left out, not called wrong.
+    expect(markOf(q, new Set([...heard, k(10)]), {}, new Set(), [k(9)])).toMatchObject({ missed: 0, unclear: 1, score: 100 })
     expect(totalOf([r, { ...r, score: 100 }])).toBe(83)
   })
 })

@@ -29,3 +29,10 @@ are mended, and the next round begins. Until nothing is blocked, slow or in erro
 - [ ] iPhone: Apple's own Liquid Glass, not the web imitation: the bottom bar, the Makkah/Madinah/Studio/Al Mau'iza pill, the
   theme, search and settings pill, the Mushaf's bars and buttons, surah selection, sliders. Apple's own motion and haptics.
 - [ ] Vibration on both.
+
+## Added by the owner, 23 December, late
+
+- [ ] Done within about twelve hours, without questions; carry on by itself after a pause.
+- [ ] No Mac: the iPhone app is built and sent through free tools (GitHub's Mac runners, or xtool). Both developer accounts exist.
+- [ ] Real Apple Liquid Glass comes from the native shell (`ios/`), never from a web imitation.
+- [ ] After sign-in and cloud saving are added, the whole test pass runs again (every button, every device, graded testers), not only the ten rounds before it.

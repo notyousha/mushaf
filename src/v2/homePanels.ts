@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /** Home's panels, each of which a reader may put away in Settings. */
 export const PANELS = [
@@ -24,7 +24,7 @@ export function showPanel(id: Panel, on: boolean) {
   if (on) h.delete(id)
   else h.add(id)
   hidden = h
-  localStorage.setItem(KEY, JSON.stringify([...h]))
+  lsPut(KEY, JSON.stringify([...h]))
   subs.forEach((f) => f())
 }
 export const useHiddenPanels = () =>

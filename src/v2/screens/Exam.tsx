@@ -14,7 +14,7 @@ import { t } from '../words'
 import { wrongSound } from '../sounds'
 import { useRecitation } from '../useRecitation'
 import { Verses, versesOf, type VerseAyah } from '../Verses'
-import { voiceMarks } from '../voiceMarks'
+import { passedOver, voiceMarks } from '../voiceMarks'
 import { meta } from './common'
 import '../reader.css'
 import '../exam.css'
@@ -101,7 +101,7 @@ export function Exam({ surah }: { surah: number }) {
     haptic(r.score >= 90 ? 'success' : 'warning')
     for (const x of q?.answer ?? []) if (x.w.some(([, k]) => marks[k] === 'mistake' || marks[k] === 'harakat')) recordSlip(`${x.s}:${x.a}`, q!.page)
   }
-  const finish = () => q && !marked && settle(markOf(q, voice.heard, marks, helped))
+  const finish = () => q && !marked && settle(markOf(q, voice.heard, marks, helped, passedOver(answer, voice.heard)))
   // The last word was heard: a moment for its marks to settle, then the score.
   const ended = !!q && !marked && answer.length > 0 && voice.heard.has(answer[answer.length - 1])
   const finishRef = useRef(finish)
@@ -139,7 +139,7 @@ export function Exam({ surah }: { surah: number }) {
   const possible = useMemo(() => pool.filter((x, i) => pool[i + 1]?.s === x.s && pool[i + 1].a === x.a + 1).length, [pool])
   const past = examsTaken()
   const say = (r: Result) =>
-    [r.missed && `${r.missed} missed or wrong`, r.tashkeel && `${r.tashkeel} tashkeel`, r.helped && `${r.helped} shown`].filter(Boolean).join(', ') || (r.self ? 'By your own mark' : t('Every word right'))
+    [r.missed && `${r.missed} missed or wrong`, r.tashkeel && `${r.tashkeel} tashkeel`, r.helped && `${r.helped} shown`, r.unclear && `${r.unclear} not heard clearly`].filter(Boolean).join(', ') || (r.self ? 'By your own mark' : t('Every word right'))
 
   return (
     <div className="ex">

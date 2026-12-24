@@ -1,4 +1,4 @@
-import { lsKey } from '../storage/ns'
+import { lsKey, lsPut } from '../storage/ns'
 
 /**
  * Talking to a native shell, when there is one.
@@ -111,7 +111,7 @@ const PATTERN: Record<Haptic, number | number[]> = {
 
 const OFF_KEY = lsKey('v2-haptics')
 export const hapticsOn = () => localStorage.getItem(OFF_KEY) !== 'off'
-export const setHaptics = (on: boolean) => (on ? localStorage.removeItem(OFF_KEY) : localStorage.setItem(OFF_KEY, 'off'))
+export const setHaptics = (on: boolean) => (on ? localStorage.removeItem(OFF_KEY) : lsPut(OFF_KEY, 'off'))
 
 let tick: HTMLLabelElement | null = null
 let last = -Infinity

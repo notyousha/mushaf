@@ -1,3 +1,4 @@
+import { useDialogFocus } from '../dialogFocus'
 import { warmPage } from '../qf'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { haptic } from '../../native/shell'
@@ -46,6 +47,8 @@ export function Picker({ page, ink, bg, dim, marked, closing, onMark, onList, on
     if (el) el.scrollLeft = -here * STEP
   }, [by])
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
+  const box = useRef<HTMLDivElement | null>(null)
+  useDialogFocus(box)
   const now = stops[Math.min(at, stops.length - 1)]
   // The page the row rests on is fetched while it is looked at, so choosing it turns to it at once.
   useEffect(() => {
@@ -53,7 +56,7 @@ export function Picker({ page, ink, bg, dim, marked, closing, onMark, onList, on
     return () => clearTimeout(id)
   }, [now.page])
   return (
-    <div className={`rd-pick${closing ? ' closing' : ''}`} role="dialog" aria-label={t('Go to')} onAnimationEnd={(e) => closing && e.target === e.currentTarget && onGone()} onKeyDown={(e) => e.key === 'Escape' && onGo(page)} onClick={(e) => e.target === e.currentTarget && onGo(page)}>
+    <div ref={box} className={`rd-pick${closing ? ' closing' : ''}`} role="dialog" aria-label={t('Go to')} onAnimationEnd={(e) => closing && e.target === e.currentTarget && onGone()} onKeyDown={(e) => e.key === 'Escape' && onGo(page)} onClick={(e) => e.target === e.currentTarget && onGo(page)}>
       <div className="rd-pick-head">
         <div>
           <h2>{by === 'surah' ? now.label : meta(surahOfPage(now.page)).nameEn}</h2>
