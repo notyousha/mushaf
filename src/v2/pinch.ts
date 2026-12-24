@@ -64,7 +64,7 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
     const still = () => {
       glide?.cancel()
       glide = null
-      Object.assign(el.style, { transform: '', willChange: '', transformOrigin: '' })
+      Object.assign(el.style, { transform: '', willChange: '', transformOrigin: '', maskImage: '' })
     }
     /** Every word on the screen: its middle and its width. */
     const places = () => {
@@ -180,6 +180,8 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       word = find(x, y)
       const box = el.getBoundingClientRect()
       if (!calm.matches) Object.assign(el.style, { willChange: 'transform', transformOrigin: `${x - box.left}px ${y - box.top}px` })
+      // Made smaller, the long page shows where it is cut off: softly.
+      if (!calm.matches && readerNow().view !== 'page') el.style.maskImage = 'linear-gradient(transparent, #000 12%, #000 88%, transparent)'
       if (at !== 1) stretch()
       // On what was touched, not on the page: a word taken away by the new size still gets its finger's events.
       held = [...new Set([a.target, b.target])]
