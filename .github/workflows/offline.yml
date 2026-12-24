@@ -20,7 +20,10 @@ jobs:
         include:
           - { part: first five, cycles: 5, pages: 0 }
           - { part: second five, cycles: 5, pages: 0 }
-          - { part: every page, cycles: 0, pages: 1 }
+          - { part: 'an exam, pages 1 to 151', cycles: 0, pages: 1 }
+          - { part: pages 152 to 302, cycles: 0, pages: 2 }
+          - { part: pages 303 to 453, cycles: 0, pages: 3 }
+          - { part: pages 454 to 604, cycles: 0, pages: 4 }
     name: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4

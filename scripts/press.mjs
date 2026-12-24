@@ -103,7 +103,9 @@ for (const screen of SCREENS) {
     let same = true
     for (const c of controls) {
       if (Date.now() - t0 > 240_000) { note(screen, c, 'not reached: out of time from here on'); break }
-      if (!same) await open(true)
+      // "See the welcome again" was pressed: it stands over everything until it is closed.
+      if (await page.locator('.wl-skip').count()) await open(true)
+      else if (!same) await open(true)
       const el = page.locator(CONTROL).nth(c.i)
       // The screen may have settled differently: only press what is still the same control.
       const still = await el.evaluate((e, l) => (e.getAttribute('aria-label') || e.textContent || e.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 60) === l, c.label).catch(() => false)

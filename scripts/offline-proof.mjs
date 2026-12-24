@@ -9,7 +9,9 @@ import { extname, join, resolve } from 'node:path'
 const BASE = '/mushaf-preview/'
 // Split over machines: some take the recitations, one takes the pages.
 const CYCLES = Number(process.env.CYCLES ?? 10)
-const PAGES = process.env.PAGES !== '0'
+/** Which quarter of the pages, 1 to 4; 0 for none. One tab at a time: a browser holds back the ones it does not show. */
+const QUARTER = Number(process.env.PAGES ?? 1)
+const PAGES = QUARTER > 0
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webp': 'image/webp', '.mp3': 'audio/mpeg' }
 const server = createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname)
@@ -125,20 +127,42 @@ for (let i = 1; i <= CYCLES; i++) {
   await ctx.close()
 }
 
-// 5. All 604 pages with no internet, against the app's own text.
+// 5. A Hifz exam with no internet: a question on al-Ikhlas, answered by voice and marked.
+if (QUARTER === 1) {
+  ctx = await launch(true)
+  page = ctx.pages()[0] ?? (await ctx.newPage())
+  try {
+    await page.goto(origin + '#/2/challenge')
+    await page.locator('.ex-opts [role="radio"]').first().click()
+    await page.locator('.ex-select').selectOption('112')
+    for (const g of ['ex-count', 'ex-follow']) await page.locator(`[aria-labelledby="${g}"] [role="radio"]`).first().click()
+    await page.locator('.rd-main').click()
+    await until(page, () => document.querySelector('.listen-pill') && !document.querySelector('.listen-pill.busy') && !/ready…/.test(document.querySelector('.rd-foot')?.textContent ?? '…'), 60000, 'the exam listens')
+    await page.locator('.listen-pill').click()
+    const said = await until(page, () => document.querySelector('.ex-score[role="status"]')?.textContent, 60000, 'the answer is marked')
+    say(true, `offline: a Hifz exam question asked, heard and marked (${said.slice(0, 90)})`)
+  } catch (e) {
+    say(false, `offline exam: ${String(e).split('\n')[0]}`)
+  }
+  await page.screenshot({ path: `${out}/exam.png` }).catch(() => {})
+  await ctx.close()
+}
+
+// 6. All 604 pages with no internet, against the app's own text.
 if (PAGES) {
 ctx = await launch(true)
 const layout = JSON.parse(readFileSync('data/mushaf-layout.json', 'utf8')).pages
 const wrongPages = []
-const tabs = await Promise.all([0, 1, 2, 3].map(() => ctx.newPage()))
+const tab = ctx.pages()[0] ?? (await ctx.newPage())
+let checked = 0
 const from = Date.now()
-await Promise.all(tabs.map(async (tab, at) => {
-  await tab.goto(origin + `#/2/mushaf/${at + 1}`)
-  for (let n = at + 1; n <= 604; n += 4) {
+await tab.goto(origin + `#/2/mushaf/${(QUARTER - 1) * 151 + 1}`)
+  for (let n = (QUARTER - 1) * 151 + 1; n <= QUARTER * 151 && wrongPages.length < 8; n++) {
+    checked++
     const want = layout[n - 1].flatMap((l) => l.w.map((w) => [w[1], w[0]])).filter(([k]) => k)
     await tab.evaluate((x) => { location.hash = `#/2/mushaf/${x}` }, n)
     let miss = null
-    for (let k = 0; k < 100; k++) {
+    for (let k = 0; k < 60; k++) {
       miss = await tab.evaluate((want) => {
         const el = new Map([...document.querySelectorAll('.rd-page [data-k]')].map((e) => [e.dataset.k, e.textContent]))
         const m = want.filter(([k, w]) => (el.get(k) ?? '').replace(/\s/g, '') !== w.replace(/\s/g, ''))
@@ -149,10 +173,9 @@ await Promise.all(tabs.map(async (tab, at) => {
     }
     if (miss) wrongPages.push({ page: n, ...miss })
   }
-}))
-report.pages = { checked: 604, wrong: wrongPages.length, list: wrongPages.slice(0, 20), seconds: Math.round((Date.now() - from) / 1000) }
-say(!wrongPages.length, `offline: 604 pages opened, ${604 - wrongPages.length} the same as the app's text word for word (${report.pages.seconds} s)${wrongPages.length ? ' ' + JSON.stringify(wrongPages.slice(0, 3)) : ''}`)
-await tabs[0].screenshot({ path: `${out}/page.png` })
+report.pages = { checked, wrong: wrongPages.length, list: wrongPages.slice(0, 20), seconds: Math.round((Date.now() - from) / 1000) }
+say(!wrongPages.length, `offline: pages ${(QUARTER - 1) * 151 + 1} on, ${checked} opened, ${checked - wrongPages.length} the same as the app's text word for word (${report.pages.seconds} s)${wrongPages.length ? ' ' + JSON.stringify(wrongPages.slice(0, 3)) : ''}`)
+await tab.screenshot({ path: `${out}/page.png` })
 await ctx.close()
 }
 writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 1))

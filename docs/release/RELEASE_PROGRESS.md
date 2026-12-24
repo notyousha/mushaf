@@ -22,7 +22,7 @@ Branch `rebuild`. Restore point before this cycle: tag `before-final-cycle` (8ca
 | 13 | Quran accuracy | Look-alike ayahs: 14 passages by four reciters, no word missed after the first ayah; a few false vowel marks on Al-Husary |
 | 14 | Haramain audit | 16 surahs added earlier; report to write |
 | 15 | Break it on purpose | Six kinds: offline, server faults, full phone, no microphone, closed half way, hurried. Two real faults found and fixed |
-| 16 | Performance | Measured against the start of this cycle: equal or faster everywhere but search (28 to 66 ms slower on a slowed phone); memory flat over 30 rounds of the tabs |
+| 16 | Performance | Six versions timed on one machine: no real change since the start of the cycle (an earlier "faster" was two different machines). Listening costs less than half the computing. Screens that miss their target are held by drawing without a graphics chip; needs a real phone |
 | 17 | Security | Secret scan clean; nothing known against what ships (`npm audit --omit=dev`: 0) |
 | 18, 19 | Ten graded cycles | To write up from the runs, with an independent review |
 | 20 | Accounts, cloud saving | Blocked: no backend exists, and making one needs the owner's account |
