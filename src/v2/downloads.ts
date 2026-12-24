@@ -1,3 +1,4 @@
+import { saveTrouble } from './trouble'
 import { useEffect, useState } from 'react'
 import type { Reciter } from '../catalog/types'
 import { deleteAudio, listDownloaded, type SavedEntry } from '../db/audio'
@@ -246,6 +247,6 @@ export function useDownload(reciterId: string, surah: number): Dl {
   const s = q.state()
   if (s.active.includes(key) || s.pending.includes(key)) return { kind: 'loading', p: s.progress[key] ?? 0 }
   if (full.has(key)) return { kind: 'failed', err: 'Not enough space on this device.' }
-  if (s.failed[key]) return { kind: 'failed', err: `Could not save it: ${s.failed[key]}` }
+  if (s.failed[key]) return { kind: 'failed', err: saveTrouble() }
   return saved === null ? { kind: 'checking' } : saved ? { kind: 'saved' } : { kind: 'idle' }
 }

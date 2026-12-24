@@ -1,3 +1,4 @@
+import { t } from '../words'
 import { ScrubLens } from '../Lens'
 import { playTime, usePlayTime } from '../playTime'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
@@ -507,10 +508,10 @@ function SaveButton({ now }: { now: Now }) {
   const dl = useDownload(id, n)
   const entry = now.reciter.surahs.find((x) => x.surah === n)
   const label =
-    dl.kind === 'saved' ? 'Saved for offline. Tap to remove' : dl.kind === 'loading' ? `Saving, ${Math.round(dl.p * 100)}%. Tap to stop` : dl.kind === 'failed' ? dl.err + ' Tap to try again' : 'Save for offline'
+    dl.kind === 'saved' ? 'Saved for offline. Tap to remove' : dl.kind === 'loading' ? t('Saving, {n}%. Tap to stop', { n: Math.round(dl.p * 100) }) : dl.kind === 'failed' ? `${t(dl.err)} ${t('Tap to try again')}` : 'Save for offline'
   const on = () => {
     if (dl.kind === 'saved') {
-      if (confirm(`Remove the saved copy of ${now.view.nameEn}?`)) void removeDownload(id, n)
+      if (confirm(t('Remove the saved copy of this surah?'))) void removeDownload(id, n)
     } else if (dl.kind === 'loading') cancelDownload(id, n)
     else if (entry?.url) startDownload(id, n, entry.url, entry.bytes)
   }

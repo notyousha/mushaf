@@ -2707,5 +2707,53 @@
  ],
  "; the audio streams from Quran.com's QuranicAudio. A Jumu'ah khutbah, or a prayer posted without its surahs named, is not listed: the player names a recording by its surah.": [
   "؛ ويُبث الصوت من QuranicAudio التابع لموقع Quran.com. ولا تُدرج خطبة الجمعة ولا الصلاة التي لم تُذكر سورها، لأن المشغّل يسمّي التسجيل بسورته."
+ ],
+ "Tap play once more to begin.": [
+  "اضغط تشغيل مرة أخرى للبدء."
+ ],
+ "This reciter has not recorded this surah.": [
+  "لم يسجّل هذا القارئ هذه السورة."
+ ],
+ "You are offline, and this surah is not saved on this device. Connect, then tap play.": [
+  "أنت غير متصل، وهذه السورة غير محفوظة على هذا الجهاز. اتصل ثم اضغط تشغيل."
+ ],
+ "This recording could not be opened. Try again, or choose another one.": [
+  "تعذّر فتح هذا التسجيل. حاول مجددًا أو اختر غيره."
+ ],
+ "The connection was lost. Check it, then tap play to go on from here.": [
+  "انقطع الاتصال. تحقق منه ثم اضغط تشغيل للمتابعة من هنا."
+ ],
+ "You are offline. Connect to save this surah.": [
+  "أنت غير متصل. اتصل لحفظ هذه السورة."
+ ],
+ "It could not be saved. Check the connection and try again.": [
+  "تعذّر الحفظ. تحقق من الاتصال وحاول مجددًا."
+ ],
+ "Not enough space on this device.": [
+  "لا توجد مساحة كافية على هذا الجهاز."
+ ],
+ "You are offline.": [
+  "أنت غير متصل."
+ ],
+ "The recognition model could not load. Check the connection and try again.": [
+  "تعذّر تحميل نموذج الاستماع. تحقق من الاتصال وحاول مجددًا."
+ ],
+ "Listening stopped after an error. Tap to try again.": [
+  "توقف الاستماع بسبب خطأ. اضغط للمحاولة مجددًا."
+ ],
+ "Microphone access is off for this app. Allow it in your browser or phone settings, then tap the microphone again.": [
+  "الميكروفون غير مسموح لهذا التطبيق. اسمح به من إعدادات المتصفح أو الهاتف، ثم اضغط الميكروفون مجددًا."
+ ],
+ "No microphone was found. Connect one, or use a phone, then tap the microphone again.": [
+  "لم يُعثر على ميكروفون. وصّل واحدًا أو استخدم هاتفًا، ثم اضغط الميكروفون مجددًا."
+ ],
+ "The microphone could not be opened. Close other apps using it, then tap the microphone again.": [
+  "تعذّر فتح الميكروفون. أغلق التطبيقات الأخرى التي تستخدمه، ثم اضغط الميكروفون مجددًا."
+ ],
+ "Saving, {n}%. Tap to stop": [
+  "جارٍ الحفظ، {n}٪. اضغط للإيقاف"
+ ],
+ "Remove the saved copy of this surah?": [
+  "هل تريد إزالة النسخة المحفوظة من هذه السورة؟"
  ]
 }

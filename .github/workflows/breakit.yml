@@ -1,0 +1,55 @@
+name: Break it
+
+# The app broken on purpose, one failure to a job (scripts/breakit.mjs).
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild]
+    paths: ['scripts/breakit.mjs', '.github/workflows/breakit.yml']
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-break
+          path: dist/
+          retention-days: 1
+  break:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [offline, server, full, microphone, closed, hurried]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-break
+          path: dist
+      - run: npm i --no-save --no-package-lock --prefix /tmp/pw playwright@1.57.0 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      - run: node scripts/breakit.mjs
+        env:
+          BREAK: ${{ matrix.what }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: breakit-${{ matrix.what }}
+          path: breakit/
+          retention-days: 14

@@ -27,6 +27,7 @@ import { downloading, restoreDownloads } from './downloads'
 import { useKeepReading } from './offline'
 import './accent'
 import { Back, FitAr, ICONS, SearchIcon, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
+import { trouble } from './trouble'
 import { mic } from './useRecitation'
 import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from './playTime'
 import { surahArtwork } from './nowPlayingArt'
@@ -205,7 +206,8 @@ function ShellInner() {
   const engine = useRef<PlayerEngine | null>(null)
   const [now, setNow] = useState<Now | null>(null)
   const [playing, setPlaying] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setErrorState] = useState('')
+  const setError = useCallback((reason: string) => setErrorState(trouble(reason)), [])
   const [rate, setRateState] = useState(1)
   const [loop, setLoopState] = useState(false)
   const [sleep, setSleepState] = useState<Sleep>(null)
