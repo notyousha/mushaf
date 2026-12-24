@@ -82,6 +82,20 @@ function drawSvg(ctx: CanvasRenderingContext2D, el: SVGSVGElement, color: string
   if (img.complete && img.naturalWidth) ctx.drawImage(img, x, y, w, h)
 }
 
+/** A CSS linear gradient (degrees; colours as the browser computes them) as a canvas fill over the same box, or null. */
+export function gradientOf(ctx: CanvasRenderingContext2D, css: string, x: number, y: number, w: number, h: number): CanvasGradient | null {
+  if (!css.startsWith('linear-gradient(')) return null
+  const stops = [...css.matchAll(/(rgba?\([^)]*\)|color\([^)]*\))(?:\s+([\d.]+)%)?/g)]
+  if (stops.length < 2) return null
+  const a = (parseFloat(/^linear-gradient\((-?[\d.]+)deg/.exec(css)?.[1] ?? '180') * Math.PI) / 180
+  const [dx, dy] = [Math.sin(a), -Math.cos(a)]
+  const half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2
+  const [cx, cy] = [x + w / 2, y + h / 2]
+  const g = ctx.createLinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half)
+  stops.forEach((m, i) => g.addColorStop(m[2] ? Math.min(1, parseFloat(m[2]) / 100) : i / (stops.length - 1), m[1]))
+  return g
+}
+
 const visible = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
 
 /**
@@ -104,7 +118,8 @@ function paintOptions(
   } catch {
     // Not a language tag: the default locale's rules apply.
   }
-  const walk = (el: Element) => {
+  /** `own`: inside something with a face of its own (the Me tab's circle), which looks the same under the lens and beside it. */
+  const walk = (el: Element, own = false) => {
     if (el instanceof HTMLCanvasElement || el.hasAttribute('data-glass-highlight')) return
     const st = getComputedStyle(el)
     if (st.display === 'none' || st.visibility === 'hidden') return
@@ -113,8 +128,8 @@ function paintOptions(
     const y = r.top - o.top
     if (el instanceof SVGSVGElement) {
       if (r.width < 1 || r.height < 1) return
-      drawSvg(back, el, through(st.color), x, y, r.width, r.height, redraw)
-      drawSvg(front, el, selectedColor, x, y, r.width, r.height, redraw)
+      drawSvg(back, el, own ? st.color : through(st.color), x, y, r.width, r.height, redraw)
+      drawSvg(front, el, own ? st.color : selectedColor, x, y, r.width, r.height, redraw)
       return
     }
     if (st.display !== 'contents' && r.width > 1 && r.height > 1) {
@@ -124,6 +139,16 @@ function paintOptions(
         back.roundRect(x, y, r.width, r.height, radius)
         back.fillStyle = st.backgroundColor
         back.fill()
+      }
+      const face = gradientOf(back, st.backgroundImage, x, y, r.width, r.height)
+      if (face) {
+        own = true
+        for (const ctx of [back, front]) {
+          ctx.beginPath()
+          ctx.roundRect(x, y, r.width, r.height, st.borderTopLeftRadius.endsWith('%') ? (Math.min(r.width, r.height) * parseFloat(st.borderTopLeftRadius)) / 100 : radius)
+          ctx.fillStyle = face
+          ctx.fill()
+        }
       }
       const bw = (parseFloat(st.borderTopWidth) || 0) * z
       if (bw > 0 && st.borderTopStyle !== 'none' && visible(st.borderTopColor)) {
@@ -135,7 +160,7 @@ function paintOptions(
       }
     }
     for (const n of el.childNodes) {
-      if (n instanceof Element) walk(n)
+      if (n instanceof Element) walk(n, own)
       else if (n.nodeType === Node.TEXT_NODE && n.textContent?.trim()) {
         const range = document.createRange()
         range.selectNodeContents(n)
@@ -145,8 +170,8 @@ function paintOptions(
         const raw = n.textContent.trim()
         const text = st.textTransform === 'uppercase' ? raw.toLocaleUpperCase(lang) : st.textTransform === 'lowercase' ? raw.toLocaleLowerCase(lang) : raw
         for (const [ctx, color] of [
-          [back, through(st.color)],
-          [front, selectedColor],
+          [back, own ? st.color : through(st.color)],
+          [front, own ? st.color : selectedColor],
         ] as const) {
           ctx.font = `${st.fontStyle} ${st.fontWeight} ${parseFloat(st.fontSize) * z}px ${st.fontFamily}`
           ctx.letterSpacing = st.letterSpacing === 'normal' ? '0px' : `${parseFloat(st.letterSpacing) * z}px`

@@ -62,6 +62,11 @@ async function one([id, surah]) {
       return play.call(this)
     }
   })
+  // The app's own sound server answers only the app's address, and this is not it: its bytes are real, its leave is given here.
+  await ctx.route(/workers\.dev/, async (route) => {
+    const res = await route.fetch()
+    await route.fulfill({ response: res, headers: { ...res.headers(), 'access-control-allow-origin': '*' } })
+  })
   const page = await ctx.newPage()
   page.setDefaultTimeout(20_000)
   const asked = []
@@ -97,7 +102,7 @@ async function one([id, surah]) {
     await until(page, 'the tick', on)
     step = 'remove in Settings'
     await page.evaluate(() => (location.hash = '#/2/settings'))
-    const gone = page.locator('.st-line .st-remove').first()
+    const gone = page.locator('.st-line', { hasText: /1 surah · / }).locator('.st-remove')
     await gone.click()
     await gone.waitFor({ state: 'detached' })
     const last = await held(page, key)
