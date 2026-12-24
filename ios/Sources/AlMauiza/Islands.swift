@@ -130,6 +130,8 @@ final class IslandLayer {
             return s
         case "slider":
             let s = UISlider()
+            // Time and years run left to right in Arabic too, as the page's own do.
+            s.semanticContentAttribute = .forceLeftToRight
             s.minimumValue = 0
             s.addAction(UIAction { [weak self, weak s] _ in s.map { self?.slide(i.id, $0.value, "down") } }, for: .touchDown)
             s.addAction(UIAction { [weak self, weak s] _ in s.map { self?.slide(i.id, $0.value.rounded(), "move") } }, for: .valueChanged)

@@ -630,8 +630,8 @@ function ShellInner() {
   useEffect(() => {
     if (!isNativeShell()) return
     // Progress is a snapshot at each track or play/pause change, not pushed every frame (as v1 does).
-    publishNowPlaying(now ? { surah: now.view.surah, title: now.view.nameEn, reciter: whoOf(now), artwork: null, playing, progress: playTime().d ? playTime().t / playTime().d : 0 } : null)
-  }, [now, playing])
+    publishNowPlaying(now ? { surah: now.view.surah, title: t(now.view.nameEn), reciter: t(whoOf(now)), artwork: null, playing, progress: playTime().d ? playTime().t / playTime().d : 0 } : null)
+  }, [now, playing, lang])
   // The player and the challenge own the whole screen; the native bar sinks away as the web one does.
   // So does the reader (owner's samples, 23 December): its own bar has a way Home.
   const onPage = route.name === 'page'

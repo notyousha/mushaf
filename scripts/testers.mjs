@@ -88,6 +88,7 @@ const PAGES = [
   ['imam', '#/2/imam/sudais'],
   ['live', '#/2/live/makkah'],
   ['me', '#/2/me'],
+  ['mistakes', '#/2/mistakes'],
   ['settings', '#/2/settings'],
   ['exam', '#/2/challenge'],
   ['recite-50', '#/2/recite/50'],

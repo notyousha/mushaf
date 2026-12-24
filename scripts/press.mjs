@@ -30,7 +30,7 @@ const [part, of] = (process.env.PRESS_PART || '1/1').split('/').map(Number)
 const SCREENS = [
   '#/2', '#/2/haramain/makkah', '#/2/haramain/madinah', '#/2/library/makkah', '#/2/library/madinah', '#/2/library/studio', '#/2/library/makkah?imam=sudais',
   '#/2/library/36', '#/2/ramadan/makkah/1440', '#/2/ramadan/madinah/1443', '#/2/person/sudais', '#/2/surah/67', '#/2/search', '#/2/salah', '#/2/haramain/imams',
-  '#/2/haramain/muadhins', '#/2/imam/sudais', '#/2/live/makkah', '#/2/me', '#/2/settings', '#/2/challenge', '#/2/player', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50',
+  '#/2/haramain/muadhins', '#/2/imam/sudais', '#/2/live/makkah', '#/2/me', '#/2/mistakes', '#/2/settings', '#/2/challenge', '#/2/player', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50',
 ].filter((_, i) => i % of === part - 1)
 
 const browser = await (on.engine ?? chromium).launch(on.engine ? {} : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] })

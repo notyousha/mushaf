@@ -4115,7 +4115,7 @@ html[dir='rtl'] .rd-switch[data-on]::after {
   overflow-x: clip;
 }
 html[dir='rtl'] .rg-num {
-  text-align: right;
+  justify-content: flex-end;
 }
 
 /* What scrolls up fades out under the phone's clock instead of colliding with it. Nothing at rest, nor where there is no clock. */

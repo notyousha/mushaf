@@ -989,7 +989,7 @@ a:hover > .hr-arch img {
     display: none;
   }
   .h-greet-plain + .hs .hs-stage {
-    min-height: clamp(430px, 100svh - 178px, 820px);
+    min-height: clamp(430px, 100svh - 178px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 820px);
   }
   /* Wholly behind the dock until the page is scrolled: the tops of its letters stood out above it. */
   .h-greet-plain + .hs .hs-stage .hs-now {

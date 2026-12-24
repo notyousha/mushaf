@@ -583,6 +583,30 @@ for (const lang of ['ar', 'ur'])
     await wait(900)
     await shot('card')
   })
+// Mistakes kept until they are mended: on the page, in the list, in the history.
+const DAY = 864e5
+const KEPT = {
+  '2:255': { page: 42, slips: [{ at: Date.now() - 3 * DAY, w: [6], v: [] }, { at: Date.now() - 4e6, w: [12, 13], v: [20] }], right: [Date.now() - 3e6], fixed: [] },
+  '2:256': { page: 42, slips: [{ at: Date.now() - 2 * DAY, w: [4], v: [] }], right: [], fixed: [] },
+  '1:7': { page: 1, slips: [{ at: Date.now() - 6 * DAY, w: [], v: [3] }], right: [1, 2, 3], fixed: [Date.now() - 5 * DAY] },
+}
+for (const [name, scheme, lang] of [['kept-light', 'light', 'en'], ['kept-dark', 'dark', 'en'], ['kept-ar', 'light', 'ar']])
+  await open(name, 393, 852, scheme, { [key('v2-lang')]: lang, [key('v2-mistakes')]: JSON.stringify(KEPT) }, async (page, go, shot) => {
+    await go('#/2/me', 2500)
+    await shot('me')
+    await go('#/2/mistakes', 2500)
+    await shot('list', true)
+    await page.locator('.mk-tabs button').nth(1).click()
+    await wait(500)
+    await shot('history', true)
+    await go('#/2/recite/42', 4000)
+    await shot('page')
+    await page.locator('.rp-saved').first().click()
+    await wait(700)
+    await shot('why')
+    await go('#/2/hifz/42', 3500)
+    await shot('hifz')
+  })
 // To the reader and back while the dock's glass is still on its way: no glass may be left standing on the bar.
 await open('dock-return', 393, 852, 'light', {}, async (page, go, shot) => {
   await wait(1500)
