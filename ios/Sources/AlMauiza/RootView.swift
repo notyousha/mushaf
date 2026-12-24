@@ -78,6 +78,10 @@ private struct Tabs: UIViewControllerRepresentable {
         tabs.tabBar.tintColor = .mauizaGold
         tabs.tabBarMinimizeBehavior = .onScrollDown
         tabs.isTabBarHidden = true
+        let coordinator = context.coordinator
+        tabs.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak coordinator] (tabs: UITabBarController, _: UITraitCollection) in
+            coordinator?.show(in: tabs)
+        }
         return tabs
     }
 
@@ -115,7 +119,7 @@ private struct Tabs: UIViewControllerRepresentable {
             // The reader's play button grows out of the bar where it last stood (IslandLayer).
             if hidden, !tabs.isTabBarHidden, let v = bar?.view, v.window != nil { model.nowFrame = v.convert(v.bounds, to: nil) }
             if let now = model.now, !model.chromeHidden {
-                let shown = NowPlayingBar(now: now, model: model)
+                let shown = NowPlayingBar(now: now, model: model, dark: tabs.traitCollection.userInterfaceStyle == .dark)
                 if let bar {
                     bar.rootView = shown
                 } else {
@@ -171,6 +175,8 @@ private final class WebHolder: UIViewController {
 private struct NowPlayingBar: View {
     let now: NowPlaying
     let model: WebModel
+    /// The app's own look. Left to itself the writing goes white over a dark picture, on glass that stays pale.
+    let dark: Bool
     /// Beside the drawn-in tab bar there is room for one button only.
     @State private var narrow = false
 
@@ -179,7 +185,7 @@ private struct NowPlayingBar: View {
             Button(action: model.openPlayer) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(now.title).font(.subheadline.weight(.semibold))
-                    Text(now.reciter).font(.caption).foregroundStyle(.secondary)
+                    Text(now.reciter).font(.caption).opacity(0.7)
                 }
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -201,6 +207,7 @@ private struct NowPlayingBar: View {
         }
         .font(.system(size: 18))
         .buttonStyle(.plain)
+        .foregroundStyle(dark ? Color.white : Color.black)
         .padding(.leading, 18)
         .padding(.trailing, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
