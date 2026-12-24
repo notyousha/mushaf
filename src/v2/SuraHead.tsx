@@ -21,7 +21,7 @@ export function SuraHead({ n, ink, bg, dim }: { n: number; ink: string; bg: stri
     <span className="sura-head">
       <span className="sura-name" dir="rtl" role="img" aria-label={`Surah ${meta(n).nameEn}`} style={{ fontFamily: `'${namesFont()}'` }}>
         <i translate="no">surah</i>
-        <i>{String(n).padStart(3, '0')}</i>
+        <i translate="no">{String(n).padStart(3, '0')}</i>
       </span>
       {has && (
         <span className="sura-bism" dir="rtl" lang="ar" role="img" aria-label="Basmala" style={{ fontFamily: `'${familyOf('v4', 1)}'`, fontPalette: paletteOf(1, false, dim ? 'dark' : 'light', ink, bg) }}>

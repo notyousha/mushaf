@@ -818,6 +818,13 @@ a:hover > .hr-arch img {
   font: 600 clamp(1.6rem, 5.4vw, 3rem) / 1.08 var(--font-ui);
   letter-spacing: -0.03em;
 }
+/* A flip phone's cover: a name breaks between its words, not inside one. */
+@media (max-width: 300px), (pointer: coarse) and (max-width: 420px) and (max-height: 480px) {
+  .hr-name {
+    font-size: 1.2rem;
+    overflow-wrap: normal;
+  }
+}
 .hr-full {
   margin: 20px 0 0;
   font-weight: 600;
@@ -1279,6 +1286,12 @@ button.hs-hear .hs-hear-text {
 @keyframes hs-named {
   from {
     opacity: 0;
+  }
+}
+/* A small phone: the prayer and its date on two lines, whole. */
+@media (max-width: 370px) {
+  .hs-hear .hs-hear-text b {
+    white-space: normal;
   }
 }
 .hs-hear-text b {

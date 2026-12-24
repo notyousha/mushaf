@@ -137,6 +137,9 @@
   translate: 0 calc(var(--n) * -1.3em);
   transition: translate 620ms var(--spring-move);
 }
+[lang='ar'] .roll span::before {
+  content: '٠\A ١\A ٢\A ٣\A ٤\A ٥\A ٦\A ٧\A ٨\A ٩';
+}
 .roll b {
   font: inherit;
 }

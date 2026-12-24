@@ -153,8 +153,8 @@ function composed(k: string): string | undefined {
   if (cut[0] !== ' · ' && [[x, a], [y, b]].some(([s, was]) => s === was && /[A-Za-z]{3}/.test(s))) return undefined
   return x === a && y === b ? undefined : x + (cut[0] === ', ' ? '، ' : cut[0] === ' & ' ? ' و' : cut[0]) + y
 }
-/** The numbers of the Arabic menus are Arabic's own (the owner, 24 December): ٠١٢٣. One joined to Latin letters, as in MP3, is part of a name. */
-const figures = (s: string) => s.replace(/[A-Za-z0-9]+/g, (x) => (/\D/.test(x) ? x : x.replace(/\d/g, (d) => String.fromCharCode(0x660 + +d))))
+/** The numbers of the Arabic menus are Arabic's own (the owner, 24 December): ٠١٢٣. One joined to Latin letters, as in MP3, is part of a name, and a line still in English keeps its own. */
+const figures = (s: string) => (/[A-Za-z]{2}/.test(s) && !/[\u0600-\u06ff]/.test(s)) ? s : s.replace(/[A-Za-z0-9]+/g, (x) => (/\D/.test(x) ? x : x.replace(/\d/g, (d) => String.fromCharCode(0x660 + +d))))
 /** Counted nouns that stand apart from their number: plural from three to ten, otherwise the singular (30 آية). */
 const ONE: Record<string, string> = { ayahs: 'آية', surahs: 'سورة', pages: 'صفحة', recordings: 'تسجيلًا', imams: 'إمامًا' }
 const told = (s: string, before?: unknown) => {

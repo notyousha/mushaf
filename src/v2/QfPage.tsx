@@ -200,7 +200,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
               {/* The font's own drawings: the word surah, and this one's name. */}
               <span style={{ fontFamily: `'${namesFont()}'` }} role="img" aria-label={`Surah ${r.surah}`}>
                 <i translate="no">surah</i>
-                <i>{String(r.surah).padStart(3, '0')}</i>
+                <i translate="no">{String(r.surah).padStart(3, '0')}</i>
               </span>
             </div>
           )

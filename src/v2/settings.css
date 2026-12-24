@@ -232,3 +232,14 @@ button.st-go {
 .hs-go[aria-disabled='true'] {
   opacity: 0.45;
 }
+
+/* Three choices side by side on a small phone: each word whole. */
+@media (max-width: 370px) {
+  .st-row .sh-seg2 {
+    gap: 4px;
+  }
+  .st-row .sh-seg2 button {
+    padding: 0 4px;
+    font-size: 14px;
+  }
+}

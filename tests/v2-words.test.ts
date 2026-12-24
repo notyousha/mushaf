@@ -63,3 +63,19 @@ it('says a name in Arabic wherever it is asked for, before the catalogue has com
   expect([t('Ahmad Al-Hudhaify'), t('No such person')]).toEqual(['أحمد الحذيفي', 'No such person'])
   setLang('en')
 })
+
+it('leaves the numbers a font draws a surah name from, and those of a line in English', async () => {
+  const { setLang } = await import('../src/v2/words')
+  const { told } = await import('../src/v2/jsx')
+  setLang('ar')
+  try {
+    expect(told('i', { translate: 'no', children: '112' })!.children).toBe('112')
+    expect(told('i', { children: '112' })!.children).toBe('١١٢')
+    expect(told('dd', { children: 'Riyadh, 1382 AH' })!.children).toBe('Riyadh, 1382 AH')
+  } finally {
+    setLang('en')
+  }
+  // Every place that draws with that font says so.
+  const { readFileSync } = await import('node:fs')
+  for (const f of ['SuraHead', 'QfPage']) expect(readFileSync(`src/v2/${f}.tsx`, 'utf8')).toMatch(/<i translate="no">\{String\([\w.]+\)\.padStart/)
+})

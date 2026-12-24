@@ -60,7 +60,7 @@ export function Mistakes() {
       </p>
       <div className="mk-tabs" role="group" aria-label={t('My mistakes')}>
         <button className="press" aria-pressed={!past} onClick={() => setPast(false)}>
-          {t('To correct')} <small>{open.length}</small>
+          {t('To correct')} {open.length > 0 && <small>{open.length}</small>}
         </button>
         <button className="press" aria-pressed={past} onClick={() => setPast(true)}>
           {t('History')}

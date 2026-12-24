@@ -212,6 +212,11 @@
   font: 400 24px/2.1 var(--font-quran);
   text-align: right;
 }
+/* The paper's dark red and brown are too dim on the dark ground. */
+html:not([data-v2-theme='light']) .mk-ayah {
+  --mistake: #ff6f61;
+  --harakat: #ffd23f;
+}
 .mk-ayah .word {
   color: var(--mistake);
 }
