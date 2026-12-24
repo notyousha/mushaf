@@ -25,7 +25,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: taps-web, path: dist.tar, retention-days: 2 }
   app:
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Build
@@ -43,7 +43,7 @@ jobs:
         with: { name: taps-app, path: products.tar, retention-days: 2 }
   taps:
     needs: [web, app]
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 50
     strategy:
       fail-fast: false

@@ -496,7 +496,9 @@ function ShellInner() {
   }
   quiet.now = () => engine.current?.el.paused === false && engine.current.pause()
   /** Tells the lock screen what is playing. */
+  const announced = useRef<Now['view'] | null>(null)
   const announce = async (e: PlayerEngine, reciter: Reciter, view: Now['view']) => {
+    announced.current = view
     const surah = view.surah
     const artist = view.voiceEn ?? reciter.nameEn
     const place = placeOf(reciter.id)
@@ -505,7 +507,7 @@ function ShellInner() {
     setNavAvailability(nextOf({ reciter, view }) !== null, e.handlers)
     const art = await surahArtwork(view, place ? `SURAH ${surah} · RAMADAN ${yearOf(reciter.id)}` : `SURAH ${surah}`)
     // Only if this is still the track playing: a quick skip must not get the previous surah's art.
-    if (art && current.current?.view === view) updateMetadata(view, artist, import.meta.env.BASE_URL, [{ src: art, sizes: '512x512', type: 'image/png' }], album)
+    if (art && announced.current === view) updateMetadata(view, artist, import.meta.env.BASE_URL, [{ src: art, sizes: '512x512', type: 'image/png' }], album)
   }
   const play = useCallback(async (reciter: Reciter, surah: number, startAt = 0) => {
     const view = buildView(reciter, surahMeta).find((v) => v.surah === surah)
@@ -534,8 +536,9 @@ function ShellInner() {
     // The microphone was opened while it loaded: it would hear the reciter.
     if (mic.on) return
     e.el.loop = loopRef.current
-    await e.play()
+    // Before it sounds: until it is told, iOS shows the page's own title and icon.
     void announce(e, reciter, view)
+    await e.play()
   }, [])
   const playRef = useRef(play)
   playRef.current = play
@@ -550,6 +553,9 @@ function ShellInner() {
     // Quietly: a warm-up that fails (offline, a slow host) is not an error the listener asked about.
     const e = getEngine()
     e.onError = null
+    // iOS lists it in Control Centre from now on, paused, and can start it from there.
+    void announce(e, r, view)
+    e.el.addEventListener('play', () => !current.current && announced.current === view && setNow({ reciter: r, view }), { once: true })
     void e.load(r.id, resume.surah, view.url, view.fallbackUrl, resume.seconds).finally(() => (e.onError = setError))
   }, [resume, now, byId])
   const current = useRef(now)

@@ -181,6 +181,11 @@
   text-align: center;
 }
 /* All four in sight on the smallest phone. */
+@media (max-height: 720px) {
+  .hi-page.ex-page .vs-ar {
+    line-height: 1.7;
+  }
+}
 .hi-page.ex-page .vs-ayah {
   padding: 0;
 }
