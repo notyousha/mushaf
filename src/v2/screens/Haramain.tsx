@@ -483,7 +483,7 @@ export function HaramainPeople({ kind }: { kind: 'imams' | 'muadhins' }) {
 
 export function Embed({ yt, title }: { yt: string; title: string }) {
   // A video has its own sound: the recitation makes way.
-  useEffect(() => quiet.now(), [])
+  useEffect(() => void quiet.now(), [])
   return (
     <div className="hr-video">
       <iframe
@@ -739,7 +739,7 @@ export function MuadhinPage({ id }: { id: string }) {
 export function LivePage({ city }: { city: City }) {
   const { feed, error } = useHaramain()
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false
-  useEffect(() => quiet.now(), [])
+  useEffect(() => void quiet.now(), [])
   return (
     <Frame city={city} label="Live">
       <section className="hr-hero hr-hero-small">

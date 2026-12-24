@@ -52,6 +52,7 @@ def photo(src, dest):
 
 def main():
     d = json.loads((SRC / 'haramain.json').read_text(encoding='utf-8'))
+    bios = json.loads((ROOT / 'data/haramain-bios.json').read_text(encoding='utf-8'))
     out = {'imams': {}, 'muadhins': {}}
     for p in d['imams']:
         i = p['id']
@@ -63,7 +64,7 @@ def main():
             'nameAr': p['nameAr'],
             'mosque': p['mosque'],
             'current': i in CURRENT[p['mosque']],
-            'bio': p['bio'],
+            'bio': bios[i],  # our own wording of the same facts
             'source': p['source'],
             'facts': [[f['label'], f['value']] for f in p['facts']],
         }

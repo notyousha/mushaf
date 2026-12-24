@@ -473,6 +473,19 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
   border-radius: 50%;
   background: var(--raise-2);
 }
+/* The city's own light rises over a portrait: gold for Makkah, green for Madinah, blue for the studio. */
+.hr-face,
+.hr-arch {
+  position: relative;
+}
+.hr-face:not(.hr-mono)::after,
+.hr-arch:not(.hr-mono)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 48%, color-mix(in oklab, var(--glow) 62%, transparent));
+}
 .hr-face img,
 .hr-arch img {
   display: block;
@@ -765,6 +778,16 @@ a:hover > .hr-arch img {
 }
 
 /* ——— Profile ——— */
+/* The same light over the head of every page of a city or the studio. The mark's page keeps its plain ground. */
+.hr[data-city]:not([data-mark])::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  height: min(620px, 80vh);
+  pointer-events: none;
+  background: linear-gradient(color-mix(in oklab, var(--glow) 34%, transparent), color-mix(in oklab, var(--glow) 12%, transparent) 45%, transparent);
+}
 .hr-profile {
   display: flex;
   align-items: flex-end;
