@@ -19,7 +19,11 @@ concurrency:
 jobs:
   look:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,10 +44,11 @@ jobs:
       - run: node scripts/look.mjs
         env:
           LOOK_ONLY: ${{ inputs.only }}
+          LOOK_PART: ${{ matrix.part }}/3
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: look
+          name: look-${{ matrix.part }}
           path: look/
           retention-days: 14
   # Moving about, and Home's first seconds: quick, so by itself.

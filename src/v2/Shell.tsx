@@ -274,7 +274,7 @@ function ShellInner() {
       }
       // Screens move the way they relate: deeper slides in from the trailing edge, back returns it,
       // the player rises, pages turn right to left as a mushaf does. Old browsers just switch.
-      const doc = document as Document & { startViewTransition?: (f: () => void) => { finished: Promise<void>; skipTransition: () => void } }
+      const doc = document as Document & { startViewTransition?: (f: () => void) => { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void } }
       const done = wasSlid()
       if (done || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
       // Two quick taps overlap: only the latest transition may clear the flag, or the second loses its motion and flashes.
@@ -291,6 +291,8 @@ function ShellInner() {
       })
       // Never longer than this: a transition that hangs leaves its empty picture over the screen.
       running = turn
+      // A slide cut short by the next one rejects `ready`: expected, not an error.
+      turn.ready.catch(() => {})
       const late = setTimeout(() => turn.skipTransition(), 1500)
       void turn.finished
         .catch(() => {})

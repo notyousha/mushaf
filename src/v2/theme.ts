@@ -59,7 +59,7 @@ const apply = (change: () => void) => {
   const after = currentTheme()
   if (before === after || !has) return emit()
   const root = document.documentElement
-  const vt = (document as Document & { startViewTransition?: (f: () => void | Promise<void>) => { finished: Promise<void> } }).startViewTransition
+  const vt = (document as Document & { startViewTransition?: (f: () => void | Promise<void>) => { ready: Promise<void>; finished: Promise<void> } }).startViewTransition
   const now = () => {
     paint()
     emit()
@@ -73,6 +73,8 @@ const apply = (change: () => void) => {
       now()
       swap?.()
     })
+    // Cut short by the next one, it rejects `ready`: expected, not an error.
+    t.ready.catch(() => {})
     return t.finished
       .catch(() => {})
       .finally(() => {

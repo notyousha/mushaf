@@ -19,12 +19,15 @@ mkdirSync('look', { recursive: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const NS = 'mushaf-preview'
 const ONLY = new RegExp(process.env.LOOK_ONLY || '.')
+// LOOK_PART "1/3": every third set of pictures, so the parts run side by side.
+const [part, of] = (process.env.LOOK_PART || '1/1').split('/').map(Number)
+let nth = 0
 // The microphone hears a real recitation (scripts/look.yml fetches it): the page is seen being followed.
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', ...(existsSync('voice.wav') ? ['--use-file-for-fake-audio-capture=voice.wav%noloop'] : [])] })
 
 let safari = null
 async function open(name, w, h, scheme, prefs, steps) {
-  if (!ONLY.test(name)) return
+  if (!ONLY.test(name) || nth++ % of !== part - 1) return
   const ctx = await (name.startsWith('safari-') ? (safari ??= await webkit.launch()) : browser).newContext({ storageState: settled, viewport: { width: w, height: h }, colorScheme: scheme, serviceWorkers: 'block' })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('LOOK error', name, String(e).slice(0, 200)))

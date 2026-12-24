@@ -16,6 +16,9 @@ on:
       browser:
         description: another Playwright, and so another Chromium
         default: ''
+      on:
+        description: PRESS_ON for that (safari is WebKit)
+        default: ''
       way:
         description: PRESS_WAY for that
         default: ''
@@ -39,11 +42,12 @@ jobs:
           BASE_PATH: /mushaf-preview/
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
-      - run: npm i --no-save playwright@${{ inputs.browser || '1.57.0' }} && npx playwright install --with-deps chromium
+      - run: npm i --no-save playwright@${{ inputs.browser || '1.66.1' }} && npx playwright install --with-deps chromium ${{ inputs.on == 'safari' && 'webkit' || '' }}
       # A crash is told at once, not after the system has written a dump of it.
       - env:
           WAYS: ${{ inputs.ways }}
           PRESS_ONLY: ${{ inputs.press }}
           PRESS_WAY: ${{ inputs.way }}
-          PRESS_ON: ${{ matrix.copy > 3 && 'tablet' || 'computer' }}
+          DEBUG: ${{ inputs.on == 'safari' && 'pw:browser' || '' }}
+          PRESS_ON: ${{ inputs.on || matrix.copy > 3 && 'tablet' || 'computer' }}
         run: sudo sysctl -w kernel.core_pattern=/dev/null && ulimit -c 0 && mkdir -p press && node scripts/${{ inputs.press && 'press' || 'crash' }}.mjs

@@ -16,7 +16,7 @@
  * transition still runs, and the CSS gives it no animation to perform.
  */
 type WithViewTransition = Document & {
-  startViewTransition?: (update: () => void) => { finished: Promise<void> }
+  startViewTransition?: (update: () => void) => { ready: Promise<void> }
 }
 
 export function withTransition(update: () => void) {
@@ -26,7 +26,8 @@ export function withTransition(update: () => void) {
     return
   }
   try {
-    doc.startViewTransition(update)
+    // Cut short by the next one, it rejects `ready`: expected, not an error.
+    doc.startViewTransition(update).ready.catch(() => {})
   } catch {
     // A transition already running, or a browser that exposes it and refuses.
     // The update matters; the animation does not.
