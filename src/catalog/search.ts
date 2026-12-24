@@ -1,6 +1,6 @@
 import type { SurahView } from './types'
 
-type Named = Pick<SurahView, 'surah' | 'name' | 'nameEn' | 'translation' | 'ayahs'>
+type Named = Pick<SurahView, 'surah' | 'name' | 'nameEn' | 'translation' | 'ayahs'> & Partial<Pick<SurahView, 'voice' | 'voiceEn'>>
 
 /**
  * Finding a surah by name, in either script, however it is spelled.
