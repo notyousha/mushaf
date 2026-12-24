@@ -92,21 +92,23 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
     const el = box.current
     if (!data || !el) return
     const lines = [...el.querySelectorAll<HTMLElement>('.qf-line[data-row]')]
-    let seen: { w: number; h: number; ends: number[] } | null = null
+    // Each line's last word at 100px: while these hold, the letters are the same and the lines need no second measure,
+    // which lays the whole page out twice. A new box only sets the size again.
+    let ends: number[] | null = null
     const end = (l: HTMLElement) => (l.lastElementChild as HTMLElement | null)?.offsetWidth ?? 0
     const fit = () => {
-      // Told of the size it has just set itself: the same box and the same letters need no second measure, which lays the whole page out twice.
       const now = parseFloat(getComputedStyle(el).fontSize)
-      if (seen && seen.w === el.clientWidth && seen.h === el.clientHeight && lines.every((l, i) => Math.abs(end(l) - (seen!.ends[i] * now) / 100) < 2)) return
-      const had = [el.className, el.style.fontSize]
-      el.classList.add('qf-measure')
-      el.style.fontSize = '100px'
-      const ws = lines.map((l) => [Number(l.dataset.row), l.scrollWidth])
-      seen = { w: el.clientWidth, h: el.clientHeight, ends: lines.map(end) }
-      ;[el.className, el.style.fontSize] = had
-      widest.current = Math.max(1, ...ws.map((x) => x[1]))
-      const next = ws.filter((x) => x[1] < widest.current * 0.72).map((x) => x[0])
-      setShort((s) => (s.join() === next.join() ? s : next))
+      if (!ends || !lines.every((l, i) => Math.abs(end(l) - (ends![i] * now) / 100) < 2)) {
+        const had = [el.className, el.style.fontSize]
+        el.classList.add('qf-measure')
+        el.style.fontSize = '100px'
+        const ws = lines.map((l) => [Number(l.dataset.row), l.scrollWidth])
+        ends = lines.map(end)
+        ;[el.className, el.style.fontSize] = had
+        widest.current = Math.max(1, ...ws.map((x) => x[1]))
+        const next = ws.filter((x) => x[1] < widest.current * 0.72).map((x) => x[0])
+        setShort((s) => (s.join() === next.join() ? s : next))
+      }
       const rowH = el.clientHeight / 15
       setFs(Math.min((el.clientWidth * 100) / widest.current, rowH / 1.55))
     }
