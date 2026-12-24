@@ -22,7 +22,8 @@
 .st-select {
   max-width: 46vw;
   height: 44px;
-  padding: 0 34px 0 14px;
+  padding-block: 0;
+  padding-inline: 14px 34px;
   border: 1px solid rgba(var(--fg-rgb), 0.2);
   border-radius: 22px;
   appearance: none;

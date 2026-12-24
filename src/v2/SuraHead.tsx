@@ -20,7 +20,7 @@ export function SuraHead({ n, ink, bg, dim }: { n: number; ink: string; bg: stri
   return (
     <span className="sura-head">
       <span className="sura-name" dir="rtl" role="img" aria-label={`Surah ${meta(n).nameEn}`} style={{ fontFamily: `'${namesFont()}'` }}>
-        <i>surah</i>
+        <i translate="no">surah</i>
         <i>{String(n).padStart(3, '0')}</i>
       </span>
       {has && (

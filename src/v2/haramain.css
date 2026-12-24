@@ -1778,7 +1778,8 @@ button.hs-hear .hs-hear-text {
   align-items: center;
   gap: 9px;
   min-height: 44px;
-  padding: 0 16px 0 5px;
+  padding-block: 0;
+  padding-inline: 5px 16px;
   border-radius: 99px;
   background: var(--raise);
   font-size: 0.9375rem;

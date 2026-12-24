@@ -11,6 +11,8 @@ export const setSay = (f: typeof say) => void (say = f)
 type Props = Record<string, unknown> | null
 const SAID = ['aria-label', 'title', 'placeholder', 'alt'] as const
 export function told(type: unknown, props: Props): Props {
+  // Not a phrase: the letters a font draws a surah's name from.
+  if (props?.translate === 'no') return props
   if (!say || (typeof type !== 'string' && type !== react.Fragment) || !props) return props
   const f = say
   let out = props

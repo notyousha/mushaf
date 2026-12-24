@@ -34,7 +34,9 @@ jobs:
             rm -f l.txt
             for a in $(seq $2 $3); do
               n=$(printf '%03d%03d' $1 $a)
-              curl -sSfL --retry 3 -o "$who-$n.mp3" "https://everyayah.com/data/$who/$n.mp3" && echo "file $who-$n.mp3" >> l.txt
+              # A file that does not come would read as an ayah left out: fail instead.
+              curl -sSfL --retry 6 --retry-all-errors -o "$who-$n.mp3" "https://everyayah.com/data/$who/$n.mp3" || exit 1
+              echo "file $who-$n.mp3" >> l.txt
             done
             ffmpeg -loglevel error -y -f concat -i l.txt -ac 1 -ar 16000 -f f32le "$RUNNER_TEMP/audio/$who.f32"
           done

@@ -828,6 +828,10 @@ a.h-count {
   color: var(--ink);
   cursor: pointer;
 }
+.pl-where,
+.h-eyebrow {
+  text-transform: uppercase;
+}
 .pl-where {
   font-size: 12px;
   letter-spacing: 0.14em;
@@ -1379,7 +1383,8 @@ a.h-count {
   align-items: center;
   gap: 8px;
   min-height: 36px;
-  padding: 4px 14px 4px 4px;
+  padding-block: 4px;
+  padding-inline: 4px 14px;
   border-radius: 18px;
   border: 1px solid var(--rule);
   background: var(--bg-raised);
@@ -1956,7 +1961,8 @@ a.h-count {
   align-items: center;
   gap: 14px;
   margin-top: 12px;
-  padding: 12px 16px 12px 12px;
+  padding-block: 12px;
+  padding-inline: 12px 16px;
   border-radius: 22px;
   background: var(--bg-raised);
   border: 1px solid rgba(var(--fg-rgb), 0.06);
@@ -2036,7 +2042,8 @@ button.fd-clear {
   align-items: center;
   gap: 14px;
   margin-top: 12px;
-  padding: 12px 14px 12px 12px;
+  padding-block: 12px;
+  padding-inline: 12px 14px;
   border-radius: 22px;
   background: var(--bg-raised);
   border: 1px solid rgba(var(--fg-rgb), 0.06);
@@ -3203,7 +3210,8 @@ html[data-v2-theme='light'] .v2 .pl {
   margin-top: 22px;
 }
 .st-h {
-  margin: 0 0 8px 14px;
+  margin-block: 0 8px;
+  margin-inline: 14px 0;
   font: 600 12px var(--font-ui);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3696,7 +3704,8 @@ html[data-v2-theme='light'] .sh-sheet.g {
   align-items: center;
   gap: 10px;
   min-height: 52px;
-  padding: 6px 18px 6px 14px;
+  padding-block: 6px;
+  padding-inline: 14px 18px;
   border: 0;
   border-radius: 26px;
   background: rgba(var(--fg-rgb), 0.09);
@@ -3812,7 +3821,8 @@ html[data-v2-theme='light'] .sh-sheet.g {
   align-items: center;
   gap: 10px;
   height: 48px;
-  padding: 0 26px 0 20px;
+  padding-block: 0;
+  padding-inline: 20px 26px;
   border: 0;
   border-radius: 24px;
   background: var(--ink);
@@ -4038,8 +4048,18 @@ html.is-native [data-native] {
  * Arabic turns the whole layout round (words.ts sets html[dir]). What runs with time or is a page of the Mushaf keeps
  * its own way: Apple leaves playback controls and scrubbers as they are too.
  */
-html[dir='rtl'] :is(.pl-scrub, .pl-times, .pl-controls, .gr, .rd-print:not([dir])) {
+html[dir='rtl'] :is(.pl-scrub, .pl-times, .pl-controls, .gr, .rg-ends, .rg-num, .roll, .hs-secs, .rd-print:not([dir])) {
   direction: ltr;
+}
+/* The name once: in Arabic the line itself is what this one repeats. */
+html[data-v2-lang='ar'] :is(.sh-item-ar, .gt-ar, .hr-full-ar, .fd-hero-ar, .sh-surah-ar) {
+  display: none;
+}
+html[dir='rtl'] .st-select {
+  background-position: 19px 55%, 13px 55%, 0 0;
+}
+html[dir='rtl'] .ex-select {
+  background-position: 22px 55%, 16px 55%, 0 0;
 }
 html[dir='rtl'] .chev-back {
   scale: -1 1;

@@ -447,6 +447,7 @@ function ShellInner() {
       const c = current.current
       if (c) void playRef.current(c.reciter, c.view.surah)
     }
+    el.addEventListener('playing', () => setError(''))
     // The lock screen, headphones and car: the engine registered these actions once; this fills them in.
     e.handlers.current = {
       next: () => {

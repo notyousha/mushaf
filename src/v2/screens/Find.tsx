@@ -350,7 +350,7 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
     <div className="fd">
       <div className="tm-head">
         <Back to={`#/2/library/${place}`} />
-        <span className="h-eyebrow">{PLACE_NAME[place].toUpperCase()}</span>
+        <span className="h-eyebrow">{PLACE_NAME[place]}</span>
         <h1 className="sh-h1">
           Ramadan {row.ce ?? year}
         </h1>

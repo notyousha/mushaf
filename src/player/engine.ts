@@ -15,6 +15,8 @@ import {
 export type PlaybackMode = 'offline' | 'streaming'
 
 /** Sentinel for "a newer load took over"; never shown to a reader. */
+/** Said when a stream has run dry and is still being asked for. */
+export const STARVED = 'waiting for the network'
 const SUPERSEDED = '__superseded__'
 
 export type LoadResult =
@@ -176,6 +178,17 @@ export class PlayerEngine {
       else this.onError?.(this.describeError())
       this.following = false
     })
+    // The sound ran dry and nothing is coming: say so, and ask again as soon as the network is back. No error comes for this.
+    let dry: ReturnType<typeof setTimeout> | undefined
+    this.el.addEventListener('waiting', () => {
+      clearTimeout(dry)
+      dry = setTimeout(() => !this.el.paused && this.el.readyState < 3 && this.onError?.(STARVED), 6000)
+    })
+    for (const ev of ['playing', 'pause', 'emptied', 'timeupdate']) this.el.addEventListener(ev, () => clearTimeout(dry))
+    if (typeof window !== 'undefined')
+      window.addEventListener('online', () => {
+        if (!this.el.paused && this.el.readyState < 3 && this.currentSurah !== null) this.el.currentTime = this.el.currentTime
+      })
     // The moment sound actually starts is when the OS most needs an anchor.
     this.el.addEventListener('playing', () => setPosition(this.el, true))
     this.el.addEventListener('loadedmetadata', () => {

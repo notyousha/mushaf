@@ -54,6 +54,22 @@ const UNITS: Record<string, string> = { KB: 'ك.ب', MB: 'م.ب', GB: 'غ.ب' }
 const many = (n: string, one: string, two: string, few: string, more: string) => (+n === 1 ? one : +n === 2 ? two : +n % 100 >= 3 && +n % 100 <= 10 ? `${n} ${few}` : `${n} ${more}`)
 /** Lines put together from names, dates and numbers, by their shape. What a group holds is said in its turn. */
 const SHAPES: [RegExp, (...x: string[]) => string][] = [
+  [/^· (.+)$/, (x) => (/[ء-ي]/.test(x) ? `· ${x}` : '')],
+  [/^(.+) ·$/, (x) => (/[ء-ي]/.test(x) ? `${x} ·` : '')],
+  [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*day,? (\d+) (\w{3})\w*(?: (\d{4}))?$/, (d, n, m, y) => `${WEEKDAYS[d]} ${n} ${WORDS[m]?.[0] ?? m}${y ? ` ${y}` : ''}`],
+  [/^(\d+) imams$/, (n) => many(n, 'إمام واحد', 'إمامان', 'أئمة', 'إمامًا')],
+  [/^Ramadan in (.+)$/, (x) => `رمضان في ${x}`],
+  [/^(.+) now$/, (x) => (/[ء-ي]/.test(x) ? `${x} الآن` : '')],
+  [/^Watch (.+) live$/, (x) => `مشاهدة ${x} مباشرة`],
+  [/^Scene: (.+)\. Show the next one$/, (x) => `المشهد: ${x}. اعرض التالي`],
+  [/^(\d+) of 114 lit$/, (n) => `${n} من 114 مضاءة`],
+  [/^(\d+) of 114 surahs$/, (n) => `${n} من 114 سورة`],
+  [/^Playing (.+)$/, (x) => `يُتلى الآن: ${x}`],
+  [/^Paused at (\S+)$/, (x) => `توقف عند ${x}`],
+  [/^Continue (.+)$/, (x) => (/[ء-ي]/.test(x) ? `متابعة ${x}` : '')],
+  [/^(\d+:\d+) left$/, (x) => `بقي ${x}`],
+  [/^from (\d+:\d+)$/, (x) => `من ${x}`],
+  [/^Juz (\d+), page (\d+)$/, (j, p) => `الجزء ${j}، الصفحة ${p}`],
   [/^Play from ayah (\d+)$/, (n) => `تشغيل من الآية ${n}`],
   [/^Play (.+) next$/, (x) => `تشغيل ${x} بعد هذه`],
   [/^Take (.+) off the list$/, (x) => `إزالة ${x} من القائمة`],
@@ -126,6 +142,8 @@ function composed(k: string): string | undefined {
   if (!cut) return undefined
   const [a, b] = [k.slice(0, cut.index), k.slice(cut.index + cut[0].length)]
   const [x, y] = [said(a), said(b)]
+  // Half a sentence is worse than an English one.
+  if (cut[0] !== ' · ' && [[x, a], [y, b]].some(([s, was]) => s === was && /[A-Za-z]{3}/.test(s))) return undefined
   return x === a && y === b ? undefined : x + (cut[0] === ', ' ? '، ' : cut[0] === ' & ' ? ' و' : cut[0]) + y
 }
 function speak() {

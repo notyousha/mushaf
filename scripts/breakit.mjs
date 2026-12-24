@@ -62,6 +62,9 @@ const CASES = {
     await play(page)
     const label = () => page.locator('.pl-play').getAttribute('aria-label')
     is((await label()) === 'Pause', 'plays')
+    // Past the opening surah, which is short enough to have come whole: Al-Baqarah.
+    await page.locator('[aria-label^="Next"]').first().click()
+    await wait(6000)
     await ctx.setOffline(true)
     // Past what was fetched already.
     await page.evaluate(() => { const b = document.querySelector('input[type=range]'); if (b) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(b, String(Number(b.max) * 0.7)); b.dispatchEvent(new Event('input', { bubbles: true })); b.dispatchEvent(new Event('change', { bubbles: true })) } })
@@ -118,7 +121,7 @@ const CASES = {
     const { ctx, page } = await open({ permissions: [] })
     await page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')) })
     await go(page, '#/2/recite/50', 3000)
-    const mic = page.locator('button[aria-label*="listen" i], button[aria-label*="recit" i], .rd-mic').first()
+    const mic = page.locator('.rd-recite')
     // The first tap may fetch the model (25 MB); the next opens the microphone.
     for (let i = 0; i < 6; i++) {
       await mic.click().catch(() => {})

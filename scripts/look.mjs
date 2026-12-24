@@ -574,7 +574,7 @@ for (const [n, w, h, scheme] of [['reader', 393, 852, 'light'], ['reader-night',
   })
 for (const lang of ['ar', 'ur'])
   await open(`lang-${lang}`, 393, 852, 'light', { [key('v2-lang')]: lang }, async (page, go, shot) => {
-    for (const [id, hash] of [['home', '#/2'], ['listen', '#/2/library'], ['haramain', '#/2/haramain'], ['settings', '#/2/settings'], ['reciter', '#/2/reciter/qdc-afasy'], ['me', '#/2/me'], ['search', '#/2/search'], ['salah', '#/2/salah'], ['ramadans', '#/2/library/makkah'], ['archive', '#/2/ramadan/makkah/1440'], ['imams', '#/2/haramain/imams'], ['exam', '#/2/exam'], ['recite', '#/2/recite/50']]) {
+    for (const [id, hash] of [['home', '#/2'], ['listen', '#/2/library'], ['haramain', '#/2/haramain'], ['settings', '#/2/settings'], ['reciter', '#/2/reciter/qdc-afasy'], ['me', '#/2/me'], ['search', '#/2/search'], ['salah', '#/2/salah'], ['ramadans', '#/2/library/makkah'], ['archive', '#/2/ramadan/makkah/1440'], ['imams', '#/2/haramain/imams'], ['exam', '#/2/challenge'], ['recite', '#/2/recite/50']]) {
       await go(hash, 2500)
       await shot(id)
     }

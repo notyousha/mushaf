@@ -248,7 +248,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
         <button className="pl-close press" onClick={() => (history.length > 1 ? history.back() : go(''))} aria-label="Close player">
           <Chevron dir="down" />
         </button>
-        <span className="pl-where">{hp ? (hp.place === 'makkah' ? 'MASJID AL-HARAM' : 'AN-NABAWI') : (now.reciter.tagEn ?? 'STUDIO').toUpperCase()}</span>
+        <span className="pl-where">{hp ? (hp.place === 'makkah' ? 'Masjid Al Haram' : 'Masjid An Nabawi') : (now.reciter.tagEn ?? 'Studio')}</span>
         {isPrayer(now.reciter.id) ? <span className="pl-spacer" /> : <SaveButton now={now} />}
       </div>
       <div className={`pl-art${playing ? '' : ' paused'}${swipe.dir ? ' dragging' : ''}${hp ? ' pl-art-hr' : ''}`} data-city={hp?.city} {...swipe.handlers}>

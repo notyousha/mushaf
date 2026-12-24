@@ -96,8 +96,8 @@ export function whoOf(now: Now): string {
 /** "MASJID AL-HARAM · 1447", or the studio recording's own label. */
 export function eyebrowOf(r: Reciter): string {
   const place = placeOf(r.id)
-  if (place) return `${PLACE_NAME[place]} · ${yearOf(r.id)}`.toUpperCase()
-  return (r.tagEn ?? 'Studio recording').toUpperCase()
+  if (place) return `${PLACE_NAME[place]} · ${yearOf(r.id)}`
+  return r.tagEn ?? 'Studio recording'
 }
 
 export const ceYear = (r: Reciter) => {
