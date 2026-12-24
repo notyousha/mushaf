@@ -137,8 +137,18 @@ function inspect() {
       cut.push({ what: name(el), px: el.scrollWidth - el.clientWidth })
   }
   // Report the outermost offenders, not every child of one wide box.
+  // In Arabic, what was left in English: seen, or read out by a screen reader.
+  const english = []
+  if (document.documentElement.dataset.v2Lang === 'ar') {
+    const latin = (s) => /[A-Za-z]{3,}/.test(s ?? '')
+    for (const el of document.body.querySelectorAll('*')) {
+      if (el.closest('[lang="en"], script, style, iframe')) continue
+      const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data.trim()).join(' ')
+      for (const s of [own, el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('placeholder')]) if (latin(s)) english.push(s.slice(0, 90))
+    }
+  }
   const top = (list) => [...new Map(list.map((x) => [x.what, x])).values()].sort((a, b) => b.px - a.px).slice(0, 6)
-  return { sideways, overflow: top(over), small: top(small).sort((a, b) => a.px - b.px), cut: top(cut), rootFont: getComputedStyle(document.documentElement).fontSize }
+  return { sideways, overflow: top(over), small: top(small).sort((a, b) => a.px - b.px), cut: top(cut), english: [...new Set(english)].slice(0, 25), rootFont: getComputedStyle(document.documentElement).fontSize }
 }
 
 const report = {}
@@ -221,6 +231,7 @@ for (const [pid, r] of Object.entries(report)) {
       for (const o of x.overflow) out.push(`ISSUE runs off the screen by ${o.px} px: ${o.what}`)
       for (const s of x.small) out.push(`ISSUE tap target ${s.px} px, under Apple's 28 px minimum: ${s.what}`)
       for (const c of x.cut) out.push(`ISSUE text cut off by ${c.px} px: ${c.what}`)
+      for (const s of x.english) out.push(`ISSUE left in English: ${s}`)
       for (const a of x.axe) if (a.impact === 'critical' || a.impact === 'serious') out.push(`ISSUE accessibility (${a.impact}) ${a.id} ×${a.n}: ${a.help}`)
       for (const e of x.errors) out.push(`ISSUE console error: ${e}`)
     }

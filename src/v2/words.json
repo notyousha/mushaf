@@ -2617,5 +2617,95 @@
  ],
  "Turn it off": [
   "أوقفه"
+ ],
+ "The Muadhins of": [
+  "مؤذنو"
+ ],
+ "There is no imam at this address.": [
+  "لا يوجد إمام في هذا العنوان."
+ ],
+ "There is no muadhin at this address.": [
+  "لا يوجد مؤذن في هذا العنوان."
+ ],
+ "There is no reciter at this address.": [
+  "لا يوجد قارئ في هذا العنوان."
+ ],
+ ", its Quran channel.": [
+  "، قناة القرآن التابعة لها."
+ ],
+ ", its Sunnah channel.": [
+  "، قناة السنة التابعة لها."
+ ],
+ "The picture, the sound and any adverts come from SBA's channel on YouTube, not from this app.": [
+  "الصورة والصوت وأي إعلانات تأتي من قناة الهيئة على يوتيوب، لا من هذا التطبيق."
+ ],
+ ", by the Umm al-Qura calendar.": [
+  "، بتقويم أم القرى."
+ ],
+ "Last exam: {n}% on {range}. Best: {best}%.": [
+  "آخر اختبار: {n}٪ في {range}. الأفضل: {best}٪."
+ ],
+ "Basmala": [
+  "البسملة"
+ ],
+ "Choose a recording": [
+  "اختر تسجيلًا"
+ ],
+ "surah": [
+  "سورة"
+ ],
+ "surahs": [
+  "سور"
+ ],
+ "question": [
+  "سؤال"
+ ],
+ "questions": [
+  "أسئلة"
+ ],
+ "page": [
+  "صفحة"
+ ],
+ "pages": [
+  "صفحات"
+ ],
+ "of 114": [
+  "من 114"
+ ],
+ "Reciter, year, surah or a word": [
+  "قارئ أو سنة أو سورة أو كلمة"
+ ],
+ "Hijri year, with the Gregorian year it fell in. Each opens that Ramadan's recordings.": [
+  "السنة الهجرية وما وافقها من الميلادية. كل سنة تفتح تسجيلات رمضانها."
+ ],
+ "Al Mau'iza: Quran and Hifz": [
+  "الموعظة: القرآن والحفظ"
+ ],
+ "due for review": [
+  "حان وقت مراجعتها"
+ ],
+ "held": [
+  "محفوظة"
+ ],
+ "recited with slips": [
+  "تُليت مع أخطاء"
+ ],
+ "Repeat: surah, then this ayah 3 or 5 times": [
+  "التكرار: السورة، ثم هذه الآية 3 أو 5 مرات"
+ ],
+ "loading": [
+  "جارٍ التحميل"
+ ],
+ "Portraits from Wikimedia Commons, cut out from their backgrounds:": [
+  "صور القراء من ويكيميديا كومنز، بعد إزالة خلفياتها:"
+ ],
+ ", by": [
+  "، تصوير"
+ ],
+ "AH, as far as the imams are known": [
+  "هـ، بقدر ما عُرف من الأئمة"
+ ],
+ "; the audio streams from Quran.com's QuranicAudio. A Jumu'ah khutbah, or a prayer posted without its surahs named, is not listed: the player names a recording by its surah.": [
+  "؛ ويُبث الصوت من QuranicAudio التابع لموقع Quran.com. ولا تُدرج خطبة الجمعة ولا الصلاة التي لم تُذكر سورها، لأن المشغّل يسمّي التسجيل بسورته."
  ]
 }

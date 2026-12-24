@@ -476,7 +476,7 @@ function Voices({ now, reciters, ayah, onClose, onPick }: { now: Now; reciters: 
   )
   return (
     <Sheet label="Other voices" onClose={onClose}>
-      <h2 className="h-h2">{meta(n).nameEn}, another voice</h2>
+      <h2 className="h-h2">{`${meta(n).nameEn}, another voice`}</h2>
       <p className="h-sub">{ayah > 1 ? `From ayah ${ayah} where both recordings are timed, otherwise from the start.` : 'From the start.'}</p>
       {PLACES.map(({ place: pl, en }) => {
         const list = years(pl)

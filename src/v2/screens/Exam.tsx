@@ -231,7 +231,7 @@ export function Exam({ surah }: { surah: number }) {
           </button>
           {past.length > 0 && (
             <p className="ex-past">
-              Last exam: {past[0].score}% on {past[0].range}. Best: {Math.max(...past.map((x) => x.score))}%.
+              {t('Last exam: {n}% on {range}. Best: {best}%.', { n: past[0].score, range: past[0].range, best: Math.max(...past.map((x) => x.score)) })}
             </p>
           )}
         </div>

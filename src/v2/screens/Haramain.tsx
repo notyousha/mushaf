@@ -444,7 +444,7 @@ export function HaramainPeople({ kind }: { kind: 'imams' | 'muadhins' }) {
       <section className="hr-hero hr-hero-small">
         <Toggle city={city} onChange={setCity} />
         <h1 className="hr-title">
-          The {kind === 'imams' ? 'Imams' : 'Muadhins'} of <Swap city={city} mk="Makkah" md="Madinah" />
+          {kind === 'imams' ? 'The Imams of' : 'The Muadhins of'} <Swap city={city} mk="Makkah" md="Madinah" />
         </h1>
         <div className="hr-tabs" role="group" aria-label="Show">
           <a href="#/2/haramain/imams" className={kind === 'imams' ? 'on' : ''} aria-current={kind === 'imams' ? 'page' : undefined}>
@@ -773,7 +773,7 @@ export function LivePage({ city }: { city: City }) {
         </div>
       )}
       <p className="hr-fine">
-        <b>Live from the Saudi Broadcasting Authority (SBA)</b>, its {city === 'mk' ? 'Quran' : 'Sunnah'} channel. The picture, the sound and any adverts come from
+        <b>Live from the Saudi Broadcasting Authority (SBA)</b>{city === 'mk' ? ', its Quran channel.' : ', its Sunnah channel.'} The picture, the sound and any adverts come from
         SBA's channel on YouTube, not from this app. <a href={`https://www.youtube.com/channel/${CHANNEL[city]}/live`}>Open it in YouTube</a> if it does not play here.
       </p>
     </Frame>
@@ -784,7 +784,7 @@ export function Missing({ what, to = '#/2/haramain' }: { what: string; to?: stri
   return (
     <div className="sh-pad">
       <Back to={to} />
-      <p className="tm-empty">There is no {what} at this address.</p>
+      <p className="tm-empty">{`There is no ${what} at this address.`}</p>
     </div>
   )
 }

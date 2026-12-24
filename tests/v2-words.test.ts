@@ -35,6 +35,13 @@ it('says lines put together from names, dates and numbers', () => {
   expect(said('14 Rajab 1448')).toBe('14 رجب 1448')
   expect(said('Al-Anbiyaa 16-40')).toBe('الأنبياء 16-40')
   expect(said('Ramadan 1447 · Masjid An Nabawi')).toBe('رمضان 1447 · المسجد النبوي')
+  expect(said('Open the player: Al-Anbiyaa')).toBe('افتح المشغّل: الأنبياء')
+  expect(said('Play Al-Anbiyaa next')).toBe('تشغيل الأنبياء بعد هذه')
+  expect(said('Fajr, Wed 23 Dec: 5 prayers')).toBe('الفجر، الأربعاء 23 ديسمبر: 5 صلوات')
+  expect(said('2 Ramadans in the app')).toBe('رمضانان في التطبيق')
+  expect(said('Start, 12 questions')).toBe('ابدأ، 12 سؤالًا')
+  expect(said('48.2 MB in 3 surahs')).toBe('48.2 م.ب في 3 سور')
+  expect(said(' of Fajr')).toBe(' الفجر')
   // A sentence nobody has put into Arabic stays whole, whatever commas it has.
   expect(said('Mishary Alafasy is a Kuwaiti reciter, and an imam')).toBe('Mishary Alafasy is a Kuwaiti reciter, and an imam')
 })

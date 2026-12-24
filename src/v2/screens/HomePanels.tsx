@@ -55,7 +55,8 @@ export function RamadanNights({ city, place }: { city: City; place: string }) {
     <a className="hp-nights press" href={`#/2/library/${place}`}>
       <b>{night > 20 ? 'The last ten nights' : 'The first ten nights'}</b>
       <span>
-        Night {night} of Ramadan{night > 20 && night % 2 ? ', an odd night' : ''}, by the Umm al-Qura calendar. Taraweeh from {CITY_NAME[city]}.
+        {`Night ${night} of Ramadan`}
+        {night > 20 && night % 2 ? ', an odd night' : ''}, by the Umm al-Qura calendar. {`Taraweeh from ${CITY_NAME[city]}`}.
       </span>
     </a>
   )
