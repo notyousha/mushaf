@@ -813,6 +813,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   /** The page can be browsed: held for an ayah's menu. While the reader recites, their fingers do not interrupt. */
   const free = mode === 'read' || (mode === 'recite' && !listening)
   const quietNote = asked && mode !== 'read' && voice.phase === 'idle' && voice.stored === false ? t('Recite follows your voice. It needs a 48 MB download, once. Tap Recite to start it. Your voice stays on this phone.') : ''
+  // Mistakes are counted only from memory; with the words in view they are marked on the page and nothing more.
   const sub =
     voice.phase === 'loading' && mode !== 'read'
       ? voice.cached || !voice.progress
@@ -822,7 +823,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         ? t('Listening…')
         : testFrom && !recited
           ? t('Recite on from {ref}', { ref: testFrom })
-          : mode !== 'read' && (recited > 0 || totalMistakes > 0)
+          : mode === 'hifz' && (recited > 0 || totalMistakes > 0)
             ? `${totalMistakes === 1 ? t('{n} mistake', { n: 1 }) : t('{n} mistakes', { n: totalMistakes })} · ${accuracy}%${done && !slipped.length && streak.now > 1 ? ` · ${t('{n} pages in a row', { n: streak.now })}` : ''}`
             : t('Juz {n}', { n: juzOfPage(page) })
 
@@ -841,7 +842,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         n={facing && qfN ? `${Math.min(qfN, facing)}–${Math.max(qfN, facing)}` : shownPage}
         open={picker === 'open'}
         still={listening}
-        warn={totalMistakes > 0 && mode !== 'read' && recited > 0}
+        warn={totalMistakes > 0 && mode === 'hifz' && recited > 0}
         onClick={() => {
           closePanel()
           setPicker((p) => (p === 'open' ? 'closing' : 'open'))
@@ -1254,9 +1255,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       </footer>
       {summary && mode !== 'read' && (
         <div className="rd-card" role="dialog" aria-label="This session">
-          <h2>{t('{n}% right', { n: accuracy })}</h2>
+          <h2>{mode === 'hifz' ? t('{n}% right', { n: accuracy }) : t('This session')}</h2>
           <p>
-            {pages} {pages === 1 ? 'page' : 'pages'}, {totalWords} words, {totalMistakes} {totalMistakes === 1 ? 'mistake' : 'mistakes'}, {Math.max(1, Math.round(listened.current.ms / 60000))} min.
+            {pages} {pages === 1 ? 'page' : 'pages'}, {totalWords} words, {mode === 'hifz' ? `${totalMistakes} ${totalMistakes === 1 ? 'mistake' : 'mistakes'}, ` : ''}{Math.max(1, Math.round(listened.current.ms / 60000))} min.
             {worst ? ` ${mode === 'hifz' ? t('Recite again from:') : t('Hear it:')}` : ` ${t('No slips this session.')}`}
           </p>
           {worst && (

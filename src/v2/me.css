@@ -1,0 +1,164 @@
+/* The Me page and its face on the tab bar. */
+.me-face {
+  display: grid;
+  place-items: center;
+  width: var(--face, 112px);
+  height: var(--face, 112px);
+  border-radius: 50%;
+  background: linear-gradient(#97928a, #6b665f);
+  color: #fff;
+  font: 700 calc(var(--face, 112px) * 0.44) / 1 var(--font-ui);
+}
+.me-face.on {
+  background: linear-gradient(155deg, #b08436, #7a5719 80%);
+}
+.me-face svg {
+  width: 62%;
+}
+.dock-tab .me-face {
+  --face: calc(34px * var(--bar, 1));
+}
+.me {
+  display: grid;
+  gap: 14px;
+}
+.me > * {
+  margin: 0;
+}
+.me-top {
+  display: flex;
+  justify-self: end;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 24px;
+  background: rgba(var(--fg-rgb), 0.07);
+}
+.me-head {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding-bottom: 12px;
+  text-align: center;
+}
+.me-who {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.st-page.me h1 {
+  max-width: 100%;
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.me-head p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+.me-head form {
+  display: flex;
+  gap: 8px;
+  width: min(100%, 340px);
+  margin-top: 10px;
+}
+.me-head input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--rule);
+  border-radius: 24px;
+  background: rgba(var(--fg-rgb), 0.06);
+  color: inherit;
+  font: 500 17px var(--font-ui);
+}
+.me-head form button,
+.me-add,
+.me-do button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 24px;
+  background: rgba(var(--fg-rgb), 0.09);
+  color: inherit;
+  font: 600 15px var(--font-ui);
+  cursor: pointer;
+}
+.me-head form button,
+.me-do button:first-child {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.me-card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 20px;
+  border-radius: 26px;
+  background: rgba(var(--fg-rgb), 0.06);
+  color: inherit;
+  text-decoration: none;
+}
+.me-card > small {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.me-card > b {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+.me-card > span {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.me-card > i {
+  position: absolute;
+  top: 18px;
+  inset-inline-end: 18px;
+  color: var(--ink-3);
+  scale: -1 1;
+}
+.me-surahs {
+  display: grid;
+  grid-template-columns: repeat(19, 1fr);
+  gap: 5px;
+  margin-top: 14px;
+}
+.me-surahs i {
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: rgba(var(--fg-rgb), 0.1);
+}
+.me-surahs i[style] {
+  background: color-mix(in srgb, #c39a4c calc(var(--part) * 100%), rgba(var(--fg-rgb), 0.1));
+}
+.me-surahs i.on {
+  background: linear-gradient(155deg, #dcb866, #a67c33);
+}
+.me-juz {
+  display: flex;
+  gap: 4px;
+  height: 56px;
+  margin-top: 14px;
+}
+.me-juz i {
+  flex: 1;
+  border-radius: 4px;
+  background: linear-gradient(#c39a4c, #a67c33) bottom / 100% calc(var(--full) * 100%) no-repeat rgba(var(--fg-rgb), 0.1);
+}
+.me-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.me-card > p {
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
+}
+.me-card > p:empty {
+  display: none;
+}

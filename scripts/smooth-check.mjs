@@ -157,7 +157,8 @@ await check('Back from the live page', async () => {
   // The feed names today's stream only after the page is drawn: the frame then has a second address.
   const p = await (await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' })).newPage()
   const errors = []
-  p.on('pageerror', (e) => errors.push(String(e).slice(0, 120)))
+  p.on('pageerror', (e) => errors.push(String(e.stack ?? e).slice(0, 700)))
+  p.on('console', (m) => m.type() === 'error' && /crashed/.test(m.text()) && errors.push(m.text().slice(0, 900)))
   await p.route(/youtube/, (r) => r.fulfill({ contentType: 'text/html', body: '<p>video</p>' }))
   await p.route(/\/haramain(\?|$)/, async (r) => {
     await wait(5000)
@@ -173,10 +174,9 @@ await check('Back from the live page', async () => {
   must(steps === before[1] + 1, `the video added ${steps - before[1] - 1} steps to the history`)
   await p.evaluate(() => history.back())
   await wait(2500)
-  const after = await p.evaluate(() => [location.hash, !!document.querySelector('.hs-toggle'), !!document.querySelector('.crash')])
+  const after = await p.evaluate(() => [location.hash, !!document.querySelector('.hs-toggle'), document.querySelector('.crash-msg')?.textContent ?? ''])
   await p.close()
-  must(after[0] === '#/2' && after[1] && !after[2], `landed at ${after}`)
-  must(!errors.length, errors.join('; '))
+  must(after[0] === '#/2' && after[1] && !after[2] && !errors.length, `landed at ${after}; ${errors.join('; ')}`)
   return src
 })
 await check('Home does not jump when the prayer feed arrives', async () => {

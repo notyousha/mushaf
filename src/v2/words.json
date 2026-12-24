@@ -2485,5 +2485,89 @@
  ],
  "IndoPak": [
   "الهندي الباكستاني"
+ ],
+ "Me": [
+  "أنا"
+ ],
+ "Guest": [
+  "ضيف"
+ ],
+ "Add your name": [
+  "أضف اسمك"
+ ],
+ "Change your name": [
+  "غيّر اسمك"
+ ],
+ "First name": [
+  "الاسم الأول"
+ ],
+ "Save": [
+  "حفظ"
+ ],
+ "Your progress is kept on this phone only.": [
+  "يُحفظ تقدمك على هذا الهاتف فقط."
+ ],
+ "Your progress": [
+  "تقدمك"
+ ],
+ "1 page to go over": [
+  "صفحة واحدة للمراجعة"
+ ],
+ "{n} pages to go over": [
+  "{n} صفحات للمراجعة"
+ ],
+ "Not recited for three days or more.": [
+  "لم تُتلَ منذ ثلاثة أيام أو أكثر."
+ ],
+ "Your next page awaits": [
+  "صفحتك التالية بانتظارك"
+ ],
+ "A little time today is a good place to go on from.": [
+  "قليل من الوقت اليوم بداية طيبة للمتابعة."
+ ],
+ "Begin with one page": [
+  "ابدأ بصفحة واحدة"
+ ],
+ "The short surahs are a good place to start. What you recite is counted here.": [
+  "السور القصيرة بداية طيبة. وما تتلوه يُحسب هنا."
+ ],
+ "Your Quran": [
+  "قرآنك"
+ ],
+ "{n} of 114 surahs": [
+  "{n} من 114 سورة"
+ ],
+ "A surah turns gold when you have recited all its pages.": [
+  "تصير السورة ذهبية إذا تلوت كل صفحاتها."
+ ],
+ "Your thirty juz": [
+  "أجزاؤك الثلاثون"
+ ],
+ "{n} of 604 pages": [
+  "{n} من 604 صفحة"
+ ],
+ "Backup": [
+  "نسخة احتياطية"
+ ],
+ "Keep your progress safe": [
+  "احفظ تقدمك"
+ ],
+ "Save a file with your pages, bookmarks, exams and settings, and open it on a new phone. Restoring adds to what is here and removes nothing. Downloads are not in it.": [
+  "احفظ ملفًا فيه صفحاتك وعلاماتك واختباراتك وإعداداتك، وافتحه على هاتف جديد. الاستعادة تضيف إلى ما هنا ولا تحذف شيئًا. ولا يشمل الملف التنزيلات."
+ ],
+ "Save a backup": [
+  "احفظ نسخة"
+ ],
+ "Restore a backup": [
+  "استعد نسخة"
+ ],
+ "Backup saved. Keep the file somewhere safe.": [
+  "حُفظت النسخة. احتفظ بالملف في مكان آمن."
+ ],
+ "The backup could not be made. Try again.": [
+  "تعذّر إنشاء النسخة. حاول مرة أخرى."
+ ],
+ "That file is not an Al Mau'iza backup. Nothing was changed.": [
+  "هذا الملف ليس نسخة من الموعظة. لم يتغير شيء."
  ]
 }

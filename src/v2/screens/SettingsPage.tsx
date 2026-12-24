@@ -1,14 +1,12 @@
 import { SizeRange } from '../GlassRange'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { haptic, hapticsOn, setHaptics } from '../../native/shell'
 import type { Reciter } from '../../catalog/types'
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { ACCENTS, GLASSES, setAccent, setGlassHue, useAccent, useGlassHue } from '../accent'
-import { examsTaken } from '../exam'
-import { useFinished } from '../finished'
 import { PANELS, showPanel, useHiddenPanels } from '../homePanels'
 import { useGlass } from '../glass'
-import { activeDays, dayStreak, lastDays, setDailyGoal, usePractice } from '../practice'
+import { setDailyGoal, usePractice } from '../practice'
 import { SCRIPTS, setScript, useScript } from '../qf'
 import { PAPERS, PAPER_KEY, VERSE_SIZES, setReader, useReader } from '../readerPrefs'
 import { Switch as Knob } from '../Switch'
@@ -18,7 +16,6 @@ import { setTilt, useTiltSetting } from '../tilt'
 import { LANGS2, setLang, t, useLang } from '../words'
 import { setPhotos, usePhotos } from './Find'
 import { useCity } from './Haramain'
-import { MemoryMap } from './MemoryMap'
 import { Back } from './common'
 import { Downloads, Group, OfflineReading, Seg } from './settingsParts'
 import '../settings.css'
@@ -51,53 +48,6 @@ function Switch({ label, on, onChange }: { label: string; on: boolean; onChange:
   )
 }
 
-/** The reader's record on this phone: days in a row, the last five weeks, and what has been finished. */
-function Record() {
-  const prac = usePractice()
-  const heard = useFinished()
-  const [map, setMap] = useState(false)
-  const days = useMemo(activeDays, [prac.finished, prac.today, prac.khatm, heard])
-  const streak = dayStreak(days)
-  const weeks = lastDays(days, 35)
-  const exams = examsTaken()
-  return (
-    <section className="st-rec" aria-label={t('Your record')}>
-      <div className="st-streak">
-        <b>{streak.now}</b>
-        <span>
-          {streak.now === 1 ? t('day in a row') : t('days in a row')}
-          <small>{streak.now ? t('Best: {n}', { n: streak.best }) : t('Read, recite or finish a surah to start one')}</small>
-        </span>
-      </div>
-      <div className="st-days" role="img" aria-label={t('{n} of the last 35 days', { n: weeks.filter((d) => d.on).length })}>
-        {weeks.map((d) => (
-          <i key={d.day} className={d.on ? 'on' : ''} title={d.day} />
-        ))}
-      </div>
-      <dl className="st-nums">
-        <div>
-          <dt>{t('Pages recited')}</dt>
-          <dd>{prac.finished}</dd>
-        </div>
-        <div>
-          <dt>{t('Surahs heard')}</dt>
-          <dd>{heard.size}</dd>
-        </div>
-        <div>
-          <dt>{t('Best exam')}</dt>
-          <dd>{exams.length ? `${Math.max(...exams.map((e) => e.score))}%` : '0'}</dd>
-        </div>
-      </dl>
-      {prac.finished > 0 && (
-        <button className="st-map press" onClick={() => setMap(true)}>
-          {t('Memorisation map')}
-        </button>
-      )}
-      {map && <MemoryMap onClose={() => setMap(false)} />}
-    </section>
-  )
-}
-
 export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
   const lang = useLang()
   const theme = useThemePref()
@@ -122,7 +72,6 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
     <div className="sh-pad st-page">
       <Back />
       <h1>{t('Settings')}</h1>
-      <Record />
 
       <Group title={t('Language')}>
         <label className="st-row st-line">

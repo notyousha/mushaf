@@ -19,6 +19,8 @@ import { installTaste } from './taste'
 import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, notePlayed, type LibTab } from './screens/Find'
 import { buildPeople } from './people'
 import { Exam } from './screens/Exam'
+import { Avatar, MePage } from './screens/Me'
+import { useMyName } from './me'
 import { SettingsPage } from './screens/SettingsPage'
 import { addNames, t, useLang } from './words'
 import { downloading, restoreDownloads } from './downloads'
@@ -70,6 +72,7 @@ type Route =
   | { name: 'page'; mode: Mode; page: number }
   | { name: 'challenge' }
   | { name: 'settings' }
+  | { name: 'me' }
   | { name: 'reciter'; id: string }
   | { name: 'surah'; n: number }
   | { name: 'search' }
@@ -101,6 +104,7 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   if (p[0] === 'mushaf' || p[0] === 'recite' || p[0] === 'hifz')
     return { name: 'page', mode: p[0] === 'mushaf' ? 'read' : (p[0] as Mode), page: pageOk(n) ? n : fallbackPage }
   if (p[0] === 'settings') return { name: 'settings' }
+  if (p[0] === 'me') return { name: 'me' }
   if (p[0] === 'challenge') return { name: 'challenge' }
   if (p[0] === 'reciters') return { name: 'hub', tab: 'studio' }
   if (p[0] === 'reciter' && p[1]) return { name: 'reciter', id: decodeURIComponent(p[1]) }
@@ -125,6 +129,7 @@ const DEPTH: Record<string, number> = {
   surah: 1,
   search: 1,
   challenge: 1,
+  me: 0,
   settings: 1,
   library: 1,
   reciter: 2,
@@ -135,7 +140,7 @@ const DEPTH: Record<string, number> = {
 }
 
 /** Which of the dock's tabs this is the front of, left to right, or -1. */
-const tabAt = (r: Route) => (r.name === 'page' ? (r.mode === 'read' ? 0 : 3) : ['', 'hub', 'home'].indexOf(r.name))
+const tabAt = (r: Route) => (r.name === 'page' ? (r.mode === 'read' ? 0 : 3) : ['', 'hub', 'home', '', 'me'].indexOf(r.name))
 
 /** How one screen relates to the next, for the transition between them. */
 /** The page a link to the reader opens. */
@@ -553,11 +558,13 @@ function ShellInner() {
 
   // Home in the middle (redesign brief, Round 1). Hifz is a mode of Recite, reached from its header.
   const lang = useLang()
+  const myName = useMyName()
   const tabs: (DockTab & { id: string })[] = [
     { label: t('Mushaf'), id: 'mushaf', href: `#/2/mushaf/${lastPage}`, d: ICONS.Mushaf },
     { label: t('Listen'), id: 'listen', href: '#/2/library', d: ICONS.Listen },
     { label: t('Home'), id: 'home', href: '#/2', d: ICONS.Home },
     { label: t('Recite'), id: 'recite', href: reciteHref(lastPage), d: ICONS.Recite },
+    { label: t('Me'), id: 'me', href: '#/2/me', d: '', face: <Avatar name={myName} /> },
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
   const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge')
@@ -568,7 +575,9 @@ function ShellInner() {
         : 3
       : ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah', 'search'].includes(route.name)
         ? 1
-        : 2
+        : route.name === 'me'
+          ? 4
+          : 2
 
   // A native wrapper (ios/) draws the dock and the now-playing bar in real Liquid Glass; the web side stands down.
   const native = isNativeShell()
@@ -615,6 +624,7 @@ function ShellInner() {
         {route.name === 'page' && <PageScreen mode={route.mode} page={route.page} player={player} model={byId.get('budair')} />}
         {route.name === 'challenge' && <Exam surah={lastSurah} />}
         {route.name === 'settings' && <SettingsPage byId={byId} />}
+        {route.name === 'me' && <MePage />}
         {route.name === 'reciter' && byId.get(route.id) && (
           <div className="sh-pad">
             <Back to="#/2/library/studio" />

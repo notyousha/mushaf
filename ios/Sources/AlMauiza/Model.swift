@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// The four destinations the web app's dock offers. The raw values match the
+/// The five destinations the web app's dock offers. The raw values match the
 /// tab names the web side publishes over the bridge (publishTab, lower-cased),
 /// and `hash` is the route a tap navigates the web view to.
 enum AppTab: String, CaseIterable, Hashable {
-    case mushaf, listen, home, recite
+    case mushaf, listen, home, recite, me
 
     /// No page number: the web app's parser falls back to the last page read
     /// for mushaf, recite and hifz, so the native bar need not track it.
@@ -14,6 +14,7 @@ enum AppTab: String, CaseIterable, Hashable {
         case .mushaf: "#/2/mushaf"
         case .recite: "#/2/recite"
         case .listen: "#/2/library"
+        case .me: "#/2/me"
         }
     }
 
@@ -23,6 +24,7 @@ enum AppTab: String, CaseIterable, Hashable {
         case .mushaf: "Mushaf"
         case .recite: "Recite"
         case .listen: "Listen"
+        case .me: "Me"
         }
     }
 
@@ -32,6 +34,7 @@ enum AppTab: String, CaseIterable, Hashable {
         case .mushaf: "book"
         case .recite: "mic"
         case .listen: "headphones"
+        case .me: "person.crop.circle"
         }
     }
 }
