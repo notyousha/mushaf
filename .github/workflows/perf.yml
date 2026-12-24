@@ -32,7 +32,7 @@ jobs:
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
       - run: ls -lS dist/assets | awk '{print "SIZE", int($5/1024) " KB", $NF}' | grep -E "js|css" | head -12; du -sk dist | awk '{print "SIZE", int($1/1024) " MB in all"}'
-      - run: mkdir -p scripts/lib && cp /tmp/scripts/*.mjs scripts/ && cp /tmp/scripts/lib/settled.mjs scripts/lib/ && npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      - run: mkdir -p scripts/lib && cp /tmp/scripts/*.mjs scripts/ && cp /tmp/scripts/lib/settled.mjs scripts/lib/ && npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
       - run: node scripts/perf.mjs dist ${{ matrix.which }}
         env:
           SLOW: ${{ matrix.which == 'now-full-speed' && 1 || 4 }}
@@ -57,5 +57,5 @@ jobs:
           BASE_PATH: /mushaf-preview/
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build --minify false
-      - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
       - run: node scripts/profile.mjs

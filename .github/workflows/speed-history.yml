@@ -33,5 +33,5 @@ jobs:
             git checkout -qf $r
             npx vite build --outDir /tmp/v/$c > /dev/null 2>&1 || echo "$c did not build"
           done
-      - run: git checkout -qf $(cat /tmp/head) && npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      - run: git checkout -qf $(cat /tmp/head) && npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
       - run: node scripts/speed-history.mjs /tmp/v $COMMITS

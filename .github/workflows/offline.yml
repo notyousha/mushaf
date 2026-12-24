@@ -36,7 +36,7 @@ jobs:
           BASE_PATH: /mushaf-preview/
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
-      - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
       - name: Al-Ikhlas by Alafasy, for the microphone
         run: |
           command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }

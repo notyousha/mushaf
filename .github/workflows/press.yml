@@ -44,7 +44,7 @@ jobs:
         with:
           name: dist
           path: dist
-      - run: npm i --no-save --no-package-lock --prefix /tmp/pw playwright@1.57.0 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps ${{ matrix.on == 'safari' && 'webkit' || 'chromium' }}
+      - run: npm i --no-save --no-package-lock --prefix /tmp/pw playwright@1.66.1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps ${{ matrix.on == 'safari' && 'webkit' || 'chromium' }}
       - run: node scripts/press.mjs
         env:
           PRESS_ON: ${{ matrix.on }}
