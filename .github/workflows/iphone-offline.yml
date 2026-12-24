@@ -24,7 +24,7 @@ jobs:
       - run: node scripts/iphone/safari.mjs ${{ matrix.kind }}
   run:
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 40
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -59,16 +59,16 @@ jobs:
             grep SAY sim/$1.txt || echo "SAY $1 nothing at all"
           }
           run first 120; sleep 30
-          run online 480
+          run online 600
           sleep 20
           N=$(route -n get default | awk '/interface/{print $2}')
           # Whatever happens, the machine gets its connection back.
-          (sleep 600; sudo pfctl -d; sudo ifconfig $N up) >/dev/null 2>&1 &
+          (sleep 800; sudo pfctl -d; sudo ifconfig $N up) >/dev/null 2>&1 &
           echo "block drop quick on $N all" | sudo pfctl -ef - 2>/dev/null || true
           curl -sm 5 https://example.com >/dev/null && echo "SAY the cut did not work"
-          run dead 270
+          run dead 360
           sudo pfctl -d 2>/dev/null; sudo ifconfig $N down; sleep 4
-          run plane 270
+          run plane 360
           sudo ifconfig $N up; sleep 15
       - uses: actions/upload-artifact@v4
         if: always()

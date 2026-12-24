@@ -56,7 +56,18 @@ function microphone() {
     return b.duration
   }
 }
-async function recite(speak) {
+/** The second way in: the recitation is put straight where the app connects its microphone, past the phone's own streams. */
+function direct() {
+  let at = null
+  AudioContext.prototype.createMediaStreamSource = function () { return (at = this.createGain()) }
+  return async (n) => {
+    const b = await at.context.decodeAudioData(await file(n)), s = at.context.createBufferSource()
+    s.buffer = b; s.connect(at); s.start()
+    return b.duration
+  }
+}
+async function recite(speak, how) {
+  say('recitation given by', how)
   // Straight after a recitation has played: the way that failed on the owner's phone.
   await go('#/2/hifz/604', 4000)
   const t = (opened = Date.now())
@@ -68,11 +79,13 @@ async function recite(speak) {
   const all = await until(() => words() === 15, long + 60)
   say(all ? 'OK' : 'FAIL', 'Al-Ikhlas followed:', words(), 'of 15 words', $('.rd-toast')?.textContent ?? '', readings())
   $('.listen-pill')?.click()
+  if (!all) return false
   await go('#/2/recite/604', 3500)
   if (!(await until(() => { const b = $('.rd-recite'); if (b && !b.disabled && !$('.listen-pill')) b.click(); return $('.listen-pill') }, 20))) return say('FAIL recite did not open a second time')
   await wait(600)
   const l = await speak(106)
   say((await until(() => /\/602/.test(location.hash), l + 40)) ? 'OK' : 'FAIL', 'reciting Quraysh turns to page 602: now', location.hash, readings())
+  return true
 }
 ;(async () => {
   say('START', location.href, 'online', navigator.onLine, 'worker', !!navigator.serviceWorker?.controller)
@@ -107,6 +120,6 @@ async function recite(speak) {
   if (what !== 'online') await hear(3, 'a surah never saved (FAIL is right here, if it says why)')
   sound?.pause()
   await hear(112, 'plays it again')
-  await recite(speak)
+  if ((await recite(speak, 'a stream')) === false) await go('#/2/me'), await recite(direct(), 'hand')
   say('END')
 })().catch((e) => (say('ERROR', e.message), say('END')))
