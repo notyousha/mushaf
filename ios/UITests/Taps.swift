@@ -1,0 +1,107 @@
+import XCTest
+
+/// Taps everything that can be tapped on each screen, as a finger does, in the app itself (.github/workflows/taps.yml).
+/// SCREENS: the routes, split by spaces. Each tap is said in one line, with a picture of what it led to in OUT.
+final class Taps: XCTestCase {
+    private struct Spot: Hashable {
+        let kind: UInt
+        let label: String
+        let x, y, w, h: Int
+        var name: String { "\(label.isEmpty ? "(no name)" : label.prefix(60).replacingOccurrences(of: "\n", with: " ")) @\(x),\(y) \(w)x\(h)" }
+    }
+
+    @MainActor
+    func testEveryButton() throws {
+        continueAfterFailure = true
+        let env = ProcessInfo.processInfo.environment
+        let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
+        let app = XCUIApplication()
+        let until = Date().addingTimeInterval(Double(env["SECONDS"] ?? "1500")!)
+
+        func open(_ route: String, js: String = "") {
+            app.terminate()
+            app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": js]
+            app.launch()
+            Thread.sleep(forTimeInterval: js.isEmpty ? 7 : 13)
+        }
+        /// Tappable things in sight, from one reading of the tree.
+        func spots() -> [Spot] {
+            guard let root = try? app.snapshot() else { return [] }
+            let screen = root.frame
+            let kinds: Set<XCUIElement.ElementType> = [.button, .link, .switch, .toggle, .slider, .tab, .segmentedControl, .checkBox, .radioButton, .menuItem, .textField, .searchField]
+            var seen = Set<Spot>(), all: [Spot] = []
+            func walk(_ e: XCUIElementSnapshot) {
+                let f = e.frame
+                if kinds.contains(e.elementType), e.isEnabled, f.width > 4, f.height > 4, screen.contains(CGPoint(x: f.midX, y: f.midY)) {
+                    let s = Spot(kind: e.elementType.rawValue, label: e.label, x: Int(f.midX), y: Int(f.midY), w: Int(f.width), h: Int(f.height))
+                    // The web's own copy lies under the native one: one finger, one press.
+                    if !all.contains(where: { abs($0.x - s.x) < 8 && abs($0.y - s.y) < 8 }), seen.insert(s).inserted { all.append(s) }
+                }
+                e.children.forEach(walk)
+            }
+            walk(root)
+            return all
+        }
+        func picture(_ name: String) -> Data {
+            let shot = XCUIScreen.main.screenshot()
+            if let jpg = shot.image.jpegData(compressionQuality: 0.5) { try? jpg.write(to: out.appendingPathComponent(name + ".jpg")) }
+            return shot.pngRepresentation
+        }
+
+        // The first run, step by step, as a new reader meets it; every choice of a step is tried before going on.
+        open("")
+        for step in 0..<12 {
+            let here = spots()
+            _ = picture("welcome-\(step)")
+            print("TAP welcome \(step): \(here.map(\.name).joined(separator: " | "))")
+            guard let on = here.last(where: { $0.label.range(of: "^(Continue|Skip|Start|Begin|Open|Not now|Get started)", options: .regularExpression) != nil }) else { break }
+            if env["WELCOME"] == "1" {
+                for (n, s) in here.enumerated() where s != on && !s.label.hasPrefix("Skip") && !s.label.hasPrefix("Back") {
+                    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: s.x, dy: s.y)).tap()
+                    Thread.sleep(forTimeInterval: 1.5)
+                    _ = picture("welcome-\(step)-\(n)")
+                    if app.state != .runningForeground { print("TAP CRASH welcome \(step): \(s.name)") }
+                }
+            }
+            let to = spots().last(where: { $0.label == on.label }) ?? on
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: to.x, dy: to.y)).tap()
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        open("", js: env["PAST"] ?? "")
+
+        for route in (env["SCREENS"] ?? "/").split(separator: " ").map(String.init) {
+            let short = route.replacingOccurrences(of: "/", with: "_")
+            open(route)
+            let start = spots()
+            _ = picture("\(short)-00")
+            print("TAP screen \(route): \(start.count) things")
+            if start.isEmpty { print("TAP EMPTY \(route)") }
+            for (n, a) in start.enumerated() {
+                for b in start.dropFirst(n + 1) where a.label != b.label && a.kind == b.kind {
+                    let w = min(a.x + a.w / 2, b.x + b.w / 2) - max(a.x - a.w / 2, b.x - b.w / 2)
+                    let h = min(a.y + a.h / 2, b.y + b.h / 2) - max(a.y - a.h / 2, b.y - b.h / 2)
+                    if w > 6, h > 6, w * h * 3 > min(a.w * a.h, b.w * b.h) { print("TAP OVER \(route): \(a.name) and \(b.name)") }
+                }
+            }
+            var fresh = true
+            for (n, s) in start.enumerated() {
+                if Date() > until { print("TAP LATE \(route): stopped at \(n) of \(start.count)"); return }
+                if !fresh { open(route) }
+                if !spots().contains(where: { abs($0.x - s.x) < 12 && abs($0.y - s.y) < 12 }) { print("TAP GONE \(route): \(s.name)"); fresh = false; continue }
+                let before = XCUIScreen.main.screenshot().pngRepresentation
+                app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: s.x, dy: s.y)).tap()
+                Thread.sleep(forTimeInterval: 0.25)
+                let early = XCUIScreen.main.screenshot().pngRepresentation
+                Thread.sleep(forTimeInterval: 1.6)
+                let name = String(format: "%@-%02d", short, n + 1)
+                let after = picture(name)
+                if app.state != .runningForeground { print("TAP CRASH \(route): \(s.name) state \(app.state.rawValue)"); fresh = false; continue }
+                let now = spots()
+                let same = Set(now) == Set(start)
+                fresh = same
+                let what = now.isEmpty ? "EMPTY" : before == early && early == after && same ? "DEAD" : same ? "stays" : "moves"
+                print("TAP \(what) \(route) \(name): \(s.name)")
+            }
+        }
+    }
+}

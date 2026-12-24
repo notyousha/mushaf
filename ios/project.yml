@@ -36,3 +36,18 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "6.0"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    scheme:
+      testTargets: [Taps]
+  # Taps every button in the simulator (.github/workflows/taps.yml). Never part of the app.
+  Taps:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: AlMauiza
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.almauiza.quran.taps
+        GENERATE_INFOPLIST_FILE: "YES"
+        SWIFT_VERSION: "5.0"
+        TEST_TARGET_NAME: AlMauiza
