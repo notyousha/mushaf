@@ -39,6 +39,8 @@ if (process.env.PRESS_ONLY) SCREENS.push(...SCREENS, ...SCREENS, ...SCREENS)
 const browser = await (on.engine ?? chromium).launch(on.engine ? {} : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] })
 const errs = []
 let page, ctx, cdp
+/** The last presses, for a crash. */
+const trail = []
 /** What is being pressed and since when. A page that no longer answers is a fault of its own: say where, and what it was running. */
 let doing = ['start', Date.now()]
 const paused = (how) => new Promise((ok) => { cdp?.once('Debugger.paused', ok); cdp?.send('Debugger.pause').catch(() => {}); setTimeout(() => ok(how), 8000) })
@@ -61,7 +63,8 @@ async function fresh() {
   ctx = await browser.newContext({ storageState: settled, viewport: { width: on.w, height: on.h }, colorScheme: on.scheme, hasTouch: on.touch, serviceWorkers: 'block' })
   await ctx.addInitScript((way) => {
     if (way === 'still') delete Document.prototype.startViewTransition
-    if (way === 'quiet') delete window.AudioContext
+    if (way === 'noplay') HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('no', 'NotAllowedError'))
+    if (way === 'nosession') delete Navigator.prototype.mediaSession
     if (way === 'nogl') {
       const get = HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : get.call(this, k, ...a) }
@@ -72,8 +75,7 @@ async function fresh() {
   // The browser's own page process died: nothing on it answers after that.
   page.on('crash', async () => {
     console.log('PRESS', id, 'CRASHED at', doing[0])
-    await wait(20_000)
-    try { console.log(execSync('sudo coredumpctl info --no-pager 2>&1 | head -60').toString()) } catch { /* only for looking */ }
+    for (const l of trail) console.log('  before it:', l)
     process.exit(1)
   })
   cdp = on.engine ? null : await ctx.newCDPSession(page)
@@ -140,6 +142,8 @@ for (const screen of SCREENS) {
     let same = true
     for (const c of controls) {
       doing = [`${screen} ${JSON.stringify(c.label)} ${c.kind}`, Date.now()]
+      trail.push(`${new Date().toISOString().slice(14, 23)} ${doing[0]}`)
+      if (trail.length > 12) trail.shift()
       if (Date.now() - t0 > 240_000) { note(screen, c, 'not reached: out of time from here on'); break }
       // "See the welcome again" was pressed: it stands over everything until it is closed.
       if (await page.locator('.hi-skip').count()) await open(true)
