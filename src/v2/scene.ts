@@ -256,6 +256,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   let sharp = 1
   let slow = 16
   let slowFrames = 0
+  let began = 0
   let last = 0
   let raf = 0
   let seen = true
@@ -339,8 +340,10 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       // Slow frames: a little less resolution, once or twice. Not in the first seconds, when the app itself is loading:
       // that used to leave the scene blurred for good.
       slow = slow * 0.95 + dt * 1000 * 0.05
-      if (time < 6) slow = 16
-      if (++slowFrames > 150 && slow > 21 && sharp > 0.75) {
+      // By the clock on the wall: the scene's own runs slow when its frames do, and a weak phone waited minutes for this.
+      if (now - (began ||= now) < 6000) slow = 16
+      const crawling = slow > 38
+      if (++slowFrames > (crawling ? 20 : 150) && slow > 21 && sharp > (crawling ? 0.45 : 0.75)) {
         sharp *= 0.85
         slowFrames = 0
         slow = 16
