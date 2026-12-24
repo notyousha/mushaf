@@ -944,7 +944,7 @@ for (const [name, scheme, lang] of [['sheet-dark', 'dark', 'en'], ['sheet-light'
     await wait(900)
     console.log('LOOK', name, 'closed', !(await page.locator('.sh-sheet').count()), 'kept', await page.evaluate((k) => localStorage.getItem(k), key('v2-hifz-beta-seen')))
     await go('#/2/mushaf/50', 3000)
-    await page.locator('.rd-head button, .rd-title').first().click()
+    await page.locator('.rd-list').click()
     await wait(1200)
     await shot('goto')
   })

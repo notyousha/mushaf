@@ -627,7 +627,7 @@ a.h-count {
 html .v2 .sh-sheet.g {
   --g-tint: linear-gradient(#323236, #28272c);
 }
-html[data-v2-theme='light'] .v2 .sh-sheet.g {
+html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g {
   --g-tint: linear-gradient(#fffdf8, #fbf5ea);
 }
 html .v2 .sh-sheet.g::before {
