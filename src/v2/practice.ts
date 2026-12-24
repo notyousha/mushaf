@@ -114,24 +114,74 @@ export const weakAyahs = (): Weak[] =>
  */
 const MISTAKES_KEY = lsKey('v2-mistakes')
 export const TIMES = 3
-export type Slip = { at: number; w: number[]; v: number[] }
+/** `was`: the right readings it wiped out, given back should it prove no mistake. */
+export type Slip = { at: number; w: number[]; v: number[]; was?: number[] }
 /** `right`: the right readings since the last slip. `fixed`: each time the ayah was put right. */
 export type Saved = { page: number; slips: Slip[]; right: number[]; fixed: number[] }
-export const corrected = (m?: Saved) => !!m && m.right.length >= TIMES
-const saved = () => read<Record<string, Saved>>(MISTAKES_KEY, {})
+const lastOf = (xs: number[]) => xs[xs.length - 1] ?? 0
+const lastSlip = (m: Saved) => m.slips[m.slips.length - 1]?.at ?? 0
+export const corrected = (m?: Saved) => !!m && (m.right.length >= TIMES || (m.fixed.length > 0 && lastSlip(m) <= lastOf(m.fixed)))
+/** Third right reading since the last slip, and not yet written down as put right: written down. */
+const settled = (m: Saved): Saved => (m.right.length >= TIMES && lastOf(m.fixed) <= lastSlip(m) ? { ...m, fixed: [...m.fixed, m.right[TIMES - 1]] } : m)
+
+const obj = (x: unknown) => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {})
+const list = (x: unknown) => (Array.isArray(x) ? (x as unknown[]) : [])
+const isRef = (ref: string) => {
+  const [, s, a] = /^(\d{1,3}):(\d{1,3})$/.exec(ref) ?? []
+  return +s >= 1 && +s <= 114 && +a >= 1 && +a <= 286
+}
+/** What a phone or a file holds, as it should be; anything else in it is passed over. */
+export function cleanMistakes(x: unknown): Record<string, Saved> {
+  const times = (y: unknown) => list(y).filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0).sort((a, b) => a - b)
+  const words = (y: unknown) => list(y).filter((n): n is number => Number.isInteger(n) && (n as number) > 0 && (n as number) < 300)
+  const out: Record<string, Saved> = {}
+  for (const [ref, v] of Object.entries(obj(x))) {
+    const m = obj(v)
+    const page = m.page as number
+    if (!isRef(ref) || !Number.isInteger(page) || page < 1 || page > 604) continue
+    const slips = list(m.slips)
+      .map(obj)
+      .filter((y) => times([y.at]).length)
+      .map((y): Slip => ({ at: y.at as number, w: words(y.w), v: words(y.v), ...(list(y.was).length ? { was: times(y.was) } : {}) }))
+      .sort((a, b) => a.at - b.at)
+    out[ref] = { page, slips, right: times(m.right), fixed: times(m.fixed) }
+  }
+  return out
+}
+/** Two phones' records of the same reader. Readings on both count together, but only those since the last slip on either. */
+export function joinMistakes(a: unknown, b: unknown): Record<string, Saved> {
+  const out = cleanMistakes(a)
+  const one = (xs: number[]) => [...new Set(xs)].sort((x, y) => x - y)
+  for (const [ref, m] of Object.entries(cleanMistakes(b))) {
+    const was = out[ref]
+    if (!was) {
+      out[ref] = m
+      continue
+    }
+    const slips = [...new Map([...was.slips, ...m.slips].map((x) => [x.at, x])).values()].sort((x, y) => x.at - y.at).slice(-100)
+    const last = slips[slips.length - 1]?.at ?? 0
+    out[ref] = settled({ page: m.page, slips, right: one([...was.right, ...m.right]).filter((x) => x > last), fixed: one([...was.fixed, ...m.fixed]) })
+  }
+  return out
+}
+// Asked for at every word heard: read again only when it has changed.
+let kept: [string | null, Record<string, Saved>] = [null, {}]
+const saved = () => {
+  const raw = localStorage.getItem(MISTAKES_KEY)
+  if (raw !== kept[0]) kept = [raw, cleanMistakes(read<unknown>(MISTAKES_KEY, {}))]
+  return kept[1]
+}
 const putSaved = (all: Record<string, Saved>) => {
   lsPut(MISTAKES_KEY, JSON.stringify(all))
   changed()
 }
-const standing = (m: Saved) => (x: Slip) => !corrected(m) && x.at > (m.fixed[m.fixed.length - 1] ?? 0)
+const standing = (m: Saved) => (x: Slip) => !corrected(m) && x.at > lastOf(m.fixed)
 /** All of them, the latest slip first. Ayahs slipped on before slips were dated come with none. */
 export const mistakes = (): (Saved & { ref: string })[] => {
-  const all = saved()
-  for (const [ref, x] of Object.entries(read<Record<string, { page: number }>>(WEAK_KEY, {}))) all[ref] ??= { page: x.page, slips: [], right: [], fixed: [] }
-  const last = (m: Saved) => m.slips[m.slips.length - 1]?.at ?? 0
+  const all = { ...cleanMistakes(read<unknown>(WEAK_KEY, {})), ...saved() }
   return Object.entries(all)
     .map(([ref, m]) => ({ ref, ...m }))
-    .sort((a, b) => last(b) - last(a))
+    .sort((a, b) => lastSlip(b) - lastSlip(a))
 }
 /** The words of an ayah still to be mended, by number. */
 export function toMend(m: Saved): Map<number, 'word' | 'vowel'> {
@@ -146,20 +196,30 @@ export function toMend(m: Saved): Map<number, 'word' | 'vowel'> {
 export function recordRight(ref: string): number {
   const m = mistakes().find((x) => x.ref === ref)
   if (!m || corrected(m)) return 0
-  const now = Date.now()
-  const right = [...m.right, now]
-  putSaved({ ...saved(), [ref]: { page: m.page, slips: m.slips, right, fixed: right.length >= TIMES ? [...m.fixed, now] : m.fixed } })
+  const right = [...m.right, Date.now()]
+  putSaved({ ...saved(), [ref]: settled({ page: m.page, slips: m.slips, right, fixed: m.fixed }) })
   return right.length
 }
-/** The reader says it was no mistake: these words, or the whole ayah, leave the record. */
-export function takeBack(ref: string, words?: number[]) {
-  const all = saved()
+/**
+ * The reader says it was no mistake: these words, or all still to be mended, leave the record, only from slips after
+ * `since`. Mistakes already put right stay in the history, and right readings the slip had wiped out count again.
+ */
+export function takeBack(ref: string, words?: number[], since = 0) {
+  const all = { ...saved() }
   const m = all[ref]
   if (words && !m) return
-  const slips = words
-    ? m.slips.map((x) => (standing(m)(x) ? { at: x.at, w: x.w.filter((k) => !words.includes(k)), v: x.v.filter((k) => !words.includes(k)) } : x)).filter((x) => x.w.length || x.v.length)
-    : []
-  if (slips.length) return putSaved({ ...all, [ref]: { ...m, slips } })
+  const slips: Slip[] = []
+  let back: number[] = []
+  for (const x of m?.slips ?? []) {
+    const left = (xs: number[]) => (words ? xs.filter((k) => !words.includes(k)) : [])
+    const y = standing(m)(x) && x.at >= since ? { ...x, w: left(x.w), v: left(x.v) } : x
+    const was = [...back, ...(y.was ?? [])]
+    if (y.w.length || y.v.length) {
+      slips.push(was.length ? { ...y, was } : y)
+      back = []
+    } else back = was
+  }
+  if (slips.length) return putSaved({ ...all, [ref]: settled({ ...m, slips, right: [...back, ...m.right] }) })
   delete all[ref]
   putSaved(all)
   forgetWeak(ref)
@@ -168,7 +228,8 @@ export function takeBack(ref: string, words?: number[]) {
 /** One reading of an ayah ("s:a") with slips in it. */
 export function recordSlip(ref: string, page: number, w: number[] = [], v: number[] = []) {
   const m = saved()[ref]
-  putSaved({ ...saved(), [ref]: { page, slips: [...(m?.slips ?? []), { at: Date.now(), w, v }].slice(-100), right: [], fixed: m?.fixed ?? [] } })
+  const slip: Slip = { at: Date.now(), w, v, ...(m?.right.length ? { was: m.right } : {}) }
+  putSaved({ ...saved(), [ref]: { page, slips: [...(m?.slips ?? []), slip].slice(-100), right: [], fixed: m?.fixed ?? [] } })
   const all = read<Record<string, { n: number; page: number }>>(WEAK_KEY, {})
   all[ref] = { n: (all[ref]?.n ?? 0) + 1, page }
   lsPut(WEAK_KEY, JSON.stringify(all))

@@ -33,12 +33,13 @@ export function createReadings(done: ReadDone) {
     else if (p.said.size >= p.of) done(p.ref, [], [])
   }
 
+  /** Is this word the ayah begun again, not a step back to mend one? */
+  const again = (p: Pass, w: number) => w <= 2 && ((p.said.size >= p.of && w <= p.last && (w < p.last || p.of === 1)) || (p.slips.size > 0 && w + 1 < p.last))
+
   return {
     said(key: string, of: number) {
       const [ref, w] = split(key)
-      const whole = !!now && now.said.size >= now.of
-      const over = now?.ref === ref && w <= 2 && ((whole && w <= now.last && (w < now.last || of === 1)) || (now.slips.size > 0 && w + 1 < now.last))
-      if (!now || now.ref !== ref || over) {
+      if (!now || now.ref !== ref || again(now, w)) {
         give(before)
         before = now
         now = { ref, of, said: new Set(), last: 0, slips: loose.get(ref) ?? new Map() }
@@ -54,12 +55,19 @@ export function createReadings(done: ReadDone) {
     slip(id: string, key: string, vowel: boolean) {
       const [ref, w] = split(key)
       const slip = { w, vowel }
-      if (now?.ref === ref && (before?.ref !== ref || w <= now.last + 2)) now.slips.set(id, slip)
+      if (now?.ref === ref && (before?.ref !== ref || w <= now.last)) now.slips.set(id, slip)
       else if (before?.ref === ref) before.slips.set(id, slip)
       else if (given === ref) slipped(ref, new Map([[id, slip]]))
       else loose.set(ref, (loose.get(ref) ?? new Map()).set(id, slip))
     },
+    /** Said again, and well. In an ayah begun again that is the new reading: the slip of the first one stays. */
     mended(id: string) {
+      const x = now?.slips.get(id)
+      if (now && x && !again(now, x.w)) now.slips.delete(id)
+      for (const s of loose.values()) s.delete(id)
+    },
+    /** The listener was mistaken: there was no slip. */
+    withdrawn(id: string) {
       for (const s of [now?.slips, before?.slips, ...loose.values()]) s?.delete(id)
     },
     /** The reader says these words were no mistake. */

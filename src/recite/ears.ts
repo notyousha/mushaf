@@ -133,13 +133,13 @@ export function createEars(real: InferenceBackend, reference: unknown) {
       // Nothing is held against the reader at a place found by listening until SURE words were heard there.
       let held = guessed
       const early: { key: string; f: () => void }[] = []
-      const say = (kind: 'omitted' | 'harakat' | 'wrong', status: 'confirmed' | 'resolved', key: string, frame: number, expected?: string, observed?: string) =>
+      const say = (kind: 'omitted' | 'harakat' | 'wrong', status: 'confirmed' | 'resolved' | 'uncertain', key: string, frame: number, expected?: string, observed?: string) =>
         tell(key, () => post({ type: 'mistake', id: `${session}-${kind}-${key}`, status, kind, key, confidence: 1, timeMs: frame * 40, expected, observed }))
       const tell = (key: string, f: () => void) => (held ? void early.push({ key, f }) : f())
       judge = createJudge(words, tokens, (e) => {
         if (e.type === 'skipped' || e.type === 'wrong' || e.type === 'vowel') {
           const kind = e.type === 'skipped' ? 'omitted' : e.type === 'wrong' ? 'wrong' : 'harakat'
-          called.push({ at: clock, undo: () => say(kind, 'resolved', e.key, e.frame) })
+          called.push({ at: clock, undo: () => say(kind, 'uncertain', e.key, e.frame) })
         }
         if (e.type === 'at') {
           mine.last = mine.at(e.key)

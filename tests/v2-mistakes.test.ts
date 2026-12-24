@@ -48,6 +48,44 @@ describe('whole readings from the words heard', () => {
     r.end()
     expect(out).toEqual(['1:6 right', '1:7 right'])
   })
+  it('keeps a slip on the first words when the ayah is begun again: mended belongs to the new reading', () => {
+    const { r, say, out } = listen()
+    say('1:7', 9)
+    r.slip('a', '1:7:2', false)
+    say('1:7', 9, [1, 2])
+    r.mended('a')
+    say('1:7', 9, [3, 4, 5, 6, 7, 8, 9])
+    r.end()
+    expect(out).toEqual(['1:7 slip 2|', '1:7 right'])
+  })
+  it('keeps a first word left out, whose mending is told before the word itself', () => {
+    const { r, say, out } = listen()
+    say('1:7', 9, [2, 3, 4, 5, 6, 7, 8, 9])
+    r.slip('a', '1:7:1', false)
+    r.mended('a')
+    say('1:7', 9)
+    r.end()
+    expect(out).toEqual(['1:7 slip 1|', '1:7 right'])
+  })
+  it('forgets a slip the listener withdraws, wherever the reader is by then', () => {
+    const { r, say, out } = listen()
+    say('1:7', 9)
+    r.slip('a', '1:7:2', false)
+    say('1:7', 9, [1, 2])
+    r.withdrawn('a')
+    say('1:7', 9, [3, 4, 5, 6, 7, 8, 9])
+    r.end()
+    expect(out).toEqual(['1:7 right', '1:7 right'])
+  })
+  it('gives a late slip to the reading it was made in, in an ayah repeated at once', () => {
+    const { r, say, out } = listen()
+    say('112:1', 4)
+    say('112:1', 4, [1])
+    r.slip('a', '112:1:3', false)
+    say('112:1', 4, [2, 3, 4])
+    r.end()
+    expect(out).toEqual(['112:1 slip 3|', '112:1 right'])
+  })
   it('takes a slip told a few words late, before the ayah begins, or in an ayah left out whole', () => {
     const { r, say, out } = listen()
     say('1:5', 4)
@@ -85,6 +123,43 @@ describe('mistakes kept until mended', () => {
     step(() => recordSlip('2:255', 42, [9]))
     expect([...toMend(mistakes()[0]).keys()]).toEqual([9])
     expect(mistakes()[0].slips.map((x) => x.w)).toEqual([[3], [5], [9]])
+  })
+  it('gives back the count and the history when a slip proves no mistake', () => {
+    step(() => recordSlip('2:255', 42, [3]))
+    step(() => recordRight('2:255'))
+    step(() => recordRight('2:255'))
+    step(() => recordSlip('2:255', 42, [5]))
+    takeBack('2:255', [5])
+    expect([mistakes()[0].right.length, mistakes()[0].slips.length]).toEqual([2, 1])
+    step(() => recordRight('2:255'))
+    expect([corrected(mistakes()[0]), mistakes()[0].fixed.length]).toEqual([true, 1])
+    // Put right, then a false slip: by the word or by the whole ayah, it is as it was.
+    for (const words of [[9], undefined]) {
+      step(() => recordSlip('2:255', 42, [9]))
+      expect(corrected(mistakes()[0])).toBe(false)
+      takeBack('2:255', words)
+      expect([corrected(mistakes()[0]), mistakes()[0].fixed.length, mistakes()[0].slips.map((x) => x.w)]).toEqual([true, 1, [[3]]])
+    }
+  })
+  it("takes back today's slip and leaves another day's on the same word", () => {
+    step(() => recordSlip('2:5', 2, [3]))
+    const now = Date.now() + 1
+    step(() => recordSlip('2:5', 2, [3]))
+    takeBack('2:5', [3], now)
+    expect(mistakes()[0].slips.length).toBe(1)
+  })
+  it('passes over a damaged record', () => {
+    for (const bad of ['null', '[]', '{"2:5":{}}', '{"2:5":null}', '{"999:1":{"page":3,"slips":[],"right":[],"fixed":[]}}', '{"2:5":{"page":2,"slips":7,"right":null}}', '{'])
+      for (const k of ['v2-mistakes', 'v2-weak-ayahs']) {
+        localStorage.clear()
+        localStorage.setItem(lsKey(k), bad)
+        expect(mistakes().every((m) => m.ref === '2:5' && toMend(m).size === 0)).toBe(true)
+      }
+  })
+  it('writes down the day it was put right when two phones make up the three', () => {
+    const side = (right: number[]) => ({ '2:5': { page: 2, slips: [{ at: 1, w: [3], v: [] }], right, fixed: [] } })
+    const m = JSON.parse(joined('v2-mistakes', JSON.stringify(side([10, 30])), JSON.stringify(side([20, 40])))!)['2:5']
+    expect([m.right, m.fixed]).toEqual([[10, 20, 30, 40], [30]])
   })
   it('keeps nothing for a right reading with no slip before it', () => {
     expect(recordRight('1:1')).toBe(0)

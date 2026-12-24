@@ -69,7 +69,13 @@ export function Exam({ surah }: { surah: number }) {
   const q = questions[n] as Question | undefined
   const over = questions.length > 0 && !q
 
-  const voice = useRecitation(true, undefined, (ref, words, vowels) => void (words.length || vowels.length || recordRight(ref)))
+  // The last findings may come once the question has gone.
+  const asked = useRef(1)
+  if (q) asked.current = q.page
+  const voice = useRecitation(true, undefined, (ref, words, vowels) => {
+    if (words.length || vowels.length) recordSlip(ref, asked.current, words, vowels)
+    else recordRight(ref)
+  })
   const listening = voice.phase === 'listening'
   const answer = useMemo(() => q?.answer.flatMap((x) => x.w.map((w) => w[1])) ?? [], [q])
   const marks = useMemo(() => {
@@ -100,11 +106,6 @@ export function Exam({ surah }: { surah: number }) {
     setOpen(true)
     markToday()
     haptic(r.score >= 90 ? 'success' : 'warning')
-    for (const x of q?.answer ?? []) {
-      const of = (kind: Mark) => x.w.flatMap(([, k]) => (marks[k] === kind ? [Number(k.split(':')[2])] : []))
-      const [words, vowels] = [of('mistake'), of('harakat')]
-      if (words.length || vowels.length) recordSlip(`${x.s}:${x.a}`, q!.page, words, vowels)
-    }
   }
   const finish = () => q && !marked && settle(markOf(q, voice.heard, marks, helped, passedOver(answer, voice.heard)))
   // The last word was heard: a moment for its marks to settle, then the score.
@@ -257,6 +258,7 @@ export function Exam({ surah }: { surah: number }) {
             {marked ? (
               <div className="ex-score" role="status">
                 <b>{marked.score}%</b>
+                <Beta />
                 <span>{say(marked)}</span>
                 <button className="rd-main press" onClick={next} autoFocus>
                   {n + 1 < questions.length ? t('Next question') : t('See your result')}

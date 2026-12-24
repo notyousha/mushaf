@@ -3985,6 +3985,12 @@ html[data-v2-theme='light'] .sh-sheet.g {
 .pl-art {
   touch-action: none;
 }
+/* Too short to hold it all, the screen scrolls: the cover is then for scrolling, the top still for closing. */
+@media (max-height: 640px) {
+  .pl-art {
+    touch-action: pan-y;
+  }
+}
 .pl-queue [aria-current],
 .pl-queue .pl-q-next[aria-pressed='true'] {
   color: var(--accent);

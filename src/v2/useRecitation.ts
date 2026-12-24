@@ -106,7 +106,8 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
     else if (e.type === 'ended') readings.end()
     else if (e.type === 'mistake') {
       if (e.status === 'confirmed') readings.slip(e.id, e.key, e.kind === 'harakat')
-      else if (e.status !== 'due') readings.mended(e.id)
+      else if (e.status === 'resolved') readings.mended(e.id)
+      else if (e.status === 'uncertain') readings.withdrawn(e.id)
       setMistakes((m) => {
         const next = { ...m }
         if (e.status === 'resolved' || e.status === 'uncertain') delete next[e.id]

@@ -294,6 +294,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   }
   // Reciting and hifz: the voice moves the bubble, inside the passage declared from this page.
   const voice = useRecitation(mode !== 'read', (s, k) => movedTo.current(s, k), (ref, words, vowels) => noted.current(ref, words, vowels))
+  const openedAt = useRef(Date.now())
   // A whole ayah was read. Slips are kept until it is read rightly three times; each such reading is told, softly.
   const [mended, setMended] = useState('')
   const noted = useRef((ref: string, words: number[], vowels: number[]) =>
@@ -768,8 +769,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     return keys.slice(a, b + 1)
   }
   const undo = (run: string[]) => {
+    // A mark made just now takes back only what was made just now, not a slip of another day on the same word.
     voice.excuse(run)
-    takeBack(run[0].slice(0, run[0].lastIndexOf(':')), run.map((k) => Number(k.split(':')[2])))
+    takeBack(run[0].slice(0, run[0].lastIndexOf(':')), run.map((k) => Number(k.split(':')[2])), pageMarks[run[0]] === 'saved' ? 0 : openedAt.current)
     setUndone((u) => new Set([...u, ...run]))
     // In hifz the words stay in view: they were recited, or the reader has now seen them.
     setShown((s) => new Set([...s, ...run]))

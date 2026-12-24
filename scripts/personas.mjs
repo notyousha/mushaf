@@ -87,6 +87,7 @@ async function hold() {
 }
 const toSurah = async (typed, name) => {
   await tap(/Go to another surah/)
+  await tap(/Search the list/)
   await write(/Surah or page/, typed)
   await tap(name)
   await wait(2500)
@@ -99,8 +100,8 @@ const PEOPLE = {
     await errand('find Surah Al-Kahf', async () => { await tap(/^Mushaf/); await toSurah('kahf', /Kahf/); at(/mushaf\/29[34]/) })
     await errand('read on to the next page', async () => { await page.keyboard.press('ArrowLeft'); await wait(1200); at(/mushaf\/29[45]/) })
     await errand('find the translation', async () => { await tap(/Reading settings/); await tap(/^View/).catch(() => {}); await tap(/Translation/); await sees(/Praise|slave|servant|Allah/i) ; })
-    await errand('keep a bookmark', async () => { await page.keyboard.press('Escape'); await wait(600); if (!(await page.locator('.pg-page [data-k]').count())) { await tap(/Reading settings/); await tap(/Printed page/); await page.keyboard.press('Escape'); await wait(900) } await hold(); await tap(/ookmark/) })
-    await errand('come back to the bookmark from Home', async () => { await page.keyboard.press('Escape'); await tap(/^Home$/); await tap(/Bookmarks|Al-Kahf/); await wait(1500); if (!/mushaf\/29/.test(page.url())) await tap(/Kahf|29[345]/); at(/29[345]/) })
+    await errand('keep a bookmark', async () => { await tap(/^Close$/); await tap(/Go to another surah/); await tap(/Bookmark this page/); await sees(/Remove bookmark/) })
+    await errand('come back to the bookmark from Home', async () => { await tap(/^Home$/); await tap(/^Mushaf/); await tap(/Go to another surah/); await tap(/Search the list/); await tap(/^Bookmarks$/); await tap(/Kahf/); await wait(1500); at(/29[345]/) })
     await errand('listen to a reciter', async () => { await tap(/^Home$/); await tap(/^Listen/); await tap(/^Studio$/); await tap(/Abdul Basit|Husary|Afasy/); await tap(/Faatiha|Play/); await playing() })
   },
   async older() {
@@ -110,14 +111,14 @@ const PEOPLE = {
     await errand('make the words larger', async () => { await tap(/Reading settings/); const s = page.getByRole('slider').first(); await s.focus(); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight'); taps++; await wait(900); await page.keyboard.press('Escape'); if (!(await page.locator('.vs, .wv, [class*="verses"], .rp-word, .wv-w').count())) throw new Error('the words did not grow') })
     await errand('go back Home', async () => { await wait(500); await tap(/^Home$/); at(/^#\/2$|^$/) })
     await errand('play a recording', async () => { await tap(/^Listen/); await tap(/^Makkah$/); await tap(/Open Ramadan|Open/); await tap(/^Play/); await playing() })
-    await errand('open the player and slow it down', async () => { await tap(/Al-Faatiha|Now playing|Open the player|Masjid/); await tap(/Playback speed/); await sees(/[\d.]+×/) })
+    await errand('open the player and slow it down', async () => { await tap(/Open the player/); await tap(/Playback speed/); await sees(/[\d.]+×/) })
     await errand('go back ten seconds, then stop it', async () => { await tap(/Back 10 seconds/); await tap(/^Pause$/); await sees(/Play/) })
     await errand('change to the dark look', async () => { await tap(/Close player/); await tap(/^Me/); await tap(/Settings/); await tap(/^Dark$/); if ((await page.evaluate(() => document.documentElement.dataset.v2Theme)) !== 'dark') throw new Error('still light') })
   },
   async arabic() {
     await enter()
     await errand('set the app to Arabic', async () => { await tap(/Settings/); await page.getByRole('combobox').first().selectOption('ar'); taps++; await wait(900); await sees(/الإعدادات/); if ((await page.evaluate(() => document.documentElement.dir)) !== 'rtl') throw new Error('not right to left') })
-    await errand('find a surah by its Arabic name', async () => { await tap(/رجوع/); await tap(/^المصحف/); await tap(/سورة|الانتقال|اذهب/); const f = page.locator('input').first(); await f.fill('الكهف'); taps++; await wait(900); await tap(/الكهف/); await wait(2000); at(/29[34]/) })
+    await errand('find a surah by its Arabic name', async () => { await tap(/رجوع/); await tap(/^المصحف/); await tap(/انتقل إلى سورة/); await tap(/ابحث في القائمة/); const f = page.locator('input').first(); await f.fill('الكهف'); taps++; await wait(900); await tap(/الكهف/); await wait(2000); at(/29[34]/) })
     await errand('search for a reciter in Arabic', async () => { await tap(/^الرئيسية$/); await tap(/^بحث$/); await page.locator('input').first().fill('المعيقلي'); taps++; await wait(1200); await sees(/ماهر المعيقلي/) })
     await errand('open a year of Taraweeh and play it', async () => { await tap(/^استماع/); await tap(/^المدينة$/); await tap(/افتح/); await tap(/^تشغيل/); await playing() })
     await errand('nothing left in English on the way', async () => {
@@ -155,9 +156,9 @@ const PEOPLE = {
     await enter()
     await errand('find Makkah and an old Ramadan', async () => { await tap(/^Listen/); await tap(/^Makkah$/); await page.getByRole('slider').first().focus(); for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowLeft'); taps++; await wait(1200); await tap(/Open Ramadan|Open/); await sees(/14[123]\d/) })
     await errand('choose one imam', async () => { await tap(/Sudais|Shuraim|Juhany|Muaiqly/) })
-    await errand('find a surah and play it', async () => { await write(/Find a surah/, 'kahf'); await tap(/Kahf/); await playing() })
-    await errand('put another surah next', async () => { await tap(/Al-Kahf.*|Masjid/, ['button', 'link']).catch(() => {}); if (!/player/.test(page.url())) await tap(/player|Now playing/i); await tap(/Surahs and what plays next/); await tap(/Play .* next/); await sees(/Take .* off the list/) })
-    await errand('keep the recording on the phone', async () => { await page.keyboard.press('Escape'); await wait(700); await tap(/Download/i); await sees(/Remove|Saved|Downloaded|Downloading|%/i, 40000) })
+    await errand('find a surah and play it', async () => { await tap(/Al-Kahf/); await playing() })
+    await errand('put another surah next', async () => { if (!/player/.test(page.url())) await tap(/Open the player/); await tap(/Surahs and what plays next/); await tap(/Play .* next/); await sees(/Take .* off the list/) })
+    await errand('keep the recording on the phone', async () => { await page.keyboard.press('Escape'); await wait(700); await tap(/^Save for offline/); await sees(/Saved for offline/, 60000) })
     await errand('find it again among the downloads', async () => { await tap(/Close player/); await tap(/^Me/); await tap(/Settings/); await sees(/Downloads/); await sees(/Kahf|Sudais|Shuraim|Juhany|Muaiqly|Makkah/) })
   },
   async access() {

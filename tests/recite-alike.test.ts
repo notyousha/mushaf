@@ -43,7 +43,8 @@ describe.skipIf(!files.length)('ayahs alike', () => {
         else if (e.type === 'heard' && !heard.has(e.key)) heard.set(e.key, audioS)
         else if (e.type === 'mistake') {
           if (e.status === 'confirmed') reads.slip(e.id, e.key, e.kind === 'harakat')
-          else if (e.status !== 'due') reads.mended(e.id)
+          else if (e.status === 'resolved') reads.mended(e.id)
+          else if (e.status === 'uncertain') reads.withdrawn(e.id)
           if (e.status === 'confirmed') wrong.set(e.id, `${e.kind} ${e.key} ${e.expected ?? ''}>${e.observed ?? ''}`)
           else if (e.status === 'resolved' || e.status === 'uncertain') wrong.delete(e.id)
         }

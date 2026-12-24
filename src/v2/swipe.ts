@@ -83,7 +83,7 @@ export function usePullDown(onClose: () => void) {
   }
   return {
     onPointerDown: (e: RPE) => {
-      if (!e.isPrimary || scrollY > 0 || (e.target as Element).closest('input, .pl-scrub, .pl-bar, [role=dialog]')) return
+      if (!e.isPrimary || scrollY > 0 || e.currentTarget.scrollTop > 0 || (e.target as Element).closest('input, .pl-scrub, .pl-bar, [role=dialog]')) return
       st.current = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, t: e.timeStamp, last: e.clientY, speed: 0 }
     },
     onPointerMove: (e: RPE) => {

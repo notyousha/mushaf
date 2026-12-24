@@ -3,6 +3,7 @@ import { Lens, LensOn } from '../Lens'
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { buildView, surahMeta } from '../../catalog/load'
 import { surahSeconds, yearRows, type Place } from '../../catalog/mosques'
+import { isHafs } from '../../catalog/riwayah'
 import { searchSurahs } from '../../catalog/search'
 import type { Reciter } from '../../catalog/types'
 import { pageForKey } from '../../mushaf/data'
@@ -80,7 +81,8 @@ export function Avatar({ person, size, round = true, tint, vt }: { person: Pick<
  * than one, a switcher at the top of that list chooses between them. Taraweeh are reached from the Makkah
  * and Madinah cards. An imam with no studio recording opens the Ramadans he led, as there is nothing else to show.
  */
-export const fullest = (rs: Reciter[]) => [...rs].sort((a, b) => b.surahs.filter((x) => x.url).length - a.surahs.filter((x) => x.url).length)[0]
+/** His fullest recording; of two as full, the one in Hafs, which is what the pages are printed in. */
+export const fullest = (rs: Reciter[]) => [...rs].sort((a, b) => b.surahs.filter((x) => x.url).length - a.surahs.filter((x) => x.url).length || Number(!isHafs(a)) - Number(!isHafs(b)))[0]
 const personLink = (p: Person) => {
   if (p.studio.length) return `#/2/reciter/${encodeURIComponent(fullest(p.studio).id)}`
   const mk = p.seasons.filter((x) => x.place === 'makkah').length
