@@ -52,3 +52,4 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | The glass colour tinted every bar; it now colours only the word being read | src/v2/glass.css |
 | Word timings that failed to load once left the whole surah unfollowed; they are asked for again | 88a1369 |
 | Home stood without its scene after iOS took the graphics away, and the light behind it showed as a box as wide as the words (owner's picture). The scene is drawn anew, a still picture standing in meanwhile; the light runs the whole width | scripts/look.mjs, `scene-lost` |
+| Zooming out could leave an empty page while the print was still on its way (owner's picture, page 215); its ayahs now stand in. A zoom begun during a turn of the large ayahs was lost, and a new page opened where the last was left | scripts/look.mjs, `zoom-blank` |
