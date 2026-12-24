@@ -10,7 +10,7 @@ import { cpus, totalmem } from 'node:os'
 
 // ENGINE=webkit for Safari's engine.
 const safari = process.env.ENGINE === 'webkit'
-const EACH = Number(process.argv[2] || 60) * 1000
+const EACH = Number(process.argv[2] || process.env.SECONDS_EACH || 60) * 1000
 const WAYS = (process.env.WAYS || 'all,direct,slow,quick,hasty').split(',')
 let way = 'all'
 const server = spawn('npx', ['vite', 'preview', '--port', '4174', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
@@ -29,7 +29,7 @@ async function open() {
       const get = HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : get.call(this, k, ...a) }
     }
-    const css = { nodock: '.sh-dock{view-transition-name:none!important}', nomini: '.sh-mini{view-transition-name:none!important}', 'tabs-noart': '.sh-mini-tile,.pl-art{view-transition-name:none!important}', 'tabs-nodock': '.sh-dock{view-transition-name:none!important}', 'tabs-noanimations': '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}', 'tabs-notransitions': '*,*::before,*::after{transition:none!important}', 'listen-noart': '.sh-mini-tile,.pl-art{view-transition-name:none!important}', 'listen-nofaces': '.fd-av,.v2 [style*=view-transition-name]{view-transition-name:none!important}', 'listen-neither': '.v2 *:not(.sh-dock):not(.rd-top):not(.rd-foot){view-transition-name:none!important}', nofaces: '.fd-av{view-transition-name:none!important}', notransitions: '*,*::before,*::after{transition:none!important}', noanimations: '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}' }[way]
+    const css = { nodock: '.sh-dock{view-transition-name:none!important}', nomini: '.sh-mini{view-transition-name:none!important}', 'tabs-noart': '.sh-mini-tile,.pl-art{view-transition-name:none!important}', 'tabs-nodock': '.sh-dock{view-transition-name:none!important}', 'tabs-noanimations': '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}', 'tabs-notransitions': '*,*::before,*::after{transition:none!important}', 'listen-noanimations': '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}', 'listen-nodock': '.sh-dock{view-transition-name:none!important}', 'listen-noart': '.sh-mini-tile,.pl-art{view-transition-name:none!important}', 'listen-nofaces': '.fd-av,.v2 [style*=view-transition-name]{view-transition-name:none!important}', 'listen-neither': '.v2 *:not(.sh-dock):not(.rd-top):not(.rd-foot){view-transition-name:none!important}', nofaces: '.fd-av{view-transition-name:none!important}', notransitions: '*,*::before,*::after{transition:none!important}', noanimations: '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}' }[way]
     if (css) addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css })))
   }, way)
   const page = await ctx.newPage()

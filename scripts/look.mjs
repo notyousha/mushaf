@@ -375,7 +375,7 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
   const [x, y] = [195, 400]
   const pinch = async (from, to, what) => {
     const at = (g) => [{ x: x - g / 2, y, id: 0 }, { x: x + g / 2, y: y + 2, id: 1 }]
-    const word = () => page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y)?.closest('[data-k]'); return e && [e.dataset.k, Math.round(e.getBoundingClientRect().top)] }, [x, y])
+    const word = () => page.evaluate(([x, y]) => { const e = [0, 14, -14, 28, -28].map((d) => document.elementFromPoint(x, y + d)?.closest('[data-k]')).find(Boolean); return e && [e.dataset.k, Math.round(e.getBoundingClientRect().top)] }, [x, y])
     const was = await word()
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from).slice(0, 1) })
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from) })

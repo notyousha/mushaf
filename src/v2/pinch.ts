@@ -28,33 +28,48 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
     if (!el) return
     let base = 0
     let held: EventTarget[] = []
+    /** The word between the fingers as they came down, and the height it stays at to the end. */
+    let word: { k: string; y: number } | null = null
     const calm = matchMedia('(prefers-reduced-motion: reduce)')
     const stretch = (k: number, glide = true) => {
       if (calm.matches) return
       el.style.transition = glide ? 'transform 140ms ease-out' : 'none'
       el.style.transform = k === 1 ? '' : `scale(${k})`
     }
-    const step = (d: 1 | -1, x: number, y: number) => {
+    const middle = (r: DOMRect) => r.top + r.height / 2
+    const find = (x: number, y: number) => {
+      // The space between two lines belongs to no word: the nearest one, up or down.
+      for (const dy of [0, 14, -14, 28, -28, 44, -44])
+        for (const dx of [0, 24, -24]) {
+          const w = document.elementFromPoint(x + dx, y + dy)?.closest<HTMLElement>('[data-k]')
+          if (w?.dataset.k && el.contains(w)) return { k: w.dataset.k, y: middle(w.getBoundingClientRect()) }
+        }
+      return null
+    }
+    const stay = () => {
+      const now = word && readerNow().view !== 'page' && el.querySelector(`[data-k="${word.k}"]`)
+      if (!word || !now) return
+      el.scrollTop += middle(now.getBoundingClientRect()) - word.y
+      // The reader chose this place: TranslationView holds its page's top only until then.
+      el.dispatchEvent(new Event('touchmove'))
+    }
+    const step = (d: 1 | -1) => {
       const was = readerNow()
       const next = pinchStep(was, d)
       if (!next) return false
       stretch(1, false)
-      const k = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-k]')?.dataset.k
-      const word = () => (k ? el.querySelector(`[data-k="${k}"]`) : null)
-      const top = word()?.getBoundingClientRect().top
-      const stay = () => {
-        const now = word()
-        if (top === undefined || !now) return
-        el.scrollTop += now.getBoundingClientRect().top - top
-        // The reader chose this place: TranslationView holds its page's top only until then.
-        el.dispatchEvent(new Event('touchmove'))
-      }
       flushSync(() => setReader(next))
       haptic('selection')
       if (next.view === 'page') el.scrollTop = 0
       else {
         stay()
-        requestAnimationFrame(stay)
+        requestAnimationFrame(() => {
+          // Measured at rest, not in the middle of the stretch.
+          const { transform, transition } = el.style
+          stretch(1, false)
+          stay()
+          Object.assign(el.style, { transform, transition })
+        })
       }
       // The letters go on from the size they had been stretched to.
       if (next.verseSize && was.view !== 'page') {
@@ -70,7 +85,7 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       if (e.cancelable) e.preventDefault()
       const r = apart(t) / base
       const [x, y] = [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2]
-      if ((r >= STEP || r <= 1 / STEP) && step(r > 1 ? 1 : -1, x, y)) {
+      if ((r >= STEP || r <= 1 / STEP) && step(r > 1 ? 1 : -1)) {
         base = apart(t)
         return
       }
@@ -92,6 +107,7 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       if (e.cancelable) e.preventDefault()
       off.current()
       base = apart(e.touches)
+      word = find((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2)
       // On what was touched, not on the page: a word taken away by the new size still gets its finger's events.
       held = [...new Set([e.touches[0].target, e.touches[1].target])]
       for (const t of held) {
