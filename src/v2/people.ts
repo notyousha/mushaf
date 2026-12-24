@@ -3,6 +3,7 @@ import voiceData from '../../data/voices.json'
 import { surahMeta } from '../catalog/load'
 import { yearRows, type Place } from '../catalog/mosques'
 import { foldArabic, foldLatin, searchSurahs } from '../catalog/search'
+import { addNames } from './words'
 import type { Frame, Reciter, SurahMeta, SurahView } from '../catalog/types'
 
 /**
@@ -14,6 +15,8 @@ import type { Frame, Reciter, SurahMeta, SurahView } from '../catalog/types'
 
 type RosterEntry = { name: string; nameEn: string; photo?: string; serves?: string[]; frames?: { card?: Frame; player?: Frame } }
 const roster = imamData as Record<string, RosterEntry>
+// Known before the catalogue has come, or the first lists drawn would hold their English names.
+addNames(Object.values(roster).map((e) => [e.nameEn, e.name] as const))
 const voices = voiceData as unknown as Record<string, Record<string, string[]>>
 
 export const PLACES2: Place[] = ['makkah', 'madinah']

@@ -159,6 +159,7 @@ function speak() {
 }
 speak()
 export function t(text: string, with_: Record<string, string | number> = {}): string {
-  const found = (now === 'en' ? undefined : WORDS[text]?.[AT[now]]) ?? text
+  // Not in the list: a name, a date or a counted thing, said as the screen says them.
+  const found = now === 'en' ? text : (WORDS[text]?.[AT[now]] ?? said(text))
   return found.replace(/\{(\w+)\}/g, (m, k: string) => (k in with_ ? (now === 'en' ? String(with_[k]) : said(String(with_[k]))) : m))
 }

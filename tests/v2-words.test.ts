@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from 'vitest'
 import { Fragment, told } from '../src/v2/jsx'
 import table from '../src/v2/words.json'
-import { addNames, setLang } from '../src/v2/words'
+import { addNames, setLang, t } from '../src/v2/words'
 
 afterEach(() => setLang('en'))
 
@@ -52,4 +52,11 @@ it('says lines put together from names, dates and numbers', () => {
   expect(said(' of Fajr')).toBe(' الفجر')
   // A sentence nobody has put into Arabic stays whole, whatever commas it has.
   expect(said('Mishary Alafasy is a Kuwaiti reciter, and an imam')).toBe('Mishary Alafasy is a Kuwaiti reciter, and an imam')
+})
+
+it('says a name in Arabic wherever it is asked for, before the catalogue has come', async () => {
+  await import('../src/v2/people')
+  setLang('ar')
+  expect([t('Ahmad Al-Hudhaify'), t('No such person')]).toEqual(['أحمد الحذيفي', 'No such person'])
+  setLang('en')
 })
