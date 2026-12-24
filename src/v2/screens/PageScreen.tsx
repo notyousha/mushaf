@@ -511,16 +511,19 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   }
   const swipe = useRef<{ x: number; y: number } | null>(null)
   // The pages either side, drawn out of sight once this one is up, so they come in under the finger.
-  const [near, setNear] = useState(false)
+  const [near, setNear] = useState(0)
+  /** Turns the finger has made that the address has not followed yet, from the page shown. */
+  const [gone, setGone] = useState({ from: 0, by: 0 })
   const nearIn = useRef(150)
   useEffect(() => {
     if (large || tv) {
       // Back from the large ayahs, the pages beside this one wait until its words have landed.
       nearIn.current = 900
-      return setNear(false)
+      return setNear(0)
     }
-    if (near || !qfData) return
-    const id = setTimeout(() => setNear(true), nearIn.current)
+    // One either side, then two, so a second quick swipe finds its page there.
+    if (near === 2 || !qfData) return
+    const id = setTimeout(() => setNear(near + 1), near ? 300 : nearIn.current)
     return () => clearTimeout(id)
   }, [near, qfData, large, tv])
   // Beneath the large ayahs the printed page is kept drawn and measured: built as the fingers let go, it held the words still.
@@ -544,20 +547,25 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     }
   }, [holds, held])
   const printed: { ed: Edition; n: number } | null = !large && !wordy && qfEd && qfN ? { ed: qfEd, n: qfN } : null
-  const leaves: { n: number; side?: 1 | -1; held?: boolean }[] = []
+  const leaves: { n: number; side?: number; held?: boolean }[] = []
   if ((large || tv) && holdN && held === holds) leaves.push({ n: holdN, held: true })
   if (printed) {
     const first = facing ? Math.min(printed.n, facing) : printed.n
     const each = facing ? 2 : 1
     // In the book's order, so a turn adds a page at one end and drops one at the other, and moves none.
-    for (const side of near ? ([-1, undefined, 1] as const) : [undefined])
+    const by = gone.from === first ? gone.by : 0
+    for (let side = Math.min(0, by - near); side <= Math.max(0, by + near); side++)
       for (let k = 0; k < each; k++) {
-        const n = first + (side ?? 0) * each + k
-        if (n >= 1 && n <= PAGES[printed.ed]) leaves.push({ n, side })
+        const n = first + side * each + k
+        if (n >= 1 && n <= PAGES[printed.ed] && (!side || Math.abs(side - by) <= near)) leaves.push({ n, side: side || undefined })
       }
   }
   // Three turns ahead each way are fetched, letters and all, so a page turned to is there and not on its way.
   const firstLeaf = printed ? (facing ? Math.min(printed.n, facing) : printed.n) : 0
+  const by = gone.from === firstLeaf ? gone.by : 0
+  useEffect(() => setGone((g) => (g.by ? { from: 0, by: 0 } : g)), [firstLeaf])
+  /** The page in front of the reader, which a fast swipe reaches before the address does. */
+  const front = firstLeaf + by * (facing ? 2 : 1)
   useEffect(() => {
     if (!near || !printed) return
     let live = true
@@ -565,13 +573,13 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     void (async () => {
       for (const n of [1, 2, 3].flatMap((k) => (each === 2 ? [2 * k, 2 * k + 1, -2 * k, -2 * k + 1] : [k, -k]))) {
         if (!live) return
-        await readyQf(printed.ed, firstLeaf + n).catch(() => {})
+        await readyQf(printed.ed, front + n).catch(() => {})
       }
     })()
     return () => {
       live = false
     }
-  }, [near, printed?.ed, firstLeaf, !!facing])
+  }, [!!near, printed?.ed, front, !!facing])
   /** Slides to a page once it can be drawn whole (a slow line waits 1.2 s at most); the last one asked for wins. */
   const asking = useRef(0)
   const slideTo = (d: 1 | -1, to: number[], go: () => void) => {
@@ -599,7 +607,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     const to = leaves.filter((l) => l.side === d).map((l) => l.n)
     to.length ? slideTo(d, to, () => turn(d)) : turn(d)
   }
-  const paging = usePageTurn(pageEl, turn, [printed?.ed, printed?.n, !!facing, near])
+  const paging = usePageTurn(pageEl, turn, [printed?.ed, printed?.n, !!facing], [near, by], (n) => setGone({ from: firstLeaf, by: n }))
   usePinch(pageEl, () => {
     clearTimeout(holdTimer.current)
     clearTimeout(bareTimer.current)
@@ -914,7 +922,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         name={name}
         ar={reader.arabic && firstSurah ? plainAr(meta(lastSurah ?? firstSurah).name) : undefined}
         sub={mode !== 'read' && (listening || recited > 0) ? <>{mended || sub} <Beta /></> : sub}
-        n={facing && qfN ? `${Math.min(qfN, facing)}–${Math.max(qfN, facing)}` : shownPage}
+        n={by ? (facing ? `${front}–${front + 1}` : front) : facing && qfN ? `${Math.min(qfN, facing)}–${Math.max(qfN, facing)}` : shownPage}
         open={picker === 'open'}
         still={listening}
         warn={totalMistakes > 0 && mode === 'hifz' && recited > 0}

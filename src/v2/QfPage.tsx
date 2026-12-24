@@ -27,8 +27,8 @@ type Props = {
   onFail: () => void
   /** The surah's name in its ornate band; false: plain. */
   band?: boolean
-  /** Waiting out of sight beside the page shown (pageTurn.ts): 1 the next, -1 the previous. */
-  side?: 1 | -1
+  /** Waiting out of sight beside the page shown (pageTurn.ts), so many turns on (or back, below nought). */
+  side?: number
   /** Drawn and measured beneath the large ayahs, out of sight, until the reader zooms back out to it. */
   held?: boolean
 }

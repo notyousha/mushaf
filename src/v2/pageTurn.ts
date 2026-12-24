@@ -18,13 +18,23 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * Turning the printed page with a finger. The pages either side are already drawn, out of sight (`.pg-side`, with
- * `data-side` 1 or -1), so they come in under the finger itself; the address changes only once the page has settled.
+ * `data-side`: how many turns away), so they come in under the finger itself. Swiped fast, the finger runs through
+ * pages already drawn and the screen follows once it rests: changing it at every turn held the next swipe up.
  * Everything here writes to the pages' own style: a render, or a variable they inherit, would restyle every word each frame.
  */
-export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -1) => void, shown: unknown[]) {
-  const drag = useRef<{ x: number; y: number; id: number; on: boolean; from: number; dx: number; seen: [number, number][] } | null>(null)
+export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: number) => void, shown: unknown[], drawn: unknown[], onAhead: (by: number) => void) {
+  const drag = useRef<{ x: number; y: number; id: number; on: boolean; from: number; carry: number; dx: number; seen: [number, number][] } | null>(null)
   const run = useRef<{ stop: Animation[]; done: () => void } | null>(null)
   const pages = () => [...(root.current?.querySelectorAll<HTMLElement>(':scope > .qf:not(.pg-held)') ?? [])]
+
+  /** Turns made that the screen has not followed yet. */
+  const ahead = useRef(0)
+  const idle = useRef(0)
+  const wide = () => root.current?.clientWidth ?? 1
+  /** Only the page in front and its neighbours are kept painted. */
+  const near = () => {
+    for (const p of pages()) p.toggleAttribute('data-by', Math.abs(Number(p.dataset.side ?? 0) - ahead.current) <= 1)
+  }
 
   /** Lays each page out of sight a full width away from the one it will take the place of. */
   const place = () => {
@@ -49,15 +59,46 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -
   const rest = () => {
     run.current?.stop.forEach((a) => a.cancel())
     run.current = null
+    clearTimeout(idle.current)
+    ahead.current = 0
     move(0)
     root.current?.removeAttribute('data-turning')
+  }
+  /** The screen follows to the page the finger has reached. */
+  const follow = () => {
+    clearTimeout(idle.current)
+    const by = ahead.current
+    if (!by) return
+    slid()
+    turn(by)
+    // The page did not change after all: never leave it off the screen.
+    idle.current = window.setTimeout(() => {
+      if (drag.current?.on || !root.current?.hasAttribute('data-turning')) return
+      rest()
+      onAhead(0)
+    }, 700)
+  }
+  const landed = () => {
+    move(ahead.current * wide())
+    run.current?.stop.forEach((a) => a.cancel())
+    run.current = null
+    if (!ahead.current) return rest()
+    clearTimeout(idle.current)
+    idle.current = window.setTimeout(follow, 220)
   }
   /** The page left behind by a jump, as a picture of itself, until it has slid away. */
   const left = useRef<{ box: HTMLElement; d: number } | null>(null)
   /** Another page is shown (or the same one in another print): it takes its place in the very frame it is drawn. */
   useLayoutEffect(() => {
+    // The page the finger had reached is now this one: a swipe under way goes on over it.
+    const s = drag.current?.on ? drag.current : null
     rest()
     place()
+    if (s) {
+      root.current?.setAttribute('data-turning', '')
+      near()
+      move(s.dx)
+    }
     const l = left.current
     const width = root.current?.clientWidth ?? 0
     if (!l) return
@@ -66,7 +107,18 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -
     for (const p of pages()) if (!p.dataset.side) p.animate([{ translate: `${-l.d * width}px 0` }, { translate: '0 0' }], how)
     l.box.animate([{ translate: '0 0' }, { translate: `${l.d * width}px 0` }], { ...how, fill: 'forwards' }).onfinish = () => l.box.remove()
   }, shown)
-  useEffect(() => () => left.current?.box.remove(), [])
+  // Pages drawn further on, while the last one is still gliding in.
+  useLayoutEffect(() => {
+    place()
+    near()
+  }, drawn)
+  useEffect(
+    () => () => {
+      left.current?.box.remove()
+      clearTimeout(idle.current)
+    },
+    [],
+  )
   useEffect(() => {
     if (!root.current || typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(place)
@@ -75,7 +127,7 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -
   }, [])
 
   const glide = (from: number, to: number, speed: number, then: () => void) => {
-    const all = pages()
+    const all = pages().filter((p) => p.hasAttribute('data-by'))
     if (!all.length || !all[0].animate || calm()) return then()
     const ms = Math.min(360, Math.max(170, Math.abs(to - from) / Math.max(0.9, Math.abs(speed)) + 60))
     const stop = all.map((p) => p.animate([{ translate: `${from}px 0` }, { translate: `${to}px 0` }], { duration: ms, easing: GLIDE, fill: 'forwards' }))
@@ -97,7 +149,7 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -
       const el = root.current
       const here = pages().filter((p) => !p.dataset.side)
       if (el && here.length && 'animate' in here[0] && !calm()) {
-        run.current?.done()
+        rest()
         el.querySelectorAll(':scope > .qf-left').forEach((x) => x.remove())
         const box = document.createElement('div')
         box.className = 'qf-left'
@@ -120,9 +172,7 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -
       go()
     },
     down(e: RPE) {
-      // A new touch while the last page is still settling: that one lands now.
-      run.current?.done()
-      drag.current = e.isPrimary ? { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, from: 0, dx: 0, seen: [] } : null
+      drag.current = e.isPrimary ? { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, from: 0, carry: 0, dx: 0, seen: [] } : null
     },
     move(e: RPE) {
       const s = drag.current
@@ -133,15 +183,21 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -
         s.on = true
         // From here, not from the first touch: the page would jump the nine pixels it took to be sure.
         s.from = x
-        rest()
-        place()
+        clearTimeout(idle.current)
+        // A page still gliding in is caught where it is.
+        const p = run.current && pages().find((q) => q.hasAttribute('data-by'))
+        if (p) s.carry = (parseFloat(getComputedStyle(p).translate) || 0) - ahead.current * wide()
+        run.current?.stop.forEach((a) => a.cancel())
+        run.current = null
+        if (!ahead.current) place()
+        near()
         root.current!.setAttribute('data-turning', '')
         root.current!.setPointerCapture?.(e.pointerId)
       }
-      const d = x - s.from
-      s.dx = has(Math.sign(d)) ? d : d * 0.22
+      const d = x - s.from + s.carry
+      s.dx = !d || has(ahead.current + Math.sign(d)) ? d : d * 0.22
       s.seen = [...s.seen.filter(([t]) => e.timeStamp - t < 90), [e.timeStamp, e.clientX]]
-      move(s.dx)
+      move(ahead.current * wide() + s.dx)
     },
     /** True when the release has been dealt with here. */
     up(e: RPE): boolean {
@@ -150,29 +206,31 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: 1 | -
       if (!s?.on) return false
       const [t, x] = s.seen[0] ?? [e.timeStamp, e.clientX]
       const speed = e.timeStamp - t > 8 ? (e.clientX - x) / (e.timeStamp - t) : 0
-      const width = root.current?.clientWidth ?? 1
+      const width = wide()
       const to = settleTo(e.clientX - s.x, speed, width)
-      if (to && !has(to)) {
+      const from = ahead.current * width + s.dx
+      if (to && !has(ahead.current + to)) {
         // The pages beside it are not drawn yet, or the book ends here: the caller turns it, if there is one.
-        rest()
-        return false
+        if (!ahead.current) {
+          rest()
+          return false
+        }
+        ahead.current += to
+        follow()
+        return true
       }
       if (to) haptic('light')
-      if (!to) glide(s.dx, 0, speed, rest)
-      else
-        glide(s.dx, to * width, speed, () => {
-          move(to * width)
-          slid()
-          turn(to)
-          // The page did not change after all: never leave it off the screen.
-          setTimeout(() => root.current?.hasAttribute('data-turning') && !drag.current && !run.current?.stop.some((a) => a.playState === 'running') && rest(), 700)
-        })
+      ahead.current += to
+      near()
+      glide(from, ahead.current * width, speed, landed)
+      // After the glide has begun: it runs without the app, which has this time to draw the page after next.
+      if (to) requestAnimationFrame(() => requestAnimationFrame(() => ahead.current && onAhead(ahead.current)))
       return true
     },
     cancel() {
       const s = drag.current
       drag.current = null
-      if (s?.on) glide(s.dx, 0, 0, rest)
+      if (s?.on) glide(ahead.current * wide() + s.dx, ahead.current * wide(), 0, landed)
     },
   }
 }

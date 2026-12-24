@@ -135,7 +135,10 @@
   display: block;
   white-space: pre;
   translate: 0 calc(var(--n) * -1.3em);
-  transition: translate 620ms var(--spring-move);
+  transition: translate 420ms var(--spring-move);
+}
+.roll.quick span::before {
+  transition-duration: 90ms;
 }
 [lang='ar'] .roll span::before {
   content: '٠\A ١\A ٢\A ٣\A ٤\A ٥\A ٦\A ٧\A ٨\A ٩';

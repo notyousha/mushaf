@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Glass } from '../glass'
 import { t } from '../words'
 
@@ -116,8 +116,11 @@ export const Icon = {
 /** A number whose figures roll up as it grows and back down as it falls. The bar's button says it aloud. */
 function Rolling({ n }: { n: string }) {
   const all = [...n]
+  // Pages turned fast: the figures keep up instead of rolling through each other.
+  const last = useRef({ n, at: 0, quick: false })
+  if (last.current.n !== n) last.current = { n, at: performance.now(), quick: performance.now() - last.current.at < 700 }
   return (
-    <i className="roll" aria-hidden="true">
+    <i className={`roll${last.current.quick ? ' quick' : ''}`} aria-hidden="true">
       {all.map((c, i) =>
         // Counted from the end, so the units stay the units when a figure is gained or lost.
         /\d/.test(c) ? <span key={all.length - i} data-n={c} style={{ ['--n' as string]: c }} /> : <b key={all.length - i}>{c}</b>,
