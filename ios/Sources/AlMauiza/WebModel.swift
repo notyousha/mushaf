@@ -198,7 +198,9 @@ extension WebModel: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        if (error as NSError).code != NSURLErrorCancelled { unreachable = true }
+        // A link handed to another app also ends here, under WebKit's own domain: that is no lost connection.
+        let e = error as NSError
+        if e.domain == NSURLErrorDomain && e.code != NSURLErrorCancelled { unreachable = true }
     }
 
     /// The system took the page's memory back while the app was away: without this it returns to an empty screen.

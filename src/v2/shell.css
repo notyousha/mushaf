@@ -1529,6 +1529,7 @@ button.sh-link:disabled {
 .pg-dim,
 .pg-night {
   --mistake: #ff6f61;
+  --saved: #e8a29b;
   --tajweed: #f2a43a;
   --harakat: #ffd23f;
   --unsure: #8f8b84;

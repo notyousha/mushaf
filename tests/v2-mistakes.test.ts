@@ -171,6 +171,14 @@ describe('mistakes kept until mended', () => {
     for (let i = 0; i < 3; i++) step(() => recordRight('3:7'))
     expect(corrected(mistakes()[0])).toBe(true)
   })
+  it('keeps an older mistake when the mark just made is taken back', () => {
+    localStorage.setItem(lsKey('v2-weak-ayahs'), '{"3:7":{"n":2,"page":50}}')
+    step(() => recordRight('3:7'))
+    takeBack('3:7', [4], Date.now())
+    expect(mistakes()).toMatchObject([{ ref: '3:7', right: [expect.any(Number)] }])
+    takeBack('3:7')
+    expect(mistakes()).toEqual([])
+  })
   it('forgets what the reader says was no mistake', () => {
     step(() => recordSlip('2:5', 2, [1, 2]))
     takeBack('2:5', [2])

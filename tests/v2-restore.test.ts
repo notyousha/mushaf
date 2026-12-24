@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
 import { lsKey } from '../src/storage/ns'
-import { restoreBackup } from '../src/v2/me'
+import { backupFile, restoreBackup } from '../src/v2/me'
 
 const file = (x: unknown) => {
   const text = typeof x === 'string' ? x : JSON.stringify(x)
@@ -43,4 +43,25 @@ it('brings an older phone into a newer one, twice over without harm', async () =
     expect(JSON.parse(localStorage.getItem(lsKey('v2-khatm'))!)).toBe(40)
     expect(JSON.parse(localStorage.getItem(lsKey('v2-days'))!)).toEqual(['2026-10-01'])
   }
+})
+
+it('carries the single bookmark of before, and does not hide it on the device a copy is brought to', async () => {
+  localStorage.clear()
+  localStorage.setItem(lsKey('v2-bookmark'), '77')
+  localStorage.setItem(lsKey('v2-tafsir'), 'x')
+  // jsdom's files have no text() of their own.
+  const text = await new Response(await new Promise<ArrayBuffer>((ok, no) => {
+    void backupFile().then((made) => {
+      const r = new FileReader()
+      r.onload = () => ok(r.result as ArrayBuffer)
+      r.onerror = no
+      r.readAsArrayBuffer(made)
+    }, no)
+  })).text()
+  const copy = { size: text.length, text: async () => text } as File
+  expect(JSON.parse(text).data).toMatchObject({ 'v2-tafsir': 'x' })
+  localStorage.clear()
+  localStorage.setItem(lsKey('v2-bookmark'), '5')
+  await restoreBackup(copy)
+  expect(JSON.parse(localStorage.getItem(lsKey('v2-bookmarks'))!).map((b: { page: number }) => b.page).sort()).toEqual([5, 77])
 })

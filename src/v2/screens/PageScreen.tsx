@@ -47,7 +47,7 @@ export const LAST_READ_KEY = lsKey('v2-last-read')
 /** This session's recitation, page by page: words recited and mistakes, for the counts under the page. In memory only. */
 const SESSION = new Map<string, { words: number; mistakes: number }>()
 /** Pages finished this session, so a finished page is counted (and buzzes) once. */
-const FINISHED = new Set<number>()
+const FINISHED = new Set<string>()
 /** Pages finished in a row without a mistake, and the best run: kept on this device. */
 const STREAK_KEY = lsKey('v2-streak')
 type Streak = { now: number; best: number }
@@ -612,8 +612,10 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const unheard = passed.filter((k) => marks[k] === 'unsure').length
   const slipped = keys.filter((k) => marks[k] === 'mistake' || marks[k] === 'harakat')
   const recited = keys.filter((k) => voice.heard.has(k) || marks[k] === 'mistake' || marks[k] === 'harakat').length
+  /** On the turn from Recite to Hifz the words still held were read from view: neither counted nor called finished. */
+  const wasMode = useRef(mode)
   useEffect(() => {
-    if (mode === 'read') return
+    if (mode === 'read' || wasMode.current !== mode) return
     if (recited) SESSION.set(`${mode}:${page}`, { words: recited, mistakes: slipped.length })
   }, [mode, page, recited, slipped.length])
   // Read with the words in view, or from memory: two different sessions.
@@ -627,8 +629,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   // A page finished: one soft gold light across the lines, at the same moment as the vibration.
   const [glow, setGlow] = useState(0)
   useEffect(() => {
-    if (!done || FINISHED.has(page)) return
-    FINISHED.add(page)
+    if (!done || wasMode.current !== mode || FINISHED.has(`${mode}:${page}`)) return
+    FINISHED.add(`${mode}:${page}`)
     // Only what was recited from memory says anything about memory.
     recordFinished(page, mode === 'hifz' ? slipped.length === 0 : undefined)
     setGlow(Date.now())
@@ -639,7 +641,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     const next = { now, best: Math.max(s.best, now) }
     lsPut(STREAK_KEY, JSON.stringify(next))
     setStreak(next)
-  }, [done, page, slipped.length])
+  }, [done, mode, page, slipped.length])
+  useEffect(() => void (wasMode.current = mode), [mode])
   // A new slip while reciting is heard and felt as well as seen: a moment later, so one taken back at once stays silent.
   const slipCount = slipped.length
   const sounded = useRef(0)
@@ -732,7 +735,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     setWhy(null)
     voice.resetHeard()
     SESSION.delete(`${mode}:${page}`)
-    FINISHED.delete(page)
+    FINISHED.delete(`${mode}:${page}`)
     setTestFrom(null)
     setSummary(false)
     listened.current = { ms: 0, since: 0 }
@@ -959,7 +962,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
             }
           }
           // A tap on a marked word opens what went wrong, and does not reveal the next word.
-          else if (mode === 'hifz' && !(e.target as Element).closest('.rp-mistake, .rp-harakat')) nextWord()
+          else if (mode === 'hifz' && !(e.target as Element).closest('.rp-mistake, .rp-harakat, .rp-saved')) nextWord()
         }}
       >
         {!lines && (

@@ -207,7 +207,8 @@ export function recordRight(ref: string): number {
 export function takeBack(ref: string, words?: number[], since = 0) {
   const all = { ...saved() }
   const m = all[ref]
-  if (words && !m) return
+  // One kept from before slips were dated has none to take back: the undo is for the mark just made, not for that one.
+  if (words && !m?.slips.length) return
   const slips: Slip[] = []
   let back: number[] = []
   for (const x of m?.slips ?? []) {

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { loadPosition, savePosition, type Position } from '../db/prefs'
 import { lsKey, lsPut } from '../storage/ns'
+import { bookmarks } from './bookmarks'
 import { joinMistakes } from './practice'
 
 /** The reader's first name, on this device only. */
@@ -91,7 +92,7 @@ const JOIN: Record<string, (here: unknown, there: unknown) => unknown> = {
 }
 /** Kept as they are here, and taken from the file where this device has none. */
 const PLAIN =
-  'v2-name v2-last-read v2-last-practice v2-recent-pages v2-recent-played v2-streak v2-daily-goal v2-reader v2-script v2-theme v2-accent v2-glass-hue v2-lang v2-photos v2-paper v2-mistake-colours v2-sounds v2-haptics v2-home-hidden'.split(
+  'v2-name v2-last-read v2-last-practice v2-recent-pages v2-recent-played v2-streak v2-daily-goal v2-reader v2-script v2-theme v2-accent v2-glass-hue v2-lang v2-photos v2-paper v2-mistake-colours v2-sounds v2-haptics v2-home-hidden v2-tafsir'.split(
     ' ',
   )
 
@@ -110,10 +111,12 @@ export function joined(key: string, here: string | null, there: unknown): string
 }
 
 const MARK = 'al-mauiza-backup'
+/** The one bookmark kept before there was a list counts as the list. */
+const held = (k: string) => localStorage.getItem(lsKey(k)) ?? (k === 'v2-bookmarks' && bookmarks().length ? JSON.stringify(bookmarks()) : null)
 export async function backupFile(): Promise<File> {
   const data: Record<string, string> = {}
   for (const k of [...Object.keys(JOIN), ...PLAIN]) {
-    const v = localStorage.getItem(lsKey(k))
+    const v = held(k)
     if (v !== null) data[k] = v
   }
   const made = new Date()
@@ -145,7 +148,7 @@ export async function restoreBackup(file: File): Promise<void> {
   const v = object(parsed(await file.text()))
   if (v.kind !== MARK || v.version !== 1) throw new Error('not a backup')
   const next = Object.entries(object(v.data)).flatMap(([k, there]) => {
-    const s = joined(k, localStorage.getItem(lsKey(k)), there)
+    const s = joined(k, held(k), there)
     return s === null ? [] : [[lsKey(k), s]]
   })
   const was = next.map(([k]) => [k, localStorage.getItem(k)] as const)

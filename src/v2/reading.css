@@ -101,6 +101,10 @@
 .rp-mistake {
   color: var(--mistake);
 }
+/* Kept from another day, until its verse is read rightly three times. */
+.rp-saved {
+  color: var(--saved);
+}
 .rp-harakat {
   color: var(--harakat);
 }

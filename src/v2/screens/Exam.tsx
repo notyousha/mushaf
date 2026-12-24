@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import divisions from '../../../data/divisions.json'
 import surahMeta from '../../../data/surahs.json'
 import { surahPage } from '../../mushaf/divisions'
-import { loadLayout, type Layout } from '../../mushaf/data'
+import { loadLayout, pageForKey, type Layout } from '../../mushaf/data'
 import { haptic } from '../../native/shell'
 import { draw, examsTaken, markOf, recordExam, totalOf, type Question, type Result } from '../exam'
 import { ListenPill } from '../ListenPill'
@@ -69,12 +69,9 @@ export function Exam({ surah }: { surah: number }) {
   const q = questions[n] as Question | undefined
   const over = questions.length > 0 && !q
 
-  // The last findings may come once the question has gone.
-  const asked = useRef(1)
-  if (q) asked.current = q.page
   const voice = useRecitation(true, undefined, (ref, words, vowels) => {
-    if (words.length || vowels.length) recordSlip(ref, asked.current, words, vowels)
-    else recordRight(ref)
+    // On the ayah's own page: an answer may run over to the next, and the last findings may come once the question has gone.
+    void pageForKey(`${ref}:1`).then((at) => (words.length || vowels.length ? recordSlip(ref, at, words, vowels) : recordRight(ref)))
   })
   const listening = voice.phase === 'listening'
   const answer = useMemo(() => q?.answer.flatMap((x) => x.w.map((w) => w[1])) ?? [], [q])

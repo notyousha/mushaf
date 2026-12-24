@@ -21,3 +21,16 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | The welcome and "Who led" shared a class name: Home showed under the welcome, and "Who led" could cover the screen after it (made in 05a0271) | the commit after 3040b8a |
 | **Arabic app: the words of an ayah ran in reverse order in Large ayahs, the exam and the welcome.** Each word was right, their order was not. On the preview from 23 to 24 December (ddda437), never in the Play app. The printed page was not touched. `scripts/order.mjs` now measures the order in every view, both languages, two browser engines | the second commit after 3040b8a |
 | Pale writing on the gold buttons of the welcome and the notes, dark look | the same |
+
+## Found by the independent review of 24 December, and fixed
+
+| What went wrong | |
+| --- | --- |
+| Taking back a mark just made could wipe an older mistake in the same verse, kept from before slips were dated | tested |
+| Kept mistakes had no colour in Large ayahs, so not offline either | |
+| A page finished in Recite was not recorded when it was then recited from memory in Hifz | |
+| Words read in Recite could be counted in the Hifz score of the session | |
+| Tapping a kept mistake in Hifz also uncovered the next hidden word | |
+| An exam's slip on the following page was kept under the wrong page | |
+| A copy of one's data left out the chosen tafsir and a single bookmark from the first version, and restoring could hide that bookmark | tested |
+| iPhone: the privacy page had no way back; an outside link might have brought up "No internet" (the second was never seen, only read in the code) | |

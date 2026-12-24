@@ -13,3 +13,4 @@
 | Biographies are in English in the Arabic menus | Low |
 | New Arabic phrases were written by a machine and need a native reader | Medium |
 | Tips on each screen for first-time readers, asked for with the welcome, are not made | Low |
+| The iPhone app opens the preview address. It must be changed to the real one **before the first public build**: what readers store belongs to the address, and would seem lost if it moved later | **High**, one line, after `master` |
