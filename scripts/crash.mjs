@@ -31,11 +31,11 @@ async function open() {
   await page.evaluate(() => localStorage.setItem('mushaf-preview:v2-lang', 'ar'))
   await page.reload()
   await wait(3000)
-  // A studio recording of al-Mulk, begun from the surah's own page.
-  await to(page, '#/2/surah/67', 2500)
-  await page.locator('.v2 button').filter({ visible: true }).evaluateAll((all) => all.find((b) => /play|تشغيل|استمع/i.test(b.ariaLabel ?? b.textContent ?? ''))?.click())
-  await wait(2500)
-  console.log('  the mini player is there:', await page.locator('.sh-mini-info').count())
+  await to(page, '#/2/ramadan/makkah/1440', 2500)
+  await page.locator('.fd-go').first().click()
+  await wait(3500)
+  await to(page, '#/2/library/studio', 1300)
+  if (!(await page.locator('.sh-mini-info').count())) throw new Error('no recording began: this proves nothing')
   return { browser, page, cdp }
 }
 let { browser, page, cdp } = await open()
