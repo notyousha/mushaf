@@ -1160,7 +1160,6 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
 @keyframes hs-in {
   from {
     opacity: 0;
-    filter: blur(8px);
     translate: 0 14px;
   }
 }

@@ -7,6 +7,7 @@ import { Avatar, photoVt } from './Find'
 import { aboutOf, type About } from '../bios'
 import { useSaved } from '../downloads'
 import { SaveAll, SaveOne } from '../SaveAll'
+import { Sheet } from '../Sheet'
 import { t, useLang } from '../words'
 
 function subtitle(r: Reciter): string {
@@ -68,6 +69,74 @@ function AboutReciter({ about, name }: { about: About; name: string }) {
   )
 }
 
+/** "Warsh from Nafi'": the narrator, and the reader he narrates from. No riwayah means Hafs from Asim. */
+function takeOf(r: Reciter): { narrator: string; reader: string } {
+  const [narrator, reader] = (r.riwayahEn ?? 'Hafs from Asim').split(' from ')
+  return { narrator, reader }
+}
+const countOf = (r: Reciter) => r.surahs.filter((s) => s.url).length
+const takeName = (r: Reciter) => r.tagEn ?? r.mushafEn ?? 'Full mushaf'
+
+/** His other recordings. Two or three stand on the page; more go behind one row, sorted by reader in a sheet. */
+function Takes({ all, current }: { all: Reciter[]; current: Reciter }) {
+  const [open, setOpen] = useState(false)
+  const pick = (r: Reciter) => {
+    setOpen(false)
+    if (r.id !== current.id) replaceHash(`#/2/reciter/${encodeURIComponent(r.id)}`)
+  }
+  const note = (r: Reciter) => (countOf(r) >= 114 ? 'All 114 surahs' : `${countOf(r)} of 114 surahs`)
+  if (all.length < 4)
+    return (
+      <div className="rc-takes" role="group" aria-label={`${all.length} recordings`}>
+        <p className="rc-takes-h">{all.length} recordings</p>
+        {all.map((r) => (
+          <button key={r.id} className="rc-take press" aria-pressed={r.id === current.id} onClick={() => pick(r)}>
+            <b>{takeName(r)}</b>
+            <span>{note(r)}</span>
+          </button>
+        ))}
+      </div>
+    )
+  const readers = new Map<string, Reciter[]>()
+  for (const r of all) readers.set(takeOf(r).reader, [...(readers.get(takeOf(r).reader) ?? []), r])
+  return (
+    <div className="rc-takes">
+      <button className="rc-take rc-take-now press" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <b>{takeName(current)}</b>
+        <span>{note(current)}</span>
+        <em>
+          {all.length} recordings
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M8 10l4-4 4 4M8 14l4 4 4-4" />
+          </svg>
+        </em>
+      </button>
+      {open && (
+        <Sheet label="Choose a recording" onClose={() => setOpen(false)}>
+          <h2 className="sh-h2">Choose a recording</h2>
+          {[...readers].map(([reader, list]) => {
+            // Several of one narrator (Al-Husary's three in Hafs) go by their own names.
+            const named = new Set(list.map((r) => takeOf(r).narrator)).size === list.length
+            return (
+              <section key={reader} className="rc-reader" aria-label={reader}>
+                <h3>{named ? reader : `${takeOf(list[0]).narrator} from ${reader}`}</h3>
+                <div>
+                  {list.map((r) => (
+                    <button key={r.id} className="press" aria-pressed={r.id === current.id} onClick={() => pick(r)}>
+                      {named ? takeOf(r).narrator : (r.tagEn ?? r.mushafEn ?? 'Full mushaf').split(' \u2014 ')[0]}
+                      {countOf(r) < 114 && <small>{countOf(r)} of 114</small>}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )
+          })}
+        </Sheet>
+      )}
+    </div>
+  )
+}
+
 /** siblings: the same reciter's other studio recordings, offered as a switcher above the surahs. */
 export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { reciter: Reciter; siblings?: Reciter[]; now: Now | null; playing: boolean; onPlay: (s: number) => void }) {
   const views = buildView(reciter, surahMeta)
@@ -89,20 +158,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
       </p>
       {reciter.riwayah && <p className="rc-riwayah">{t("Recited in {riwayah}. The app's pages are Hafs from Asim, so some words differ from what you hear.", { riwayah: (/^(ar|ur)$/.test(lang) && reciter.tag) || reciter.riwayahEn || reciter.riwayah })}</p>}
       {about && <AboutReciter about={about} name={reciter.nameEn} />}
-      {siblings.length > 1 && (
-        <div className="rc-takes" role="group" aria-label={`${siblings.length} recordings`}>
-          <p className="rc-takes-h">{siblings.length} recordings</p>
-          {siblings.map((r) => {
-            const n = r.surahs.filter((s) => s.url).length
-            return (
-              <button key={r.id} className="rc-take press" aria-pressed={r.id === reciter.id} onClick={() => replaceHash(`#/2/reciter/${encodeURIComponent(r.id)}`)}>
-                <b>{r.tagEn ?? r.mushafEn ?? 'Full mushaf'}</b>
-                <span>{n >= 114 ? 'All 114 surahs' : `${n} of 114 surahs`}</span>
-              </button>
-            )
-          })}
-        </div>
-      )}
+      {siblings.length > 1 && <Takes key={reciter.id} all={siblings} current={reciter} />}
       <SaveAll reciter={reciter} />
       <ul className="sh-list">
         {views.map((v) => {

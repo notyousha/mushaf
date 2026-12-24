@@ -2486,9 +2486,59 @@ a.sh-item:not(:has(.sh-item-ar))::after {
   border-color: var(--ink);
   background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
-.rc-take:focus-visible {
+.rc-take:focus-visible,
+.rc-reader button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+.rc-take-now {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.rc-take-now em {
+  grid-area: 1 / 2 / 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 14px var(--font-ui);
+  color: var(--ink-sub);
+}
+/* One reader to a line, his narrators side by side: all ten stand on one screen. */
+.rc-reader {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.rc-reader h3 {
+  margin: 0;
+  font: 500 14px/1.2 var(--font-ui);
+  color: var(--ink-sub);
+}
+.rc-reader > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rc-reader button {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+  font: 500 15px/1.15 var(--font-ui);
+  cursor: pointer;
+}
+.rc-reader button small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.rc-reader button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
 }
 
 /* Daily prayers: find a day (Salah.tsx) */
