@@ -1,0 +1,35 @@
+name: Download and delete
+
+# The download button against the real hosts, and removing what it saved (scripts/download-check.mjs).
+on:
+  push:
+    branches: [rebuild]
+    paths: ['src/download/**', 'src/db/**', 'src/v2/downloads.ts', 'src/v2/SaveAll.tsx', 'scripts/download-check.mjs', '.github/workflows/download.yml']
+  workflow_dispatch:
+
+jobs:
+  download:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/download-check.mjs ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: download-${{ matrix.engine }}
+          path: download-*.png
