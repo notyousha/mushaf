@@ -150,7 +150,7 @@ html[data-nav] .sh-dock {
 html[data-nav]:not([data-to-page]) .sh-mini {
   view-transition-name: mini;
 }
-/* Going as the player opens: its picture fades above the slide, so the thing itself is not seen a second time. */
+/* Going as the player opens: it is on the screen that is covered, so it is not seen a second time over the player. */
 html[data-nav='up'] .sh-mini.leaving {
   visibility: hidden;
 }

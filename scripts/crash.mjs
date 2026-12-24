@@ -9,7 +9,7 @@ import { spawn } from 'node:child_process'
 import { cpus, totalmem } from 'node:os'
 
 const EACH = Number(process.argv[2] || 60) * 1000
-const WAYS = ['all', 'direct', 'slow', 'page', 'quick']
+const WAYS = ['all', 'direct', 'hasty', 'quick', 'nomini']
 let way = 'all'
 const server = spawn('npx', ['vite', 'preview', '--port', '4174', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -58,7 +58,7 @@ for (const w of [...WAYS, ...WAYS]) {
     let step = ''
     const ok = await Promise.race([(async () => {
       step = 'studio'; await to(page, '#/2/library/studio', 1300)
-      if (way !== 'noplayer') { step = 'player'; await to(page, way === 'page' ? '#/2/mushaf/50' : '#/2/player', 900) }
+      if (way !== 'noplayer') { step = 'player'; await to(page, way === 'page' ? '#/2/mushaf/50' : '#/2/player', way === 'hasty' ? 200 : 900) }
       if (way !== 'direct') { step = 'me'; await to(page, '#/2/me', way === 'slow' ? 1500 : way === 'quick' ? 460 : 500) }
       step = 'studio again'; if (way === 'quick') for (const h of ['#/2/search', '#/2/library/makkah']) await to(page, h, 440)
       await to(page, '#/2/library/studio', 1300)
