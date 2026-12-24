@@ -7,8 +7,8 @@ import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { cpus, totalmem } from 'node:os'
 
-const EACH = Number(process.argv[2] || 45) * 1000
-const WAYS = ['all', 'still', 'noplayer', 'paused', 'noart', 'nonames', 'calm', 'direct', 'slow', 'nogl']
+const EACH = Number(process.argv[2] || 60) * 1000
+const WAYS = ['all', 'nodock', 'nomini', 'nofaces', 'notransitions', 'noanimations']
 let way = 'all'
 const server = spawn('npx', ['vite', 'preview', '--port', '4174', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -25,7 +25,7 @@ async function open() {
       const get = HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : get.call(this, k, ...a) }
     }
-    const css = { noart: '.pl-art,.sh-mini-tile{view-transition-name:none!important}', nonames: '.v2 *{view-transition-name:none!important}', calm: '*,*::before,*::after{transition:none!important;animation:none!important}' }[way]
+    const css = { nodock: '.sh-dock{view-transition-name:none!important}', nomini: '.sh-mini{view-transition-name:none!important}', nofaces: '.fd-av{view-transition-name:none!important}', notransitions: '*,*::before,*::after{transition:none!important}', noanimations: '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}' }[way]
     if (css) addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css })))
   }, way)
   const page = await ctx.newPage()
