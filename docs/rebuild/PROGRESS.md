@@ -1,5 +1,12 @@
 # Progress
 
+
+## 24 Dec, morning: the page crash is fixed (3b91825)
+
+- Cause: the mini player was a named part of the screen slide. Without the name: 0 crashes in over 800 rounds on six machines (freeze run 51588144233), where the version before still crashed.
+- Running on this commit: Press everything, Personas, Break it, Hard conditions, Ayahs alike, iOS build, and the preview build. Passed already: Check, Page fit, Offline proof, Flicker, Phone testers.
+- Next: read those, look at the Safari live-page hang, add cycle 11 to the scores, fill in and run the report generator (final.py in the scratchpad), then the morning report.
+
 ## 24 Dec 2026: the final cycle
 
 - State, scores and what is left: `../release/FINAL_RELEASE_REPORT.md` (84 of 100), `../release/RELEASE_PROGRESS.md`, `../release/REMAINING_OWNER_ACTIONS.md`. Dashboard: `../release/qa.html`.
