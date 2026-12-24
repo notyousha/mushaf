@@ -135,7 +135,7 @@ for (const [who, w, h, scheme] of [['mark-dark', 393, 852, 'dark'], ['mark-light
     await shot('0')
     console.log('LOOK', who, JSON.stringify(await page.evaluate(() => {
       const r = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && [b.left, b.top, b.right, b.bottom].map(Math.round) }
-      return { wide: document.documentElement.scrollWidth - innerWidth, pick: r('.hs-toggle'), map: r('.hs-door[data-door=mp] span'), recite: r('.hs-door[data-door=rc] span'), go: r('.hs-go'), dock: r('.dock, nav[class*=dock]') }
+      return { wide: document.documentElement.scrollWidth - innerWidth, pick: r('.hs-toggle'), map: r('.hs-door[data-door=mp]'), recite: r('.hs-door[data-door=rc]'), go: r('.hs-go'), dock: r('.dock, nav[class*=dock]') }
     })))
     if (who !== 'mark-small') for (const d of ['rc', 'ex', 'hf', 'rd', 'mp']) {
       await door(d).hover()

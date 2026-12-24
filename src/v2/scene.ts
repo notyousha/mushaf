@@ -242,14 +242,14 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     return 'now'
   }
   const HALF = Math.tan((20 * Math.PI) / 180)
-  // The room the mark and its names have on a phone: under the header, over the words.
+  // The room the mark has on a phone: under the header, over the words.
   const roof = 116
   const sill = () => h - (opts.foot ?? 0) + 8
-  /** How far the eye stands. The mark and its names need 5.1 units between the header and the words, so on a short phone it steps back. */
+  /** How far the eye stands. The mark needs 4.3 units between the header and the words, so on a short phone it steps back. */
   const stand = (n: Place | 'now', wide: boolean) => {
     const { d } = look(n)
     const near = wide ? d : Math.max(d * 0.92, (3.15 * (d / 10.4)) / (HALF * (w / h)))
-    return onMark(n) && opts.foot && !wide ? near * Math.max(1, (5.1 * h) / (2 * HALF * near) / Math.max(120, sill() - roof)) : near
+    return onMark(n) && opts.foot && !wide ? near * Math.max(1, (4.3 * h) / (2 * HALF * near) / Math.max(120, sill() - roof)) : near
   }
   /** The mark's middle above the point looked at, and how many pixels one unit is there. */
   const markAt = (wide: boolean) => {

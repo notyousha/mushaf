@@ -3,7 +3,7 @@
 ## 23 December 2026, seventh batch: Home opens on the mark
 
 - Home has a first stop before Makkah: the Al Mau'iza mark in the scene's own points, its ribbon a solid body in gold measured from the logo (`mark.ts`, `markShape.ts`). The app always opens there; within a visit Home stays where it was left. The small logo in the header goes back to it.
-- Its parts are doors: Read, Hifz, Recite, Hifz exam and the Hifz map. Held, the pages' points turn into what is behind the part; let go opens it. No place names on it (owner).
+- Its parts are doors: Read, Hifz, Recite, Hifz exam and the Hifz map. Held, the pages' points turn into what is behind the part; let go opens it. Nothing is written on the mark itself (owner): the headline names the part held.
 - "Start Hifz journey" asks where to begin and how many pages a day, sets the daily goal and opens Hifz. After that the button continues at the last Hifz page.
 - Between the mark, Makkah, Madinah and the Studio the points move as they always have: the owner did not want the ribbon between them.
 - Not seen on a real phone yet. The still picture for browsers without WebGL (`public/scene-mz-*.webp`) is to be made from the scene.

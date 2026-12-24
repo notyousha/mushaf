@@ -184,7 +184,7 @@ export function Sanctuary({
           pulse={(t) => (isStudio || isMark ? 0 : prayerPulse(strip.next.wait, sinceLast, t))}
           shade={() => strip.minute >= sun.fajr && strip.minute < sun.maghrib}
         />
-        {isMark && <Doors scene={scene} door={door} onHold={hold} onEnter={enter} />}
+        {isMark && <Doors scene={scene} onHold={hold} onEnter={enter} />}
         <div className="hs-words">
           <div className="hs-pick">
             <div className="hr-toggle hs-toggle" data-glass-host="" role="radiogroup" aria-label="Recordings from">
@@ -343,8 +343,8 @@ const MarkIcon = () => (
   </svg>
 )
 
-/** The names on the mark, each a button as large as its part. */
-function Doors({ scene, door, onHold, onEnter }: { scene: MutableRefObject<Scene | null>; door: Door | null; onHold: (d: Door | null) => void; onEnter: (d: Door) => void }) {
+/** The mark's parts as buttons. Nothing is written on it (owner): the headline names the part that is held. */
+function Doors({ scene, onHold, onEnter }: { scene: MutableRefObject<Scene | null>; onHold: (d: Door | null) => void; onEnter: (d: Door) => void }) {
   const el = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState<{ x: number; y: number; k: number } | null>(null)
   useEffect(() => {
@@ -356,15 +356,16 @@ function Doors({ scene, door, onHold, onEnter }: { scene: MutableRefObject<Scene
     return () => ro.disconnect()
   }, [scene])
   return (
-    <div ref={el} className="hs-doors" data-held={door ? '' : undefined}>
+    <div ref={el} className="hs-doors">
       {at &&
         DOOR_ORDER.map((d) => {
           const [x, y, w, h] = DOORS[d]
           return (
             <button
               key={d}
-              className={`hs-door${door === d ? ' on' : ''}`}
+              className="hs-door"
               data-door={d}
+              aria-label={DOOR[d].name}
               style={{ left: at.x + (x - w / 2) * at.k, top: at.y - (y + h / 2) * at.k, width: w * at.k, height: h * at.k }}
               onClick={() => onEnter(d)}
               onContextMenu={(e) => e.preventDefault()}
@@ -372,9 +373,7 @@ function Doors({ scene, door, onHold, onEnter }: { scene: MutableRefObject<Scene
               onPointerLeave={(e) => e.pointerType === 'mouse' && onHold(null)}
               onFocus={(e) => e.currentTarget.matches(':focus-visible') && onHold(d)}
               onBlur={() => onHold(null)}
-            >
-              <span>{DOOR[d].name}</span>
-            </button>
+            />
           )
         })}
     </div>
