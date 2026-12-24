@@ -154,21 +154,35 @@ function inspect() {
 }
 
 const report = {}
+/** A browser that stops answering is a finding, and the next page gets a new one. It held a whole run once. */
+const within = (work, ms, what) => {
+  let t
+  return Promise.race([work, new Promise((_, no) => (t = setTimeout(() => no(new Error(`${what}: no answer in ${ms / 1000} s`)), ms)))]).finally(() => clearTimeout(t))
+}
 for (const p of PERSONAS) {
-  const browser = await p.engine.launch()
+  let browser, page
+  const errs = []
+  const open = async () => {
+  browser = await p.engine.launch()
   // bypassCSP: the app's CSP (rightly) refuses the injected axe script; only the test browser waives it.
   const ctx = await browser.newContext({ ...p.device, bypassCSP: true, serviceWorkers: 'block', colorScheme: p.colorScheme, reducedMotion: p.reducedMotion, locale: p.locale })
   if (p.lang) await ctx.addInitScript((l) => localStorage.setItem('mushaf-preview:v2-lang', l), p.lang)
-  const page = await ctx.newPage()
-  const errs = []
+  page = await ctx.newPage()
   page.on('pageerror', (e) => errs.push(String(e).split('\n')[0]))
   // WebKit logs Chromium's interactive-widget viewport key as an error; it is ignored, not broken.
   page.on('console', (m) => m.type() === 'error' && !m.text().includes('interactive-widget') && errs.push(m.text().slice(0, 200)))
+  }
+  const again = async () => {
+    await within(browser.close(), 5000, 'closing').catch(() => {})
+    await open()
+  }
+  await open()
   const r = (report[p.id] = { who: p.who, pages: {}, flow: null })
   for (const [id, hash] of PAGES) {
     errs.length = 0
     const t0 = Date.now()
     try {
+      await within((async () => {
       await page.goto('about:blank')
       await page.goto(origin + hash, { waitUntil: 'load', timeout: 30000 }).catch(() => {})
       await page.waitForTimeout(2500)
@@ -186,8 +200,11 @@ for (const p of PERSONAS) {
         )
         .catch((e) => [{ id: 'scanner', impact: 'serious', n: 0, help: `axe could not run: ${String(e).split('\n')[0].slice(0, 120)}` }])
       r.pages[id] = { ...found, axe, errors: [...new Set(errs)].slice(0, 5), ms: Date.now() - t0 }
+      })(), 75000, 'the page')
     } catch (e) {
       r.pages[id] = { failed: String(e).split('\n')[0] }
+      console.log(p.id, id, r.pages[id].failed)
+      await again()
     }
     console.log(p.id, id, Date.now() - t0, 'ms')
   }
@@ -195,6 +212,7 @@ for (const p of PERSONAS) {
   page.on('crash', () => console.log(p.id, 'walk: the page crashed'))
   page.on('pageerror', (e) => console.log(p.id, 'walk: page error', String(e).slice(0, 200)))
   try {
+    await within((async () => {
     await page.goto('about:blank')
     await page.goto(origin + '#/2/mushaf/604', { waitUntil: 'load', timeout: 30000 }).catch(() => {})
     await page.waitForSelector('.pg-page', { timeout: 15000 })
@@ -211,10 +229,11 @@ for (const p of PERSONAS) {
     await page.waitForTimeout(800)
     const back = !(await bare())
     r.flow = { hid, back }
+    })(), 75000, 'the walk')
   } catch (e) {
     r.flow = { failed: String(e).split('\n')[0] }
   }
-  await browser.close()
+  await within(browser.close(), 5000, 'closing').catch(() => {})
 }
 server.close()
 writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2))
@@ -248,3 +267,5 @@ for (const [pid, r] of Object.entries(report)) {
 lines.splice(3, 0, `**${blockers} blockers, ${issues} issues.**`, '')
 writeFileSync(`${OUT}/REPORT.md`, lines.join('\n'))
 console.log(lines.slice(0, 5).join('\n'))
+// A browser that never closed would keep the run alive.
+process.exit(0)

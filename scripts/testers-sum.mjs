@@ -1,8 +1,9 @@
 // Every phone's findings as one list: the same fault on twenty phones is one line, the most widespread first.
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 
 const all = {}
-for (const d of readdirSync(process.argv[2])) Object.assign(all, JSON.parse(readFileSync(`${process.argv[2]}/${d}/report.json`, 'utf8')))
+for (const d of readdirSync(process.argv[2])) if (!existsSync(`${process.argv[2]}/${d}/report.json`)) console.log(`- BLOCKER ${d} left no report: its devices were not tested`)
+else Object.assign(all, JSON.parse(readFileSync(`${process.argv[2]}/${d}/report.json`, 'utf8')))
 const seen = new Map()
 const add = (grave, what, page, who) => {
   const x = seen.get(what) ?? { grave, pages: new Set(), who: new Set() }

@@ -107,7 +107,9 @@ export function usePullDown(onClose: () => void) {
       const s = st.current
       if (!s || s.id !== e.pointerId) return
       if (!s.on) return void (st.current = null)
-      end(e.currentTarget as HTMLElement, e.clientY - s.y > innerHeight / 5 || (s.speed > 0.6 && e.clientY - s.y > 24))
+      // A finger that has stopped before it lifts is not a flick, however fast it came.
+      const flick = e.timeStamp - s.t < 80 && s.speed > 0.6 && e.clientY - s.y > 24
+      end(e.currentTarget as HTMLElement, e.clientY - s.y > innerHeight / 5 || flick)
     },
     onPointerCancel: (e: RPE) => end(e.currentTarget as HTMLElement, false),
   }
