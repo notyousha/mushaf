@@ -68,6 +68,13 @@ async function fresh() {
   }, process.env.PRESS_WAY ?? '')
   page = await ctx.newPage()
   page.setDefaultTimeout(4000)
+  // The browser's own page process died: nothing on it answers after that.
+  page.on('crash', async () => {
+    console.log('PRESS', id, 'CRASHED at', doing[0])
+    await wait(20_000)
+    try { console.log(execSync('sudo coredumpctl info --no-pager 2>&1 | head -60').toString()) } catch { /* only for looking */ }
+    process.exit(1)
+  })
   cdp = on.engine ? null : await ctx.newCDPSession(page)
   await cdp?.send('Debugger.enable')
   page.on('pageerror', (e) => errs.push(String(e).split('\n')[0].slice(0, 160)))

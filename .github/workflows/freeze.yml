@@ -14,12 +14,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        way: [all, still, nogl]
-        copy: [1, 2]
+        copy: [1, 2, 3, 4]
         only: ['#/2/library/studio #/2/ramadan/makkah/1440 #/2/surah/67']
-        include:
-          - { way: all, copy: 3, only: '#/2/surah/67' }
-          - { way: all, copy: 4, only: '#/2/library/studio #/2/surah/67' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,4 +33,4 @@ jobs:
         env:
           PRESS_ON: tablet
           PRESS_ONLY: ${{ matrix.only }}
-          PRESS_WAY: ${{ matrix.way }}
+          DEBUG: pw:browser
