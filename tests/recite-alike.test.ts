@@ -1,0 +1,65 @@
+// @vitest-environment node
+/**
+ * Ayahs that open or end alike, one after another, recited whole by real reciters: every word must be heard in its
+ * place, none passed over (the owner, 23 December: 24:41 and 42 left blank, for 24:43 opens as 24:41 does) and none
+ * called wrong. ALIKE is "surah from to"; `<reciter>.f32` in RECITE_AUDIO is those ayahs (.github/workflows/alike.yml).
+ */
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { createFollower } from '../src/recite/follow'
+import type { ReciteEvent } from '../src/recite/events'
+import { MODEL, loadEngine } from './recite-engine'
+
+const AUDIO = process.env.RECITE_AUDIO ?? ''
+const [surah, from, to] = (process.env.ALIKE ?? '').split(' ').map(Number)
+const files = to && existsSync(MODEL) && existsSync(AUDIO) ? readdirSync(AUDIO).filter((f) => f.endsWith('.f32')) : []
+const LAYOUT = files.length ? (JSON.parse(readFileSync('data/mushaf-layout.json', 'utf8')) as { pages: { w: string[][] }[][] }) : null
+
+describe.skipIf(!files.length)('ayahs alike', () => {
+  it.each(files)('%s: every word in its place', { timeout: 20 * 60_000 }, async (file) => {
+    const keys = LAYOUT!.pages.flat().flatMap((l) => l.w.map((w) => w[1]).filter((k) => k?.startsWith(`${surah}:`)))
+    const ayah = (k: string) => Number(k.split(':')[1])
+    const due = keys.filter((k) => ayah(k) >= from && ayah(k) <= to)
+    const real = await loadEngine()
+    const b = readFileSync(join(AUDIO, file))
+    const pcm = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4)
+    const heard = new Map<string, number>()
+    const wrong = new Map<string, string>()
+    const at: string[] = []
+    let audioS = 0
+    const f = createFollower(
+      real.engine,
+      (e: ReciteEvent) => {
+        if (e.type === 'position' && e.key) {
+          const a = e.key.split(':').slice(0, 2).join(':')
+          if (at[at.length - 1]?.split('@')[0] !== a) at.push(`${a}@${audioS.toFixed(1)}`)
+          if (e.state === 'locked' && !heard.has(e.key)) heard.set(e.key, audioS)
+        } else if (e.type === 'heard' && !heard.has(e.key)) heard.set(e.key, audioS)
+        else if (e.type === 'mistake') {
+          if (e.status === 'confirmed') wrong.set(e.id, `${e.kind} ${e.key}`)
+          else if (e.status === 'resolved' || e.status === 'uncertain') wrong.delete(e.id)
+        }
+      },
+      20,
+      real.ears,
+    )
+    await f.start({ surah, fromAyah: Math.max(1, from - 5), toAyah: Math.min(Math.max(...keys.map(ayah)), to + 15) })
+    // Twice as fast as it was said: the page must keep up on a phone too.
+    const t0 = performance.now()
+    for (let i = 0; i < pcm.length; i += 640) {
+      f.push(pcm.slice(i, i + 640), 16000)
+      audioS = (i + 640) / 16000
+      const wait = audioS * 500 - (performance.now() - t0)
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait))
+    }
+    await f.idle()
+    await f.stop()
+    const missed = due.filter((k) => !heard.has(k))
+    console.log('ALIKE', JSON.stringify({ file, passage: `${surah}:${from}-${to}`, words: due.length, missed, wrong: [...wrong.values()], path: at }))
+    // The first ayah may go by until its place is certain, and the last word is cut by the end of the file.
+    const must = missed.filter((k) => ayah(k) > from && k !== due[due.length - 1])
+    expect(must).toEqual([])
+    expect([...wrong.values()].filter((w) => !w.endsWith(due[due.length - 1]))).toEqual([])
+  })
+})

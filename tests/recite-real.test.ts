@@ -10,17 +10,14 @@
  * so a switch happens while audio is still arriving, as it does from a microphone.
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { MODEL_REGISTRY, createEngine, loadReferenceIndex, ortBackend, type Engine } from '@tilawa/core'
-import phrases from '@tilawa/core/assets/phrases-v1.json'
+import type { Engine } from '@tilawa/core'
 import { createFollower, type Passage } from '../src/recite/follow'
-import { createEars, type Ears } from '../src/recite/ears'
-import { LAYER, withLayer } from '../src/recite/vowel'
+import type { Ears } from '../src/recite/ears'
+import { MODEL, loadEngine } from './recite-engine'
 import type { ReciteEvent } from '../src/recite/events'
 
-const MODEL = 'node_modules/.cache/recite/model.onnx'
 const AUDIO = process.env.RECITE_AUDIO ?? ''
 const SPEED = Number(process.env.RECITE_SPEED ?? 2)
 const runs = AUDIO && existsSync(MODEL) && existsSync(AUDIO) ? readdirSync(AUDIO).filter((f) => f.endsWith('-604.f32')) : []
@@ -40,24 +37,6 @@ function nextSurah(keys: readonly string[], followed: number, heard: ReadonlySet
 function pageKeys(page: number): string[] {
   const layout = JSON.parse(readFileSync('data/mushaf-layout.json', 'utf8')) as { pages: { w: string[][] }[][] }
   return layout.pages[page - 1].flatMap((l) => l.w.map((w) => w[1]).filter(Boolean))
-}
-
-async function loadEngine(): Promise<{ engine: Engine; ears: Ears }> {
-  const ort = await import('onnxruntime-web/wasm')
-  ort.env.wasm.wasmPaths = pathToFileURL(resolve('node_modules/onnxruntime-web/dist')).href + '/'
-  ort.env.wasm.numThreads = 1
-  const tier = MODEL_REGISTRY.tiers.find((t) => t.tier === 'lite')!
-  const backend = await ortBackend(ort as never, withLayer(new Uint8Array(readFileSync(MODEL))), 'onnxruntime-web/wasm', { executionProviders: ['wasm'] })
-  const reference = JSON.parse(readFileSync('node_modules/@tilawa/core/assets/ref-v3.json', 'utf8'))
-  const run = backend.run.bind(backend)
-  backend.run = async (feeds) => {
-    const out = await run(feeds)
-    // The lower layer the vowel listener reads: eight frames of 256.
-    if (out[LAYER]?.data.length !== 8 * 256) throw new Error('The model does not give out its fourth layer')
-    return out
-  }
-  const ears = createEars(backend, reference)
-  return { ears, engine: createEngine({ reference: loadReferenceIndex(reference), phrases: phrases as never, model: { manifest: tier.manifest as never, backend: ears.backend, supported: tier.supported as never } }) }
 }
 
 type Report = {

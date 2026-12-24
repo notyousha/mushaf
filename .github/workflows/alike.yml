@@ -1,0 +1,44 @@
+name: Ayahs alike
+
+# Passages whose ayahs open or end alike, by four reciters, through the real listening engine (tests/recite-alike.test.ts).
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild]
+    paths: ['src/recite/**', 'tests/recite-alike.test.ts', 'tests/recite-engine.ts', '.github/workflows/alike.yml']
+
+jobs:
+  alike:
+    name: ${{ matrix.at }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        at: ['24 41 44', '55 14 28', '26 105 112', '26 176 184', '37 78 84', '54 15 22', '77 15 28', '30 20 25', '56 57 73', '27 59 64', '5 44 47', '6 151 153', '109 1 6', '16 10 16']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Model and audio
+        run: |
+          mkdir -p node_modules/.cache/recite "$RUNNER_TEMP/audio"
+          curl -sSfL --retry 3 -o node_modules/.cache/recite/model.onnx https://github.com/yazinsai/tilawa/releases/download/models-v3/tilawa-v3-lite-c16-l256-int8-1.onnx
+          echo "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a  node_modules/.cache/recite/model.onnx" | sha256sum -c
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          set -- ${{ matrix.at }}
+          for who in Alafasy_128kbps Husary_128kbps Minshawy_Murattal_128kbps Ghamadi_40kbps; do
+            rm -f l.txt
+            for a in $(seq $2 $3); do
+              n=$(printf '%03d%03d' $1 $a)
+              curl -sSfL --retry 3 -o "$who-$n.mp3" "https://everyayah.com/data/$who/$n.mp3" && echo "file $who-$n.mp3" >> l.txt
+            done
+            ffmpeg -loglevel error -y -f concat -i l.txt -ac 1 -ar 16000 -f f32le "$RUNNER_TEMP/audio/$who.f32"
+          done
+      - run: npx vitest run tests/recite-alike.test.ts
+        env:
+          RECITE_AUDIO: ${{ runner.temp }}/audio
+          ALIKE: ${{ matrix.at }}
