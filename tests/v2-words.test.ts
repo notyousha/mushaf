@@ -77,5 +77,6 @@ it('leaves the numbers a font draws a surah name from, and those of a line in En
   }
   // Every place that draws with that font says so.
   const { readFileSync } = await import('node:fs')
-  for (const f of ['SuraHead', 'QfPage']) expect(readFileSync(`src/v2/${f}.tsx`, 'utf8')).toMatch(/<i translate="no">\{String\([\w.]+\)\.padStart/)
+  expect(readFileSync('src/v2/SuraHead.tsx', 'utf8')).toMatch(/<i translate="no">\{plain \? [\w().]+ : String\(n\)\.padStart/)
+  expect(readFileSync('src/v2/QfPage.tsx', 'utf8')).not.toMatch(/namesFont|padStart/)
 })
