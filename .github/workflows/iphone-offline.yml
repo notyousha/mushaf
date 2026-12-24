@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
-      - run: npm ci && npx playwright install --with-deps ${{ matrix.kind }}
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.kind }}
       - run: node scripts/iphone/safari.mjs ${{ matrix.kind }}
   run:
     runs-on: ${{ matrix.on }}
