@@ -1,0 +1,57 @@
+name: Press everything
+
+# Every control on every kind of screen, on six devices, in both languages and both themes (scripts/press.mjs).
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild]
+    paths: ['scripts/press.mjs', '.github/workflows/press.yml']
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 1
+  press:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [se, promax, fold, tablet, computer, safari]
+        part: [1/3, 2/3, 3/3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: npm i --no-save --no-package-lock --prefix /tmp/pw playwright@1.57.0 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps ${{ matrix.on == 'safari' && 'webkit' || 'chromium' }}
+      - run: node scripts/press.mjs
+        env:
+          PRESS_ON: ${{ matrix.on }}
+          PRESS_PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: press-${{ matrix.on }}-${{ strategy.job-index }}
+          path: press/
+          retention-days: 14
