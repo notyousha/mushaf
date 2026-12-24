@@ -1,0 +1,188 @@
+import { isNativeShell, send } from './shell'
+
+/**
+ * Apple's own glass in the iPhone app. A web view cannot draw it, so the web side names its bars, buttons, switches and
+ * sliders, where they stand and what is on them, and the shell draws each in Liquid Glass at that spot (ios/, Islands).
+ * A press comes back as a click on the web control, which stays in place, unseen, so nothing else about it changes.
+ */
+export type Piece = { icon?: string; title?: string; sub?: string; end?: string; label: string; on: boolean; off: boolean; x: number; w: number }
+export type Island = {
+  id: number
+  kind: 'bar' | 'segment' | 'slider'
+  /** CSS pixels: from the window's corner when `fixed`, else from the document's, so it scrolls with the page. */
+  x: number
+  y: number
+  w: number
+  h: number
+  r: number
+  fixed: boolean
+  /** Light writing, so dark glass. */
+  dark: boolean
+  pieces: Piece[]
+  value?: number
+  max?: number
+}
+
+/** The bars and groups drawn by the shell. The tab bar and the mini player are its own already. */
+const HOSTS = '.rd-g, .pl-bar, .h-actions, .me-top, [data-glass-host]:not(.sh-dock), .gr, .pl-scrub'
+const PRESS = 'button, a[href]'
+
+const ids = new WeakMap<Element, number>()
+const known = new Map<number, Element>()
+let last = 0
+const idOf = (el: Element) => {
+  let id = ids.get(el)
+  if (!id) ids.set(el, (id = ++last))
+  known.set(id, el)
+  return id
+}
+
+/** Drawings go across once each, as a picture the shell tints. */
+const icons = new Map<string, string>()
+function iconOf(svg: SVGElement): string {
+  const w = svg.getBoundingClientRect().width || 24
+  const h = svg.getBoundingClientRect().height || 24
+  const copy = svg.cloneNode(true) as SVGElement
+  copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+  copy.setAttribute('width', String(w * 3))
+  copy.setAttribute('height', String(h * 3))
+  const text = copy.outerHTML.replace(/currentColor/g, '#000').replace(/var\(--[^)]*\)/g, 'transparent')
+  let key = icons.get(text)
+  if (key) return key
+  icons.set(text, (key = `i${icons.size}`))
+  const img = new Image()
+  img.onload = () => {
+    const c = document.createElement('canvas')
+    c.width = w * 3
+    c.height = h * 3
+    c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height)
+    send('icon', { key, w, h, png: c.toDataURL('image/png').split(',')[1] })
+  }
+  img.src = `data:image/svg+xml,${encodeURIComponent(text)}`
+  return key
+}
+
+const words = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim()
+export function pieceOf(el: HTMLElement, left = 0): Piece {
+  const svg = el.querySelector<SVGElement>('svg')
+  const title = el.querySelector('b')
+  const n = [...el.querySelectorAll<HTMLElement>('.roll [data-n], .roll b')].map((x) => x.dataset.n ?? x.textContent).join('')
+  const plain = title ? '' : words(el)
+  return {
+    icon: svg ? iconOf(svg) : undefined,
+    title: title && !title.closest('.roll') ? words(title) : plain || undefined,
+    sub: words(el.querySelector('small')) || undefined,
+    end: n || undefined,
+    label: el.getAttribute('aria-label') || words(el),
+    on: el.matches('.on, [aria-selected=true], [aria-checked=true], [aria-pressed=true]'),
+    off: (el as HTMLButtonElement).disabled === true,
+    x: Math.round(el.getBoundingClientRect().left - left),
+    w: Math.round(el.getBoundingClientRect().width),
+  }
+}
+
+function islandOf(el: HTMLElement): Island | null {
+  const b = el.getBoundingClientRect()
+  if (b.width < 20 || b.height < 8 || b.bottom < -200 || b.top > innerHeight + 200) return null
+  const cs = getComputedStyle(el)
+  if (cs.visibility === 'hidden' || cs.display === 'none') return null
+  let fixed = false
+  for (let p: HTMLElement | null = el; p && p !== document.body; p = p.parentElement) {
+    const s = getComputedStyle(p)
+    // Leaving, or not arrived: the shell's glass would hang in the air without its screen.
+    if (p !== el && +s.opacity < 0.5) return null
+    if (s.position === 'fixed') fixed = true
+    // Inside a box that scrolls by itself the shell cannot follow: that one keeps the web's own look.
+    if (p !== el && /auto|scroll/.test(s.overflowY + s.overflowX) && (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1)) return null
+  }
+  // Under a sheet or another layer: not there to be seen.
+  const top = b.top + b.height / 2
+  if (top > 0 && top < innerHeight) {
+    const hit = document.elementFromPoint(b.left + b.width / 2, top)
+    if (hit && !el.contains(hit) && !hit.contains(el)) return null
+  }
+  const range = el.querySelector<HTMLInputElement>('input[type=range]')
+  const rgb = (cs.color.match(/[\d.]+/g) ?? ['0', '0', '0']).map(Number)
+  const pieces = range ? [] : [...el.querySelectorAll<HTMLElement>(PRESS)].map((x) => pieceOf(x, b.left))
+  // Glass with only words in it (a passing notice), or a field to type in, stays with the web.
+  if (!range && (!pieces.length || el.querySelector('input, textarea'))) return null
+  const spot = {
+    id: idOf(el),
+    x: Math.round(b.left + (fixed ? 0 : scrollX)),
+    y: Math.round(b.top + (fixed ? 0 : scrollY)),
+    w: Math.round(b.width),
+    h: Math.round(b.height),
+    r: Math.min(parseFloat(cs.borderTopLeftRadius) || 0, b.height / 2),
+    fixed,
+    dark: rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11 > 140,
+    pieces,
+  }
+  if (range) return { ...spot, kind: 'slider', value: Number(range.value), max: Number(range.max) }
+  return { ...spot, kind: el.matches('[data-glass-host]') ? 'segment' : 'bar' }
+}
+
+let sent = ''
+let theme: string | undefined
+function look() {
+  if (theme !== document.documentElement.dataset.v2Theme) send('theme', (theme = document.documentElement.dataset.v2Theme))
+  const all: Island[] = []
+  const drawn = new Set<Element>()
+  for (const el of document.querySelectorAll<HTMLElement>(HOSTS)) {
+    if (el.parentElement?.closest(HOSTS)) continue
+    const i = islandOf(el)
+    if (!i) continue
+    all.push(i)
+    drawn.add(el)
+  }
+  for (const el of document.querySelectorAll('[data-native]')) if (!drawn.has(el)) el.removeAttribute('data-native')
+  for (const el of drawn) el.setAttribute('data-native', '')
+  const now = JSON.stringify(all)
+  if (now === sent) return
+  sent = now
+  send('islands', all)
+}
+
+/** Called by the shell. */
+const answer = {
+  press(id: number, i: number) {
+    const el = known.get(id)
+    el?.querySelectorAll<HTMLElement>(PRESS)[i]?.click()
+  },
+  /** The tab bar's and the now-playing bar's own buttons: 'tabs', 'toggle', 'next'. */
+  tell: (what: string) => dispatchEvent(new CustomEvent(`native-${what}`)),
+  slide(id: number, value: number, phase: 'down' | 'move' | 'up') {
+    const input = known.get(id)?.querySelector<HTMLInputElement>('input[type=range]')
+    if (!input) return
+    if (phase === 'down') input.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    // React reads the value through the element's own setter.
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, String(value))
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    if (phase === 'up') input.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+  },
+}
+
+export function installNativeGlass() {
+  if (!isNativeShell() || !window.MushafNative?.glass) return
+  Object.assign(window.MushafNative, answer)
+  let due = 0
+  let until = 0
+  const run = () => {
+    due = 0
+    look()
+    // Something is still arriving or leaving: keep looking until it rests.
+    if (performance.now() < until) due = window.setTimeout(run, 60)
+  }
+  const soon = () => {
+    until = performance.now() + 500
+    due ||= window.setTimeout(run, 16)
+  }
+  new MutationObserver((list) => {
+    // Our own mark, and the scene's and the clock's ticking styles, are not news.
+    if (list.some((m) => m.type === 'childList' || m.attributeName !== 'data-native')) soon()
+  }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-checked', 'aria-pressed', 'aria-expanded', 'disabled', 'open', 'data-v2-theme', 'hidden'] })
+  addEventListener('scrollend', soon)
+  addEventListener('scroll', () => (due ||= window.setTimeout(run, 120)), { passive: true })
+  addEventListener('resize', soon)
+  addEventListener('input', soon, true)
+  soon()
+}

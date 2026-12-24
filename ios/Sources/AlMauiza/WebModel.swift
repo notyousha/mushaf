@@ -19,8 +19,13 @@ final class WebModel: NSObject, ObservableObject {
     @Published var now: NowPlaying?
     /// The web app owns the whole screen (the Mushaf, the player), so the bar sinks away.
     @Published var chromeHidden = false
+    /// Scrolled down under a recitation: the tab bar draws in to one button, with the recitation beside it.
+    @Published var tight = false
+    @Published var dark = true
 
     let webView: WKWebView
+    /// The web app's own bars, switches and sliders, in Apple's glass.
+    let islands: IslandLayer
     /// Set while applying a tab the web side reported, so echoing it back as a
     /// navigation does not fight the web app's own routing.
     private var applyingFromWeb = false
@@ -34,12 +39,15 @@ final class WebModel: NSObject, ObservableObject {
         let controller = WKUserContentController()
         // Declare the native shell before the app boots, so the web dock stands
         // down from the first frame. insetBottom clears the floating chrome.
-        let boot = "window.MushafNative = { ready: true, insetBottom: 150 };"
+        let boot = "window.MushafNative = { ready: true, glass: true, insetBottom: 150 };"
         controller.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController = controller
 
         webView = WKWebView(frame: .zero, configuration: config)
+        islands = IslandLayer(scroll: webView.scrollView)
         super.init()
+        islands.press = { [weak self] id, n in self?.call("press(\(id), \(n))") }
+        islands.slide = { [weak self] id, value, phase in self?.call("slide(\(id), \(value), '\(phase)')") }
 
         controller.add(self, name: "mushaf")
         webView.navigationDelegate = self
@@ -47,6 +55,20 @@ final class WebModel: NSObject, ObservableObject {
         webView.allowsBackForwardNavigationGestures = false
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.isOpaque = false
+        #if DEBUG
+        // The simulator run (.github/workflows/ios.yml) opens this build of the web app, on a screen of its choosing.
+        let env = ProcessInfo.processInfo.environment
+        if let s = env["START_URL"], let url = URL(string: s) {
+            webView.load(URLRequest(url: url))
+            if let js = env["START_JS"] {
+                Task { [webView] in
+                    try? await Task.sleep(for: .seconds(9))
+                    _ = try? await webView.evaluateJavaScript(js)
+                }
+            }
+            return
+        }
+        #endif
         webView.load(URLRequest(url: Self.startURL))
     }
 
@@ -59,6 +81,15 @@ final class WebModel: NSObject, ObservableObject {
 
     /// The now-playing bar opens the full player, where the controls live.
     func openPlayer() { navigate("#/2/player") }
+
+    /// The bar's own buttons: "tabs" opens it, "toggle" and "next" are the player's.
+    func tell(_ what: String) { call("tell('\(what)')") }
+
+    func search() { navigate("#/2/search") }
+
+    private func call(_ js: String) {
+        webView.evaluateJavaScript("window.MushafNative.\(js)")
+    }
 
     private func navigate(_ hash: String) {
         let safe = hash.replacingOccurrences(of: "'", with: "")
@@ -96,6 +127,17 @@ extension WebModel: WKScriptMessageHandler {
             } else {
                 now = nil
             }
+        case "islands":
+            guard let list = obj["payload"], let raw = try? JSONSerialization.data(withJSONObject: list),
+                  let all = try? JSONDecoder().decode([Island].self, from: raw) else { return }
+            islands.show(all)
+        case "icon":
+            guard let p = obj["payload"] as? [String: Any], let key = p["key"] as? String, let png = p["png"] as? String else { return }
+            islands.add(icon: key, png: png)
+        case "tight":
+            tight = obj["payload"] as? Bool ?? false
+        case "theme":
+            dark = obj["payload"] as? String != "light"
         case "chrome":
             chromeHidden = obj["payload"] as? Bool ?? false
         case "haptic":

@@ -1332,6 +1332,7 @@ a.h-count {
   scroll-snap-align: start;
 }
 .fd-one b {
+  align-self: flex-start;
   font: 600 21px/1.6 var(--font-ui);
 }
 .fd-one span {
@@ -4021,4 +4022,10 @@ html[data-v2-theme='light'] .sh-sheet.g {
   .shell.tight .sh-dock {
     transition-duration: 1ms;
   }
+}
+
+/* Drawn by the iPhone shell in Apple's glass, just above this place (src/native/glass.ts). It still takes the press of a
+   keyboard or a screen reader. */
+html.is-native [data-native] {
+  opacity: 0 !important;
 }

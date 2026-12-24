@@ -51,5 +51,5 @@ struct NowPlaying: Equatable {
 
 extension Color {
     /// The app's gold accent, from its design tokens.
-    static let mauizaGold = Color(red: 0.72, green: 0.56, blue: 0.26)
+    static let mauizaGold = Color(uiColor: .mauizaGold)
 }

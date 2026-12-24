@@ -10,6 +10,7 @@ on:
     branches: [rebuild]
     paths:
       - 'ios/**'
+      - 'src/native/**'
       - '.github/workflows/ios.yml'
 
 jobs:
@@ -64,3 +65,64 @@ jobs:
           name: AlMauiza-ipa
           path: ios/AlMauiza.ipa
           if-no-files-found: error
+
+  # The app itself in Apple's simulator, with this build of the web side: Liquid Glass can only be judged there.
+  pictures:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build the web side
+        run: npm ci && npx vite build
+        env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          brew install xcodegen >/dev/null
+          xcodegen generate
+          set -o pipefail
+          xcodebuild -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | grep -E "error|warning: unre|BUILD"
+          APP=$(find build/Build/Products -maxdepth 2 -name "*.app" -type d | head -1)
+          # Only this copy may read from the machine it runs on.
+          plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' "$APP/Info.plist"
+          echo "APP=$PWD/$APP" >> $GITHUB_ENV
+      - name: Take the pictures
+        run: |
+          mkdir -p site sim && cp -R dist site/mushaf-preview
+          (cd site && python3 -m http.server 4173 >/dev/null 2>&1 &)
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'] in ('iPhone 17 Pro','iPhone 17 Pro Max')]; print(a[0]['udid'])")
+          xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b
+          xcrun simctl install "$U" "$APP"
+          B=http://localhost:4173/mushaf-preview/
+          take() { # name, screen, what to run after nine seconds, how long to wait
+            xcrun simctl terminate "$U" com.almauiza.quran 2>/dev/null || true
+            SIMCTL_CHILD_START_URL="$B?s=$1#/2$2" SIMCTL_CHILD_START_JS="$3" xcrun simctl launch "$U" com.almauiza.quran >/dev/null
+            sleep "${4:-13}"
+            xcrun simctl io "$U" screenshot "sim/$1.png" >/dev/null 2>&1
+          }
+          play="location.hash='#/2/ramadan/makkah/1440'; setTimeout(()=>document.querySelector('.fd-go').click(),2500);"
+          for look in dark light; do
+            xcrun simctl ui "$U" appearance $look
+            take $look-home ""
+            take $look-listen /library/makkah
+            take $look-studio /library/studio
+            take $look-mushaf /mushaf/106
+            take $look-card /mushaf/106 "document.querySelectorAll('.rd-tools button')[document.querySelectorAll('.rd-tools button').length-1].click()"
+            take $look-me /me
+            take $look-mini /me "$play setTimeout(()=>location.hash='#/2/library/studio',6000)" 21
+            take $look-tight /me "$play setTimeout(()=>location.hash='#/2/library/studio',6000); setTimeout(()=>scrollTo({top:700,behavior:'smooth'}),9000)" 23
+            take $look-player /me "$play setTimeout(()=>location.hash='#/2/player',6000)" 21
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone
+          path: sim/
+          retention-days: 14

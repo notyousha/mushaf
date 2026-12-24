@@ -35,6 +35,8 @@ type Bridge = {
   /** Height in CSS pixels the native bar occupies at the bottom. */
   insetBottom?: number
   postMessage?: (message: string) => void
+  /** The shell draws the bars, switches and sliders too (src/native/glass.ts). */
+  glass?: boolean
 }
 
 declare global {
@@ -65,7 +67,7 @@ export function applyNativeInsets() {
   root.style.setProperty('--native-bottom', b ? `${b.insetBottom ?? 88}px` : '0px')
 }
 
-function send(kind: string, payload: unknown) {
+export function send(kind: string, payload: unknown) {
   const b = bridge()
   if (!b) return
   const message = JSON.stringify({ kind, payload })
@@ -84,6 +86,9 @@ export const publishTab = (tab: string) => send('tab', tab)
 
 /** What is playing, for the tab bar's bottom accessory. */
 export const publishNowPlaying = (now: NowPlaying | null) => send('nowPlaying', now)
+
+/** Whether the tab bar has drawn itself in: a scroll down, under a recitation. */
+export const publishTight = (tight: boolean) => send('tight', tight)
 
 /** Whether the native chrome should stand aside: a full-screen surface such as the Mushaf page owns the screen. */
 export const publishChrome = (hidden: boolean) => send('chrome', hidden)

@@ -32,7 +32,8 @@ import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from '
 import { surahArtwork } from './nowPlayingArt'
 import { installFeel } from './feel'
 import { useTight } from './tight'
-import { applyNativeInsets, isNativeShell, publishChrome, publishNowPlaying, publishTab } from '../native/shell'
+import { installNativeGlass } from '../native/glass'
+import { applyNativeInsets, isNativeShell, publishChrome, publishNowPlaying, publishTab, publishTight } from '../native/shell'
 import { ScrollThumb } from './ScrollThumb'
 import { Home } from './screens/Home'
 import { Library } from './screens/Library'
@@ -618,7 +619,24 @@ function ShellInner() {
   const [mini, setMini] = useState(now)
   if (now && docked && mini !== now) setMini(now)
   useEffect(() => publishChrome(!barred), [barred])
-  const [tight, setTight] = useTight(!!now && docked && !native, location.hash)
+  const [tight, setTight] = useTight(!!now && docked, location.hash)
+  useEffect(() => publishTight(tight), [tight])
+  useEffect(installNativeGlass, [])
+  const forShell = useRef({ tabs: () => {}, toggle: () => {}, next: () => {} })
+  forShell.current = {
+    tabs: () => setTight(false),
+    toggle: player.toggle,
+    next: () => {
+      if (now && player.near.next) void play(now.reciter, player.near.next.surah)
+    },
+  }
+  useEffect(() => {
+    if (!isNativeShell()) return
+    const names = ['tabs', 'toggle', 'next'] as const
+    const on = names.map((n) => [`native-${n}`, () => forShell.current[n]()] as const)
+    for (const [n, f] of on) addEventListener(n, f)
+    return () => on.forEach(([n, f]) => removeEventListener(n, f))
+  }, [])
   useEffect(installTaste, [])
   // The page's own first-frame ground (index.html #boot) steps aside once the app is drawn; the opening lies over both.
   useLayoutEffect(() => document.getElementById('boot')?.remove(), [])

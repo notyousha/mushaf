@@ -1,141 +1,144 @@
 import SwiftUI
 import WebKit
 
-/// The app: a full-screen web view with the native dock, and the now-playing
-/// bar when something plays, floating over it in Liquid Glass.
+/// The app: a full-screen web view, its bars and switches in Apple's glass over it, and the tab bar with the
+/// recitation that is playing.
 struct RootView: View {
     @StateObject private var model = WebModel()
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            WebContainer(webView: model.webView)
-                .ignoresSafeArea()
-            Chrome(
-                selection: model.selection,
-                now: model.now,
-                hidden: model.chromeHidden,
-                onSelect: model.select,
-                onOpenPlayer: model.openPlayer
-            )
+            WebContainer(webView: model.webView).ignoresSafeArea()
+            IslandContainer(view: model.islands.overlay).ignoresSafeArea()
+            Chrome(model: model)
         }
         .tint(Color.mauizaGold)
+        .preferredColorScheme(model.dark ? .dark : .light)
     }
 }
 
-/// The dock, with the now-playing bar stacked above it when present. Both share
-/// one GlassEffectContainer so the glass reads as one material (the skill: glass
-/// cannot sample other glass; nearby pieces must share a container).
+/// The tab bar is Apple's own (UITabBar), with its lens that slides and can be dragged. When a recitation plays it has
+/// a bar above; scrolled down, the two draw together into one line, as in Apple Music, and the first button opens them.
 private struct Chrome: View {
-    let selection: AppTab
-    let now: NowPlaying?
-    let hidden: Bool
-    let onSelect: (AppTab) -> Void
-    let onOpenPlayer: () -> Void
-    /// The lens behind the selected tab glides from tab to tab, as in the iOS 26 tab bar.
-    @Namespace private var lens
+    @ObservedObject var model: WebModel
+    @Namespace private var glass
+
+    private var tight: Bool { model.tight && model.now != nil }
 
     var body: some View {
-        GlassEffectContainer(spacing: 12) {
-            VStack(spacing: 10) {
-                if let now {
-                    NowPlayingBar(now: now, onTap: onOpenPlayer)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+        GlassEffectContainer(spacing: 10) {
+            if tight, let now = model.now {
+                HStack(spacing: 10) {
+                    round(model.selection.symbol + (model.selection == .recite || model.selection == .listen ? "" : ".fill"), "Show the tabs") { model.tell("tabs") }
+                        .glassEffectID("tabs", in: glass)
+                    NowPlayingBar(now: now, narrow: true, model: model)
+                        .glassEffectID("now", in: glass)
+                    round("magnifyingglass", "Search") { model.search() }
+                        .glassEffectID("search", in: glass)
                 }
-                dock
+                .padding(.horizontal, 20)
+            } else {
+                VStack(spacing: 4) {
+                    if let now = model.now {
+                        NowPlayingBar(now: now, narrow: false, model: model)
+                            .glassEffectID("now", in: glass)
+                            .padding(.horizontal, 20)
+                    }
+                    TabBar(selection: model.selection, onSelect: model.select)
+                        .frame(height: 64)
+                }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.bottom, 6)
-        .animation(.smooth(duration: 0.3), value: now)
+        .animation(.smooth(duration: 0.38), value: tight)
+        .animation(.smooth(duration: 0.3), value: model.now == nil)
         // Sinks below the screen edge on a critically damped spring and rises the same way.
-        .offset(y: hidden ? 200 : 0)
-        .opacity(hidden ? 0 : 1)
-        .allowsHitTesting(!hidden)
-        .accessibilityHidden(hidden)
-        .animation(.spring(response: 0.42, dampingFraction: 1), value: hidden)
+        .offset(y: model.chromeHidden ? 220 : 0)
+        .allowsHitTesting(!model.chromeHidden)
+        .accessibilityHidden(model.chromeHidden)
+        .animation(.spring(response: 0.42, dampingFraction: 1), value: model.chromeHidden)
+        .sensoryFeedback(.selection, trigger: model.selection)
     }
 
-    private var dock: some View {
-        HStack(spacing: 0) {
-            ForEach(AppTab.allCases, id: \.self) { tab in
-                let on = tab == selection
-                Button {
-                    onSelect(tab)
-                } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: on ? tab.symbol + ".fill" : tab.symbol)
-                            .font(.system(size: 19))
-                            .symbolRenderingMode(.hierarchical)
-                        Text(tab.title)
-                            .font(.caption2.weight(on ? .semibold : .regular))
-                    }
-                    .foregroundStyle(on ? AnyShapeStyle(Color.mauizaGold) : AnyShapeStyle(.secondary))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background {
-                        if on {
-                            Capsule()
-                                .fill(.white.opacity(0.14))
-                                .matchedGeometryEffect(id: "lens", in: lens)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(tab.title)
-                .accessibilityAddTraits(on ? [.isSelected] : [])
-            }
-        }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 4)
-        .animation(.spring(response: 0.35, dampingFraction: 0.78), value: selection)
-        .sensoryFeedback(.selection, trigger: selection)
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 30))
-    }
-}
-
-/// A glass strip for the current recitation. Tapping opens the full player.
-private struct NowPlayingBar: View {
-    let now: NowPlaying
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            VStack(spacing: 0) {
-                HStack(spacing: 12) {
-                    Image(systemName: now.playing ? "waveform" : "pause.fill")
-                        .font(.system(size: 17))
-                        .foregroundStyle(Color.mauizaGold)
-                        .frame(width: 22)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(now.title)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1)
-                        Text(now.reciter)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.up")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-
-                GeometryReader { geo in
-                    Capsule()
-                        .fill(Color.mauizaGold)
-                        .frame(width: max(0, geo.size.width * CGFloat(now.progress)), height: 2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(height: 2)
-            }
-            .contentShape(Rectangle())
+    private func round(_ symbol: String, _ label: String, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) {
+            Image(systemName: symbol)
+                .font(.system(size: 20, weight: .medium))
+                .frame(width: 52, height: 52)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
+        .glassEffect(.regular.interactive(), in: .circle)
+        .accessibilityLabel(label)
+    }
+}
+
+/// What is playing. A tap opens the player.
+private struct NowPlayingBar: View {
+    let now: NowPlaying
+    let narrow: Bool
+    let model: WebModel
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Button(action: model.openPlayer) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(now.title).font(.subheadline.weight(.semibold))
+                    Text(now.reciter).font(.caption).foregroundStyle(.secondary)
+                }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .accessibilityHint("Opens the player")
+            Button { model.tell("toggle") } label: {
+                Image(systemName: now.playing ? "pause.fill" : "play.fill")
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 40, height: 44)
+            }
+            .accessibilityLabel(now.playing ? "Pause" : "Play")
+            if !narrow {
+                Button { model.tell("next") } label: {
+                    Image(systemName: "forward.fill").frame(width: 40, height: 44)
+                }
+                .accessibilityLabel("Next surah")
+            }
+        }
+        .font(.system(size: 18))
+        .buttonStyle(.plain)
+        .padding(.leading, 18)
+        .padding(.trailing, 8)
+        .frame(height: 52)
+        .glassEffect(.regular.interactive(), in: .capsule)
+    }
+}
+
+/// Apple's tab bar by itself: the web view behind it changes, not a stack of screens.
+private struct TabBar: UIViewRepresentable {
+    let selection: AppTab
+    let onSelect: (AppTab) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UITabBar {
+        let bar = UITabBar()
+        bar.items = AppTab.allCases.enumerated().map { n, tab in
+            let item = UITabBarItem(title: tab.title, image: UIImage(systemName: tab.symbol), tag: n)
+            item.selectedImage = UIImage(systemName: tab.symbol + ".fill")
+            return item
+        }
+        bar.delegate = context.coordinator
+        return bar
+    }
+
+    func updateUIView(_ bar: UITabBar, context: Context) {
+        context.coordinator.onSelect = onSelect
+        let n = AppTab.allCases.firstIndex(of: selection) ?? 0
+        if bar.selectedItem?.tag != n { bar.selectedItem = bar.items?[n] }
+    }
+
+    final class Coordinator: NSObject, UITabBarDelegate {
+        var onSelect: (AppTab) -> Void = { _ in }
+        func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) { onSelect(AppTab.allCases[item.tag]) }
     }
 }
 
@@ -144,4 +147,10 @@ private struct WebContainer: UIViewRepresentable {
     let webView: WKWebView
     func makeUIView(context: Context) -> WKWebView { webView }
     func updateUIView(_ uiView: WKWebView, context: Context) {}
+}
+
+private struct IslandContainer: UIViewRepresentable {
+    let view: UIView
+    func makeUIView(context: Context) -> UIView { view }
+    func updateUIView(_ uiView: UIView, context: Context) {}
 }
