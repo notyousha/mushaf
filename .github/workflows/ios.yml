@@ -123,6 +123,7 @@ jobs:
             take $look-mushaf /mushaf/106
             take $look-card /mushaf/106 "document.querySelectorAll('.rd-tools button')[document.querySelectorAll('.rd-tools button').length-1].click()"
             take $look-me /me
+            take $look-exam /challenge
             take $look-mini /me "$play setTimeout(()=>location.hash='#/2/library/studio',6000)" 21
             take $look-tight /me "$play setTimeout(()=>location.hash='#/2/library/studio',6000); setTimeout(()=>scrollTo({top:700,behavior:'smooth'}),9000)" 23
             take $look-player /me "$play setTimeout(()=>location.hash='#/2/player',6000)" 21

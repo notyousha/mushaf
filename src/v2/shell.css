@@ -2787,6 +2787,11 @@ html.is-native .shell .sh-main {
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--native-bottom, 0px));
 }
 
+/* No bar on this screen, no room kept for one: Exam ended just above its Start button. */
+html.is-native .shell.no-bar {
+  --native-bottom: 0px;
+}
+
 /* iOS's grabbable scroll indicator (ScrollThumb.tsx): a thin bar while a long page moves,
    a glass capsule once pressed. The hit area is wider than the bar it draws. */
 .sthumb {
