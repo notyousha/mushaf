@@ -33,7 +33,7 @@ Branch `rebuild`. Restore point before this cycle: tag `before-final-cycle` (8ca
 | 26, 27, 28 | Listing, reports, morning report | To do |
 
 Added by the owner on 24 December: mistakes are kept on the page until their verse has been read correctly three times, by itself or
-with the page, with a history of all of them (Me, My mistakes); a new slip starts the count again. On real recitation 206 of 208 verses
+with the page, with a history of all of them (Me, My mistakes); a new slip starts the count again. On real recitation 448 of 456 verses
 were counted as read correctly. Mistake detection carries a Beta tag wherever it judges.
 
 ## Decisions
