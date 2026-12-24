@@ -22,5 +22,7 @@ jobs:
         run: npx tsc --noEmit
       - name: Test
         run: npx vitest run
+      - name: Staggered tanween drawn as the mushaf prints it, in every word
+        run: pip install -q fonttools==4.60.1 brotli uharfbuzz && python scripts/mend-amiri.py --check
       - name: Build
         run: npm run build

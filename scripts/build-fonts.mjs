@@ -9,7 +9,7 @@
  * Only the Arabic and basic Latin subsets are kept. Cyrillic, Greek, and
  * Vietnamese are dead weight in a Quran app and roughly double the payload.
  *
- *   node scripts/build-fonts.mjs
+ *   node scripts/build-fonts.mjs && python scripts/mend-amiri.py
  */
 import { writeFileSync, mkdirSync } from 'node:fs'
 

@@ -6,7 +6,8 @@ License 1.1, and its section 2 requires this licence to accompany the font
 files. They are downloaded and subset by scripts/build-fonts.mjs:
 
   Amiri                 — Arabic body text
-  Amiri Quran           — the Quranic text
+  Amiri Quran           — the Quranic text. Modified here: one rule added, which joins the text's
+                          two-part staggered tanween into the font's own sign (scripts/mend-amiri.py)
   Aref Ruqaa            — display
   IBM Plex Sans Arabic  — interface
   Noto Nastaliq Urdu    — Urdu
