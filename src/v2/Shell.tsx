@@ -286,9 +286,18 @@ function ShellInner() {
       // The face on the link and the one at the head of its page are one picture, both ways.
       const flight = face(shown, next, back)
       let giveBack = lend(flight?.from)
+      let arrived: HTMLElement | null = null
       const turn = doc.startViewTransition(() => {
         giveBack()
+        const had = document.querySelector('.sh-mini')
         apply()
+        // One that comes with this screen plays its own entrance, and Chrome's page process dies when the slide holds a
+        // picture of it by name meanwhile (scripts/crash.mjs): it moves with the screen. One that was there stays put.
+        const mini = document.querySelector<HTMLElement>('.sh-mini')
+        if (mini && mini !== had) {
+          mini.style.viewTransitionName = 'none'
+          arrived = mini
+        }
         giveBack = lend(flight?.to())
       })
       // Never longer than this: a transition that hangs leaves its empty picture over the screen.
@@ -299,6 +308,7 @@ function ShellInner() {
         .finally(() => {
           clearTimeout(late)
           giveBack()
+          if (arrived) arrived.style.viewTransitionName = ''
           if (running === turn) running = null
           if (root.dataset.navId === mine) delete root.dataset.nav
         })

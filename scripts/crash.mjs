@@ -1,5 +1,6 @@
 // On 24 December the browser's own page process died (SEGV at 4) some seconds after the full player had been opened and left with a
 // recording begun. The same few moves over and over, each run with one suspect left out, to find which one brings it about.
+// It was the mini player: come with the new screen, playing its own entrance, while the slide held a picture of it by name (Shell.tsx).
 // Some machines do it all the time and some never, so every run goes through all the ways on its own machine, twice.
 //   node scripts/crash.mjs [seconds for each way]
 import { settled } from './lib/settled.mjs'
@@ -8,7 +9,7 @@ import { spawn } from 'node:child_process'
 import { cpus, totalmem } from 'node:os'
 
 const EACH = Number(process.argv[2] || 60) * 1000
-const WAYS = ['all', 'nodock', 'nomini', 'nofaces', 'notransitions', 'noanimations']
+const WAYS = ['all', 'direct', 'slow', 'page', 'nofaces']
 let way = 'all'
 const server = spawn('npx', ['vite', 'preview', '--port', '4174', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -45,6 +46,7 @@ async function open() {
   return { browser, page, cdp }
 }
 let browser, page, cdp
+let total = 0
 console.log('MACHINE', cpus()[0].model, cpus().length, totalmem() >> 20)
 for (const w of [...WAYS, ...WAYS]) {
   way = w
@@ -56,7 +58,7 @@ for (const w of [...WAYS, ...WAYS]) {
     let step = ''
     const ok = await Promise.race([(async () => {
       step = 'studio'; await to(page, '#/2/library/studio', 1300)
-      if (way !== 'noplayer') { step = 'player'; await to(page, '#/2/player', 900) }
+      if (way !== 'noplayer') { step = 'player'; await to(page, way === 'page' ? '#/2/mushaf/50' : '#/2/player', 900) }
       if (way !== 'direct') { step = 'me'; await to(page, '#/2/me', way === 'slow' ? 1500 : 500) }
       step = 'studio again'; await to(page, '#/2/library/studio', 1300)
       step = 'clean-up'; await cdp.send('HeapProfiler.collectGarbage'); await wait(300)
@@ -65,6 +67,7 @@ for (const w of [...WAYS, ...WAYS]) {
     rounds++
     if (ok && !dead) continue
     crashes++
+    total++
     await Promise.race([browser.close(), wait(4000)])
     ;({ browser, page, cdp } = await open())
   }
@@ -72,4 +75,4 @@ for (const w of [...WAYS, ...WAYS]) {
   await Promise.race([browser.close(), wait(4000)])
 }
 process.kill(-server.pid)
-process.exit(0)
+process.exit(total ? 1 : 0)
