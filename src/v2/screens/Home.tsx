@@ -1,6 +1,8 @@
 import { ThemeButton } from '../ThemeButton'
 import { QuranPanels, Sanctuary, useWorld } from './Sanctuary'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { replaceHash } from '../nav'
+import type { City } from '../haramain'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import type { Person } from '../people'
@@ -41,6 +43,7 @@ export function Home({
   resume,
   onResume,
   player,
+  open,
 }: {
   reciters: Reciter[]
   byId: Map<string, Reciter>
@@ -48,9 +51,16 @@ export function Home({
   resume: Position | null
   onResume: (r: Reciter, surah: number, seconds: number) => void
   player: Player
+  /** The mosque an address asked for (#/2/haramain/madinah). */
+  open?: City
 }) {
   const prac = usePractice()
-  const [world, city, setWorld] = useWorld()
+  const [world, city, setWorld] = useWorld(open)
+  useEffect(() => {
+    if (!open) return
+    setWorld(open)
+    replaceHash('#/2')
+  }, [open])
   const season = seasonOf(new Date())
   // The pages read and learnt belong to the mark; the other tabs hold their recordings.
   const practising = !useHiddenPanels().has('practice') && world === 'mz'

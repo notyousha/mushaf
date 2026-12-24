@@ -1,6 +1,6 @@
 """
 Builds data/haramain.json and public/haramain/{imams,muadhins}/<id>.webp from a scrape of haramain.info
-(the owner has permission from Haramain Recordings to use their photos, bios and data; docs/rebuild/LICENCES.md).
+(docs/rebuild/LICENCES.md).
 
     python scripts/build-haramain-people.py C:/Users/yoush/mushaf-haramain-src
 

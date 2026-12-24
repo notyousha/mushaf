@@ -1,7 +1,7 @@
 /*
  * haramain.info's live feed (/api/recent/): the last nine days of every prayer in both mosques (Fajr to Isha,
  * Jumu'ah, Taraweeh and the rest), the adhan videos, and the week's schedule of imams. It sends no CORS
- * headers, so the app reads it through here. Used with Haramain Recordings' permission (docs/rebuild/LICENCES.md).
+ * headers, so the app reads it through here. See docs/rebuild/LICENCES.md.
  *
  * Their own site asks every 180 s and, when Next.js says the copy it served was STALE, asks again with
  * ?again. This does the same, at once, and keeps the last copy that had recordings in it: the API

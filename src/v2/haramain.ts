@@ -8,7 +8,7 @@ import type { Place } from '../catalog/mosques'
 import { WORKER, imamFile, makkahToday, prayerName, shiftDay, type Prayer } from './salah'
 
 /**
- * The Haramain today, from haramain.info (Haramain Recordings, used with their permission): who leads each
+ * The Haramain today, from haramain.info (Haramain Recordings): who leads each
  * prayer, every recording of the last nine days, the adhan videos, and the live streams. Read through the
  * audio Worker's /haramain route (worker/src/haramain.js), as their API sends no CORS headers.
  */

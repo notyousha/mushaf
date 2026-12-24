@@ -1568,14 +1568,14 @@
  "Every day": [
   "كل يوم"
  ],
- "Prayers, schedules, photographs and biographies from": [
-  "الصلوات والجداول والصور والسير من"
+ "Prayer recordings from": [
+  "تسجيلات الصلوات من"
  ],
  "Haramain Recordings": [
   "تسجيلات الحرمين"
  ],
- ", with their permission. Audio streams from Quran.com's QuranicAudio; video from YouTube.": [
-  "، بإذنهم. الصوت من QuranicAudio التابع لـ Quran.com، والمرئي من يوتيوب."
+ "; audio streams from Quran.com's QuranicAudio; video from YouTube.": [
+  "؛ الصوت من QuranicAudio التابع لـ Quran.com، والمرئي من يوتيوب."
  ],
  "Mosque": [
   "المسجد"
@@ -1748,8 +1748,8 @@
  "You are offline. The live stream needs a connection.": [
   "لا اتصال بالإنترنت، والبث المباشر يحتاج إليه."
  ],
- "The Saudi Broadcasting Authority's": [
-  "قناة"
+ "Live from the Saudi Broadcasting Authority (SBA)": [
+  "بث مباشر من هيئة الإذاعة والتلفزيون السعودية"
  ],
  "Quran": [
   "القرآن"

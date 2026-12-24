@@ -152,7 +152,7 @@ for (const [who, w, h, scheme] of [['mark-dark', 393, 852, 'dark'], ['mark-light
       console.log('LOOK', who, n, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.h-wrap h2, .hs-tile b, .h-khatm, .h-today, .h-practice')].map((e) => e.textContent.trim().slice(0, 34)))))
       await page.evaluate(() => scrollTo(0, innerHeight * 0.8))
       await wait(900)
-      await shot('under-' + n)
+      await shot('under-' + n, true)
       await page.evaluate(() => scrollTo(0, 0))
       await wait(500)
     }

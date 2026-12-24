@@ -81,7 +81,7 @@ await check('a tap while a screen still slides in is taken', async () => {
   // Slowed down so that the tap surely lands inside the slide.
   await page.addStyleTag({ content: 'html[data-nav]::view-transition-group(*), html[data-nav]::view-transition-old(*), html[data-nav]::view-transition-new(*) { animation-duration: 1300ms !important }' }).catch(() => {})
   const tab = await page.locator('.sh-dock a[href="#/2/library"]').boundingBox()
-  await page.evaluate(() => void (location.hash = '#/2/haramain'))
+  await page.evaluate(() => void (location.hash = '#/2/haramain/imams'))
   await wait(350)
   const during = await page.evaluate(() => 'nav' in document.documentElement.dataset)
   await page.mouse.click(tab.x + tab.width / 2, tab.y + tab.height / 2)
@@ -152,6 +152,32 @@ await check('the mini player does not hang over a page that opens', async () => 
   must(!seen, `over the page: ${seen}`)
   await go('#/2/library')
   must(await page.locator('.sh-mini').count(), 'it did not come back')
+})
+await check('Back from the live page', async () => {
+  // The feed names today's stream only after the page is drawn: the frame then has a second address.
+  const p = await (await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' })).newPage()
+  const errors = []
+  p.on('pageerror', (e) => errors.push(String(e).slice(0, 120)))
+  await p.route(/youtube/, (r) => r.fulfill({ contentType: 'text/html', body: '<p>video</p>' }))
+  await p.route(/\/haramain(\?|$)/, async (r) => {
+    await wait(5000)
+    await r.fulfill({ json: { recs: [], weeks: [], videos: [], streams: { mk: { live: true, id: 'abcdefghijk' }, makkah: { live: true, id: 'abcdefghijk' } } }, headers: { 'access-control-allow-origin': '*' } })
+  })
+  await p.goto(`http://localhost:4175${BASE}#/2/haramain/makkah`)
+  await wait(3000)
+  const before = await p.evaluate(() => [location.hash, history.length])
+  await p.evaluate(() => void (location.hash = '#/2/live/makkah'))
+  await wait(6000)
+  const [src, steps] = await p.evaluate(() => [document.querySelector('iframe')?.src, history.length])
+  must(src, 'no video')
+  must(steps === before[1] + 1, `the video added ${steps - before[1] - 1} steps to the history`)
+  await p.evaluate(() => history.back())
+  await wait(2500)
+  const after = await p.evaluate(() => [location.hash, !!document.querySelector('.hs-toggle'), !!document.querySelector('.crash')])
+  await p.close()
+  must(after[0] === '#/2' && after[1] && !after[2], `landed at ${after}`)
+  must(!errors.length, errors.join('; '))
+  return src
 })
 await check('Home does not jump when the prayer feed arrives', async () => {
   const rec = { id: 'x', c: 'mk', d: '2026-12-23', p: 'fajr', s: [[2, '1-5']], im: ['juhany'], parts: [{ u: 'x.mp3' }] }

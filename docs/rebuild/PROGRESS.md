@@ -242,7 +242,7 @@ No CI deploys it. It lives on the owner's personal Cloudflare account (workers.d
 
 ### The Haramain pages (haramain.info), 20 December
 
-On the owner's request ("everything", with Haramain Recordings' permission: LICENCES.md). Routes on `#/2`:
+On the owner's request ("everything": LICENCES.md). Routes on `#/2`:
 
 - `#/2/haramain` (and `/makkah`, `/madinah`): Makkah | Madinah toggle with the sliding thumb; the page's gold and green are registered colours (`@property`), so the switch animates them over 1.4 s and swings the glow across (`--dir`); title swap with blur; Play the latest recording; Watch Live; today's strip (five prayers, Saudi time, who leads, progress lines, next prayer counting down, past prayers playable once posted); the serving imams as arch portraits; "Earlier This Week" (who led each prayer each day, each cell playable); Jumu'ah, Taraweeh, Tahajjud and other prayers of the last nine days; link to the day archive.
 - `#/2/haramain/imams`, `#/2/haramain/muadhins`: arch grids, serving and former imams, by mosque.
@@ -538,3 +538,9 @@ Each has my recommendation first.
 - Player secondary buttons are 35 px, under the 44 px minimum.
 - Word glass: sized to the word's own ink, glides down to the next line or ayah (it used to fly up: `scale` in the fade applied outside the transform). Dock: a lens caught half way when the bar left the screen is now stopped and wiped. Look sections `glass-fit`, `dock-return`.
 - Following: a change of view opens at the word being recited (TranslationView holds it while pages and words arrive). Reciting: a `moved` event sets the glass at once, a `lost` moment keeps it, and the second listener leads when the engine is quiet for 0.6 s. Fading words have room for their ink (Safari cut them); recited words fade in in every view. Look sections `switch-view`, `safari-switch-view`, `recite-moved`.
+
+**Tenth batch, 23 December 2026: the Haramain tab is part of Home**
+- The bottom bar has four tabs: Mushaf, Listen, Home, Recite (the iOS bar too). What stood on the Haramain page (today's prayers, the imams, the week, the other prayers, the archive since 2006) is `CityDay` under Home's Makkah and Madinah. `#/2/haramain`, `/makkah` and `/madinah` still work and open Home on that city. The side by side table of both cities is gone, since each tab shows only its own city.
+- No wording claims permission from Haramain Recordings any more, on screen or in the docs; a plain credit for the recordings stays. Whether the photographs and biographies may be used is still an open question for the owner.
+- Live page: one frame per address, so the video adds no step to the browser's history (the suspected cause of the error on Back; `smooth-check.mjs` has "Back from the live page"). Credit to the Saudi Broadcasting Authority. The adverts are YouTube's and stay.
+- The mark: a side of the ribbon follows its arch back and stays inside its outline, so no step or notch shows as the mark sways.

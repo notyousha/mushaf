@@ -41,7 +41,7 @@ import type { Scene } from '../scene'
 import { prayerPulse, type World } from '../sceneGeometry'
 import { DOORS, type Door } from '../mark'
 import { useFinished } from '../finished'
-import { Face, dayShort, useCity, usePlayRec } from './Haramain'
+import { CityDay, Face, dayShort, useCity, usePlayRec } from './Haramain'
 import { readPlayed, usePhotos } from './Find'
 import { FitAr, fmt, meta, Name, plainAr, PauseIcon, PlayIcon, placeOf, yearOf, type Player } from './common'
 import { LAST_PRACTICE_KEY, LAST_READ_KEY } from './PageScreen'
@@ -71,9 +71,9 @@ const SCENE_KEY = lsKey('v2-studio-scene')
 let stop: Stop = 'mz'
 
 /** The mark, Makkah, Madinah or the studio recordings: the mosque is shared with the Haramain pages, the rest is Home's own. */
-export function useWorld(): [Stop, City, (w: Stop) => void] {
-  const [city, setCity] = useCity()
-  const [at, setAt] = useState(stop)
+export function useWorld(open?: City): [Stop, City, (w: Stop) => void] {
+  const [city, setCity] = useCity(open)
+  const [at, setAt] = useState(() => (stop = open ?? stop))
   return [
     // The Haramain pages may have changed the mosque since.
     at === 'mk' || at === 'md' ? city : at,
@@ -92,7 +92,7 @@ let risen = false
 /**
  * Home's top: the live scene of the chosen place with what is worth hearing now, then the surah left half heard,
  * the day's five prayers and who leads them, the latest recording and the live streams, and the Taraweeh archive.
- * Everything comes from the same feed and computed prayer times as the Haramain tab; a panel with nothing real to
+ * Everything comes from one feed and the computed prayer times; a panel with nothing real to
  * show is left out.
  */
 export function Sanctuary({
@@ -303,6 +303,7 @@ export function Sanctuary({
         <>
           <RamadanNights key={city} city={city} place={place} />
           {!hidden.has('latest') && <Bento city={city} feed={feed} player={player} />}
+          <CityDay key={'day' + city} city={city} player={player} />
           {!hidden.has('taraweeh') && <section className="hs-sec" aria-label="Taraweeh archive">
             <h2 className="hs-h2">
               Taraweeh in {CITY_NAME[city]} <a href={`#/2/library/${place}`}>The archive</a>

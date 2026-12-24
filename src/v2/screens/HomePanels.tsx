@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { Reciter } from '../../catalog/types'
-import { CITY_NAME, FIVE, hhmm, isFriday, prayerTimes, ramadanNight, type City } from '../haramain'
+import { CITY_NAME, ramadanNight, type City } from '../haramain'
 import { useHistory } from '../history'
-import { prayerName } from '../salah'
 import { fmt, meta, Name, PlayIcon, type Player } from './common'
 
 /** Up to three surahs begun and left, besides the one Home already offers, and the last ones heard to the end. */
@@ -44,43 +43,6 @@ export function KeptSurahs({ byId, player, except, onResume }: { byId: Map<strin
           ))}
         </p>
       )}
-    </section>
-  )
-}
-
-/** The five prayers of the day in both cities, and how many minutes apart they are. */
-export function TwoCities({ date }: { date: string }) {
-  const mk = prayerTimes(date, 'mk')
-  const md = prayerTimes(date, 'md')
-  return (
-    <section className="hs-sec" aria-label="Prayer times in both cities">
-      <h2 className="hs-h2">Side by side</h2>
-      <table className="hp-two">
-        <thead>
-          <tr>
-            <th scope="col">Saudi time</th>
-            {(['mk', 'md'] as City[]).map((c) => (
-              <th key={c} scope="col">
-                {CITY_NAME[c]}
-              </th>
-            ))}
-            <th scope="col">Madinah is</th>
-          </tr>
-        </thead>
-        <tbody>
-          {FIVE.map((p) => {
-            const d = md[p] - mk[p]
-            return (
-              <tr key={p}>
-                <th scope="row">{p === 'dhuhr' && isFriday(date) ? "Jumu'ah" : prayerName(p)}</th>
-                <td>{hhmm(mk[p])}</td>
-                <td>{hhmm(md[p])}</td>
-                <td>{d ? `${Math.abs(d)} min ${d > 0 ? 'later' : 'earlier'}` : 'the same'}</td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
     </section>
   )
 }

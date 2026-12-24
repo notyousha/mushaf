@@ -38,35 +38,40 @@ const along = (list: number[], n: number, u: number, i: number) => {
 /** The ribbon's six lengths: along the foot, up each side, and the two arches over the pages. */
 const isSide = (n: number) => n === 1 || n === 4
 const isArch = (n: number) => n === 2 || n === 3
-/** How far out an arch's outline reaches at height `y`, going up from its foot. */
-function shoulder(n: number, y: number) {
+/** Where the arches' outer ends stand on the sides. */
+const FOOT = 0.08
+/** An arch's back edge comes forward to meet the side at its outer end, so the outline runs on in one curve. `u` from that end. */
+const archZ = (z: number, u: number) => lerp(z, 0.16, ease(0.4, 0, u))
+/** How far out an arch's outline reaches at height `y`, going up from its foot, and how far back it is there. */
+function shoulder(n: number, y: number): [x: number, z: number] {
   const seg = RIBBON[n]
   const m = seg.length / 8
   const at = (k: number) => (n === 2 ? k : m - 1 - k) * 8
   for (let k = 0; k + 1 < m; k++) {
     const [p, q] = [at(k), at(k + 1)]
     const [a, b] = [seg[p + 3] / 1000, seg[q + 3] / 1000]
-    if (y >= a && y <= b && b > a) return lerp(Math.abs(seg[p + 2]), Math.abs(seg[q + 2]), (y - a) / (b - a)) / 1000
+    if (y >= a && y <= b && b > a) return [lerp(Math.abs(seg[p + 2]), Math.abs(seg[q + 2]), (y - a) / (b - a)) / 1000, archZ(-0.18, k / (m - 1))]
   }
-  return 1
+  return [1, 0.16]
 }
 /** A place on length `n` of the ribbon, `u` along it and `c` across, front edge to back. */
 function onRibbon(n: number, u: number, c: number): [number, number, number] {
   const seg = RIBBON[n]
   let x = lerp(along(seg, 8, u, 0), along(seg, 8, u, 2), c)
-  const y = lerp(along(seg, 8, u, 1), along(seg, 8, u, 3), c)
+  let y = lerp(along(seg, 8, u, 1), along(seg, 8, u, 3), c)
   let z = 0.16 - 0.34 * c
-  let near = 1
-  // An arch's back edge comes forward to meet the side at its outer end, so the outline runs on in one curve.
-  if (isArch(n)) z = lerp(z, 0.16, ease(0.4, 0, n === 2 ? u : 1 - u))
-  // A side goes up just behind its arch (further back, the eye would see between them) and never shows past it.
-  if (isSide(n) && y > 0) {
-    z = Math.min(z, lerp(0.16, 0.05, ease(0, 0.12, y)))
-    // Being further back it would look a little smaller, and leave a step where the arch ends: this much wider mends it.
-    near = 1 + (0.16 - z) / (10.2 / SIZE)
-    x = Math.sign(x) * Math.min(Math.abs(x), shoulder(n === 1 ? 2 : 3, y) - 0.005)
+  if (isArch(n)) z = archZ(z, n === 2 ? u : 1 - u)
+  // A side goes up just behind its arch (further back, the eye would see between them). The two leave the arch's foot
+  // as one outline; above it the side draws in under the arch, so that it never shows past it as the mark sways.
+  if (isSide(n) && y > FOOT) {
+    const under = ease(FOOT, FOOT + 0.16, y)
+    // Its end reaches a little further up behind the arch than the logo draws it, or the page shows between them.
+    y += 0.06 * ease(0.2, 0.45, y)
+    const [out, back] = shoulder(n === 1 ? 2 : 3, y)
+    z = Math.min(z, back - 0.03 * under)
+    x = Math.sign(x) * Math.min(Math.abs(x), out - 0.006 * under)
   }
-  return [x * near, y, z]
+  return [x, y, z]
 }
 
 function pagesDots(): Dot[] {

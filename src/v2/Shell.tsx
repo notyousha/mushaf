@@ -36,7 +36,7 @@ import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
 import { PlayerScreen } from './screens/PlayerScreen'
 import { SalahPage } from './screens/Salah'
-import { HaramainHub, HaramainPeople, ImamPage, LivePage, MuadhinPage, cityOf } from './screens/Haramain'
+import { HaramainPeople, ImamPage, LivePage, MuadhinPage, cityOf, lastCity } from './screens/Haramain'
 import type { City } from './haramain'
 import { isPrayer } from './salah'
 import type { Place } from '../catalog/mosques'
@@ -61,7 +61,7 @@ playOpening()
  */
 
 type Route =
-  | { name: 'home' }
+  | { name: 'home'; open?: City }
   | { name: 'library'; surah: number; place?: Place }
   | { name: 'hub'; tab: LibTab; imam?: string }
   | { name: 'ramadan'; place: Place; year: number; imam?: string; s?: number }
@@ -74,7 +74,6 @@ type Route =
   | { name: 'surah'; n: number }
   | { name: 'search' }
   | { name: 'salah'; date?: string }
-  | { name: 'haramain'; city?: City }
   | { name: 'hrpeople'; kind: 'imams' | 'muadhins' }
   | { name: 'imam'; id: string }
   | { name: 'muadhin'; id: string }
@@ -109,7 +108,8 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   if (p[0] === 'search') return { name: 'search' }
   if (p[0] === 'salah') return { name: 'salah', date: /^\d{4}-\d{2}-\d{2}$/.test(p[1] ?? '') ? p[1] : undefined }
   if (p[0] === 'haramain' && (p[1] === 'imams' || p[1] === 'muadhins')) return { name: 'hrpeople', kind: p[1] }
-  if (p[0] === 'haramain') return { name: 'haramain', city: cityOf(p[1]) }
+  // Once a tab of its own; its Makkah and Madinah are Home's now.
+  if (p[0] === 'haramain') return { name: 'home', open: cityOf(p[1]) ?? lastCity() }
   if (p[0] === 'imam' && p[1]) return { name: 'imam', id: decodeURIComponent(p[1]) }
   if (p[0] === 'muadhin' && p[1]) return { name: 'muadhin', id: decodeURIComponent(p[1]) }
   if (p[0] === 'live') return { name: 'live', city: cityOf(p[1]) ?? 'mk' }
@@ -128,7 +128,6 @@ const DEPTH: Record<string, number> = {
   settings: 1,
   library: 1,
   reciter: 2,
-  haramain: 1,
   hrpeople: 2,
   live: 2,
   imam: 3,
@@ -136,7 +135,7 @@ const DEPTH: Record<string, number> = {
 }
 
 /** Which of the dock's tabs this is the front of, left to right, or -1. */
-const tabAt = (r: Route) => (r.name === 'page' ? (r.mode === 'read' ? 0 : 4) : ['', 'hub', 'home', 'haramain'].indexOf(r.name))
+const tabAt = (r: Route) => (r.name === 'page' ? (r.mode === 'read' ? 0 : 3) : ['', 'hub', 'home'].indexOf(r.name))
 
 /** How one screen relates to the next, for the transition between them. */
 /** The page a link to the reader opens. */
@@ -558,7 +557,6 @@ function ShellInner() {
     { label: t('Mushaf'), id: 'mushaf', href: `#/2/mushaf/${lastPage}`, d: ICONS.Mushaf },
     { label: t('Listen'), id: 'listen', href: '#/2/library', d: ICONS.Listen },
     { label: t('Home'), id: 'home', href: '#/2', d: ICONS.Home },
-    { label: t('Haramain'), id: 'haramain', href: '#/2/haramain', d: ICONS.Haramain },
     { label: t('Recite'), id: 'recite', href: reciteHref(lastPage), d: ICONS.Recite },
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
@@ -567,12 +565,10 @@ function ShellInner() {
     route.name === 'page'
       ? route.mode === 'read'
         ? 0
-        : 4
+        : 3
       : ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah', 'search'].includes(route.name)
         ? 1
-        : ['haramain', 'hrpeople', 'imam', 'muadhin', 'live', 'salah'].includes(route.name)
-          ? 3
-          : 2
+        : 2
 
   // A native wrapper (ios/) draws the dock and the now-playing bar in real Liquid Glass; the web side stands down.
   const native = isNativeShell()
@@ -602,7 +598,7 @@ function ShellInner() {
     <div className={`v2 shell${docked ? ' docked' : ''}${onPage ? ' on-page' : ''}${barred ? '' : ' no-bar'}${now && docked ? ' has-mini' : ''}`}>
       <main className="sh-main" key={lang} lang={lang}>
         {route.name === 'home' && (
-          <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} player={player} />
+          <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} player={player} open={route.open} />
         )}
         {route.name === 'library' && <Library key={route.surah + (route.place ?? '')} reciters={reciters} surah={route.surah} place={route.place} player={player} />}
         {route.name === 'hub' && <LibraryHubM tab={route.tab} imam={route.imam} people={people} byId={byId} />}
@@ -611,7 +607,6 @@ function ShellInner() {
         )}
         {route.name === 'person' && people.find((x) => x.id === route.id) && <PersonPageM person={people.find((x) => x.id === route.id)!} />}
         {route.name === 'salah' && <SalahPage key={route.date ?? 'latest'} date={route.date} player={player} />}
-        {route.name === 'haramain' && <HaramainHub key={route.city ?? ''} city={route.city} player={player} />}
         {route.name === 'hrpeople' && <HaramainPeople key={route.kind} kind={route.kind} />}
         {route.name === 'imam' && <ImamPage key={route.id} id={route.id} player={player} people={people} />}
         {route.name === 'muadhin' && <MuadhinPage key={route.id} id={route.id} />}

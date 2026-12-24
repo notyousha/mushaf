@@ -3,7 +3,6 @@ import { Lens, LensOn } from '../Lens'
 import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { quiet } from '../playTime'
 import { useSwipe } from '../swipe'
-import { TwoCities } from './HomePanels'
 import { yearRows } from '../../catalog/mosques'
 import { lsKey } from '../../storage/ns'
 import {
@@ -18,7 +17,6 @@ import {
   hhmm,
   hijriLabel,
   imamPhoto,
-  latestOf,
   liveEmbed,
   localTime,
   muadhinPhoto,
@@ -42,17 +40,16 @@ import { prayerName, prayerReciter } from '../salah'
 import { Back, Chevron, PauseIcon, PlayIcon, ramadans, type Player } from './common'
 import { fullest, ramadanHref, usePhotos } from './Find'
 import { HaramainScene } from '../HaramainScene'
-import { prayerPulse } from '../sceneGeometry'
 import '../haramain.css'
 
 /**
- * The Haramain pages, in haramain.info's dark gold (Makkah) and green (Madinah): today's prayers and who leads
+ * The two mosques' pages, in dark gold (Makkah) and green (Madinah): today's prayers and who leads
  * them, the latest recording, the live streams, and every imam and muadhin. Data from Haramain Recordings,
- * used with their permission (docs/rebuild/LICENCES.md).
+ * (docs/rebuild/LICENCES.md).
  */
 
 const CITY_KEY = lsKey('v2-haramain-city')
-const lastCity = (): City => (localStorage.getItem(CITY_KEY) === 'md' ? 'md' : 'mk')
+export const lastCity = (): City => (localStorage.getItem(CITY_KEY) === 'md' ? 'md' : 'mk')
 const CITY_SLUG: Record<City, string> = { mk: 'makkah', md: 'madinah' }
 export const cityOf = (slug?: string): City | undefined => (slug === 'makkah' ? 'mk' : slug === 'madinah' ? 'md' : undefined)
 
@@ -78,7 +75,7 @@ function Frame({ city, children, label }: { city: City; children: ReactNode; lab
         <nav className="hr-nav" aria-label={label}>
           <Back to="#/2" />
           <span className="hr-links">
-            <a href="#/2/haramain">Today</a>
+            <a href={`#/2/haramain/${CITY_SLUG[city]}`}>{CITY_NAME[city]}</a>
             <a href="#/2/haramain/imams">Imams</a>
             <a href="#/2/haramain/muadhins">Muadhins</a>
             <a href="#/2/salah">Every day</a>
@@ -86,8 +83,7 @@ function Frame({ city, children, label }: { city: City; children: ReactNode; lab
         </nav>
         {children}
         <p className="hr-credit">
-          Prayers, schedules, photographs and biographies from <a href="https://haramain.info/">Haramain Recordings</a>, with their permission. Audio streams from
-          Quran.com's QuranicAudio; video from YouTube.
+          Prayer recordings from <a href="https://haramain.info/">Haramain Recordings</a>; audio streams from Quran.com's QuranicAudio; video from YouTube.
         </p>
       </div>
     </div>
@@ -213,54 +209,23 @@ function Status({ feed, error, retry }: { feed: Feed | null; error: string; retr
   return null
 }
 
-// ——— The hub: #/2/haramain ———
+// ——— One mosque's day, on Home ———
 
-export function HaramainHub({ player, city: asked }: { player: Player; city?: City }) {
-  const [city, setCity] = useCity(asked)
+/** What Home has under Makkah and under Madinah: the day's prayers, who leads them, the week behind and the way to the archive. */
+export function CityDay({ player, city }: { player: Player; city: City }) {
   const { feed, error, retry } = useHaramain()
   const now = useMinute()
   const strip = todayStrip(feed, city, now)
-  const latest = latestOf(feed, city)
   const rp = usePlayRec(player)
   const nowClock = hhmm(Math.floor(strip.minute))
   const shelf = Object.entries(IMAMS).filter(([, v]) => v.mosque === city && v.current)
   const table = weekTable(feed, city, strip.date)
-  const lastBegan = [...strip.slots].reverse().find((x) => x.state === 'past')
-  const sinceLast = lastBegan ? strip.minute - lastBegan.time : 99
   // Dhuhr and Asr are prayed silently and posted as video only: they open here, under the table.
   const [watch, setWatch] = useState<{ yt: string; title: string } | null>(null)
   const open = (r: Rec, title: string) => setWatch(watch?.yt === r.yt ? null : { yt: r.yt!, title })
 
   return (
-    <Frame city={city} label="Haramain">
-      <section className="hr-hero hr-hero-scene">
-        <HaramainScene world={city} place="hero" player={player} pulse={(t) => prayerPulse(strip.next.wait, sinceLast, t)} />
-        <Toggle city={city} onChange={setCity} />
-        <h1 className="hr-title">
-          Prayer by Prayer, From <Swap city={city} mk="Makkah" md="Madinah" />
-        </h1>
-        <p className="hr-sub">Hear the imams as they led. Recordings by Haramain Recordings.</p>
-        <div className="hr-actions">
-          {latest && (
-            <button className={`hr-latest press${rp.on(latest) ? ' on' : ''}`} data-warm={rp.url(latest)} onClick={() => rp.play(latest)}>
-              <span className="hr-latest-btn">{rp.on(latest) && player.playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}</span>
-              <span className="hr-latest-text">
-                <b>
-                  Play {prayerName(latest.p)}, {dayShort(latest.d)}
-                </b>
-                <span>
-                  {shortName(latest.parts[0]?.im ?? latest.im[0])} · {passageOf(latest.s)}
-                </span>
-              </span>
-            </button>
-          )}
-          <a className="hr-live press" href={`#/2/live/${CITY_SLUG[city]}`}>
-            <i className="hr-dot" aria-hidden="true" />
-            Watch Live
-          </a>
-        </div>
-      </section>
-
+    <>
       <Status feed={feed} error={error} retry={retry} />
 
       <section className="hr-today" aria-label="Today's prayers">
@@ -279,16 +244,19 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
         <p className="hr-fine">Times are worked out on this device by the Umm al-Qura method, in Saudi time. A prayer can be played once it is posted; Dhuhr and Asr, prayed silently, are posted as video.</p>
       </section>
 
-      <TwoCities date={strip.date} />
-
       <section>
         <div className="hr-h2row">
           <h2 className="hr-h2">
-            The Imams of <Swap city={city} mk="Makkah" md="Madinah" />
+            The Imams of {CITY_NAME[city]}
           </h2>
-          <a className="hr-more" href="#/2/haramain/imams">
-            All imams
-          </a>
+          <span className="hr-links">
+            <a className="hr-more" href="#/2/haramain/imams">
+              All imams
+            </a>
+            <a className="hr-more" href="#/2/haramain/muadhins">
+              Muadhins
+            </a>
+          </span>
         </div>
         <ul className="hr-shelf">
           {shelf.map(([id, v]) => (
@@ -354,7 +322,7 @@ export function HaramainHub({ player, city: asked }: { player: Player; city?: Ci
         <b>Every day since 2006</b>
         <span>Find any day's prayers in the archive.</span>
       </a>
-    </Frame>
+    </>
   )
 }
 
@@ -769,7 +737,7 @@ export function MuadhinPage({ id }: { id: string }) {
 // ——— Live: #/2/live/makkah, #/2/live/madinah ———
 
 export function LivePage({ city }: { city: City }) {
-  const { feed } = useHaramain()
+  const { feed, error } = useHaramain()
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false
   useEffect(() => quiet.now(), [])
   return (
@@ -799,12 +767,14 @@ export function LivePage({ city }: { city: City }) {
         </p>
       ) : (
         <div className="hr-video hr-video-live">
-          <iframe key={city} src={liveEmbed(feed, city)} title={`Live from ${MOSQUE_NAME[city]}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+          {/* A new frame for a new address: changed in place it adds a step to the browser's history, and Back then reloaded the old
+              address inside the frame, an error. Nothing loads until the address is known, so no advert is fetched twice. */}
+          {(feed || error) && <iframe key={liveEmbed(feed, city)} src={liveEmbed(feed, city)} title={`Live from ${MOSQUE_NAME[city]}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
         </div>
       )}
       <p className="hr-fine">
-        The Saudi Broadcasting Authority's {city === 'mk' ? 'Quran' : 'Sunnah'} channel, on YouTube.{' '}
-        <a href={`https://www.youtube.com/channel/${CHANNEL[city]}/live`}>Open it in YouTube</a> if it does not play here.
+        <b>Live from the Saudi Broadcasting Authority (SBA)</b>, its {city === 'mk' ? 'Quran' : 'Sunnah'} channel. The picture, the sound and any adverts come from
+        SBA's channel on YouTube, not from this app. <a href={`https://www.youtube.com/channel/${CHANNEL[city]}/live`}>Open it in YouTube</a> if it does not play here.
       </p>
     </Frame>
   )
