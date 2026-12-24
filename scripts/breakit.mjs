@@ -113,7 +113,19 @@ const CASES = {
     await wait(15000)
     await shot(page, 'full-save')
     const l = await page.locator('.pl-save').getAttribute('aria-label')
-    is(/space|could not|saved/i.test(l ?? ''), `storage full: saving says so ("${l}")`)
+    // Said to be saved: then all of it is there. (A browser may give a little more room than it was told to.)
+    const kept = await page.evaluate(async () => {
+      for (const { name } of await indexedDB.databases()) {
+        const db = await new Promise((ok) => { const r = indexedDB.open(name); r.onsuccess = () => ok(r.result) })
+        for (const s of db.objectStoreNames) {
+          const all = await new Promise((ok) => { const r = db.transaction(s).objectStore(s).getAll(); r.onsuccess = () => ok(r.result) })
+          for (const v of all) for (const x of [v, ...Object.values(v ?? {})]) if (x instanceof Blob || x instanceof ArrayBuffer) return x.size ?? x.byteLength
+        }
+        db.close()
+      }
+      return 0
+    })
+    is(/^saved/i.test(l ?? '') ? kept > 100_000 : /space|could not/i.test(l ?? ''), `storage full: saving tells the truth ("${l}", ${kept} bytes kept)`)
     await whole(page, 'storage full, saving')
     await ctx.close()
   },

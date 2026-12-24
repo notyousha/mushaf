@@ -1,0 +1,103 @@
+// Google Play's pictures, taken from the app itself: eight screens in English and Arabic (1080 by 2340) with the captions of
+// docs/release/STORE_LISTING_*.md, and the 1024 by 500 graphic. voice.wav: Aal-Imran 1-9 by Alafasy, so that Recite is shown at work.
+import { settled } from './lib/settled.mjs'
+import { chromium } from 'playwright'
+import { spawn } from 'node:child_process'
+import { mkdirSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+const URL0 = 'http://localhost:4174/mushaf-preview/'
+const server = spawn('npx', ['vite', 'preview', '--port', '4174', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+await wait(4000)
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${resolve('voice.wav')}`] })
+const DAY = 864e5
+const now = Date.now()
+const key = (k) => `mushaf-preview:${k}`
+// An example, as the screen shows it after a few days' use.
+const KEPT = {
+  '2:255': { page: 42, slips: [{ at: now - 3 * DAY, w: [6], v: [] }, { at: now - 4e6, w: [12], v: [] }], right: [now - 3e6], fixed: [] },
+  '2:256': { page: 42, slips: [{ at: now - 2 * DAY, w: [4], v: [] }], right: [], fixed: [] },
+}
+const go = (page, hash, ms) => page.evaluate((h) => (location.hash = h), hash).then(() => wait(ms))
+const play = async (page) => {
+  await go(page, '#/2/ramadan/makkah/1440', 3500)
+  await page.locator('.fd-go').first().click()
+}
+const SHOTS = [
+  ['page', 'light', 'The page as it is printed', 'الصفحة كما طُبعت', (p) => go(p, '#/2/mushaf/106', 7000)],
+  ['recite', 'light', 'Recite, and the page follows (Beta)', 'اتلُ فتتبعك الصفحة (تجريبي)', async (p) => {
+    await go(p, '#/2/recite/50', 5000)
+    await p.waitForFunction(() => !document.querySelector('.rd-recite')?.disabled, null, { timeout: 180000 })
+    await p.locator('.rd-recite').first().click()
+    await p.waitForFunction(() => document.querySelectorAll('.pg-page .rp-read, .pg-page .qf-w[style]').length > 14, null, { timeout: 60000 })
+  }],
+  ['mistakes', 'light', 'Each mistake stays until you mend it', 'يبقى الخطأ حتى تصححه', (p) => go(p, '#/2/mistakes', 3500)],
+  ['hifz', 'dark', 'Recite from memory', 'اتلُ من حفظك', async (p) => {
+    await go(p, '#/2/hifz/604', 6000)
+    for (let i = 0; i < 9; i++) { await p.locator('.pg-page').first().click({ position: { x: 200, y: 420 } }); await wait(250) }
+    await wait(1200)
+  }],
+  ['archive', 'dark', 'Taraweeh from Makkah and Madinah, year by year', 'تراويح مكة والمدينة سنةً بعد سنة', (p) => go(p, '#/2/library/makkah', 7000)],
+  ['player', 'dark', 'Listen, and save it for offline', 'استمع واحفظ للاستماع بلا إنترنت', async (p) => { await play(p); await go(p, '#/2/player', 9000) }],
+  ['settings', 'light', 'Your page, your colours', 'صفحتك بألوانك', async (p) => { await go(p, '#/2/mushaf/106', 6000); await p.locator('.rd-tools button').last().click(); await wait(1500) }],
+  ['home', 'dark', 'Free, no adverts, no account', 'مجاني بلا إعلانات ولا حساب', (p) => go(p, '#/2', 12000)],
+]
+/** The picture under its caption, drawn on the app's own page so that its fonts are there. */
+const frame = async (page, png, caption, dark, ar) => {
+  await page.setViewportSize({ width: 432, height: 936 })
+  await page.evaluate(async ([src, caption, dark, ar]) => {
+    document.body.innerHTML = `<div dir="${ar ? 'rtl' : 'ltr'}" style="position:fixed;inset:0;z-index:9;overflow:hidden;background:${dark ? '#0b0c10' : '#f1e8d6'};color:${dark ? '#f2ede3' : '#1c1710'}">
+      <p style="position:absolute;top:34px;left:26px;right:26px;height:84px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;text-wrap:balance;font:600 ${ar ? 30 : 29}px/1.3 ${ar ? "'Cairo'" : "'Figtree'"},sans-serif"></p>
+      <img style="position:absolute;top:142px;left:41px;width:350px;border-radius:34px;box-shadow:0 0 0 1px ${dark ? '#dcc18a66' : '#7a5a1244'},0 24px 60px ${dark ? '#000' : '#7a5a1240'}"></div>`
+    document.querySelector('p').textContent = caption
+    const img = document.querySelector('img')
+    img.src = src
+    await img.decode()
+    await document.fonts.ready
+  }, [`data:image/png;base64,${png.toString('base64')}`, caption, dark, ar])
+  await wait(300)
+}
+let bad = 0
+const only = process.argv[2]
+for (const lang of only ? [only] : ['en', 'ar']) {
+  mkdirSync(`store-shots/${lang}`, { recursive: true })
+  for (const [i, [name, scheme, en, arabic, steps]] of SHOTS.entries()) {
+    const ctx = await browser.newContext({ storageState: settled, viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.5, colorScheme: scheme, isMobile: true, hasTouch: true, permissions: ['microphone'], serviceWorkers: 'block' })
+    const page = await ctx.newPage()
+    try {
+      await page.goto(URL0)
+      await page.evaluate(([a, l, b, k]) => { localStorage.setItem(a, l); localStorage.setItem(b, k) }, [key('v2-lang'), lang, key('v2-mistakes'), JSON.stringify(name === 'mistakes' ? KEPT : {})])
+      await page.reload()
+      await wait(2500)
+      await steps(page)
+      const png = await page.screenshot()
+      await frame(page, png, lang === 'ar' ? arabic : en, scheme === 'dark', lang === 'ar')
+      await page.screenshot({ path: `store-shots/${lang}/${i + 1}-${name}.png` })
+      console.log('ok   ', lang, name)
+    } catch (e) {
+      bad++
+      console.log('FAIL ', lang, name, String(e).slice(0, 200))
+    }
+    await ctx.close()
+  }
+  // The graphic of the listing: the mark, the name and what the app is.
+  const ctx = await browser.newContext({ storageState: settled, viewport: { width: 1024, height: 500 }, colorScheme: 'dark', serviceWorkers: 'block' })
+  const page = await ctx.newPage()
+  await page.goto(`${URL0}#/2/settings`)
+  await wait(3000)
+  const mark = `data:image/webp;base64,${readFileSync('public/mauiza-mark.webp').toString('base64')}`
+  await page.evaluate(async ([mark, ar]) => {
+    document.body.innerHTML = `<div dir="${ar ? 'rtl' : 'ltr'}" style="position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;gap:64px;background:radial-gradient(90% 120% at 30% 50%,#241c0e,#0b0c10 70%);color:#f2ede3">
+      <img src="${mark}" style="width:330px"><div style="max-width:470px"><p style="margin:0;color:#dcc18a;font:700 ${ar ? 78 : 66}px/1.25 ${ar ? "'Cairo'" : "'Figtree'"},sans-serif">${ar ? 'الموعظة' : "Al Mau'iza"}</p>
+      <p style="margin:10px 0 0;font:500 32px/1.45 ${ar ? "'Cairo'" : "'Figtree'"},sans-serif">${ar ? 'اقرأ القرآن واستمع إليه واتله واحفظه' : 'Read, listen, recite and memorise the Quran'}</p></div></div>`
+    await document.querySelector('img').decode()
+    await document.fonts.ready
+  }, [mark, lang === 'ar'])
+  await wait(500)
+  await page.screenshot({ path: `store-shots/${lang}/feature-graphic.png` })
+  await ctx.close()
+}
+await browser.close()
+process.kill(-server.pid)
+process.exit(bad ? 1 : 0)
