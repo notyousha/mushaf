@@ -1,0 +1,31 @@
+name: Freeze
+
+# Moves between screens over and over until the page stops answering, or does not (scripts/freeze.mjs).
+on:
+  push:
+    branches: [rebuild]
+    paths: ['scripts/freeze.mjs', '.github/workflows/freeze.yml']
+  workflow_dispatch:
+
+jobs:
+  freeze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        way: [all, still, nogl, noplay]
+        from: ['#/2/surah/67', '#/2/person/sudais']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
+      - run: node scripts/freeze.mjs "${{ matrix.way }}" "${{ matrix.from }}"
