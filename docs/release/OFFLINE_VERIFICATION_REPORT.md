@@ -23,7 +23,7 @@ web but nobody has switched the internet off on that kind of phone.
 | Mistake detection (beta) | ? | ? | ◐ |
 | Tajweed judged | does not exist | does not exist | does not exist |
 | Memorising | ? | ? | ◐ |
-| Exams | ? | ? | ◐, being tried |
+| Exams | ? | ? | ◐ |
 | Progress | ? | ? | ✓ |
 | Saved recordings | ? | ? | ◐ |
 | Playing with the screen locked | ? | ? | ? |
@@ -36,7 +36,9 @@ web but nobody has switched the internet off on that kind of phone.
 2. The internet goes in the middle of a recitation: followed to the last word.
 3. The server is stopped for good. The app is closed by force and opened again **ten times**. Each time: the page in 0.3 to 0.4 s, the
    listener ready in 1.1 to 1.4 s, 15 of 15 hidden words uncovered by the voice, none marked wrong.
-4. All 604 pages are opened with no internet and held against the app's text word for word (first full run under way).
+4. All 604 pages are opened with no internet and held against the app's text word for word: 599 the same. The other five (1, 601 to 604) had been opened with internet just before, so
+   the printed page itself was still on the device and was shown.
+5. An exam with no internet: a question asked, the answer heard from the microphone, and marked 100%.
 
 `scripts/offline-check.mjs`: a page never opened before, its translation, a saved surah playing, downloads pausing and refusing when the
 phone is full.

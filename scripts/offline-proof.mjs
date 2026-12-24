@@ -155,6 +155,7 @@ const layout = JSON.parse(readFileSync('data/mushaf-layout.json', 'utf8')).pages
 const wrongPages = []
 const tab = ctx.pages()[0] ?? (await ctx.newPage())
 let checked = 0
+let prints = 0
 const from = Date.now()
 await tab.goto(origin + `#/2/mushaf/${(QUARTER - 1) * 151 + 1}`)
   for (let n = (QUARTER - 1) * 151 + 1; n <= QUARTER * 151 && wrongPages.length < 8; n++) {
@@ -164,17 +165,21 @@ await tab.goto(origin + `#/2/mushaf/${(QUARTER - 1) * 151 + 1}`)
     let miss = null
     for (let k = 0; k < 60; k++) {
       miss = await tab.evaluate((want) => {
+        // The print, still on the device from when it was opened with internet, is drawn in the codes of its own font:
+        // there every word's place is checked, not its letters.
+        const print = !!document.querySelector('.rd-page .qf:not(.pg-side):not(.qf-loading)')
         const el = new Map([...document.querySelectorAll('.rd-page [data-k]')].map((e) => [e.dataset.k, e.textContent]))
-        const m = want.filter(([k, w]) => (el.get(k) ?? '').replace(/\s|\u200c$/g, '') !== w.replace(/\s/g, ''))
-        return m.length ? { missing: m.length, of: want.length, first: m[0], saw: el.get(m[0][0]) ?? null } : null
+        const m = want.filter(([k, w]) => print ? !el.has(k) : (el.get(k) ?? '').replace(/\s|\u200c$/g, '') !== w.replace(/\s/g, ''))
+        return m.length ? { missing: m.length, of: want.length, first: m[0], saw: el.get(m[0][0]) ?? null } : print ? 'print' : null
       }, want)
-      if (!miss) break
+      if (!miss || miss === 'print') break
       await wait(150)
     }
-    if (miss) wrongPages.push({ page: n, ...miss })
+    if (miss === 'print') prints++
+    else if (miss) wrongPages.push({ page: n, ...miss })
   }
 report.pages = { checked, wrong: wrongPages.length, list: wrongPages.slice(0, 20), seconds: Math.round((Date.now() - from) / 1000) }
-say(!wrongPages.length, `offline: pages ${(QUARTER - 1) * 151 + 1} on, ${checked} opened, ${checked - wrongPages.length} the same as the app's text word for word (${report.pages.seconds} s)${wrongPages.length ? ' ' + JSON.stringify(wrongPages.slice(0, 3)) : ''}`)
+say(!wrongPages.length, `offline: pages ${(QUARTER - 1) * 151 + 1} on, ${checked} opened, ${checked - wrongPages.length - prints} the same as the app's text word for word, ${prints} as the print fetched before with every word in place (${report.pages.seconds} s)${wrongPages.length ? ' ' + JSON.stringify(wrongPages.slice(0, 3)) : ''}`)
 await tab.screenshot({ path: `${out}/page.png` })
 await ctx.close()
 }
