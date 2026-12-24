@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { awayFrom, voiceMarks } from '../src/v2/voiceMarks'
+import { awayFrom, voiceMarks, passedOver } from '../src/v2/voiceMarks'
 import type { VoiceMistake, VoicePos } from '../src/v2/useRecitation'
 
 // Al-Mulk 1-4, shortened: three words to an ayah.
@@ -29,4 +29,16 @@ describe('what the voice marks on the page', () => {
     const m = voiceMarks('recite', {}, null, new Set(['67:1:1', '67:1:2', '67:1:3', '67:2:1']), keys, true)
     expect(m).toEqual({ '67:2:2': 'mistake' })
   })
+})
+
+it('says which words Hifz has gone past unheard, and none when the reader goes back', () => {
+  const page = [41, 42, 43].flatMap((a) => [1, 2, 3, 4, 5].map((w) => `24:${a}:${w}`))
+  const words = (a: number, n: number) => page.filter((k) => k.startsWith(`24:${a}:`)).slice(0, n)
+  // 24:41 and 24:43 open alike: three words taken for 41, and then 43.
+  const leapt = new Set([...words(41, 3), ...words(43, 4)])
+  expect(passedOver(page, leapt)).toEqual(['24:41:4', '24:41:5', ...words(42, 5)])
+  // One word further on is no proof yet.
+  expect(passedOver(page, new Set([...words(41, 3), '24:43:1']))).toEqual([])
+  expect(passedOver(page, new Set([...words(43, 4), ...words(41, 3)]))).toEqual([])
+  expect(passedOver(page, new Set())).toEqual([])
 })

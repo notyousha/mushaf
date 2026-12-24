@@ -2569,5 +2569,8 @@
  ],
  "That file is not an Al Mau'iza backup. Nothing was changed.": [
   "هذا الملف ليس نسخة من الموعظة. لم يتغير شيء."
+ ],
+ "{n} words not heard": [
+  "{n} كلمة لم تُسمع"
  ]
 }

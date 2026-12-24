@@ -38,6 +38,19 @@ export function voiceMarks(mode: 'recite' | 'hifz', mistakes: Record<string, Voi
   return m
 }
 
+/**
+ * Hifz: the words the reader has gone past without their being heard, from the first word heard here to where three in a
+ * row were last heard. Two ayahs that open alike (24:41 and 24:43) can move the place on by ayahs; what lies between would
+ * stay hidden for good. `heard` is in the order the words were heard, so going back to an earlier ayah passes nothing.
+ */
+export function passedOver(keys: string[], heard: Set<string>): string[] {
+  const place = new Map(keys.map((k, i) => [k, i]))
+  const said = [...heard].flatMap((k) => place.get(k) ?? [])
+  let to = 0
+  for (let i = 2; i < said.length; i++) if (said[i] === said[i - 1] + 1 && said[i] === said[i - 2] + 2) to = said[i]
+  return keys.slice(Math.min(...said, to), to).filter((k) => !heard.has(k))
+}
+
 const VOWEL: Record<string, string> = { a: 'fatha', i: 'kasra', u: 'damma' }
 /** The one short vowel that differs between the sounds expected and heard, in words. Empty when it is not that simple. */
 export function vowelSlip(expected?: string, observed?: string): string {

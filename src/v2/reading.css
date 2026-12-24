@@ -207,6 +207,10 @@
 .rp-shown.rp-harakat {
   color: var(--harakat);
 }
+/* Gone past without being heard. */
+.rp-shown.rp-unsure {
+  color: var(--unsure);
+}
 
 /* A mistake carries a dotted line under it, as well as its colour, so it never rests on colour alone. */
 .rp-word.rp-mistake::after,

@@ -19,7 +19,7 @@ import { TEST_KEY, readInOrder, recordFinished, recordSlip } from '../practice'
 import { GoTo } from './GoTo'
 import { notePage } from '../recent'
 import { mic, useRecitation } from '../useRecitation'
-import { awayFrom, vowelSlip, voiceMarks } from '../voiceMarks'
+import { awayFrom, passedOver, vowelSlip, voiceMarks } from '../voiceMarks'
 import { replaceHash, replaceQuietly, slid } from '../nav'
 import { usePageTurn } from '../pageTurn'
 import { PauseIcon, PlayIcon, meta, plainAr, type Player } from './common'
@@ -369,13 +369,15 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     setUndone(new Set())
     setWhy(null)
   }, [page])
+  const passed = useMemo(() => (mode === 'hifz' ? passedOver(keys, voice.heard) : []), [mode, keys, voice.heard])
   const marks = useMemo(() => {
     // Mistakes stay after the microphone stops, so the reading can be gone over; the live cues do not.
     if (mode === 'read') return {}
     const m = voiceMarks(mode, voice.mistakes, listening ? voice.pos : null, voice.heard, keys, isAway)
     for (const k of undone) if (m[k] === 'mistake' || m[k] === 'harakat') delete m[k]
+    for (const k of passed) m[k] ??= 'unsure'
     return m
-  }, [mode, voice.mistakes, voice.pos, voice.heard, listening, keys, isAway, undone])
+  }, [mode, voice.mistakes, voice.pos, voice.heard, listening, keys, isAway, undone, passed])
   // Where this page's reading began: the first word heard here, or the playing surah's first word on the page.
   const trail =
     !current
@@ -389,8 +391,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     const start = keys.findIndex((k) => voice.heard.has(k))
     // Every marked word shows, so a skipped word or ayah is filled in, in red, rather than left blank.
     const slips = Object.keys(marks).filter((k) => marks[k] === 'mistake' || marks[k] === 'harakat')
-    return new Set([...shown, ...voice.heard, ...slips, ...(start > 0 ? keys.slice(0, start) : [])])
-  }, [mode, shown, voice.heard, marks, keys])
+    return new Set([...shown, ...voice.heard, ...slips, ...passed, ...(start > 0 ? keys.slice(0, start) : [])])
+  }, [mode, shown, voice.heard, marks, keys, passed])
   const route = mode === 'read' ? 'mushaf' : mode
   /** The page number printed on the page in front of the reader: IndoPak counts its own 610. */
   const shownPage = qfEd === 'indopak' && ip ? ip : page
@@ -579,6 +581,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const dim = PAPERS.find((x) => x.id === paper)!.dim
 
   // The counts under the page: this page live, the session's other pages as they were left.
+  /** Gone past in Hifz without being heard, and not called a mistake: said as such, never counted as right. */
+  const unheard = passed.filter((k) => marks[k] === 'unsure').length
   const slipped = keys.filter((k) => marks[k] === 'mistake' || marks[k] === 'harakat')
   const recited = keys.filter((k) => voice.heard.has(k) || marks[k] === 'mistake' || marks[k] === 'harakat').length
   useEffect(() => {
@@ -824,7 +828,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         : testFrom && !recited
           ? t('Recite on from {ref}', { ref: testFrom })
           : mode === 'hifz' && (recited > 0 || totalMistakes > 0)
-            ? `${totalMistakes === 1 ? t('{n} mistake', { n: 1 }) : t('{n} mistakes', { n: totalMistakes })} · ${accuracy}%${done && !slipped.length && streak.now > 1 ? ` · ${t('{n} pages in a row', { n: streak.now })}` : ''}`
+            ? `${totalMistakes === 1 ? t('{n} mistake', { n: 1 }) : t('{n} mistakes', { n: totalMistakes })} · ${unheard ? t('{n} words not heard', { n: unheard }) : `${accuracy}%`}${done && !slipped.length && !unheard && streak.now > 1 ? ` · ${t('{n} pages in a row', { n: streak.now })}` : ''}`
             : t('Juz {n}', { n: juzOfPage(page) })
 
   return (
