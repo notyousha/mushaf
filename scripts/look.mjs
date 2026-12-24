@@ -368,6 +368,42 @@ for (const [w, h, scheme, at] of [[390, 844, 'light', 50], [390, 844, 'dark', 60
     console.log('LOOK swipe', w, scheme, 'previous', await drag(-1))
     console.log('LOOK swipe', w, scheme, 'previous again', await drag(-1))
   })
+// Swiping fast, on a full machine and on one five times slower: every flick turns a page, and the frames keep coming.
+await open('flick', 390, 844, 'light', {}, async (page, go, shot) => {
+  const cdp = await page.context().newCDPSession(page)
+  for (const [rate, gap] of [[1, 90], [1, 250], [5, 90], [5, 250]]) {
+    await go('#/2/mushaf/50', 5000)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate })
+    await page.evaluate(() => {
+      window.seen = []
+      window.going = true
+      const f = (t) => {
+        window.seen.push([t, document.querySelector('.roll')?.textContent, [...document.querySelectorAll('.roll [data-n]')].map((x) => x.dataset.n).join('')])
+        if (window.going) requestAnimationFrame(f)
+      }
+      requestAnimationFrame(f)
+    })
+    const t0 = Date.now()
+    for (let i = 0; i < 10; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 120, y: 420 }] })
+      for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 120 + k * 25, y: 420 }] })
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await wait(gap)
+    }
+    const took = Date.now() - t0
+    if (gap === 90) await shot(`after ${rate}`)
+    await wait(rate === 1 ? 1500 : 4000)
+    console.log('LOOK flick', `slowed ${rate}x, ${gap} ms apart: ten in ${took} ms,`, await page.evaluate(() => {
+      window.going = false
+      const g = window.seen.slice(1).map((x, i) => x[0] - window.seen[i][0]).sort((a, b) => b - a)
+      const q = document.querySelector('.rd-page > .qf:not(.pg-side)')
+      const r = q.getBoundingClientRect()
+      return `now ${location.hash}, page drawn ${q.dataset.n} at ${Math.round(r.left)}, number ${window.seen.at(-1)[2]}, longest frames ${g.slice(0, 5).map(Math.round)}, over 50 ms ${g.filter((x) => x > 50).length}, frozen ${Math.round(g.filter((x) => x > 34).reduce((s, x) => s + x, 0))} ms in all`
+    }))
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+  }
+  await shot('rested')
+})
 // Is Makkah alive while a picture of it is asked for? Frames drawn, the longest wait between two, and how long an answer and a picture take.
 for (const [w, h] of [[393, 852], [1920, 945]])
   await open(`alive-${w}`, w, h, 'light', {}, async (page, go) => {
