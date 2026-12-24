@@ -102,7 +102,7 @@ const PEOPLE = {
       await sees(/Light or dark/); await tap(/^Continue$/)
       await sees(/Choose your mushaf/); await wait(2500); await page.screenshot({ path: 'personas/welcome-2.png' }); await tap(/^Continue$/)
       await tap(/^Read the Quran$/); await page.screenshot({ path: 'personas/welcome-3.png' }); await tap(/^Continue$/)
-      await sees(/Recite Surah Al-Ikhlas/); await wait(1500); await page.screenshot({ path: 'personas/welcome-4.png' }); await tap(/^Skip for now$/)
+      await sees(/Recite Surah Al-Ikhlas/); await wait(1500); await page.screenshot({ path: 'personas/welcome-4.png' }); await tap(/^(Skip for now|Continue)$/)
       await sees(/Travel through decades/); await wait(3200); await page.screenshot({ path: 'personas/welcome-5.png' }); await tap(/^Continue$/)
       await sees(/A gift for the Ummah/); await page.screenshot({ path: 'personas/welcome-6.png' }); await tap(/^Enter Al Mau/); await wait(1500); at(/mushaf\/1/)
     })

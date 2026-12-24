@@ -290,9 +290,11 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
             {mine && player.playing ? t('Pause the recording') : t('Hear it recited by Mishary Alafasy')}
           </button>
         )}
-        <button className="hi-skip press" onClick={onNext}>
-          {t('Skip for now')}
-        </button>
+        {!later && (
+          <button className="hi-skip press" onClick={onNext}>
+            {t('Skip for now')}
+          </button>
+        )}
       </div>
       {later && <Go onClick={() => (wantVoice(), onNext())}>{t('Continue')}</Go>}
       {player.error && mine && <p>{player.error}</p>}
