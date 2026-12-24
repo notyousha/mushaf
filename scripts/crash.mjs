@@ -19,14 +19,14 @@ let dead = false
 async function open() {
   dead = false
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
-  const ctx = await browser.newContext({ storageState: settled, viewport: way.startsWith('tabs') ? { width: 1280, height: 800 } : { width: 820, height: 1180 }, hasTouch: true, serviceWorkers: 'block' })
+  const ctx = await browser.newContext({ storageState: settled, viewport: /^(tabs|listen)/.test(way) ? { width: 1280, height: 800 } : { width: 820, height: 1180 }, hasTouch: true, serviceWorkers: 'block' })
   await ctx.addInitScript((way) => {
     if (way.endsWith('still')) delete Document.prototype.startViewTransition
     if (way.endsWith('nogl')) {
       const get = HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : get.call(this, k, ...a) }
     }
-    const css = { nodock: '.sh-dock{view-transition-name:none!important}', nomini: '.sh-mini{view-transition-name:none!important}', 'tabs-noart': '.sh-mini-tile,.pl-art{view-transition-name:none!important}', 'tabs-nodock': '.sh-dock{view-transition-name:none!important}', 'tabs-noanimations': '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}', 'tabs-notransitions': '*,*::before,*::after{transition:none!important}', nofaces: '.fd-av{view-transition-name:none!important}', notransitions: '*,*::before,*::after{transition:none!important}', noanimations: '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}' }[way]
+    const css = { nodock: '.sh-dock{view-transition-name:none!important}', nomini: '.sh-mini{view-transition-name:none!important}', 'tabs-noart': '.sh-mini-tile,.pl-art{view-transition-name:none!important}', 'tabs-nodock': '.sh-dock{view-transition-name:none!important}', 'tabs-noanimations': '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}', 'tabs-notransitions': '*,*::before,*::after{transition:none!important}', 'listen-noart': '.sh-mini-tile,.pl-art{view-transition-name:none!important}', 'listen-nofaces': '.fd-av,.v2 [style*=view-transition-name]{view-transition-name:none!important}', 'listen-neither': '.v2 *:not(.sh-dock):not(.rd-top):not(.rd-foot){view-transition-name:none!important}', nofaces: '.fd-av{view-transition-name:none!important}', notransitions: '*,*::before,*::after{transition:none!important}', noanimations: '.v2 *,.v2 *::before,.v2 *::after{animation:none!important}' }[way]
     if (css) addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css })))
   }, way)
   const page = await ctx.newPage()
@@ -57,6 +57,18 @@ for (const w of [...WAYS, ...WAYS]) {
   while (Date.now() - t0 < EACH) {
     let step = ''
     const ok = await Promise.race([(async () => {
+      // As the press run did it when the page died: the player opened and left, played again, the Mushaf, back, then Listen.
+      if (way.startsWith('listen')) {
+        const press = (sel, n = 0) => page.locator(sel).nth(n).click({ timeout: 4000 }).catch(() => {})
+        step = 'library'; await to(page, '#/2/me', 500); await to(page, '#/2/library/madinah', 1000)
+        step = 'player'; await press('.sh-mini-info'); await wait(700)
+        step = 'library again'; await to(page, '#/2/me', 500); await to(page, '#/2/library/madinah', 900)
+        step = 'play'; await press('.sh-mini-btn'); await wait(500)
+        step = 'mushaf'; await press('.sh-dock .dock-tab', 0); await wait(700); await to(page, '#/2/me', 500); await to(page, '#/2/library/madinah', 900)
+        step = 'listen'; await press('.sh-dock .dock-tab', 1); await wait(900)
+        if (await Promise.race([page.evaluate(() => 1), wait(6000).then(() => 0)]) !== 1) throw new Error('stands still')
+        return true
+      }
       // The bar's tabs with a real press: on 24 December the page stood still for good on the way to Listen, a recording playing.
       if (way.startsWith('tabs')) {
         const tab = (n) => (way === 'tabs-hash' ? page.evaluate((n) => (location.hash = document.querySelectorAll('.sh-dock .dock-tab')[n].getAttribute('href')), n) : page.locator('.sh-dock .dock-tab').nth(n).click({ timeout: 4000 }).catch(() => {}))
@@ -79,7 +91,7 @@ for (const w of [...WAYS, ...WAYS]) {
     if (ok && !dead) continue
     crashes++
     total++
-    if (way.startsWith('tabs')) console.log('LOST', way, dead ? 'crash' : 'stands still', step)
+    if (/^(tabs|listen)/.test(way)) console.log('LOST', way, dead ? 'crash' : 'stands still', step)
     await Promise.race([browser.close(), wait(4000)])
     ;({ browser, page, cdp } = await open())
   }
