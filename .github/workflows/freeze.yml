@@ -10,7 +10,7 @@ on:
 jobs:
   freeze:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -29,3 +29,5 @@ jobs:
         run: npx vite build
       - run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
       - run: node scripts/freeze.mjs "${{ matrix.way }}" "${{ matrix.from }}"
+        env:
+          MINUTES: 8

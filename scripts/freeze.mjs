@@ -1,5 +1,6 @@
 // Does the page ever stop answering when a dock tab is pressed on a surah's or a reciter's page? Seen three times on 24 December by
 // press.mjs. The same move over and over, each time in one of a few ways, with parts of the app switched off to find which one it is.
+// Moving alone never did it (645 moves): so now, as press.mjs does, the whole page is read before, and four times a second while the screens slide.
 //   node scripts/freeze.mjs <all | still | nogl | noplay> <hash>
 import { settled } from './lib/settled.mjs'
 import { chromium } from 'playwright'
@@ -28,19 +29,34 @@ async function open() {
   await wait(3500)
   return { browser, page }
 }
+/** What press.mjs reads of a page. */
+const state = (page) =>
+  page.evaluate(() => {
+    const attrs = [...document.querySelectorAll('*')].map((e) => [...e.attributes].map((a) => a.name + a.value).join()).join('|')
+    return document.body.innerText + attrs + JSON.stringify({ ...localStorage }) + scrollY + [...document.querySelectorAll('*')].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length
+  })
 let { browser, page } = await open()
 let moves = 0
 let frozen = 0
 const t0 = Date.now()
 while (Date.now() - t0 < MINUTES * 60_000) {
   const answered = await within((async () => {
+    // A recording from Makkah plays on, as after the screens before this one.
+    if (way !== 'noplay' && moves % 6 === 0) {
+      await page.evaluate(() => (location.hash = '#/2/ramadan/makkah/1440'))
+      await wait(1500)
+      await page.locator('.fd-go').first().click().catch(() => {})
+      await wait(800)
+    }
+    await page.evaluate(() => (location.hash = '#/2/me'))
+    await wait(500)
     await page.evaluate((h) => (location.hash = h), from)
-    await wait(moves % 3 ? 1300 : 3000)
+    await wait(1300)
     // As someone does: often with a recording begun first.
     if (way !== 'noplay' && moves % 2) await page.locator('.v2 main button, .v2 button').filter({ visible: true }).nth(1 + (moves % 5)).click({ timeout: 1500 }).catch(() => {})
+    await state(page)
     await page.locator('.dock-tab').nth(1).click({ timeout: 2500 }).catch(() => {})
-    await wait(1200)
-    await page.evaluate(() => document.body.innerText.length)
+    for (let k = 0; k < 6; k++) { await wait(250); await state(page) }
   })(), 25_000)
   moves++
   if (answered) continue
