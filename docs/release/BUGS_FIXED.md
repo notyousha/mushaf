@@ -41,3 +41,4 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | Two fingers held on the page for half a second also counted as a long press: the ayah's card opened and the next pinch did nothing. A second finger now ends the first one's hold | scripts/look.mjs, `pinch` |
 | On a very weak device the Kaaba scene took minutes to lower its sharpness, as its own clock ran slow with it. It goes by the wall clock now and steps down within seconds | scripts/look.mjs, `alive` |
 | On a full device, saving the listening place every few seconds, and a Hifz record, failed as uncaught errors | scripts/breakit.mjs, `full` |
+| On letting go of the player's slider, the skip could be undone at once: the slider keeps whole seconds and was given fractions, and took its own rounding for a new choice. The place skipped to also shows at once now | scripts/breakit.mjs, `offline` |

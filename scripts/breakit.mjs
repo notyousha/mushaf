@@ -88,7 +88,11 @@ const CASES = {
       })))
     }
     await shot(page, 'offline-player')
-    is(await page.locator('.pl-error').count() > 0, `internet lost in mid-surah: the player says so ("${await page.locator('.pl-error').first().innerText().catch(() => '')}")`)
+    // The skip holds; and past what had come already, the player says so. (A quick host may have sent the place skipped to.)
+    const at = await page.evaluate(() => window.audio.currentTime)
+    is(at > 3000, `internet lost in mid-surah: the skip holds (${Math.round(at)} s)`)
+    const sounds = await page.evaluate(() => window.audio.readyState > 2)
+    is(sounds || await page.locator('.pl-error').count() > 0, `internet lost in mid-surah: the player says so ("${await page.locator('.pl-error').first().innerText().catch(() => '')}")`)
     await go(page, '#/2')
     await go(page, '#/2/settings')
     await go(page, '#/2/library/makkah')

@@ -401,6 +401,8 @@ function ShellInner() {
       setPlaying(false)
       note(true)
     })
+    // A skip shows at once, not when its sound has come.
+    for (const k of ['seeking', 'seeked']) el.addEventListener(k, () => setPlayTime(el.currentTime, el.duration))
     el.addEventListener('timeupdate', () => {
       setPlayTime(el.currentTime, el.duration)
       if (current.current && e.isReady(current.current.reciter.id, current.current.view.surah)) place.current = el.currentTime

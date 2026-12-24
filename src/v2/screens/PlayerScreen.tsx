@@ -310,7 +310,8 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
             min={0}
             max={time.d || 0}
             step={1}
-            value={Math.min(time.t, time.d || 0)}
+            // Whole seconds, as the slider keeps them: given 5.37 it held 5, and took its own rounding for a choice on letting go.
+            value={Math.floor(Math.min(drag ?? time.t, time.d || 0))}
             onChange={(e) => {
               player.seek(Number(e.target.value))
               if (drag !== null) {
