@@ -19,7 +19,6 @@ export function HaramainScene({
   place,
   player,
   pulse,
-  shade,
   foot,
   day: lit,
   handle,
@@ -29,7 +28,6 @@ export function HaramainScene({
   place: 'hero' | 'card'
   player?: Player
   pulse?: (t: number) => number
-  shade?: () => boolean
   foot?: number
   /** Lit by day or night regardless of the theme (a recording's own prayer time). */
   day?: boolean
@@ -40,8 +38,8 @@ export function HaramainScene({
 }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<Scene | null>(null)
-  const live = useRef({ player, pulse, shade, finished })
-  live.current = { player, pulse, shade, finished }
+  const live = useRef({ player, pulse, finished })
+  live.current = { player, pulse, finished }
   const first = useRef(world)
   const theme = useTheme() === 'light'
   const day = lit ?? theme
@@ -78,7 +76,7 @@ export function HaramainScene({
           lean: tiltNow,
           lanterns: ramadanNight('mk') !== null,
           finished: () => live.current.finished ?? new Set(),
-          shade: () => live.current.shade?.() ?? true,
+          shade: () => !!live.current.player?.playing,
         })
       } catch (e) {
         console.warn('Haramain scene', e)

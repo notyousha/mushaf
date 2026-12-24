@@ -5,9 +5,9 @@
 - The mark's tab holds only the Quran (practice, khatm, bookmarks, surahs read often, the juz); Makkah and Madinah only their own recordings, live stream and Taraweeh; Studio only studio recordings (`QuranPanels`, `here` in `Sanctuary.tsx`).
 - Building a scene blocks the page for about 0.3 to 0.5 s on the laptop, and happened at every return to Home. Each is now built once (`worlds.ts`), the others in a worker (`sceneWorker.ts`), and the scene starts after the slide.
 - While screens slide the dock and mini player stand on solid ground (`transitions.css`): a photographed bar loses its blur. A page that opens has no mini player over it.
-- Madinah's umbrellas folded to 8% of their width at night and could not be seen; now 24%. They open from Fajr to Maghrib and whenever something plays.
+- Madinah's umbrellas folded to 8% of their width at night and could not be seen; now 24%. They also stood outside a phone's frame; a near row now stands before the dome. They open only while something plays (owner), and move with the voice.
 - The mark moves with the recitation (`uMk` in `scene.ts`). A host that does not let its audio be read gives no level, so there the scenes keep their own slow wave.
-- Back at Home the mark gathers from the Kaaba's points; the ribbon's opening plays once per launch.
+- Back at Home the mark gathers straight from its own loose points; the ribbon's opening plays once per launch.
 
 ## 23 Dec 2026, eighth batch: the opening, the flight, the recordings
 

@@ -106,7 +106,7 @@ export type SceneOptions = {
   sound?: { read: (dt: number) => Heard & { playing: boolean }; rest: () => void }
   /** 0-1, the prayer pulse (sceneGeometry.prayerPulse). */
   pulse?: (t: number) => number
-  /** Are the courtyard's umbrellas open? They are from Fajr to Maghrib, and while a recitation plays. */
+  /** Are the courtyard's umbrellas open? Only while a recitation plays (owner). */
   shade?: () => boolean
   /** How the phone is held, -1 to 1 each way: the eye leans with it. */
   lean?: () => readonly [number, number]
@@ -205,11 +205,12 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   gl.depthFunc(gl.LEQUAL)
   host.appendChild(canvas)
 
-  /** The ribbon's opening is the app's: later the mark gathers out of the Kaaba's points, as when it is chosen from Makkah. */
+  /** The ribbon's opening is the app's: later the mark gathers straight out of its own loose points. */
   const again = opened && opts.world === 'mz' && !opts.still
-  let from: Place = again ? 'mk' : opts.world
+  let from: Place = opts.world
   let to: Place = opts.world
-  let morph = again ? 0 : 1
+  // Half way through a change the points are furthest apart.
+  let morph = again ? 0.5 : 1
   let held = false
   let back = false
   let intro = opts.still || again ? 1 : 0
@@ -234,7 +235,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   const opening = opts.world === 'mz' ? 5.4 : 2.8
   if (opts.world === 'mz') opened = true
   let time = opts.still ? 2 : 0
-  let open = opts.still ? 1 : 0
+  let open = 0
   let day = opts.day ? 1 : 0
   let on = 0
   let voice = 0
@@ -355,7 +356,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
       }
       if (!held && morph < 1) morph = Math.min(1, morph + dt / (back ? 0.9 : 2.2))
       if (morph === 1) back = false
-      const shade = to === 'md' && intro > 0.8 && morph > 0.7 && (opts.shade?.() ?? true) ? 1 : 0
+      const shade = to === 'md' && intro > 0.8 && morph > 0.7 && opts.shade?.() ? 1 : 0
       open += (shade - open) * Math.min(1, dt * 1.4)
       hear(dt)
       close += (closeTo - close) * Math.min(1, dt * (closeTo ? 9 : 2.2))
@@ -430,7 +431,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     const ease = (k: number) => k * k * (3 - 2 * k)
     const part = (k: number, a: number, b: number) => ease(Math.max(0, Math.min(1, (k - a) / (b - a))))
     const gathered = part(intro, 0.3, 1)
-    const show: [Place, number][] = from === to ? [[to, 1]] : [[from, 1 - part(morph, 0, 0.45)], [to, part(morph, 0.5, 1)]]
+    const show: [Place, number][] = from === to ? [[to, part(morph, 0.5, 1)]] : [[from, 1 - part(morph, 0, 0.45)], [to, part(morph, 0.5, 1)]]
     // On the mark the book opens first, then the ribbon goes round it, then one light passes over the gold.
     const book = part(intro, 0.06, 0.36)
     const lay = Math.max(0, Math.min(1, (intro - 0.24) / 0.6))
@@ -485,7 +486,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     gl.uniform1f(U.uPR, pr)
     gl.uniform1f(U.uK, (h / (2 * tan)) * 0.07 * (density < 1 ? 1.12 : 1))
     gl.uniform1f(U.uDay, day)
-    gl.uniform1f(U.uOpen, open)
+    // Open, the canopies rise and sink a little with the voice.
+    gl.uniform1f(U.uOpen, open * (1 - 0.24 * on * (1 - Math.min(1, voice * 1.4))))
     gl.uniform1f(U.uTurn, turn < 1 ? (turn < 0.5 ? 2 * turn * turn : 1 - (-2 * turn + 2) ** 2 / 2) : 0)
     gl.uniform1f(U.uDim, dim)
     // On the drive the eye does pass close to things.

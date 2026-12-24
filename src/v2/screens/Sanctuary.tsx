@@ -22,7 +22,6 @@ import {
   awaited,
   latestOf,
   passageOf,
-  prayerTimes,
   profileOf,
   profileOfReciter,
   recPrayers,
@@ -167,7 +166,6 @@ export function Sanctuary({
   const first = studio.find((r) => r.surahs.some((s) => s.surah === 1 && s.url))
   const firstOn = !!first && player.now?.reciter.id === first.id
   const isStudio = world === 'st'
-  const sun = prayerTimes(strip.date, 'md')
   const place = CITY_PLACE[city]
   // Each tab offers only its own recordings.
   const here = new Map([...byId].filter(([id]) => placeOf(id) === (isStudio ? null : place)))
@@ -185,7 +183,6 @@ export function Sanctuary({
           handle={scene}
           foot={330}
           pulse={(t) => (isStudio || isMark ? 0 : prayerPulse(strip.next.wait, sinceLast, t))}
-          shade={() => player.playing || (strip.minute >= sun.fajr && strip.minute < sun.maghrib)}
         />
         {isMark && <Doors scene={scene} onHold={hold} onEnter={enter} />}
         <div className="hs-words">
