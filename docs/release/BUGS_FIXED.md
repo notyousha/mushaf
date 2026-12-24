@@ -34,3 +34,4 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | An exam's slip on the following page was kept under the wrong page | |
 | A copy of one's data left out the chosen tafsir and a single bookmark from the first version, and restoring could hide that bookmark | tested |
 | iPhone: the privacy page had no way back; an outside link might have brought up "No internet" (the second was never seen, only read in the code) | |
+| Arabic: the small and the large letter stood at the wrong ends of the text size slider (found in the store pictures, not by the reviewer) | |

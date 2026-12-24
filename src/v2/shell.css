@@ -4093,7 +4093,7 @@ html.is-native [data-native] {
  * Arabic turns the whole layout round (words.ts sets html[dir]). What runs with time or is a page of the Mushaf keeps
  * its own way: Apple leaves playback controls and scrubbers as they are too.
  */
-html[dir='rtl'] :is(.pl-scrub, .pl-times, .pl-controls, .gr, .rg-ends, .rg-num, .roll, .hs-secs, .rd-print:not([dir])) {
+html[dir='rtl'] :is(.pl-scrub, .pl-times, .pl-controls, .gr-row, .rg-ends, .rg-num, .roll, .hs-secs, .rd-print:not([dir])) {
   direction: ltr;
 }
 /* The name once: in Arabic the line itself is what this one repeats. */
