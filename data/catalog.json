@@ -11394,7 +11394,7 @@
    "note": "ما زال قيد التسجيل — تُضاف السور الجديدة تلقائيًا.",
    "source": "https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/{surah}.mp3",
    "photo": "imam-shamsan.webp",
-   "released": 62,
+   "released": 69,
    "total": 114,
    "surahs": [
     {
@@ -11685,6 +11685,13 @@
      "verified": true
     },
     {
+     "surah": 75,
+     "url": "https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/075.mp3",
+     "fallbackUrl": null,
+     "bytes": 4264804,
+     "verified": true
+    },
+    {
      "surah": 76,
      "url": "https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/076.mp3",
      "fallbackUrl": null,
@@ -11706,10 +11713,38 @@
      "verified": true
     },
     {
+     "surah": 85,
+     "url": "https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/085.mp3",
+     "fallbackUrl": null,
+     "bytes": 2828581,
+     "verified": true
+    },
+    {
+     "surah": 86,
+     "url": "https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/086.mp3",
+     "fallbackUrl": null,
+     "bytes": 1792149,
+     "verified": true
+    },
+    {
+     "surah": 93,
+     "url": "https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/093.mp3",
+     "fallbackUrl": null,
+     "bytes": 3233612,
+     "verified": true
+    },
+    {
      "surah": 94,
      "url": "https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/094.mp3",
      "fallbackUrl": null,
      "bytes": 2006906,
+     "verified": true
+    },
+    {
+     "surah": 95,
+     "url": "https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/095.mp3",
+     "fallbackUrl": null,
+     "bytes": 2820875,
      "verified": true
     },
     {
@@ -11738,6 +11773,20 @@
      "url": "https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/099.mp3",
      "fallbackUrl": null,
      "bytes": 2252461,
+     "verified": true
+    },
+    {
+     "surah": 100,
+     "url": "https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/100.mp3",
+     "fallbackUrl": null,
+     "bytes": 1455130,
+     "verified": true
+    },
+    {
+     "surah": 101,
+     "url": "https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/101.mp3",
+     "fallbackUrl": null,
+     "bytes": 2673552,
      "verified": true
     },
     {
@@ -15090,7 +15139,7 @@
    "mushafEn": "Murattal mushaf — King Fahd Glorious Qur'an Printing Complex",
    "source": "https://mushaf-audio.mushaftarteel.workers.dev/ay/{surah}.mp3",
    "photo": "imam-ayyub.webp",
-   "released": 110,
+   "released": 114,
    "total": 114,
    "surahs": [
     {
@@ -15304,6 +15353,20 @@
      "verified": true
     },
     {
+     "surah": 31,
+     "url": "https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/031.mp3",
+     "fallbackUrl": null,
+     "bytes": 9292103,
+     "verified": true
+    },
+    {
+     "surah": 32,
+     "url": "https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/032.mp3",
+     "fallbackUrl": null,
+     "bytes": 8031333,
+     "verified": true
+    },
+    {
      "surah": 33,
      "url": "https://mushaf-audio.mushaftarteel.workers.dev/ay/33.mp3",
      "fallbackUrl": null,
@@ -15437,10 +15500,24 @@
      "verified": true
     },
     {
+     "surah": 52,
+     "url": "https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/052.mp3",
+     "fallbackUrl": null,
+     "bytes": 6440158,
+     "verified": true
+    },
+    {
      "surah": 53,
      "url": "https://mushaf-audio.mushaftarteel.workers.dev/ay/53.mp3",
      "fallbackUrl": null,
      "bytes": 5427779,
+     "verified": true
+    },
+    {
+     "surah": 54,
+     "url": "https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/054.mp3",
+     "fallbackUrl": null,
+     "bytes": 6410694,
      "verified": true
     },
     {
@@ -24806,7 +24883,7 @@
    "mushafEn": "Murattal mushaf",
    "source": "https://download.quranicaudio.com/quran/ahmed_ibn_3ali_al-3ajamy/{surah}.mp3",
    "photo": "ajmy.webp",
-   "released": 112,
+   "released": 114,
    "total": 114,
    "surahs": [
     {
@@ -25286,6 +25363,20 @@
      "verified": true
     },
     {
+     "surah": 69,
+     "url": "https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/069.mp3",
+     "fallbackUrl": null,
+     "bytes": 9913972,
+     "verified": true
+    },
+    {
+     "surah": 70,
+     "url": "https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/070.mp3",
+     "fallbackUrl": null,
+     "bytes": 8541498,
+     "verified": true
+    },
+    {
      "surah": 71,
      "url": "https://download.quranicaudio.com/quran/ahmed_ibn_3ali_al-3ajamy/071.mp3",
      "fallbackUrl": null,
@@ -25604,7 +25695,7 @@
    "mushafEn": "Murattal mushaf",
    "source": "https://cdn.mp3quran.net/audio/nasser-qatami/r1/{surah}.mp3",
    "photo": "qatami.webp",
-   "released": 111,
+   "released": 112,
    "total": 114,
    "surahs": [
     {
@@ -26158,6 +26249,13 @@
      "url": "https://cdn.mp3quran.net/audio/nasser-qatami/r1/079.mp3",
      "fallbackUrl": null,
      "bytes": 4397530,
+     "verified": true
+    },
+    {
+     "surah": 80,
+     "url": "https://cdn.mp3quran.net/audio/nasser-qatami/r1/080.mp3",
+     "fallbackUrl": null,
+     "bytes": 4523331,
      "verified": true
     },
     {
@@ -29645,7 +29743,7 @@
    "mushafEn": "Murattal mushaf",
    "source": "https://download.quranicaudio.com/quran/raad_mohammad_al_kurdi/mp3/{surah}.mp3",
    "photo": "raad-kurdi.webp",
-   "released": 113,
+   "released": 114,
    "total": 114,
    "surahs": [
     {
@@ -29863,6 +29961,13 @@
      "url": "https://download.quranicaudio.com/quran/raad_mohammad_al_kurdi/mp3/031.mp3",
      "fallbackUrl": null,
      "bytes": 9409383,
+     "verified": true
+    },
+    {
+     "surah": 32,
+     "url": "https://cdn.mp3quran.net/audio/raad-kurdi/r1/032.mp3",
+     "fallbackUrl": null,
+     "bytes": 9334562,
      "verified": true
     },
     {
@@ -33698,7 +33803,7 @@
    "mushafEn": "Murattal mushaf",
    "source": "https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/{surah}.mp3",
    "photo": "zahrani.webp",
-   "released": 112,
+   "released": 113,
    "total": 114,
    "surahs": [
     {
@@ -34210,6 +34315,13 @@
      "url": "https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/074.mp3",
      "fallbackUrl": null,
      "bytes": 5781398,
+     "verified": true
+    },
+    {
+     "surah": 75,
+     "url": "https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/075.mp3",
+     "fallbackUrl": null,
+     "bytes": 6078564,
      "verified": true
     },
     {

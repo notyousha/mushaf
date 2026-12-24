@@ -595,6 +595,14 @@ const SOURCES = {
     mushafEn: "Murattal mushaf — King Fahd Glorious Qur'an Printing Complex",
     partialOk: true,
     photo: 'imam-ayyub.webp',
+    // Heard whole, 23 December 2026 (scripts/align/heard.py: the recording transcribed and matched to the text): 97 to 99%.
+    urls: {
+      31: 'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/031.mp3',
+      32: 'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/032.mp3',
+      52: 'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/052.mp3',
+      54: 'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/054.mp3',
+    },
+    identityConfirmed: [31, 32, 52, 54],
   },
   /*
    * Abdullah Muhammad Ghilan — not عبدالبديع غيلان, who is a different man
@@ -858,6 +866,9 @@ const SOURCES = {
     // Its files are spread over a range of encodes and some are demonstrably
     // a different take; the length check keeps only what fits.
     partialOk: true,
+    // Heard whole, 23 December 2026 (scripts/align/heard.py: the recording transcribed and matched to the text): all but
+    // the Basmala, which that model hardly hears in any recording. 47 is not here: its ayah 11 was not heard.
+    identityConfirmed: [75, 85, 86, 93, 95, 100, 101],
   },
   /*
    * November 2026 additions. No portrait where the roster has none: the card
@@ -997,7 +1008,13 @@ const SOURCES = {
     mushafEn: 'Murattal mushaf',
     // 63 reads slow but is al-Munafiqun: everyayah's per-ayah Ajmy set sums to 351 s against
     // this file's 354 s (the same 1.01 ratio as 64).
-    identityConfirmed: [63],
+    // Heard whole, 23 December 2026 (scripts/align/heard.py: the recording transcribed and matched to the text): 69 and 70 at 98%; he
+    // repeats ayahs in both, which is why they are long.
+    urls: {
+      69: 'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/069.mp3',
+      70: 'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/070.mp3',
+    },
+    identityConfirmed: [63, 69, 70],
   },
   'qatami': {
     route: 'xqt',
@@ -1010,7 +1027,9 @@ const SOURCES = {
     mushafEn: 'Murattal mushaf',
     // 82 and 89 read long in both of his recordings (everyayah's per-ayah set is long on them too)
     // and the files carry those surahs' titles.
-    identityConfirmed: [82, 89],
+    // Heard whole, 23 December 2026 (scripts/align/heard.py: the recording transcribed and matched to the text): 80 at 97%, an ayah
+    // repeated. Not 99, which holds another surah too, nor 101.
+    identityConfirmed: [80, 82, 89],
   },
   'jileel': {
     route: 'xjl',
@@ -1066,6 +1085,11 @@ const SOURCES = {
     fullName: 'الشيخ رعد محمد الكردي',
     mushaf: 'المصحف المرتل',
     mushafEn: 'Murattal mushaf',
+    // Heard whole, 23 December 2026 (scripts/align/heard.py: the recording transcribed and matched to the text): 97%.
+    urls: {
+      32: 'https://cdn.mp3quran.net/audio/raad-kurdi/r1/032.mp3',
+    },
+    identityConfirmed: [32],
   },
   qurashi: {
     route: 'xyq',
@@ -1116,6 +1140,9 @@ const SOURCES = {
     mushaf: 'المصحف المرتل',
     mushafEn: 'Murattal mushaf',
     photo: 'zahrani.webp',
+    // Heard whole, 23 December 2026 (scripts/align/heard.py: the recording transcribed and matched to the text): 75 at 96%, an ayah
+    // repeated. Not 69: a long stretch in it is not its text.
+    identityConfirmed: [75],
   },
   'idrees-abkar': {
     route: 'xia',
