@@ -86,9 +86,8 @@ export async function commitChunk(m: Manifest, buf: ArrayBuffer): Promise<Manife
     updatedAt: Date.now(),
   }
   const tx = db.transaction(['chunks', 'downloads'], 'readwrite')
-  void tx.objectStore('chunks').put({ buf }, chunkKey(m.key, index))
-  void tx.objectStore('downloads').put(next, m.key)
-  await tx.done
+  // All three together: on a full device each of them fails, and one left alone was an uncaught error.
+  await Promise.all([tx.objectStore('chunks').put({ buf }, chunkKey(m.key, index)), tx.objectStore('downloads').put(next, m.key), tx.done])
   return next
 }
 

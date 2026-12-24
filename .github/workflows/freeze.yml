@@ -48,6 +48,7 @@ jobs:
           WAYS: ${{ inputs.ways }}
           PRESS_ONLY: ${{ inputs.press }}
           PRESS_WAY: ${{ inputs.way }}
-          DEBUG: ${{ inputs.device == 'safari' && 'pw:browser' || '' }}
+          ENGINE: ${{ inputs.device == 'safari' && 'webkit' || '' }}
+          DEBUG: ${{ inputs.device == 'safari' && inputs.press && 'pw:browser' || '' }}
           PRESS_ON: ${{ inputs.device || matrix.copy > 3 && 'tablet' || 'computer' }}
         run: sudo sysctl -w kernel.core_pattern=/dev/null && ulimit -c 0 && mkdir -p press && node scripts/${{ inputs.press && 'press' || 'crash' }}.mjs

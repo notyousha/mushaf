@@ -4,10 +4,12 @@
 // Some machines do it all the time and some never, so every run goes through all the ways on its own machine, twice.
 //   node scripts/crash.mjs [seconds for each way]
 import { settled } from './lib/settled.mjs'
-import { chromium } from 'playwright'
+import { chromium, webkit } from 'playwright'
 import { spawn } from 'node:child_process'
 import { cpus, totalmem } from 'node:os'
 
+// ENGINE=webkit for Safari's engine.
+const safari = process.env.ENGINE === 'webkit'
 const EACH = Number(process.argv[2] || 60) * 1000
 const WAYS = (process.env.WAYS || 'all,direct,slow,quick,hasty').split(',')
 let way = 'all'
@@ -18,8 +20,8 @@ const to = (page, h, ms) => page.evaluate((h) => (location.hash = h), h).then(()
 let dead = false
 async function open() {
   dead = false
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
-  if (way === WAYS[0]) console.log('CHROMIUM', browser.version())
+  const browser = await (safari ? webkit : chromium).launch(safari ? {} : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] })
+  if (way === WAYS[0]) console.log(safari ? 'WEBKIT' : 'CHROMIUM', browser.version())
   const ctx = await browser.newContext({ storageState: settled, viewport: /^(tabs|listen)/.test(way) ? { width: 1280, height: 800 } : { width: 820, height: 1180 }, hasTouch: true, serviceWorkers: 'block' })
   await ctx.addInitScript((way) => {
     if (way.endsWith('still')) delete Document.prototype.startViewTransition
@@ -33,7 +35,7 @@ async function open() {
   const page = await ctx.newPage()
   page.setDefaultTimeout(4000)
   page.on('crash', () => (dead = true))
-  const cdp = await ctx.newCDPSession(page)
+  const cdp = safari ? null : await ctx.newCDPSession(page)
   await page.goto('http://localhost:4174/mushaf-preview/#/2')
   await page.evaluate((l) => localStorage.setItem('mushaf-preview:v2-lang', l), way === 'english' ? 'en' : 'ar')
   await page.reload()
@@ -85,7 +87,7 @@ for (const w of [...WAYS, ...WAYS]) {
       if (way !== 'direct') { step = 'me'; await to(page, '#/2/me', way === 'slow' ? 1500 : way === 'quick' ? 460 : 500) }
       step = 'studio again'; if (way === 'quick') for (const h of ['#/2/search', '#/2/library/makkah']) await to(page, h, 440)
       await to(page, '#/2/library/studio', 1300)
-      step = 'clean-up'; await cdp.send('HeapProfiler.collectGarbage'); await wait(300)
+      step = 'clean-up'; await cdp?.send('HeapProfiler.collectGarbage'); await wait(300)
       return true
     })().catch(() => false), wait(25_000).then(() => false)])
     rounds++
