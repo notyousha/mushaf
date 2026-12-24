@@ -40,8 +40,8 @@ export function restAt(now: number, want: number) {
 /**
  * Two fingers on the page do what the Text Size bar does: apart for larger ayahs, together for smaller ones and at last the
  * printed page. While the fingers are down the page is only stretched, which costs no layout: setting it anew at each size on
- * the way held the fingers up. It is set once, on letting go, and the two melt into each other. The word between the fingers
- * stays there. `begin`: whatever one finger had started is off.
+ * the way held the fingers up. It is set once, on letting go, and every word flies from where it stood to its new place. The word
+ * between the fingers stays there. `begin`: whatever one finger had started is off.
  */
 export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void) {
   const off = useRef(begin)
@@ -54,22 +54,54 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
     let held: EventTarget[] = []
     /** The word between the fingers as they came down, and the height it stays at to the end. */
     let word: { k: string; y: number } | null = null
-    /** The page as it was before letting go, melting away. */
-    let ghost: HTMLElement | null = null
     let want = 0
-    let rest = 0
-    let melt: Animation[] = []
+    let glide: Animation | null = null
+    let flights: Animation[] = []
     const calm = matchMedia('(prefers-reduced-motion: reduce)')
     const stretch = () => {
       if (!calm.matches) el.style.transform = `scale(${want / sizeOf(readerNow())})`
     }
     const still = () => {
-      clearTimeout(rest)
-      melt.forEach((a) => a.cancel())
-      melt = []
-      ghost?.remove()
-      ghost = null
+      glide?.cancel()
+      glide = null
       Object.assign(el.style, { transform: '', willChange: '', transformOrigin: '' })
+    }
+    /** Every word on the screen: its middle and its width. */
+    const places = () => {
+      const view = el.getBoundingClientRect()
+      const at = new Map<string, { x: number; y: number; w: number }>()
+      for (const w of el.querySelectorAll<HTMLElement>('[data-k]')) {
+        const b = w.getBoundingClientRect()
+        if (b.width && b.bottom > view.top && b.top < view.bottom && b.right > view.left && b.left < view.right) at.set(w.dataset.k!, { x: b.left + b.width / 2, y: middle(b), w: b.width })
+      }
+      return at
+    }
+    /** What stands between the words (ayah numbers, names, translations), where it is on the screen. */
+    const others = (box: Element, view: DOMRect, into: Element[] = []) => {
+      for (const c of box.children) {
+        const b = c.getBoundingClientRect()
+        if (c.hasAttribute('data-k') || b.bottom < view.top || b.top > view.bottom) continue
+        if (c.querySelector('[data-k]')) others(c, view, into)
+        else into.push(c)
+      }
+      return into
+    }
+    /** The words fly from where they stood; what was not there before appears. Only where from is said: a word hidden in Hifz stays hidden. */
+    const fly = (was: ReturnType<typeof places>) => {
+      const moves: [Element, Keyframe][] = []
+      const now = places()
+      const view = el.getBoundingClientRect()
+      for (const w of el.querySelectorAll<HTMLElement>('[data-k]')) {
+        const from = was.get(w.dataset.k!)
+        if (!from) {
+          if (now.has(w.dataset.k!)) moves.push([w, { opacity: 0 }])
+          continue
+        }
+        const b = w.getBoundingClientRect()
+        if (b.width) moves.push([w, { transform: `translate(${from.x - b.left - b.width / 2}px, ${from.y - middle(b)}px) scale(${from.w / b.width})` }])
+      }
+      for (const o of others(el, view)) moves.push([o, { opacity: 0 }])
+      flights = moves.map(([w, k]) => w.animate([{ ...k, offset: 0 }], { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }))
     }
     const find = (x: number, y: number) => {
       // The space between two lines belongs to no word: the nearest one, up or down.
@@ -87,30 +119,13 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       // The reader chose this place: TranslationView holds its page's top only until then.
       el.dispatchEvent(new Event('touchmove'))
     }
-    /** A picture of the page as it stands, over it. Only what is on the screen: the pages above and below keep their height. */
-    const leave = () => {
-      const box = el.cloneNode(true) as HTMLElement
-      const view = el.getBoundingClientRect()
-      const copies = box.querySelectorAll<HTMLElement>('.tv-page')
-      el.querySelectorAll('.tv-page').forEach((p, i) => {
-        const r = p.getBoundingClientRect()
-        if (r.bottom > view.top && r.top < view.bottom) return
-        copies[i].replaceChildren()
-        Object.assign(copies[i].style, { height: `${(p as HTMLElement).offsetHeight}px`, boxSizing: 'border-box' })
-      })
-      box.querySelectorAll('[data-k]').forEach((w) => w.removeAttribute('data-k'))
-      box.setAttribute('aria-hidden', 'true')
-      Object.assign(box.style, { position: 'absolute', margin: '0', left: `${el.offsetLeft}px`, top: `${el.offsetTop}px`, width: `${el.offsetWidth}px`, height: `${el.offsetHeight}px`, pointerEvents: 'none' })
-      el.parentElement!.append(box)
-      box.scrollTop = el.scrollTop
-      return box
-    }
-    /** Let go: the page is set once in the size nearest, and glides there while the old one melts into it. */
+    /** Let go: the page is set once, in the nearest size. */
     const settle = () => {
       const old = sizeOf(readerNow())
       const size = restAt(old, want)
       const moves = !calm.matches && 'animate' in el
-      if (moves && size !== old) ghost = leave()
+      const was = moves && size !== old ? places() : null
+      if (was) flights.forEach((a) => a.cancel())
       el.style.transform = ''
       if (size !== old) {
         let p = readerNow()
@@ -123,18 +138,13 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
         if (p.view === 'page') el.scrollTop = 0
         else stay()
       }
-      if (!moves) return still()
-      const glide = { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' as const }
-      melt = [el.animate({ transform: [`scale(${want / size})`, 'scale(1)'] }, glide)]
-      if (ghost) {
-        ghost.style.transform = ''
-        melt.push(
-          ghost.animate({ transform: [`scale(${want / old})`, `scale(${size / old})`] }, glide),
-          ghost.animate({ opacity: [1, 0] }, { duration: 220, easing: 'ease-out', fill: 'both' }),
-          el.animate({ opacity: [0, 1] }, { duration: 220, easing: 'ease-out' }),
-        )
-      }
-      rest = window.setTimeout(still, 340)
+      if (was) {
+        still()
+        fly(was)
+      } else if (moves) {
+        glide = el.animate({ transform: [`scale(${want / size})`, 'scale(1)'] }, { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+        glide.onfinish = still
+      } else still()
     }
     const move = (e: Event) => {
       const t = (e as TouchEvent).touches

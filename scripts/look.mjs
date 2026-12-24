@@ -393,7 +393,7 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
   const [x, y] = [195, 400]
   const pinch = async (from, to, what, held) => {
     const at = (g) => [{ x: x - g / 2, y, id: 0 }, { x: x + g / 2, y: y + 2, id: 1 }]
-    const word = () => page.evaluate(([x, y]) => { const e = [0, 14, -14, 28, -28].map((d) => document.elementFromPoint(x, y + d)?.closest('[data-k]')).find(Boolean); return e && [e.dataset.k, Math.round(e.getBoundingClientRect().top)] }, [x, y])
+    const word = () => page.evaluate(([x, y]) => { const e = [0, 14, -14, 28, -28].map((d) => document.elementFromPoint(x, y + d)?.closest('[data-k]')).find(Boolean); if (!e) return null; const b = e.getBoundingClientRect(); return [e.dataset.k, Math.round(b.top + b.height / 2)] }, [x, y])
     const was = await word()
     // The size of the letters as seen in every frame: the largest jump between two, and the longest frame.
     await page.evaluate(() => {
@@ -414,8 +414,11 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
       await wait(16)
     }
     if (held) await shot(`${what}, fingers down`)
+    const kept = await word()
     await page.evaluate(() => (window.lifted = performance.now()))
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    const flying = await page.evaluate(() => document.querySelector('.rd-page').getAnimations({ subtree: true }).filter((a) => a.effect.getKeyframes().some((k) => /translate/.test(k.transform))).length)
+    if (held) for (let i = 0; i < 3; i++) await shot(`${what}, let go ${i}`)
     await wait(1500)
     await shot(what)
     const now = await page.evaluate((k) => ({
@@ -427,9 +430,10 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
       window.sizing = false
       const s = window.sizes
       const jump = Math.max(...s.slice(1).map((x, i) => Math.abs(x[1] / s[i][1] - 1)))
-      return `${s.length} frames, largest jump ${(jump * 100).toFixed(1)}%, longest frame ${['fingers down', 'let go'].map((k, up) => `${k} ${Math.round(Math.max(0, ...s.slice(1).map((x, i) => (+(x[0] > window.lifted) === up ? x[0] - s[i][0] : 0))))}`).join(', ')} ms, card open ${!![...document.querySelectorAll('[role=dialog]')].find((e) => e.getBoundingClientRect().height)}, pages left over ${document.querySelectorAll('.rd-page').length - 1}`
+      return `${s.length} frames, largest jump ${(jump * 100).toFixed(1)}%, longest frame ${['fingers down', 'let go'].map((k, up) => `${k} ${Math.round(Math.max(0, ...s.slice(1).map((x, i) => (+(x[0] > window.lifted) === up ? x[0] - s[i][0] : 0))))}`).join(', ')} ms, card open ${!![...document.querySelectorAll('[role=dialog]')].find((e) => e.getBoundingClientRect().height)}, words still flying ${document.querySelector('.rd-page').getAnimations({ subtree: true }).filter((a) => a.effect.getKeyframes().some((k) => /translate/.test(k.transform))).length}, pages left over ${document.querySelectorAll('.rd-page').length - 1}`
     })
-    console.log('LOOK pinch', what, smooth, '|', 'word', JSON.stringify(was), JSON.stringify(now))
+    const end = kept && await page.evaluate((k) => { const b = document.querySelector(`.rd-page [data-k="${k}"]`)?.getBoundingClientRect(); return b && Math.round(b.top + b.height / 2) }, kept[0])
+    console.log('LOOK pinch', what, smooth, `flew ${flying}, word at lift ${kept}, after ${end}`, '|', 'word', JSON.stringify(was), JSON.stringify(now))
   }
   await pinch(80, 130, 'a little apart')
   await pinch(60, 300, 'far apart')

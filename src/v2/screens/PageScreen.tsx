@@ -580,6 +580,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     lastTap.current = null
     paging.cancel()
     setZoom(null)
+    // The printed page at hand, so its words are there to fly to.
+    if (qfEd && qfN) void readyQf(qfEd, qfN).catch(() => {})
   })
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
