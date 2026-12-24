@@ -10,6 +10,44 @@ final class Taps: XCTestCase {
         var name: String { "\(label.isEmpty ? "(no name)" : label.prefix(60).replacingOccurrences(of: "\n", with: " ")) @\(x),\(y) \(w)x\(h)" }
     }
 
+    /// Out to another app and back, as a reader does all day: the page must still follow the tab bar.
+    @MainActor
+    func testAway() throws {
+        continueAfterFailure = true
+        let env = ProcessInfo.processInfo.environment
+        guard let routes = env["AWAY"], !routes.isEmpty else { return }
+        let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
+        let app = XCUIApplication()
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        func picture(_ name: String) {
+            try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.5)?.write(to: out.appendingPathComponent(name + ".jpg"))
+        }
+        /// Whether the web page shows its own words for a tab within ten seconds.
+        func follows(_ tab: String, _ word: String) -> Bool {
+            app.tabBars.buttons[tab].firstMatch.tap()
+            return app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", word)).firstMatch.waitForExistence(timeout: 10)
+        }
+        for route in routes.split(separator: " ").map(String.init) {
+            let short = route.replacingOccurrences(of: "/", with: "_")
+            for way in ["home", "safari"] {
+                app.terminate()
+                app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": env["PAST"] ?? ""]
+                app.launch()
+                Thread.sleep(forTimeInterval: 14)
+                if way == "home" { XCUIDevice.shared.press(.home) } else { safari.launch() }
+                Thread.sleep(forTimeInterval: 6)
+                app.activate()
+                Thread.sleep(forTimeInterval: 2)
+                picture("away\(short)-\(way)-0")
+                let me = follows("Me", "Your progress")
+                picture("away\(short)-\(way)-1")
+                let listen = follows("Listen", "Listen")
+                picture("away\(short)-\(way)-2")
+                print("TAP \(me && listen ? "ALIVE" : "FROZEN") \(route) back from \(way): Me \(me), Listen \(listen)")
+            }
+        }
+    }
+
     @MainActor
     func testEveryButton() throws {
         continueAfterFailure = true

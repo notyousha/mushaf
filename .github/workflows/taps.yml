@@ -50,6 +50,7 @@ jobs:
       matrix:
         include:
           - { part: first, look: light, welcome: 1, screens: '/ /me /settings' }
+          - { part: away, look: light, welcome: 0, screens: '', away: '/ /live/makkah /library/studio /salah' }
           - { part: reader, look: light, welcome: 0, screens: '/mushaf/50 /recite/50 /hifz/50 /mushaf/604' }
           - { part: listen, look: dark, welcome: 0, screens: '/library/studio /library/makkah /player /surah/67 /person/sudais /search' }
           - { part: rest, look: dark, welcome: 1, screens: '/ /mushaf/2 /salah /live/makkah /mistakes /challenge' }
@@ -60,6 +61,7 @@ jobs:
       - name: Tap
         env:
           TEST_RUNNER_SCREENS: ${{ matrix.screens }}
+          TEST_RUNNER_AWAY: ${{ matrix.away }}
           TEST_RUNNER_WELCOME: ${{ matrix.welcome }}
           TEST_RUNNER_SECONDS: 2100
           TEST_RUNNER_PAST: "for (const k of ['v2-welcome','v2-hifz-beta-seen']) localStorage.setItem('mushaf-preview:'+k,'1')"
@@ -74,9 +76,9 @@ jobs:
           xcrun simctl install "$U" Products/Debug-iphonesimulator/AlMauiza.app
           xcrun simctl privacy "$U" grant microphone com.almauiza.quran
           export TEST_RUNNER_OUT="$PWD/sim"
-          xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" 2>&1 | tee sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
+          xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/${{ matrix.away && 'testAway' || 'testEveryButton' }} 2>&1 | tee sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
           ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "webcontent\|AlMauiza" | sed 's/^/CRASHLOG /' || true
-          grep -q "^TAP screen" sim/xcode.txt
+          grep -qE "^TAP (screen|ALIVE|FROZEN)" sim/xcode.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'taps-${{ matrix.part }}', path: sim/, retention-days: 7 }
