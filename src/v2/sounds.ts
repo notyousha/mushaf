@@ -116,7 +116,7 @@ export function openingSound(began: number, tapped = false) {
 }
 
 /** From a tap: lets later sounds play without one (the mistake sound comes while the reader's hands are still). */
-export const unlockSounds = () => void context()?.resume().catch(() => {})
+export const unlockSounds = () => void (soundsOn() ? context() : null)?.resume().catch(() => {})
 
 /** A recitation is starting: nothing of ours sounds over it. */
 export function hushSounds() {

@@ -61,7 +61,7 @@ async function fresh() {
   ctx = await browser.newContext({ storageState: settled, viewport: { width: on.w, height: on.h }, colorScheme: on.scheme, hasTouch: on.touch, serviceWorkers: 'block' })
   await ctx.addInitScript((way) => {
     if (way === 'still') delete Document.prototype.startViewTransition
-    if (way === 'quiet') try { localStorage.setItem('mushaf-preview:v2-sounds', 'off') } catch { /* a frame of another site */ }
+    if (way === 'quiet') delete window.AudioContext
     if (way === 'nogl') {
       const get = HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : get.call(this, k, ...a) }
