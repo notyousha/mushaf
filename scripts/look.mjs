@@ -196,6 +196,13 @@ for (const [who, w, h, scheme] of [['mark-dark', 393, 852, 'dark'], ['mark-light
     await wait(7000)
     await shot('studio')
     await under('studio')
+    for (const id of ['sudais', 'hudhaify']) {
+      await go(`#/2/imam/${id}`)
+      await wait(1500)
+      await shot(`imam-${id}`)
+    }
+    await go('#/2')
+    await wait(4000)
     await page.click('.hs-toggle > button:nth-of-type(1)')
     await wait(7000)
     await under('mark')

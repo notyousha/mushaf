@@ -1107,23 +1107,26 @@ html[data-v2-theme='light'] .hs-name {
   opacity: 0.8;
   mask-image: linear-gradient(#000 45%, transparent 80%);
 }
+.hs-sky[data-sky='studio'] {
+  background: linear-gradient(color-mix(in oklab, var(--glow) 16%, var(--ground)), color-mix(in oklab, var(--glow) 36%, var(--ground)) 62%, transparent);
+}
 .hs-sky[data-sky='dawn'] {
-  background: linear-gradient(#16233a, #57401f 62%, transparent);
+  background: linear-gradient(#16233a, color-mix(in oklab, var(--glow) 46%, #0a0c10) 62%, transparent);
 }
 .hs-sky[data-sky='day'] {
-  background: linear-gradient(#143444, #14302f 60%, transparent);
+  background: linear-gradient(#143444, color-mix(in oklab, var(--glow) 38%, #0a0c10) 60%, transparent);
 }
 .hs-sky[data-sky='dusk'] {
-  background: linear-gradient(#1b1f40, #54301f 62%, transparent);
+  background: linear-gradient(#1b1f40, color-mix(in oklab, var(--glow) 46%, #0a0c10) 62%, transparent);
 }
 html[data-v2-theme='light'] .hs-sky[data-sky='dawn'] {
-  background: linear-gradient(#e6e3e4, #fbdfae 62%, transparent);
+  background: linear-gradient(#e6e3e4, color-mix(in oklab, var(--glow) 40%, var(--ground)) 62%, transparent);
 }
 html[data-v2-theme='light'] .hs-sky[data-sky='day'] {
-  background: linear-gradient(#d5e5ea, #f0efe2 60%, transparent);
+  background: linear-gradient(#d5e5ea, color-mix(in oklab, var(--glow) 26%, var(--ground)) 60%, transparent);
 }
 html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
-  background: linear-gradient(#dfd9e6, #f8d5b4 62%, transparent);
+  background: linear-gradient(#dfd9e6, color-mix(in oklab, var(--glow) 40%, var(--ground)) 62%, transparent);
 }
 .hs-secs {
   color: var(--tint);
@@ -1539,6 +1542,7 @@ button.hs-hear .hs-hear-text {
   grid-column: 1 / -1;
   grid-row: span 2;
   padding: 20px;
+  background: linear-gradient(20deg, color-mix(in oklab, var(--glow) 38%, var(--raise)), var(--raise) 62%);
 }
 .hs-latest b {
   max-width: 11em;

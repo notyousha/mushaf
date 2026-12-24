@@ -174,7 +174,7 @@ export function Sanctuary({
   return (
     <div className={`hr hs${rise ? ' hs-rise' : ''}`} data-city={isMark ? 'mk' : world} data-mark={isMark ? '' : undefined} style={{ '--dir': 1 } as CSSProperties}>
       <section className="hs-stage hr-hero-scene" aria-label={isMark ? 'Al Mau\'iza' : isStudio ? 'Studio recordings' : `${CITY_NAME[city]} now`} {...drag}>
-        {!isStudio && !isMark && <span className="hs-sky" data-sky={sky} aria-hidden="true" />}
+        {!isMark && <span className="hs-sky" data-sky={isStudio ? 'studio' : sky} aria-hidden="true" />}
         <HaramainScene
           world={shown}
           finished={finished}
