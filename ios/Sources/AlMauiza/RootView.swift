@@ -8,14 +8,42 @@ struct RootView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            WebContainer(webView: model.webView).ignoresSafeArea()
+            Tabs(model: model).ignoresSafeArea()
             IslandContainer(view: model.islands.overlay).ignoresSafeArea()
-            Chrome(model: model)
             if model.unreachable { Unreachable(again: model.open) }
         }
+        .sheet(item: $model.note, onDismiss: { model.tell("sheet") }) { NoteSheet(note: $0) }
         .tint(Color.mauizaGold)
         .preferredColorScheme(model.look)
         .environment(\.layoutDirection, model.arabic ? .rightToLeft : .leftToRight)
+    }
+}
+
+/// A note in Apple's own sheet, which is Liquid Glass at this height: nothing is drawn behind it here.
+private struct NoteSheet: View {
+    let note: Note
+    @Environment(\.dismiss) private var dismiss
+    @State private var height: CGFloat = 300
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top) {
+                Text(note.title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 12)
+                Button { dismiss() } label: { Image(systemName: "xmark").frame(width: 28, height: 28) }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .accessibilityLabel(note.button)
+            }
+            ForEach(note.lines, id: \.self) { Text($0).font(.body).foregroundStyle(.secondary) }
+            Button { dismiss() } label: { Text(note.button).font(.headline).frame(maxWidth: .infinity, minHeight: 36) }
+                .buttonStyle(.glassProminent)
+                .padding(.top, 8)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(24)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        .presentationDetents([.height(height)])
     }
 }
 
@@ -36,66 +64,96 @@ private struct Unreachable: View {
     }
 }
 
-/// The tab bar is Apple's own (UITabBar), with its lens that slides and can be dragged. When a recitation plays it has
-/// a bar above; scrolled down, the two draw together into one line, as in Apple Music, and the first button opens them.
-private struct Chrome: View {
+/// Apple's own tab bar controller: its lens slides and can be dragged from tab to tab, and scrolled down the bar draws in to
+/// one button with the recitation beside it. Every tab shows the one web view, which goes to whichever is chosen.
+private struct Tabs: UIViewControllerRepresentable {
     @ObservedObject var model: WebModel
-    @Namespace private var glass
 
-    private var tight: Bool { model.tight && model.now != nil }
+    func makeCoordinator() -> Coordinator { Coordinator(model) }
 
-    var body: some View {
-        GlassEffectContainer(spacing: 10) {
-            if tight, let now = model.now {
-                HStack(spacing: 10) {
-                    round(model.selection.symbol + (model.selection == .recite || model.selection == .listen ? "" : ".fill"), model.arabic ? "أظهر الأقسام" : "Show the tabs") { model.tell("tabs") }
-                        .glassEffectID("tabs", in: glass)
-                    NowPlayingBar(now: now, narrow: true, model: model)
-                        .glassEffectID("now", in: glass)
-                    round("magnifyingglass", model.arabic ? "بحث" : "Search") { model.search() }
-                        .glassEffectID("search", in: glass)
-                }
-                .padding(.horizontal, 20)
-            } else {
-                VStack(spacing: 4) {
-                    if let now = model.now {
-                        NowPlayingBar(now: now, narrow: false, model: model)
-                            .glassEffectID("now", in: glass)
-                            .padding(.horizontal, 20)
-                    }
-                    TabBar(selection: model.selection, arabic: model.arabic, onSelect: model.select)
-                        .frame(height: 64)
-                }
-            }
-        }
-        .animation(.smooth(duration: 0.38), value: tight)
-        .animation(.smooth(duration: 0.3), value: model.now == nil)
-        // Sinks below the screen edge on a critically damped spring and rises the same way.
-        .offset(y: model.chromeHidden ? 220 : 0)
-        .allowsHitTesting(!model.chromeHidden)
-        .accessibilityHidden(model.chromeHidden)
-        .animation(.spring(response: 0.42, dampingFraction: 1), value: model.chromeHidden)
-        .sensoryFeedback(.selection, trigger: model.selection)
+    func makeUIViewController(context: Context) -> UITabBarController {
+        let tabs = UITabBarController()
+        tabs.viewControllers = AppTab.allCases.map { WebHolder(web: model.webView, tab: $0) }
+        tabs.delegate = context.coordinator
+        tabs.tabBar.tintColor = .mauizaGold
+        tabs.tabBarMinimizeBehavior = .onScrollDown
+        tabs.isTabBarHidden = true
+        return tabs
     }
 
-    private func round(_ symbol: String, _ label: String, _ act: @escaping () -> Void) -> some View {
-        Button(action: act) {
-            Image(systemName: symbol)
-                .font(.system(size: 20, weight: .medium))
-                .frame(width: 52, height: 52)
-                .contentShape(Circle())
+    func updateUIViewController(_ tabs: UITabBarController, context: Context) {
+        let direction: UITraitEnvironmentLayoutDirection = model.arabic ? .rightToLeft : .leftToRight
+        if tabs.traitOverrides.layoutDirection != direction { tabs.traitOverrides.layoutDirection = direction }
+        for (tab, holder) in zip(AppTab.allCases, tabs.viewControllers ?? []) where holder.tabBarItem.title != tab.title(model.arabic) {
+            holder.tabBarItem.title = tab.title(model.arabic)
         }
-        .buttonStyle(.plain)
-        .glassEffect(.regular.interactive(), in: .circle)
-        .accessibilityLabel(label)
+        let n = AppTab.allCases.firstIndex(of: model.selection) ?? 0
+        if tabs.selectedIndex != n { tabs.selectedIndex = n }
+        context.coordinator.show(in: tabs)
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, UITabBarControllerDelegate {
+        private let model: WebModel
+        private var bar: UIHostingController<NowPlayingBar>?
+
+        init(_ model: WebModel) { self.model = model }
+
+        func tabBarController(_ tabs: UITabBarController, shouldSelect holder: UIViewController) -> Bool {
+            if let tab = (holder as? WebHolder)?.tab { model.select(tab) }
+            return true
+        }
+
+        func show(in tabs: UITabBarController) {
+            let hidden = model.chromeHidden || model.covered
+            // The reader's play button grows out of the bar where it last stood (IslandLayer).
+            if hidden, !tabs.isTabBarHidden, let v = bar?.view, v.window != nil { model.nowFrame = v.convert(v.bounds, to: nil) }
+            if let now = model.now, !hidden {
+                let shown = NowPlayingBar(now: now, model: model)
+                if let bar {
+                    bar.rootView = shown
+                } else {
+                    bar = UIHostingController(rootView: shown)
+                    bar?.view.backgroundColor = .clear
+                }
+                if tabs.bottomAccessory == nil, let v = bar?.view { tabs.setBottomAccessory(UITabAccessory(contentView: v), animated: true) }
+            } else if tabs.bottomAccessory != nil {
+                tabs.setBottomAccessory(nil, animated: true)
+            }
+            if tabs.isTabBarHidden != hidden { tabs.setTabBarHidden(hidden, animated: true) }
+        }
     }
 }
 
-/// What is playing. A tap opens the player.
+/// One tab. It takes the shared web view when it is shown.
+private final class WebHolder: UIViewController {
+    let tab: AppTab
+    private let web: WKWebView
+
+    init(web: WKWebView, tab: AppTab) {
+        self.web = web
+        self.tab = tab
+        super.init(nibName: nil, bundle: nil)
+        tabBarItem = UITabBarItem(title: tab.title(false), image: UIImage(systemName: tab.symbol), selectedImage: UIImage(systemName: tab.symbol + ".fill"))
+        setContentScrollView(web.scrollView)
+    }
+
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        web.frame = view.bounds
+        web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(web)
+    }
+}
+
+/// What is playing, on the glass Apple's tab bar gives it. A tap opens the player.
 private struct NowPlayingBar: View {
     let now: NowPlaying
-    let narrow: Bool
     let model: WebModel
+    /// Beside the drawn-in tab bar there is room for one button only.
+    @State private var narrow = false
 
     var body: some View {
         HStack(spacing: 4) {
@@ -126,49 +184,9 @@ private struct NowPlayingBar: View {
         .buttonStyle(.plain)
         .padding(.leading, 18)
         .padding(.trailing, 8)
-        .frame(height: 52)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: Bool.self) { $0.size.width < 280 } action: { narrow = $0 }
     }
-}
-
-/// Apple's tab bar by itself: the web view behind it changes, not a stack of screens.
-private struct TabBar: UIViewRepresentable {
-    let selection: AppTab
-    let arabic: Bool
-    let onSelect: (AppTab) -> Void
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeUIView(context: Context) -> UITabBar {
-        let bar = UITabBar()
-        bar.items = AppTab.allCases.enumerated().map { n, tab in
-            let item = UITabBarItem(title: tab.title(arabic), image: UIImage(systemName: tab.symbol), tag: n)
-            item.selectedImage = UIImage(systemName: tab.symbol + ".fill")
-            return item
-        }
-        bar.delegate = context.coordinator
-        return bar
-    }
-
-    func updateUIView(_ bar: UITabBar, context: Context) {
-        context.coordinator.onSelect = onSelect
-        bar.semanticContentAttribute = arabic ? .forceRightToLeft : .forceLeftToRight
-        for (item, tab) in zip(bar.items ?? [], AppTab.allCases) where item.title != tab.title(arabic) { item.title = tab.title(arabic) }
-        let n = AppTab.allCases.firstIndex(of: selection) ?? 0
-        if bar.selectedItem?.tag != n { bar.selectedItem = bar.items?[n] }
-    }
-
-    final class Coordinator: NSObject, UITabBarDelegate {
-        var onSelect: (AppTab) -> Void = { _ in }
-        func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) { onSelect(AppTab.allCases[item.tag]) }
-    }
-}
-
-/// Hosts the one shared web view.
-private struct WebContainer: UIViewRepresentable {
-    let webView: WKWebView
-    func makeUIView(context: Context) -> WKWebView { webView }
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
 
 private struct IslandContainer: UIViewRepresentable {

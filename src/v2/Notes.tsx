@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { nativeSheet } from '../native/shell'
 import { BUILD } from '../pwa'
 import { lsKey, lsPut } from '../storage/ns'
 import { Sheet } from './Sheet'
@@ -9,16 +10,31 @@ const SEEN = lsKey('v2-hifz-beta-seen')
 /** Once, the first time Hifz is opened: it is still being tested. */
 export function HifzBeta() {
   const [open, setOpen] = useState(() => !localStorage.getItem(SEEN))
-  if (!open) return null
   const done = () => {
     lsPut(SEEN, '1')
     setOpen(false)
   }
+  const title = t('Memorise is in beta')
+  const lines = [
+    t('The words are hidden and the app listens as you recite from memory, on this device.'),
+    t('It can miss a mistake, or mark a word you read well. Keep reciting to a teacher too.'),
+  ]
+  const [native, setNative] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    setNative(nativeSheet({ title, lines, button: t('I understand') }))
+    addEventListener('native-sheet', done)
+    return () => removeEventListener('native-sheet', done)
+  }, [open])
+  if (!open || native) return null
   return (
-    <Sheet label={t('Memorise is in beta')} onClose={done} done={t('I understand')}>
-      <h2 className="h-h2">{t('Memorise is in beta')}</h2>
-      <p className="h-sub">{t('The words are hidden and the app listens as you recite from memory, on this device.')}</p>
-      <p className="h-sub">{t('It can miss a mistake, or mark a word you read well. Keep reciting to a teacher too.')}</p>
+    <Sheet label={title} onClose={done} done={t('I understand')}>
+      <h2 className="h-h2">{title}</h2>
+      {lines.map((x) => (
+        <p key={x} className="h-sub">
+          {x}
+        </p>
+      ))}
     </Sheet>
   )
 }

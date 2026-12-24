@@ -54,3 +54,8 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | Home stood without its scene after iOS took the graphics away, and the light behind it showed as a box as wide as the words (owner's picture). The scene is drawn anew, a still picture standing in meanwhile; the light runs the whole width | scripts/look.mjs, `scene-lost` |
 | Zooming out could leave an empty page while the print was still on its way (owner's picture, page 215); its ayahs now stand in. A zoom begun during a turn of the large ayahs was lost, and a new page opened where the last was left | scripts/look.mjs, `zoom-blank` |
 | Sheets were see-through, and over a white page in the dark theme their heading was dark on dark (owner's iPhone, first try of the real app); the Memorise note had two buttons doing the same | scripts/look.mjs, `sheet-dark`, `sheet-light`, `sheet-ar` |
+| Al-Ikhlas verses in the welcome floated their marks off the letters, broke ayah 4 over two lines and were ruled twice (owner's iPhone); now the printed mushaf's own letters, one line an ayah | scripts/look.mjs, `fresh-*` recite |
+| Offline, reciting another surah never turned the page: the app asked the internet which printed page holds the ayah | tests/v2-qf.test.ts |
+| In the iPhone app the tab bar lay over the reader's own bar: the reader told the shell to show it | iphone.yml, part bars |
+| In the iPhone app every bar flashed when a sheet opened or the view changed: the web's own bar showed for a moment under Apple's | iphone.yml, part bars (film) |
+| The welcome's sample mushaf pages were cream letters on white paper in the dark theme | scripts/look.mjs, `fresh-dark` mushaf |

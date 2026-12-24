@@ -99,6 +99,7 @@ const PEOPLE = {
     await enter({ storageState: undefined })
     await errand('go through the welcome', async () => {
       await sees(/Welcome to Al Mau/); await page.screenshot({ path: 'personas/welcome-1.png' }); await tap(/^Get started$/)
+      await sees(/Light or dark/); await tap(/^Continue$/)
       await sees(/Choose your mushaf/); await wait(2500); await page.screenshot({ path: 'personas/welcome-2.png' }); await tap(/^Continue$/)
       await tap(/^Read the Quran$/); await page.screenshot({ path: 'personas/welcome-3.png' }); await tap(/^Continue$/)
       await sees(/Recite Surah Al-Ikhlas/); await wait(1500); await page.screenshot({ path: 'personas/welcome-4.png' }); await tap(/^Skip for now$/)

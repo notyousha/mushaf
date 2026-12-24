@@ -41,6 +41,7 @@ export function playOpening() {
   const close = () => {
     clearTimeout(last)
     veil.remove()
+    dispatchEvent(new Event('opening-done'))
     veilEdge(false)
   }
   veil.addEventListener('animationstart', (e) => {

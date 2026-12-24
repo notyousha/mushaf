@@ -6,19 +6,20 @@ import { ListenPill } from '../ListenPill'
 import { usePlayTime } from '../playTime'
 import { recordRight, recordSlip } from '../practice'
 import { Mushafs } from '../reader/Mushafs'
-import { useTheme } from '../theme'
+import { setThemePref, useTheme, useThemePref, type ThemePref } from '../theme'
 import { useRecitation } from '../useRecitation'
-import { Verses, versesOf } from '../Verses'
+import { lettersOf, Verses, versesOf } from '../Verses'
 import { voiceMarks } from '../voiceMarks'
 import { setWelcome, startOf, type Want } from '../welcome'
 import { LANGS2, setLang, t, useLang } from '../words'
+import { wantVoice } from '../offline'
 import { Beta, type Player } from './common'
 import '../reader.css'
 import '../exam.css'
 import '../reader/goto.css'
 import '../welcome.css'
 
-const STEPS = ['hello', 'mushaf', 'wants', 'recite', 'years', 'gift'] as const
+const STEPS = ['hello', 'look', 'mushaf', 'wants', 'recite', 'years', 'gift'] as const
 type Step = (typeof STEPS)[number]
 const SURAH = 112
 const READER = 'afasy'
@@ -67,6 +68,7 @@ export function Welcome({ byId, player }: { byId: Map<string, Reciter>; player: 
       </header>
       <div className="hi-step" key={step}>
         {step === 'hello' && <Hello onNext={next} />}
+        {step === 'look' && <Look onNext={next} />}
         {step === 'mushaf' && <Script onNext={next} />}
         {step === 'wants' && (
           <>
@@ -140,6 +142,32 @@ function Hello({ onNext }: { onNext: () => void }) {
   )
 }
 
+const LOOKS: [ThemePref, string, string][] = [
+  ['light', 'Light', 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100'],
+  ['dark', 'Dark', 'M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z'],
+  ['auto', 'Automatic', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 3v18M12 8h8M12 12h9M12 16h8'],
+]
+function Look({ onNext }: { onNext: () => void }) {
+  const pref = useThemePref()
+  return (
+    <>
+      <h1>{t('Light or dark?')}</h1>
+      <p>{t('You can change it at any time.')}</p>
+      <div className="hi-wants" role="radiogroup" aria-label={t('Light or dark?')}>
+        {LOOKS.map(([id, name, d]) => (
+          <button key={id} role="radio" aria-checked={pref === id} className="hi-want press" onClick={() => (haptic('selection'), setThemePref(id))}>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={d} />
+            </svg>
+            {t(name)}
+          </button>
+        ))}
+      </div>
+      <Go onClick={onNext}>{t('Continue')}</Go>
+    </>
+  )
+}
+
 function Script({ onNext }: { onNext: () => void }) {
   const dim = useTheme() === 'dark'
   return (
@@ -159,10 +187,30 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
     void loadLayout().then(setLayout, () => {})
     void loadSurahTimings(READER, SURAH).then((x) => setStarts((x?.surahs[String(SURAH)] as [number, number[]][] | undefined) ?? null), () => {})
   }, [])
+  // In the printed mushaf's own letters; if they cannot be had, in the app's font.
+  const [letters, setLetters] = useState<Map<string, string> | null>(null)
+  useEffect(() => void lettersOf(604).then(setLetters, () => {}), [])
+  const tone = useTheme()
+  const print = useMemo(() => (letters ? { n: 604, g: letters, tone, ink: tone === 'dark' ? '#e8e3d8' : '#1c1712', bg: tone === 'dark' ? '#000000' : '#f2ede1' } : null), [letters, tone])
   const ayahs = useMemo(() => (layout ? versesOf(layout.pages.flat()).filter((x) => x.s === SURAH) : []), [layout])
   const words = useMemo(() => ayahs.flatMap((x) => x.w.map((w) => w[1])), [ayahs])
   const voice = useRecitation(true, undefined, (ref, w, v) => (w.length || v.length ? recordSlip(ref, 604, w, v) : recordRight(ref)))
+  // Every ayah on one line: the longest sets the size.
+  const sheet = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState(34)
+  useEffect(() => {
+    const fit = () => {
+      const lines = [...(sheet.current?.querySelectorAll<HTMLElement>('.vs-ar') ?? [])]
+      if (!lines.length) return
+      const over = Math.max(...lines.map((p) => p.scrollWidth / p.clientWidth))
+      if (over > 1) setSize((s) => Math.max(16, Math.floor((s / over) * 0.98)))
+    }
+    fit()
+    void document.fonts?.ready.then(fit)
+  }, [ayahs, letters])
   const listening = voice.phase === 'listening'
+  // Nobody waits here for a download: without the model yet, the surah is read or heard, and the model comes later.
+  const later = !voice.stored
   const marks = useMemo(() => voiceMarks('recite', voice.mistakes, listening ? voice.pos : null, voice.heard, words, false), [voice.mistakes, voice.pos, voice.heard, listening, words])
   const read = ayahs.filter((x) => x.w.every(([, k]) => voice.heard.has(k) || marks[k] === 'mistake' || marks[k] === 'harakat')).length
   const [done, setDone] = useState<{ offline: boolean } | null>(null)
@@ -213,7 +261,9 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
         {t('Recite Surah Al-Ikhlas')} <Beta />
       </h1>
       <p role="status">
-        {voice.error
+        {later
+          ? t('Read it aloud, or listen along. Voice following, a 48 MB download, once, comes by itself when you are in the app. Then it follows you as you recite.')
+          : voice.error
           ? t(voice.error)
           : listening
             ? t('Listening. Take your time.')
@@ -221,21 +271,19 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
               ? voice.cached || !voice.progress
                 ? t('Getting voice following ready…')
                 : t('Downloading voice following: {n}%', { n: Math.round(voice.progress * 100) })
-              : voice.phase === 'idle' && voice.stored === false
-                ? t('Tap the microphone to get voice following, a 48 MB download, once. Your voice stays on this phone.')
-                : voice.phase === 'ready'
+              : voice.phase === 'ready'
                   ? t('Try turning on Aeroplane Mode first. It still follows your recitation.')
                   : t('Tap the microphone and recite.')}
       </p>
-      <div className="ex-page rd-page hi-page">
-        <Verses ayahs={ayahs} size={34} marks={marks} current={listening ? (voice.pos?.key ?? null) : sounding} />
+      <div className="ex-page rd-page hi-page" ref={sheet}>
+        <Verses print={print} ayahs={ayahs} size={size} marks={marks} current={listening ? (voice.pos?.key ?? null) : sounding} />
       </div>
-      <div className="hi-count" role="img" aria-label={t('{n} of {m} ayahs', { n: read, m: 4 })}>
+      {!later && <div className="hi-count" role="img" aria-label={t('{n} of {m} ayahs', { n: read, m: 4 })}>
         {ayahs.map((x, i) => (
           <i key={x.a} className={i < read ? 'on' : undefined} />
         ))}
-      </div>
-      <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={listen} flowRef={(el) => (voice.levelEl.current = el)} />
+      </div>}
+      {!later && <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={listen} flowRef={(el) => (voice.levelEl.current = el)} />}
       <div className="hi-row">
         {reciter && !listening && (
           <button className="hi-skip press" onClick={() => (mine ? player.toggle() : void player.play(reciter, SURAH))}>
@@ -246,6 +294,7 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
           {t('Skip for now')}
         </button>
       </div>
+      {later && <Go onClick={() => (wantVoice(), onNext())}>{t('Continue')}</Go>}
       {player.error && mine && <p>{player.error}</p>}
     </>
   )

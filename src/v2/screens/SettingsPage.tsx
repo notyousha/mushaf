@@ -1,11 +1,10 @@
 import { lsPut } from '../../storage/ns'
 import { SizeRange } from '../GlassRange'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { haptic, hapticsOn, setHaptics } from '../../native/shell'
 import type { Reciter } from '../../catalog/types'
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { GLASSES, setGlassHue, useGlassHue } from '../accent'
-import { restoreBackup, saveBackup } from '../me'
 import { ReportProblem } from '../Notes'
 import { setWelcome } from '../welcome'
 import { PANELS, showPanel, useHiddenPanels } from '../homePanels'
@@ -200,8 +199,6 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         <Downloads byId={byId} />
       </Group>
 
-      <YourData />
-
       <Group title={t('About')}>
         <button className="st-row st-line st-go" onClick={() => setWelcome(true)}>
           <span className="st-label">{t('See the welcome again')}</span>
@@ -216,13 +213,12 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
           <span className="st-label">{t('Privacy')}</span>
           <span aria-hidden="true">›</span>
         </a>
-        <a className="st-row st-line st-go" href={import.meta.env.BASE_URL}>
-          <span className="st-label">{t('Open the current app')}</span>
-          <span aria-hidden="true">›</span>
-        </a>
-        <p className="st-row st-note">
-          Recordings of the prayers are from <a href="https://haramain.info/">Haramain Recordings</a> (haramain.info) and its YouTube channel; the audio streams from Quran.com's QuranicAudio. Live video is from the Saudi Broadcasting Authority (SBA).
-        </p>
+        <details className="st-row st-line st-credits">
+          <summary>{t('Recording credits')}</summary>
+          <p className="st-note">
+            Recordings of the prayers are from Haramain Recordings (haramain.info) and its YouTube channel; the audio streams from Quran.com's QuranicAudio. Live video is from the Saudi Broadcasting Authority (SBA).
+          </p>
+        </details>
         <details className="st-row st-credits">
           <summary>{t('Photo credits')}</summary>
           <p className="st-note">
@@ -242,52 +238,6 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
     </div>
   )
 }
-
-/** The reader's own copy of their progress, and the way in for a file saved by an earlier version. */
-function YourData() {
-  const [note, setNote] = useState('')
-  const file = useRef<HTMLInputElement | null>(null)
-  return (
-    <Group title={t('Your data')}>
-      <p className="st-row st-note">{t('Your pages, bookmarks, exams and settings are kept on this device. Bringing in a copy adds to what is here and removes nothing.')}</p>
-      <div className="st-row st-line">
-        <button
-          className="sh-link press"
-          onClick={() =>
-            void saveBackup().then(
-              (ok) => ok && setNote(t('Copy saved. Keep the file somewhere safe.')),
-              () => setNote(t('The copy could not be made. Try again.')),
-            )
-          }
-        >
-          {t('Save a copy')}
-        </button>
-        <button className="sh-link press" onClick={() => file.current?.click()}>
-          {t('Bring in a copy')}
-        </button>
-        <input
-          ref={file}
-          type="file"
-          accept=".json,application/json"
-          hidden
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ''
-            if (f)
-              void restoreBackup(f).then(
-                () => location.reload(),
-                () => setNote(t("That file is not a copy from Al Mau'iza. Nothing was changed.")),
-              )
-          }}
-        />
-      </div>
-      <p className="st-row st-note" role="status">
-        {note}
-      </p>
-    </Group>
-  )
-}
-
 /** In the Android app only: its own notification, once a day. */
 function Reminder() {
   const [at, setAt] = useState(reminderAt)

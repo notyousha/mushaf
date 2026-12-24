@@ -20,6 +20,10 @@ export type Island = {
   /** Light writing, so dark glass. */
   dark: boolean
   pieces: Piece[]
+  /** The reader's play button: the now-playing bar draws in to it. */
+  play?: boolean
+  /** A sheet stands over the screen it is on, not over the bar itself: it stays, dimmed, and takes no press. */
+  under?: boolean
   value?: number
   max?: number
 }
@@ -82,31 +86,36 @@ export function pieceOf(el: HTMLElement, left = 0): Piece {
   }
 }
 
-function islandOf(el: HTMLElement): Island | null {
+/** Null: the web draws this one. 'away': nobody does for now; were the web's own shown meanwhile, it would flash. */
+function islandOf(el: HTMLElement): Island | 'away' | null {
   const b = el.getBoundingClientRect()
   if (b.width < 20 || b.height < 8 || b.bottom < -200 || b.top > innerHeight + 200) return null
   const cs = getComputedStyle(el)
   if (cs.visibility === 'hidden' || cs.display === 'none') return null
   let fixed = false
+  let away = false
   for (let p: HTMLElement | null = el; p && p !== document.body; p = p.parentElement) {
     const s = getComputedStyle(p)
     // Leaving, or not arrived: the shell's glass would hang in the air without its screen.
-    if (p !== el && +s.opacity < 0.5) return null
+    if (p !== el && +s.opacity < 0.5) away = true
     if (s.position === 'fixed') fixed = true
     // Inside a box that scrolls by itself the shell cannot follow: that one keeps the web's own look.
     if (p !== el && /auto|scroll/.test(s.overflowY + s.overflowX) && (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1)) return null
   }
+  const range = el.querySelector<HTMLInputElement>('input[type=range]')
+  const pieces = range ? [] : [...el.querySelectorAll<HTMLElement>(PRESS)].map((x) => pieceOf(x, b.left))
+  // Glass with only words in it (a passing notice), or a field to type in, stays with the web.
+  if (!range && (!pieces.length || el.querySelector('input, textarea'))) return null
+  if (away) return 'away'
+  let under = false
   // Under a sheet or another layer: not there to be seen.
   const top = b.top + b.height / 2
   if (top > 0 && top < innerHeight) {
     const hit = document.elementFromPoint(b.left + b.width / 2, top)
-    if (hit && !el.contains(hit) && !hit.contains(el)) return null
+    under = !!hit?.matches('.sh-scrim')
+    if (hit && !under && !el.contains(hit) && !hit.contains(el)) return 'away'
   }
-  const range = el.querySelector<HTMLInputElement>('input[type=range]')
   const rgb = (cs.color.match(/[\d.]+/g) ?? ['0', '0', '0']).map(Number)
-  const pieces = range ? [] : [...el.querySelectorAll<HTMLElement>(PRESS)].map((x) => pieceOf(x, b.left))
-  // Glass with only words in it (a passing notice), or a field to type in, stays with the web.
-  if (!range && (!pieces.length || el.querySelector('input, textarea'))) return null
   const spot = {
     id: idOf(el),
     x: Math.round(b.left + (fixed ? 0 : scrollX)),
@@ -117,12 +126,15 @@ function islandOf(el: HTMLElement): Island | null {
     fixed,
     dark: rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11 > 140,
     pieces,
+    play: !!el.querySelector('[data-play]') || undefined,
+    under: under || undefined,
   }
   if (range) return { ...spot, kind: 'slider', value: Number(range.value), max: Number(range.max) }
   return { ...spot, kind: el.matches('[data-glass-host]') ? 'segment' : 'bar' }
 }
 
 let sent = ''
+let wasCovered = false
 let theme: string | undefined
 let lang: string | undefined
 function look() {
@@ -135,11 +147,13 @@ function look() {
     if (el.parentElement?.closest(HOSTS)) continue
     const i = islandOf(el)
     if (!i) continue
-    all.push(i)
+    if (i !== 'away') all.push(i)
     drawn.add(el)
   }
   for (const el of document.querySelectorAll('[data-native]')) if (!drawn.has(el)) el.removeAttribute('data-native')
   for (const el of drawn) el.setAttribute('data-native', '')
+  const covered = !!document.querySelector('.sh-scrim')
+  if (covered !== wasCovered) send('covered', (wasCovered = covered))
   const now = JSON.stringify(all)
   if (now === sent) return
   sent = now
@@ -181,6 +195,10 @@ export function installNativeGlass() {
     due ||= window.setTimeout(run, 16)
   }
   new MutationObserver((list) => {
+    // A bar just put up is the shell's from its first frame; look() gives back the few that are not.
+    for (const m of list)
+      for (const n of m.addedNodes)
+        if (n instanceof HTMLElement) for (const el of [n, ...n.querySelectorAll<HTMLElement>(HOSTS)]) if (el.matches(HOSTS) && el.querySelector(PRESS) && !el.querySelector('input:not([type=range]), textarea')) el.setAttribute('data-native', '')
     // Our own mark, and the scene's and the clock's ticking styles, are not news.
     if (list.some((m) => m.type === 'childList' || m.attributeName !== 'data-native')) soon()
   }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-checked', 'aria-pressed', 'aria-expanded', 'disabled', 'open', 'data-v2-theme', 'hidden'] })

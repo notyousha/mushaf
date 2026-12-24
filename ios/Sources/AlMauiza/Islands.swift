@@ -25,13 +25,17 @@ struct Island: Decodable, Equatable {
     var fixed: Bool
     var dark: Bool
     var pieces: [Piece]
+    /// The reader's play button.
+    var play: Bool?
+    /// Under a sheet that leaves this bar in sight.
+    var under: Bool?
     var value: Float?
     var max: Float?
 
     var frame: CGRect { CGRect(x: x, y: y, width: w, height: h) }
     /// The same but for where it stands and what is chosen: the view can be kept.
     func sameMake(as other: Island) -> Bool {
-        kind == other.kind && fixed == other.fixed && pieces.count == other.pieces.count
+        kind == other.kind && fixed == other.fixed && (kind == "bar" || pieces.count == other.pieces.count)
     }
 }
 
@@ -51,8 +55,10 @@ final class IslandLayer {
     private weak var scroll: UIScrollView?
     private var drawn: [Int: (island: Island, view: UIView)] = [:]
     private var icons: [String: UIImage] = [:]
+    private var dim: [Int: CGFloat] = [:]
     var press: (Int, Int) -> Void = { _, _ in }
     var slide: (Int, Float, String) -> Void = { _, _, _ in }
+    var nowFrame: () -> CGRect? = { nil }
 
     init(scroll: UIScrollView) {
         self.scroll = scroll
@@ -70,28 +76,59 @@ final class IslandLayer {
         let ids = Set(islands.map(\.id))
         for (id, d) in drawn where !ids.contains(id) {
             drawn[id] = nil
-            leave(d.view)
+            dim[id] = nil
+            leave(d.view, d.island)
         }
         for i in islands {
             if let d = drawn[i.id], d.island.sameMake(as: i) {
                 if d.island == i { continue }
-                d.view.frame = i.frame
+                place(d.view, i)
                 drawn[i.id] = (i, d.view)
                 fill(d.view, i)
             } else {
                 drawn[i.id]?.view.removeFromSuperview()
                 let v = make(i)
-                v.frame = i.frame
+                place(v, i)
                 (i.fixed ? overlay : scroll)?.addSubview(v)
                 drawn[i.id] = (i, v)
                 fill(v, i)
-                arrive(v)
+                arrive(v, i)
             }
         }
     }
 
-    /// Glass comes and goes by its own effect, not by fading, which would grey it.
-    private func arrive(_ v: UIView) {
+    /// By centre and size, never by frame, which means nothing while the view is still moving in.
+    private func place(_ v: UIView, _ i: Island) {
+        v.bounds.size = i.frame.size
+        v.center = CGPoint(x: i.frame.midX, y: i.frame.midY)
+    }
+
+    private var still: Bool { UIAccessibility.isReduceMotionEnabled }
+
+    /// How far a bar fixed to the screen has to go to be off its nearer edge; nil for one that belongs to the page.
+    private func away(_ i: Island) -> CGAffineTransform? {
+        guard i.fixed, !still, let h = overlay.window?.bounds.height else { return nil }
+        if i.frame.maxY < 170 { return .init(translationX: 0, y: -i.frame.maxY - 20) }
+        if i.frame.minY > h - 170 { return .init(translationX: 0, y: h - i.frame.minY + 20) }
+        return nil
+    }
+
+    /// The reader's play button is the now-playing bar drawn in to a circle, and goes back to being it. Other bars fixed
+    /// to the screen slide in from its edge. The rest come and go by glass's own effect, not by fading, which would grey it.
+    private func arrive(_ v: UIView, _ i: Island) {
+        if i.play == true, !still, let from = nowFrame(), let g = v as? UIVisualEffectView {
+            g.bounds.size = from.size
+            g.center = CGPoint(x: from.midX, y: from.midY)
+            g.contentView.alpha = 0
+            UIView.animate(springDuration: 0.5, bounce: 0.12) { place(g, i) }
+            UIView.animate(withDuration: 0.2, delay: 0.24) { g.contentView.alpha = 1 }
+            return
+        }
+        if let off = away(i) {
+            v.transform = off
+            UIView.animate(springDuration: 0.5, bounce: 0.12, options: .allowUserInteraction) { v.transform = .identity }
+            return
+        }
         guard let g = v as? UIVisualEffectView, let effect = g.effect else {
             v.alpha = 0
             UIView.animate(withDuration: 0.2) { v.alpha = 1 }
@@ -105,8 +142,20 @@ final class IslandLayer {
         }
     }
 
-    private func leave(_ v: UIView) {
+    private func leave(_ v: UIView, _ i: Island) {
         v.isUserInteractionEnabled = false
+        if i.play == true, !still, let to = nowFrame(), let g = v as? UIVisualEffectView {
+            UIView.animate(springDuration: 0.4, bounce: 0) {
+                g.bounds.size = to.size
+                g.center = CGPoint(x: to.midX, y: to.midY)
+                g.contentView.alpha = 0
+            } completion: { _ in g.removeFromSuperview() }
+            return
+        }
+        if let off = away(i) {
+            UIView.animate(springDuration: 0.3, bounce: 0) { v.transform = off } completion: { _ in v.removeFromSuperview() }
+            return
+        }
         UIView.animate(withDuration: 0.16) {
             if let g = v as? UIVisualEffectView {
                 g.effect = nil
@@ -127,7 +176,14 @@ final class IslandLayer {
                 guard let s else { return }
                 self?.press(i.id, s.selectedSegmentIndex)
             }, for: .valueChanged)
-            return s
+            // On grey glass of its own: the control alone lets a busy scene straight through behind its words.
+            let effect = UIGlassEffect(style: .regular)
+            effect.tintColor = .systemGray.withAlphaComponent(0.45)
+            let g = UIVisualEffectView(effect: effect)
+            s.frame = g.contentView.bounds
+            s.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            g.contentView.addSubview(s)
+            return g
         case "slider":
             let s = UISlider()
             // Time and years run left to right in Arabic too, as the page's own do.
@@ -141,18 +197,20 @@ final class IslandLayer {
             let effect = UIGlassEffect(style: .regular)
             effect.isInteractive = true
             let g = UIVisualEffectView(effect: effect)
-            for (n, _) in i.pieces.enumerated() {
-                let b = UIButton(configuration: .plain())
-                b.addAction(UIAction { [weak self] _ in self?.press(i.id, n) }, for: .touchUpInside)
-                g.contentView.addSubview(b)
-            }
             return g
         }
     }
 
     private func fill(_ view: UIView, _ i: Island) {
         view.overrideUserInterfaceStyle = i.dark ? .dark : .light
-        if let s = view as? UISegmentedControl {
+        view.isUserInteractionEnabled = i.under != true
+        let shade: CGFloat = i.under == true ? 0.4 : 1
+        if let g = view as? UIVisualEffectView, dim[i.id] ?? 1 != shade {
+            dim[i.id] = shade
+            UIView.animate(withDuration: 0.25) { g.contentView.alpha = shade }
+        }
+        if let g = view as? UIVisualEffectView, let s = g.contentView.subviews.first as? UISegmentedControl {
+            g.cornerConfiguration = .capsule()
             for (n, p) in i.pieces.enumerated() {
                 if let key = p.icon, let image = icons[key] {
                     image.accessibilityLabel = p.label
@@ -167,10 +225,17 @@ final class IslandLayer {
             if !s.isTracking { s.setValue(i.value ?? 0, animated: false) }
         } else if let g = view as? UIVisualEffectView {
             g.cornerConfiguration = i.r >= i.h / 2 - 1 ? .capsule() : .corners(radius: .fixed(i.r))
-            for (n, b) in g.contentView.subviews.compactMap({ $0 as? UIButton }).enumerated() where n < i.pieces.count {
+            // A bar that gains or loses a button stays the same piece of glass.
+            for n in g.contentView.subviews.count..<max(g.contentView.subviews.count, i.pieces.count) {
+                let b = UIButton(configuration: .plain())
+                b.addAction(UIAction { [weak self] _ in self?.press(i.id, n) }, for: .touchUpInside)
+                g.contentView.addSubview(b)
+            }
+            for b in g.contentView.subviews.dropFirst(i.pieces.count) { b.removeFromSuperview() }
+            for (n, b) in g.contentView.subviews.compactMap({ $0 as? UIButton }).enumerated() {
                 let p = i.pieces[n]
                 b.frame = CGRect(x: p.x, y: 0, width: p.w, height: i.h)
-                b.configuration = look(p)
+                b.configuration = look(p, instead: b.configuration?.image)
                 b.isEnabled = !p.off
                 b.isSelected = p.on
                 b.accessibilityLabel = p.label
@@ -178,14 +243,15 @@ final class IslandLayer {
         }
     }
 
-    private func look(_ p: Piece) -> UIButton.Configuration {
+    /// `was`: what the button showed, kept until a new drawing has come across.
+    private func look(_ p: Piece, instead was: UIImage?) -> UIButton.Configuration {
         var c = UIButton.Configuration.plain()
         c.contentInsets = .init(top: 0, leading: 4, bottom: 0, trailing: 4)
         c.baseForegroundColor = p.on ? .mauizaGold : .label
         c.background.backgroundColor = .clear
         c.titleLineBreakMode = .byTruncatingTail
         if let key = p.icon, p.end == nil {
-            c.image = icons[key]
+            c.image = icons[key] ?? was
             c.imagePadding = 6
         }
         if let t = p.title {

@@ -63,7 +63,7 @@ const run = async (name, engine) => {
         if (view === 'verses') {
           await page.goto(`${at}#/2/settings`)
           await page.locator('button.st-go').first().click()
-          for (let i = 0; i < 3; i++) await page.locator('.hi-go').click()
+          for (let i = 0; i < 4; i++) await page.locator('.hi-go').click()
           await say(page, `${name} ${lang} welcome`)
           await page.goto(`${at}#/2/challenge`)
           await page.reload()

@@ -645,7 +645,18 @@ function ShellInner() {
   // The mini player stays until it has sunk away: what it last showed, for that long.
   const [mini, setMini] = useState(now)
   if (now && docked && mini !== now) setMini(now)
-  useEffect(() => publishChrome(!barred), [barred])
+  // Voice following chosen in the welcome comes down behind the app. Not beside the reader's own listener, which loads the same.
+  const listens = route.name === 'page' || route.name === 'challenge' || route.name === 'settings'
+  useEffect(() => (welcome || listens ? undefined : fetchWantedVoice()), [welcome, listens])
+  // Nor does the bar stand over the opening.
+  const [opened, setOpened] = useState(() => !document.querySelector('.op'))
+  useEffect(() => {
+    const done = () => setOpened(true)
+    addEventListener('opening-done', done)
+    if (!document.querySelector('.op')) done()
+    return () => removeEventListener('opening-done', done)
+  }, [])
+  useEffect(() => publishChrome(!barred || !opened), [barred, opened])
   const [tight, setTight] = useTight(!!now && docked, location.hash)
   useEffect(() => publishTight(tight), [tight])
   useEffect(installNativeGlass, [])

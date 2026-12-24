@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { loadQf, rowsOf, type QfWord } from '../src/v2/qf'
+import { loadQf, qfPageOf, rowsOf, type QfWord } from '../src/v2/qf'
 
 const w = (k: string): QfWord => ({ k, g: 'x', t: 'x' })
 
@@ -31,5 +31,13 @@ describe('loadQf', () => {
     vi.unstubAllGlobals()
     const keys = p.rows.flatMap((r) => (r.kind === 'words' ? r.words.map((x) => x.k) : []))
     expect(keys).toEqual(['2:181:13', undefined])
+  })
+})
+
+describe('without internet', () => {
+  it('still says which King Fahd page an ayah is on, so a recitation can turn to it', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))))
+    await expect(qfPageOf('v4', '106:1:1', 602)).resolves.toBe(602)
+    vi.unstubAllGlobals()
   })
 })

@@ -235,7 +235,14 @@ export async function qfPageOf(ed: Edition, key: string, guess: number): Promise
   const want = order(key)
   let n = Math.min(PAGES[ed], Math.max(1, guess))
   for (let i = 0; i < 12; i++) {
-    const p = await loadQf(ed, n)
+    let p: QfPage
+    try {
+      p = await loadQf(ed, n)
+    } catch (e) {
+      // Without internet: our own layout's page is the guess, right for all but 37 pages. A recitation must still turn it.
+      if (ed === 'v4') return n
+      throw e
+    }
     if (want < order(p.first) && n > 1) n--
     else if (want > order(p.last) && n < PAGES[ed]) n++
     else return n

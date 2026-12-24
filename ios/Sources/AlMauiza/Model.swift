@@ -49,6 +49,14 @@ struct NowPlaying: Equatable {
     var progress: Double
 }
 
+/// A few lines and one button, as src/native/shell.ts (nativeSheet) sends them.
+struct Note: Identifiable {
+    let id = UUID()
+    var title: String
+    var lines: [String]
+    var button: String
+}
+
 extension Color {
     /// The app's gold accent, from its design tokens.
     static let mauizaGold = Color(uiColor: .mauizaGold)

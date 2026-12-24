@@ -962,7 +962,7 @@ for (const [name, w, h, scheme, lang] of [['fresh-dark', 393, 852, 'dark', 'en']
     await wait(700)
     await rows.nth(0).click()
     await wait(1600)
-    for (const n of ['hello', 'mushaf', 'wants', 'recite', 'years', 'gift']) {
+    for (const n of ['hello', 'look', 'mushaf', 'wants', 'recite', 'years', 'gift']) {
       await wait(n === 'mushaf' ? 3000 : n === 'years' ? 3500 : 900)
       await shot(n)
       if (n === 'recite') await page.locator('.hi-row .hi-skip').last().click()

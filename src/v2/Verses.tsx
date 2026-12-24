@@ -4,6 +4,8 @@ import { loadTranslation, translationById, type TranslationText } from '../musha
 import type { Line } from '../mushaf/data'
 import { arabicDigits } from '../catalog/mosques'
 import type { Mark } from './ReadingPage'
+import { MARK_INK, readInkOf } from './QfPage'
+import { familyOf, paletteOf, readyQf } from './qf'
 import { t } from './words'
 import './reading.css'
 
@@ -34,6 +36,12 @@ export function versesOf(lines: Line[]): VerseAyah[] {
   return out
 }
 
+/** The letters of a printed page by word, with how to ink them: Verses' `print`. */
+export type Print = { n: number; g: Map<string, string>; tone: 'light' | 'dark'; ink: string; bg: string }
+/** Loads a King Fahd page's letters; rejects without internet if they are not kept. */
+export const lettersOf = (n: number) =>
+  readyQf('v4', n).then(({ page }) => new Map(page.rows.flatMap((r) => (r.kind === 'words' ? r.words.flatMap((w) => (w.k ? [[w.k, w.g] as [string, string]] : [])) : []))))
+
 /**
  * The page ayah by ayah in large type that wraps to the screen, for anyone who finds the printed page too small, with
  * its meaning under each if one is chosen. The same marks, hiding and following as the printed page.
@@ -53,6 +61,7 @@ export const Verses = memo(function Verses({
   onMenu,
   heading,
   by,
+  print,
 }: {
   ayahs: VerseAyah[]
   size: number
@@ -74,6 +83,8 @@ export const Verses = memo(function Verses({
   heading?: (surah: number) => ReactNode
   /** The translation's name, shown with each ayah's number under its meaning. */
   by?: string
+  /** The printed mushaf's own letters for these words, where they are at hand. */
+  print?: Print | null
 }) {
   const root = useRef<HTMLDivElement>(null)
   const [own, setText] = useState<TranslationText | null>(null)
@@ -139,6 +150,8 @@ export const Verses = memo(function Verses({
               const stop = word.search(STOP)
               const hidden = shown && !shown.has(k)
               const at = stageOf(k)
+              const glyph = print?.g.get(k)
+              const ink = !glyph || !print ? '' : mark && mark !== 'next' ? MARK_INK[print.tone][mark] : at === 'read' ? readInkOf(print.tone) : print.ink
               const stage = !at || (at === 'ahead' && hidden) ? '' : ` rp-${at}`
               return (
                 <span key={k}>
@@ -147,10 +160,12 @@ export const Verses = memo(function Verses({
                     className={`rp-word${mark && mark !== 'next' ? ` rp-${mark}` : stage}${mark === 'next' ? ' rp-next' : ''}${shown ? (hidden ? ' rp-hidden' : ' rp-shown') : ''}`}
                     aria-hidden={hidden || undefined}
                     onClick={onWord ? () => onWord(k) : undefined}
+                    aria-label={glyph ? word : undefined}
+                    style={glyph && print ? { fontFamily: `'${familyOf('v4', print.n)}'`, fontPalette: paletteOf(print.n, false, print.tone, ink, print.bg) } : undefined}
                   >
-                    {stop < 0 ? word : word.slice(0, stop)}
-                    {stop < 0 ? null : <span className="vs-stop">{word.slice(stop)}</span>}
-                    {END}
+                    {glyph ?? (stop < 0 ? word : word.slice(0, stop))}
+                    {glyph || stop < 0 ? null : <span className="vs-stop">{word.slice(stop)}</span>}
+                    {glyph ? null : END}
                   </span>{' '}
                 </span>
               )

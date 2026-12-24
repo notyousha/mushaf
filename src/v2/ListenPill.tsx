@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
 
 /**
@@ -81,6 +82,7 @@ function LevelPill({ onChange, className = '' }: { onChange?: (on: boolean) => v
 function Pill({ on, onToggle, busy = false, flowRef, className = '' }: Controlled & { className?: string }) {
   return (
     <>
+      {on && createPortal(<span className="lp-wave" aria-hidden="true" />, document.body)}
       <button
         className={`listen-pill${on ? '' : ' off'}${busy ? ' busy' : ''} ${className}`}
         onClick={onToggle}

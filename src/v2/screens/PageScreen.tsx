@@ -37,7 +37,7 @@ import '../reader/bars.css'
 import { t, useLang } from '../words'
 import { playTime, usePlayTime } from '../playTime'
 import { wrongSound } from '../sounds'
-import { haptic, publishChrome } from '../../native/shell'
+import { haptic } from '../../native/shell'
 
 export type Mode = 'read' | 'recite' | 'hifz'
 
@@ -390,7 +390,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   // "Not this page" is said only once the voice has been on this page: one turned to by hand is just being looked at.
   const settled = useRef(0)
   if (voiceKey && keys.includes(voiceKey)) settled.current = page
-  const away = listening && settled.current === page ? awayFrom(passage, voice.pos) : null
+  // With "Follow my recitation" on the page turns to the voice, so there is nothing to warn of.
+  const away = listening && !reader.follow && settled.current === page ? awayFrom(passage, voice.pos) : null
   if (mode !== 'read') current = voiceKey
   const isAway = !!away
   // The highlighter: mistake colours on the page, on by default. Off, they are still counted and still tappable nowhere.
@@ -957,7 +958,6 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('is-bare', bare)
-    publishChrome(bare)
     if (!bare) return
     // Keyboard and switch users get the bars back from any key.
     const back = () => setBare(false)
@@ -1446,7 +1446,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
             {/* Only for a recitation this page can follow (word or ayah timings for this surah): elsewhere it would play unseen. */}
             {mode === 'read' && player.now && (schedule.length > 0 || ayahStarts.length > 0) && (
               <RdGlass round>
-                <button onClick={player.toggle} aria-label={player.playing ? t('Pause') : t('Play')}>
+                <button data-play="" onClick={player.toggle} aria-label={player.playing ? t('Pause') : t('Play')}>
                   {player.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
                 </button>
               </RdGlass>

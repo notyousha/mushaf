@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRecognizer, type Recognizer } from '../recite/client'
-import { NS, lsPut } from '../storage/ns'
+import { NS, lsKey, lsPut } from '../storage/ns'
 import { requestPersistence } from '../storage/quota'
 import { READY_KEY } from './useRecitation'
 import { TRANSLATIONS, defaultFor } from '../mushaf/translations'
@@ -77,6 +77,45 @@ async function voiceKept(): Promise<boolean> {
   const own = (await (await caches.open(`${NS}-recite-models`)).keys()).map((r) => r.url)
   const runtime = await caches.match(`${BASE}recite/v3/runtime/ort-wasm-simd-threaded.wasm`)
   return own.length > 1 && own.some((u) => u.includes('reference')) && !!runtime
+}
+
+const WANTED = lsKey('v2-voice-wanted')
+/** Voice following asked for in the welcome: it comes down behind the app, with no one waiting for it. */
+export const wantVoice = () => lsPut(WANTED, '1')
+/** Carries on what wantVoice began, each launch until it is here; what has come is kept by the browser's own cache or begun again. */
+export function fetchWantedVoice(): () => void {
+  if (!localStorage.getItem(WANTED)) return () => {}
+  let rec: Recognizer | null = null
+  let live = true
+  const end = () => {
+    rec?.dispose()
+    rec = null
+  }
+  const go = () =>
+    void voiceKept()
+      .then((kept) => {
+        if (kept) localStorage.removeItem(WANTED)
+        if (kept || rec || !live || !navigator.onLine) return
+        void requestPersistence()
+        rec = createRecognizer((e) => {
+          if (e.type === 'ready') {
+            lsPut(READY_KEY, '1')
+            localStorage.removeItem(WANTED)
+            end()
+          } else if (e.type === 'error') end()
+        })
+        rec.load()
+      })
+      .catch(() => {})
+  // Once the first screen has settled.
+  const wait = setTimeout(go, 4000)
+  addEventListener('online', go)
+  return () => {
+    live = false
+    clearTimeout(wait)
+    removeEventListener('online', go)
+    end()
+  }
 }
 
 /** For Settings: is voice following ready with no internet, and fetching it here, before it is needed. `got` is the share that has come. */

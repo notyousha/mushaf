@@ -130,6 +130,7 @@
   font-family: var(--font-ar);
 }
 .hi-langs [aria-checked='true'],
+.hi-want[aria-checked='true'],
 .hi-want[aria-pressed='true'] {
   border-color: var(--accent);
   background: color-mix(in oklab, var(--tint) 18%, transparent);
@@ -174,6 +175,17 @@
   flex: 1;
   min-height: 160px;
   overflow-y: auto;
+}
+.hi-page .vs-ar {
+  white-space: nowrap;
+  text-align: center;
+}
+.hi-page.ex-page :is(.vs-ayah, .vs:last-child .vs-ar) {
+  border: 0;
+  background: none;
+}
+.hi-page.ex-page .vs:last-child {
+  padding-bottom: 0;
 }
 .hi .listen-pill {
   align-self: center;

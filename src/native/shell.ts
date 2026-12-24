@@ -37,6 +37,8 @@ type Bridge = {
   postMessage?: (message: string) => void
   /** The shell draws the bars, switches and sliders too (src/native/glass.ts). */
   glass?: boolean
+  /** The shell can show a note in Apple's own sheet. */
+  sheets?: boolean
 }
 
 declare global {
@@ -86,6 +88,13 @@ export const publishTab = (tab: string) => send('tab', tab)
 
 /** What is playing, for the tab bar's bottom accessory. */
 export const publishNowPlaying = (now: NowPlaying | null) => send('nowPlaying', now)
+
+/** A note in Apple's own sheet; `native-sheet` is told when it is put away. False where the shell has none. */
+export function nativeSheet(note: { title: string; lines: string[]; button: string }): boolean {
+  if (!bridge()?.sheets) return false
+  send('sheet', note)
+  return true
+}
 
 /** Whether the tab bar has drawn itself in: a scroll down, under a recitation. */
 export const publishTight = (tight: boolean) => send('tight', tight)

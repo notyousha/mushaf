@@ -46,7 +46,7 @@ function Sample({ id, ink, bg, dim }: { id: Script; ink: string; bg: string; dim
   const [failed, setFailed] = useState(false)
   const ed = id === 'indopak' ? 'indopak' : 'v4'
   return (
-    <span className="rd-leaf ms-leaf" aria-hidden="true">
+    <span className="rd-leaf ms-leaf" style={{ background: bg }} aria-hidden="true">
       {failed ? <small>Needs the internet</small> : <QfPage ed={ed} n={PAGES[ed]} tajweed={id === 'tajweed'} tone={dim ? 'dark' : 'light'} ink={ink} bg={bg} onFail={() => setFailed(true)} />}
     </span>
   )

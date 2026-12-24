@@ -39,6 +39,37 @@ const start = async (surah) => {
     for (let i = 0; i < 5; i++) { await wait(10000); log('at', el.currentTime.toFixed(0), location.hash, 'read', document.querySelectorAll('.rp-read').length) }
     log('CUT')
   }
+  // Filmed: every press that changes a bar or puts a sheet up, then the way into the reader and back with a recitation on.
+  if (what === 'bars') {
+    const tap = async (q, ms = 2200) => {
+      const b = document.querySelector(q)
+      log('tap', q, !!b, 'native', document.querySelectorAll('[data-native]').length)
+      b?.click()
+      await wait(ms)
+    }
+    await go('#/2/mushaf/208', 5000)
+    log('FILM')
+    await wait(2000)
+    for (let i = 0; i < 3; i++) await tap('[aria-label^="View:"]')
+    await tap('.rd-list'); await tap('.sh-scrim')
+    await tap('.rd-tools [aria-expanded]'); await tap('.rd-tools [aria-expanded]')
+    await go('#/2', 3000)
+    await start(112 - 111); await go('#/2', 3000)
+    scrollTo({ top: 500, behavior: 'smooth' }); await wait(2500); scrollTo({ top: 0, behavior: 'smooth' }); await wait(2500)
+    await go('#/2/mushaf/1', 3500); await go('#/2', 3500)
+    log('CUT')
+    if (el && !el.paused) el.pause()
+    // Does Recite come to listen at all in the app? The first press fetches the model, the next opens the microphone.
+    await go('#/2/recite/604', 4000)
+    for (let i = 0; i < 24; i++) {
+      const b = document.querySelector('.rd-recite')
+      if (b && !b.disabled) b.click()
+      await wait(5000)
+      log('recite', 'pill', !!document.querySelector('.listen-pill'), 'says', document.querySelector('.rd-toast')?.textContent ?? '', 'level', document.querySelector('.listen-pill .flow')?.style.getPropertyValue('--lvl'))
+      if (document.querySelector('.listen-pill')) break
+    }
+    log('END')
+  }
   if (what === 'swipe') {
     const r = JSON.parse(localStorage.getItem(K + 'v2-reader') ?? '{}')
     if (r.view !== 'page') { localStorage.setItem(K + 'v2-reader', JSON.stringify({ ...r, view: 'page' })); return log('again') }

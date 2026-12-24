@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [marks, listen-1, listen-2]
+        part: [bars, marks, listen-1, listen-2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,7 +52,13 @@ jobs:
           }
           until_said() { for i in $(seq 1 "$2"); do grep -q "$1" sim/log.txt && return 0; sleep 1; done; echo "never said: $1"; }
           start prefs; until_said "prefs done" 60; sleep 2
-          if [ "${{ matrix.part }}" = marks ]; then
+          if [ "${{ matrix.part }}" = bars ]; then
+            xcrun simctl privacy "$U" grant microphone com.almauiza.quran
+            start bars; until_said "bars FILM" 60
+            xcrun simctl io "$U" recordVideo --codec h264 --force sim/bars.mp4 & R=$!
+            until_said "bars CUT" 120; kill -INT $R; wait $R || true
+            until_said "bars END" 150; xcrun simctl io "$U" screenshot sim/recite.png
+          elif [ "${{ matrix.part }}" = marks ]; then
             start marks; until_said "marks FILM" 120
             xcrun simctl io "$U" recordVideo --codec h264 --force sim/marks.mp4 & R=$!
             until_said "marks CUT" 90; kill -INT $R; wait $R || true

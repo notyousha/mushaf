@@ -18,7 +18,14 @@ final class WebModel: NSObject, ObservableObject {
     @Published var selection: AppTab = .home
     @Published var now: NowPlaying?
     /// The web app owns the whole screen (the Mushaf, the player), so the bar sinks away.
-    @Published var chromeHidden = false
+    /// Until the web app says otherwise, too: the bar must not stand over the opening.
+    @Published var chromeHidden = true
+    /// A sheet of the web app is up: the tab bar would lie over it.
+    @Published var covered = false
+    /// A note the web app asks to have shown in Apple's own sheet.
+    @Published var note: Note?
+    /// Where the now-playing bar stands, in the window: the reader's play button grows out of it.
+    var nowFrame: CGRect?
     /// Scrolled down under a recitation: the tab bar draws in to one button, with the recitation beside it.
     @Published var tight = false
     /// The reader's own choice; none is the phone's.
@@ -49,7 +56,7 @@ final class WebModel: NSObject, ObservableObject {
         let controller = WKUserContentController()
         // Declare the native shell before the app boots, so the web dock stands
         // down from the first frame. insetBottom clears the floating chrome.
-        let boot = "window.MushafNative = { ready: true, glass: true, insetBottom: 150 };"
+        let boot = "window.MushafNative = { ready: true, glass: true, sheets: true, insetBottom: 160 };"
         controller.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController = controller
 
@@ -57,6 +64,7 @@ final class WebModel: NSObject, ObservableObject {
         islands = IslandLayer(scroll: webView.scrollView)
         super.init()
         islands.press = { [weak self] id, n in self?.call("press(\(id), \(n))") }
+        islands.nowFrame = { [weak self] in self?.now == nil ? nil : self?.nowFrame }
         islands.slide = { [weak self] id, value, phase in self?.call("slide(\(id), \(value), '\(phase)')") }
 
         controller.add(self, name: "mushaf")
@@ -149,6 +157,9 @@ extension WebModel: WKScriptMessageHandler {
         case "icon":
             guard let p = obj["payload"] as? [String: Any], let key = p["key"] as? String, let png = p["png"] as? String else { return }
             islands.add(icon: key, png: png)
+        case "sheet":
+            guard let p = obj["payload"] as? [String: Any], let title = p["title"] as? String else { return }
+            note = Note(title: title, lines: p["lines"] as? [String] ?? [], button: p["button"] as? String ?? "OK")
         case "tight":
             tight = obj["payload"] as? Bool ?? false
         case "theme":
@@ -161,6 +172,8 @@ extension WebModel: WKScriptMessageHandler {
             arabic = obj["payload"] as? String == "ar"
         case "chrome":
             chromeHidden = obj["payload"] as? Bool ?? false
+        case "covered":
+            covered = obj["payload"] as? Bool ?? false
         case "haptic":
             play(obj["payload"] as? String ?? "")
         default:
