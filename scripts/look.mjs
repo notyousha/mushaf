@@ -470,7 +470,12 @@ await open('pinch', 390, 844, 'light', {}, async (page, go, shot) => {
   await pinch(200, 110, 'held together', true)
   await pinch(100, 200, 'apart again')
   await wait(1200)
+  // The printed page beneath must be the very size it is shown at, or it is measured a second time as it appears.
+  const sizes = () => page.evaluate(() => { const q = document.querySelector('.rd-page > .qf:not(.pg-side)'); return JSON.stringify([q?.className, q?.clientWidth, q?.clientHeight, q?.style.fontSize, ...[...(q?.querySelectorAll('.qf-line[data-row]') ?? [])].slice(0, 5).map((l) => [l.lastElementChild?.className, l.lastElementChild?.offsetWidth, l.lastElementChild?.offsetHeight])]) })
+  console.log('LOOK held', await sizes())
+  await page.evaluate(() => { const q = document.querySelector('.rd-page > .qf'); window.refits = 0; if (q) new MutationObserver((m) => { if (m.some((x) => String(x.oldValue).includes('qf-measure'))) window.refits++ }).observe(q, { attributes: true, attributeFilter: ['class'], attributeOldValue: true }) })
   await pinch(200, 110, 'together, a slow phone', false, true)
+  console.log('LOOK shown', await sizes(), 'measured again', await page.evaluate(() => window.refits))
 })
 // Tafsir: from an ayah's menu, in Arabic and in English.
 for (const [w, h, scheme] of [[390, 844, 'light'], [390, 844, 'dark'], [1366, 768, 'light']])
