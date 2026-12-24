@@ -1,6 +1,6 @@
 // On 24 December the browser's own page process died (SEGV at 4) some seconds after the full player had been opened and left with a
 // recording begun. The same few moves over and over, each run with one suspect left out, to find which one brings it about.
-// It was the mini player: come with the new screen, playing its own entrance, while the slide held a picture of it by name (Shell.tsx).
+// It was the mini player: playing its own entrance or exit while the slide held a picture of it by name (Shell.tsx).
 // Some machines do it all the time and some never, so every run goes through all the ways on its own machine, twice.
 //   node scripts/crash.mjs [seconds for each way]
 import { settled } from './lib/settled.mjs'

@@ -288,15 +288,14 @@ function ShellInner() {
       let giveBack = lend(flight?.from)
       const turn = doc.startViewTransition(() => {
         giveBack()
-        const had = document.querySelector('.sh-mini')
         apply()
-        // One that comes with this screen plays its own entrance, and Chrome's page process dies when the slide holds a
-        // picture of it by name meanwhile (scripts/crash.mjs): it moves with the screen
-        // until that entrance is over. One that was there stays put.
+        // Chrome's page process dies when the slide holds a picture of the mini player by name while that plays a motion
+        // of its own, coming or going (scripts/crash.mjs). Until it is over it belongs to its screen; at rest it stays put.
         const mini = document.querySelector<HTMLElement>('.sh-mini')
-        if (mini && mini !== had) {
+        const own = mini?.getAnimations?.({ subtree: true }) ?? []
+        if (mini && own.length) {
           mini.style.viewTransitionName = 'none'
-          void Promise.allSettled(mini.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => (mini.style.viewTransitionName = ''))
+          void Promise.allSettled(own.map((a) => a.finished)).then(() => (mini.style.viewTransitionName = ''))
         }
         giveBack = lend(flight?.to())
       })
