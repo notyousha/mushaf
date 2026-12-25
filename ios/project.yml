@@ -25,7 +25,8 @@ targets:
         NSSpeechRecognitionUsageDescription: For your first try in the welcome, Apple's speech service hears your recitation over the internet. After that your own phone listens.
         # A recitation goes on with the phone locked.
         UIBackgroundModes: [audio]
-        WKAppBoundDomains: [notyousha.github.io]
+        # YouTube's as well: a frame from a site not named here cuts the page off from the app (Video in Haramain.tsx).
+        WKAppBoundDomains: [notyousha.github.io, youtube-nocookie.com, youtube.com]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         # An iPad is held every way, and its windows take any size.
