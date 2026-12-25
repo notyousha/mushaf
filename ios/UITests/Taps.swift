@@ -27,6 +27,10 @@ final class Taps: XCTestCase {
             app.tabBars.buttons[tab].firstMatch.tap()
             return app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", word)).firstMatch.waitForExistence(timeout: 10)
         }
+        // On a phone just wiped the welcome is already up by the time it is marked as seen: that opening is not counted.
+        app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2", "START_JS": env["PAST"] ?? ""]
+        app.launch()
+        Thread.sleep(forTimeInterval: 20)
         for route in routes.split(separator: " ").map(String.init) {
             let short = route.replacingOccurrences(of: "/", with: "_")
             for way in ["home", "safari"] {

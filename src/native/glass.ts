@@ -208,11 +208,15 @@ export function installNativeGlass() {
   Object.assign(window.MushafNative, answer)
   let due = 0
   let until = 0
+  let rest = 0
   const run = () => {
     due = 0
+    clearTimeout(rest)
     look()
     // Something is still arriving or leaving: keep looking until it rests.
     if (performance.now() < until) due = window.setTimeout(run, 60)
+    // A tall sheet on a busy phone rises for longer than that, and Home's bars were left lying on it: look while one is up.
+    else if (wasCovered) rest = window.setTimeout(run, 250)
   }
   const soon = () => {
     until = performance.now() + 500

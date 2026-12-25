@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest'
-import { islandOf, pieceOf } from '../src/native/glass'
+import { installNativeGlass, islandOf, pieceOf } from '../src/native/glass'
 
-vi.mock('../src/native/shell', () => ({ isNativeShell: () => true, send: () => {} }))
+const log = vi.hoisted(() => [] as [string, unknown][])
+vi.mock('../src/native/shell', () => ({ isNativeShell: () => true, send: (k: string, v: unknown) => void log.push([k, v]) }))
 
 it("reads a control's words as the shell draws them", () => {
   document.body.innerHTML = '<button aria-label="Yaseen, page 440. Go to another surah" class="on"><span><b>Yaseen</b><small>Juz 22</small></span><i class="roll"><span data-n="4"></span><span data-n="4"></span><span data-n="0"></span></i></button><button disabled>Read</button>'
@@ -16,4 +17,27 @@ it("keeps Home's bars away while the welcome is open", () => {
   expect(islandOf(document.querySelector<HTMLElement>('.h-actions')!)).toBe('away')
   document.querySelector('.hi')!.remove()
   expect(islandOf(document.querySelector<HTMLElement>('.h-actions')!)).not.toBe('away')
+})
+
+it("takes Home's bars away under a sheet that is slow to rise", async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  const w = window as unknown as { MushafNative?: object }
+  w.MushafNative = { glass: true }
+  document.body.innerHTML = '<div class="h-actions"><button>Search</button></div>'
+  const bar = document.querySelector<HTMLElement>('.h-actions')!
+  bar.getBoundingClientRect = () => ({ left: 200, top: 80, bottom: 120, right: 340, width: 140, height: 40, x: 200, y: 80 }) as DOMRect
+  let over: Element = bar
+  document.elementFromPoint = () => over
+  installNativeGlass()
+  await vi.advanceTimersByTimeAsync(700)
+  const bars = () => (log.filter(([k]) => k === 'islands').at(-1)?.[1] as unknown[]).length
+  expect(bars()).toBe(1)
+  document.body.insertAdjacentHTML('beforeend', '<div class="sh-scrim"><div class="sh-sheet"><button>Done</button></div></div>')
+  over = document.querySelector('.sh-scrim')!
+  await vi.advanceTimersByTimeAsync(900)
+  expect(bars()).toBe(1) // dimmed, not gone: the sheet is still below it
+  over = document.querySelector('.sh-sheet')!
+  await vi.advanceTimersByTimeAsync(400)
+  expect(bars()).toBe(0)
+  vi.useRealTimers()
 })

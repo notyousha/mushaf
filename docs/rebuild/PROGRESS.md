@@ -2,6 +2,12 @@
 
 
 
+## 25 Dec, night: connected store pictures; the all-night iPhone run
+
+- **Store pictures:** `scripts/panels` draws one 3D scene (three.js, in GitHub Actions) and cuts it into eight: App Store 1320x2868, Google Play 1080x1920, English and Arabic (Arabic runs right to left). The screens come from `scripts/store-shots.mjs <lang> raw`; the glass over the words is laid by `glass.py`. Workflow `panels.yml`. Not in the repo: the finished sets are in the owner's Downloads, "Al-Mauiza Store Pictures". The older `store/play-2.0` pictures (1080x2340) are taller than Play's two-to-one limit; use the new ones.
+- **iPhone run 51720195329** (one Mac, parts one after another): looks, offline (King Fahd pages, saved surahs, plane mode and dead connection) and pressing every button on Home, Me and Settings all went through, no crash. Its pictures showed two real faults, both mended: a strip of sky with a hard edge under the clock on Makkah, Madinah and Studio (`haramain.css`), and Home's glass bars lying on the Memorisation map (`src/native/glass.ts` stopped looking before a slow sheet had risen). The part "away" stopped on the welcome of a wiped phone: the test's fault, mended in `Taps.swift`, not yet run again.
+- **Open:** Recite given sound through a stream in the simulator follows 0 of 15 words, handed the same sound directly 15 of 15. Only a real iPhone's microphone settles it. Safari's engine still stops itself now and then in the button test (last: Playback speed).
+
 ## 24 December, evening: the iPhone app from the owner's own phone
 
 - Owner's bug list from the phone is in the code (docs/release/BUGS_FIXED.md, last rows). Build add0189 (`Al-Mauiza-NEW-24-Dec-2.ipa`, given to the owner to test) opens and runs in Apple's simulator; pictures of Home, Listen, Me, the reader and the player seen in light, dark and Arabic.
