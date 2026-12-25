@@ -22,6 +22,11 @@ jobs:
           # The films the times in preview.py were read from: change both together.
           case $L in en) r=51751320649;; ar) r=51784256581;; esac
           gh run download $r -n preview-$L -D film
+          # Recite in Arabic was filmed again on the printed page, without the English meanings.
+          if [ $L = ar ]; then
+            gh run download 51793075372 -n preview-ar -D again && mv again/light.mp4 film/recite.mp4 && rm -r again
+            ffmpeg -v error -i film/recite.mp4 -an -vf "fps=2:start_time=0,trim=start=68:end=86,scale=170:-2,tile=12x3" -frames:v 1 recite-$L.jpg
+          fi
           python3 scripts/iphone/preview.py film $L al-mauiza-app-store-$L.mp4
           ffprobe -v error -show_entries stream=codec_name,profile,level,width,height,r_frame_rate,sample_rate,channels,bit_rate,duration -of csv al-mauiza-app-store-$L.mp4
           ffmpeg -v error -i al-mauiza-app-store-$L.mp4 -vf "fps=2,scale=200:-1,tile=14x4" -frames:v 1 sheet-$L.jpg

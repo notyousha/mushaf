@@ -22,7 +22,7 @@ PLAN = [
 # thing that moves and keeps no still moments, so the script's own times do not hold.
 AT = {
     'en': {'home': 15.6, 'page': 55.5, 'words': 62.7, 'recite': 77.0, 'makkah': 21.5, 'madinah': 28.1, 'rings': 41.7, 'studio': 33.4, 'player': 106.2},
-    'ar': {'home': 15.0, 'page': 55.0, 'words': 57.9, 'recite': 72.3, 'makkah': 21.2, 'madinah': 27.2, 'rings': 40.4, 'studio': 33.0, 'player': 104.6},
+    'ar': {'home': 15.0, 'page': 55.0, 'words': 57.9, 'recite': 73.5, 'makkah': 21.2, 'madinah': 27.2, 'rings': 40.4, 'studio': 33.0, 'player': 104.6},
 }[lang]
 CARD = 1.15
 
@@ -39,13 +39,15 @@ body{{margin:0;height:100vh;display:grid;place-items:center;background:radial-gr
 
 
 tmp, args, lens, cards, names = tempfile.mkdtemp(), [], [], [], []
-for t in ('dark', 'light'):
+# A scene filmed again on its own lies beside them under its own name.
+again = [n for n in AT if os.path.exists(f'{src}/{n}.mp4')]
+for t in ['dark', 'light', *again]:
     subprocess.run([FF, '-v', 'error', '-y', '-i', f'{src}/{t}.mp4', '-an', '-vf', f'fps=30:start_time=0,scale={W}:-2:flags=lanczos', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '10', f'{tmp}/{t}.mp4'], check=True)
 for name, theme, long, words in PLAN:
     if words:
         p = f'{tmp}/{name}.png'; card(words[lang == 'ar'], p)
         args += ['-loop', '1', '-framerate', '30', '-t', str(CARD), '-i', p]; cards.append(len(lens)); lens.append(CARD); names.append('title')
-    args += ['-ss', str(AT[name]), '-t', str(long), '-i', f'{tmp}/{theme}.mp4']; lens.append(long); names.append(name)
+    args += ['-ss', str(AT[name]), '-t', str(long), '-i', f'{tmp}/{name if name in again else theme}.mp4']; lens.append(long); names.append(name)
 g = [f'[{i}:v]setpts=PTS-STARTPTS,fps=30,tpad=stop_mode=clone:stop_duration=1,trim=duration={lens[i]},scale={W}:-2:flags=lanczos,crop={W}:{H},setsar=1,format=yuv420p,fps=30,settb=1/30[c{i}]' for i in range(len(lens))]
 last, at, cues = 'c0', 0, [0]
 for i in range(1, len(lens)):

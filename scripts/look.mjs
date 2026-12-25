@@ -31,6 +31,11 @@ async function open(name, w, h, scheme, prefs, steps) {
   const ctx = await (name.startsWith('safari-') ? (safari ??= await webkit.launch()) : browser).newContext({ storageState: settled, viewport: { width: w, height: h }, colorScheme: scheme, serviceWorkers: 'block' })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('LOOK error', name, String(e).slice(0, 200)))
+  // LOOK_BUSY=1: what a page was busy with, named by function.
+  const cdp = process.env.LOOK_BUSY && !name.startsWith('safari-') ? await ctx.newCDPSession(page) : null
+  if (cdp) await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'blink', 'cc', 'gpu', 'v8', 'disabled-by-default-v8.cpu_profiler'] } }).catch((e) => console.log('LOOK busy', String(e).slice(0, 200)))
+  const events = []
+  cdp?.on('Tracing.dataCollected', (d) => events.push(...d.value.filter((e) => e.dur > 300000)))
   await page.goto('http://localhost:4173' + BASE + '#/2')
   await page.evaluate((o) => Object.entries(o).forEach(([k, v]) => localStorage.setItem(k, v)), prefs)
   await page.reload()
@@ -43,7 +48,30 @@ async function open(name, w, h, scheme, prefs, steps) {
   try {
     await steps(page, go, shot)
   } catch (e) {
-    console.log('LOOK failed', name, String(e).slice(0, 200))
+    console.log('LOOK failed', name, String(e).replace(/\s+/g, ' ').slice(0, 1500))
+    // Whether the page itself had stopped, or only the picture of it, and whether a second one comes.
+    const state = () =>
+      page.evaluate(
+        () =>
+          new Promise((done) => {
+            const t = performance.now()
+            let n = 0
+            const say = () => done(`${location.hash} at ${Math.round(scrollY)}, ${n} frames in ${Math.round(performance.now() - t)} ms, ${document.visibilityState}, ${document.getAnimations().filter((a) => a.playState === 'running').length} moving, turning ${!!document.activeViewTransition}, ${document.documentElement.className}`)
+            const f = () => (performance.now() - t > 3000 ? say() : (n++, requestAnimationFrame(f)))
+            f()
+            setTimeout(say, 6000)
+          }),
+      )
+    const held = (p) => Promise.race([p, wait(12000).then(() => 'no answer in 12 s')]).catch((x) => String(x).slice(0, 160))
+    console.log('LOOK state', name, await held(state()))
+    console.log('LOOK again', name, await held(page.screenshot({ path: `look/${name}-again.png`, timeout: 11000 }).then(() => 'a second picture came')))
+  }
+  if (cdp) {
+    const over = new Promise((done) => cdp.on('Tracing.tracingComplete', done))
+    await cdp.send('Tracing.end').catch(() => {})
+    await Promise.race([over, wait(60000)])
+    const from = Math.min(...events.map((e) => e.ts))
+    for (const e of events.sort((a, z) => z.dur - a.dur).slice(0, 40)) console.log('LOOK busy', name, `${((e.ts - from) / 1e6).toFixed(1)}s`, `${Math.round(e.dur / 1000)} ms`, `t${e.tid}`, e.name, JSON.stringify(e.args).slice(0, 260))
   }
   await ctx.close()
 }
@@ -1190,7 +1218,6 @@ await open(name, 393, 852, scheme, {}, async (page, go, shot) => {
   await wait(900)
   await shot('over')
 })
-await safari?.close()
 // Words fading on the printed page: on a sheet of their own (as while they fade) they must show all the ink they show without.
 await open('safari-fade', 390, 844, 'light', {}, async (page, go) => {
   const shotAt = async (css) => {
@@ -1224,5 +1251,6 @@ await open('safari-fade', 390, 844, 'light', {}, async (page, go) => {
     console.log('LOOK safari-fade', n, await page.locator('.qf:not(.pg-side) .qf-w').count(), 'words; same twice', JSON.stringify(await lost(plain, again)), 'now', JSON.stringify(await lost(plain, own)), 'before the fix', JSON.stringify(await lost(plain, bare)))
   }
 })
+await safari?.close()
 await browser.close()
 server.close()
