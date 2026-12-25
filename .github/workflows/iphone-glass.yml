@@ -31,6 +31,8 @@ jobs:
           xcrun simctl install "$U" "$APP"
           xcrun simctl privacy "$U" grant microphone com.almauiza.quran
           xcrun simctl launch "$U" com.almauiza.quran; sleep 45; xcrun simctl terminate "$U" com.almauiza.quran
+          # The first go puts the welcome behind it and reloads, which ends the script; the second one asks.
+          SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/glass.js)}" xcrun simctl launch "$U" com.almauiza.quran; sleep 25; xcrun simctl terminate "$U" com.almauiza.quran
           SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/glass.js)}" xcrun simctl launch --stdout="$PWD/sim/glass.txt" "$U" com.almauiza.quran
           for i in $(seq 1 80); do
             xcrun simctl io "$U" screenshot --type=jpeg sim/$(printf %03d $i).jpg >/dev/null 2>&1
