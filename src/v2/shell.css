@@ -1780,6 +1780,10 @@ button.sh-link:disabled {
 
 /* An iPad or an unfolded phone held upright: the page takes the screen, not a phone's column in the middle of it. */
 @media (min-width: 700px) and (max-width: 1023.98px) and (min-height: 700px) {
+  /* One year's page keeps 20 of its own. */
+  .fd {
+    padding-inline: 16px;
+  }
   .sh-main {
     max-width: 940px;
   }

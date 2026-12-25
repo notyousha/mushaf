@@ -286,7 +286,7 @@ export function Exam({ surah }: { surah: number }) {
                       {voice.error}
                     </p>
                   ) : voice.phase === 'idle' && voice.stored === false ? (
-                    <p role="status">{t('Tap the microphone to get voice following, a 48 MB download, once. Your voice stays on this phone.')}</p>
+                    <p role="status">{t('Tap the microphone to get voice following, a 48 MB download, once. Your voice stays on this device.')}</p>
                   ) : voice.phase === 'loading' ? (
                     <p role="status">{voice.cached || !voice.progress ? t('Getting voice following ready…') : t('Downloading voice following: {n}%', { n: Math.round(voice.progress * 100) })}</p>
                   ) : (

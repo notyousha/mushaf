@@ -132,7 +132,7 @@ export function MePage() {
             )}
           </>
         )}
-        <p>{t('Your progress is kept on this phone only.')}</p>
+        <p>{t('Your progress is kept on this device only.')}</p>
       </header>
 
       <a className="me-card press" href={`#/2/hifz/${page}`}>

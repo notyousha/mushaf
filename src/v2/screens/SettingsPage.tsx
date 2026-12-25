@@ -187,7 +187,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
 
       <Group title={`${t('Makkah')}, ${t('Madinah')}`}>
         <Seg label={t('Open on')} value={city} options={[['mk', t('Makkah')], ['md', t('Madinah')]] as const} onPick={setCity} />
-        <Switch label={t('Scene and cards move with the phone')} on={tilt} onChange={(on) => void setTilt(on)} />
+        <Switch label={t('Scene and cards move with the device')} on={tilt} onChange={(on) => void setTilt(on)} />
         <Switch label={t('Photos of the reciters')} on={photos} onChange={setPhotos} />
       </Group>
 

@@ -1023,7 +1023,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const drawWords = useCallback((n: number, now: string | null, ayah: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} ayahNow={ayah} />, [reader.verseSize, ink, bg, dim, script])
   /** The page can be browsed: held for an ayah's menu. While the reader recites, their fingers do not interrupt. */
   const free = mode === 'read' || (mode === 'recite' && !listening)
-  const quietNote = asked && mode !== 'read' && voice.phase === 'idle' && voice.stored === false ? t('Recite follows your voice. It needs a 48 MB download, once. Tap Recite to start it. Your voice stays on this phone.') : ''
+  const quietNote = asked && mode !== 'read' && voice.phase === 'idle' && voice.stored === false ? t('Recite follows your voice. It needs a 48 MB download, once. Tap Recite to start it. Your voice stays on this device.') : ''
   // Mistakes are counted only from memory; with the words in view they are marked on the page and nothing more.
   const sub =
     voice.phase === 'loading' && mode !== 'read'

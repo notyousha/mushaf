@@ -86,7 +86,7 @@ final class IslandLayer {
         standIn = g
         // No play button came after all.
         Task { [weak self, weak g] in
-            try? await Task.sleep(for: .seconds(0.8))
+            try? await Task.sleep(for: .seconds(2.5))
             guard let self, let g, self.standIn === g else { return }
             self.standIn = nil
             UIView.animate(withDuration: 0.2) {

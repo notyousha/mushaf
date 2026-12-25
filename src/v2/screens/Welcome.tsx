@@ -279,7 +279,7 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
           ما شاء الله
         </p>
         <h1>{t('You have recited your first surah')}</h1>
-        <p>{done.online ? t('Apple listened over the internet this time. In the app, your own phone listens, and your voice stays on it.') : t('Your recitation was followed on this device. Your voice was not sent anywhere.')}</p>
+        <p>{done.online ? t('Apple listened over the internet this time. In the app, your own device listens, and your voice stays on it.') : t('Your recitation was followed on this device. Your voice was not sent anywhere.')}</p>
         {done.offline && <p>{t('No internet. Just you and the Quran.')}</p>}
         <p>{t('And it is completely free.')}</p>
         <Go onClick={onNext}>{t('Continue')}</Go>
@@ -302,10 +302,10 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
               : voice.phase === 'ready'
                   ? t('Try turning on Aeroplane Mode first. It still follows your recitation.')
                   : online
-                    ? t('Tap the microphone and recite. For this first try, Apple listens over the internet. In the app, your voice stays on this phone.')
+                    ? t('Tap the microphone and recite. For this first try, Apple listens over the internet. In the app, your voice stays on this device.')
                     : voice.stored
                     ? t('Tap the microphone and recite.')
-                    : t('Tap the microphone and recite. The first time, it downloads voice following: 48 MB, once. Your voice stays on this phone.')}
+                    : t('Tap the microphone and recite. The first time, it downloads voice following: 48 MB, once. Your voice stays on this device.')}
       </p>
       <div className="ex-page rd-page hi-page word-glass" ref={sheet}>
         <Verses print={print} ayahs={ayahs} size={size} marks={marks} current={here ?? sounding} />

@@ -197,11 +197,11 @@
   "Crédits des enregistrements",
   "रिकॉर्डिंग का श्रेय"
  ],
- "Tap the microphone and recite. The first time, it downloads voice following: 48 MB, once. Your voice stays on this phone.": [
-  "اضغط على الميكروفون واتلُ. في المرة الأولى تُنزَّل ميزة متابعة الصوت: 48 ميغابايت، مرة واحدة. ويبقى صوتك على هذا الهاتف.",
-  "مائیکروفون پر ٹیپ کریں اور تلاوت کریں۔ پہلی بار آواز کی پیروی ڈاؤن لوڈ ہوگی: 48 MB، صرف ایک بار۔ آپ کی آواز اسی فون پر رہتی ہے۔",
-  "Touchez le micro et récitez. La première fois, le suivi vocal se télécharge : 48 Mo, une seule fois. Votre voix reste sur ce téléphone.",
-  "माइक्रोफ़ोन पर टैप करें और तिलावत करें। पहली बार आवाज़ के साथ चलने की सुविधा डाउनलोड होगी: 48 MB, सिर्फ़ एक बार। आपकी आवाज़ इसी फ़ोन पर रहती है।"
+ "Tap the microphone and recite. The first time, it downloads voice following: 48 MB, once. Your voice stays on this device.": [
+  "اضغط على الميكروفون واتلُ. في المرة الأولى تُنزَّل ميزة متابعة الصوت: 48 ميغابايت، مرة واحدة. ويبقى صوتك على هذا الجهاز.",
+  "مائیکروفون پر ٹیپ کریں اور تلاوت کریں۔ پہلی بار آواز کی پیروی ڈاؤن لوڈ ہوگی: 48 MB، صرف ایک بار۔ آپ کی آواز اسی ڈیوائس پر رہتی ہے۔",
+  "Touchez le micro et récitez. La première fois, le suivi vocal se télécharge : 48 Mo, une seule fois. Votre voix reste sur cet appareil.",
+  "माइक्रोफ़ोन पर टैप करें और तिलावत करें। पहली बार आवाज़ के साथ चलने की सुविधा डाउनलोड होगी: 48 MB, सिर्फ़ एक बार। आपकी आवाज़ इसी डिवाइस पर रहती है।"
  ],
  "Light": [
   "فاتح",
@@ -371,17 +371,17 @@
   "Sons des boutons et d’erreur",
   "बटन और ग़लती की आवाज़ें"
  ],
- "Tap the microphone and recite. For this first try, Apple listens over the internet. In the app, your voice stays on this phone.": [
-  "اضغط على الميكروفون واتلُ. في هذه التجربة الأولى تستمع خدمة Apple عبر الإنترنت، أما داخل التطبيق فيبقى صوتك على هذا الهاتف.",
-  "مائیکروفون پر ٹیپ کریں اور تلاوت کریں۔ اس پہلی کوشش میں Apple انٹرنیٹ پر سنتا ہے۔ ایپ میں آپ کی آواز اسی فون پر رہتی ہے۔",
-  "Touchez le micro et récitez. Pour ce premier essai, Apple écoute par internet. Dans l’app, votre voix reste sur ce téléphone.",
-  "माइक्रोफ़ोन पर टैप करें और तिलावत करें। इस पहली कोशिश में Apple इंटरनेट पर सुनता है। ऐप में आपकी आवाज़ इसी फ़ोन पर रहती है।"
+ "Tap the microphone and recite. For this first try, Apple listens over the internet. In the app, your voice stays on this device.": [
+  "اضغط على الميكروفون واتلُ. في هذه التجربة الأولى تستمع خدمة Apple عبر الإنترنت، أما داخل التطبيق فيبقى صوتك على هذا الجهاز.",
+  "مائیکروفون پر ٹیپ کریں اور تلاوت کریں۔ اس پہلی کوشش میں Apple انٹرنیٹ پر سنتا ہے۔ ایپ میں آپ کی آواز اسی ڈیوائس پر رہتی ہے۔",
+  "Touchez le micro et récitez. Pour ce premier essai, Apple écoute par internet. Dans l’app, votre voix reste sur cet appareil.",
+  "माइक्रोफ़ोन पर टैप करें और तिलावत करें। इस पहली कोशिश में Apple इंटरनेट पर सुनता है। ऐप में आपकी आवाज़ इसी डिवाइस पर रहती है।"
  ],
- "Apple listened over the internet this time. In the app, your own phone listens, and your voice stays on it.": [
-  "استمعت خدمة Apple عبر الإنترنت هذه المرة. أما داخل التطبيق فهاتفك هو الذي يستمع، ويبقى صوتك عليه.",
-  "اس بار Apple نے انٹرنیٹ پر سنا۔ ایپ میں آپ کا اپنا فون سنتا ہے، اور آپ کی آواز اسی پر رہتی ہے۔",
-  "Cette fois, Apple a écouté par internet. Dans l’app, c’est votre téléphone qui écoute, et votre voix y reste.",
-  "इस बार Apple ने इंटरनेट पर सुना। ऐप में आपका अपना फ़ोन सुनता है, और आपकी आवाज़ उसी पर रहती है।"
+ "Apple listened over the internet this time. In the app, your own device listens, and your voice stays on it.": [
+  "استمعت خدمة Apple عبر الإنترنت هذه المرة. أما داخل التطبيق فجهازك هو الذي يستمع، ويبقى صوتك عليه.",
+  "اس بار Apple نے انٹرنیٹ پر سنا۔ ایپ میں آپ کا اپنا ڈیوائس سنتا ہے، اور آپ کی آواز اسی پر رہتی ہے۔",
+  "Cette fois, Apple a écouté par internet. Dans l’app, c’est votre appareil qui écoute, et votre voix y reste.",
+  "इस बार Apple ने इंटरनेट पर सुना। ऐप में आपका अपना डिवाइस सुनता है, और आपकी आवाज़ उसी पर रहती है।"
  ],
  "Open on": [
   "يفتح على",
@@ -401,11 +401,11 @@
   "Médine",
   "मदीना"
  ],
- "Scene and cards move with the phone": [
-  "البطاقات تتحرك مع الهاتف",
-  "کارڈ فون کے ساتھ ہلیں",
-  "Les cartes bougent avec le téléphone",
-  "कार्ड फ़ोन के साथ हिलें"
+ "Scene and cards move with the device": [
+  "البطاقات تتحرك مع الجهاز",
+  "کارڈ ڈیوائس کے ساتھ ہلیں",
+  "Les cartes bougent avec l’appareil",
+  "कार्ड डिवाइस के साथ हिलें"
  ],
  "Photos of the reciters": [
   "صور القراء",
@@ -479,11 +479,11 @@
   "{n} erreurs",
   "{n} ग़लतियाँ"
  ],
- "Tap the microphone to get voice following, a 48 MB download, once. Your voice stays on this phone.": [
-  "اضغط الميكروفون لتنزيل متابعة الصوت، 48 ميغابايت، مرة واحدة. يبقى صوتك على هاتفك.",
-  "آواز کی پیروی کے لیے مائیک دبائیں، ایک بار 48 MB ڈاؤن لوڈ۔ آپ کی آواز اسی فون پر رہتی ہے۔",
-  "Touchez le micro pour le suivi vocal, 48 Mo, une seule fois. Votre voix reste sur ce téléphone.",
-  "आवाज़ के साथ चलने के लिए माइक दबाएँ, एक बार 48 MB डाउनलोड। आपकी आवाज़ इसी फ़ोन पर रहती है।"
+ "Tap the microphone to get voice following, a 48 MB download, once. Your voice stays on this device.": [
+  "اضغط الميكروفون لتنزيل متابعة الصوت، 48 ميغابايت، مرة واحدة. يبقى صوتك على جهازك.",
+  "آواز کی پیروی کے لیے مائیک دبائیں، ایک بار 48 MB ڈاؤن لوڈ۔ آپ کی آواز اسی ڈیوائس پر رہتی ہے۔",
+  "Touchez le micro pour le suivi vocal, 48 Mo, une seule fois. Votre voix reste sur cet appareil.",
+  "आवाज़ के साथ चलने के लिए माइक दबाएँ, एक बार 48 MB डाउनलोड। आपकी आवाज़ इसी डिवाइस पर रहती है।"
  ],
  "Listening. Keep reciting while your place is found.": [
   "أستمع إليك. واصل التلاوة حتى يُعرف موضعك.",
@@ -1235,11 +1235,11 @@
   "Page",
   "पृष्ठ"
  ],
- "Recite follows your voice. It needs a 48 MB download, once. Tap Recite to start it. Your voice stays on this phone.": [
-  "التسميع يتابع صوتك. يحتاج إلى تنزيل 48 ميغابايت مرة واحدة. اضغط «تسميع» للبدء. صوتك لا يغادر هذا الهاتف.",
-  "تلاوت آپ کی آواز کے ساتھ چلتی ہے۔ ایک بار 48 MB ڈاؤن لوڈ درکار ہے۔ شروع کرنے کے لیے دبائیں۔ آپ کی آواز اسی فون پر رہتی ہے۔",
-  "La récitation suit votre voix. Un téléchargement de 48 Mo, une seule fois. Touchez Réciter pour commencer. Votre voix reste sur ce téléphone.",
-  "तिलावत आपकी आवाज़ के साथ चलती है। एक बार 48 MB डाउनलोड चाहिए। शुरू करने के लिए दबाएँ। आपकी आवाज़ इसी फ़ोन पर रहती है।"
+ "Recite follows your voice. It needs a 48 MB download, once. Tap Recite to start it. Your voice stays on this device.": [
+  "التسميع يتابع صوتك. يحتاج إلى تنزيل 48 ميغابايت مرة واحدة. اضغط «تسميع» للبدء. صوتك لا يغادر هذا الجهاز.",
+  "تلاوت آپ کی آواز کے ساتھ چلتی ہے۔ ایک بار 48 MB ڈاؤن لوڈ درکار ہے۔ شروع کرنے کے لیے دبائیں۔ آپ کی آواز اسی ڈیوائس پر رہتی ہے۔",
+  "La récitation suit votre voix. Un téléchargement de 48 Mo, une seule fois. Touchez Réciter pour commencer. Votre voix reste sur cet appareil.",
+  "तिलावत आपकी आवाज़ के साथ चलती है। एक बार 48 MB डाउनलोड चाहिए। शुरू करने के लिए दबाएँ। आपकी आवाज़ इसी डिवाइस पर रहती है।"
  ],
  "Listening…": [
   "أستمع…",
@@ -2543,8 +2543,8 @@
  "Save": [
   "حفظ"
  ],
- "Your progress is kept on this phone only.": [
-  "يُحفظ تقدمك على هذا الهاتف فقط."
+ "Your progress is kept on this device only.": [
+  "يُحفظ تقدمك على هذا الجهاز فقط."
  ],
  "Your progress": [
   "تقدمك"
