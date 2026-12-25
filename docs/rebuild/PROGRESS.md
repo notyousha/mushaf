@@ -2,6 +2,17 @@
 
 
 
+
+## 25 Dec 2026, night: the owner's last fixes and the full device round (branch `fixes-25dec`, not yet on `rebuild`)
+
+- **Fixed:** one print for every page offline (`keepPrint.ts`); panels under Makkah and Madinah slide in (`arrive.ts`); dim on by default; tab bar and reader's bar become each other (`Islands.swift`); play button in Recite as well; welcome pill faster; the bars come while the opening lifts (`opening.ts`); no pink wave as the microphone opens; surah list in frosted glass (the scrim fades its colour, never its opacity, or glass blurs nothing).
+- **Seen on film (iPhone moves) and mended:** the tab bar lay empty for over a second and the reader's bar opened too high. `env(safe-area-inset-bottom)` holds the tab bar's height for a while after it has gone: the reader uses `--home-bar`.
+- **Sizes:** `testers.yml`, 39 devices, 19 pages, plus an agent's reading of 18 of them. Linux WebKit's faults are not the app's: palettes ignored (black on black), raised tanween, no 3D scene.
+- **Rounds:** `press.yml` takes `devices` as a JSON list (iPhone SE, Max, Duo, iPads in WebKit; Android sizes and the Fold in Chromium). `taps.yml` takes `device` and `mac`.
+- **Open:** the Listen crash in Linux WebKit (`WPEWebProcess`), about 1 in 60 to 250 rounds, with or without a sound card. Being compared with and without the slide (`freeze.yml`, run 51749147169), and in Apple's WebKit (run 51747227775).
+- **Left:** three clean iPhone rounds, the film again, Android rounds, then `rebuild`, the preview and a new IPA.
+- **Owner:** the iPhone app is built for iPhone only (`TARGETED_DEVICE_FAMILY` 1); an iPad runs it in a window.
+
 ## 25 Dec, early morning: the store film and pictures for foldables, tablets and laptops
 
 - **Being made** (owner asked): a film in English and Arabic for Google Play (30 s, 2560x1440, `scripts/panels/wide.js` set `film`, workflow Film, sound laid on locally) and connected pictures for foldables (6), tablets (8) and laptops (8). Workflow Wide pictures draws them from the bare screens of Store pictures.
