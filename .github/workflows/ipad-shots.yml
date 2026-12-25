@@ -38,19 +38,29 @@ jobs:
           bash scripts/iphone/boot.sh "$U"
           xcrun simctl install "$U" "$APP"
           xcrun simctl status_bar "$U" override --time 9:41 --dataNetwork wifi --wifiBars 3 --batteryState discharging --batteryLevel 100
+          SAY="webkit.messageHandlers.mushaf.postMessage(JSON.stringify({kind:'say',payload:'kept '+['lang','welcome','reader'].map(k=>k+'='+localStorage.getItem('mushaf-preview:v2-'+k)).join(' ')+' '+location.hash+' store '+document.documentElement.lang}))"
           open_at() { # theme, route, script
             xcrun simctl terminate "$U" com.almauiza.quran 2>/dev/null || true
+            rm -f said.txt
             xcrun simctl ui "$U" appearance "$1"
-            SIMCTL_CHILD_START_URL="https://notyousha.github.io/mushaf-preview/#/2$2" SIMCTL_CHILD_START_JS="$3" xcrun simctl launch "$U" com.almauiza.quran >/dev/null
-            sleep 45
+            SIMCTL_CHILD_START_URL="https://notyousha.github.io/mushaf-preview/#/2$2" SIMCTL_CHILD_START_JS="$3;$SAY" xcrun simctl launch --stdout="$PWD/said.txt" "$U" com.almauiza.quran >/dev/null
+            # The page says what it has once the script has run (SAY); then time for the pictures to come.
+            for i in $(seq 1 100); do grep -q "SAY kept" said.txt 2>/dev/null && break; sleep 1; done
+            echo "$1 $2 after $i s: $(grep -a "SAY kept" said.txt | tail -1)"
+            sleep "${WAIT:-28}"
           }
           shot() { open_at "$2" "$3" "$4"; xcrun simctl io "$U" screenshot --type=png "$out/ipad-$1.png"; }
           # An example of mistakes, as the screen shows them after a few days' use (as in scripts/store-shots.mjs).
           KEPT="{const n=Date.now(),D=864e5,put=(k,v)=>localStorage.setItem('mushaf-preview:v2-'+k,v);put('lang','$L');put('welcome','1');put('hifz-beta-seen','1');put('mistakes',JSON.stringify({'2:255':{page:42,slips:[{at:n-3*D,w:[6],v:[]},{at:n-4e6,w:[12],v:[]}],right:[n-3e6],fixed:[]},'2:256':{page:42,slips:[{at:n-2*D,w:[4],v:[]}],right:[],fixed:[]}}))}"
           place() { echo "document.querySelectorAll('.hs-toggle button')[$1].click()"; }
           # From Settings: START_JS waits for the app's own frame, and the welcome on Home has none.
-          open_at light /settings "$KEPT"
-          open_at light /settings ""; xcrun simctl io "$U" screenshot --type=png "ipad/set-$L.png"
+          for try in 1 2 3 4; do
+            WAIT=8 open_at light /settings "$KEPT"
+            WAIT=8 open_at light /settings ""
+            grep -q "kept lang=$L welcome=1" said.txt && break
+          done
+          xcrun simctl io "$U" screenshot --type=png "ipad/set-$L.png"
+          grep -q "kept lang=$L welcome=1" said.txt
           shot page light /mushaf/106 ""
           shot mistakes light /mistakes ""
           shot makkah dark "" "$(place 1)"
