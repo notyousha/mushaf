@@ -106,6 +106,7 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: scripts/align/requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install -r scripts/align/requirements.txt
       - uses: actions/cache@v4
         with:

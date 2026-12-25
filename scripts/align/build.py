@@ -123,7 +123,18 @@ def audio(reciter, route, surah):
         return fetch_catalog(reciter, surah)
     from evaluate import fetch
 
-    return fetch(route, surah)
+    return whole(fetch(route, surah))
+
+
+def whole(path):
+    """The same frames under a header that counts them all. Makkah 1435's own says too few, and its long surahs were read,
+    and timed, only to 60% of the way."""
+    import subprocess
+
+    out = f'{path}.whole.mp3'
+    if not os.path.exists(out):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-map', '0:a', '-c', 'copy', out], check=True)
+    return out
 
 
 def source_of(reciter, route):
