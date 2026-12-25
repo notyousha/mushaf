@@ -1464,7 +1464,18 @@ async function refresh(id) {
 
 const targets = only ? [only] : Object.keys(SOURCES)
 let added = 0
-for (const id of targets) added += await refresh(id)
+// One host that is down must not keep everybody else's new surahs out, as Al-Turki's did for weeks: he keeps the entry he
+// has. Asked for by name, a reciter still fails out loud.
+const down = []
+for (const id of targets)
+  try {
+    added += await refresh(id)
+  } catch (e) {
+    if (only) throw e
+    down.push(id)
+    console.log(`::warning::${e.message}`)
+  }
+if (down.length === targets.length) throw new Error('no source answered')
 
 writeFileSync('data/catalog.json', JSON.stringify(catalog, null, 1))
 

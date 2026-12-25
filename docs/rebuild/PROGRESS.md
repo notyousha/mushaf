@@ -594,3 +594,13 @@ Each has my recommendation first.
 - Voice: one try at Al-Ikhlas goes to Apple. The App Store privacy answers and the public page (on `rebuild` only until `master` is pushed) must say so.
 - Same King Fahd text offline: the owner has to open a free Quran Foundation Developer Console account (told on 24 December, waiting for "account done"). Fonts may then be cached with a credit; the page's word data needs their Content Sync, still to be checked.
 - Then: probe `seek` lines of the iPhone offline run, simulator pictures, taps, and the last full round for `final.py`.
+
+### 24 December, late night: the owner's second round on the phone
+
+- The Quran Foundation account exists (the owner's word; it must stay active). The King Fahd pages are kept offline by themselves and were seen offline in Chromium.
+- d86ac9b: lock-screen slider, first drag, welcome's word pill, ribbon after the welcome, no scroll bar, tab order, bar shrinks only under the playing bar, theme change fades. App file 6 is built from it; nothing in it is confirmed on a phone yet.
+- The player no longer scrolls, so the app can draw its bar and slider in Apple's glass (a box that can scroll keeps the web's look). Home's switch is placed from the top, one height for all four places and both languages. The reader's card keeps room for a second line.
+- Home's glass and the tab bar hung over the player: the shell is now told before the screen changes, not on a timer.
+- haramain.info renamed its week schedule to `plan` with Friday apart, so no imam was announced. The Worker reads both (deployed, version 644ed11f; back with `npx wrangler rollback`). Home shows this week and next week; next week appears once announced. A posted prayer opens to Listen or Watch.
+- `refresh.yml` failed every Monday since at least 16 November: one source answering 502 stopped it all. It now skips that source. It runs from `master`, so it only takes effect once `rebuild` is merged.
+- To be run by hand after a deploy: `iphone-look.yml` (heights, player, weeks, in English and Arabic, filmed in the simulator).

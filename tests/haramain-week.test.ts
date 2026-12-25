@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+// @ts-expect-error the Worker is plain JavaScript, outside the app's own sources
 import { clean, withLastGood } from '../worker/src/haramain.js'
 import { scheduled, todayStrip, weekFor, type Rec, type Week } from '../src/v2/haramain'
 
