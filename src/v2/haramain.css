@@ -793,8 +793,7 @@ a:hover > .hr-arch img {
   top: 0;
   left: 50%;
   z-index: -2;
-  /* And beyond both: beside a rail its middle is not the screen's, and its edge showed. */
-  width: calc(140vw / var(--zoom, 1));
+  width: calc((100vw + var(--rail, 0px)) / var(--zoom, 1));
   height: min(620px, 80vh);
   translate: -50% 0;
   mask-image: linear-gradient(transparent, #000 120px);
@@ -2384,5 +2383,9 @@ body:has(.v2 .hr) {
   .hs-stage,
   .h-greet-plain + .hs .hs-stage {
     --stage: max(210px, 100svh - 150px);
+  }
+  /* The page's middle is half the bar's column further in: that much wider, the light reaches both edges of the screen. */
+  .v2 :is(.hs-sky, .hr-glow) {
+    width: calc(100vw + var(--rail, 0px));
   }
 }

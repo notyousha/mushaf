@@ -57,6 +57,7 @@ jobs:
         env:
           ENGINE: webkit
           SECONDS_EACH: 180
+          WAYS: ${{ inputs.ways }}
   freeze:
     if: ${{ !inputs.mac }}
     runs-on: ubuntu-24.04

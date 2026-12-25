@@ -23,6 +23,12 @@
   font-variant-numeric: tabular-nums;
   color: var(--ink-sub);
 }
+/* No count yet: on the smallest screens its place goes to the four tabs, which ran into each other. */
+@media (max-width: 300px) {
+  .ex-n:empty {
+    display: none;
+  }
+}
 .ex-steps {
   display: flex;
   gap: 4px;
