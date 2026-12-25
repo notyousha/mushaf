@@ -78,6 +78,9 @@ jobs:
         run: npx vite build
       - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
       - run: node scripts/stand.mjs ${{ matrix.phone }}
+      # The surah and the page in the bar, after a swipe (scripts/title.mjs)
+      - if: always() && matrix.phone == 'iphone'
+        run: node scripts/title.mjs
       # Reading, Translation and Words, one after another (scripts/switch.mjs)
       - if: always() && matrix.phone == 'iphone'
         run: node scripts/switch.mjs
