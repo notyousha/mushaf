@@ -1010,6 +1010,18 @@ a:hover > .hr-arch img {
     margin-top: 28px;
   }
 }
+/* On a fold held open the scene fills the width, and the greeting lay over the Kaaba: it stands beside the mark instead. */
+@media (min-width: 600px) and (max-width: 899px) {
+  :has(> .hs) > .h-greet {
+    width: fit-content;
+    max-width: calc(100% - 220px);
+    margin: -33px 0 69px;
+    margin-inline-start: 64px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 /* The mark's parts, pressed through the picture. */
 .hs-doors {
   position: absolute;
