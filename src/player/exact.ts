@@ -11,7 +11,6 @@ const WORKER = 'https://mushaf-audio.mushaftarteel.workers.dev'
 /** Those recordings, and where the Worker has each: some are played from archive.org, which cannot open a file part way. */
 const VBR: Record<string, string> = {
   'burhaji-nabawi': 'b',
-  dosari: 'd',
   'nabawi-1447': 'nabawi/1447',
   'nabawi-1441': 'nabawi/1441',
   'haram-1438': 'haram/1438',
