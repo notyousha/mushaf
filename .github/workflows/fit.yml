@@ -4,7 +4,7 @@ name: Page fit
 on:
   push:
     branches: [rebuild]
-    paths: ['src/v2/**/*.css', 'src/v2/QfPage.tsx', 'src/v2/Verses.tsx', 'src/v2/WordsPage.tsx', 'src/v2/TranslationView.tsx', 'src/v2/qf.ts', 'scripts/fit.mjs', 'scripts/order.mjs', '.github/workflows/fit.yml']
+    paths: ['src/v2/**/*.css', 'src/v2/QfPage.tsx', 'src/v2/Verses.tsx', 'src/v2/WordsPage.tsx', 'src/v2/TranslationView.tsx', 'src/v2/qf.ts', 'scripts/fit.mjs', 'scripts/order.mjs', 'scripts/stand.mjs', '.github/workflows/fit.yml']
   workflow_dispatch:
 
 jobs:
@@ -51,12 +51,36 @@ jobs:
         run: npx vite build
       - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.engine }}
       - run: node scripts/order.mjs ${{ matrix.engine }}
-      # Does Home's switch stand still once the app is open? (scripts/stand.mjs)
-      - if: ${{ !cancelled() && matrix.engine == 'chromium' }}
-        run: node scripts/stand.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: order-${{ matrix.engine }}
+          path: shots/
+          retention-days: 7
+  # Does Home's switch stand still once the app is open? (scripts/stand.mjs)
+  stand:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        phone: [iphone, max, se]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
+      - run: node scripts/stand.mjs ${{ matrix.phone }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stand-${{ matrix.phone }}
           path: shots/
           retention-days: 7

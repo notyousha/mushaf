@@ -11,7 +11,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 await wait(4000)
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 let bad = 0
-for (const [phone, width, height, top, foot] of [['iphone', 393, 852, 59, 34], ['max', 440, 956, 62, 34], ['se', 375, 667, 20, 0]])
+const phones = { iphone: [393, 852, 59, 34], max: [440, 956, 62, 34], se: [375, 667, 20, 0] }
+// One phone at a time by name, so three machines can share them.
+for (const [phone, [width, height, top, foot]] of Object.entries(phones).filter(([k]) => !process.argv[2] || k === process.argv[2]))
   for (const [day, date] of [['friday', '2026-12-25T15:00:00Z'], ['thursday', '2026-12-24T15:00:00Z']]) {
     const ctx = await browser.newContext({ storageState: settled, viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, colorScheme: 'dark', serviceWorkers: 'block' })
     const page = await ctx.newPage()
@@ -29,7 +31,7 @@ for (const [phone, width, height, top, foot] of [['iphone', 393, 852, 59, 34], [
     await page.goto('http://localhost:4174/mushaf-preview/#/2')
     await wait(2500)
     for (const place of ['makkah', 'madinah']) {
-      await page.evaluate((p) => (location.hash = '#/2/library/' + p), place)
+      await page.evaluate((p) => (location.hash = '#/2/haramain/' + p), place)
       if (!(await page.waitForSelector('.hs-toggle', { timeout: 15000 }).catch(() => null))) {
         bad++
         await page.screenshot({ path: `shots/${phone}-${day}-${place}-none.png` })
