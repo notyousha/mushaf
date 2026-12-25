@@ -586,3 +586,11 @@ Each has my recommendation first.
 - IPA 4 is `63da53f`, built on macos-15 (Xcode 26.3), in the owner's Downloads. `ios.yml` asks three kinds of Mac; GitHub drops jobs when short.
 - Recite in the simulator: 15 of 15 words when the sound is given directly, 0 of 15 through a made-up stream, although a pure tone passes a stream clean. A real voice on the phone decides.
 - Waiting: `ios.yml` pictures (opening, sheet, switch, madinah), taps `away`, offline-check on the margins.
+
+## 24 December, night (after IPA 4)
+
+- Done in code, not yet seen on a phone: exact lock-screen seeks (no `fastSeek`), no launch sound, the welcome's Al-Ikhlas through Apple online in the iPhone app (`Ear.swift`, `onlineEar.ts`), one piece of glass between the playing bar and the reader's play button, tabs that change at once in the iPhone app.
+- IPA 5 must come from the iOS build of 8907808 or later; then send it to the owner.
+- Voice: one try at Al-Ikhlas goes to Apple. The App Store privacy answers and the public page (on `rebuild` only until `master` is pushed) must say so.
+- Same King Fahd text offline: the owner has to open a free Quran Foundation Developer Console account (told on 24 December, waiting for "account done"). Fonts may then be cached with a credit; the page's word data needs their Content Sync, still to be checked.
+- Then: probe `seek` lines of the iPhone offline run, simulator pictures, taps, and the last full round for `final.py`.

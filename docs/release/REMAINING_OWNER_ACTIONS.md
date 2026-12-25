@@ -11,3 +11,5 @@ In this order.
 7. **A native Arabic reader** for the menus, the welcome and the store listing.
 8. **A Quran teacher** to try Recite and Memorise before "mistake detection" is advertised.
 9. **Back up the upload key.** It exists on one laptop. If it is lost, updates need Google's help.
+
+- App Store privacy answers: say that audio goes to Apple's speech service for the one try in the welcome (iPhone only), not linked to the reader.
