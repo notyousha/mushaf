@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [rebuild]
-    paths: ['.github/workflows/iphone-offline.yml', 'scripts/iphone/offline.js', 'scripts/iphone/safari.mjs']
+    paths: ['.github/workflows/iphone-offline.yml', 'scripts/iphone/offline.js', 'scripts/iphone/safari.mjs', 'scripts/iphone/probe.js']
 
 jobs:
   # The same questions put to Safari's engine without a Mac: quick to come back.
@@ -28,7 +28,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: [macos-15, macos-26]
+        include:
+          - { on: macos-15, part: probe }
+          - { on: macos-26, part: probe }
+          - { on: macos-26, part: offline }
     steps:
       - uses: actions/checkout@v4
       - name: Build
@@ -58,6 +61,12 @@ jobs:
             xcrun simctl io "$U" screenshot sim/$1-end.png >/dev/null 2>&1
             grep SAY sim/$1.txt || echo "SAY $1 nothing at all"
           }
+          if [ ${{ matrix.part }} = probe ]; then
+            SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/probe.js)}" xcrun simctl launch --stdout="$PWD/sim/probe.txt" "$U" com.almauiza.quran
+            for i in $(seq 1 90); do grep -q "SAY probe END" sim/probe.txt 2>/dev/null && break; sleep 1; done
+            grep SAY sim/probe.txt || echo "SAY probe nothing at all"
+            exit 0
+          fi
           run first 120; sleep 30
           run online 600
           sleep 20
@@ -72,4 +81,4 @@ jobs:
           sudo ifconfig $N up; sleep 15
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'offline-${{ matrix.on }}', path: sim/, retention-days: 14 }
+        with: { name: '${{ matrix.part }}-${{ matrix.on }}', path: sim/, retention-days: 14 }
