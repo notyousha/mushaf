@@ -58,7 +58,7 @@ final class WebModel: NSObject, ObservableObject {
         let controller = WKUserContentController()
         // Declare the native shell before the app boots, so the web dock stands
         // down from the first frame. insetBottom clears the floating chrome.
-        let boot = "window.MushafNative = { ready: true, glass: true, sheets: true, ear: true, hold: true, insetBottom: 160 };"
+        let boot = "window.MushafNative = { ready: true, glass: true, slides: true, sheets: true, ear: true, hold: true, insetBottom: 160 };"
         controller.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // A link to another site is handed over before the web view sets out for it. Once it had, even though it was turned
         // back, the view no longer counted as on its own site, and iOS kept every word of the shell from the page: the tabs

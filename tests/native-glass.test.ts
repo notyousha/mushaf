@@ -30,6 +30,17 @@ it("tells the shell the reader's bar stands on the screen, so the tab bar can be
   // Not before its screen has come in.
   document.documentElement.dataset.nav = 'up'
   expect(islandOf(bar)).toBe('away')
+  // Once it slides, a shell that can brings the glass in with it; an older one goes on waiting.
+  const slides = window as unknown as { MushafNative?: object }
+  document.documentElement.dataset.slid = ''
+  expect(islandOf(other)).toBe('away')
+  slides.MushafNative = { slides: true }
+  expect(islandOf(other)).toMatchObject({ y: 800, from: [0, innerHeight] })
+  // A screen uncovered by the one that leaves: its glass would lie on that one.
+  document.documentElement.dataset.nav = 'pop'
+  expect(islandOf(other)).toBe('away')
+  delete slides.MushafNative
+  delete document.documentElement.dataset.slid
   delete document.documentElement.dataset.nav
 })
 

@@ -332,6 +332,7 @@ function ShellInner() {
       // Two quick taps overlap: only the latest transition may clear the flag, or the second loses its motion and flashes.
       const mine = `${++turns}`
       root.dataset.nav = dir
+      delete root.dataset.slid
       root.dataset.navId = mine
       glassNow()
       // The face on the link and the one at the head of its page are one picture, both ways.
@@ -345,7 +346,11 @@ function ShellInner() {
       // Never longer than this: a transition that hangs leaves its empty picture over the screen.
       running = turn
       // A slide cut short by the next one rejects `ready`: expected, not an error.
-      turn.ready.catch(() => {})
+      turn.ready.then(() => {
+        if (root.dataset.navId !== mine) return
+        root.dataset.slid = ''
+        glassNow()
+      }, () => {})
       const late = setTimeout(() => turn.skipTransition(), 1500)
       void turn.finished
         .catch(() => {})
@@ -355,6 +360,7 @@ function ShellInner() {
           if (running === turn) running = null
           if (root.dataset.navId !== mine) return
           delete root.dataset.nav
+          delete root.dataset.slid
         })
     }
     addEventListener('hashchange', on)

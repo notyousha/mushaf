@@ -33,6 +33,8 @@ struct Island: Decodable, Equatable {
     var under: Bool?
     var value: Float?
     var max: Float?
+    /// It comes in with its screen, from this far away.
+    var from: [CGFloat]?
     /// A slider's own colour, to 255.
     var tint: [CGFloat]?
 
@@ -304,6 +306,12 @@ final class IslandLayer {
     /// The reader's play button is the now-playing bar drawn in to a circle, and goes back to being it. Other bars fixed
     /// to the screen slide in from its edge. The rest come and go by glass's own effect, not by fading, which would grey it.
     private func arrive(_ v: UIView, _ i: Island, outOf bar: CGRect? = nil) {
+        if let from = i.from, from.count == 2, !still {
+            v.transform = .init(translationX: from[0], y: from[1])
+            // The spring of the page's own slide (transitions.css, 420 ms).
+            UIView.animate(springDuration: 0.25, bounce: 0, options: .allowUserInteraction) { v.transform = .identity }
+            return
+        }
         // Only out of the bar itself: from the player it is not there, and the button came across the bars from where it had been.
         if i.play == true, !still, standIn != nil, let from = nowFrame(), let g = v as? UIVisualEffectView {
             g.bounds.size = from.size

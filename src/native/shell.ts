@@ -37,6 +37,8 @@ type Bridge = {
   postMessage?: (message: string) => void
   /** The shell draws the bars, switches and sliders too (src/native/glass.ts). */
   glass?: boolean
+  /** Its glass can come in with a screen that slides (glass.ts, comesFrom). */
+  slides?: boolean
   /** The shell can show a note in Apple's own sheet. */
   sheets?: boolean
   /** The shell can listen through Apple's online service; the page puts its own function here to be answered (src/v2/onlineEar.ts). */
