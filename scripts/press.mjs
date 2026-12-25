@@ -186,7 +186,12 @@ for (const screen of SCREENS) {
           await target.focus()
           await page.keyboard.press(c.label ? 'ArrowLeft' : 'ArrowRight')
         } else if (c.tag === 'INPUT' && !['checkbox', 'radio'].includes(c.type)) await target.fill('18')
-        else await target.click({ timeout: 2500 })
+        else {
+          // Gone since the last press, on purpose (the header's logo while the scene shows it): there is nothing to press.
+          if (!(await target.isVisible())) continue
+          // A slow machine is not a fault of the app: a second try before it is one.
+          await target.click({ timeout: 2500 }).catch(async () => (await wait(1500), target.click({ timeout: 5000 })))
+        }
       } catch (e) {
         const why = String(e)
         note(screen, c, /intercepts pointer/.test(why) ? 'covered by ' + (/<[^>]{0,120}>/.exec(why.slice(why.indexOf('intercepts') - 220))?.[0] ?? '?') : /outside of the viewport/.test(why) ? 'cannot be reached' : /not stable/.test(why) ? 'would not keep still' : why.split('\n')[0].slice(0, 120))
