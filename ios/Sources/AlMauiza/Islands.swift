@@ -113,7 +113,7 @@ final class IslandLayer {
         g.frame = frame
         g.isUserInteractionEnabled = false
         let row = UIStackView(arrangedSubviews: tabs.enumerated().map { n, tab in
-            let picture = UIImageView(image: UIImage(systemName: n == chosen ? tab.symbol + ".fill" : tab.symbol))
+            let picture = UIImageView(image: UIImage(systemName: n == chosen ? tab.symbol + ".fill" : tab.symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 23)))
             picture.contentMode = .center
             let title = UILabel()
             title.text = tab.title
@@ -130,6 +130,13 @@ final class IslandLayer {
         row.alignment = .center
         row.semanticContentAttribute = arabic ? .forceRightToLeft : .forceLeftToRight
         row.frame = CGRect(origin: .zero, size: frame.size).insetBy(dx: 8, dy: 0)
+        // The grey behind the chosen one, 77 by 54 in a bar 62 high: measured on Apple's own, so nothing jumps at the tap.
+        let cell = row.frame.width / CGFloat(max(tabs.count, 1))
+        let place = CGFloat(arabic ? tabs.count - 1 - chosen : chosen)
+        let grey = UIView(frame: CGRect(x: row.frame.minX + cell * (place + 0.5) - 38.5, y: 4, width: 77, height: frame.height - 8))
+        grey.backgroundColor = .tertiarySystemFill
+        grey.layer.cornerRadius = grey.frame.height / 2
+        g.contentView.addSubview(grey)
         g.contentView.addSubview(row)
         overlay.addSubview(g)
         barStandIn = g
