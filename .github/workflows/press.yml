@@ -4,7 +4,7 @@ name: Press everything
 on:
   workflow_dispatch:
     inputs:
-      on:
+      devices:
         description: The devices, as a JSON list
         default: '["se", "promax", "fold", "tablet", "computer", "safari"]'
   push:
@@ -37,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: ${{ fromJSON(inputs.on || '["se", "promax", "fold", "tablet", "computer", "safari"]') }}
+        on: ${{ fromJSON(inputs.devices || '["se", "promax", "fold", "tablet", "computer", "safari"]') }}
         part: [1/3, 2/3, 3/3]
     steps:
       - uses: actions/checkout@v4
