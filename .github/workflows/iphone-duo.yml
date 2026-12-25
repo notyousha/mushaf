@@ -44,7 +44,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: ['iPhone Duo', 'iPhone 18 Pro']
+        include:
+          - { on: 'iPhone Duo', screens: '/mushaf/50 /' }
+          - { on: 'iPhone Duo', screens: '/player /recite/50' }
+          - { on: 'iPhone 18 Pro', screens: '/mushaf/50 / /player' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -52,7 +55,7 @@ jobs:
       - name: Pictures
         env:
           D: ${{ matrix.on }}
-          SCREENS: '/mushaf/50 / /settings /player /surah/67'
+          SCREENS: ${{ matrix.screens }}
         run: |
           sudo xcode-select -s /Applications/Xcode_27.2.app
           tar xf dist.tar && tar xf products.tar && mkdir -p site sim && mv dist site/mushaf-preview && touch sim/log.txt

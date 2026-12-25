@@ -2863,9 +2863,19 @@ html.is-native .shell .sh-main {
 }
 
 /* An iPhone Duo has its clock, camera and tab bar down one side: the page keeps off them. Nothing on other phones held upright. */
-html.is-native .v2.shell {
+html.is-native .v2.shell:not(:has(> .sh-main > :is(.rd, .pl))),
+html.is-native .v2.shell .sh-main > :is(.rd, .pl) {
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
+}
+/* The reader and the player colour the whole width themselves. */
+html.is-native .v2.shell:has(> .sh-main > :is(.rd, .pl)) {
+  padding-left: 0;
+  padding-right: 0;
+}
+/* Two pages: as much room on either side, so that the spine lies on the fold. */
+html.is-native .v2.shell .sh-main > .rd:has(.pg-spread) {
+  padding-inline: max(env(safe-area-inset-left), env(safe-area-inset-right));
 }
 /* No bar on this screen, no room kept for one: Exam ended just above its Start button. */
 html.is-native .shell.no-bar {

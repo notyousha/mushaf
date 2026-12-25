@@ -9,12 +9,11 @@ for route in $SCREENS; do
   r=$route; [ "$r" = / ] && r=
   SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/#/2$r" SIMCTL_CHILD_START_JS="$P" xcrun simctl launch "$U" $A
   sleep 24
-  for pose in ${DUO:+closed open-side open-up half-side closed-again} ${DUO:-asis}; do
+  for pose in ${DUO:+closed open-side open-up} ${DUO:-asis}; do
     case $pose in
       closed*) $FOLD "$U" --hinge closed --orientation portrait ;;
       open-side) $FOLD "$U" --hinge open --orientation landscape-left ;;
       open-up) $FOLD "$U" --hinge open --orientation portrait ;;
-      half-side) $FOLD "$U" --hinge half --orientation landscape-left ;;
       asis|1) [ "$pose" = 1 ] && continue ;;
     esac
     sleep 5

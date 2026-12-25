@@ -2397,6 +2397,11 @@ body:has(.v2 .hr) {
   .h-greet-plain + .hs .hs-stage {
     --stage: max(210px, 100svh - 150px);
   }
+  /* Beside the switch the gold name lay over the mark (an open iPhone Duo): it takes the line below. */
+  .hs-pick:has(> .hs-name) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
   /* The page's middle is half the bar's column further in: that much wider, the light reaches both edges of the screen. */
   .v2 :is(.hs-sky, .hr-glow) {
     width: calc(100vw + var(--rail, 0px));

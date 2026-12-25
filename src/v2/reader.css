@@ -499,7 +499,8 @@
 /* A phone on its side: fifteen lines in 200 px cannot be read, so the page keeps a readable height and scrolls. */
 @media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
   .rd .qf {
-    --qf-h: max(100cqh, 540px);
+    /* 500: an iPhone Duo's page, closed or open, is 508 high and must show whole; at 540 its last line lay under the bar. */
+    --qf-h: max(100cqh, 500px);
   }
 }
 @media (horizontal-viewport-segments: 2) {
