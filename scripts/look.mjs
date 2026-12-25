@@ -1218,7 +1218,6 @@ await open(name, 393, 852, scheme, {}, async (page, go, shot) => {
   await wait(900)
   await shot('over')
 })
-await safari?.close()
 // Words fading on the printed page: on a sheet of their own (as while they fade) they must show all the ink they show without.
 await open('safari-fade', 390, 844, 'light', {}, async (page, go) => {
   const shotAt = async (css) => {
@@ -1252,5 +1251,6 @@ await open('safari-fade', 390, 844, 'light', {}, async (page, go) => {
     console.log('LOOK safari-fade', n, await page.locator('.qf:not(.pg-side) .qf-w').count(), 'words; same twice', JSON.stringify(await lost(plain, again)), 'now', JSON.stringify(await lost(plain, own)), 'before the fix', JSON.stringify(await lost(plain, bare)))
   }
 })
+await safari?.close()
 await browser.close()
 server.close()
