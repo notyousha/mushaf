@@ -2,6 +2,14 @@
 
 
 
+## 25 Dec, early morning: the store film and pictures for foldables, tablets and laptops
+
+- **Being made** (owner asked): a film in English and Arabic for Google Play (30 s, 2560x1440, `scripts/panels/wide.js` set `film`, workflow Film, sound laid on locally) and connected pictures for foldables (6), tablets (8) and laptops (8). Workflow Wide pictures draws them from the bare screens of Store pictures.
+- **Google Play shows Android phones**, not iPhones, says nothing of price ("No adverts. No account."), and has no added words on tablets and laptops, as Google's page on preview assets asks. The App Store set keeps the iPhone. The owner's first Google Play phone set stays until they choose.
+- **Mended from the captures:** on an open fold the greeting lay over the Kaaba; in Arabic on a wide screen the scene faded out over the Kaaba, the dome and the mark (the fade was built for left to right only). Both on the preview.
+- **iPhone run 51720195329** finished: no crash in any part. Its offline part is red only for the simulator's microphone (0 of 15 words by stream, 15 of 15 given by hand).
+- **Open fault:** leaving the live page, its Makkah/Madinah pill of glass stays over the next screen, over the Quran's words too. In Safari's engine the web tells the shell rightly (Shell glass), so it is inside the iPhone app; workflow iPhone glass asks there.
+
 ## 25 Dec, night: connected store pictures; the all-night iPhone run
 
 - **Store pictures:** `scripts/panels` draws one 3D scene (three.js, in GitHub Actions) and cuts it into eight: App Store 1320x2868, Google Play 1080x1920, English and Arabic (Arabic runs right to left). The screens come from `scripts/store-shots.mjs <lang> raw`; the glass over the words is laid by `glass.py`. Workflow `panels.yml`. Not in the repo: the finished sets are in the owner's Downloads, "Al-Mauiza Store Pictures". The older `store/play-2.0` pictures (1080x2340) are taller than Play's two-to-one limit; use the new ones.
