@@ -291,13 +291,14 @@ function ShellInner() {
       const alone = (h: string) => /^(page|player|challenge)$/.test(parse(h, 1, 1).name)
       const bars = isNativeShell() && parse(shown, 1, 1).name === 'page' && !alone(next)
       root.toggleAttribute('data-bars', bars)
-      if (bars) publishChrome(false)
       glassNow()
       // The face on the link and the one at the head of its page are one picture, both ways.
       const flight = face(shown, next, back)
       let giveBack = lend(flight?.from)
       const turn = doc.startViewTransition(() => {
         giveBack()
+        // Just before, not as the slide begins: its glass stood behind the reader's bar until the new screen was drawn.
+        if (bars) publishChrome(false)
         apply()
         giveBack = lend(flight?.to())
       })
