@@ -3,6 +3,14 @@
 
 
 
+## 25 Dec 2026, day: iPad app (branch `fixes-25dec`)
+
+- Owner's answer: wait for the iPhone 17 Pro Max test, and make a proper full-screen iPad app.
+- Done in code: device family 1,2 and all four ways up on iPad (`ios/project.yml`); the tab bar stays at the foot (`RootView.swift`, `PAD_TOP=1` in debug shows Apple's place at the top); upright iPads and unfolded phones use the width (`shell.css`, 700 to 1023 px); labels say device, not phone.
+- The playing bar blinked out before becoming the pause button: its stand-in gave up after 0.8 s, now 2.5 s. Not yet filmed.
+- Outside links froze the page's tabs on return: fixed in `WebModel.swift`, link test (`taps.yml`, `link`) still waiting for a Mac.
+- Waiting on Macs: 17 Pro Max taps, iPad pictures (`taps.yml`, `pad`), film, iOS build. Then: iPad taps, merge to `rebuild`, a new IPA.
+
 ## 25 Dec 2026, night: the owner's last fixes and the full device round (branch `fixes-25dec`, not yet on `rebuild`)
 
 - **Fixed:** one print for every page offline (`keepPrint.ts`); panels under Makkah and Madinah slide in (`arrive.ts`); dim on by default; tab bar and reader's bar become each other (`Islands.swift`); play button in Recite as well; welcome pill faster; the bars come while the opening lifts (`opening.ts`); no pink wave as the microphone opens; surah list in frosted glass (the scrim fades its colour, never its opacity, or glass blurs nothing).
