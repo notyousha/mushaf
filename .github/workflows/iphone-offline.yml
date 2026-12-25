@@ -67,6 +67,8 @@ jobs:
             grep SAY sim/probe.txt || echo "SAY probe nothing at all"
             exit 0
           fi
+          # A fresh simulator takes its time over the first opening.
+          xcrun simctl launch "$U" com.almauiza.quran; sleep 60
           run first 120; sleep 30
           run online 600
           sleep 20
