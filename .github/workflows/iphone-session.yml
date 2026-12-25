@@ -1,0 +1,80 @@
+name: iPhone session
+
+# Every test in Apple's simulator, one after the other on one Mac, so that the queue for Macs is stood in once. It ends
+# when the tests do; GitHub ends any job at six hours. A part takes up what was pushed before it began.
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild]
+    paths: ['.github/workflows/iphone-session.yml']
+
+concurrency:
+  group: iphone-session
+  cancel-in-progress: false
+
+jobs:
+  session:
+    runs-on: macos-15
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: rebuild, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && brew install xcodegen >/dev/null
+      - name: 1 look
+        if: always()
+        timeout-minutes: 25
+        run: git fetch -q origin rebuild && git reset -q --hard origin/rebuild && bash scripts/iphone/session.sh look
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'session-1-look', path: sim/, retention-days: 14 }
+      - name: 2 offline
+        if: always()
+        timeout-minutes: 60
+        run: git fetch -q origin rebuild && git reset -q --hard origin/rebuild && bash scripts/iphone/session.sh offline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'session-2-offline', path: sim/, retention-days: 14 }
+      - name: 3 first
+        if: always()
+        timeout-minutes: 50
+        run: git fetch -q origin rebuild && git reset -q --hard origin/rebuild && bash scripts/iphone/session.sh first
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'session-3-first', path: sim/, retention-days: 14 }
+      - name: 4 away
+        if: always()
+        timeout-minutes: 50
+        run: git fetch -q origin rebuild && git reset -q --hard origin/rebuild && bash scripts/iphone/session.sh away
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'session-4-away', path: sim/, retention-days: 14 }
+      - name: 5 reader
+        if: always()
+        timeout-minutes: 50
+        run: git fetch -q origin rebuild && git reset -q --hard origin/rebuild && bash scripts/iphone/session.sh reader
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'session-5-reader', path: sim/, retention-days: 14 }
+      - name: 6 listen
+        if: always()
+        timeout-minutes: 50
+        run: git fetch -q origin rebuild && git reset -q --hard origin/rebuild && bash scripts/iphone/session.sh listen
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'session-6-listen', path: sim/, retention-days: 14 }
+      - name: 7 rest
+        if: always()
+        timeout-minutes: 50
+        run: git fetch -q origin rebuild && git reset -q --hard origin/rebuild && bash scripts/iphone/session.sh rest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'session-7-rest', path: sim/, retention-days: 14 }
+      - name: 8 look
+        if: always()
+        timeout-minutes: 25
+        run: git fetch -q origin rebuild && git reset -q --hard origin/rebuild && bash scripts/iphone/session.sh look
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'session-8-look', path: sim/, retention-days: 14 }
