@@ -4,7 +4,8 @@ import { createServer } from 'node:http'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 const [lang = 'en', kind = ''] = process.argv.slice(2)
-const H = kind === 'play' ? 2346 : 2868
+// Google Play takes up to 3840 a side and twice as tall as wide: 2160x3840. Apple's size is fixed.
+const [H, scale] = kind === 'play' ? [2347, 2160 / 1320] : [2868, 1]
 const out = `panels/work/${lang}${kind}`
 mkdirSync(out, { recursive: true })
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' }
@@ -17,7 +18,7 @@ const server = createServer((q, s) => {
   } catch { s.writeHead(404).end() }
 }).listen(4199)
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-const page = await browser.newPage({ viewport: { width: 1320, height: H } })
+const page = await browser.newPage({ viewport: { width: 1320, height: H }, deviceScaleFactor: scale })
 page.on('pageerror', (e) => console.log('page error', String(e)))
 page.on('console', (m) => m.type() === 'error' && console.log('console', m.text().slice(0, 300)))
 await page.goto(`http://localhost:4199/?lang=${lang}${kind ? `&${kind}` : ''}`)
@@ -26,7 +27,7 @@ for (let i = 0; i < 8; i++) {
   const t = Date.now()
   const lens = await page.evaluate((i) => window.panel(i), i)
   writeFileSync(`${out}/${i}.json`, JSON.stringify(lens))
-  await page.screenshot({ path: `${out}/${i}-base.png`, timeout: 120000 })
+  await page.screenshot({ path: `${out}/${i}-base.png`, timeout: 240000 })
   console.log('panel', i, Math.round((Date.now() - t) / 1000), 's')
 }
 await browser.close()

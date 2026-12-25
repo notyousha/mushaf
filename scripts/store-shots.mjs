@@ -3,7 +3,7 @@
 import { settled } from './lib/settled.mjs'
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const URL0 = 'http://localhost:4174/mushaf-preview/'
@@ -35,7 +35,7 @@ const SHOTS = [
     await p.waitForFunction(() => document.querySelector('.rd-recite:not([disabled]):not(.busy)'), null, { timeout: 180000 })
     await p.locator('.rd-recite').click()
     await p.locator('.pg-page .bubble:not(.gone)').first().waitFor({ state: 'attached', timeout: 60000 })
-    await wait(14000)
+    await wait(process.argv[3] === 'film' ? 200 : 14000)
   }],
   ['mistakes', 'light', 'Each mistake stays until you mend it', 'يبقى الخطأ حتى تصححه', (p) => go(p, '#/2/mistakes', 3500)],
   ['hifz', 'dark', 'Recite from memory', 'اتلُ من حفظك', async (p) => {
@@ -49,7 +49,11 @@ const SHOTS = [
   ['home', 'dark', 'Free, no adverts, no account', 'مجاني بلا إعلانات ولا حساب', (p) => go(p, '#/2', 30000)],
 ]
 // The bare screens at an iPhone 17 Pro Max's size, for the connected pictures (scripts/panels): node scripts/store-shots.mjs en raw
-const raw = process.argv[3] === 'raw'
+// and at the size of a foldable held open, a tablet and a laptop; `film` takes the same screens as they move.
+const kind = process.argv[3]
+const raw = !!kind
+const film = kind === 'film'
+const SIZE = { raw: [440, 956, 3], film: [440, 956, 2], fold: [672, 774, 3], tablet: [1280, 800, 2], desk: [1440, 900, 2] }[kind] ?? [412, 915, 2.5]
 const place = (n, y = 0) => async (p) => {
   await go(p, '#/2', 5000)
   await p.evaluate((n) => document.querySelectorAll('.hs-toggle button')[n].click(), n)
@@ -72,6 +76,8 @@ if (raw) {
     ['page-dark', 'dark', '', '', (p) => go(p, '#/2/mushaf/106', 7000)],
     ['me', 'dark', '', '', (p) => go(p, '#/2/me', 4000)],
   )
+  const wanted = film ? 'recite makkah madinah studio archive' : kind === 'raw' ? '' : 'page recite mistakes home archive makkah madinah studio words player'
+  if (wanted) SHOTS.splice(0, SHOTS.length, ...SHOTS.filter(([name]) => wanted.split(' ').includes(name)))
 }
 /** The picture under its caption, drawn on the app's own page so that its fonts are there. */
 const frame = async (page, png, caption, dark, ar) => {
@@ -89,21 +95,49 @@ const frame = async (page, png, caption, dark, ar) => {
   await wait(300)
 }
 let bad = 0
+// A screen as it moves: <name>/000150.jpg is 150 ms in. A screencast comes at one pixel to the point, too soft for the
+// film; so the page's clock is stopped and let on a step at a time, with a sharp picture at each. Only the recitation
+// runs in real time, its sound being real: as many pictures as the machine can take.
+async function reel(page, dir, name) {
+  mkdirSync(dir, { recursive: true })
+  const cdp = await page.context().newCDPSession(page)
+  const shot = async (ms) => {
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 93 })
+    writeFileSync(`${dir}/${String(Math.round(ms)).padStart(6, '0')}.jpg`, Buffer.from(data, 'base64'))
+  }
+  const from = Date.now()
+  let n = 0
+  if (name === 'recite') {
+    for (let t = 0; t < 12000; t = Date.now() - from, n++) await shot(t)
+  } else {
+    if (name === 'archive') await page.locator('input[type=range]').first().focus()
+    await page.clock.install()
+    await page.clock.pauseAt(new Date(Date.now() + 1000))
+    for (; n < 76; n++) {
+      if (name === 'archive' && n % 4 === 3) await page.keyboard.press('ArrowLeft')
+      // Not runFor: that draws the scene three times a step, a second each on a machine without a graphics card.
+      await page.clock.fastForward(50)
+      await shot(n * 50)
+    }
+  }
+  console.log('      ', name, n, 'pictures in', Math.round((Date.now() - from) / 1000), 's')
+}
 const only = process.argv[2]
 for (const lang of only ? [only] : ['en', 'ar']) {
   mkdirSync(`store-shots/${lang}`, { recursive: true })
   for (const [i, [name, scheme, en, arabic, steps]] of SHOTS.entries()) {
-    const ctx = await browser.newContext({ storageState: settled, ...(raw ? { viewport: { width: 440, height: 956 }, deviceScaleFactor: 3 } : { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.5 }), colorScheme: scheme, isMobile: true, hasTouch: true, permissions: ['microphone'], serviceWorkers: 'block' })
+    const ctx = await browser.newContext({ storageState: settled, ...(raw ? { viewport: { width: SIZE[0], height: SIZE[1] }, deviceScaleFactor: SIZE[2] } : { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.5 }), colorScheme: scheme, isMobile: kind !== 'desk', hasTouch: kind !== 'desk', permissions: ['microphone'], serviceWorkers: 'block' })
     const page = await ctx.newPage()
     try {
       // Room for the clock and the bar at the foot, as on the phone.
-      if (raw) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, topMax: 62, bottom: 34, bottomMax: 34 } }).catch((e) => console.log('no insets', String(e).slice(0, 90)))
+      if (kind === 'raw' || film) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, topMax: 62, bottom: 34, bottomMax: 34 } }).catch((e) => console.log('no insets', String(e).slice(0, 90)))
       await page.goto(URL0)
       await page.evaluate(([a, l, b, k]) => { localStorage.setItem(a, l); localStorage.setItem(b, k) }, [key('v2-lang'), lang, key('v2-mistakes'), JSON.stringify(name === 'mistakes' ? KEPT : {})])
       await page.reload()
       await wait(2500)
       await steps(page)
-      const png = await page.screenshot(raw ? { path: `store-shots/${lang}/raw-${name}.png`, timeout: 90000 } : undefined)
+      const png = await page.screenshot(raw ? { path: `store-shots/${lang}/${kind}-${name}.png`, timeout: 90000 } : undefined)
+      if (film) await reel(page, `store-shots/${lang}/film-${name}`, name)
       if (raw) { console.log('ok   ', lang, name); await ctx.close(); continue }
       await frame(page, png, lang === 'ar' ? arabic : en, scheme === 'dark', lang === 'ar')
       await page.screenshot({ path: `store-shots/${lang}/${i + 1}-${name}.png` })

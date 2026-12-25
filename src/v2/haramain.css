@@ -182,9 +182,8 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
   bottom: -24px;
   width: calc(100vw / var(--zoom, 1));
   translate: -50% 0;
-  /* Fades out at the foot, and on the text's side on a wide screen. The text is always on the left (the
-     picture is drawn to the right in scene.ts for both cities), so the mask must not swing with --dir:
-     swung, it hid Madinah's dome and left only its edge showing at the top right. */
+  /* Fades out at the foot, and on the text's side on a wide screen: the left, or the right in Arabic, where scene.ts
+     draws the picture on the other side too. */
   mask-image: linear-gradient(#000 55%, transparent 96%);
 }
 @media (min-width: 900px) {
@@ -194,6 +193,11 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
       linear-gradient(90deg, transparent 22%, #000 58%);
     mask-composite: intersect;
     -webkit-mask-composite: source-in;
+  }
+  html[dir='rtl'] .hr-scene-hero {
+    mask-image:
+      linear-gradient(#000 55%, transparent 96%),
+      linear-gradient(-90deg, transparent 22%, #000 58%);
   }
   /* The words keep to their half: the Kaaba and the dome stand in the other. */
   .hr-hero.hr-hero-scene:not(.hs-stage) {
@@ -1010,6 +1014,18 @@ a:hover > .hr-arch img {
     margin-top: 28px;
   }
 }
+/* On a fold held open the scene fills the width, and the greeting lay over the Kaaba: it stands beside the mark instead. */
+@media (min-width: 600px) and (max-width: 899px) {
+  :has(> .hs) > .h-greet {
+    width: fit-content;
+    max-width: calc(100% - 220px);
+    margin: -33px 0 69px;
+    margin-inline-start: 64px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 /* The mark's parts, pressed through the picture. */
 .hs-doors {
   position: absolute;
@@ -1592,6 +1608,9 @@ button.hs-hear .hs-hear-text {
   object-fit: cover;
   object-position: 50% 20%;
   mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+html[dir='rtl'] .hs-latest img {
+  mask-image: linear-gradient(-90deg, transparent, #000 55%);
 }
 /* Keyed on its recording: a new one slides in while Home is open. */
 .hs-latest > * {
