@@ -19,7 +19,9 @@ jobs:
         run: |
           command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
           pip install --quiet --break-system-packages pillow
-          for r in $(gh run list -w iphone-preview.yml -b rebuild -L 8 --json databaseId --jq '.[].databaseId'); do gh run download $r -n preview-$L -D film && break; done
+          # The films the times in preview.py were read from: change both together.
+          case $L in en) r=51751320649;; ar) r=51784256581;; esac
+          gh run download $r -n preview-$L -D film
           python3 scripts/iphone/preview.py film $L al-mauiza-app-store-$L.mp4
           ffprobe -v error -show_entries stream=codec_name,profile,level,width,height,r_frame_rate,sample_rate,channels,bit_rate,duration -of csv al-mauiza-app-store-$L.mp4
           ffmpeg -v error -i al-mauiza-app-store-$L.mp4 -vf "fps=2,scale=200:-1,tile=14x4" -frames:v 1 sheet-$L.jpg
