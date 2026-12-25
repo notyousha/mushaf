@@ -21,7 +21,7 @@ PLAN = [
 # Where each begins, in seconds of the film on a steady clock, chosen by eye: the simulator's recorder counts from the first
 # thing that moves and keeps no still moments, so the script's own times do not hold.
 AT = {
-    'en': {'home': 15.6, 'page': 55.5, 'words': 62.7, 'recite': 77.0, 'makkah': 21.5, 'madinah': 28.1, 'rings': 44.4, 'studio': 33.4, 'player': 106.2},
+    'en': {'home': 15.6, 'page': 55.5, 'words': 62.7, 'recite': 77.0, 'makkah': 21.5, 'madinah': 28.1, 'rings': 41.7, 'studio': 33.4, 'player': 106.2},
 }[lang]
 CARD = 1.15
 
