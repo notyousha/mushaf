@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        who: [nabawi-1447, nabawi-1441, haram-1435, haram-1438]
+        who: [dosari]
         part: ['1 5', '6 20', '21 60', '61 114']
     steps:
       - uses: actions/checkout@v4

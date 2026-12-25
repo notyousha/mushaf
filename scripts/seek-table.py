@@ -87,7 +87,8 @@ if __name__ == '__main__':
         if not a <= surah <= z:
             continue
         b = fetch(url)
-        assert not known or len(b) == known, f'{who} {surah}: {len(b)} bytes, the app knows {known}'
+        if known and abs(len(b) - known) > 4000:
+            print(f'{who} {surah}: {len(b)} bytes, the catalogue says {known}: its timings may be of another file', flush=True)
         at, n, (rate, samples), kinds, toc, head = table(b)
         if len(kinds) == 1:
             print(who, surah, 'steady', kinds, flush=True)

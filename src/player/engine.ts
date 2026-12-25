@@ -270,7 +270,7 @@ export class PlayerEngine {
   /** Seeks in this surah go to the exact frame, where its file needs that (exact.ts). */
   private async exactly(reciterId: string, surah: number, source: Blob | string | null) {
     const token = this.loadToken
-    const table = source && (await seekTable(reciterId, surah).catch(() => null))
+    const table = source && (await seekTable(reciterId, surah, source instanceof Blob ? source : undefined).catch(() => null))
     if (table && token === this.loadToken) this.clock.use(table, source)
   }
 

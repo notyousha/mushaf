@@ -11,6 +11,7 @@ const WORKER = 'https://mushaf-audio.mushaftarteel.workers.dev'
 /** Those recordings, and where the Worker has each: some are played from archive.org, which cannot open a file part way. */
 const VBR: Record<string, string> = {
   'burhaji-nabawi': 'b',
+  dosari: 'd',
   'nabawi-1447': 'nabawi/1447',
   'nabawi-1441': 'nabawi/1441',
   'haram-1438': 'haram/1438',
@@ -37,13 +38,20 @@ export function readTable(buf: ArrayBuffer): Omit<SeekTable, 'open'> {
   return { at, step: 11520 / rate, total: (frames * 1152) / rate }
 }
 
-export async function seekTable(reciterId: string, surah: number): Promise<SeekTable | null> {
+/** Whether a file of this size can be the one the table was made from: its last ten frames, and tags, end it. */
+export const fits = (t: { at: Uint32Array }, size: number) => size - t.at[t.at.length - 1] > 0 && size - t.at[t.at.length - 1] < 20_000
+
+/** `saved`: the copy on the device, when that is what plays. */
+export async function seekTable(reciterId: string, surah: number, saved?: Blob): Promise<SeekTable | null> {
   const place = VBR[reciterId]
   if (!place) return null
   const r = await fetch(`${import.meta.env.BASE_URL}seek/${reciterId}/${surah}.bin`).catch(() => null)
   // A host that answers a missing file with a page is not giving a table.
   if (!r?.ok || /html/.test(r.headers.get('content-type') ?? '')) return null
-  return { ...readTable(await r.arrayBuffer()), open: `${WORKER}/${place}/${surah}.mp3` }
+  const table = { ...readTable(await r.arrayBuffer()), open: `${WORKER}/${place}/${surah}.mp3` }
+  // Recordings are replaced at their source now and then, and an old table would misplace every seek.
+  const size = saved ? saved.size : Number((await fetch(table.open, { headers: { Range: 'bytes=0-0' } })).headers.get('content-range')?.split('/')[1])
+  return fits(table, size) ? table : null
 }
 
 /** Takes over the clock of `el`. Call before anything else listens to it. */
