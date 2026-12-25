@@ -38,9 +38,9 @@ const must = (x, why) => {
   if (!x) throw new Error(why)
 }
 /** Polls with evaluate: waitForFunction builds code from a string, which the app's own security policy refuses. */
-const until = async (fn, timeout) => {
+const until = async (fn, timeout, arg) => {
   const end = Date.now() + timeout
-  while (!(await page.evaluate(fn))) {
+  while (!(await page.evaluate(fn, arg))) {
     must(Date.now() < end, `not so after ${timeout} ms`)
     await page.waitForTimeout(400)
   }
@@ -86,7 +86,25 @@ await check('Juz Amma runs, pauses and stops', async () => {
   await page.waitForSelector('.sv-bar', { state: 'detached', timeout: 10000 })
 })
 
+// The whole King Fahd mushaf comes to the phone by itself: words, then the 604 fonts and the surah names.
+const kept = () => page.evaluate(async () => (await (await caches.open('mushaf-preview-qf-fonts')).keys()).length)
+await check('the King Fahd pages are kept by themselves', async () => {
+  let n = 0
+  for (let i = 0; i < 120 && (n = await kept()) < 605; i++) await page.waitForTimeout(1500)
+  if (n < 605) throw new Error(`${n} of 605 files`)
+  return `${n} files`
+})
 await ctx.setOffline(true)
+await check('offline: the King Fahd page itself, never opened before', async () => {
+  for (const n of [345, 2, 604]) {
+    await open(`#/2/mushaf/${n}`)
+    await until((n) => document.querySelectorAll('.rd-page .qf [data-k]').length > 20 && [...document.fonts].some((f) => f.family.replace(/["']/g, '') === `qf4-${n}` && f.status === 'loaded'), 15000, n)
+    await page.screenshot({ path: `shots/offline-king-fahd-${n}.png` })
+  }
+})
+// And with nothing kept, the app's own print.
+await page.evaluate(async () => { for (const k of await caches.keys()) if (/qf-(fonts|week)$/.test(k)) await caches.delete(k) })
+await (await ctx.newCDPSession(page)).send('Network.clearBrowserCache')
 await check('offline: a page never opened before', async () => {
   await open('#/2/mushaf/345')
   await until(() => document.querySelectorAll('.rd-page [data-k]').length > 60, 25000)

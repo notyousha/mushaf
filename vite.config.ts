@@ -209,6 +209,20 @@ export default defineConfig({
         ],
         runtimeCaching: [
           {
+            // The printed pages' own fonts: kept for good, as the Quran Foundation's terms allow whoever holds a Developer
+            // Console account (the owner does, since 24 December 2026) and credits them.
+            urlPattern: /^https:\/\/verses\.quran\.foundation\/fonts\/quran\//,
+            handler: 'CacheFirst',
+            options: { cacheName: cn('qf-fonts'), cacheableResponse: { statuses: [200] } },
+          },
+          {
+            // Where the words stand on those pages: a week at most by the same terms, and renewed whenever a page is opened
+            // online (and all of them every third day, src/v2/keepPrint.ts).
+            urlPattern: /^https:\/\/api\.qurancdn\.com\/api\/qdc\/verses\/by_page\//,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: cn('qf-week'), expiration: { maxEntries: 1500, maxAgeSeconds: 7 * 86400 }, cacheableResponse: { statuses: [200] } },
+          },
+          {
             // Tafsir from the Quran Foundation, whose terms allow keeping it a week at most.
             urlPattern: /^https:\/\/api\.qurancdn\.com\/api\/qdc\/tafsirs\//,
             handler: 'CacheFirst',

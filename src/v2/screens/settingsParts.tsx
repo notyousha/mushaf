@@ -5,6 +5,7 @@ import { listDownloaded, type SavedEntry } from '../../db/audio'
 import { getQuota } from '../../storage/quota'
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { pauseDownloads, removeDownload, queued, resumeDownloads, stopAll, useDownloads, useQueue } from '../downloads'
+import { usePrintKept } from '../keepPrint'
 import { useOfflineReading, useOfflineVoice } from '../offline'
 import { mb } from '../SaveAll'
 import { t } from '../words'
@@ -39,6 +40,7 @@ export function Seg<T extends string | number | boolean>({ label, value, options
 export function OfflineReading() {
   const { state, busy, failed, saveTranslations } = useOfflineReading()
   const voice = useOfflineVoice()
+  const print = usePrintKept()
   if (!state)
     return (
       <div className="st-row" role="status" aria-label={t('Checking')}>
@@ -55,6 +57,17 @@ export function OfflineReading() {
         </span>
         {state.pages && <span className="st-ok" aria-hidden="true">✓</span>}
       </div>
+      {print !== null && (
+        <div className="st-row st-line">
+          <span className="st-label">
+            {t('The King Fahd pages')}
+            <span className="st-sub" role="status">
+              {print >= 604 ? t('Ready without internet. Open the app online once a week to keep them.') : t('{n} of {of} on this device', { n: print, of: 604 })}
+            </span>
+          </span>
+          {print >= 604 && <span className="st-ok" aria-hidden="true">✓</span>}
+        </div>
+      )}
       <div className="st-row st-line">
         <span className="st-label">
           {t('Translations and tafsir')}

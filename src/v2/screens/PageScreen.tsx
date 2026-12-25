@@ -195,8 +195,14 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   // The script the Mushaf is read in. The faces load online; a page that cannot load shows as the app's own print (OwnPage).
   const script = useScript()
   const [qfFail, setQfFail] = useState(false)
-  // With no internet the next page is not tried either: each turn would show an empty page first.
-  useEffect(() => setQfFail((f) => f && !navigator.onLine), [script, page])
+  // With no internet the app's own print stays up until the next printed page is known to be on the phone: no empty page between.
+  useEffect(() => {
+    if (navigator.onLine) return setQfFail(false)
+    if (script === 'indopak') return
+    let live = true
+    readyQf('v4', page).then(() => live && setQfFail(false), () => {})
+    return () => void (live = false)
+  }, [script, page])
   const onQfFail = useCallback(() => setQfFail(true), [])
   useEffect(() => {
     // Back on the internet: the chosen print returns.

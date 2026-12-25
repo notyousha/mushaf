@@ -4,10 +4,9 @@ import { lsKey, lsPut } from '../storage/ns'
 /**
  * The King Fahd Complex's printed page, drawn with the Quran Foundation's page fonts.
  *
- * Online only, for now: the word data and fonts load from the Quran Foundation's API and CDN each time
- * (their Developer Terms allow it; caching or bundling the fonts needs a Developer Console account,
- * which the owner will set up). Nothing here is stored by the app; the browser keeps what the CDN's own
- * headers allow. When a page cannot load, the reader shows its ayahs large, from the app's own text.
+ * Kept on the phone since 24 December 2026, when the owner opened the Developer Console account their terms ask for:
+ * the fonts for good, the words' places for a week at a time (vite.config.ts, keepPrint.ts). Credit is shown in the page
+ * panel. A page that is not here and cannot be had shows as the app's own print (OwnPage.tsx).
  */
 
 export type Script = 'kfgqpc' | 'tajweed' | 'indopak'
@@ -74,6 +73,13 @@ export function rowsOf(lines: Map<number, QfWord[]>, count: number, start = 1): 
   return rows
 }
 
+const pageUrl = (ed: Edition, n: number, at: number) => `${API}/verses/by_page/${n}?words=true&word_fields=${FIELD[ed]},line_number,text_uthmani&per_page=50&page=${at}&mushaf=${MUSHAF[ed]}`
+const fontUrl = (n: number) => `${FONTS}/hafs/v4/colrv1/woff2/p${n}.woff2`
+const NAMES_URL = `${FONTS}/surah-names/v1/sura_names.woff2`
+/** What the King Fahd pages are drawn from, for keeping on the phone (keepPrint.ts): each page's font, and its words. */
+export const printFonts = () => [NAMES_URL, ...Array.from({ length: PAGES.v4 }, (_, i) => fontUrl(i + 1))]
+export const printPage = (n: number, at = 1) => pageUrl('v4', n, at)
+
 const pages = new Map<string, Promise<QfPage>>()
 export function loadQf(ed: Edition, n: number): Promise<QfPage> {
   const id = `${ed}/${n}`
@@ -82,7 +88,7 @@ export function loadQf(ed: Edition, n: number): Promise<QfPage> {
     p = (async () => {
       const verses: ApiVerse[] = []
       for (let at = 1; at; ) {
-        const r = await fetch(`${API}/verses/by_page/${n}?words=true&word_fields=${FIELD[ed]},line_number,text_uthmani&per_page=50&page=${at}&mushaf=${MUSHAF[ed]}`, SOON())
+        const r = await fetch(pageUrl(ed, n, at), SOON())
         if (!r.ok) throw new Error(`page ${n}: ${r.status}`)
         const d = (await r.json()) as { verses: ApiVerse[]; pagination: { next_page: number | null } }
         verses.push(...d.verses)
@@ -193,12 +199,12 @@ export function familyOf(ed: Edition, n: number) {
   }
   // All 604 at once, each still loading only when used: a sheet added for every page turned made Safari drop the
   // loaded ones for a moment, and the page in front of the reader flickered.
-  css('qf4', every((k) => `@font-face{font-family:'qf4-${k}';src:url('${FONTS}/hafs/v4/colrv1/woff2/p${k}.woff2') format('woff2');font-display:block}`))
+  css('qf4', every((k) => `@font-face{font-family:'qf4-${k}';src:url('${fontUrl(k)}') format('woff2');font-display:block}`))
   return `qf4-${n}`
 }
 export const NAMES = 'qf-names'
 export function namesFont() {
-  css(NAMES, `@font-face{font-family:'${NAMES}';src:url('${FONTS}/surah-names/v1/sura_names.woff2') format('woff2');font-display:block}`)
+  css(NAMES, `@font-face{font-family:'${NAMES}';src:url('${NAMES_URL}') format('woff2');font-display:block}`)
   return NAMES
 }
 

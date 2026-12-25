@@ -28,6 +28,7 @@ import { SettingsPage } from './screens/SettingsPage'
 import { addNames, t, useLang } from './words'
 import { downloading, restoreDownloads } from './downloads'
 import { useKeepReading } from './offline'
+import { useKeepPrint } from './keepPrint'
 import './accent'
 import { Back, FitAr, ICONS, SearchIcon, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { trouble } from './trouble'
@@ -359,6 +360,7 @@ function ShellInner() {
     if (byId.size) restoreDownloads(byId)
   }, [byId])
   useKeepReading()
+  useKeepPrint()
   const people = useMemo(() => buildPeople(reciters), [reciters])
   const lastSurah = now?.view.surah ?? resume?.surah ?? 67
   // The Mushaf opens where it was left; for a reader who has not opened it yet, at what he is listening to, or the beginning.
