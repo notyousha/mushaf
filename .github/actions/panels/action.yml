@@ -18,6 +18,11 @@ runs:
         for k in ${kinds//film/film-recite film-makkah film-madinah film-studio film-archive}; do
           k="${k/film-/film }"
           for r in $runs; do gh run download $r -n "store-${{ inputs.lang }}$k" -D panels/raw 2>/dev/null && { echo "$k from $r"; break; }; done
+          # Not there by itself: taken from the last run that filmed all five on one machine.
+          s="${k#film }"; d="panels/raw/${{ inputs.lang }}/film-$s"
+          if [ "$s" != "$k" ] && [ ! -d "$d" ]; then
+            for r in $runs; do rm -rf old; gh run download $r -n "store-${{ inputs.lang }}film" -D old 2>/dev/null && [ "$(ls old/${{ inputs.lang }}/film-$s 2>/dev/null | wc -l)" -ge 70 ] && { cp -r old/${{ inputs.lang }}/film-$s "$d"; echo "$k from the whole film of $r"; break; }; done
+          fi
         done
         ls panels/raw/${{ inputs.lang }}
     - shell: bash
