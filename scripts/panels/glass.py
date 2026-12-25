@@ -1,14 +1,13 @@
 """Lays the glass over the joined picture, as light goes through it, and cuts the pictures: glass.py en [play]."""
 import json, os, sys
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 lang, kind = sys.argv[1], (sys.argv[2:] or [''])[0]
 src, out = f'panels/work/{lang}{kind}', f'panels/out/{lang}{kind and "-" + kind}'
 os.makedirs(out, exist_ok=True)
 N, W = 8, 1320
 H = Image.open(f'{src}/0-base.png').height
 pan = np.concatenate([np.asarray(Image.open(f'{src}/{i}-base.png').convert('RGB')) for i in range(N)], 1).astype(np.float32)
-top = np.concatenate([np.asarray(Image.open(f'{src}/{i}-top.png').convert('RGBA')) for i in range(N)], 1).astype(np.float32)
 seen = {}
 for i in range(N):
     for l in json.load(open(f'{src}/{i}.json')):
@@ -45,12 +44,9 @@ def glass(l):
     k = np.clip(1 - d / band, 0, 1)
     # A rounded edge: straight through the middle, thrown further the nearer the rim.
     bend = (1 - np.sqrt(np.clip(1 - k * k, 0, 1))) * band * (1.55 if l['k'] != 'orb' else 1.15)
-    zoom = {'word': 1.0, 'chip': 1.0, 'orb': 0.86}[l['k']]
+    zoom = {'word': 1.0, 'orb': 0.86}[l['k']]
     px, py = cx + (X - cx) * zoom, cy + (Y - cy) * zoom
     through = np.stack([sample(pan[..., c], px - nx * bend * q, py - ny * bend * q) for c, q in enumerate((0.93, 1.0, 1.08))], -1)
-    if l['k'] == 'chip':
-        blur = np.asarray(Image.fromarray(through.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)), np.float32)
-        through = blur * 0.80 + 26
     through = through * 1.04 + 9
     # Light on the rim, brightest where it faces the lamp.
     lit = np.abs(nx * -0.55 + ny * -0.83)
@@ -63,8 +59,6 @@ def glass(l):
 
 for l in seen.values():
     glass(l)
-a = top[..., 3:] / 255
-pan = pan * (1 - a) + top[..., :3] * a
 full = Image.fromarray(pan.clip(0, 255).astype(np.uint8))
 size = (1080, 1920) if kind == 'play' else (1320, 2868)
 for i in range(N):

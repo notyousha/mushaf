@@ -12,9 +12,9 @@ const WORDS = {
     ['[Read.] Recite.|Remember.', 'The Quran, with everything you need around it'],
     ['Every [page,]|as printed', 'All 604 pages of the King Fahd mushaf, online and offline'],
     ['It [follows]|your voice', 'Recite aloud and the page keeps your place. Beta'],
-    ['Mend each|[mistake]', 'It stays on your list until you read it rightly. Beta'],
+    ['Mend each|[mistake]', 'It stays on your list until you have read it right three times. Beta'],
     ['[Makkah,]|prayer by prayer', 'Hear the prayers after they are posted, or watch live'],
-    ['[Madinah,]|year after year', 'Taraweeh from both mosques, back to the 1410s AH'],
+    ['[Madinah,]|year after year', 'Taraweeh from Makkah since 1414 AH and Madinah since 1416'],
     ['The voices|you [love]', '44 reciters and 73 recordings, to stream or to keep'],
     ['Free. For|[everyone.]', 'No adverts and no account'],
   ],
@@ -22,25 +22,20 @@ const WORDS = {
     ['[اقرأ.] اتلُ.|احفظ.', 'القرآن الكريم وكل ما تحتاجه معه'],
     ['كل [صفحة]|كما طُبعت', 'صفحات مصحف الملك فهد كلها، بالإنترنت وبدونه'],
     ['[يتبع]|صوتك', 'اتلُ بصوتك فتحفظ الصفحة موضعك. تجريبي'],
-    ['صحّح كل|[خطأ]', 'يبقى في قائمتك حتى تقرأه صحيحًا. تجريبي'],
+    ['صحّح كل|[خطأ]', 'يبقى في قائمتك حتى تقرأه صحيحًا ثلاث مرات. تجريبي'],
     ['[مكة]|صلاةً بصلاة', 'استمع إلى الصلوات بعد نشرها أو شاهد البث المباشر'],
-    ['[المدينة]|عامًا بعد عام', 'تراويح المسجدين منذ العقد الثاني بعد ١٤٠٠هـ'],
+    ['[المدينة]|عامًا بعد عام', 'تراويح مكة منذ ١٤١٤هـ والمدينة منذ ١٤١٦هـ'],
     ['أصوات|[تحبها]', '٤٤ قارئًا و٧٣ تسجيلًا، للاستماع أو الحفظ'],
     ['مجاني|[للجميع]', 'بلا إعلانات ولا حساب'],
   ],
 }[LANG]
-// Panel, across and down in it (0 to 1), size: chips of glass.
-const CHIPS = {
-  en: [[7, 0.29, 0.86, 'Tajweed colours'], [7, 0.73, 0.80, 'Tafsir'], [7, 0.70, 0.92, 'Word by word']],
-  ar: [[7, 0.29, 0.86, 'ألوان التجويد'], [7, 0.73, 0.80, 'التفسير'], [7, 0.70, 0.92, 'كلمة كلمة']],
-}[LANG]
 // Empty lenses that lie across the cut between two pictures: panels, down, size.
-const LENSES = [[1.0, 0.79, 300, 300], [3.0, 0.905, 420, 190], [6.0, 0.83, 330, 330]]
+const LENSES = [[1.0, 0.80, 330, 330], [3.03, 0.74, 250, 250], [4.02, 0.72, 300, 300]]
 
 // Colour along the way, top and foot.
 const SKY = [
-  [0.0, '#4a3512', '#080603'], [0.5, '#8a6424', '#120c05'], [1.5, '#b98a3a', '#2a1a08'], [2.5, '#5b6fd6', '#10143a'],
-  [3.5, '#8a5a86', '#1c0f26'], [4.5, '#c08a34', '#160e05'], [5.5, '#2f9a72', '#052019'], [6.5, '#3f73dd', '#081538'], [7.5, '#c79a45', '#140d04'], [8, '#7d5a20', '#080603'],
+  [-0.4, '#2c1f0a', '#060402'], [0.5, '#6b4c1a', '#0d0803'], [1.5, '#94692a', '#1c1106'], [2.5, '#3f51b0', '#0a0d2a'],
+  [3.5, '#6d3f72', '#150a1e'], [4.5, '#9a6a24', '#100a03'], [5.5, '#1f7a58', '#03150f'], [6.5, '#2c57b4', '#060f2a'], [7.5, '#a07a32', '#0f0a03'], [8.4, '#6b4c1a', '#060402'],
 ].map(([x, a, b]) => [x, new THREE.Color(a), new THREE.Color(b)])
 const sky = (u) => {
   let i = 0
@@ -49,6 +44,9 @@ const sky = (u) => {
   return [a[1].clone().lerp(b[1], s), a[2].clone().lerp(b[2], s)]
 }
 
+// The colours lean, so that no picture is a stripe.
+const LUT = Array.from({ length: 3600 }, (_, n) => sky(n / 400 - 0.4).map((c) => c.toArray()))
+
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src })
 const at = (u, v, z = 0) => new THREE.Vector3(u * W, H - v * 2868 * (PLAY ? 0.86 : 1), z)
 
@@ -56,7 +54,7 @@ const R = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), alpha
 R.setPixelRatio(Number(q.get('ss') ?? 2))
 R.setSize(W, H, false)
 R.shadowMap.enabled = true
-R.shadowMap.type = THREE.PCFSoftShadowMap
+R.shadowMap.type = THREE.VSMShadowMap
 R.toneMapping = THREE.ACESFilmicToneMapping
 R.toneMappingExposure = 1.05
 const scene = new THREE.Scene()
@@ -74,31 +72,32 @@ cam.lookAt(FULL / 2, H / 2, 0)
     m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m)
   }
   lamp(0, 9, 3, 16, 4, '#fff1d0', 9); lamp(-9, 1, 4, 3, 12, '#ffd98a', 5); lamp(9, 2, 5, 2.5, 12, '#fff', 6)
-  lamp(0, 0, 11, 9, 2, '#ffe7b5', 2.6); lamp(3, -9, 3, 14, 3, '#a8661c', 3); lamp(-4, 4, 9, 2, 5, '#fff6e0', 4)
+  lamp(0, 0, 11, 9, 2, '#ffe7b5', 2.6); lamp(3, -9, 3, 14, 3, '#d9a050', 2.2); lamp(-4, 4, 9, 2, 5, '#fff6e0', 4)
   const p = new THREE.PMREMGenerator(R)
   scene.environment = p.fromScene(room, 0.03).texture
 }
 const sun = new THREE.DirectionalLight('#fff3dc', 2.2)
 sun.castShadow = true
-sun.shadow.mapSize.set(4096, 4096)
-sun.shadow.radius = 9
-sun.shadow.bias = -0.0008
+sun.shadow.mapSize.set(2048, 2048)
+sun.shadow.radius = 26
+sun.shadow.blurSamples = 25
+sun.shadow.bias = -0.0006
 Object.assign(sun.shadow.camera, { left: -2100, right: 2100, top: 2300, bottom: -2300, near: 100, far: 9000 })
 scene.add(sun, sun.target)
 
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(FULL * 1.3, H * 1.6), new THREE.ShadowMaterial({ opacity: 0.5 }))
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(FULL * 1.3, H * 1.6), new THREE.ShadowMaterial({ opacity: 0.42 }))
 wall.position.set(FULL / 2, H / 2, -900)
 wall.receiveShadow = true
 scene.add(wall)
 
 // ---- the ribbon
 const path = new THREE.CatmullRomCurve3([
-  [0.42, 0.52, -260], [0.1, 0.62, -160], [0.22, 0.79, 120], [0.62, 0.865, 220], [0.98, 0.76, 60], [1.16, 0.52, -380], [1.5, 0.37, -620], [1.93, 0.40, -560],
-  [2.13, 0.57, -420], [2.25, 0.80, -420], [2.62, 0.90, -500], [2.98, 0.76, -420], [3.12, 0.50, -500], [3.5, 0.36, -620], [3.88, 0.46, -400], [4.03, 0.70, -60],
-  [4.14, 0.90, -200], [4.55, 0.80, -640], [4.86, 0.50, -660], [5.02, 0.36, -640], [5.3, 0.40, -640], [5.8, 0.52, -560], [6.0, 0.72, -160], [6.2, 0.90, 330],
-  [6.62, 0.905, 420], [6.98, 0.74, 200], [7.12, 0.50, -420], [7.45, 0.36, -620], [7.88, 0.44, -520], [8.12, 0.66, -300],
+  [0.46, 0.56, -200], [0.12, 0.64, -160], [0.17, 0.83, 100], [0.60, 0.915, 220], [0.98, 0.79, 80], [1.15, 0.54, -380], [1.5, 0.38, -640], [1.93, 0.42, -600],
+  [2.10, 0.60, -480], [2.24, 0.82, -480], [2.62, 0.90, -560], [2.97, 0.78, -200], [3.12, 0.52, -480], [3.5, 0.375, -660], [3.88, 0.47, -460], [4.02, 0.72, -60],
+  [4.14, 0.91, -260], [4.55, 0.80, -660], [4.86, 0.52, -700], [5.05, 0.385, -760], [5.35, 0.38, -760], [5.8, 0.44, -720], [6.02, 0.52, -760], [6.30, 0.43, -760],
+  [6.62, 0.375, -740], [6.95, 0.44, -740], [7.12, 0.52, -760], [7.40, 0.42, -760], [7.72, 0.375, -700], [8.02, 0.47, -560], [8.2, 0.70, -400],
 ].map(([u, v, z]) => at(u, v, z)), false, 'centripetal')
-const gold = new THREE.MeshPhysicalMaterial({ color: '#e2ad55', metalness: 1, roughness: 0.27, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide, envMapIntensity: 1.15 })
+const gold = new THREE.MeshPhysicalMaterial({ color: '#eabb6c', metalness: 1, roughness: 0.27, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide, envMapIntensity: 1.15 })
 const edge = new THREE.MeshPhysicalMaterial({ color: '#ffe3a0', metalness: 1, roughness: 0.16, envMapIntensity: 1.7 })
 {
   const n = 2600, m = 20, wide = 128
@@ -144,7 +143,7 @@ const edge = new THREE.MeshPhysicalMaterial({ color: '#ffe3a0', metalness: 1, ro
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('size', new THREE.Float32BufferAttribute(size, 1))
   scene.add(new THREE.Points(g, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { px: { value: R.getPixelRatio() } },
+    transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { px: { value: R.getPixelRatio() } },
     vertexShader: 'attribute float size;attribute vec3 color;varying vec3 c;uniform float px;void main(){c=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=size*px;}',
     fragmentShader: 'varying vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.2,d);gl_FragColor=vec4(c*a,a*.75);}',
   })))
@@ -197,27 +196,28 @@ async function phone(name, u, v, z, w, [rx, ry, rz], dark) {
 async function mark(u, v, w) {
   const tex = new THREE.Texture(await load('mark.webp')); tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true; tex.anisotropy = 16
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, (w * 1167) / 1600), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.02, toneMapped: false }))
-  m.position.copy(at(u, v, 420)); scene.add(m)
+  m.position.copy(at(u, v, 420)); m.castShadow = true; scene.add(m)
 }
 
 document.getElementById('tx').innerHTML = WORDS.map(([h, p], i) => `<div class="t" data-u="${i}"><h1>${h.replace(/\[(.+?)\]/, '<span data-lens>$1</span>').replace('|', '<br>')}</h1><p>${p}</p></div>`).join('')
-document.getElementById('ch').innerHTML = CHIPS.map(([p, x, y, t]) => `<div class="c" data-u="${p + x}" data-v="${y}">${t}</div>`).join('')
 
 await document.fonts.load('700 100px Fig'); await document.fonts.load('600 100px Fig'); await document.fonts.load('700 100px Cai', 'مكة')
 await Promise.all([
-  mark(0.5, 0.505, 1010),
+  mark(0.5, 0.565, 1100),
   phone('page', 1.62, 0.80, 0, 860, [-0.05, -0.30, 0.055], false),
   phone('recite', 2.52, 0.79, 60, 900, [-0.04, 0.24, -0.04], false),
   phone('mistakes', 3.60, 0.81, 0, 860, [-0.05, -0.30, 0.06], false),
   phone('makkah', 4.56, 0.78, 40, 900, [-0.03, 0.22, -0.03], true),
   phone('madinah', 5.13, 0.93, -420, 760, [-0.05, -0.36, 0.10], true),
   phone('rings', 5.62, 0.79, 80, 860, [-0.04, -0.20, 0.03], true),
-  phone('reciters', 6.27, 0.86, -300, 760, [-0.05, 0.34, -0.09], true),
-  phone('player', 6.66, 0.79, 80, 860, [-0.04, -0.24, 0.05], true),
-  phone('page-dark', 7.5, 0.80, 0, 880, [-0.05, 0.0, 0], true),
+  phone('player', 6.13, 0.92, -400, 760, [-0.05, 0.34, -0.09], true),
+  phone('studio', 6.64, 0.79, 80, 860, [-0.04, -0.24, 0.04], true),
+  phone('words', 7.12, 0.92, -400, 760, [-0.05, 0.34, -0.09], true),
+  phone('home', 7.62, 0.79, 80, 860, [-0.04, -0.22, 0.04], true),
 ])
 
 window.panel = (i) => {
+  document.getElementById('tx').style.display = ''
   cam.setViewOffset(FULL, H, i * W, 0, W, H)
   const cx = (i + 0.5) * W
   sun.target.position.set(cx, H / 2, 0); sun.position.set(cx - 1100, H / 2 + 2300, 3600)
@@ -226,13 +226,13 @@ window.panel = (i) => {
   const x = b.getContext('2d'), im = x.createImageData(W, H)
   let s = 99 + i
   for (let c = 0; c < W; c++) {
-    const [a, z] = sky(i + c / W)
     for (let r = 0; r < H; r++) {
+      const [a, z] = LUT[Math.round((i + c / W + 0.34 * (0.5 - r / H) + 0.4) * 400)]
       const k = (r / H) ** 0.85, o = (r * W + c) * 4
       s = (s * 16807) % 2147483647
       const d = (s / 2147483647 - 0.5) * 2.2 // no bands
       for (let n = 0; n < 3; n++) {
-        const p = a.toArray()[n], f = z.toArray()[n], l = p + (f - p) * k
+        const l = a[n] + (z[n] - a[n]) * k
         im.data[o + n] = 255 * (l <= 0.0031308 ? l * 12.92 : 1.055 * l ** (1 / 2.4) - 0.055) + d
       }
       im.data[o + 3] = 255
@@ -241,19 +241,13 @@ window.panel = (i) => {
   x.putImageData(im, 0, 0)
   // Light behind what stands in it.
   const g = x.createRadialGradient(W / 2, H * 0.52, 0, W / 2, H * 0.52, W * 0.5)
-  g.addColorStop(0, 'rgba(255,240,205,.20)'); g.addColorStop(1, 'rgba(255,240,205,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H)
+  g.addColorStop(0, 'rgba(255,236,196,.16)'); g.addColorStop(1, 'rgba(255,240,205,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H)
   R.render(scene, cam)
   const lens = []
   document.querySelectorAll('.t').forEach((t) => { t.style.left = `${(t.dataset.u - i) * W}px` })
   document.querySelectorAll('.t [data-lens]').forEach((e) => {
     const r = e.getBoundingClientRect(), h1 = parseFloat(getComputedStyle(e).fontSize)
-    if (r.right > 0 && r.left < W) lens.push({ x: r.left - h1 * 0.33, y: r.top + (r.height - h1 * 1.12) / 2, w: r.width + h1 * 0.66, h: h1 * 1.12, k: 'word' })
-  })
-  document.querySelectorAll('.c').forEach((e) => {
-    e.style.cssText = `height:128px;padding:0 58px`
-    const r = e.getBoundingClientRect(), l = (e.dataset.u - i) * W - r.width / 2, t = e.dataset.v * H - 64
-    e.style.left = `${l}px`; e.style.top = `${t}px`; e.style.right = 'auto'
-    if (l + r.width > -200 && l < W + 200) lens.push({ x: l, y: t, w: r.width, h: 128, k: 'chip' })
+    if (r.right > 0 && r.left < W) lens.push({ x: r.left - h1 * 0.26, y: r.top + (r.height - h1 * 1.12) / 2, w: r.width + h1 * 0.52, h: h1 * 1.12, k: 'word' })
   })
   for (const [u, v, w, h] of LENSES) { const l = (u - i) * W - w / 2; if (l + w > -60 && l < W + 60) lens.push({ x: l, y: v * H - h / 2, w, h, k: 'orb' }) }
   return lens

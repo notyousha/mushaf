@@ -26,10 +26,7 @@ for (let i = 0; i < 8; i++) {
   const t = Date.now()
   const lens = await page.evaluate((i) => window.panel(i), i)
   writeFileSync(`${out}/${i}.json`, JSON.stringify(lens))
-  await page.evaluate(() => { ch.style.display = 'none'; gl.style.display = bg.style.display = tx.style.display = '' })
   await page.screenshot({ path: `${out}/${i}-base.png`, timeout: 120000 })
-  await page.evaluate(() => { ch.style.display = ''; gl.style.display = bg.style.display = tx.style.display = 'none' })
-  await page.screenshot({ path: `${out}/${i}-top.png`, omitBackground: true })
   console.log('panel', i, Math.round((Date.now() - t) / 1000), 's')
 }
 await browser.close()
