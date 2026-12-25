@@ -20,20 +20,22 @@ concurrency:
 
 jobs:
   build:
-    # GitHub drops jobs when its Apple-chip Macs run short (24 December): three kinds are asked, any one is enough.
+    # The one from xcode-27 is the one to install: only the iOS 27 SDK fills an iPhone Duo's screens. GitHub drops jobs
+    # when its Macs run short (24 December), so three others are asked too; theirs is as good on any other iPhone.
     strategy:
       fail-fast: false
       matrix:
-        on: [macos-26, macos-15, macos-15-intel]
+        on: [xcode-27, macos-26, macos-15, macos-15-intel]
     runs-on: ${{ matrix.on }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - name: Use Xcode 26
+      - name: Use Xcode 27, or 26 where there is none
         run: |
           ls /Applications | grep -i Xcode || true
-          sudo xcode-select -s /Applications/Xcode_26.6.app 2>/dev/null \
+          sudo xcode-select -s /Applications/Xcode_27.2.app 2>/dev/null \
+            || sudo xcode-select -s /Applications/Xcode_26.6.app 2>/dev/null \
             || sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | tail -1)" 2>/dev/null || true
           xcodebuild -version
           xcrun -sdk iphoneos --show-sdk-version

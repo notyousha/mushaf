@@ -3,6 +3,14 @@
 
 
 
+## 25 Dec, night: the iPhone Duo, on its own simulator
+
+- **Open and on its side it shows two pages**, the spine on the fold; open and upright, or closed, one page. Seen in pictures (runs 51852427145 and 51860699758), closed and opened and closed again. Not on a real Duo.
+- **Turning:** `App.swift` (`Turning`) lets only an iPad and the Duo's inner display turn; every other iPhone stays upright (iPhone 18 Pro seen). `Info.plist` still says upright alone.
+- **iOS 27 SDK:** `ios.yml` builds with Xcode 27 on the `xcode-27` runner; install `AlMauiza-ipa-xcode-27`. With that SDK the app fills the Duo's screens and Apple's tab bar goes to the side, so the web page now keeps off the clock and the bar (`env(safe-area-inset-right)`, 84 px). The Xcode 26 builds are spares.
+- **Pictures:** `iphone-duo.yml` and `scripts/iphone/duo.sh`. Neither `simctl` nor XCTest opens or turns a Duo; `foldctl` (MIT, pinned, only in that workflow) does. GitHub often has no `xcode-27` Mac and drops the job after 15 minutes: run it again.
+- **Not checked:** half open (foldctl never saw 90 degrees), Arabic, a recitation playing, and the gold name's new place on an open Home.
+
 ## 25 Dec 2026, day: iPad app (branch `fixes-25dec`)
 
 - **Open, first: writing missing on a page.** iPad Pro 13 simulator (run 51812675626, `taps-reader`, `_mushaf_50-00` and `-01`): page 50 without the ends of ayahs 4 and 6 and most of a line of ayah 7, still so after a tap. Six other iPad pictures of the page are whole. Cause not known; looks like WebKit leaving patches unpainted. `ink.yml` opens pages 50, 3 and 255 twelve times each on iPad and iPhone and compares them (`scripts/iphone/ink.py`).
