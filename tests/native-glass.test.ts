@@ -19,6 +19,20 @@ it("keeps Home's bars away while the welcome is open", () => {
   expect(islandOf(document.querySelector<HTMLElement>('.h-actions')!)).not.toBe('away')
 })
 
+it("tells the shell the reader's bar stands on the screen, so the tab bar can become it", () => {
+  document.body.innerHTML = '<div class="pg rd" style="opacity:1"><div class="rd-g rd-tools"><button>Recite</button></div></div><div class="sh-g"><button>Play</button></div>'
+  document.elementFromPoint = () => null
+  const at = () => ({ left: 90, top: 800, bottom: 848, right: 330, width: 240, height: 48, x: 90, y: 800 }) as DOMRect
+  const [bar, other] = [document.querySelector<HTMLElement>('.rd-tools')!, document.querySelector<HTMLElement>('.sh-g')!]
+  bar.getBoundingClientRect = other.getBoundingClientRect = at
+  expect(islandOf(bar)).toMatchObject({ kind: 'bar', fixed: true, y: 800 })
+  expect(islandOf(other)).toMatchObject({ fixed: false })
+  // Not before its screen has come in.
+  document.documentElement.dataset.nav = 'up'
+  expect(islandOf(bar)).toBe('away')
+  delete document.documentElement.dataset.nav
+})
+
 it("takes Home's bars away under a sheet that is slow to rise", async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
   const w = window as unknown as { MushafNative?: object }

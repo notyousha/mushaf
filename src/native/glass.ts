@@ -116,6 +116,9 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   }
   // The screen is still sliding in; its glass would already stand where it is going.
   if (!fixed && document.documentElement.dataset.nav) away = true
+  // The reader fills the window and does not scroll: its bars stand on the screen, and the shell's tab bar turns into them
+  // (Islands.swift, atFoot). Not told so, it left the tab bar lying over them for two and a half seconds.
+  if (el.closest('.rd')) fixed = true
   const range = el.querySelector<HTMLInputElement>('input[type=range]')
   const pieces = range ? [] : [...el.querySelectorAll<HTMLElement>(PRESS)].map((x) => pieceOf(x, b.left))
   // Glass with only words in it (a passing notice), or a field to type in, stays with the web.
