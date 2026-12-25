@@ -216,7 +216,8 @@ await Promise.all([
   phone('home', 7.62, 0.79, 80, 860, [-0.04, -0.22, 0.04], true),
 ])
 
-const LENS = AR ? 1.72 : 1.38
+// Arabic's tails and dots reach further out, and must lie where the glass is flat.
+const LENS = AR ? 1.72 : 1.38, SIDE = AR ? 0.62 : 0.36
 window.panel = (i) => {
   document.getElementById('tx').style.display = ''
   cam.setViewOffset(FULL, H, i * W, 0, W, H)
@@ -248,7 +249,7 @@ window.panel = (i) => {
   document.querySelectorAll('.t').forEach((t) => { t.style.left = `${((AR ? N - 1 - t.dataset.u : t.dataset.u) - i) * W}px` })
   document.querySelectorAll('.t [data-lens]').forEach((e) => {
     const r = e.getBoundingClientRect(), h1 = parseFloat(getComputedStyle(e).fontSize)
-    if (r.right > 0 && r.left < W) lens.push({ x: r.left - h1 * 0.36, y: r.top + (r.height - h1 * LENS) / 2 + h1 * 0.03, w: r.width + h1 * 0.72, h: h1 * LENS })
+    if (r.right > 0 && r.left < W) lens.push({ x: r.left - h1 * SIDE, y: r.top + (r.height - h1 * LENS) / 2 + h1 * 0.03, w: r.width + h1 * SIDE * 2, h: h1 * LENS })
   })
   return lens
 }

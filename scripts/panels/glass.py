@@ -40,7 +40,7 @@ def glass(l):
     back *= 1 - (0.30 * 1 / (1 + np.exp(-s / 16)))[..., None]
     d, nx, ny = sdf(X - cx, Y - cy, l['w'], l['h'])
     r = min(l['w'], l['h']) / 2
-    band = r * 0.36
+    band = r * (0.2 if lang == 'ar' else 0.36)
     k = np.clip(1 - d / band, 0, 1)
     # A rounded edge: straight through the middle, thrown further the nearer the rim.
     bend = (1 - np.sqrt(np.clip(1 - k * k, 0, 1))) * band * 1.5
