@@ -3,6 +3,10 @@ name: Press everything
 # Every control on every kind of screen, on six devices, in both languages and both themes (scripts/press.mjs).
 on:
   workflow_dispatch:
+    inputs:
+      on:
+        description: The devices, as a JSON list
+        default: '["se", "promax", "fold", "tablet", "computer", "safari"]'
   push:
     branches: [rebuild]
     paths: ['scripts/press.mjs', '.github/workflows/press.yml']
@@ -33,7 +37,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: [se, promax, fold, tablet, computer, safari]
+        on: ${{ fromJSON(inputs.on || '["se", "promax", "fold", "tablet", "computer", "safari"]') }}
         part: [1/3, 2/3, 3/3]
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +48,7 @@ jobs:
         with:
           name: dist
           path: dist
-      - run: npm i --no-save --no-package-lock --prefix /tmp/pw playwright@1.66.1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps ${{ matrix.on == 'safari' && 'webkit' || 'chromium' }}
+      - run: npm i --no-save --no-package-lock --prefix /tmp/pw playwright@1.66.1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps ${{ (startsWith(matrix.on, 'i') || startsWith(matrix.on, 'duo') || matrix.on == 'safari') && 'webkit' || 'chromium' }}
       - run: node scripts/press.mjs
         env:
           PRESS_ON: ${{ matrix.on }}

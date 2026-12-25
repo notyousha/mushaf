@@ -25,6 +25,18 @@ const ON = {
   tablet: { w: 820, h: 1180, scheme: 'light', lang: 'ar', touch: true },
   computer: { w: 1366, h: 820, scheme: 'dark', lang: 'en', touch: false },
   safari: { w: 402, h: 874, scheme: 'light', lang: 'en', touch: true, engine: webkit },
+  // Apple's, in Safari's engine; the iPhone Duo closed and open, as in testers.mjs.
+  'iphone-se': { w: 375, h: 667, scheme: 'dark', lang: 'en', touch: true, engine: webkit },
+  'iphone-max': { w: 440, h: 956, scheme: 'dark', lang: 'ar', touch: true, engine: webkit },
+  'duo-closed': { w: 466, h: 678, scheme: 'light', lang: 'en', touch: true, engine: webkit },
+  'duo-open': { w: 669, h: 951, scheme: 'dark', lang: 'en', touch: true, engine: webkit },
+  ipad: { w: 820, h: 1180, scheme: 'light', lang: 'en', touch: true, engine: webkit },
+  'ipad-pro': { w: 1376, h: 1032, scheme: 'dark', lang: 'en', touch: true, engine: webkit },
+  // Android's, in Chrome's; a wide Galaxy Z Fold, about its size closed and open.
+  'android-small': { w: 360, h: 740, scheme: 'light', lang: 'en', touch: true },
+  pixel: { w: 412, h: 915, scheme: 'dark', lang: 'ar', touch: true },
+  'fold-closed': { w: 360, h: 840, scheme: 'dark', lang: 'en', touch: true },
+  'fold-open': { w: 749, h: 832, scheme: 'light', lang: 'en', touch: true },
 }
 const id = process.env.PRESS_ON || 'se'
 const on = ON[id]
