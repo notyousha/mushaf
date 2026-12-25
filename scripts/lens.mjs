@@ -56,7 +56,8 @@ export async function films(page, go, dir, name, say) {
   }
   await go('#/2/haramain')
   await run('mosque', '.hr-toggle', 1)
-  await run('dock', '.sh-dock', 1)
+  // Listen: the Mushaf beside Home opens the reader, where the bar goes away.
+  await run('dock', '.sh-dock', 2)
   await wait(3500)
   await clip('.sh-dock', 'dock-paper')
   try {

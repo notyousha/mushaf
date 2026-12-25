@@ -107,6 +107,29 @@ await open('safari-opening', 393, 852, 'dark', {}, async (page, go, shot) => {
   if (!ok) process.exitCode = 1
 })
 
+// How fast the scene's page draws, dark and light, straight there and after the other pages.
+for (const scheme of ['light', 'dark'])
+  for (const first of [[], ['#/2/library/studio', '#/2/library/makkah']])
+    await open(`pace-${scheme}-${first.length}`, 393, 852, scheme, {}, async (page, go, shot) => {
+      for (const h of first) await go(h)
+      await go('#/2/haramain')
+      const pace = () =>
+        page.evaluate(
+          () =>
+            new Promise((done) => {
+              const t = performance.now()
+              let n = 0
+              const f = () => (performance.now() - t > 3000 ? done(`${n} frames in 3 s`) : (n++, requestAnimationFrame(f)))
+              f()
+              setTimeout(() => done(`only ${n} frames in 9 s`), 9000)
+            }),
+        )
+      const what = () => page.evaluate(() => `${location.hash} ${document.getAnimations().filter((a) => a.playState === 'running').length} moving, sky ${Math.round(document.querySelector('.hs-sky, .hr-glow')?.getBoundingClientRect().width ?? 0)} of ${innerWidth}, canvas ${[...document.querySelectorAll('canvas')].map((c) => `${c.width}x${c.height}`)}`)
+      console.log('LOOK pace', scheme, first.length, await pace(), await what())
+      const t = Date.now()
+      await shot('page').catch(() => {})
+      console.log('LOOK pace', scheme, first.length, `picture ${Date.now() - t} ms, then ${await pace()}`)
+    })
 // Every screen on a phone, top to bottom.
 for (const scheme of ['light', 'dark'])
   await open(`phone-${scheme}`, 393, 852, scheme, {}, async (page, go, shot) => {
