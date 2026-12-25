@@ -110,6 +110,10 @@ final class WebModel: NSObject, ObservableObject {
         if let js = env["START_JS"] {
             Task { [webView] in
                 try? await Task.sleep(for: .seconds(9))
+                // A slow Mac has no page yet, and the script went nowhere.
+                for _ in 0 ..< 90 where (try? await webView.evaluateJavaScript("!!document.querySelector('.shell')")) as? Bool != true {
+                    try? await Task.sleep(for: .seconds(1))
+                }
                 _ = try? await webView.evaluateJavaScript(js)
             }
         }

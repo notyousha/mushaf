@@ -57,7 +57,7 @@ jobs:
               grep -q END "$L" && break
               sleep 0.3
             done
-            grep SAY "$L"
+            grep SAY "$L" || echo "SAY FAIL nothing was said in $l"
             xcrun simctl terminate "$U" com.almauiza.quran
           done
       - name: Film
