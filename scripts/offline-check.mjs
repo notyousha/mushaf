@@ -91,6 +91,16 @@ await check('offline: a page never opened before', async () => {
   await open('#/2/mushaf/345')
   await until(() => document.querySelectorAll('.rd-page [data-k]').length > 60, 25000)
   await page.screenshot({ path: 'shots/offline-page.png' })
+  // As a page of the mushaf, whole on the screen, not as large ayahs to scroll.
+  const own = await page.evaluate(() => {
+    const [p, r] = ['.rd-page.rd-print', '.own .rp'].map((s) => document.querySelector(s)?.getBoundingClientRect())
+    return { lines: document.querySelectorAll('.own [data-line]').length, fits: !!p && !!r && r.height <= p.height + 1 && r.height > p.height * 0.6 }
+  })
+  if (own.lines !== 15 || !own.fits) throw new Error(`the page is not whole: ${JSON.stringify(own)}`)
+  await page.keyboard.press('ArrowLeft')
+  await until(() => document.querySelector('.own [data-k]') && /346/.test(location.hash), 5000)
+  await page.keyboard.press('ArrowRight')
+  await until(() => document.querySelector('.own [data-k]') && /345/.test(location.hash), 5000)
   return `${await page.locator('.rd-page [data-k]').count()} words`
 })
 await check('offline: its translation', async () => {

@@ -113,6 +113,17 @@
   margin: 0 auto;
   padding: 0 8px;
 }
+.own {
+  height: 100%;
+  display: grid;
+  align-content: center;
+}
+.own > .rp {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
 .rd .rd-page.pg-spread {
   max-width: 1560px;
   padding: 2px clamp(12px, 2.5vw, 40px) 8px;

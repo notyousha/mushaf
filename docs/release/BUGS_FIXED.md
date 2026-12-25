@@ -74,3 +74,4 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | Pages could be pulled past their ends in the iPhone app, showing white | owner's pictures; to be seen on the phone |
 | The welcome's Al-Ikhlas had no microphone until the voice model was there, and nothing there fetched it | owner; Welcome.tsx |
 | The welcome's mushaf samples were cropped to a few lines spread apart | owner's picture; goto.css, sizes were for the reader only |
+| With no internet the Mushaf showed only large ayahs: no page, and zooming out never came back to one | owner, 24 December; offline-check 'a page never opened before' |

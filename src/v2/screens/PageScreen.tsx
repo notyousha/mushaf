@@ -14,6 +14,7 @@ import { useAwake } from '../awake'
 import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
+import { OwnPage } from '../OwnPage'
 import { QfPage } from '../QfPage'
 import { PAGES, drawnQf, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
 import { toggleBookmark, useBookmarks } from '../bookmarks'
@@ -191,10 +192,11 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     if (partner) readInOrder(Math.max(page, partner))
   }, [mode, page, partner])
 
-  // The script the Mushaf is read in. The faces load online; a page that cannot load shows its ayahs large, from the app's own text.
+  // The script the Mushaf is read in. The faces load online; a page that cannot load shows as the app's own print (OwnPage).
   const script = useScript()
   const [qfFail, setQfFail] = useState(false)
-  useEffect(() => setQfFail(false), [script, page])
+  // With no internet the next page is not tried either: each turn would show an empty page first.
+  useEffect(() => setQfFail((f) => f && !navigator.onLine), [script, page])
   const onQfFail = useCallback(() => setQfFail(true), [])
   useEffect(() => {
     // Back on the internet: the chosen print returns.
@@ -206,6 +208,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   // IndoPak paginates in 610 pages: it keeps its own page, and the app's page follows the ayah at its top.
   const [ip, setIp] = useState<number | null>(null)
   const ipPin = useRef<{ ip: number; page: number } | null>(null)
+  const basmala = useMemo(() => layout?.pages[0].flatMap((l) => l.w).filter((w) => w[1]?.startsWith('1:1:')).map((w) => w[0]) ?? [], [layout])
   const topAyah = lines?.flatMap((l) => l.w).find((w) => w[1])?.[1]?.split(':').slice(0, 2).join(':') ?? null
   useEffect(() => {
     if (qfEd !== 'indopak' || !topAyah || ipPin.current?.page === page) return
@@ -269,7 +272,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       clearTimeout(id)
     }
   }, [sheetId, drawn])
-  const large = !tv && (reader.view === 'verses' || translated || qfFail || standIn)
+  /** The app's own print, where the chosen one cannot be had: a page all the same, and what zooming out comes back to. */
+  const own = !tv && qfFail && reader.view === 'page' && !translated && !!lines
+  const large = !tv && (reader.view === 'verses' || translated || (qfFail && !own) || standIn)
   useEffect(() => void (wasLarge.current = large || tv))
   /** The page across the spine, in the numbering of the print shown. Both prints open with 1 on the right and 2 on the left. */
   const facing = !spread || large || !qfN ? 0 : qfEd === 'indopak' ? (qfN % 2 ? qfN + 1 : qfN - 1) : partner
@@ -596,12 +601,12 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     entering.current = 0
     if (pageWas.current === page) return
     pageWas.current = page
-    if (!large || !el) return
+    if (!(large || own) || !el) return
     // A new page is read from its top, not from where the last one was left.
     el.scrollTop = 0
     if (d && 'animate' in el && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       slide.current = el.animate([{ translate: `${-60 * Math.sign(d)}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.22, 0.75, 0.25, 1)' })
-  }, [page, large])
+  }, [page, large, own])
   const turn = (d: number) => {
     if (qfEd === 'indopak' && ip) {
       const n = Math.min(PAGES.indopak, Math.max(1, facing ? (ip % 2 ? ip : ip - 1) + d * 2 : ip + d))
@@ -613,7 +618,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     const from = spread && page % 2 === 0 ? page - 1 : page
     const p = Math.min(604, Math.max(1, from + d * (spread ? 2 : 1)))
     if (p !== page) {
-      if (large) {
+      if (large || own) {
         slid()
         entering.current = d
       }
@@ -1051,7 +1056,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       )}
       <div
         ref={pageEl} data-said={(player.playing && followKey) || undefined}
-        className={`rd-page pg-page${facing ? ' pg-spread' : ''}${trail ? ' pg-follow' : ''}${printed ? ' rd-print' : ' rd-long'}`}
+        className={`rd-page pg-page${facing ? ' pg-spread' : ''}${trail ? ' pg-follow' : ''}${printed || own ? ' rd-print' : ' rd-long'}`}
         dir={facing ? 'rtl' : undefined}
         onPointerDown={(e) => {
           // A second finger: the first one's hold would open the ayah's card in the middle of a pinch.
@@ -1154,6 +1159,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         {wordy && !tv && !large && qfN && (
           <WordsPage n={qfN} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={current} ayahNow={ayahNow} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={onWord} />
         )}
+        {own && <OwnPage key={page} page={lines} basmala={basmala} current={current} ayahNow={ayahNow} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={mode === 'read' ? undefined : onWord} quick={mode !== 'read'} />}
         {/* Keyed by page, so a page turned to, or across the spine, only changes its part and does not load again. */}
         {leaves.map(({ n, side, held }) =>
             held ? (
