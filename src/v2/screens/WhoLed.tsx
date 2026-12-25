@@ -22,7 +22,7 @@ export function WhoLed({ place, people, has }: { place: Place; people: Person[];
     <section className="wl">
       <label className="wl-born">
         The Ramadan of the year you were born
-        <input className="sh-input" aria-label="Year" inputMode="numeric" maxLength={4} value={born} onChange={(e) => setBorn(e.target.value.replace(/\D/g, ''))} placeholder="Year" />
+        <input className="sh-input" inputMode="numeric" maxLength={4} value={born} onChange={(e) => setBorn(e.target.value.replace(/\D/g, ''))} placeholder="Year" />
       </label>
       {near && (
         <a className="hr-btn press" href={ramadanHref(place, near.year)}>

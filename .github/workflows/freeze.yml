@@ -16,6 +16,10 @@ on:
       browser:
         description: another Playwright, and so another Chromium
         default: ''
+      sound:
+        description: ten machines, five of them with a silent sound card
+        type: boolean
+        default: false
       device:
         description: PRESS_ON for that (safari is WebKit)
         default: ''
@@ -30,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        copy: [1, 2, 3, 4, 5, 6]
+        copy: ${{ fromJSON(inputs.sound && '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]' || '[1, 2, 3, 4, 5, 6]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,6 +47,12 @@ jobs:
           VITE_STORAGE_NS: mushaf-preview
         run: npx vite build
       - run: npm i --no-save playwright@${{ inputs.browser || '1.66.1' }} && npx playwright install --with-deps chromium ${{ inputs.device == 'safari' && 'webkit' || '' }}
+      # Is it the machine having no sound card? Half of them are given a silent one.
+      - if: inputs.sound && matrix.copy > 5
+        run: |
+          sudo apt-get install -y pulseaudio libasound2-plugins >/dev/null
+          pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink sink_name=quiet; pactl set-default-sink quiet; pactl info | grep -i 'default sink'
+          printf 'pcm.!default { type pulse }\nctl.!default { type pulse }\n' > ~/.asoundrc
       # A crash is told at once, not after the system has written a dump of it.
       - env:
           WAYS: ${{ inputs.ways }}
