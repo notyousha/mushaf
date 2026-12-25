@@ -10,6 +10,9 @@ on:
       only:
         description: Only the pictures whose name matches this
         default: ''
+      busy:
+        description: 1 to say what kept each page busy
+        default: ''
 
 # One at a time: a run under way finishes, and only the newest push waits behind it. A run by hand stands by itself.
 concurrency:
@@ -45,6 +48,7 @@ jobs:
         env:
           LOOK_ONLY: ${{ inputs.only }}
           LOOK_PART: ${{ matrix.part }}/3
+          LOOK_BUSY: ${{ inputs.busy }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
