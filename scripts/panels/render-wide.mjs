@@ -1,4 +1,4 @@
-// node scripts/panels/render-wide.mjs en|ar tablet|desk|fold            the connected pictures of one size
+// node scripts/panels/render-wide.mjs en|ar tablet|ipad|desk|fold            the connected pictures of one size
 // node scripts/panels/render-wide.mjs en|ar film <part>/<parts>         that part of the film, a picture a frame
 // node scripts/panels/render-wide.mjs en|ar film at 1.2,5,9             only those seconds, to look at
 import { chromium } from 'playwright'
@@ -21,7 +21,8 @@ const server = createServer((q, s) => {
     s.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'text/html' }).end(file)
   } catch { s.writeHead(404).end() }
 }).listen(4199)
-const scale = { tablet: 1.5, desk: 1.5, fold: 2, film: 1.5 }[set]
+// The App Store's 13-inch iPad picture is 2064 by 2752.
+const scale = { tablet: 1.5, ipad: 2752 / 1440, desk: 1.5, fold: 2, film: 1.5 }[set]
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: scale })
 let bad = ''

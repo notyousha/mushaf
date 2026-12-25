@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         lang: [en, ar]
-        set: [tablet, desk, fold, film]
+        set: [tablet, ipad, desk, fold, film]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/panels

@@ -91,12 +91,16 @@ await open('safari-arrive', 393, 852, 'dark', {}, async (page, go, shot) => {
       const seen = (window.seen = new Map())
       const run = (window.run = {})
       const first = new Set()
+      let was = performance.now()
       const look = () => {
         if (window.run !== run) return
+        // A frame longer than the slide itself (620 ms) would hide it: said beside whatever was just there.
+        const gap = Math.round(performance.now() - was)
+        was += gap
         for (const e of document.querySelectorAll('.hs-bento > *, .hs-h2, .hr-h2, .hs-arches > li, .hr-shelf > li, .hr-card')) {
           const b = e.getBoundingClientRect()
           // Judged a frame after it is first in view: the app begins its move between this look and the painting.
-          if (first.has(e) && !seen.has(e)) seen.set(e, [e.getAnimations().length ? 0 : +getComputedStyle(e).opacity, e.className || e.tagName])
+          if (first.has(e) && !seen.has(e)) seen.set(e, [e.getAnimations().length ? 0 : +getComputedStyle(e).opacity, `${e.className || e.tagName} (frame ${gap} ms)`])
           if (first.has(e) || b.bottom < 8 || b.top > innerHeight - 8 || b.right < 8 || b.left > innerWidth - 8 || !b.height) continue
           first.add(e)
         }

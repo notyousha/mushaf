@@ -46,6 +46,8 @@ const LIGHT = ['page', 'recite', 'mistakes']
 const eight = ['spread', 'recite', 'mistakes', 'makkah', 'madinah', 'archive', 'studio', 'home']
 const SETS = {
   tablet: eight.map((k) => [k, 2560, 'tablet', 1800]),
+  // Upright, where the app shows one page, not two.
+  ipad: eight.map((k) => [k === 'spread' ? 'page' : k, 1080, 'ipad', 800]),
   desk: eight.map((k) => [k, 2560, 'desk', 1690]),
   // Play asks for one open in 4:3, one open in 1:1, one closed in 10:16; the others are as it likes.
   fold: [['spread', 1920, 'fold', 900], ['makkah', 1440, 'fold', 730], ['recite', 900, 'raw', 500], ['madinah', 1920, 'fold', 900], [AR ? 'player' : 'words', 1440, 'fold', 730], ['home', 1920, 'fold', 900]],
@@ -137,7 +139,7 @@ async function device(p) {
   show(img); finish(dark)
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16
   const h = (w * c.height) / c.width, g = new THREE.Group()
-  const [rim, r, edge, depth] = { raw: [17, w * 0.095, 12, 62], fold: [15, w * 0.045, 9, 34], tablet: [34, w * 0.016, 9, 36], desk: [26, w * 0.008, 6, 20] }[dev]
+  const [rim, r, edge, depth] = { raw: [17, w * 0.095, 12, 62], fold: [15, w * 0.045, 9, 34], tablet: [34, w * 0.016, 9, 36], ipad: [24, w * 0.03, 7, 26], desk: [26, w * 0.008, 6, 20] }[dev]
   const bodyG = new THREE.ExtrudeGeometry(rounded(w + rim * 2, h + rim * 2, r + rim), { depth, bevelEnabled: true, bevelSize: edge, bevelThickness: edge, bevelSegments: 8, curveSegments: 40 })
   bodyG.translate(0, 0, -depth - edge - 2)
   const body = new THREE.Mesh(bodyG, dev === 'desk' ? graphite : titan); body.castShadow = body.receiveShadow = true
