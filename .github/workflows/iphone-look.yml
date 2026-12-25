@@ -1,0 +1,51 @@
+name: iPhone look
+
+# The live link in Apple's simulator, in English and in Arabic: heights that must be one, the player under Apple's glass,
+# the week's imams. Filmed throughout. By hand, once the live link has the change.
+on: { workflow_dispatch: {} }
+
+jobs:
+  look:
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { on: [macos-26, macos-15] }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        working-directory: ios
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          brew install xcodegen >/dev/null
+          xcodegen generate
+          set -o pipefail
+          xcodebuild -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGN_IDENTITY=- build | grep -E "error|BUILD|FAILED"
+          echo "APP=$PWD/$(find build/Build/Products -maxdepth 2 -name "AlMauiza.app" -type d | head -1)" >> $GITHUB_ENV
+      - name: Check
+        run: |
+          mkdir sim
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" "$APP"
+          say() { # what, seconds at most
+            xcrun simctl terminate "$U" com.almauiza.quran 2>/dev/null || true
+            SIMCTL_CHILD_START_JS="{const what='$1';$(cat scripts/iphone/heights.js)}" xcrun simctl launch --stdout="$PWD/sim/$1.txt" "$U" com.almauiza.quran
+            for i in $(seq 1 $2); do
+              grep -q "END" sim/$1.txt 2>/dev/null && break
+              [ $((i % 3)) = 0 ] && xcrun simctl io "$U" screenshot --type=jpeg sim/$1-$(printf %03d $i).jpg >/dev/null 2>&1
+              sleep 1
+            done
+            grep SAY sim/$1.txt || echo "SAY $1 nothing at all"
+          }
+          xcrun simctl launch "$U" com.almauiza.quran; sleep 45
+          say first 60; sleep 10
+          for l in en ar; do
+            xcrun simctl io "$U" recordVideo --codec=h264 --force sim/$l.mp4 >/dev/null 2>&1 & R=$!
+            say $l 150
+            kill -INT $R; wait $R || true
+          done
+          ! grep -h "FAIL\|nothing at all" sim/*.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'look-${{ matrix.on }}', path: sim/, retention-days: 14 }

@@ -78,6 +78,7 @@ export function usePullDown(onClose: () => void) {
       return onClose()
     }
     const from = el.style.translate
+    delete el.dataset.pulling
     el.style.translate = ''
     if (from && el.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ translate: from }, { translate: '0 0' }], { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
   }
@@ -96,6 +97,8 @@ export function usePullDown(onClose: () => void) {
         // Sideways is the cover's, up is the page's.
         if (dy < Math.abs(dx) * 1.2) return void (st.current = null)
         s.on = true
+        // The iPhone app's glass would stay behind: the web draws it for as long as the page is in the hand.
+        ;(e.currentTarget as HTMLElement).dataset.pulling = ''
         ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
       }
       if (e.timeStamp > s.t) s.speed = (e.clientY - s.last) / (e.timeStamp - s.t)

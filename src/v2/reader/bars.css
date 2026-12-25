@@ -524,6 +524,7 @@ html:has(.rd-page.rd-print) body {
 .rd-row-pages b {
   overflow: hidden;
   max-width: 94px;
+  height: 18px;
   margin-top: 6px;
   font: 500 14px/1.25 var(--font-ui);
   text-overflow: ellipsis;
@@ -534,6 +535,8 @@ html:has(.rd-page.rd-print) body {
   color: var(--paper-ink);
 }
 .rd-row-pages small {
+  /* Kept when there is nothing to say: pages have no second line, and the card was shorter for them than for surahs. */
+  height: 17px;
   font: inherit;
 }
 .rd-leaf {

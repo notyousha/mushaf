@@ -59,7 +59,7 @@ describe('/haramain (worker/src/haramain.js)', () => {
     expect((await fetchRecent(empty.f)).recs).toHaveLength(30)
     const stale = stub(reply({ recs: many() }, { 'x-nextjs-cache': 'STALE' }), reply({ recs: [] }))
     expect((await fetchRecent(stale.f)).recs).toHaveLength(30)
-    const once = stub(reply({ recs: many() }, { 'x-nextjs-cache': 'HIT' }))
+    const once = stub(reply({ recs: many(), weeks: [{ c: 'mk', from: '2026-12-20', to: '2026-12-26' }] }, { 'x-nextjs-cache': 'HIT' }))
     await fetchRecent(once.f)
     expect(once.asked).toHaveLength(1)
   })

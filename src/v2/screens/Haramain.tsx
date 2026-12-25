@@ -1,6 +1,6 @@
 import { replaceHash } from '../nav'
 import { Lens, LensOn } from '../Lens'
-import { useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { quiet } from '../playTime'
 import { useSwipe } from '../swipe'
 import { yearRows } from '../../catalog/mosques'
@@ -11,6 +11,7 @@ import {
   IMAMS,
   MOSQUE_AR,
   MOSQUE_NAME,
+  FIVE,
   MUADHINS,
   adhansBy,
   dayStrip,
@@ -23,11 +24,13 @@ import {
   passageOf,
   recPrayers,
   recsBy,
+  scheduled,
   shortName,
   todayStrip,
   until,
   useHaramain,
   useMinute,
+  weekFor,
   weekTable,
   type City,
   type Five,
@@ -36,7 +39,7 @@ import {
   type Video,
 } from '../haramain'
 import type { Person } from '../people'
-import { prayerName, prayerReciter } from '../salah'
+import { prayerName, prayerReciter, shiftDay } from '../salah'
 import { Back, Chevron, PauseIcon, PlayIcon, ramadans, type Player } from './common'
 import { fullest, ramadanHref, usePhotos } from './Find'
 import { HaramainScene } from '../HaramainScene'
@@ -220,9 +223,7 @@ export function CityDay({ player, city }: { player: Player; city: City }) {
   const nowClock = hhmm(Math.floor(strip.minute))
   const shelf = Object.entries(IMAMS).filter(([, v]) => v.mosque === city && v.current)
   const table = weekTable(feed, city, strip.date)
-  // Dhuhr and Asr are prayed silently and posted as video only: they open here, under the table.
-  const [watch, setWatch] = useState<{ yt: string; title: string } | null>(null)
-  const open = (r: Rec, title: string) => setWatch(watch?.yt === r.yt ? null : { yt: r.yt!, title })
+  const [open, setOpen] = useState<{ rec: Rec; name: string } | null>(null)
 
   return (
     <>
@@ -241,6 +242,7 @@ export function CityDay({ player, city }: { player: Player; city: City }) {
           </span>
         </div>
         <Arches key={city} city={city} feed={feed} now={now} player={player} />
+        <Weeks city={city} feed={feed} date={strip.date} />
         <p className="hr-fine">Times are worked out on this device by the Umm al-Qura method, in Saudi time. A prayer can be played once it is posted; Dhuhr and Asr, prayed silently, are posted as video.</p>
       </section>
 
@@ -291,13 +293,14 @@ export function CityDay({ player, city }: { player: Player; city: City }) {
                     <th scope="row">{dayShort(row.date)}</th>
                     {row.cells.map((c) => (
                       <td key={c.p}>
-                        {c.rec && recPrayers(c.rec).length ? (
-                          <button className={`press${rp.on(c.rec) ? ' on' : ''}`} data-warm={rp.url(c.rec!)} onClick={() => rp.play(c.rec!)} aria-label={`Play ${c.name}, ${dayShort(row.date)}, ${shortName(c.rec.im[0])}`}>
+                        {c.rec && (recPrayers(c.rec).length || c.rec.yt) ? (
+                          <button
+                            className={`press${rp.on(c.rec) ? ' on' : ''}${recPrayers(c.rec).length ? '' : ' hr-vid'}`}
+                            onClick={() => setOpen(open?.rec.id === c.rec!.id ? null : { rec: c.rec!, name: `${c.name}, ${dayShort(row.date)}` })}
+                            aria-expanded={open?.rec.id === c.rec.id}
+                            aria-label={`${c.name}, ${dayShort(row.date)}, ${shortName(c.rec.im[0])}`}
+                          >
                             {c.name !== prayerName(c.p) && <small>{c.name} · </small>}
-                            {shortName(c.rec.im[0])}
-                          </button>
-                        ) : c.rec?.yt ? (
-                          <button className={`press hr-vid${watch?.yt === c.rec.yt ? ' on' : ''}`} onClick={() => open(c.rec!, `${c.name}, ${dayShort(row.date)}`)} aria-label={`Watch ${c.name}, ${dayShort(row.date)}, ${shortName(c.rec.im[0])}`}>
                             {shortName(c.rec.im[0])}
                           </button>
                         ) : c.rec ? (
@@ -312,7 +315,7 @@ export function CityDay({ player, city }: { player: Player; city: City }) {
               </tbody>
             </table>
           </div>
-          {watch && <Embed yt={watch.yt} title={watch.title} />}
+          {open && <Choose key={open.rec.id} rec={open.rec} name={open.name} player={player} />}
         </section>
       )}
 
@@ -331,8 +334,9 @@ function Arches({ city, feed, now, player }: { city: City; feed: Feed | null; no
   const rp = usePlayRec(player)
   const [off, setOff] = useState<-1 | 0 | 1>(0)
   const { slots } = dayStrip(feed, city, off, now)
-  // Dhuhr and Asr are prayed silently and posted as video only: they open under the row.
-  const [watch, setWatch] = useState<{ yt: string; title: string } | null>(null)
+  // A posted prayer opens under the row: to hear or to watch.
+  const [open, setOpen] = useState<string | null>(null)
+  const chosen = slots.find((s) => s.p === open)
   return (
     <section className="hs-sec" aria-label={`Today's prayers in ${CITY_NAME[city]}, Saudi time`}>
       <h2 className="hs-h2">
@@ -341,7 +345,7 @@ function Arches({ city, feed, now, player }: { city: City; feed: Feed | null; no
       <div className="hp-days" data-glass-host="" role="radiogroup" aria-label="Day">
         <Lens value={off} />
         {([-1, 0, 1] as const).map((d) => (
-          <button key={d} role="radio" aria-checked={off === d} className="press" onClick={() => (setOff(d), setWatch(null))}>
+          <button key={d} role="radio" aria-checked={off === d} className="press" onClick={() => (setOff(d), setOpen(null))}>
             {off === d && <LensOn />}
             {d < 0 ? 'Yesterday' : d ? 'Tomorrow' : 'Today'}
           </button>
@@ -353,6 +357,7 @@ function Arches({ city, feed, now, player }: { city: City; feed: Feed | null; no
           const rec = s.rec && recPrayers(s.rec).length ? s.rec : null
           const on = !!rec && rp.on(rec)
           const yt = !rec && s.state !== 'later' ? s.rec?.yt : undefined
+          const posted = rec || yt ? s.rec : null
           const inner = (
             <>
               <span className="hs-arch">
@@ -362,18 +367,14 @@ function Arches({ city, feed, now, player }: { city: City; feed: Feed | null; no
               <b>{s.name}</b>
               <span className="hs-num">{s.state === 'next' ? until(s.wait) : hhmm(s.time)}</span>
               {localTime(s.time) && <span className="hs-num hs-here">{localTime(s.time)} here</span>}
-              <span className="hs-arch-who">{im ? shortName(im) : 'Not announced'}</span>
+              <span className="hs-arch-who">{s.imam ? shortName(s.imam) : 'Not announced'}</span>
               {s.spare && s.spare !== im && <span className="hs-arch-who hp-spare">or {shortName(s.spare)}</span>}
             </>
           )
           return (
             <li key={s.p} className={`${s.state}${on ? ' on' : ''}`} style={{ '--i': i } as CSSProperties}>
-              {rec ? (
-                <button className="press" data-warm={rp.url(rec)} onClick={() => rp.play(rec)} aria-label={`${on && player.playing ? 'Pause' : 'Play'} ${s.name}, ${im ? IMAMS[im].title : ''}`}>
-                  {inner}
-                </button>
-              ) : yt ? (
-                <button className="press" onClick={() => setWatch(watch?.yt === yt ? null : { yt, title: `${s.name}, ${CITY_NAME[city]}` })} aria-expanded={watch?.yt === yt} aria-label={`Watch ${s.name}, ${im ? IMAMS[im].title : ''}`}>
+              {posted ? (
+                <button className="press" onClick={() => setOpen(open === s.p ? null : s.p)} aria-expanded={open === s.p} aria-label={`${s.name}, ${s.imam ? shortName(s.imam) : ''}`}>
                   {inner}
                 </button>
               ) : (
@@ -385,7 +386,81 @@ function Arches({ city, feed, now, player }: { city: City; feed: Feed | null; no
           )
         })}
       </ul>
-      {watch && <Embed yt={watch.yt} title={watch.title} />}
+      {chosen?.rec && <Choose key={chosen.rec.id} rec={chosen.rec} name={chosen.name} player={player} />}
+    </section>
+  )
+}
+
+/** A posted prayer, opened: hear it or see it. Both where both are posted; where one is not, why. */
+function Choose({ rec, name, player }: { rec: Rec; name: string; player: Player }) {
+  const rp = usePlayRec(player)
+  const [watch, setWatch] = useState(false)
+  const sound = recPrayers(rec).length > 0
+  const on = rp.on(rec) && player.playing
+  const who = rec.im[0] ? shortName(rec.im[0]) : ''
+  return (
+    <>
+      <div className="hp-choose" role="group" aria-label={name}>
+        <span className="hp-choose-name">
+          <b>{name}</b>
+          <small>{who}</small>
+        </span>
+        {sound && (
+          <button className="press hp-listen" data-warm={rp.url(rec)} onClick={() => (setWatch(false), rp.play(rec))}>
+            {on ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
+            <span>{on ? 'Pause' : 'Listen'}</span>
+          </button>
+        )}
+        {rec.yt && (
+          <button className="press" aria-expanded={watch} onClick={() => setWatch(!watch)}>
+            <span>{watch ? 'Close video' : 'Watch'}</span>
+          </button>
+        )}
+        {!sound && <small className="hp-choose-why">{rec.p === 'dhuhr' || rec.p === 'asr' ? 'Prayed silently, so there is only a video.' : 'The sound is posted a while after the video.'}</small>}
+      </div>
+      {watch && rec.yt && <Embed yt={rec.yt} title={name} />}
+    </>
+  )
+}
+
+/** Who is down to lead, this week and the next, as the mosques announce it. Each prayer keeps its imam all week. */
+function Weeks({ city, feed, date }: { city: City; feed: Feed | null; date: string }) {
+  if (!feed) return null
+  const weeks = [weekFor(feed.weeks, city, date), weekFor(feed.weeks, city, shiftDay(date, 7))]
+  return (
+    <section className="hs-sec" aria-label={`Who leads in ${CITY_NAME[city]}`}>
+      {weeks.map((w, i) => (
+        <Fragment key={i}>
+          <h2 className="hs-h2 hp-week">
+            {i ? 'Next week' : 'This week'}
+            {w && (
+              <small>
+                <span>{dayShort(w.from)}</span> – <span>{dayShort(w.to)}</span>
+              </small>
+            )}
+          </h2>
+          {w ? (
+            <ul className="hr-shelf">
+              {([...FIVE, 'jumuah'] as const).map((p) => {
+                const id = scheduled(w, p)
+                if (!id) return null
+                const face = (
+                  <>
+                    {IMAMS[id] ? <Face kind="imam" id={id} name={IMAMS[id].title} arch /> : <PrayerIcon p={p === 'jumuah' ? 'dhuhr' : p} />}
+                    <span>
+                      <b>{prayerName(p)}</b>
+                      <small>{shortName(id)}</small>
+                    </span>
+                  </>
+                )
+                return <li key={p}>{IMAMS[id] ? <a className="press" href={`#/2/imam/${id}`}>{face}</a> : face}</li>
+              })}
+            </ul>
+          ) : (
+            <p className="hr-fine">{i ? 'Shown here as soon as the mosque announces it.' : 'Not announced'}</p>
+          )}
+        </Fragment>
+      ))}
     </section>
   )
 }

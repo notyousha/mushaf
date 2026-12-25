@@ -817,12 +817,19 @@ html .v2 .sh-sheet.g::before {
   flex-direction: column;
   height: 100dvh;
   box-sizing: border-box;
-  overflow: hidden auto;
+  /* Fixed: the cover gives way, nothing scrolls. In a box that can scroll the iPhone app cannot draw its glass either. */
+  overflow: hidden;
   background: radial-gradient(120% 70% at 50% 18%, #3a3122 0%, #16130e 55%, var(--bg) 100%);
   padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
 }
 .pl > * {
   flex: none;
+}
+/* A window too short for the controls themselves. */
+@media (max-height: 519px) {
+  .pl {
+    overflow: hidden auto;
+  }
 }
 .pl-empty {
   padding: calc(env(safe-area-inset-top) + 18px) 28px;
@@ -859,7 +866,9 @@ html .v2 .sh-sheet.g::before {
 .pl-art {
   margin: 26px auto 0;
   /* Shrinks on a short screen so the controls stay above the bar without scrolling. */
-  width: min(310px, 80vw, 34svh);
+  height: min(310px, 80vw, 34svh);
+  flex: 0 1 auto;
+  min-height: 0;
   aspect-ratio: 1;
   border-radius: 36px;
   background: radial-gradient(120% 100% at 30% 15%, #4a3d27, #1c1810 70%);
@@ -2805,6 +2814,10 @@ html.is-native .shell .sh-main {
 html.is-native .shell.no-bar {
   --native-bottom: 0px;
 }
+/* The player is as tall as the window by itself: room under it made the page scroll. */
+html .shell.shell .sh-main:has(> .pl:not(.pl-empty)) {
+  padding-bottom: 0;
+}
 
 /* No bar at the side of a page that is scrolled by hand (owner, 24 December). */
 @media (pointer: coarse) {
@@ -3388,7 +3401,7 @@ html[data-v2-theme='light'] .v2 .pl {
 }
 /* With the ayah stage the artwork gives up height, so the controls stay above the bar on a phone. */
 .pl:has(.pl-ayah) .pl-art {
-  width: min(230px, 58vw, 24svh);
+  height: min(230px, 58vw, 24svh);
   margin-top: 16px;
 }
 /* Memory calendar, Round 7: the last four weeks by Hijri day, then the 604 pages; due pages carry a ring. */
@@ -3419,7 +3432,7 @@ html[data-v2-theme='light'] .v2 .pl {
    stage keeps the sounding ayah (two lines) and the next, so play, the arrows and the scrubber stay above the bar. */
 @media (max-height: 780px) {
   .pl:has(.pl-ayah) .pl-art {
-    width: min(150px, 21svh);
+    height: min(150px, 21svh);
     margin-top: 6px;
     border-radius: 26px;
   }
@@ -3946,7 +3959,7 @@ html[data-v2-theme='light'] .v2 .pl {
   .pl:not(.pl-empty) > .pl-art {
     grid-area: 2 / 1 / -1 / 2;
     place-self: center;
-    width: min(38vw, 64svh);
+    height: min(38vw, 64svh);
     margin: 0;
     border-radius: 36px;
   }

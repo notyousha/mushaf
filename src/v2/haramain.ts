@@ -25,7 +25,7 @@ export const AUDIO_BASE = 'https://mirrors.quranicaudio.com/haramain/'
 export type Part = { im: string | null; u: string; l: string | null; t: number }
 export type Rec = { id: string; c: City; p: string; d: string; im: string[]; s: [number, string][]; parts: Part[]; yt: string | null }
 export type Video = { yt: string; c: City; d: string; pa: string | null; mu: string | null; who: string; pub: string }
-export type Week = { c: City; from: string; to: string; at: string } & Record<Five, string[]>
+export type Week = { c: City; from: string; to: string; at: string } & Record<Five, string[]> & { jumuah?: string[] }
 export type Feed = { recs: Rec[]; videos: Video[]; weeks: Week[]; streams?: Partial<Record<City, { id: string; live: boolean } | null>>; held?: boolean; at?: string }
 
 // ——— People ———
@@ -153,7 +153,9 @@ export function weekFor(weeks: Week[], c: City, date: string): Week | null {
   return weeks.filter((w) => w.c === c && w.from <= date && date <= w.to).sort((a, b) => b.at.localeCompare(a.at))[0] ?? null
 }
 /** Who is down to lead a prayer: the first named, the second only when there is no first. */
-export const scheduled = (w: Week | null, p: Five): string | null => w?.[p]?.[0] || w?.[p]?.[1] || null
+export const scheduled = (w: Week | null, p: Five | 'jumuah'): string | null => w?.[p]?.[0] || w?.[p]?.[1] || null
+/** Friday's Dhuhr is Jumu'ah, whose imam is announced by himself: the week's Dhuhr imam is not the one to name. */
+const kindOf = (p: Five, date: string) => (p === 'dhuhr' && isFriday(date) ? 'jumuah' : p)
 
 /** A recording (audio, or video only for the silent Dhuhr and Asr) of one mosque's prayer on one day; Friday's Dhuhr is Jumu'ah. */
 export const recOf = (recs: Rec[], c: City, date: string, p: Five) =>
@@ -191,8 +193,8 @@ export function todayStrip(feed: Pick<Feed, 'recs' | 'weeks'> | null, c: City, n
       name: p === 'dhuhr' && isFriday(date) ? "Jumu'ah" : prayerName(p),
       time: t[p],
       state: i === nextIdx ? 'next' : minute >= t[p] ? 'past' : 'later',
-      imam: rec?.im[0] ?? scheduled(week, p),
-      spare: rec || !week?.[p]?.[0] ? null : (week[p][1] ?? null),
+      imam: rec?.im[0] ?? scheduled(week, kindOf(p, date)),
+      spare: rec || !week?.[kindOf(p, date)]?.[0] ? null : (week[kindOf(p, date)]?.[1] ?? null),
       rec,
       fill: Math.max(0, Math.min(1, (minute - t[p]) / (end - t[p]))),
       wait: Math.ceil(t[p] - minute),

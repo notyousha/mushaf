@@ -3172,5 +3172,12 @@
  ],
  "Not on this device yet: a 48 MB download, once": [
   "ليست على هذا الجهاز بعد: تنزيل 48 ميغابايت مرة واحدة"
- ]
+ ],
+ "This week": ["هذا الأسبوع"],
+ "Next week": ["الأسبوع القادم"],
+ "Shown here as soon as the mosque announces it.": ["يظهر هنا فور أن يعلنه المسجد."],
+ "Prayed silently, so there is only a video.": ["صلاة سرّية، فلها مقطع مرئي فقط."],
+ "The sound is posted a while after the video.": ["يُنشر الصوت بعد المقطع المرئي بمدة."],
+ "Who leads in Makkah": ["من يؤمّ في مكة"],
+ "Who leads in Madinah": ["من يؤمّ في المدينة"]
 }

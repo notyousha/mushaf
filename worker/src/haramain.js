@@ -59,9 +59,16 @@ export function clean(body) {
   }
   for (const v of Array.isArray(body?.videos) ? body.videos : []) video(v)
   const PR = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
-  const weeks = (Array.isArray(body?.weeks) ? body.weeks : [])
-    .filter((w) => w && CITY[w.c] && DATE.test(w.from ?? '') && DATE.test(w.to ?? ''))
+  // Since late December 2026 the site calls it `plan`, and keeps Friday's imam in an entry of its own (k: 'friday').
+  const plan = [body?.weeks, body?.plan].find((x) => Array.isArray(x) && x.length) ?? []
+  const fridays = plan.filter((w) => w?.k === 'friday')
+  const weeks = plan
+    .filter((w) => w && w.k !== 'friday' && CITY[w.c] && DATE.test(w.from ?? '') && DATE.test(w.to ?? ''))
     .map((w) => ({ c: w.c, from: w.from, to: w.to, at: String(w.at ?? ''), ...Object.fromEntries(PR.map((p) => [p, slugs(w[p]).slice(0, 2)])) }))
+  for (const w of weeks) {
+    const f = fridays.find((x) => x.c === w.c && w.from <= x.from && x.from <= w.to)
+    if (f) w.jumuah = slugs(f.jumuah).slice(0, 2)
+  }
   return { recs, videos: [...videos.values()], weeks }
 }
 
@@ -99,7 +106,7 @@ export async function fetchRecent(fetchImpl = fetch) {
       // The first answer stands.
     }
   }
-  if (body.recs.length < FULL) {
+  if (body.recs.length < FULL || !body.weeks.length) {
     try {
       const page = await fetchImpl(HOME, { headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 (compatible; mushaf-audio-worker)' } })
       const home = page.ok ? clean(recentFromHome(await page.text())) : null
@@ -150,7 +157,8 @@ export function recentFromHome(html) {
  * has none (marked `held`) or is short, and its schedule weeks are kept where the new answer has none.
  */
 export function withLastGood(fresh, last) {
-  if (!last || fresh.recs.length >= FULL) return fresh
+  if (!last) return fresh
+  if (fresh.recs.length >= FULL) return fresh.weeks.length ? fresh : { ...fresh, weeks: last.weeks }
   if (fresh.recs.length) return { ...fresh, ...joined(fresh, last), weeks: fresh.weeks.length ? fresh.weeks : last.weeks }
   return { ...last, weeks: fresh.weeks.length ? fresh.weeks : last.weeks, held: true }
 }

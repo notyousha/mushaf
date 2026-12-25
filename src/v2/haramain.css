@@ -978,9 +978,9 @@ a:hover > .hr-arch img {
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   /* What the header and the dock leave, so the play button is never under the dock. */
-  min-height: clamp(430px, (100svh - var(--dock-h, 66px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--zoom, 1) - 160px, 820px);
+  min-height: var(--stage);
+  --stage: clamp(430px, (100svh - var(--dock-h, 66px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--zoom, 1) - 160px, 820px);
   padding-bottom: 8px;
   /* A sideways finger carries the scene to the next place; up and down stay the page's. */
   touch-action: pan-y;
@@ -1001,7 +1001,7 @@ a:hover > .hr-arch img {
     display: none;
   }
   .h-greet-plain + .hs .hs-stage {
-    min-height: clamp(430px, 100svh - 178px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 820px);
+    --stage: clamp(430px, 100svh - 178px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 820px);
   }
   /* Wholly behind the dock until the page is scrolled: the tops of its letters stood out above it. */
   .h-greet-plain + .hs .hs-stage .hs-now {
@@ -1172,6 +1172,9 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
 }
 .hs-words {
   max-width: 620px;
+  /* Measured from the top, never from the foot: the switch stands at one height whatever is written under it, in every
+     language. The 330px are the scene's own `foot` (Sanctuary.tsx). */
+  margin-top: max(0px, var(--stage) - 330px);
 }
 .hs-pick {
   display: flex;
@@ -2062,6 +2065,56 @@ body:has(.v2 .hr) {
 .hp-days [aria-checked='true'] {
   color: var(--ink);
 }
+/* A posted prayer, opened: hear it or see it. */
+.hp-choose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 12px 12px 18px;
+  padding-inline: 18px 12px;
+  border-radius: 26px;
+  background: var(--raise);
+}
+.hp-choose-name {
+  display: grid;
+  flex: 1 1 110px;
+}
+.hp-choose small,
+.hr-shelf small,
+.hp-week small {
+  color: var(--ink-2);
+  font: 400 0.875rem/1.35 var(--font-ui);
+}
+.hp-choose-why {
+  flex-basis: 100%;
+}
+.hp-choose button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--ink);
+  font: 600 0.9375rem var(--font-ui);
+  cursor: pointer;
+}
+.hp-choose .hp-listen {
+  background: var(--tint);
+  box-shadow: none;
+  color: var(--on-tint);
+}
+.hp-week {
+  justify-content: flex-start;
+}
+.hr-shelf li > a > span:last-child {
+  display: grid;
+}
 .hp-spare {
   opacity: 0.75;
 }
@@ -2301,6 +2354,6 @@ body:has(.v2 .hr) {
 @media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
   .hs-stage,
   .h-greet-plain + .hs .hs-stage {
-    min-height: max(210px, 100svh - 150px);
+    --stage: max(210px, 100svh - 150px);
   }
 }

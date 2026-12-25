@@ -37,7 +37,7 @@ import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from '
 import { surahArtwork } from './nowPlayingArt'
 import { installFeel } from './feel'
 import { useTight } from './tight'
-import { installNativeGlass } from '../native/glass'
+import { glassNow, installNativeGlass } from '../native/glass'
 import { applyNativeInsets, isNativeShell, publishChrome, publishNowPlaying, publishTab, publishTight } from '../native/shell'
 import { Home } from './screens/Home'
 import { Library } from './screens/Library'
@@ -262,6 +262,8 @@ function ShellInner() {
       prev = next
       const back = cameBack()
       const root = document.documentElement
+      // Told now, not once it is drawn: the player's cover keeps the page busy, and Home's glass hung over it meanwhile.
+      if (isNativeShell() && /^#\/2\/(player|challenge)/.test(next)) publishChrome(true)
       const apply = () => {
         leave(shown, scrollY)
         shown = next
@@ -270,6 +272,7 @@ function ShellInner() {
         flushSync(() => {
           setHash(next)
         })
+        glassNow()
         arrive(next, back)
       }
       // Screens move the way they relate: deeper slides in from the trailing edge, back returns it,
@@ -283,6 +286,7 @@ function ShellInner() {
       const mine = `${++turns}`
       root.dataset.nav = dir
       root.dataset.navId = mine
+      glassNow()
       // The face on the link and the one at the head of its page are one picture, both ways.
       const flight = face(shown, next, back)
       let giveBack = lend(flight?.from)

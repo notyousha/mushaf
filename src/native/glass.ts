@@ -92,7 +92,7 @@ export function pieceOf(el: HTMLElement, left = 0): Piece {
 }
 
 /** A panel that opens, is dragged and closes: the shell would trail behind it, so the web draws what is on it. */
-const PANEL = '.sh-sheet, .rd-card2, .rd-pick'
+const PANEL = '.sh-sheet, .rd-card2, .rd-pick, [data-pulling]'
 
 /** Null: the web draws this one. 'away': nobody does for now; were the web's own shown meanwhile, it would flash. */
 export function islandOf(el: HTMLElement): Island | 'away' | null {
@@ -175,6 +175,11 @@ function look() {
   send('islands', all)
 }
 
+/** The glass as the page has it this moment, for a change of screen: the timer below may come late. */
+export const glassNow = () => {
+  if (isNativeShell() && window.MushafNative?.glass) look()
+}
+
 /** Called by the shell. */
 const answer = {
   press(id: number, i: number) {
@@ -221,7 +226,7 @@ export function installNativeGlass() {
     // Our own mark, and the scene's and the clock's ticking styles, are not news.
     // Nor is the word being recited: a page of the Mushaf holds no bars.
     if (list.some((m) => m.attributeName !== 'data-native' && !(m.target instanceof Element ? m.target : m.target.parentElement)?.closest('.pg-page'))) soon()
-  }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-checked', 'aria-pressed', 'aria-expanded', 'disabled', 'open', 'data-v2-theme', 'data-nav', 'hidden'] })
+  }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-checked', 'aria-pressed', 'aria-expanded', 'disabled', 'open', 'data-v2-theme', 'data-nav', 'data-pulling', 'hidden'] })
   addEventListener('scrollend', soon)
   addEventListener('scroll', () => (due ||= window.setTimeout(run, 120)), { passive: true })
   addEventListener('resize', soon)
