@@ -207,6 +207,7 @@ private struct Tabs: UIViewControllerRepresentable {
             } else {
                 model.islands.dropBar()
                 guard let from = model.islands.footAt else { return tabs.setTabBarHidden(false, animated: true) }
+                model.islands.giveWay()
                 // The bar itself grows out of the place of the reader's.
                 tabs.setTabBarHidden(false, animated: false)
                 tabs.view.layoutIfNeeded()

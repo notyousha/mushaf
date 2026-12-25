@@ -24,8 +24,8 @@ export type Island = {
   play?: boolean
   /** A sheet stands over the screen it is on, not over the bar itself: it stays, dimmed, and takes no press. */
   under?: boolean
-  /** It comes in with its screen: how far from its place that starts, across and down. */
-  from?: [number, number]
+  /** The web drew it until this moment: it stands there at once. */
+  swap?: boolean
   value?: number
   max?: number
   /** A slider's own colour, red, green and blue to 255; without one it is the app's gold. */
@@ -98,9 +98,8 @@ export function pieceOf(el: HTMLElement, left = 0): Piece {
 /** A panel that opens, is dragged and closes: the shell would trail behind it, so the web draws what is on it. */
 const PANEL = '.sh-sheet, .rd-card2, .rd-pick, [data-pulling]'
 
-/** How far from its place a screen starts, as in transitions.css. Not for one uncovered: its glass would lie on the one leaving. */
-const comesFrom = (nav?: string): [number, number] | undefined =>
-  nav === 'up' ? [0, innerHeight] : nav === 'push' ? [document.documentElement.dir === 'rtl' ? -innerWidth : innerWidth, 0] : undefined
+/** Bars the web draws while their screen slides in, so they come with it. The shell's own, sent off beside the slide, were there first. */
+const lent = new WeakSet<Element>()
 
 /** Null: the web draws this one. 'away': nobody does for now; were the web's own shown meanwhile, it would flash. */
 export function islandOf(el: HTMLElement): Island | 'away' | null {
@@ -125,9 +124,10 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   // The screen is still sliding in; its glass would already stand where it is going.
   // On the way out to a screen with the tab bar the reader's own stay up until it is there: they grow in to it (Shell.tsx).
   const { dataset } = document.documentElement
-  // Once the slide has begun the shell's glass comes with it, from as far away: it used to follow half a second after.
-  const from = !fixed && window.MushafNative?.slides && dataset.slid !== undefined ? comesFrom(dataset.nav) : undefined
-  if (!fixed && dataset.nav && !from) away = true
+  if (!fixed && dataset.nav) {
+    if (window.MushafNative?.slides && /^(up|push)$/.test(dataset.nav)) return lent.add(el), null
+    away = true
+  }
   // The reader fills the window and does not scroll: its bars stand on the screen, and the shell's tab bar turns into them
   // (Islands.swift, atFoot). Not told so, it left the tab bar lying over them for two and a half seconds.
   if (el.closest('.rd')) fixed = true
@@ -157,7 +157,7 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
     pieces,
     play: !!el.querySelector('[data-play]') || undefined,
     under: under || undefined,
-    from,
+    swap: lent.has(el) || undefined,
   }
   const tint = cs.accentColor?.match(/[\d.]+/g)?.slice(0, 3).map(Number)
   if (range) return { ...spot, kind: 'slider', value: Number(range.value), max: Number(range.max), tint }
@@ -173,16 +173,24 @@ function look() {
   if (theme !== themePref()) send('theme', (theme = themePref()))
   if (lang !== document.documentElement.dataset.v2Lang) send('lang', (lang = document.documentElement.dataset.v2Lang))
   const all: Island[] = []
+  let swapped = false
   const drawn = new Set<Element>()
   for (const el of document.querySelectorAll<HTMLElement>(HOSTS)) {
     if (el.parentElement?.closest(HOSTS)) continue
     const i = islandOf(el)
     if (!i) continue
     if (i !== 'away') all.push(i)
+    if (i !== 'away' && i.swap) {
+      // The web's own stays under it for the moment the shell needs to draw it.
+      lent.delete(el)
+      swapped = true
+      continue
+    }
     drawn.add(el)
   }
   for (const el of document.querySelectorAll('[data-native]')) if (!drawn.has(el)) el.removeAttribute('data-native')
   for (const el of drawn) el.setAttribute('data-native', '')
+  if (swapped) setTimeout(look, 50)
   const covered = !!document.querySelector('.sh-scrim')
   if (covered !== wasCovered) send('covered', (wasCovered = covered))
   const now = JSON.stringify(all)
