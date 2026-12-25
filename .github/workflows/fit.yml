@@ -4,7 +4,7 @@ name: Page fit
 on:
   push:
     branches: [rebuild]
-    paths: ['src/v2/**/*.css', 'src/v2/QfPage.tsx', 'src/v2/Verses.tsx', 'src/v2/WordsPage.tsx', 'src/v2/TranslationView.tsx', 'src/v2/qf.ts', 'scripts/fit.mjs', 'scripts/order.mjs', 'scripts/stand.mjs', '.github/workflows/fit.yml']
+    paths: ['src/v2/**/*.css', 'src/v2/QfPage.tsx', 'src/v2/Verses.tsx', 'src/v2/WordsPage.tsx', 'src/v2/TranslationView.tsx', 'src/v2/qf.ts', 'scripts/fit.mjs', 'scripts/order.mjs', 'scripts/stand.mjs', 'scripts/switch.mjs', '.github/workflows/fit.yml']
   workflow_dispatch:
 
 jobs:
@@ -78,6 +78,9 @@ jobs:
         run: npx vite build
       - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
       - run: node scripts/stand.mjs ${{ matrix.phone }}
+      # Reading, Translation and Words, one after another (scripts/switch.mjs)
+      - if: always() && matrix.phone == 'iphone'
+        run: node scripts/switch.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

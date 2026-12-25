@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useDialogFocus } from '../dialogFocus'
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { GlassRange, SizeRange } from '../GlassRange'
@@ -61,6 +61,9 @@ function Choices<T extends string>({ label, all, value, set }: { label: string; 
   )
 }
 
+/** How long the switch's pill takes to land, in ms. */
+const GLIDE = 360
+
 /** How the page looks and what it is for: the reader's one panel, over the bar it opens from. */
 export function Card({
   word,
@@ -100,11 +103,33 @@ export function Card({
   const [sub, setSub] = useState<Sub | null>(null)
   const box = useRef<HTMLDivElement | null>(null)
   useDialogFocus(box, sub)
-  const view = reader.view === 'verses' ? 'page' : reader.view
+  // The pill goes at once and the page behind follows when it has landed: three pages built under it stopped it halfway.
+  const [next, setNext] = useState<'page' | 'translation' | 'words' | null>(null)
+  const due = useRef<(() => void) | null>(null)
+  useEffect(() => {
+    if (!next) return
+    const go = () => {
+      due.current = null
+      setReader({ view: next })
+      setNext(null)
+    }
+    due.current = go
+    const id = setTimeout(go, GLIDE)
+    return () => clearTimeout(id)
+  }, [next])
+  // Closed before that: what was chosen still counts.
+  useEffect(() => () => due.current?.(), [])
+  const chosen = next ?? reader.view
+  const view = chosen === 'verses' ? 'page' : chosen
   // On the printed page the first step is the print itself, sized to the screen; past it the ayahs are set large.
   const steps = view === 'page' ? [0, ...VERSE_SIZES] : VERSE_SIZES
-  const at = view === 'page' && reader.view === 'page' ? 0 : Math.max(0, steps.indexOf(reader.verseSize))
-  const size = (n: number) => (view === 'page' ? setReader(n ? { view: 'verses', verseSize: steps[n] } : { view: 'page' }) : setReader({ verseSize: steps[n] }))
+  const at = chosen === 'page' ? 0 : Math.max(0, steps.indexOf(reader.verseSize))
+  const size = (n: number) => {
+    if (view !== 'page') return setReader({ verseSize: steps[n] })
+    due.current = null
+    setNext(null)
+    setReader(n ? { view: 'verses', verseSize: steps[n] } : { view: 'page' })
+  }
   const swatch = (id: PaperId | 'more', body: ReactNode, label: string) => {
     const p = PAPERS.find((x) => x.id === id)
     return (
@@ -136,7 +161,7 @@ export function Card({
             <div className="rc-seg" data-glass-host="" role="tablist" aria-label={t('View')}>
               <Lens value={view} />
               {(['page', 'translation', 'words'] as const).map((v) => (
-                <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setReader({ view: v })}>
+                <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setNext(v)}>
                   {view === v && <LensOn />}
                   {t(v === 'page' ? 'Reading' : v === 'translation' ? 'Translation' : 'Words')}
                 </button>
@@ -166,14 +191,11 @@ export function Card({
               after={<span className="big" aria-hidden="true">ع</span>}
             />
           </div>
-          {(view !== 'page' || !!reader.meaning) && (
-            <>
-              <h3>{t('Translation and Tafsir Size')}</h3>
-              <div className="rc-size">
-                <SizeRange label={t('Translation and Tafsir Size')} sizes={MEANING_SIZES} value={reader.meaningSize} onChange={(meaningSize) => setReader({ meaningSize })} />
-              </div>
-            </>
-          )}
+          {/* In every view: coming and going with it, it moved the switch from under the finger. */}
+          <h3>{t('Translation and Tafsir Size')}</h3>
+          <div className="rc-size">
+            <SizeRange label={t('Translation and Tafsir Size')} sizes={MEANING_SIZES} value={reader.meaningSize} onChange={(meaningSize) => setReader({ meaningSize })} />
+          </div>
           <div className="rc-list icons">
             <button className="rc-row press" onClick={() => setSub('marks')}>
               {Icon.marks}{' '}

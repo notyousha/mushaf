@@ -171,6 +171,11 @@ html[data-v2-theme='light'] :where(.v2) :focus-visible {
   outline: 2px solid #e9dfc9;
   outline-offset: 3px;
 }
+/* A panel takes the focus as it opens, for screen readers; only its controls are ever reached by a key. Opened by the iPhone
+   app's own bar, which is no tap to the page, it stood in a ring. */
+:where(.v2) [role='dialog']:focus-visible {
+  outline: none;
+}
 :where(.v2) input:focus-visible {
   outline-offset: 0;
   border-color: transparent;
