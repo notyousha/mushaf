@@ -98,17 +98,6 @@ let bad = 0
 // Each picture the browser draws in some seconds, with when it was drawn: <name>/000123.jpg is 123 ms in.
 async function reel(page, dir, name) {
   mkdirSync(dir, { recursive: true })
-  if (name === 'archive') {
-    // The rings, year by year, by the slider itself.
-    const s = page.locator('input[type=range]').first()
-    await s.focus()
-    for (let i = 0; i < 26; i++) {
-      await page.screenshot({ path: `${dir}/${String(i * 110).padStart(6, '0')}.jpg`, type: 'jpeg', quality: 92 })
-      await page.keyboard.press('ArrowLeft')
-      await wait(350)
-    }
-    return
-  }
   const cdp = await page.context().newCDPSession(page)
   let from = 0
   let n = 0
@@ -119,7 +108,12 @@ async function reel(page, dir, name) {
     cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
   })
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: SIZE[0] * SIZE[2], maxHeight: SIZE[1] * SIZE[2] })
-  await wait(name === 'recite' ? 12000 : 7000)
+  if (name === 'archive') {
+    // The rings, year by year, by the slider itself.
+    await page.locator('input[type=range]').first().focus()
+    for (let i = 0; i < 26; i++) { await page.keyboard.press('ArrowLeft'); await wait(230) }
+    await wait(1000)
+  } else await wait(name === 'recite' ? 12000 : 7000)
   await cdp.send('Page.stopScreencast')
   console.log('      ', name, n, 'pictures')
 }
