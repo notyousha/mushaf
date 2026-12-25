@@ -37,7 +37,7 @@ jobs:
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPad Pro 13')]; print(a[0]['udid'])")
           bash scripts/iphone/boot.sh "$U"
           xcrun simctl install "$U" "$APP"
-          xcrun simctl status_bar "$U" override --time 9:41 --dataNetwork wifi --wifiBars 3 --batteryState charged --batteryLevel 100
+          xcrun simctl status_bar "$U" override --time 9:41 --dataNetwork wifi --wifiBars 3 --batteryState discharging --batteryLevel 100
           open_at() { # theme, route, script
             xcrun simctl terminate "$U" com.almauiza.quran 2>/dev/null || true
             xcrun simctl ui "$U" appearance "$1"
@@ -46,9 +46,11 @@ jobs:
           }
           shot() { open_at "$2" "$3" "$4"; xcrun simctl io "$U" screenshot --type=png "$out/ipad-$1.png"; }
           # An example of mistakes, as the screen shows them after a few days' use (as in scripts/store-shots.mjs).
-          KEPT="const n=Date.now(),D=864e5,put=(k,v)=>localStorage.setItem('mushaf-preview:v2-'+k,v);put('lang','$L');put('welcome','1');put('hifz-beta-seen','1');put('mistakes',JSON.stringify({'2:255':{page:42,slips:[{at:n-3*D,w:[6],v:[]},{at:n-4e6,w:[12],v:[]}],right:[n-3e6],fixed:[]},'2:256':{page:42,slips:[{at:n-2*D,w:[4],v:[]}],right:[],fixed:[]}}))"
+          KEPT="{const n=Date.now(),D=864e5,put=(k,v)=>localStorage.setItem('mushaf-preview:v2-'+k,v);put('lang','$L');put('welcome','1');put('hifz-beta-seen','1');put('mistakes',JSON.stringify({'2:255':{page:42,slips:[{at:n-3*D,w:[6],v:[]},{at:n-4e6,w:[12],v:[]}],right:[n-3e6],fixed:[]},'2:256':{page:42,slips:[{at:n-2*D,w:[4],v:[]}],right:[],fixed:[]}}))}"
           place() { echo "document.querySelectorAll('.hs-toggle button')[$1].click()"; }
-          open_at light "" "$KEPT"
+          # From Settings: START_JS waits for the app's own frame, and the welcome on Home has none.
+          open_at light /settings "$KEPT"
+          open_at light /settings ""; xcrun simctl io "$U" screenshot --type=png "ipad/set-$L.png"
           shot page light /mushaf/106 ""
           shot mistakes light /mistakes ""
           shot makkah dark "" "$(place 1)"
@@ -56,7 +58,7 @@ jobs:
           shot studio dark "" "$(place 3)"
           shot home dark "" "$(place 0)"
           shot archive dark /library/makkah ""
-          open_at dark "" "localStorage.setItem('mushaf-preview:v2-reader',JSON.stringify({view:'words',v:2}))"
+          open_at dark /settings "localStorage.setItem('mushaf-preview:v2-reader',JSON.stringify({view:'words',v:2}))"
           shot words dark /mushaf/562 ""
           [ "$(ls "$out" | wc -l)" -eq 8 ]
       - uses: actions/upload-artifact@v4
