@@ -14,6 +14,10 @@
 - The playing bar blinked out before becoming the pause button: its stand-in gave up after 0.8 s, now 2.5 s. Not yet filmed.
 - Outside links froze the page's tabs on return: fixed in `WebModel.swift`, link test (`taps.yml`, `link`) still waiting for a Mac.
 - Waiting on Macs: 17 Pro Max taps, iPad pictures (`taps.yml`, `pad`), film, iOS build. Then: iPad taps, merge to `rebuild`, a new IPA.
+- The Mushaf could be pulled up out of its place in the app (34 px of bottom room under a 100dvh reader): fixed, live. "Translation and Tafsir Size" (`meaningSize`, five steps) in the reader's card, the tafsir sheet and Settings: live.
+- Out of the reader the tab bar is asked back just before the new screen is drawn; filmed on macos-15 (run 51825675533): its glass stands behind the reader's bar for about 0.15 s, half a second before.
+- Missing words, open: on the iPad Pro 13 on macos-15-intel, pages 50, 255 and 293 lose the same words every time, from a pause mark to the next ayah's number. Page 50 on the iPhone 17 Pro Max on macos-26 is whole. `ink.yml` (run 51830243093) opens the same iPad on both kinds of Mac, and without the fades and without the letters' own colours. `ink.py` now finds the holes in one picture; the older version compared pictures and missed them.
+- Open: from Live on the iPad the page follows Me but not the next tab, twice (run 51812675626). `taps.yml -f live=true` runs 51825911580 (iPad) and 51825916736 (iPhone 17) record what each process is doing.
 
 ## 25 Dec 2026, night: the owner's last fixes and the full device round (branch `fixes-25dec`, not yet on `rebuild`)
 
