@@ -209,8 +209,9 @@ function paperOf(el: Element | null) {
  */
 export function fadeOut(rd: HTMLElement, colour: string, height: number) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  // Its bars are the shell's or the dock's to take over, and the pages either side were never in sight.
-  rd.querySelectorAll('.rd-top, .rd-foot, .rd-bar, .pg-side, .pg-held, .qf-left, .edge, [role=dialog], video, audio').forEach((x) => x.remove())
+  // The iPhone draws the bars itself; the pages either side were never in sight. The rows keep their height (Shell).
+  if (isNativeShell()) rd.querySelectorAll('.rd-top, .rd-foot, .rd-bar').forEach((x) => x.replaceChildren())
+  rd.querySelectorAll('.pg-side, .pg-held, .qf-left, .edge, [role=dialog], video, audio').forEach((x) => x.remove())
   const sheet = document.createElement('div')
   sheet.className = 'v2 sh-left'
   sheet.inert = true
@@ -316,6 +317,7 @@ function ShellInner() {
       const rd = parse(shown, 1, 1).name === 'page' && !alone(next) ? document.querySelector<HTMLElement>('.sh-main > .rd') : null
       if (rd) {
         const [colour, height] = [paperOf(rd) ?? '', rd.offsetHeight]
+        rd.style.gridTemplateRows = getComputedStyle(rd).gridTemplateRows
         // The iPhone's tab bar is asked back while the reader's own bar still stands, which grows in to it.
         glassNow()
         if (isNativeShell()) publishChrome(false)
