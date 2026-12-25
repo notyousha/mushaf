@@ -191,11 +191,16 @@ private struct Tabs: UIViewControllerRepresentable {
                 }
             } else {
                 model.islands.dropBar()
-                guard model.islands.hasFoot else { return tabs.setTabBarHidden(false, animated: true) }
+                guard model.islands.barComing else { return tabs.setTabBarHidden(false, animated: true) }
                 // The reader's bar grows in to it first.
                 tabs.setTabBarHidden(false, animated: false)
                 tabs.tabBar.alpha = 0
-                UIView.animate(withDuration: 0.2, delay: 0.26, options: .allowUserInteraction) { tabs.tabBar.alpha = 1 }
+                model.islands.barLanded = { [weak tabs] in tabs?.tabBar.alpha = 1 }
+                // The reader's glass stayed after all, or had landed already: a screen is never left without its bar.
+                Task { [weak tabs] in
+                    try? await Task.sleep(for: .seconds(0.7))
+                    tabs?.tabBar.alpha = 1
+                }
             }
         }
 

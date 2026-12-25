@@ -109,26 +109,49 @@ final class IslandLayer {
     var barLook: () -> (tabs: [(title: String, symbol: String)], chosen: Int, arabic: Bool) = { ([], 0, false) }
     /// The same over the reader's glass on its way back, until the bar itself is there.
     private var barNames: UIView?
+    /// The reader's glass has the bar's place: the bar may be shown beneath it.
+    var barLanded: @MainActor () -> Void = {}
+    /// The reader's glass is up, or on its way back in to the bar.
+    var barComing: Bool { hasFoot || barNames != nil }
 
-    /// Without them the glass that grew back in to the bar lay empty over it for half a second.
-    private func nameBar() {
-        guard barNames == nil, let at = barFrame else { return }
+    /// The way in, backwards: one glass, the widest, takes the whole of the bar's place, the others melt in to it, and only once
+    /// it stands there does the bar itself show. Two glasses over a third showed a seam, and every name twice.
+    private func growBar(from gone: [UIVisualEffectView]) {
+        guard let at = barFrame, let g = gone.max(by: { $0.bounds.width < $1.bounds.width }) else { return }
+        barNames?.removeFromSuperview()
         let all = UIView(frame: at)
         all.isUserInteractionEnabled = false
         all.alpha = 0
         overlay.addSubview(all)
         barNames = all
+        for v in gone {
+            v.isUserInteractionEnabled = false
+            UIView.animate(withDuration: 0.12) { v.contentView.alpha = 0 }
+            guard v !== g else { continue }
+            UIView.animate(withDuration: 0.18) { v.effect = nil } completion: { _ in v.removeFromSuperview() }
+        }
+        UIView.animate(springDuration: 0.3, bounce: 0) {
+            g.bounds.size = at.size
+            g.center = CGPoint(x: at.midX, y: at.midY)
+        }
         Task { [weak self] in
             // The reader's own buttons go first, and by then the page has told which tab it is on.
             try? await Task.sleep(for: .seconds(0.08))
-            guard let self else { return }
-            for v in self.names(at.size) { all.addSubview(v) }
-            self.overlay.bringSubviewToFront(all)
+            for v in self?.names(at.size) ?? [] { all.addSubview(v) }
+            self?.overlay.bringSubviewToFront(all)
             UIView.animate(withDuration: 0.14) { all.alpha = 1 }
-            // The glass beneath is gone and the bar is whole (leave, RootView).
-            try? await Task.sleep(for: .seconds(0.5))
-            all.removeFromSuperview()
-            if self.barNames === all { self.barNames = nil }
+            try? await Task.sleep(for: .seconds(0.26))
+            if let self, self.barNames === all {
+                self.barNames = nil
+                self.barLanded()
+            }
+            UIView.animate(withDuration: 0.12) {
+                g.effect = nil
+                all.alpha = 0
+            } completion: { _ in
+                g.removeFromSuperview()
+                all.removeFromSuperview()
+            }
         }
     }
 
@@ -234,13 +257,13 @@ final class IslandLayer {
         let ids = Set(islands.map(\.id))
         let were = drawn.values.map(\.island)
         let returns = !still && barReturns()
+        var back: [UIVisualEffectView] = []
         for (id, d) in drawn where !ids.contains(id) {
             drawn[id] = nil
             dim[id] = nil
-            let bar = returns ? share(of: d.island, among: were) : nil
-            leave(d.view, d.island, into: bar)
-            if bar != nil { nameBar() }
+            if returns, barFrame != nil, atFoot(d.island), let g = d.view as? UIVisualEffectView { back.append(g) } else { leave(d.view, d.island) }
         }
+        growBar(from: back)
         let held = barStandIn
         let comes = held != nil && islands.contains(where: atFoot)
         #if DEBUG
@@ -352,18 +375,8 @@ final class IslandLayer {
         }
     }
 
-    private func leave(_ v: UIView, _ i: Island, into bar: CGRect? = nil) {
+    private func leave(_ v: UIView, _ i: Island) {
         v.isUserInteractionEnabled = false
-        if let bar, let g = v as? UIVisualEffectView {
-            UIView.animate(withDuration: 0.14) { g.contentView.alpha = 0 }
-            UIView.animate(springDuration: 0.36, bounce: 0) {
-                g.bounds.size = bar.size
-                g.center = CGPoint(x: bar.midX, y: bar.midY)
-            } completion: { _ in
-                UIView.animate(withDuration: 0.15) { g.effect = nil } completion: { _ in g.removeFromSuperview() }
-            }
-            return
-        }
         if i.play == true, !still, nowReturns(), let to = nowFrame(), let g = v as? UIVisualEffectView {
             let icons = g.contentView.subviews
             let words = addWords(to: g, size: to.size, alpha: 0)

@@ -195,6 +195,23 @@ function neighbour(r: Reciter, surah: number, dir: 1 | -1): number | null {
   return i < 0 ? null : (released[i + dir] ?? null)
 }
 
+/** The colour that shows behind an element: its own, or the nearest one beneath it. */
+function paperOf(el: Element | null) {
+  for (; el; el = el.parentElement) {
+    const c = getComputedStyle(el).backgroundColor
+    if (c && c !== 'transparent' && !/, 0\)$/.test(c)) return c
+  }
+  return null
+}
+/** A sheet of a colour over the page that clears: the page beneath keeps its own opacity, which the native glass reads. */
+export function liftFrom(colour: string) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const sheet = document.createElement('div')
+  sheet.style.cssText = `position:fixed;inset:0;z-index:9999;pointer-events:none;background:${colour}`
+  document.body.append(sheet)
+  sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }).finished.catch(() => {}).finally(() => sheet.remove())
+}
+
 export default function Shell() {
   return (
     <GlassProvider>
@@ -281,7 +298,13 @@ function ShellInner() {
       const done = wasSlid()
       // In the iPhone app a tab changes at once, as Apple's do: sliding pictures of two screens under its glass flickered.
       const tab = isNativeShell() && (dir === 'left' || dir === 'right') && !/\/(mushaf|recite|hifz)\//.test(shown + next)
-      if (done || tab || dir === 'stay' || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
+      if (done || tab || dir === 'stay' || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // Out of the reader at once, as a tab: Home comes up out of the page's own colour, where it stood there between two frames.
+        const colour = tab ? paperOf(document.querySelector('.rd')) : null
+        apply()
+        if (colour && !document.querySelector('.rd')) liftFrom(colour)
+        return
+      }
       // Two quick taps overlap: only the latest transition may clear the flag, or the second loses its motion and flashes.
       const mine = `${++turns}`
       root.dataset.nav = dir
