@@ -29,6 +29,7 @@ export function Mushafs({ ink, bg, dim }: { ink: string; bg: string; dim: boolea
           }}
         >
           <span className="ms-text">
+            {m.id === 'indopak' && <i className="ms-try">Experimental</i>}
             <b>{m.name}</b>
             <span>{m.about}</span>
           </span>

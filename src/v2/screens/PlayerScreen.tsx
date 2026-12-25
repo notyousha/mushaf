@@ -17,7 +17,7 @@ import { isPrayer, prayerName } from '../salah'
 import { Chevron, FitAr, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, plainAr, PLACE_NAME, yearOf, type Now, type Player, type Sleep } from './common'
 import { usePhotos } from './Find'
 import { Sheet } from '../Sheet'
-import { usePullDown, useSwipe } from '../swipe'
+import { grabRange, usePullDown, useSwipe } from '../swipe'
 
 const RATES = [1, 1.25, 1.5, 0.75]
 
@@ -288,7 +288,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           {place && ce ? ` · Ramadan ${ce}` : ''}
         </p>
         {player.error && <p className="pl-error">{player.error}</p>}
-        <label className="pl-scrub" style={{ ['--p' as string]: p }}>
+        <label className="pl-scrub" style={{ ['--p' as string]: p }} onPointerDown={(e) => grabRange(e.nativeEvent, e.currentTarget, () => setDrag(Math.floor(time.t)), () => setDrag(null))}>
           <span className="pl-track" data-track="" aria-hidden="true">
             <i />
             <span className="pl-at">

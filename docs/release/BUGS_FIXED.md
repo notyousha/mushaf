@@ -69,3 +69,8 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | Makkah, Madinah, Studio: the whole screen faded at each change, and the iPhone's pill with it | owner's picture, 24 December; ios.yml picture 'switch' |
 | Madinah's year slider was gold on the iPhone | owner's picture; ios.yml picture 'madinah' |
 | Choosing light or dark in the welcome showed Home's bars over it on the iPhone | owner's picture, 24 December; tests/native-glass.test.ts |
+| The player's slider ignored a first drag that did not start on its unseen knob (iPhone) | owner, 24 December; tests/v2-grab.test.ts |
+| Empty glass crossed the reader as Recite opened: the play button grew back into a bar that was not returning | owner's picture; to be seen in the simulator |
+| Pages could be pulled past their ends in the iPhone app, showing white | owner's pictures; to be seen on the phone |
+| The welcome's Al-Ikhlas had no microphone until the voice model was there, and nothing there fetched it | owner; Welcome.tsx |
+| The welcome's mushaf samples were cropped to a few lines spread apart | owner's picture; goto.css, sizes were for the reader only |

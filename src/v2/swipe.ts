@@ -114,3 +114,33 @@ export function usePullDown(onClose: () => void) {
     onPointerCancel: (e: RPE) => end(e.currentTarget as HTMLElement, false),
   }
 }
+
+/**
+ * A slider that moves from wherever a finger lands on it. Safari's own moves only when the finger starts on its knob,
+ * which here is unseen and small, so the first try often did nothing. A mouse keeps the browser's own way.
+ */
+export function grabRange(e: PointerEvent, root: HTMLElement, start: () => void, end: () => void) {
+  const input = root.querySelector('input')
+  if (!input || !e.isPrimary || e.pointerType === 'mouse' || !matchMedia('(pointer: coarse)').matches) return
+  const from = Number(input.value)
+  const max = Number(input.max)
+  start()
+  const move = (m: PointerEvent) => {
+    if (m.pointerId !== e.pointerId) return
+    const to = Math.round(Math.min(max, Math.max(0, from + ((m.clientX - e.clientX) / root.clientWidth) * max)))
+    if (String(to) === input.value) return
+    // React reads the value through the element's own setter.
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, String(to))
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  const up = (u: PointerEvent) => {
+    if (u.pointerId !== e.pointerId) return
+    removeEventListener('pointermove', move)
+    removeEventListener('pointerup', up)
+    removeEventListener('pointercancel', up)
+    end()
+  }
+  addEventListener('pointermove', move)
+  addEventListener('pointerup', up)
+  addEventListener('pointercancel', up)
+}

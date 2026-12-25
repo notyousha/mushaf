@@ -170,6 +170,18 @@
 .hi .ms-all {
   margin-inline: 0;
   padding-inline: 8px;
+  scrollbar-width: none;
+}
+/* The whole page in small, as the reader's own chooser shows it (goto.css). */
+.hi .ms-leaf {
+  display: grid;
+  width: 122px;
+  height: 184px;
+  scale: none;
+}
+.hi .ms-leaf .qf {
+  --qf-h: 168px;
+  pointer-events: none;
 }
 .hi-page {
   flex: 1;

@@ -66,6 +66,7 @@ final class WebModel: NSObject, ObservableObject {
         islands.press = { [weak self] id, n in self?.call("press(\(id), \(n))") }
         islands.hold = { [weak self] id, n, down in self?.call("hold(\(id), \(n), \(down))") }
         islands.nowFrame = { [weak self] in self?.now == nil ? nil : self?.nowFrame }
+        islands.nowReturns = { [weak self] in self.map { !$0.chromeHidden && !$0.covered } ?? false }
         islands.slide = { [weak self] id, value, phase in self?.call("slide(\(id), \(value), '\(phase)')") }
 
         controller.add(self, name: "mushaf")
@@ -73,6 +74,8 @@ final class WebModel: NSObject, ObservableObject {
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = false
         webView.scrollView.contentInsetAdjustmentBehavior = .never
+        // The page stops at its ends: pulled past them it showed white behind.
+        webView.scrollView.bounces = false
         webView.isOpaque = false
         #if DEBUG
         // The simulator run (.github/workflows/ios.yml) opens this build of the web app, on a screen of its choosing.

@@ -197,11 +197,11 @@
   "Crédits des enregistrements",
   "रिकॉर्डिंग का श्रेय"
  ],
- "Read it aloud, or listen along. Voice following, a 48 MB download, once, comes by itself when you are in the app. Then it follows you as you recite.": [
-  "اقرأها بصوتك أو استمع إليها. تُنزَّل ميزة متابعة الصوت (48 ميغابايت، مرة واحدة) تلقائيًا بعد دخولك التطبيق، ثم تتابعك وأنت تتلو.",
-  "اسے بلند آواز سے پڑھیں یا سنیں۔ آواز کی پیروی، ایک بار 48 MB ڈاؤن لوڈ، ایپ میں آنے کے بعد خود آ جائے گی۔ پھر یہ تلاوت کے ساتھ چلے گی۔",
-  "Lisez-la à voix haute ou écoutez-la. Le suivi vocal, un téléchargement unique de 48 Mo, se fait tout seul une fois dans l’application. Il vous suit ensuite pendant votre récitation.",
-  "इसे ज़ोर से पढ़ें या सुनें। आवाज़ के साथ चलना, एक बार 48 MB डाउनलोड, ऐप में आने के बाद अपने-आप आ जाएगा। फिर यह आपकी तिलावत के साथ चलेगा।"
+ "Tap the microphone and recite. The first time, it downloads voice following: 48 MB, once. Your voice stays on this phone.": [
+  "اضغط على الميكروفون واتلُ. في المرة الأولى تُنزَّل ميزة متابعة الصوت: 48 ميغابايت، مرة واحدة. ويبقى صوتك على هذا الهاتف.",
+  "مائیکروفون پر ٹیپ کریں اور تلاوت کریں۔ پہلی بار آواز کی پیروی ڈاؤن لوڈ ہوگی: 48 MB، صرف ایک بار۔ آپ کی آواز اسی فون پر رہتی ہے۔",
+  "Touchez le micro et récitez. La première fois, le suivi vocal se télécharge : 48 Mo, une seule fois. Votre voix reste sur ce téléphone.",
+  "माइक्रोफ़ोन पर टैप करें और तिलावत करें। पहली बार आवाज़ के साथ चलने की सुविधा डाउनलोड होगी: 48 MB, सिर्फ़ एक बार। आपकी आवाज़ इसी फ़ोन पर रहती है।"
  ],
  "Light": [
   "فاتح",
@@ -2494,6 +2494,9 @@
  ],
  "Tajweed": [
   "التجويد"
+ ],
+ "Experimental": [
+  "قيد التجربة"
  ],
  "IndoPak": [
   "الهندي الباكستاني"

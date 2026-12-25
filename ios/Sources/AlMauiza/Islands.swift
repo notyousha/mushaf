@@ -64,6 +64,8 @@ final class IslandLayer {
     var hold: (Int, Int, Bool) -> Void = { _, _, _ in }
     var slide: (Int, Float, String) -> Void = { _, _, _ in }
     var nowFrame: () -> CGRect? = { nil }
+    /// Whether the now-playing bar is on its way back, so a leaving play button may grow into it.
+    var nowReturns: () -> Bool = { false }
 
     init(scroll: UIScrollView) {
         self.scroll = scroll
@@ -149,7 +151,7 @@ final class IslandLayer {
 
     private func leave(_ v: UIView, _ i: Island) {
         v.isUserInteractionEnabled = false
-        if i.play == true, !still, let to = nowFrame(), let g = v as? UIVisualEffectView {
+        if i.play == true, !still, nowReturns(), let to = nowFrame(), let g = v as? UIVisualEffectView {
             UIView.animate(springDuration: 0.4, bounce: 0) {
                 g.bounds.size = to.size
                 g.center = CGPoint(x: to.midX, y: to.midY)

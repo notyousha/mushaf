@@ -209,8 +209,11 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
     void document.fonts?.ready.then(fit)
   }, [ayahs, letters])
   const listening = voice.phase === 'listening'
-  // Nobody waits here for a download: without the model yet, the surah is read or heard, and the model comes later.
-  const later = !voice.stored
+  // Skipped while the model is still coming: the app goes on fetching it.
+  const skip = () => {
+    if (voice.phase === 'loading' && !voice.stored) wantVoice()
+    onNext()
+  }
   const marks = useMemo(() => voiceMarks('recite', voice.mistakes, listening ? voice.pos : null, voice.heard, words, false), [voice.mistakes, voice.pos, voice.heard, listening, words])
   const read = ayahs.filter((x) => x.w.every(([, k]) => voice.heard.has(k) || marks[k] === 'mistake' || marks[k] === 'harakat')).length
   const [done, setDone] = useState<{ offline: boolean } | null>(null)
@@ -261,9 +264,7 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
         {t('Recite Surah Al-Ikhlas')} <Beta />
       </h1>
       <p role="status">
-        {later
-          ? t('Read it aloud, or listen along. Voice following, a 48 MB download, once, comes by itself when you are in the app. Then it follows you as you recite.')
-          : voice.error
+        {voice.error
           ? t(voice.error)
           : listening
             ? t('Listening. Take your time.')
@@ -273,30 +274,29 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
                 : t('Downloading voice following: {n}%', { n: Math.round(voice.progress * 100) })
               : voice.phase === 'ready'
                   ? t('Try turning on Aeroplane Mode first. It still follows your recitation.')
-                  : t('Tap the microphone and recite.')}
+                  : voice.stored
+                    ? t('Tap the microphone and recite.')
+                    : t('Tap the microphone and recite. The first time, it downloads voice following: 48 MB, once. Your voice stays on this phone.')}
       </p>
       <div className="ex-page rd-page hi-page" ref={sheet}>
         <Verses print={print} ayahs={ayahs} size={size} marks={marks} current={listening ? (voice.pos?.key ?? null) : sounding} />
       </div>
-      {!later && <div className="hi-count" role="img" aria-label={t('{n} of {m} ayahs', { n: read, m: 4 })}>
+      <div className="hi-count" role="img" aria-label={t('{n} of {m} ayahs', { n: read, m: 4 })}>
         {ayahs.map((x, i) => (
           <i key={x.a} className={i < read ? 'on' : undefined} />
         ))}
-      </div>}
-      {!later && <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={listen} flowRef={(el) => (voice.levelEl.current = el)} />}
+      </div>
+      <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={listen} flowRef={(el) => (voice.levelEl.current = el)} />
       <div className="hi-row">
         {reciter && !listening && (
           <button className="hi-skip press" onClick={() => (mine ? player.toggle() : void player.play(reciter, SURAH))}>
             {mine && player.playing ? t('Pause the recording') : t('Hear it recited by Mishary Alafasy')}
           </button>
         )}
-        {!later && (
-          <button className="hi-skip press" onClick={onNext}>
-            {t('Skip for now')}
-          </button>
-        )}
+        <button className="hi-skip press" onClick={skip}>
+          {t('Skip for now')}
+        </button>
       </div>
-      {later && <Go onClick={() => (wantVoice(), onNext())}>{t('Continue')}</Go>}
       {player.error && mine && <p>{player.error}</p>}
     </>
   )

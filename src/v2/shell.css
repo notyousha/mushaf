@@ -959,6 +959,20 @@ html .v2 .sh-sheet.g::before {
   opacity: 0;
   cursor: pointer;
 }
+/* A finger takes hold anywhere along the line, a little above and below it too (grabRange, swipe.ts). */
+@media (pointer: coarse) {
+  .pl-scrub {
+    touch-action: none;
+  }
+  .pl-scrub::before {
+    content: '';
+    position: absolute;
+    inset: -12px 0;
+  }
+  .pl-scrub input {
+    pointer-events: none;
+  }
+}
 .pl-times {
   display: flex;
   justify-content: space-between;
@@ -4154,6 +4168,10 @@ html[data-v2-theme='light'] .v2 .pl {
 
 /* Drawn by the iPhone shell in Apple's glass, just above this place (src/native/glass.ts). It still takes the press of a
    keyboard or a screen reader. */
+/* The app's page stops at its ends: pulled past them it showed white behind. */
+html.is-native {
+  overscroll-behavior: none;
+}
 html.is-native [data-native] {
   opacity: 0 !important;
 }
