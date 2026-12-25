@@ -1,4 +1,4 @@
-import { act, createRef, type RefObject } from 'react'
+import { act, type MutableRefObject } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { usePageTurn } from '../src/v2/pageTurn'
@@ -12,12 +12,12 @@ const place = (n: number): Where => ({ name: n > 293 ? 'Maryam' : 'Al-Kahf', sub
 describe('the bar above the page', () => {
   let app: ReturnType<typeof createRoot>
   let host: HTMLElement
-  let aim: RefObject<((to: Where) => void) | null>
+  let aim: MutableRefObject<((to: Where) => void) | null>
   const show = (n: number) => act(() => app.render(<TopPill {...place(n)} aim={aim} open={false} still={false} onClick={() => {}} />))
   const says = () => `${host.querySelector('b .rd-new')!.textContent} ${[...host.querySelectorAll<HTMLElement>('[data-n]')].map((x) => x.dataset.n).join('')} ${host.querySelector('small')!.textContent}`
   beforeEach(() => {
     vi.useFakeTimers()
-    aim = createRef() as typeof aim
+    aim = { current: null }
     app = createRoot((host = document.createElement('div')))
     show(293)
   })

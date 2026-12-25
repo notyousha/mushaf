@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type MutableRefObject } from 'react'
 import { Glass } from '../glass'
 import { t } from '../words'
 
@@ -132,7 +132,7 @@ function Rolling({ n }: { n: string }) {
 export type Where = { name: string; ar?: string; sub: ReactNode; n: ReactNode }
 
 /** The one bar above the page: where the reader is. `aim` names the page a turn is on its way to, before the screen itself is drawn anew. A tap opens the picker of surahs, juz and pages. */
-export function TopPill({ aim, open, still, warn, onClick, ...here }: Where & { aim?: RefObject<((to: Where) => void) | null>; open: boolean; still: boolean; warn?: boolean; onClick: () => void }) {
+export function TopPill({ aim, open, still, warn, onClick, ...here }: Where & { aim?: MutableRefObject<((to: Where) => void) | null>; open: boolean; still: boolean; warn?: boolean; onClick: () => void }) {
   const [to, setTo] = useState<Where | null>(null)
   if (to && to.n === here.n) setTo(null)
   useEffect(() => {
