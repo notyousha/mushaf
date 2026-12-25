@@ -6,8 +6,9 @@ import { spawn } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const URL0 = 'http://localhost:4174/mushaf-preview/'
-const server = spawn('npx', ['vite', 'preview', '--port', '4174', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
+// The audio Worker answers this port and no other of this machine: from another, Makkah and Madinah have no prayers.
+const URL0 = 'http://localhost:5177/mushaf-preview/'
+const server = spawn('npx', ['vite', 'preview', '--port', '5177', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 await wait(4000)
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${resolve('voice.wav')}`] })
