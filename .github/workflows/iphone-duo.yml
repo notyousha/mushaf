@@ -1,0 +1,74 @@
+name: iPhone Duo
+
+# The app on the iPhone Duo's own simulator, closed and open, held each way, and on an ordinary iPhone.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [duo-landscape]
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npx vite build && tar cf dist.tar dist
+        env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+      - uses: actions/upload-artifact@v4
+        with: { name: duo-web, path: dist.tar, retention-days: 2 }
+  probe:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcrun simctl help 2>&1 | head -90
+          xcrun simctl help ui 2>&1 | head -60
+          xcrun simctl help io 2>&1 | head -60
+          xcrun simctl list devices available | grep -iE "duo|^--"
+          P=$(xcode-select -p)/Platforms/iPhoneSimulator.platform/Developer
+          grep -rniE "fold|pose|hinge|posture" "$P/Library/Frameworks/XCUIAutomation.framework/Headers" "$P/Library/Frameworks/XCTest.framework/Headers" | head -40
+          S=$(xcrun --sdk iphonesimulator --show-sdk-path)
+          grep -rniE "fold|devicepose|hinge|posture" "$S/System/Library/Frameworks/UIKit.framework/Headers" | head -30
+  duo:
+    needs: web
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: duo-web }
+      - name: Build
+        working-directory: ios
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          brew install xcodegen >/dev/null
+          xcodegen generate
+          # Only this copy may read from the machine it runs on.
+          plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' Generated/Info.plist
+          set -o pipefail
+          xcodebuild build-for-testing -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGN_IDENTITY=- | grep -E "error:|warning:.*Sources|BUILD|TEST BUILD"
+      - name: Pictures
+        env:
+          TEST_RUNNER_SCREENS: '/mushaf/50 /'
+          TEST_RUNNER_PAST: "for (const k of ['v2-welcome','v2-hifz-beta-seen']) localStorage.setItem('mushaf-preview:'+k,'1')"
+        run: |
+          tar xf dist.tar && mkdir -p site sim && mv dist site/mushaf-preview
+          python3 scripts/iphone/serve.py &
+          export TEST_RUNNER_OUT="$PWD/sim"
+          for D in "iPhone Duo" "iPhone 18 Pro"; do
+            U=$(xcrun simctl list devices available -j | D="$D" python3 -c "import json,os,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS-27-2' in k for x in v if x['name']==os.environ['D']][0])")
+            bash scripts/iphone/boot.sh "$U"
+            xcrun simctl install "$U" ios/build/Build/Products/Debug-iphonesimulator/AlMauiza.app
+            xcrun simctl io "$U" enumerate | head -60
+            export TEST_RUNNER_POSE="$(echo $D | tr ' ' '-')"
+            xcodebuild test-without-building -xctestrun ios/build/Build/Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testDuo 2>&1 | tee -a sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
+            xcrun simctl shutdown "$U"
+          done
+          grep -qE "^TAP DUO" sim/xcode.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: duo, path: sim/, retention-days: 7 }
