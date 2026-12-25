@@ -542,14 +542,15 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   // Turning a page by hand while following lets the reader browse: the recitation stops pulling them back
   // until they tap "Back to …" or return to its page themselves.
   const [detached, setDetached] = useState(false)
-  // The page being left still holds the word for a moment: taken for a return, it pulled the reader back at the next word.
-  const left = useRef<string[] | null>(null)
+  // The page being left still holds the word for a moment, and its words are listed anew meanwhile, so it is known by its
+  // first one: taken for a return, it pulled the reader back at once.
+  const left = useRef<string | undefined>(undefined)
   const detach = () => {
-    left.current = keys
+    left.current = keys[0]
     setDetached(true)
   }
   useEffect(() => {
-    if (keys !== left.current) left.current = null
+    if (keys[0] !== left.current) left.current = undefined
     if (detached && !left.current && followKey && keys.includes(followKey)) setDetached(false)
   }, [detached, followKey, keys])
   useEffect(() => {
