@@ -165,7 +165,7 @@ const flat = (w, h, r) => {
 const titan = new THREE.MeshPhysicalMaterial({ color: '#8d8478', metalness: 1, roughness: 0.32, envMapIntensity: 1.1 })
 const black = new THREE.MeshPhysicalMaterial({ color: '#050505', metalness: 0.2, roughness: 0.25 })
 async function phone(name, u, v, z, w, [rx, ry, rz], dark) {
-  const img = await load(`/raw/${LANG}/raw-${name}.png`)
+  const img = await load(`/raw/${LANG}/raw-${name}.png`).catch(() => (console.error('MISSING SCREEN', name), load(`/raw/${LANG}/raw-makkah.png`)))
   const c = document.createElement('canvas'); c.width = 1320; c.height = 2868
   const x = c.getContext('2d'); x.drawImage(img, 0, 0, 1320, 2868)
   // The phone's own bar, over the room the app leaves for it.
@@ -208,7 +208,7 @@ await Promise.all([
   mark(0.5, 0.505, 1010),
   phone('page', 1.62, 0.80, 0, 860, [-0.05, -0.30, 0.055], false),
   phone('recite', 2.52, 0.79, 60, 900, [-0.04, 0.24, -0.04], false),
-  phone('mistakes', 3.60, 0.81, 0, 860, [-0.05, -0.30, 0.06], true),
+  phone('mistakes', 3.60, 0.81, 0, 860, [-0.05, -0.30, 0.06], false),
   phone('makkah', 4.56, 0.78, 40, 900, [-0.03, 0.22, -0.03], true),
   phone('madinah', 5.13, 0.93, -420, 760, [-0.05, -0.36, 0.10], true),
   phone('rings', 5.62, 0.79, 80, 860, [-0.04, -0.20, 0.03], true),

@@ -173,7 +173,7 @@ const PEOPLE = {
   },
   async access() {
     await enter({ reducedMotion: 'reduce', forcedColors: 'none', contrast: 'more' })
-    const stops = async (n) => { const out = []; for (let i = 0; i < n; i++) { await page.keyboard.press('Tab'); out.push(await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const r = e.getBoundingClientRect(); return { html: e.outerHTML.slice(0, 160), name: (e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || '').trim().slice(0, 40), ring: getComputedStyle(e).outlineStyle !== 'none' || getComputedStyle(e).boxShadow !== 'none', seen: r.width > 0 && r.height > 0 } })) } return out.filter(Boolean) }
+    const stops = async (n) => { const out = []; for (let i = 0; i < n; i++) { await page.keyboard.press('Tab'); out.push(await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const r = e.getBoundingClientRect(); return { html: e.outerHTML.slice(0, 160), name: (e.getAttribute('aria-label') || e.labels?.[0]?.textContent || e.textContent || e.getAttribute('title') || '').trim().slice(0, 40), ring: getComputedStyle(e).outlineStyle !== 'none' || getComputedStyle(e).boxShadow !== 'none', seen: r.width > 0 && r.height > 0 } })) } return out.filter(Boolean) }
     for (const [where, how] of [['Home', null], ['Listen', /^Listen/], ['Me', /^Me/]])
       await errand(`go round ${where} by keyboard: every stop has a name and a ring`, async () => {
         if (how) await tap(how)

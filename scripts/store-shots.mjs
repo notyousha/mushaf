@@ -66,7 +66,6 @@ if (raw) {
     ['madinah', 'dark', '', '', place(2)],
     ['studio', 'dark', '', '', place(3)],
     ['rings', 'dark', '', '', place(2, '.rg')],
-    ['imams', 'dark', '', '', place(1, '.hp-week')],
     ['reciters', 'dark', '', '', (p) => go(p, '#/2/library/studio', 7000)],
     ['translation', 'dark', '', '', view(1)],
     ['words', 'dark', '', '', view(2)],
@@ -104,7 +103,7 @@ for (const lang of only ? [only] : ['en', 'ar']) {
       await page.reload()
       await wait(2500)
       await steps(page)
-      const png = await page.screenshot(raw ? { path: `store-shots/${lang}/raw-${name}.png` } : undefined)
+      const png = await page.screenshot(raw ? { path: `store-shots/${lang}/raw-${name}.png`, timeout: 90000 } : undefined)
       if (raw) { console.log('ok   ', lang, name); await ctx.close(); continue }
       await frame(page, png, lang === 'ar' ? arabic : en, scheme === 'dark', lang === 'ar')
       await page.screenshot({ path: `store-shots/${lang}/${i + 1}-${name}.png` })

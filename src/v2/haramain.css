@@ -1171,6 +1171,10 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
     opacity: 0.86;
     pointer-events: none;
   }
+  /* The sky begins higher than that shade: under a phone's clock it stood as a strip with a hard edge. */
+  .hs-stage .hs-sky {
+    mask-image: linear-gradient(transparent 60px, #000 190px 45%, transparent 80%);
+  }
 }
 .hs-words {
   max-width: 620px;
