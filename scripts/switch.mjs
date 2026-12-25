@@ -17,7 +17,7 @@ for (const [which, base] of [['live', 'https://notyousha.github.io/mushaf-previe
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('error', which, String(e).slice(0, 160)))
   await page.goto(base + '#/2/mushaf/12')
-  await page.waitForSelector('.qf-w', { timeout: 30000 })
+  await page.waitForSelector('.qf:not(.pg-side, .qf-measure) .qf-w', { timeout: 30000 })
   await wait(2500)
   // As the iPhone's own bar presses it: no touch the page knows of.
   await page.evaluate(() => document.querySelector('button[aria-label="Reading settings"]').click())
