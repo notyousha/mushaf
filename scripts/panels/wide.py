@@ -1,4 +1,4 @@
-"""Lays the glass and the grain over what render-wide.mjs drew. wide.py en tablet|desk|fold: joins and cuts. wide.py en film: each frame."""
+"""Lays the glass and the grain over what render-wide.mjs drew. wide.py en tablet|ipad|desk|fold: joins and cuts. wide.py en film: each frame."""
 import glob, json, os, sys
 import numpy as np
 from PIL import Image

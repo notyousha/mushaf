@@ -53,7 +53,7 @@ const SHOTS = [
 const kind = process.argv[3]
 const raw = !!kind
 const film = kind === 'film'
-const SIZE = { raw: [440, 956, 3], film: [440, 956, 2], fold: [672, 774, 3], tablet: [1280, 800, 2], desk: [1440, 900, 2] }[kind] ?? [412, 915, 2.5]
+const SIZE = { raw: [440, 956, 3], film: [440, 956, 2], fold: [672, 774, 3], tablet: [1280, 800, 2], ipad: [1032, 1376, 2], desk: [1440, 900, 2] }[kind] ?? [412, 915, 2.5]
 const place = (n, y = 0) => async (p) => {
   await go(p, '#/2', 5000)
   await p.evaluate((n) => document.querySelectorAll('.hs-toggle button')[n].click(), n)
