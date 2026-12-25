@@ -38,6 +38,13 @@ for (const [phone, width, height, top, foot] of [['iphone', 393, 852, 59, 34], [
       }
       await wait(5000)
       // The phone's own, with the tab bar, and with the playing bar over it.
+      const lost = await page.evaluate(() => ['.hs-toggle', '.hs-do'].filter((q) => !document.querySelector(q)).join(' '))
+      if (lost) {
+        bad++
+        await page.screenshot({ path: `shots/${phone}-${day}-${place}-lost.png` })
+        console.log('WRONG switch', phone, day, place, 'lost', lost, await page.evaluate(() => location.hash + ' ' + document.body.innerText.slice(0, 200).replace(/\n+/g, ' / ')))
+        continue
+      }
       const at = [await stands(Math.max(foot, 34)), await stands(83), await stands(137)]
       await page.screenshot({ path: `shots/${phone}-${day}-${place}.png` })
       const old = await page.addStyleTag({ content: '.hs-stage { --home: env(safe-area-inset-bottom) !important }' })
