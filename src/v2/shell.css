@@ -131,7 +131,9 @@ body:has(.v2.shell) {
 }
 .h-greet {
   margin: 22px 0 14px;
+  /* Said outright: Cairo's own line is 10px taller, and moved all of Home down in Arabic on a Friday. */
   font-size: 15px;
+  line-height: 22px;
   color: var(--ink-sub);
 }
 .h-sub {
@@ -869,6 +871,7 @@ html .v2 .sh-sheet.g::before {
   height: min(310px, 80vw, 34svh);
   flex: 0 1 auto;
   min-height: 0;
+  box-sizing: border-box;
   aspect-ratio: 1;
   border-radius: 36px;
   background: radial-gradient(120% 100% at 30% 15%, #4a3d27, #1c1810 70%);

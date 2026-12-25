@@ -560,6 +560,8 @@ a:hover > .hr-arch img {
   gap: 18px;
   margin: 0;
   padding: 6px 6px 12px;
+  /* The first face's ring was cut: the row came to rest past its own margin. */
+  scroll-padding-inline: 6px;
   overflow-x: auto;
   list-style: none;
   scroll-snap-type: x mandatory;
