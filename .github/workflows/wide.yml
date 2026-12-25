@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/panels
         with: { lang: '${{ matrix.lang }}', kinds: "raw ${{ matrix.set }}", token: '${{ github.token }}' }
-      - run: node scripts/panels/render-wide.mjs ${{ matrix.lang }} ${{ matrix.set }} ${{ matrix.set == 'film' && 'at 1,2.6,5,6.9,8.5,12,16,19.5,20.4,23,27,30.5' || '' }}
+      - run: node scripts/panels/render-wide.mjs ${{ matrix.lang }} ${{ matrix.set }} ${{ matrix.set == 'film' && 'at 0.8,1.6,4.2,6,7.5,11,14,17.5,18.3,21,24.5,28' || '' }}
       - run: python scripts/panels/wide.py ${{ matrix.lang }} ${{ matrix.set }}
       - uses: actions/upload-artifact@v4
         if: always()

@@ -1,6 +1,6 @@
 // One scene, eight pictures wide, cut into the pictures of a store page: the ribbon runs through all of them.
 import * as THREE from 'three'
-import { black, clockBar, dust, flat, load, ribbon, room, rounded, titan } from './parts.js'
+import { androidBar, black, clockBar, dust, flat, load, ribbon, room, rounded, titan } from './parts.js'
 const q = new URLSearchParams(location.search)
 const LANG = q.get('lang') ?? 'en', PLAY = q.has('play'), AR = LANG === 'ar'
 const W = 1320, H = PLAY ? 2347 : 2868, N = 8, FULL = W * N
@@ -30,6 +30,8 @@ const WORDS = {
     ['مجاني|[للجميع]', 'بلا إعلانات ولا حساب'],
   ],
 }[LANG]
+// Google Play asks that no picture speak of price.
+if (PLAY) WORDS[7] = AR ? ['بلا إعلانات|[وبلا حساب]', 'افتحه واقرأ'] : ['No adverts.|No [account.]', 'Open it and read']
 // Colour along the way, top and foot.
 const SKY = [
   [-0.4, '#2c1f0a', '#060402'], [0.5, '#6b4c1a', '#0d0803'], [1.5, '#94692a', '#1c1106'], [2.5, '#3f51b0', '#0a0d2a'],
@@ -92,9 +94,9 @@ async function phone(name, u, v, z, w, [rx, ry, rz], dark) {
   const img = await load(`/raw/${LANG}/raw-${name}.png`).catch(() => (console.error('MISSING SCREEN', name), load(`/raw/${LANG}/raw-makkah.png`)))
   const c = document.createElement('canvas'); c.width = 1320; c.height = 2868
   const x = c.getContext('2d'); x.drawImage(img, 0, 0, 1320, 2868)
-  clockBar(x, dark)
+  ;(PLAY ? androidBar : clockBar)(x, dark)
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16; tex.generateMipmaps = true
-  const h = (w * 2868) / 1320, r = w * 0.142, g = new THREE.Group()
+  const h = (w * 2868) / 1320, r = w * (PLAY ? 0.095 : 0.142), g = new THREE.Group()
   const bodyG = new THREE.ExtrudeGeometry(rounded(w + 34, h + 34, r + 17), { depth: 62, bevelEnabled: true, bevelSize: 12, bevelThickness: 12, bevelSegments: 8, curveSegments: 40 })
   bodyG.translate(0, 0, -76)
   const body = new THREE.Mesh(bodyG, titan); body.castShadow = body.receiveShadow = true
@@ -102,7 +104,7 @@ async function phone(name, u, v, z, w, [rx, ry, rz], dark) {
   const screen = new THREE.Mesh(flat(w, h, r), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); screen.position.z = 1.5
   const shade = new THREE.Mesh(flat(w, h, r), new THREE.ShadowMaterial({ opacity: 0.42 })); shade.position.z = 3; shade.receiveShadow = true
   g.add(body, rim, screen, shade)
-  for (const [yy, l, s] of [[0.30, 120, -1], [0.20, 190, -1], [0.11, 190, -1], [0.19, 300, 1]]) {
+  for (const [yy, l, s] of PLAY ? [[0.21, 150, 1], [0.08, 330, 1]] : [[0.30, 120, -1], [0.20, 190, -1], [0.11, 190, -1], [0.19, 300, 1]]) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(12, l * w / 900, 30), titan); b.position.set(s * (w / 2 + 32), h * yy, -45); g.add(b)
   }
   g.rotation.set(rx, AR ? -ry : ry, AR ? -rz : rz)

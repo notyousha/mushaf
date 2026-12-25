@@ -1,6 +1,6 @@
 // The same gold ribbon past wider screens: connected pictures for foldables, tablets and laptops, and the film.
 import * as THREE from 'three'
-import { black, clockBar, dust, flat, load, ribbon, room, rounded, titan } from './parts.js'
+import { androidBar, black, dust, flat, load, ribbon, room, rounded, titan } from './parts.js'
 const q = new URLSearchParams(location.search)
 const LANG = q.get('lang') ?? 'en', SET = q.get('set') ?? 'tablet', AR = LANG === 'ar', FILM = SET === 'film'
 document.documentElement.dir = AR ? 'rtl' : 'ltr'
@@ -19,8 +19,8 @@ const WORDS = {
     archive: ['Taraweeh,|year by [year]', 'Makkah since 1414 AH and Madinah since 1416'],
     studio: ['The voices|you [love]', '44 reciters and 73 recordings, to stream or to keep'],
     words: ['Know every|[word]', 'Its meaning beneath it, in the same page order'],
-    home: ['Free. For|[everyone.]', 'No adverts and no account'],
-    end: ['Free. For|[everyone.]', "Al Mau'iza. No adverts and no account"],
+    home: ['No adverts.|No [account.]', 'Open it and read'],
+    end: ['No adverts.|No [account.]', "Al Mau'iza"],
   },
   ar: {
     mark: ['[الموعظة]', 'القرآن الكريم وكل ما تحتاجه معه'],
@@ -33,8 +33,8 @@ const WORDS = {
     archive: ['التراويح|[عامًا] بعد عام', 'مكة منذ ١٤١٤هـ والمدينة منذ ١٤١٦هـ'],
     studio: ['أصوات|[تحبها]', '٤٤ قارئًا و٧٣ تسجيلًا، للاستماع أو الحفظ'],
     player: ['استمع|[آيةً] آية', 'الآية المتلوة أمامك وأنت تستمع'],
-    home: ['مجاني|[للجميع]', 'بلا إعلانات ولا حساب'],
-    end: ['مجاني|[للجميع]', 'الموعظة. بلا إعلانات ولا حساب'],
+    home: ['بلا إعلانات|[وبلا حساب]', 'افتحه واقرأ'],
+    end: ['بلا إعلانات|[وبلا حساب]', 'الموعظة'],
   },
 }[LANG]
 // The colour each one stands in: top, foot.
@@ -45,14 +45,16 @@ const SKY = {
 const LIGHT = ['page', 'recite', 'mistakes']
 const eight = ['spread', 'recite', 'mistakes', 'makkah', 'madinah', 'archive', 'studio', 'home']
 const SETS = {
-  tablet: eight.map((k) => [k, 2560, 'tablet', 1480]),
-  desk: eight.map((k) => [k, 2560, 'desk', 1400]),
+  tablet: eight.map((k) => [k, 2560, 'tablet', 1800]),
+  desk: eight.map((k) => [k, 2560, 'desk', 1690]),
   // Play asks for one open in 4:3, one open in 1:1, one closed in 10:16; the others are as it likes.
-  fold: [['spread', 1920, 'fold', 900], ['makkah', 1440, 'fold', 800], ['recite', 900, 'raw', 500], ['madinah', 1920, 'fold', 900], [AR ? 'player' : 'words', 1440, 'fold', 800], ['home', 1920, 'fold', 900]],
+  fold: [['spread', 1920, 'fold', 900], ['makkah', 1440, 'fold', 730], ['recite', 900, 'raw', 500], ['madinah', 1920, 'fold', 900], [AR ? 'player' : 'words', 1440, 'fold', 730], ['home', 1920, 'fold', 900]],
   film: ['mark', 'page', 'recite', 'mistakes', 'makkah', 'madinah', 'archive', 'studio', 'end'].map((k) => [k, 2700, k === 'mark' ? 'mark' : 'raw', 585]),
 }
 let sum = 0
 const P = SETS[SET].map(([key, w, dev, dw], i) => ({ i, key, w, dev, dw, x: (sum += w) - w, kind: w < 1600 ? 'top' : 'side' }))
+// Play asks for no words but the app's own on tablets and laptops: there the screen stands alone, in the middle.
+const BARE = SET === 'tablet' || SET === 'desk'
 const FULL = sum, VW = FILM ? 2560 : Math.max(...P.map((p) => p.w))
 const across = (x) => (AR ? FULL - x : x)
 const at = (x, v, z = 0) => new THREE.Vector3(across(x), H - v * H, z)
@@ -109,10 +111,11 @@ const near = FILM ? 420 : 60
 const path = new THREE.CatmullRomCurve3(P.flatMap((p, i) => {
   const to = (l) => l.map(([u, v, z]) => at(p.x + u * p.w, v, z))
   if (p.dev === 'mark') return to([[0.30, 0.52, -200], [0.15, 0.60, -160], [0.16, 0.84, 60], [0.34, 0.95, 160], [0.56, 0.87, 60], [0.80, 0.82, 160]])
-  if (p.kind === 'top') return to([[0.0, 0.76, -120], [0.10, 0.80, -240], [0.30, 0.66, -640], [0.5, 0.36, -760], [0.74, 0.335, -700], [0.93, 0.48, -420]])
+  if (BARE) return to([[0.0, 0.62, near], [0.07, 0.86, 40], [0.20, 0.965, -300], [0.42, 0.72, -760], [0.62, 0.30, -760], [0.80, 0.06, -500], [0.93, 0.22, -160]])
+  if (p.kind === 'top') return to([[0.0, 0.76, -120], [0.10, 0.80, -240], [0.30, 0.70, -640], [0.5, 0.52, -760], [0.74, 0.50, -700], [0.92, 0.60, -420]])
   return to([[0.0, 0.76, near], [0.12, 0.89, 60], [0.28, 0.93, 40], [0.45, 0.76, -420], [0.55, 0.36, -640], [0.67, 0.105, -640], [0.82, 0.10, -640], [0.94, 0.36, -300]])
 }).concat([at(FULL + 60, 0.78, near), at(FULL + 500, 0.9, 0)]), false, 'centripetal')
-const RIBBON = { wide: FILM ? 92 : 84, rolls: P.length * 1.15, n: 700 * P.length }
+const RIBBON = { soft: 130, wide: FILM ? 92 : 84, rolls: P.length * 1.15, n: 700 * P.length }
 let band = ribbon(path, RIBBON)
 const specks = dust(path, R.getPixelRatio(), 1000 * P.length)
 scene.add(band, specks)
@@ -122,6 +125,7 @@ const upTo = (x) => { let i = 2000; while (i > 0 && reach[i] > x) i--; return i 
 
 // ---- the screens
 const devices = []
+const graphite = new THREE.MeshPhysicalMaterial({ color: '#34363a', metalness: 0.8, roughness: 0.45, envMapIntensity: 0.9 })
 async function device(p) {
   const { dev, dw: w } = p, shot = { spread: 'page', end: 'home' }[p.key] ?? p.key, dark = !LIGHT.includes(shot)
   const img = await load(`/raw/${LANG}/${dev}-${shot}.png`)
@@ -129,14 +133,14 @@ async function device(p) {
   c.width = FILM ? 990 : img.width; c.height = Math.round((c.width * img.height) / img.width)
   const x = c.getContext('2d')
   const show = (im, a = 1) => { x.globalAlpha = a; x.drawImage(im, 0, 0, c.width, c.height); x.globalAlpha = 1 }
-  const finish = (d) => { if (dev !== 'raw') return; x.save(); x.scale(c.width / 1320, c.width / 1320); clockBar(x, d); x.restore() }
+  const finish = (d) => { if (dev !== 'raw') return; x.save(); x.scale(c.width / 1320, c.width / 1320); androidBar(x, d); x.restore() }
   show(img); finish(dark)
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16
   const h = (w * c.height) / c.width, g = new THREE.Group()
-  const [rim, r, edge, depth] = { raw: [17, w * 0.142, 12, 62], fold: [15, w * 0.045, 9, 34], tablet: [34, w * 0.016, 9, 36], desk: [26, w * 0.008, 6, 20] }[dev]
+  const [rim, r, edge, depth] = { raw: [17, w * 0.095, 12, 62], fold: [15, w * 0.045, 9, 34], tablet: [34, w * 0.016, 9, 36], desk: [26, w * 0.008, 6, 20] }[dev]
   const bodyG = new THREE.ExtrudeGeometry(rounded(w + rim * 2, h + rim * 2, r + rim), { depth, bevelEnabled: true, bevelSize: edge, bevelThickness: edge, bevelSegments: 8, curveSegments: 40 })
   bodyG.translate(0, 0, -depth - edge - 2)
-  const body = new THREE.Mesh(bodyG, titan); body.castShadow = body.receiveShadow = true
+  const body = new THREE.Mesh(bodyG, dev === 'desk' ? graphite : titan); body.castShadow = body.receiveShadow = true
   const glass = new THREE.Mesh(flat(w, h, r), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); glass.position.z = 1.5
   const shade = new THREE.Mesh(flat(w, h, r), new THREE.ShadowMaterial({ opacity: 0.4 })); shade.position.z = 4; shade.receiveShadow = true
   g.add(body, new THREE.Mesh(flat(w + rim * 2 + 2, h + rim * 2 + 2, r + rim + 1), black), glass, shade)
@@ -150,13 +154,13 @@ async function device(p) {
     for (const s of [1, -1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(34, 14, 30), titan); b.position.set(0, s * (h / 2 + rim + edge), -24); g.add(b) }
   }
   if (dev === 'desk') {
-    const b = new THREE.Mesh(new THREE.ExtrudeGeometry(rounded(w * 1.17, 34, 15), { depth: 420, bevelEnabled: true, bevelSize: 3, bevelThickness: 3, bevelSegments: 4 }), titan)
+    const b = new THREE.Mesh(new THREE.ExtrudeGeometry(rounded(w * 1.17, 34, 15), { depth: 420, bevelEnabled: true, bevelSize: 3, bevelThickness: 3, bevelSegments: 4 }), graphite)
     b.position.set(0, -h / 2 - rim - 26, -60); b.castShadow = b.receiveShadow = true
     const n = new THREE.Mesh(rounded2(w * 0.16), black); n.position.set(0, -h / 2 - rim - 15, 366); g.add(b, n)
   }
-  const [rx, ry, rz] = dev === 'desk' ? [0, 0, 0] : p.kind === 'top' ? [-0.03, p.i % 2 ? -0.13 : 0.13, p.i % 2 ? 0.02 : -0.02] : FILM ? [-0.04, -0.30, 0.045] : [-0.03, -0.17, 0.02]
+  const [rx, ry, rz] = dev === 'desk' ? [0, 0, 0] : BARE ? [-0.02, p.i % 2 ? 0.09 : -0.09, p.i % 2 ? -0.012 : 0.012] : p.kind === 'top' ? [-0.03, p.i % 2 ? -0.13 : 0.13, p.i % 2 ? 0.02 : -0.02] : FILM ? [-0.04, -0.30, 0.045] : [-0.03, -0.17, 0.02]
   g.rotation.set(rx, AR ? -ry : ry, AR ? -rz : rz)
-  g.position.copy(p.kind === 'top' ? at(p.x + p.w / 2, dev === 'raw' ? 0.70 : 0.655, 40) : at(p.x + p.w * (FILM ? 0.70 : p.w < 2000 ? 0.735 : 0.665), dev === 'desk' ? 0.49 : 0.51, 40))
+  g.position.copy(p.kind === 'top' ? at(p.x + p.w / 2, dev === 'raw' ? 0.745 : 0.68, 40) : at(p.x + p.w * (BARE ? 0.5 : FILM ? 0.70 : p.w < 2000 ? 0.735 : 0.685), dev === 'desk' ? 0.485 : 0.5, 40))
   scene.add(g)
   let reel = null
   if (film) {
@@ -170,7 +174,7 @@ async function device(p) {
     // The screen as it is some seconds after the camera came to it.
     async play(s) {
       if (second) {
-        const k = Math.min(1, Math.max(0, (s - 1.75) / 0.75)), e = k * k * (3 - 2 * k)
+        const k = Math.min(1, Math.max(0, (s - 1.55) / 0.7)), e = k * k * (3 - 2 * k)
         show(img); finish(false)
         if (e) { x.save(); x.beginPath(); x.rect(0, 0, c.width, c.height * e); x.clip(); show(second); finish(true); x.restore() }
       } else if (reel) {
@@ -193,7 +197,7 @@ async function mark(p) {
 }
 
 document.getElementById('tx').innerHTML = P.map((p) => {
-  const [h, s] = WORDS[p.key], f = p.kind === 'top' ? (p.w < 1000 ? 92 : 106) : FILM ? (p.dev === 'mark' ? 176 : 142) : p.w < 2000 ? 116 : 130
+  const [h, s] = WORDS[p.key], f = p.kind === 'top' ? (p.w < 1000 ? 92 : 106) : FILM ? (p.dev === 'mark' ? 176 : 142) : p.w < 2000 ? 116 : 112
   const w = p.kind === 'top' ? p.w * 0.86 : p.w * (FILM ? 0.38 : p.w < 2000 ? 0.41 : 0.30)
   return `<div class="t ${p.kind}" style="--f:${f}px;width:${w}px"><h1>${h.replace(/\[(.+?)\]/, '<span data-lens>$1</span>').replace(/(^|\|)<span/g, '$1<span class="first"').replace('|', '<br>')}</h1><p>${s}</p></div>`
 }).join('')
@@ -231,11 +235,11 @@ window.panel = (i) => {
   lightAt(x + w / 2)
   paint(x, w)
   R.render(scene, cam)
-  return words((v) => v - x, (p) => (p.i === i ? 1 : 0), w)
+  return words((v) => v - x, (p) => (p.i === i && !BARE ? 1 : 0), w)
 }
 
 // ---- the film: how long at each, and one second between
-const STAY = P.map((p) => (p.dev === 'mark' ? 3.4 : p.key === 'end' ? 4.4 : p.key === 'mistakes' ? 3.1 : 3.7))
+const STAY = P.map((p) => (p.dev === 'mark' ? 3 : p.key === 'end' ? 4 : p.key === 'mistakes' ? 2.9 : 3.35))
 const CUT = STAY.reduce((a, s) => [...a, a.at(-1) + s], [0])
 window.seconds = CUT.at(-1)
 const MOVE = 1.15

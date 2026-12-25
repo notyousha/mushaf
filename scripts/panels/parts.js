@@ -19,13 +19,13 @@ export function room(R, scene) {
 export const gold = new THREE.MeshPhysicalMaterial({ color: '#eabb6c', metalness: 1, roughness: 0.27, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide, envMapIntensity: 1.15 })
 const edge = new THREE.MeshPhysicalMaterial({ color: '#ffe3a0', metalness: 1, roughness: 0.16, envMapIntensity: 1.7 })
 /** `upto`: how much of it is drawn, 0 to 1; there it narrows to a round end. */
-export function ribbon(path, { wide: full = 128, rolls = 9, n: all = 2600, upto = 1 } = {}) {
+export function ribbon(path, { soft = 0, wide: full = 128, rolls = 9, n: all = 2600, upto = 1 } = {}) {
   const n = Math.max(40, Math.round(all * upto)), long = path.getLength()
   const m = 20, group = new THREE.Group()
   const pos = [], idx = [], rims = [[], []]
   for (let i = 0; i <= n; i++) {
     const s = (i / n) * upto, k0 = upto < 1 ? Math.min(1, ((upto - s) * long) / (full * 3)) : 1, wide = Math.max(1, full * Math.sqrt(k0 * (2 - k0)))
-    const c = path.getPointAt(s), t = path.getTangentAt(s)
+    const c = path.getPointAt(s), t = soft ? path.getPointAt(Math.min(1, s + soft / long)).sub(path.getPointAt(Math.max(0, s - soft / long))).normalize() : path.getTangentAt(s)
     // Flat to the eye, rolling over as it goes.
     const side = new THREE.Vector3(-t.y, t.x, 0).normalize()
     const turn = 0.46 * Math.sin(s * Math.PI * rolls) + 0.26 * Math.sin(s * Math.PI * rolls * 0.44 + 1)
@@ -85,6 +85,15 @@ export const flat = (w, h, r) => {
 }
 export const titan = new THREE.MeshPhysicalMaterial({ color: '#8d8478', metalness: 1, roughness: 0.32, envMapIntensity: 1.1 })
 export const black = new THREE.MeshPhysicalMaterial({ color: '#050505', metalness: 0.2, roughness: 0.25 })
+/** The same room at the top as Android fills it: the time to the left, a round camera, signal and battery to the right. */
+export function androidBar(x, dark) {
+  x.fillStyle = dark ? '#fff' : '#1b1b1b'; x.font = '600 46px Fig'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('10:00', 96, 92)
+  x.beginPath(); x.moveTo(1094, 110); x.lineTo(1094, 72); x.lineTo(1056, 110); x.fill()
+  x.beginPath(); x.moveTo(1136, 112); x.arc(1136, 112, 42, -Math.PI * 0.74, -Math.PI * 0.26); x.fill()
+  x.beginPath(); x.roundRect(1188, 74, 24, 38, 6); x.roundRect(1194, 68, 12, 8, 2); x.fill()
+  x.fillStyle = '#000'; x.beginPath(); x.arc(660, 86, 36, 0, 7); x.fill()
+  x.fillStyle = '#10141f'; x.beginPath(); x.arc(660, 86, 17, 0, 7); x.fill()
+}
 export function clockBar(x, dark) {
   // The phone's own bar, over the room the app leaves for it.
   x.fillStyle = dark ? '#fff' : '#111'; x.font = '600 51px Fig'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('9:41', 218, 102)

@@ -10,7 +10,7 @@ const browser = await webkit.launch()
 let bad = 0
 await Promise.all([0, 1, 2].map(async (k) => {
   for (const from of FROM.filter((_, i) => i % 3 === k)) {
-    for (const to of TO.filter((t) => t !== from)) {
+    for (const to of TO.filter((t) => t !== from.split('/')[0])) {
       const ctx = await browser.newContext({ storageState: settled, viewport: { width: 402, height: 874 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' })
       const page = await ctx.newPage()
       const errors = []
