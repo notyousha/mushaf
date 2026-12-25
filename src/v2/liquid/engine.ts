@@ -1730,9 +1730,9 @@ function createEngine(): GlassEngine | null {
 
   // Shared canvases for textured lenses: what lies beneath, and what rides on top.
   // Each view keeps its own pair of textures, so a frame that only moves the light re-uses them.
-  const layer = () => {
+  const layer = (read = false) => {
     const canvas = document.createElement('canvas')
-    return { canvas, ctx: canvas.getContext('2d') }
+    return { canvas, ctx: canvas.getContext('2d', { willReadFrequently: read }) }
   }
   const filters = (mipmapped: boolean) => {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
@@ -1863,7 +1863,7 @@ function createEngine(): GlassEngine | null {
   const painted = new Map<GlassView, Painted>()
   // A third, small one for what surrounds a lens (its reflection), and each view's own texture of it:
   // where the picture was taken (the canvas's box then, CSS px) and how far past it it reaches.
-  const around = layer()
+  const around = layer(true) // Read back by `glanceOf`: on the GPU, that waited for all it was busy with.
   if (!around.ctx) return null
   /**
    * `busy`: a picture is due (or was taken) while something on the page moved or was lit: it is taken once all is still.
