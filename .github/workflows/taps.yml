@@ -112,7 +112,7 @@ jobs:
     if: ${{ !inputs.link && !inputs.pad }}
     needs: [web, app]
     runs-on: ${{ inputs.mac || 'macos-15' }}
-    timeout-minutes: 50
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
