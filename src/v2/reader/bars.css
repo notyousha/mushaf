@@ -297,6 +297,13 @@
 .rd:is(.pg-dim, .pg-night) .rd-bar .listen-pill .stop {
   background: rgba(12, 14, 20, 0.5);
 }
+/* It comes up once the bar it stands in for has faded: at once, its colours flashed over that bar. */
+.rd-bar .listen-pill {
+  animation: rd-pill-in 320ms ease-out 140ms both;
+}
+@keyframes rd-pill-in {
+  from { opacity: 0; }
+}
 .rd-bar .listen-pill .stop-square {
   width: 12.5px;
   height: 12.5px;

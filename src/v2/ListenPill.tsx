@@ -1,4 +1,3 @@
-import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
 
 /**
@@ -81,30 +80,27 @@ function LevelPill({ onChange, className = '' }: { onChange?: (on: boolean) => v
 
 function Pill({ on, onToggle, busy = false, flowRef, className = '' }: Controlled & { className?: string }) {
   return (
-    <>
-      {on && createPortal(<span className="lp-wave" aria-hidden="true" />, document.body)}
-      <button
-        className={`listen-pill${on ? '' : ' off'}${busy ? ' busy' : ''} ${className}`}
-        onClick={onToggle}
-        aria-label={busy ? 'Loading the recognition model' : on ? 'Stop listening' : 'Start listening'}
-        aria-pressed={on}
-        aria-busy={busy || undefined}
-      >
-        <span className="flow" ref={flowRef} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="stop">
-          {on ? (
-            <span className="stop-square" />
-          ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
-            </svg>
-          )}
-        </span>
-      </button>
-    </>
+    <button
+      className={`listen-pill${on ? '' : ' off'}${busy ? ' busy' : ''} ${className}`}
+      onClick={onToggle}
+      aria-label={busy ? 'Loading the recognition model' : on ? 'Stop listening' : 'Start listening'}
+      aria-pressed={on}
+      aria-busy={busy || undefined}
+    >
+      <span className="flow" ref={flowRef} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+      <span className="stop">
+        {on ? (
+          <span className="stop-square" />
+        ) : (
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+          </svg>
+        )}
+      </span>
+    </button>
   )
 }
