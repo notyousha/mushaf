@@ -43,7 +43,7 @@ async function open(name, w, h, scheme, prefs, steps) {
   try {
     await steps(page, go, shot)
   } catch (e) {
-    console.log('LOOK failed', name, String(e).slice(0, 200))
+    console.log('LOOK failed', name, String(e).replace(/\s+/g, ' ').slice(0, 1500))
   }
   await ctx.close()
 }
