@@ -1,4 +1,5 @@
 import { replaceHash } from '../nav'
+import { isNativeShell } from '../../native/shell'
 import { Lens, LensOn } from '../Lens'
 import { Fragment, useEffect, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { quiet } from '../playTime'
@@ -556,18 +557,34 @@ export function HaramainPeople({ kind }: { kind: 'imams' | 'muadhins' }) {
 
 // ——— One imam: #/2/imam/<id> ———
 
+/**
+ * A YouTube frame. Once one has loaded, iOS counts the app's page as away from its own site (WKAppBoundDomains), and from the
+ * next change of screen it keeps every word between the page and the app from both: the glass stayed behind and the tabs were
+ * dead. A frame of our own, loaded after it each time, sets that right.
+ */
+export function Video({ src, title }: { src: string; title: string }) {
+  const [loads, setLoads] = useState(0)
+  return (
+    <>
+      <iframe
+        src={src}
+        title={title}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+        onLoad={isNativeShell() ? () => setLoads((n) => n + 1) : undefined}
+      />
+      {loads > 0 && <iframe key={loads} src={`${import.meta.env.BASE_URL}own.html`} style={{ display: 'none' }} aria-hidden="true" tabIndex={-1} title="" />}
+    </>
+  )
+}
+
 export function Embed({ yt, title }: { yt: string; title: string }) {
   // A video has its own sound: the recitation makes way.
   useEffect(() => void quiet.now(), [])
   return (
     <div className="hr-video">
-      <iframe
-        src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&playsinline=1&rel=0`}
-        title={title}
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-        allowFullScreen
-        referrerPolicy="strict-origin-when-cross-origin"
-      />
+      <Video src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&playsinline=1&rel=0`} title={title} />
     </div>
   )
 }
@@ -844,7 +861,7 @@ export function LivePage({ city }: { city: City }) {
         <div className="hr-video hr-video-live">
           {/* A new frame for a new address: changed in place it adds a step to the browser's history, and Back then reloaded the old
               address inside the frame, an error. Nothing loads until the address is known, so no advert is fetched twice. */}
-          {(feed || error) && <iframe key={liveEmbed(feed, city)} src={liveEmbed(feed, city)} title={`Live from ${MOSQUE_NAME[city]}`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
+          {(feed || error) && <Video key={liveEmbed(feed, city)} src={liveEmbed(feed, city)} title={`Live from ${MOSQUE_NAME[city]}`} />}
         </div>
       )}
       <p className="hr-fine">

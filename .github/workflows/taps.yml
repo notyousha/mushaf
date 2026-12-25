@@ -133,6 +133,7 @@ jobs:
         env:
           TEST_RUNNER_SCREENS: ${{ matrix.screens }}
           TEST_RUNNER_AWAY: ${{ matrix.away }}
+          TEST_RUNNER_BOUND: ${{ inputs.live && '1' || '' }}
           TEST_RUNNER_WELCOME: ${{ matrix.welcome }}
           TEST_RUNNER_SECONDS: 2100
           DEVICE: ${{ inputs.device }}

@@ -17,6 +17,9 @@ final class Taps: XCTestCase {
         let env = ProcessInfo.processInfo.environment
         guard let routes = env["AWAY"], !routes.isEmpty else { return }
         let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
+        // BOUND: the preview itself, with the view held to its own site as on a phone.
+        let bound = env["BOUND"] ?? ""
+        let at = bound == "1" ? "https://notyousha.github.io/mushaf-preview/#/2" : "http://localhost:4173/mushaf-preview/#/2"
         let app = XCUIApplication()
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         func picture(_ name: String) {
@@ -28,14 +31,14 @@ final class Taps: XCTestCase {
             return app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", word)).firstMatch.waitForExistence(timeout: 10)
         }
         // On a phone just wiped the welcome is already up by the time it is marked as seen: that opening is not counted.
-        app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2", "START_JS": env["PAST"] ?? ""]
+        app.launchEnvironment = ["START_URL": at, "START_JS": env["PAST"] ?? "", "BOUND": bound]
         app.launch()
         Thread.sleep(forTimeInterval: 20)
         for route in routes.split(separator: " ").map(String.init) {
             let short = route.replacingOccurrences(of: "/", with: "_")
             for way in ["staying", "home", "safari"] {
                 app.terminate()
-                app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": env["PAST"] ?? ""]
+                app.launchEnvironment = ["START_URL": at + route, "START_JS": env["PAST"] ?? "", "BOUND": bound]
                 app.launch()
                 Thread.sleep(forTimeInterval: 14)
                 if way != "staying" {
