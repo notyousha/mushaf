@@ -5,6 +5,10 @@
 
 ## 25 Dec 2026, day: iPad app (branch `fixes-25dec`)
 
+- **Open, first: writing missing on a page.** iPad Pro 13 simulator (run 51812675626, `taps-reader`, `_mushaf_50-00` and `-01`): page 50 without the ends of ayahs 4 and 6 and most of a line of ayah 7, still so after a tap. Six other iPad pictures of the page are whole. Cause not known; looks like WebKit leaving patches unpainted. `ink.yml` opens pages 50, 3 and 255 twelve times each on iPad and iPhone and compares them (`scripts/iphone/ink.py`).
+- Live on the preview (75214bd): a second finger no longer leaves a page part of the way through a turn; Home's switch stands lower and still when the playing bar comes (real app: foot 83 to 139, switch 454 both times); the tab bar turns into the reader's bar (16 of 16).
+- On the branch, waiting for its film: out of the reader its bar grows in to the tab bar (`data-bars`, Shell.tsx, glass.ts).
+- Unexplained: the Pro Max simulator stood still twice (light/dark on Home; back from the home screen). `taps.yml` now records what the app was doing.
 - Owner's answer: wait for the iPhone 17 Pro Max test, and make a proper full-screen iPad app.
 - Done in code: device family 1,2 and all four ways up on iPad (`ios/project.yml`); the tab bar stays at the foot (`RootView.swift`, `PAD_TOP=1` in debug shows Apple's place at the top); upright iPads and unfolded phones use the width (`shell.css`, 700 to 1023 px); labels say device, not phone.
 - The playing bar blinked out before becoming the pause button: its stand-in gave up after 0.8 s, now 2.5 s. Not yet filmed.
