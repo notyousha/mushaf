@@ -639,6 +639,20 @@ html .v2 .sh-sheet.g::before {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+/* All but the list of surahs: the owner wants it in glass (25 December). Frosted until no word of the page can be read
+   through it, and its small print a step stronger than on a solid panel. Reduce Transparency (.g-C) keeps it solid. */
+html .v2 .sh-sheet.g:has(.gt):not(.g-C) {
+  --g-tint: linear-gradient(rgba(50, 50, 54, 0.7), rgba(40, 39, 44, 0.76));
+  --ink-sub: #cfc8bd;
+}
+html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.gt):not(.g-C) {
+  --g-tint: linear-gradient(rgba(255, 253, 248, 0.68), rgba(251, 245, 234, 0.76));
+  --ink-sub: #4a4136;
+}
+.sh-sheet:has(.gt) .g-pane > i {
+  -webkit-backdrop-filter: blur(36px) saturate(180%) !important;
+  backdrop-filter: blur(36px) saturate(180%) !important;
+}
 /* A slider as iOS draws it (GlassRange.tsx). */
 .gr-row {
   display: flex;
