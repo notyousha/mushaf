@@ -45,6 +45,9 @@ jobs:
           # 49:11 alone: its opening words are 49:6's too.
           curl -sSfL --retry 3 -o "$RUNNER_TEMP/audio/r.mp3" https://everyayah.com/data/Alafasy_128kbps/049011.mp3
           ffmpeg -loglevel error -y -t 32 -i "$RUNNER_TEMP/audio/r.mp3" -ac 1 -ar 16000 -f f32le "$RUNNER_TEMP/audio/afasy-49-11.f32"
+          # 2:172, then the like verse of another surah in place of 2:173, then back.
+          for v in 002172 016115 016116 002174; do curl -sSfL --retry 3 -o "$RUNNER_TEMP/audio/v$v.mp3" "https://everyayah.com/data/Alafasy_128kbps/$v.mp3"; done
+          (cd "$RUNNER_TEMP/audio" && ffmpeg -loglevel error -y -i "concat:v002172.mp3|v016115.mp3|v016116.mp3|v002174.mp3" -ac 1 -ar 16000 -f f32le slip-2-172.f32)
       - name: Listen
         env:
           RECITE_AUDIO: ${{ runner.temp }}/audio

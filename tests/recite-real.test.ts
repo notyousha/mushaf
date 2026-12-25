@@ -267,3 +267,37 @@ describe.skipIf(!repeats.length)('real engine on a reader who is somewhere else 
     }
   })
 })
+
+/** Mid-surah, a slip into the like verse of another surah is marked, and the page stays (owner, 25 December). */
+describe.skipIf(!AUDIO || !existsSync(join(AUDIO, 'slip-2-172.f32')))('real engine on a slip into a like verse', () => {
+  it('stays, marks it, and hears the reader once back', { timeout: 10 * 60_000 }, async () => {
+    const real = await loadEngine()
+    const b = readFileSync(join(AUDIO!, 'slip-2-172.f32'))
+    const pcm = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4)
+    const moved: string[] = []
+    const shown = new Set<string>()
+    const heard = new Set<string>()
+    const ever = new Set<string>()
+    const f = createFollower(
+      real.engine,
+      (e: ReciteEvent) => {
+        if (e.type === 'moved') moved.push(e.key)
+        else if (e.type === 'position' && e.key) shown.add(e.key)
+        else if (e.type === 'heard') heard.add(e.key)
+        else if (e.type === 'mistake' && e.status === 'confirmed') ever.add(`${e.kind} ${e.key}`)
+      },
+      20,
+      real.ears,
+    )
+    await f.start({ surah: 2, fromAyah: 170, toAyah: 286 })
+    for (let i = 0; i < pcm.length; i += 16000) {
+      for (let j = i; j < Math.min(i + 16000, pcm.length); j += 640) f.push(pcm.slice(j, j + 640), 16000)
+      await f.idle()
+    }
+    await f.stop()
+    console.log(JSON.stringify({ slip: 1, moved, ever: [...ever], ayahs: [...new Set([...shown].map((k) => k.slice(0, k.lastIndexOf(':'))))] }))
+    expect(moved).toEqual([])
+    expect([...ever].filter((k) => / 2:17[34]:/.test(k)).length).toBeGreaterThan(0)
+    expect([...heard].filter((k) => k.startsWith('2:174:')).length).toBeGreaterThan(15)
+  })
+})

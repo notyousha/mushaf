@@ -17,6 +17,10 @@ const BEHIND = 26
 const KEPT = 26
 /** Words heard at a place found by listening before anything there is called a slip. */
 const SURE = 3
+/** Words heard in the passage after which a like verse from somewhere else is a slip, not where the reader is. */
+export const SETTLED = 8
+/** Words from the reader's place that are still near it: an ayah read again, or passed over. */
+export const NEARBY = 60
 
 /** What the second listener knows of where the reader is in the passage. */
 export type Place = {
@@ -24,6 +28,8 @@ export type Place = {
   at: (key: string) => number
   /** The place of the last word it heard; -1 until it is sure where the reader is. */
   last: number
+  /** How many words the passage has. */
+  size: number
   heard: Set<number>
   /** It has failed: the engine is on its own. */
   failed: boolean
@@ -56,7 +62,9 @@ export function createEars(real: InferenceBackend, reference: unknown) {
   let sounds: { id: number; at: number }[] = []
   let lastSound = 0
   /** Slips called, and when: those called while the reader was already elsewhere are taken back. */
-  let called: { at: number; undo: () => void }[] = []
+  let called: { at: number; key: string; undo: () => void }[] = []
+  /** Marks the word due as slipped on, and gives its key. */
+  let slip: () => string = () => ''
 
   /** The sounds in a run of the model, each at its likeliest, and the place they give away if the judge has lost the reader. */
   function search(last: Float32Array) {
@@ -78,9 +86,15 @@ export function createEars(real: InferenceBackend, reference: unknown) {
     const f = locator.find(since.map((x) => x.id))
     if (!f) return
     const i = place.at(toKey({ surah: f.s, ayah: f.a, word: f.w })!)
-    if (i >= 0 && place.last >= 0 && (Math.abs(i - place.last) <= 3 || (i > place.last && i < place.last + 60 && since.length < BEHIND))) return
-    for (const c of called) if (c.at > since[0].at) c.undo()
+    if (i >= 0 && place.last >= 0 && (Math.abs(i - place.last) <= 3 || (i > place.last && i < place.last + NEARBY && since.length < BEHIND))) return
+    // Well into the passage, a verse like the one due has led the reader off: that is the mistake to be told, and the
+    // page stays. Gone along with only from the passage's end, or into a surah begun from its first ayah.
+    const begins = f.a === 1 || (f.from.s === f.s && f.from.a === 1)
+    const off = place.heard.size >= SETTLED && place.last < place.size - SURE && !begins && (i < 0 || Math.abs(i - place.last) > NEARBY)
+    const due = off ? slip() : ''
+    for (const c of called) if (c.at > since[0].at && c.key !== due) c.undo()
     called = []
+    if (off) return
     kept = kept.filter((x) => x.at >= since[0].at - 12)
     judge = null
     elsewhere(f)
@@ -125,7 +139,7 @@ export function createEars(real: InferenceBackend, reference: unknown) {
         forms.forEach((f, i) => words.push({ key: toKey({ surah: p.surah, ayah: a, word: i + 1 })!, forms: f }))
       }
       const index = new Map(words.map((w, i) => [w.key, i]))
-      const mine: Place = { at: (k) => index.get(k) ?? -1, last: -1, heard: new Set(), failed: false }
+      const mine: Place = { at: (k) => index.get(k) ?? -1, last: -1, size: words.length, heard: new Set(), failed: false }
       place = mine
       elsewhere = away ?? null
       known = clock
@@ -135,12 +149,20 @@ export function createEars(real: InferenceBackend, reference: unknown) {
       const early: { key: string; f: () => void }[] = []
       const say = (kind: 'omitted' | 'harakat' | 'wrong', status: 'confirmed' | 'resolved' | 'uncertain', key: string, frame: number, expected?: string, observed?: string) =>
         tell(key, () => post({ type: 'mistake', id: `${session}-${kind}-${key}`, status, kind, key, confidence: 1, timeMs: frame * 40, expected, observed }))
+      let off = ''
+      slip = () => {
+        const { key } = words[mine.last + 1]
+        if (off !== key) say('wrong', 'confirmed', (off = key), clock)
+        return key
+      }
       const tell = (key: string, f: () => void) => (held ? void early.push({ key, f }) : f())
       judge = createJudge(words, tokens, (e) => {
         if (e.type === 'skipped' || e.type === 'wrong' || e.type === 'vowel') {
           const kind = e.type === 'skipped' ? 'omitted' : e.type === 'wrong' ? 'wrong' : 'harakat'
-          called.push({ at: clock, undo: () => say(kind, 'uncertain', e.key, e.frame) })
+          called.push({ at: clock, key: e.key, undo: () => say(kind, 'uncertain', e.key, e.frame) })
         }
+        // Back, and read: its own slips, if any, are told after this.
+        if (e.type === 'said' && e.key === off) say('wrong', 'resolved', off, e.frame), (off = '')
         if (e.type === 'at') {
           mine.last = mine.at(e.key)
           known = clock

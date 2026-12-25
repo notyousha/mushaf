@@ -2,7 +2,7 @@ import { createResampler } from './resample'
 import type { Engine, EngineEvent, TilawaSession } from '@tilawa/core'
 import { toKey } from './keys'
 import type { ReciteEvent } from './events'
-import type { Ears, Place } from './ears'
+import { NEARBY, SETTLED, type Ears, type Place } from './ears'
 import type { Found } from './locate'
 
 export type Passage = { surah: number; fromAyah: number; toAyah: number }
@@ -69,6 +69,8 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
     if (!place || place.failed || !key) return true
     const i = place.at(key)
     if (i >= 0 && place.last >= 0 && i >= place.last - NEAR[0] && i <= place.last + NEAR[1]) return true
+    // Settled in the passage, a like verse far off in it is a slip (ears.ts): the page does not go there.
+    if (place.heard.size >= SETTLED && (i < 0 || Math.abs(i - place.last) > NEARBY)) return false
     stray.add(key)
     return stray.size >= (i >= 0 ? STRAY_INSIDE : STRAY)
   }
