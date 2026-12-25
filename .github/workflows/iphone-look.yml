@@ -2,7 +2,12 @@ name: iPhone look
 
 # The live link in Apple's simulator, in English and in Arabic: heights that must be one, the player under Apple's glass,
 # the week's imams. Filmed throughout. By hand, once the live link has the change.
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+  # GitHub knows a workflow that is not on master only once a push has started it.
+  push:
+    branches: [rebuild]
+    paths: ['.github/workflows/iphone-look.yml', 'scripts/iphone/heights.js']
 
 jobs:
   look:
