@@ -1778,6 +1778,29 @@ button.sh-link:disabled {
   }
 }
 
+/* An iPad or an unfolded phone held upright: the page takes the screen, not a phone's column in the middle of it. */
+@media (min-width: 700px) and (max-width: 1023.98px) and (min-height: 700px) {
+  .sh-main {
+    max-width: 940px;
+  }
+  .sh-pad,
+  .h-wrap {
+    padding-left: 36px;
+    padding-right: 36px;
+  }
+  .fd-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+  .fd-years {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+  .sh-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+}
+
 /* A pointer that hovers: say what is clickable before the click. */
 @media (hover: hover) and (pointer: fine) {
   .press {
