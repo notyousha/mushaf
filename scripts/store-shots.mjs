@@ -48,6 +48,32 @@ const SHOTS = [
   ['settings', 'light', 'Your page, your colours', 'صفحتك بألوانك', async (p) => { await go(p, '#/2/mushaf/106', 6000); await p.locator('.rd-tools > button:not(.rd-recite)').last().click(); await wait(1500) }],
   ['home', 'dark', 'Free, no adverts, no account', 'مجاني بلا إعلانات ولا حساب', (p) => go(p, '#/2', 30000)],
 ]
+// The bare screens at an iPhone 17 Pro Max's size, for the connected pictures (scripts/panels): node scripts/store-shots.mjs en raw
+const raw = process.argv[3] === 'raw'
+const place = (n, y = 0) => async (p) => {
+  await go(p, '#/2', 5000)
+  await p.evaluate((n) => document.querySelectorAll('.hs-toggle button')[n].click(), n)
+  await wait(26000)
+  if (y) { await p.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }), y); await wait(6000) }
+}
+const view = (times) => async (p) => {
+  await go(p, '#/2/mushaf/562', 7000)
+  for (let i = 0; i < times; i++) { await p.locator('.rd-tools [aria-label*=":"]').first().click(); await wait(4000) }
+}
+if (raw) {
+  SHOTS.push(
+    ['makkah', 'dark', '', '', place(1)],
+    ['madinah', 'dark', '', '', place(2)],
+    ['studio', 'dark', '', '', place(3)],
+    ['rings', 'dark', '', '', place(2, '.rg')],
+    ['imams', 'dark', '', '', place(1, '.hp-week')],
+    ['reciters', 'dark', '', '', (p) => go(p, '#/2/library/studio', 7000)],
+    ['translation', 'dark', '', '', view(1)],
+    ['words', 'dark', '', '', view(2)],
+    ['page-dark', 'dark', '', '', (p) => go(p, '#/2/mushaf/106', 7000)],
+    ['me', 'dark', '', '', (p) => go(p, '#/2/me', 4000)],
+  )
+}
 /** The picture under its caption, drawn on the app's own page so that its fonts are there. */
 const frame = async (page, png, caption, dark, ar) => {
   await page.setViewportSize({ width: 432, height: 936 })
@@ -68,15 +94,18 @@ const only = process.argv[2]
 for (const lang of only ? [only] : ['en', 'ar']) {
   mkdirSync(`store-shots/${lang}`, { recursive: true })
   for (const [i, [name, scheme, en, arabic, steps]] of SHOTS.entries()) {
-    const ctx = await browser.newContext({ storageState: settled, viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.5, colorScheme: scheme, isMobile: true, hasTouch: true, permissions: ['microphone'], serviceWorkers: 'block' })
+    const ctx = await browser.newContext({ storageState: settled, ...(raw ? { viewport: { width: 440, height: 956 }, deviceScaleFactor: 3 } : { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.5 }), colorScheme: scheme, isMobile: true, hasTouch: true, permissions: ['microphone'], serviceWorkers: 'block' })
     const page = await ctx.newPage()
     try {
+      // Room for the clock and the bar at the foot, as on the phone.
+      if (raw) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, topMax: 62, bottom: 34, bottomMax: 34 } }).catch((e) => console.log('no insets', String(e).slice(0, 90)))
       await page.goto(URL0)
       await page.evaluate(([a, l, b, k]) => { localStorage.setItem(a, l); localStorage.setItem(b, k) }, [key('v2-lang'), lang, key('v2-mistakes'), JSON.stringify(name === 'mistakes' ? KEPT : {})])
       await page.reload()
       await wait(2500)
       await steps(page)
-      const png = await page.screenshot()
+      const png = await page.screenshot(raw ? { path: `store-shots/${lang}/raw-${name}.png` } : undefined)
+      if (raw) { console.log('ok   ', lang, name); await ctx.close(); continue }
       await frame(page, png, lang === 'ar' ? arabic : en, scheme === 'dark', lang === 'ar')
       await page.screenshot({ path: `store-shots/${lang}/${i + 1}-${name}.png` })
       console.log('ok   ', lang, name)
@@ -86,6 +115,7 @@ for (const lang of only ? [only] : ['en', 'ar']) {
     }
     await ctx.close()
   }
+  if (raw) continue
   // The graphic of the listing: the mark, the name and what the app is.
   const ctx = await browser.newContext({ storageState: settled, viewport: { width: 1024, height: 500 }, colorScheme: 'dark', serviceWorkers: 'block' })
   const page = await ctx.newPage()
