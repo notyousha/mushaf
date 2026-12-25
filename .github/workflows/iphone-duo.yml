@@ -4,7 +4,8 @@ name: iPhone Duo
 on:
   workflow_dispatch: {}
   push:
-    branches: [duo-landscape]
+    branches: [rebuild]
+    paths: ['.github/workflows/iphone-duo.yml', 'scripts/iphone/duo.sh']
 
 jobs:
   web:
