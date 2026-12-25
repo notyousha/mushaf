@@ -298,30 +298,29 @@ function ShellInner() {
       const done = wasSlid()
       // In the iPhone app a tab changes at once, as Apple's do: sliding pictures of two screens under its glass flickered.
       const tab = isNativeShell() && (dir === 'left' || dir === 'right') && !/\/(mushaf|recite|hifz)\//.test(shown + next)
-      if (done || tab || dir === 'stay' || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        // Out of the reader at once, as a tab: Home comes up out of the page's own colour, where it stood there between two frames.
-        const colour = tab ? paperOf(document.querySelector('.rd')) : null
+      // Out of the reader to a screen with the tab bar: the bar is asked back while the reader's own still stand, which grow
+      // in to it. The slide never showed on the owner's phone (Home stood there from one frame to the next) and brought its
+      // headline in twice where it did: Home comes up out of the page's own colour instead.
+      const alone = (h: string) => /^(page|player|challenge)$/.test(parse(h, 1, 1).name)
+      if (isNativeShell() && parse(shown, 1, 1).name === 'page' && !alone(next)) {
+        const colour = paperOf(document.querySelector('.rd'))
+        glassNow()
+        publishChrome(false)
         apply()
-        if (colour && !document.querySelector('.rd')) liftFrom(colour)
+        if (colour) liftFrom(colour)
         return
       }
+      if (done || tab || dir === 'stay' || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
       // Two quick taps overlap: only the latest transition may clear the flag, or the second loses its motion and flashes.
       const mine = `${++turns}`
       root.dataset.nav = dir
       root.dataset.navId = mine
-      // Out of the reader to a screen with the tab bar: the bar is asked back while the reader's own still stand, which grow
-      // in to it. Told once they had gone, it found nothing there, and the foot was empty in between.
-      const alone = (h: string) => /^(page|player|challenge)$/.test(parse(h, 1, 1).name)
-      const bars = isNativeShell() && parse(shown, 1, 1).name === 'page' && !alone(next)
-      root.toggleAttribute('data-bars', bars)
       glassNow()
       // The face on the link and the one at the head of its page are one picture, both ways.
       const flight = face(shown, next, back)
       let giveBack = lend(flight?.from)
       const turn = doc.startViewTransition(() => {
         giveBack()
-        // Just before, not as the slide begins: its glass stood behind the reader's bar until the new screen was drawn.
-        if (bars) publishChrome(false)
         apply()
         giveBack = lend(flight?.to())
       })
@@ -338,7 +337,6 @@ function ShellInner() {
           if (running === turn) running = null
           if (root.dataset.navId !== mine) return
           delete root.dataset.nav
-          delete root.dataset.bars
         })
     }
     addEventListener('hashchange', on)

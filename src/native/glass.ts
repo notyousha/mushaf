@@ -117,7 +117,7 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   // The screen is still sliding in; its glass would already stand where it is going.
   // On the way out to a screen with the tab bar the reader's own stay up until it is there: they grow in to it (Shell.tsx).
   const { dataset } = document.documentElement
-  if (!fixed && dataset.nav && !('bars' in dataset && el.closest('.rd'))) away = true
+  if (!fixed && dataset.nav) away = true
   // The reader fills the window and does not scroll: its bars stand on the screen, and the shell's tab bar turns into them
   // (Islands.swift, atFoot). Not told so, it left the tab bar lying over them for two and a half seconds.
   if (el.closest('.rd')) fixed = true

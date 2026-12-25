@@ -30,11 +30,6 @@ it("tells the shell the reader's bar stands on the screen, so the tab bar can be
   // Not before its screen has come in.
   document.documentElement.dataset.nav = 'up'
   expect(islandOf(bar)).toBe('away')
-  // Going back out to the tab bar it stays up, to grow in to it; a bar on any other screen does not.
-  document.documentElement.dataset.bars = ''
-  expect(islandOf(bar)).toMatchObject({ fixed: true })
-  expect(islandOf(other)).toBe('away')
-  delete document.documentElement.dataset.bars
   delete document.documentElement.dataset.nav
 })
 
