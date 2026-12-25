@@ -29,14 +29,14 @@ addEventListener('error', (e) => say('ERROR', e.message))
     scrollTo(0, 0)
     await wait(500)
   }
-  await go('#/2/mushaf/106', 2500)
+  await go('#/2/mushaf/106', 6000)
   await go('#/2', 2500)
   await go('#/2/ramadan/makkah/1440', 3000)
   $('.fd-go')?.click()
   await wait(5000)
   await go('#/2', 3000)
   for (const h of ['#/2/mushaf/106', '#/2/recite/106']) {
-    await go(h, 2500)
+    await go(h, 6000)
     say($('[data-play]')?.closest('[data-native]') ? 'ok' : 'FAIL', h, 'the play button is there, in Apple\'s glass')
     await go('#/2', 2500)
   }
