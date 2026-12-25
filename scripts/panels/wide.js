@@ -178,8 +178,7 @@ async function device(p) {
         const t = Math.min(ms, last), i = Math.max(0, reel.findLastIndex((f) => f.ms <= t)), a = reel[i], b = reel[Math.min(i + 1, reel.length - 1)]
         a.im ??= load(a.src); b.im ??= load(b.src)
         show(await a.im)
-        // Points of light move between two pictures; words and years only change.
-        if (b !== a && !['recite', 'archive'].includes(p.key)) show(await b.im, (t - a.ms) / (b.ms - a.ms))
+        if (b !== a) show(await b.im, (t - a.ms) / (b.ms - a.ms))
         finish(dark)
       } else return
       tex.needsUpdate = true

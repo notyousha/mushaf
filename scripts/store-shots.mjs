@@ -95,27 +95,31 @@ const frame = async (page, png, caption, dark, ar) => {
   await wait(300)
 }
 let bad = 0
-// Each picture the browser draws in some seconds, with when it was drawn: <name>/000123.jpg is 123 ms in.
+// A screen as it moves: <name>/000150.jpg is 150 ms in. A screencast comes at one pixel to the point, too soft for the
+// film; so the page's clock is stopped and let on a step at a time, with a sharp picture at each. Only the recitation
+// runs in real time, its sound being real: as many pictures as the machine can take.
 async function reel(page, dir, name) {
   mkdirSync(dir, { recursive: true })
   const cdp = await page.context().newCDPSession(page)
-  let from = 0
+  const shot = async (ms) => {
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 93 })
+    writeFileSync(`${dir}/${String(Math.round(ms)).padStart(6, '0')}.jpg`, Buffer.from(data, 'base64'))
+  }
+  const from = Date.now()
   let n = 0
-  cdp.on('Page.screencastFrame', ({ data, sessionId, metadata }) => {
-    from ||= metadata.timestamp
-    writeFileSync(`${dir}/${String(Math.round((metadata.timestamp - from) * 1000)).padStart(6, '0')}.jpg`, Buffer.from(data, 'base64'))
-    n++
-    cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
-  })
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: SIZE[0] * SIZE[2], maxHeight: SIZE[1] * SIZE[2] })
-  if (name === 'archive') {
-    // The rings, year by year, by the slider itself.
-    await page.locator('input[type=range]').first().focus()
-    for (let i = 0; i < 26; i++) { await page.keyboard.press('ArrowLeft'); await wait(230) }
-    await wait(1000)
-  } else await wait(name === 'recite' ? 12000 : 7000)
-  await cdp.send('Page.stopScreencast')
-  console.log('      ', name, n, 'pictures')
+  if (name === 'recite') {
+    for (let t = 0; t < 12000; t = Date.now() - from, n++) await shot(t)
+  } else {
+    if (name === 'archive') await page.locator('input[type=range]').first().focus()
+    await page.clock.install()
+    await page.clock.pauseAt(new Date(Date.now() + 1000))
+    for (; n < 90; n++) {
+      if (name === 'archive' && n % 4 === 3) await page.keyboard.press('ArrowLeft')
+      await page.clock.runFor(50)
+      await shot(n * 50)
+    }
+  }
+  console.log('      ', name, n, 'pictures in', Math.round((Date.now() - from) / 1000), 's')
 }
 const only = process.argv[2]
 for (const lang of only ? [only] : ['en', 'ar']) {
