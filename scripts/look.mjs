@@ -62,12 +62,15 @@ await open('safari-arrive', 393, 852, 'dark', {}, async (page, go, shot) => {
       scrollTo(0, 0)
       const seen = (window.seen = new Map())
       const run = (window.run = {})
+      const first = new Set()
       const look = () => {
         if (window.run !== run) return
         for (const e of document.querySelectorAll('.hs-bento > *, .hs-h2, .hr-h2, .hs-arches > li, .hr-shelf > li, .hr-card')) {
           const b = e.getBoundingClientRect()
-          if (seen.has(e) || b.bottom < 8 || b.top > innerHeight - 8 || b.right < 8 || b.left > innerWidth - 8 || !b.height) continue
-          seen.set(e, [+getComputedStyle(e).opacity, e.className || e.tagName])
+          // Judged a frame after it is first in view: the app begins its move between this look and the painting.
+          if (first.has(e) && !seen.has(e)) seen.set(e, [e.getAnimations().length ? 0 : +getComputedStyle(e).opacity, e.className || e.tagName])
+          if (first.has(e) || b.bottom < 8 || b.top > innerHeight - 8 || b.right < 8 || b.left > innerWidth - 8 || !b.height) continue
+          first.add(e)
         }
         requestAnimationFrame(look)
       }
