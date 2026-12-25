@@ -4,7 +4,7 @@ name: Page fit
 on:
   push:
     branches: [rebuild]
-    paths: ['src/v2/**/*.css', 'src/v2/QfPage.tsx', 'src/v2/Verses.tsx', 'src/v2/WordsPage.tsx', 'src/v2/TranslationView.tsx', 'src/v2/qf.ts', 'scripts/fit.mjs', 'scripts/order.mjs', 'scripts/stand.mjs', 'scripts/switch.mjs', '.github/workflows/fit.yml']
+    paths: ['src/v2/**/*.css', 'src/v2/QfPage.tsx', 'src/v2/Verses.tsx', 'src/v2/WordsPage.tsx', 'src/v2/TranslationView.tsx', 'src/v2/qf.ts', 'scripts/fit.mjs', 'scripts/order.mjs', 'scripts/stand.mjs', 'scripts/switch.mjs', 'scripts/turned.mjs', '.github/workflows/fit.yml']
   workflow_dispatch:
 
 jobs:
@@ -57,6 +57,19 @@ jobs:
           name: order-${{ matrix.engine }}
           path: shots/
           retention-days: 7
+  # A page turned by hand while a surah plays stays turned (scripts/turned.mjs)
+  turned:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
+      - run: node scripts/turned.mjs
   # Does Home's switch stand still once the app is open? (scripts/stand.mjs)
   stand:
     runs-on: ubuntu-24.04

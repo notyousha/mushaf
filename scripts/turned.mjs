@@ -1,0 +1,64 @@
+// A page turned by hand while a surah plays stays turned, by key and by finger, and says what moved it if not. The dev
+// server, so a stack names the code. node scripts/turned.mjs
+import { settled } from './lib/settled.mjs'
+import { chromium } from 'playwright'
+import { spawn } from 'node:child_process'
+
+const server = spawn('npx', ['vite', '--port', '5177', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+await wait(5000)
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+let bad = 0
+await Promise.all(['key', 'finger'].map(async (by) => {
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, bypassCSP: true })
+  await ctx.addInitScript((all) => {
+    all.forEach(({ name, value }) => localStorage.setItem(name, value))
+    window.log = []
+    const note = (what) => window.log.push([Math.round(performance.now()), what, location.hash, new Error().stack.split('\n').slice(3, 9).map((l) => l.replace(/^\s+at /, '').replace(/\(?http\S+\/src\//, '(').replace(/\?t=\d+/, '')).join(' < ')])
+    for (const f of ['replaceState', 'pushState']) {
+      const was = history[f]
+      history[f] = function (...a) { was.apply(this, a); note(`${f} ${a[2]}`) }
+    }
+    addEventListener('hashchange', () => note('hashchange'))
+  }, (settled.origins ?? []).flatMap((o) => o.localStorage))
+  const page = await ctx.newPage()
+  page.on('pageerror', (e) => console.log('error', by, String(e).slice(0, 200)))
+  const go = async (h, ms) => { await page.evaluate((x) => (location.hash = x), h); await wait(ms) }
+  await page.goto('http://localhost:5177/mushaf-preview/#/2/ramadan/madinah/1447')
+  await page.waitForSelector('.fd-go', { timeout: 60000 })
+  await wait(1500)
+  await page.evaluate(() => document.querySelector('.fd-go').click())
+  await wait(4000)
+  await go('#/2/player', 3000)
+  // Al-Baqarah, a little past its middle, as in the owner's film.
+  await page.evaluate(() => [...document.querySelectorAll('.pl-controls button')].at(-1)?.click())
+  await wait(4000)
+  await page.evaluate(() => {
+    const bar = document.querySelector('.v2 input[type=range]')
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(bar, String(Number(bar.max) * 0.55))
+    for (const e of [new PointerEvent('pointerdown', { bubbles: true }), new Event('input', { bubbles: true }), new PointerEvent('pointerup', { bubbles: true })]) bar.dispatchEvent(e)
+  })
+  await wait(5000)
+  await page.evaluate(() => document.querySelector('a[href^="#/2/mushaf/"].press').click())
+  await wait(6000)
+  const from = Number((await page.evaluate(() => location.hash)).split('/').pop())
+  await page.evaluate(() => (window.log.length = 0))
+  if (by === 'key') await page.keyboard.press('ArrowLeft')
+  else {
+    const cdp = await ctx.newCDPSession(page)
+    const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: 420 }] : [] })
+    await touch('touchStart', 60)
+    for (let i = 1; i <= 12; i++) { await touch('touchMove', 60 + i * 22); await wait(16) }
+    await touch('touchEnd')
+  }
+  await wait(12000)
+  const r = await page.evaluate(() => ({ at: location.hash, pill: !!document.querySelector('.rd-toast'), playing: !!document.querySelector('[data-play]'), log: window.log }))
+  const ok = r.at === `#/2/mushaf/${from + 1}`
+  if (!ok || from < 3) bad++
+  console.log('TURNED', by, ok ? 'ok' : 'FAIL', 'from', from, 'to', r.at, 'pill', r.pill)
+  for (const l of r.log) console.log('TURNED', by, '|', l.join(' | ').slice(0, 700))
+  await page.screenshot({ path: `turned-${by}.png` })
+}))
+await browser.close()
+try { process.kill(-server.pid) } catch {}
+process.exit(bad ? 1 : 0)
