@@ -184,7 +184,7 @@ private struct Tabs: UIViewControllerRepresentable {
                 fflush(stdout)
                 #endif
                 if reader, let at = pill(tabs.tabBar) {
-                    model.islands.holdBar(at: at, tabs: AppTab.allCases.map { ($0.title(model.arabic), $0.symbol) }, chosen: AppTab.allCases.firstIndex(of: model.selection) ?? 0, arabic: model.arabic)
+                    model.islands.holdBar(at: at)
                     tabs.setTabBarHidden(true, animated: false)
                 } else {
                     tabs.setTabBarHidden(true, animated: true)

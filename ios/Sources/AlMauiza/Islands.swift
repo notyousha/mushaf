@@ -105,13 +105,35 @@ final class IslandLayer {
     /// The reader's bar is up and came out of the tab bar.
     var hasFoot: Bool { !still && barFrame != nil && drawn.values.contains { atFoot($0.island) } }
 
-    func holdBar(at frame: CGRect, tabs: [(title: String, symbol: String)], chosen: Int, arabic: Bool) {
-        guard !still, barStandIn == nil, !drawn.values.contains(where: { atFoot($0.island) }) else { return }
-        barFrame = frame
-        let g = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
-        g.cornerConfiguration = .capsule()
-        g.frame = frame
-        g.isUserInteractionEnabled = false
+    /// The tabs as the bar has them now, for the glass that stands in for it.
+    var barLook: () -> (tabs: [(title: String, symbol: String)], chosen: Int, arabic: Bool) = { ([], 0, false) }
+    /// The same over the reader's glass on its way back, until the bar itself is there.
+    private var barNames: UIView?
+
+    /// Without them the glass that grew back in to the bar lay empty over it for half a second.
+    private func nameBar() {
+        guard barNames == nil, let at = barFrame else { return }
+        let all = UIView(frame: at)
+        all.isUserInteractionEnabled = false
+        all.alpha = 0
+        overlay.addSubview(all)
+        barNames = all
+        Task { [weak self] in
+            // The reader's own buttons go first, and by then the page has told which tab it is on.
+            try? await Task.sleep(for: .seconds(0.08))
+            guard let self else { return }
+            for v in self.names(at.size) { all.addSubview(v) }
+            self.overlay.bringSubviewToFront(all)
+            UIView.animate(withDuration: 0.14) { all.alpha = 1 }
+            // The glass beneath is gone and the bar is whole (leave, RootView).
+            try? await Task.sleep(for: .seconds(0.5))
+            all.removeFromSuperview()
+            if self.barNames === all { self.barNames = nil }
+        }
+    }
+
+    private func names(_ size: CGSize) -> [UIView] {
+        let (tabs, chosen, arabic) = barLook()
         let row = UIStackView(arrangedSubviews: tabs.enumerated().map { n, tab in
             let picture = UIImageView(image: UIImage(systemName: n == chosen ? tab.symbol + ".fill" : tab.symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 23)))
             picture.contentMode = .center
@@ -129,15 +151,26 @@ final class IslandLayer {
         row.distribution = .fillEqually
         row.alignment = .center
         row.semanticContentAttribute = arabic ? .forceRightToLeft : .forceLeftToRight
-        row.frame = CGRect(origin: .zero, size: frame.size).insetBy(dx: 8, dy: 0)
+        row.frame = CGRect(origin: .zero, size: size).insetBy(dx: 8, dy: 0)
         // The grey behind the chosen one, 77 by 54 in a bar 62 high: measured on Apple's own, so nothing jumps at the tap.
         let cell = row.frame.width / CGFloat(max(tabs.count, 1))
         let place = CGFloat(arabic ? tabs.count - 1 - chosen : chosen)
-        let grey = UIView(frame: CGRect(x: row.frame.minX + cell * (place + 0.5) - 38.5, y: 4, width: 77, height: frame.height - 8))
+        let grey = UIView(frame: CGRect(x: row.frame.minX + cell * (place + 0.5) - 38.5, y: 4, width: 77, height: size.height - 8))
         grey.backgroundColor = .tertiarySystemFill
         grey.layer.cornerRadius = grey.frame.height / 2
-        g.contentView.addSubview(grey)
-        g.contentView.addSubview(row)
+        return [grey, row]
+    }
+
+    func holdBar(at frame: CGRect) {
+        guard !still, barStandIn == nil, !drawn.values.contains(where: { atFoot($0.island) }) else { return }
+        barNames?.removeFromSuperview()
+        barNames = nil
+        barFrame = frame
+        let g = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+        g.cornerConfiguration = .capsule()
+        g.frame = frame
+        g.isUserInteractionEnabled = false
+        for v in names(frame.size) { g.contentView.addSubview(v) }
         overlay.addSubview(g)
         barStandIn = g
         // The tabs' names stay on it until the reader's bar is there to come out of it: without them it lay empty.
@@ -204,7 +237,9 @@ final class IslandLayer {
         for (id, d) in drawn where !ids.contains(id) {
             drawn[id] = nil
             dim[id] = nil
-            leave(d.view, d.island, into: returns ? share(of: d.island, among: were) : nil)
+            let bar = returns ? share(of: d.island, among: were) : nil
+            leave(d.view, d.island, into: bar)
+            if bar != nil { nameBar() }
         }
         let held = barStandIn
         let comes = held != nil && islands.contains(where: atFoot)

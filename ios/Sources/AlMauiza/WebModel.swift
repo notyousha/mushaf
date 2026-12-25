@@ -91,6 +91,10 @@ final class WebModel: NSObject, ObservableObject {
         islands.nowFrame = { [weak self] in self?.now == nil ? nil : self?.nowFrame }
         islands.nowReturns = { [weak self] in self.map { !$0.chromeHidden && !$0.covered } ?? false }
         islands.barReturns = { [weak self] in self.map { !$0.chromeHidden && !$0.covered } ?? false }
+        islands.barLook = { [weak self] in
+            let arabic = self?.arabic ?? false
+            return (AppTab.allCases.map { ($0.title(arabic), $0.symbol) }, AppTab.allCases.firstIndex(of: self?.selection ?? .home) ?? 0, arabic)
+        }
         islands.slide = { [weak self] id, value, phase in self?.call("slide(\(id), \(value), '\(phase)')") }
 
         controller.add(self, name: "mushaf")
