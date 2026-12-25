@@ -6,6 +6,8 @@ on:
     branches: [rebuild]
     paths: ['scripts/store-shots.mjs', '.github/workflows/store-shots.yml']
   workflow_dispatch:
+    inputs:
+      kinds: { description: 'Which kinds, as a JSON list', default: '["", "raw", "fold", "tablet", "desk", "film"]' }
 
 jobs:
   shots:
@@ -15,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         lang: [en, ar]
-        kind: ['', raw, fold, tablet, desk, film]
+        kind: ${{ fromJSON(inputs.kinds || '["", "raw", "fold", "tablet", "desk", "film"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

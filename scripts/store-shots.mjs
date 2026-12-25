@@ -113,9 +113,10 @@ async function reel(page, dir, name) {
     if (name === 'archive') await page.locator('input[type=range]').first().focus()
     await page.clock.install()
     await page.clock.pauseAt(new Date(Date.now() + 1000))
-    for (; n < 90; n++) {
+    for (; n < 76; n++) {
       if (name === 'archive' && n % 4 === 3) await page.keyboard.press('ArrowLeft')
-      await page.clock.runFor(50)
+      // Not runFor: that draws the scene three times a step, a second each on a machine without a graphics card.
+      await page.clock.fastForward(50)
       await shot(n * 50)
     }
   }
