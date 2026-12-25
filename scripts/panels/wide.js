@@ -201,7 +201,7 @@ async function mark(p) {
 document.getElementById('tx').innerHTML = P.map((p) => {
   const [h, s] = WORDS[p.key], f = p.kind === 'top' ? (p.w < 1000 ? 92 : 106) : FILM ? (p.dev === 'mark' ? 176 : 142) : p.w < 2000 ? 106 : 112
   const w = p.kind === 'top' ? p.w * 0.86 : p.w * (FILM ? 0.38 : p.w < 2000 ? 0.41 : 0.30)
-  return `<div class="t ${p.kind}" style="--f:${f}px;width:${w}px"><h1>${h.replace(/\[(.+?)\]/, '<span data-lens>$1</span>').replace(/(^|\|)<span/g, '$1<span class="first"').replace('|', '<br>')}</h1><p>${s}</p></div>`
+  return `<div class="t ${p.kind}" style="--f:${f}px;width:${w}px"><h1>${h.replace(/\[(.+?)\]/, '<span data-lens>$1</span>').replace(/(^|\|)<span/g, '$1<span class="first"').replace('|', '<br>')}</h1><p${FILM && AR ? ' style="max-width:760px"' : ''}>${s}</p></div>`
 }).join('')
 await document.fonts.load('700 100px Fig'); await document.fonts.load('600 100px Fig'); await document.fonts.load('700 100px Cai', 'مكة'); await document.fonts.load('500 100px Cai', 'مكة')
 const only = q.get('only')?.split(',').map(Number)
