@@ -238,6 +238,14 @@ extension WebModel: WKNavigationDelegate {
         guard let url = action.request.url, action.navigationType == .linkActivated, action.targetFrame?.isMainFrame ?? true,
               let home = webView.url?.host, let host = url.host, host != home
         else { return decisionHandler(.allow) }
+        #if DEBUG
+        // The simulator's trial (Taps.testLink): the page is answered first, and Safari is asked for after.
+        if ProcessInfo.processInfo.environment["LINK_LATE"] == "1" {
+            decisionHandler(.cancel)
+            DispatchQueue.main.async { UIApplication.shared.open(url) }
+            return
+        }
+        #endif
         UIApplication.shared.open(url)
         decisionHandler(.cancel)
     }

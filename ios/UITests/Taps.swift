@@ -52,6 +52,41 @@ final class Taps: XCTestCase {
         }
     }
 
+    /// A link out to Safari and back: twice as the app does it, twice with the page's own answer given first (LINK_LATE).
+    /// PROBE is written by the page itself: its ticks, its frames, whether it is hidden, where it is, when it was loaded.
+    @MainActor
+    func testLink() throws {
+        continueAfterFailure = true
+        let env = ProcessInfo.processInfo.environment
+        let app = XCUIApplication()
+        let probe = "(()=>{const d=document.body.appendChild(document.createElement('p'));d.style.cssText='position:fixed;top:40%;left:0;z-index:99999;font:11px monospace;background:#fff;color:#000';let n=0,f=0,h=0,e='';const r=()=>{f++;requestAnimationFrame(r)};r();addEventListener('hashchange',()=>h++);addEventListener('error',(x)=>e=x.message);addEventListener('unhandledrejection',(x)=>e=String(x.reason));setInterval(()=>{n++;d.textContent='PROBE ticks '+n+' frames '+f+' hash '+h+' '+document.visibilityState+' '+location.hash+' nav '+(document.documentElement.dataset.nav||'-')+' from '+Math.round(performance.timeOrigin/1000)%100000+' '+e},200)})()"
+        for (n, late) in ["", "1", "", "1"].enumerated() {
+            app.terminate()
+            app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2/live/makkah", "START_JS": (env["PAST"] ?? "") + ";" + probe, "LINK_LATE": late]
+            app.launch()
+            Thread.sleep(forTimeInterval: 16)
+            func say(_ when: String) {
+                let words = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'PROBE'")).firstMatch
+                print("TAP LINK \(n) late=\(late) \(when): \(words.waitForExistence(timeout: 5) ? words.label : "no probe")")
+            }
+            say("before")
+            let link = app.webViews.links["Haramain Recordings"].firstMatch
+            guard link.waitForExistence(timeout: 10) else { print("TAP LINK \(n) no link"); continue }
+            link.tap()
+            Thread.sleep(forTimeInterval: 8)
+            print("TAP LINK \(n) out: state \(app.state.rawValue)")
+            app.activate()
+            Thread.sleep(forTimeInterval: 2)
+            say("back")
+            Thread.sleep(forTimeInterval: 3)
+            say("back, 3 s on")
+            app.tabBars.buttons["Me"].firstMatch.tap()
+            let me = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Your progress'")).firstMatch.waitForExistence(timeout: 10)
+            say("after Me")
+            print("TAP \(me ? "ALIVE" : "FROZEN") link \(n) late=\(late)")
+        }
+    }
+
     @MainActor
     func testEveryButton() throws {
         continueAfterFailure = true
