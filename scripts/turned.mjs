@@ -14,7 +14,10 @@ await Promise.all(['key', 'finger'].map(async (by) => {
   await ctx.addInitScript((all) => {
     all.forEach(({ name, value }) => localStorage.setItem(name, value))
     window.log = []
-    const note = (what) => window.log.push([Math.round(performance.now()), what, location.hash, new Error().stack.split('\n').slice(3, 9).map((l) => l.replace(/^\s+at /, '').replace(/\(?http\S+\/src\//, '(').replace(/\?t=\d+/, '')).join(' < ')])
+    Error.stackTraceLimit = 40
+    // Told in the very call that changes the address, so the stack says whose it was.
+    navigation.addEventListener('navigate', (e) => note(`${e.navigationType} ${e.destination.url.split('#')[1]}`))
+    const note = (what) => window.log.push([Math.round(performance.now()), what, location.hash, new Error().stack.split('\n').slice(2).map((l) => l.trim().replace(/^at /, '').replace(/https?:\S+\/assets\//, '')).filter((l) => !/^(react|run|flush|commit|perform|recursively|batched|workLoop)/i.test(l)).join(' < ')])
     for (const f of ['replaceState', 'pushState']) {
       const was = history[f]
       history[f] = function (...a) { was.apply(this, a); note(`${f} ${a[2]}`) }
