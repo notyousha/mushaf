@@ -80,3 +80,9 @@ it('leaves the numbers a font draws a surah name from, and those of a line in En
   expect(readFileSync('src/v2/SuraHead.tsx', 'utf8')).toMatch(/<i translate="no">\{plain \? [\w().]+ : String\(n\)\.padStart/)
   expect(readFileSync('src/v2/QfPage.tsx', 'utf8')).not.toMatch(/namesFont|padStart/)
 })
+
+it('says why nothing was loaded in Arabic, by itself and after what was loaded earlier', async () => {
+  const { whyNot } = await import('../src/v2/salah')
+  setLang('ar')
+  for (const line of [whyNot(), `Showing what was loaded earlier. ${whyNot()}`]) expect(t(line)).not.toMatch(/[A-Za-z]/)
+})

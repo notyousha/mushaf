@@ -3,7 +3,7 @@ import { surahMeta } from '../../catalog/load'
 import { PLACES } from '../../catalog/mosques'
 import { whenFresh } from '../haramain'
 import { Embed } from './Haramain'
-import { FIRST_MONTH, prayerName, loadMonth, loadPrayers, makkahToday, prayerReciter, shiftDay, type Day } from '../salah'
+import { FIRST_MONTH, prayerName, loadMonth, loadPrayers, makkahToday, prayerReciter, shiftDay, whyNot, type Day } from '../salah'
 import { Back, isArabic, PLACE_NAME, go, plainAr, type Player } from './common'
 
 /** "Kahf: Ayaah 32-48" by the surah's own name. */
@@ -33,7 +33,7 @@ function Calendar({ selected }: { selected: string }) {
     setError('')
     loadMonth(ym).then(
       (m) => live && setMarks(m),
-      (e: Error) => live && setError(e.message),
+      () => live && setError(whyNot()),
     )
     return () => {
       live = false
@@ -139,7 +139,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
     const load = () =>
       loadPrayers(date).then(
         (d) => live && (setDay(d), setError('')),
-        (e: Error) => live && setError(e.message),
+        () => live && setError(whyNot()),
       )
     void load()
     // A day still being posted is asked again every three minutes and whenever the app comes back to the front.
