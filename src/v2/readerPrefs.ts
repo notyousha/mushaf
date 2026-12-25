@@ -55,13 +55,14 @@ export type InkId = (typeof INKS)[number]['id']
 export const inkOn = (paper: (typeof PAPERS)[number], ink: InkId) => INKS.find((x) => x.id === ink)![paper.dim ? 'dark' : 'light'] || paper.ink
 
 const KEY = lsKey('v2-reader')
-const DEFAULTS: ReaderPrefs = { view: 'page', focus: false, verseSize: 34, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false }
-const read = (): ReaderPrefs => {
+const DEFAULTS: ReaderPrefs = { view: 'page', focus: true, verseSize: 34, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false }
+export const read = (): ReaderPrefs => {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ReaderPrefs>
+    const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ReaderPrefs> & { v?: number }
     return {
       view: v.view === 'verses' || v.view === 'translation' || v.view === 'words' ? v.view : 'page',
-      focus: v.focus === true,
+      // On since 25 December 2026. Before that every change of any setting stored it as off, so an old "off" is no choice.
+      focus: v.v !== 2 || v.focus !== false,
       verseSize: VERSE_SIZES.includes(v.verseSize ?? 0) ? v.verseSize! : DEFAULTS.verseSize,
       meaning: typeof v.meaning === 'string' ? v.meaning : '',
       band: v.band !== false,
@@ -81,7 +82,7 @@ let now = read()
 const subs = new Set<() => void>()
 export function setReader(p: Partial<ReaderPrefs>) {
   now = { ...now, ...p }
-  lsPut(KEY, JSON.stringify(now))
+  lsPut(KEY, JSON.stringify({ ...now, v: 2 }))
   subs.forEach((f) => f())
 }
 export const readerNow = () => now

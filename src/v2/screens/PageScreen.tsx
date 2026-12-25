@@ -16,6 +16,7 @@ import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timingGranulari
 import { ListenPill } from '../ListenPill'
 import { OwnPage } from '../OwnPage'
 import { QfPage } from '../QfPage'
+import { usePrintWhole } from '../keepPrint'
 import { PAGES, drawnQf, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
 import { toggleBookmark, useBookmarks } from '../bookmarks'
 import { TEST_KEY, TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice } from '../practice'
@@ -195,14 +196,17 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   // The script the Mushaf is read in. The faces load online; a page that cannot load shows as the app's own print (OwnPage).
   const script = useScript()
   const [qfFail, setQfFail] = useState(false)
-  // With no internet the app's own print stays up until the next printed page is known to be on the phone: no empty page between.
+  // With no internet every page is in one print: King Fahd's when all of it is on the phone, else the app's own. Chosen page by
+  // page, the two took turns (owner's recording, 24 December).
+  const whole = usePrintWhole()
   useEffect(() => {
     if (navigator.onLine) return setQfFail(false)
     if (script === 'indopak') return
+    if (whole === false) return setQfFail(true)
     let live = true
     readyQf('v4', page).then(() => live && setQfFail(false), () => {})
     return () => void (live = false)
-  }, [script, page])
+  }, [script, page, whole])
   const onQfFail = useCallback(() => setQfFail(true), [])
   useEffect(() => {
     // Back on the internet: the chosen print returns.
@@ -626,7 +630,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     if (p !== page) {
       if (large || own) {
         slid()
-        entering.current = d
+        // Turned with the finger, the app's own page is in its place already.
+        entering.current = pageEl.current?.hasAttribute('data-turning') ? 0 : d
       }
       location.hash = `#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`
     }
@@ -684,7 +689,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       }
   }
   // Three turns ahead each way are fetched, letters and all, so a page turned to is there and not on its way.
-  const firstLeaf = printed ? (facing ? Math.min(printed.n, facing) : printed.n) : 0
+  const firstLeaf = printed ? (facing ? Math.min(printed.n, facing) : printed.n) : own ? page : 0
   const by = gone.from === firstLeaf ? gone.by : 0
   useEffect(() => setGone((g) => (g.by ? { from: 0, by: 0 } : g)), [firstLeaf])
   /** The page in front of the reader, which a fast swipe reaches before the address does. */
@@ -730,7 +735,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     const to = leaves.filter((l) => l.side === d).map((l) => l.n)
     to.length ? slideTo(d, to, () => turn(d)) : turn(d)
   }
-  const paging = usePageTurn(pageEl, turn, [printed?.ed, printed?.n, !!facing], [near, by], (n) => setGone({ from: firstLeaf, by: n }))
+  const paging = usePageTurn(pageEl, turn, [printed?.ed, printed?.n, !!facing, own && page], [near, by, own], (n) => setGone({ from: firstLeaf, by: n }))
   usePinch(pageEl, () => {
     clearTimeout(holdTimer.current)
     clearTimeout(bareTimer.current)
@@ -1165,7 +1170,18 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         {wordy && !tv && !large && qfN && (
           <WordsPage n={qfN} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={current} ayahNow={ayahNow} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={onWord} />
         )}
-        {own && <OwnPage key={page} page={lines} basmala={basmala} current={current} ayahNow={ayahNow} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={mode === 'read' ? undefined : onWord} quick={mode !== 'read'} />}
+        {/* With the pages either side of it, as the printed one has: a swipe brought in blank paper. */}
+        {own &&
+          Array.from({ length: 3 + Math.abs(by) }, (_, i) => Math.min(0, by) - 1 + i).map((side) => {
+            const n = page + side
+            const l = layout?.pages[n - 1]
+            if (!l) return null
+            return side ? (
+              <OwnPage key={n} n={n} side={side} page={l} basmala={basmala} shown={mode === 'hifz' ? COVERED : null} />
+            ) : (
+              <OwnPage key={n} n={n} page={l} basmala={basmala} current={current} ayahNow={ayahNow} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={mode === 'read' ? undefined : onWord} quick={mode !== 'read'} />
+            )
+          })}
         {/* Keyed by page, so a page turned to, or across the spine, only changes its part and does not load again. */}
         {leaves.map(({ n, side, held }) =>
             held ? (
@@ -1458,8 +1474,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
                 {Icon.mic} {t('Recite')}
               </button>
             </RdGlass>
-            {/* Only for a recitation this page can follow (word or ayah timings for this surah): elsewhere it would play unseen. */}
-            {mode === 'read' && player.now && (schedule.length > 0 || ayahStarts.length > 0) && (
+            {/* Whenever something plays, in Recite too: it is what the now-playing bar turns into (ios/, IslandLayer). */}
+            {player.now && (
               <RdGlass round>
                 <button data-play="" onClick={player.toggle} aria-label={player.playing ? t('Pause') : t('Play')}>
                   {player.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}

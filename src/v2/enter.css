@@ -42,7 +42,7 @@ html[dir='rtl'] .v2 {
 }
 
 /* A screen come back to is as it was left (Shell sets data-back): no second arrival, above all not mid-list. */
-html[data-back] .sh-main :is(.h-wrap, .sh-pad, .hs-rise) > *,
+html[data-back] .sh-main :is(.h-wrap, .sh-pad) > *,
 html[data-back] .sh-main :is(.sh-list, .hr-list, .hr-grid, .hs-studio, .hs-arches) > li,
 html[data-back] .sh-main :is(.fd-grid, .fd-strip, .st-group) > * {
   animation: none !important;

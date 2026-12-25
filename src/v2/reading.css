@@ -338,13 +338,13 @@
   visibility: hidden;
   pointer-events: none;
 }
-.qf.pg-side {
+:is(.qf, .own).pg-side {
   position: absolute;
   margin: 0;
   visibility: hidden;
   pointer-events: none;
 }
-[data-turning] > .qf.pg-side[data-by]:not(.qf-measure) {
+[data-turning] > :is(.qf, .own).pg-side[data-by]:not(.qf-measure) {
   visibility: visible;
 }
 /* A page sliding out after a jump (pageTurn.ts). */
@@ -354,7 +354,7 @@
   z-index: 1;
   pointer-events: none;
 }
-[data-turning] > .qf[data-by] {
+[data-turning] > :is(.qf, .own)[data-by] {
   will-change: translate;
 }
 [data-turning] {

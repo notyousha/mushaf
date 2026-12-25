@@ -1,0 +1,52 @@
+name: iPhone moves
+
+# How the bars and the panels move, filmed in Apple's simulator from this commit's own build (scripts/iphone/moves.js).
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild, fixes-25dec]
+    paths: ['.github/workflows/iphone-moves.yml', 'scripts/iphone/moves.js']
+
+jobs:
+  moves:
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { on: [macos-26, macos-15] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Build both sides at once
+        run: |
+          set -o pipefail
+          (npm ci --silent && BASE_PATH=/mushaf-preview/ VITE_STORAGE_NS=mushaf-preview npx vite build --logLevel error) & W=$!
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          brew install xcodegen >/dev/null
+          cd ios && xcodegen generate
+          xcodebuild -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | grep -E "error|BUILD"
+          APP=$(find build/Build/Products -maxdepth 2 -name "AlMauiza.app" -type d | head -1)
+          plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' "$APP/Info.plist"
+          echo "APP=$PWD/$APP" >> $GITHUB_ENV
+          wait $W
+      - name: Film
+        run: |
+          mkdir -p site sim && cp -R dist site/mushaf-preview
+          (cd site && python3 -m http.server 4173 >/dev/null 2>&1 &)
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" "$APP"
+          export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/?s=1#/2" SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/moves.js)}"
+          # The first opening only puts the welcome behind it.
+          xcrun simctl launch "$U" com.almauiza.quran; sleep 40
+          xcrun simctl terminate "$U" com.almauiza.quran
+          xcrun simctl io "$U" recordVideo --codec=h264 --force sim/moves.mp4 >/dev/null 2>&1 & R=$!
+          xcrun simctl launch --stdout="$PWD/sim/moves.txt" "$U" com.almauiza.quran
+          for i in $(seq 1 120); do grep -q END sim/moves.txt 2>/dev/null && break; sleep 1; done
+          kill -INT $R; wait $R || true
+          grep SAY sim/moves.txt
+          grep -q END sim/moves.txt && ! grep FAIL sim/moves.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'moves-${{ matrix.on }}', path: sim/, retention-days: 14 }

@@ -1882,20 +1882,7 @@ button.hs-hear .hs-hear-text {
   }
 }
 
-/* The first time Home opens in a visit, the panels slide into place. */
-.hs-rise > :not(.hs-stage) {
-  animation: hs-rise 0.8s 0.5s var(--ease) backwards;
-}
-.hs-rise .hs-arches li {
-  animation: hs-rise 0.7s calc(0.6s + var(--i) * 70ms) var(--ease) backwards;
-}
-@keyframes hs-rise {
-  from {
-    opacity: 0;
-    translate: var(--from) 0;
-  }
-}
-/* Panels further down slide in as they are scrolled to, where the browser can tie the two together. They move only and never
+/* Home's own panels arrive by arrive.ts. Elsewhere, panels further down slide in as they are scrolled to, where the browser can tie the two together. They move only and never
    fade: a browser that lost the timeline left every panel at its first frame, an empty screen. */
 @keyframes hs-lift {
   from {
@@ -1903,10 +1890,7 @@ button.hs-hear .hs-hear-text {
   }
 }
 @supports (animation-timeline: view()) {
-  .hs-sec,
-  .hs-rise > .hs-sec,
-  .hs-bento,
-  .hs-rise > .hs-bento {
+  :not(.hs) > .hs-sec {
     animation: hs-lift linear backwards;
     animation-timeline: view();
     animation-range: entry 0% entry 45%;

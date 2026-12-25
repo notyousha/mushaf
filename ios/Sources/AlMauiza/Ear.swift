@@ -53,6 +53,8 @@ final class Ear {
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
+            // Sound handed over in short pieces, so a word is on its way to Apple as soon as it is said.
+            try? session.setPreferredIOBufferDuration(0.01)
             try session.setActive(true)
             self.engine = engine
             let format = engine.inputNode.outputFormat(forBus: 0)
@@ -92,7 +94,7 @@ final class Ear {
         level: @escaping @Sendable (Double) -> Void
     ) {
         nonisolated(unsafe) let request = request
-        node.installTap(onBus: 0, bufferSize: 4096, format: format) { @Sendable buffer, _ in
+        node.installTap(onBus: 0, bufferSize: 1024, format: format) { @Sendable buffer, _ in
             request.append(buffer)
             guard let x = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
             var sum: Float = 0

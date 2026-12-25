@@ -96,6 +96,68 @@ final class IslandLayer {
         }
     }
 
+    /// The tab bar's own glass, held where it was until the reader's bar takes over from it.
+    private var barStandIn: UIVisualEffectView?
+    /// Where the tab bar stands, in the window: the reader's bar comes out of it and goes back in to it.
+    private var barFrame: CGRect?
+    /// Whether the tab bar is on its way back, so the reader's bar may grow in to it.
+    var barReturns: () -> Bool = { false }
+    /// The reader's bar is up and came out of the tab bar.
+    var hasFoot: Bool { !still && barFrame != nil && drawn.values.contains { atFoot($0.island) } }
+
+    func holdBar(at frame: CGRect, tabs: [(title: String, symbol: String)], chosen: Int, arabic: Bool) {
+        guard !still, barStandIn == nil, !drawn.values.contains(where: { atFoot($0.island) }) else { return }
+        barFrame = frame
+        let g = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+        g.cornerConfiguration = .capsule()
+        g.frame = frame
+        g.isUserInteractionEnabled = false
+        let row = UIStackView(arrangedSubviews: tabs.enumerated().map { n, tab in
+            let picture = UIImageView(image: UIImage(systemName: n == chosen ? tab.symbol + ".fill" : tab.symbol))
+            picture.contentMode = .center
+            let title = UILabel()
+            title.text = tab.title
+            title.font = .systemFont(ofSize: 10, weight: .medium)
+            title.textAlignment = .center
+            let one = UIStackView(arrangedSubviews: [picture, title])
+            one.axis = .vertical
+            one.spacing = 2
+            picture.tintColor = n == chosen ? .mauizaGold : .label
+            title.textColor = n == chosen ? .mauizaGold : .label
+            return one
+        })
+        row.distribution = .fillEqually
+        row.alignment = .center
+        row.semanticContentAttribute = arabic ? .forceRightToLeft : .forceLeftToRight
+        row.frame = CGRect(origin: .zero, size: frame.size).insetBy(dx: 8, dy: 0)
+        g.contentView.addSubview(row)
+        overlay.addSubview(g)
+        barStandIn = g
+        // The page is on its way: the tabs' names go first, and the glass waits for what comes on it.
+        UIView.animate(withDuration: 0.2) { row.alpha = 0 }
+        Task { [weak self, weak g] in
+            try? await Task.sleep(for: .seconds(1.2))
+            guard let self, let g, self.barStandIn === g else { return }
+            self.barStandIn = nil
+            UIView.animate(withDuration: 0.2) { g.effect = nil } completion: { _ in g.removeFromSuperview() }
+        }
+    }
+
+    /// One of the reader's bars at the foot of the screen; the play button has the now-playing bar to come out of.
+    private func atFoot(_ i: Island) -> Bool {
+        guard i.fixed, i.play != true, i.kind == "bar", let h = overlay.window?.bounds.height else { return false }
+        return i.frame.minY > h - 170
+    }
+
+    /// Each bar's own share of the tab bar: together they cover it from end to end.
+    private func share(of i: Island, among all: [Island]) -> CGRect? {
+        guard let bar = barFrame, atFoot(i) else { return nil }
+        let foot = all.filter(atFoot)
+        guard let left = foot.map(\.frame.minX).min(), let right = foot.map(\.frame.maxX).max(), right > left else { return nil }
+        let k = bar.width / (right - left)
+        return CGRect(x: bar.minX + (i.frame.minX - left) * k, y: bar.minY, width: i.frame.width * k, height: bar.height)
+    }
+
     @discardableResult
     private func addWords(to g: UIVisualEffectView, size: CGSize, alpha: CGFloat) -> UIView? {
         guard let words = nowWords() else { return nil }
@@ -122,11 +184,15 @@ final class IslandLayer {
 
     func show(_ islands: [Island]) {
         let ids = Set(islands.map(\.id))
+        let were = drawn.values.map(\.island)
+        let returns = !still && barReturns()
         for (id, d) in drawn where !ids.contains(id) {
             drawn[id] = nil
             dim[id] = nil
-            leave(d.view, d.island)
+            leave(d.view, d.island, into: returns ? share(of: d.island, among: were) : nil)
         }
+        let held = barStandIn
+        let comes = held != nil && islands.contains(where: atFoot)
         for i in islands {
             if let d = drawn[i.id], d.island.sameMake(as: i) {
                 if d.island == i { continue }
@@ -140,8 +206,12 @@ final class IslandLayer {
                 (i.fixed ? overlay : scroll)?.addSubview(v)
                 drawn[i.id] = (i, v)
                 fill(v, i)
-                arrive(v, i)
+                arrive(v, i, outOf: comes ? share(of: i, among: islands) : nil)
             }
+        }
+        if comes {
+            barStandIn = nil
+            held?.removeFromSuperview()
         }
     }
 
@@ -163,7 +233,7 @@ final class IslandLayer {
 
     /// The reader's play button is the now-playing bar drawn in to a circle, and goes back to being it. Other bars fixed
     /// to the screen slide in from its edge. The rest come and go by glass's own effect, not by fading, which would grey it.
-    private func arrive(_ v: UIView, _ i: Island) {
+    private func arrive(_ v: UIView, _ i: Island, outOf bar: CGRect? = nil) {
         if i.play == true, !still, let from = nowFrame(), let g = v as? UIVisualEffectView {
             g.bounds.size = from.size
             g.center = CGPoint(x: from.midX, y: from.midY)
@@ -175,6 +245,15 @@ final class IslandLayer {
             UIView.animate(springDuration: 0.5, bounce: 0.12) { place(g, i) }
             UIView.animate(withDuration: 0.16) { words?.alpha = 0 } completion: { _ in words?.removeFromSuperview() }
             UIView.animate(withDuration: 0.2, delay: 0.2) { for x in icons { x.alpha = 1 } }
+            return
+        }
+        if let bar, let g = v as? UIVisualEffectView {
+            g.bounds.size = bar.size
+            g.center = CGPoint(x: bar.midX, y: bar.midY)
+            let icons = g.contentView.subviews
+            for x in icons { x.alpha = 0 }
+            UIView.animate(springDuration: 0.5, bounce: 0.14, options: .allowUserInteraction) { place(g, i) }
+            UIView.animate(withDuration: 0.22, delay: 0.16, options: .allowUserInteraction) { for x in icons { x.alpha = 1 } }
             return
         }
         if let off = away(i) {
@@ -195,8 +274,18 @@ final class IslandLayer {
         }
     }
 
-    private func leave(_ v: UIView, _ i: Island) {
+    private func leave(_ v: UIView, _ i: Island, into bar: CGRect? = nil) {
         v.isUserInteractionEnabled = false
+        if let bar, let g = v as? UIVisualEffectView {
+            UIView.animate(withDuration: 0.14) { g.contentView.alpha = 0 }
+            UIView.animate(springDuration: 0.36, bounce: 0) {
+                g.bounds.size = bar.size
+                g.center = CGPoint(x: bar.midX, y: bar.midY)
+            } completion: { _ in
+                UIView.animate(withDuration: 0.15) { g.effect = nil } completion: { _ in g.removeFromSuperview() }
+            }
+            return
+        }
         if i.play == true, !still, nowReturns(), let to = nowFrame(), let g = v as? UIVisualEffectView {
             let icons = g.contentView.subviews
             let words = addWords(to: g, size: to.size, alpha: 0)

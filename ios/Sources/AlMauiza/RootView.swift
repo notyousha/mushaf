@@ -167,7 +167,32 @@ private struct Tabs: UIViewControllerRepresentable {
             // The bar draws in to one button only when there is a recitation to show beside it.
             let draws: UITabBarController.MinimizeBehavior = tabs.bottomAccessory == nil ? .never : .onScrollDown
             if tabs.tabBarMinimizeBehavior != draws { tabs.tabBarMinimizeBehavior = draws }
-            if tabs.isTabBarHidden != hidden { tabs.setTabBarHidden(hidden, animated: true) }
+            guard tabs.isTabBarHidden != hidden else { return }
+            if hidden {
+                // Into the reader the bar becomes the reader's own (IslandLayer); anywhere else it sinks away.
+                let reader = model.chromeHidden && (model.selection == .mushaf || model.selection == .recite) && !UIAccessibility.isReduceMotionEnabled
+                if reader, let at = pill(tabs.tabBar) {
+                    model.islands.holdBar(at: at, tabs: AppTab.allCases.map { ($0.title(model.arabic), $0.symbol) }, chosen: AppTab.allCases.firstIndex(of: model.selection) ?? 0, arabic: model.arabic)
+                    tabs.setTabBarHidden(true, animated: false)
+                } else {
+                    tabs.setTabBarHidden(true, animated: true)
+                }
+            } else if model.islands.hasFoot {
+                // The reader's bar grows in to it first.
+                tabs.setTabBarHidden(false, animated: false)
+                tabs.tabBar.alpha = 0
+                UIView.animate(withDuration: 0.2, delay: 0.26, options: .allowUserInteraction) { tabs.tabBar.alpha = 1 }
+            } else {
+                tabs.setTabBarHidden(false, animated: true)
+            }
+        }
+
+        /// Where the bar's glass stands in the window: the bar itself is as wide as the screen.
+        private func pill(_ bar: UITabBar) -> CGRect? {
+            guard bar.window != nil else { return nil }
+            let glass = bar.subviews.filter { !$0.isHidden && $0.frame.height > 40 && $0.frame.width > 40 && $0.frame.width < bar.bounds.width - 8 }.max { $0.frame.width < $1.frame.width }
+            let at = glass?.frame ?? CGRect(x: 21, y: 0, width: bar.bounds.width - 42, height: 62)
+            return bar.convert(at, to: nil)
         }
     }
 }

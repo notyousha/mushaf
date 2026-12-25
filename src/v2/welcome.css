@@ -241,3 +241,8 @@
     animation: none !important;
   }
 }
+
+/* It follows a live voice here: at reading pace the glass was still on its way when the next word was said. */
+.hi-page .bubble {
+  --dur-glide: 130ms;
+}

@@ -73,6 +73,7 @@ final class WebModel: NSObject, ObservableObject {
         islands.hold = { [weak self] id, n, down in self?.call("hold(\(id), \(n), \(down))") }
         islands.nowFrame = { [weak self] in self?.now == nil ? nil : self?.nowFrame }
         islands.nowReturns = { [weak self] in self.map { !$0.chromeHidden && !$0.covered } ?? false }
+        islands.barReturns = { [weak self] in self.map { !$0.chromeHidden && !$0.covered } ?? false }
         islands.slide = { [weak self] id, value, phase in self?.call("slide(\(id), \(value), '\(phase)')") }
 
         controller.add(self, name: "mushaf")

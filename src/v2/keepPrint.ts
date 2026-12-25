@@ -8,6 +8,7 @@ const WHEN = lsKey('v2-print-words')
 const THREE_DAYS = 3 * 86400e3
 /** The service worker's name for the fonts (cn() in vite.config.ts). */
 const FONTS = NS === 'mushaf' ? 'qf-fonts' : `${NS}-qf-fonts`
+const WORDS = NS === 'mushaf' ? 'qf-week' : `${NS}-qf-week`
 
 const canKeep = () => typeof navigator !== 'undefined' && !!navigator.serviceWorker?.controller && typeof caches !== 'undefined'
 async function missing(): Promise<string[]> {
@@ -15,9 +16,35 @@ async function missing(): Promise<string[]> {
   return printFonts().filter((u) => !have.has(u))
 }
 
+/** Every King Fahd page can be drawn from this phone: all the fonts, and all the words, which are kept a week. */
+export async function printWhole(): Promise<boolean> {
+  // No cache to ask: each page is tried by itself.
+  if (typeof caches === 'undefined') return true
+  if (!(Date.now() - Number(localStorage.getItem(WHEN) ?? 0) < 7 * 86400e3)) return false
+  if ((await missing()).length) return false
+  const have = new Set((await (await caches.open(WORDS)).keys()).map((r) => r.url))
+  return Array.from({ length: PAGES.v4 }, (_, i) => printPage(i + 1)).every((u) => have.has(u))
+}
+
+/** printWhole for the reader, asked again whenever the internet goes; null until it is known. */
+export function usePrintWhole() {
+  const [whole, setWhole] = useState<boolean | null>(null)
+  useEffect(() => {
+    let live = true
+    const look = () => void printWhole().then((w) => live && setWhole(w), () => live && setWhole(false))
+    look()
+    addEventListener('offline', look)
+    return () => {
+      live = false
+      removeEventListener('offline', look)
+    }
+  }, [])
+  return whole
+}
+
 /**
- * Brings the whole King Fahd mushaf to the phone behind the app, about 45 MB once, two files at a time: the service
- * worker keeps what passes through it. What is left goes on at the next launch.
+ * Brings the whole King Fahd mushaf to the phone behind the app, about 45 MB once, four files at a time: the service
+ * worker keeps what passes through it. What is left is tried again a minute later, and at the next launch.
  */
 export function useKeepPrint() {
   useEffect(() => {
@@ -30,38 +57,46 @@ export function useKeepPrint() {
     }
     const each = async <T,>(list: T[], one: (x: T) => Promise<unknown>) => {
       let i = 0
+      let missed = 0
+      // One file lost must not end the rest; many in a row, and there is no connection.
       const lane = async () => {
-        while (live && navigator.onLine && i < list.length) await one(list[i++])
+        while (live && navigator.onLine && missed < 8 && i < list.length) await one(list[i++]).catch(() => void missed++)
       }
-      await Promise.all([lane(), lane()])
-      return live && i >= list.length
+      await Promise.all([lane(), lane(), lane(), lane()])
+      return live && i >= list.length && !missed
     }
     let busy = false
+    let timer = 0
     const go = async () => {
       if (busy || !live || !navigator.onLine || !canKeep()) return
       busy = true
+      let all = true
       try {
         // The words first: they are small, and a font without them draws nothing.
         if (!(Date.now() - Number(localStorage.getItem(WHEN) ?? 0) < THREE_DAYS)) {
-          const all = await each(Array.from({ length: PAGES.v4 }, (_, i) => i + 1), async (n) => {
+          all = await each(Array.from({ length: PAGES.v4 }, (_, i) => i + 1), async (n) => {
             for (let at: number | null = 1; at; ) at = ((await (await get(printPage(n, at))).json()) as { pagination: { next_page: number | null } }).pagination.next_page
           })
           if (all) lsPut(WHEN, String(Date.now()))
         }
         const list = await missing()
         if (list.length) void requestPersistence()
-        await each(list, async (u) => (await get(u)).arrayBuffer())
+        all = (await each(list, async (u) => (await get(u)).arrayBuffer())) && all
       } catch {
-        /* No connection, or no room: the next launch goes on from here. */
+        // No room, or no cache to be had: the next launch goes on from here.
       }
       busy = false
+      if (!all && live) timer = window.setTimeout(go, 60000)
     }
-    const timer = setTimeout(go, 12000)
+    timer = window.setTimeout(go, 6000)
     addEventListener('online', go)
+    // The very first launch: the worker that keeps them takes over only once it is installed.
+    navigator.serviceWorker?.addEventListener('controllerchange', go)
     return () => {
       live = false
       clearTimeout(timer)
       removeEventListener('online', go)
+      navigator.serviceWorker?.removeEventListener('controllerchange', go)
     }
   }, [])
 }

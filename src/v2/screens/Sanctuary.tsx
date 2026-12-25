@@ -1,3 +1,4 @@
+import { useArrivals } from '../arrive'
 import { Lens, LensOn } from '../Lens'
 import { haptic } from '../../native/shell'
 import { usePlayTime } from '../playTime'
@@ -87,7 +88,6 @@ export function useWorld(open?: City): [Stop, City, (w: Stop) => void] {
 }
 
 // The panels rise into place the first time Home opens, and are simply there on every return.
-let risen = false
 
 /**
  * Home's top: the live scene of the chosen place with what is worth hearing now, then the surah left half heard,
@@ -157,10 +157,8 @@ export function Sanctuary({
   }
   const drag = useDrag(world, pick, scene, (w) => (w === 'st' ? studioScene.id : w), hold, enter)
   const sky = skyOf(strip.date, strip.minute, city)
-  const [rise] = useState(() => !risen)
-  useEffect(() => {
-    risen = true
-  }, [])
+  const panels = useRef<HTMLDivElement>(null)
+  useArrivals(panels)
 
   const studio = studioOf(reciters)
   const first = studio.find((r) => r.surahs.some((s) => s.surah === 1 && s.url))
@@ -172,7 +170,7 @@ export function Sanctuary({
   const hidden = useHiddenPanels()
 
   return (
-    <div className={`hr hs${rise ? ' hs-rise' : ''}`} data-city={isMark ? 'mk' : world} data-mark={isMark ? '' : undefined} style={{ '--dir': 1 } as CSSProperties}>
+    <div ref={panels} className="hr hs" data-city={isMark ? 'mk' : world} data-mark={isMark ? '' : undefined} style={{ '--dir': 1 } as CSSProperties}>
       <section className="hs-stage hr-hero-scene" aria-label={isMark ? 'Al Mau\'iza' : isStudio ? 'Studio recordings' : `${CITY_NAME[city]} now`} {...drag}>
         {!isMark && <span className="hs-sky" data-sky={isStudio ? 'studio' : sky} aria-hidden="true" />}
         <HaramainScene
@@ -302,9 +300,9 @@ export function Sanctuary({
       ) : (
         <>
           <RamadanNights key={city} city={city} place={place} />
-          {!hidden.has('latest') && <Bento city={city} feed={feed} player={player} />}
+          {!hidden.has('latest') && <Bento key={'bento' + city} city={city} feed={feed} player={player} />}
           <CityDay key={'day' + city} city={city} player={player} />
-          {!hidden.has('taraweeh') && <section className="hs-sec" aria-label="Taraweeh archive">
+          {!hidden.has('taraweeh') && <section key={'archive' + city} className="hs-sec" aria-label="Taraweeh archive">
             <h2 className="hs-h2">
               Taraweeh in {CITY_NAME[city]} <a href={`#/2/library/${place}`}>The archive</a>
             </h2>
