@@ -5,7 +5,7 @@ import { addNames } from './words'
 import { surahMeta } from '../catalog/load'
 import { lsKey, lsPut } from '../storage/ns'
 import type { Place } from '../catalog/mosques'
-import { WORKER, imamFile, makkahToday, prayerName, shiftDay, type Prayer } from './salah'
+import { WORKER, whyNot, imamFile, makkahToday, prayerName, shiftDay, type Prayer } from './salah'
 
 /**
  * The Haramain today, from haramain.info (Haramain Recordings): who leads each
@@ -366,7 +366,7 @@ export function useHaramain(): { feed: Feed | null; error: string; retry: () => 
     const load = () =>
       loadFeed().then(
         (f) => live && (setFeed(f), setError('')),
-        (e: Error) => live && setError(navigator.onLine === false ? 'You are offline.' : e.message),
+        () => live && setError(whyNot()),
       )
     const on = () => cached && live && setFeed(cached.feed)
     listeners.add(on)
@@ -383,7 +383,7 @@ export function useHaramain(): { feed: Feed | null; error: string; retry: () => 
     error,
     retry: () => {
       setError('')
-      loadFeed(true).then(setFeed, (e: Error) => setError(e.message))
+      loadFeed(true).then(setFeed, () => setError(whyNot()))
     },
   }
 }

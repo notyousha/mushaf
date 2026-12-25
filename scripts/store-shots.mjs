@@ -6,8 +6,9 @@ import { spawn } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const URL0 = 'http://localhost:4174/mushaf-preview/'
-const server = spawn('npx', ['vite', 'preview', '--port', '4174', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
+// The audio Worker answers this port and no other of this machine: from another, Makkah and Madinah have no prayers.
+const URL0 = 'http://localhost:5177/mushaf-preview/'
+const server = spawn('npx', ['vite', 'preview', '--port', '5177', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 await wait(4000)
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${resolve('voice.wav')}`] })
@@ -53,7 +54,7 @@ const SHOTS = [
 const kind = process.argv[3]
 const raw = !!kind
 const film = kind === 'film'
-const SIZE = { raw: [440, 956, 3], film: [440, 956, 2], fold: [672, 774, 3], tablet: [1280, 800, 2], ipad: [1032, 1376, 2], desk: [1440, 900, 2] }[kind] ?? [412, 915, 2.5]
+const SIZE = { raw: [440, 956, 3], film: [440, 956, 2], fold: [672, 774, 3], tablet: [1280, 800, 2], desk: [1440, 900, 2] }[kind] ?? [412, 915, 2.5]
 const place = (n, y = 0) => async (p) => {
   await go(p, '#/2', 5000)
   await p.evaluate((n) => document.querySelectorAll('.hs-toggle button')[n].click(), n)
@@ -132,7 +133,8 @@ for (const lang of only ? [only] : ['en', 'ar']) {
       // Room for the clock and the bar at the foot, as on the phone.
       if (kind === 'raw' || film) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, topMax: 62, bottom: 34, bottomMax: 34 } }).catch((e) => console.log('no insets', String(e).slice(0, 90)))
       await page.goto(URL0)
-      await page.evaluate(([a, l, b, k]) => { localStorage.setItem(a, l); localStorage.setItem(b, k) }, [key('v2-lang'), lang, key('v2-mistakes'), JSON.stringify(name === 'mistakes' ? KEPT : {})])
+      // The note that memorising is in beta has been read, or it lies over the page.
+      await page.evaluate((all) => all.forEach(([k, v]) => localStorage.setItem(k, v)), [[key('v2-lang'), lang], [key('v2-hifz-beta-seen'), '1'], [key('v2-mistakes'), JSON.stringify(name === 'mistakes' ? KEPT : {})]])
       await page.reload()
       await wait(2500)
       await steps(page)

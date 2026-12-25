@@ -9,6 +9,9 @@ export const imamFile = (id: string) => `haramain/imams/${NEWER[id] ?? id}.webp`
 /** The Haramain's daily prayers, one day at a time, read by the audio Worker from Haramain Recordings (worker/src/salah.js). */
 export const WORKER = 'https://mushaf-audio.mushaftarteel.workers.dev'
 
+/** Why nothing came, in the app's own words: the browser's ("Failed to fetch", "Load failed") are English, and say nothing to a reader. */
+export const whyNot = () => (navigator.onLine === false ? 'You are offline.' : 'It could not be loaded. Check the connection and try again.')
+
 export type Prayer = {
   date: string
   place: Place
