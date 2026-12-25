@@ -19,28 +19,11 @@ jobs:
           VITE_STORAGE_NS: mushaf-preview
       - uses: actions/upload-artifact@v4
         with: { name: duo-web, path: dist.tar, retention-days: 2 }
-  probe:
-    runs-on: xcode-27
-    timeout-minutes: 15
-    steps:
-      - run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app
-          xcrun simctl help 2>&1 | head -90
-          xcrun simctl help ui 2>&1 | head -60
-          xcrun simctl help io 2>&1 | head -60
-          xcrun simctl list devices available | grep -iE "duo|^--"
-          P=$(xcode-select -p)/Platforms/iPhoneSimulator.platform/Developer
-          grep -rniE "fold|pose|hinge|posture" "$P/Library/Frameworks/XCUIAutomation.framework/Headers" "$P/Library/Frameworks/XCTest.framework/Headers" | head -40
-          S=$(xcrun --sdk iphonesimulator --show-sdk-path)
-          grep -rniE "fold|devicepose|hinge|posture" "$S/System/Library/Frameworks/UIKit.framework/Headers" | head -30
-  duo:
-    needs: web
+  app:
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: duo-web }
       - name: Build
         working-directory: ios
         run: |
@@ -51,24 +34,37 @@ jobs:
           plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' Generated/Info.plist
           set -o pipefail
           xcodebuild build-for-testing -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGN_IDENTITY=- | grep -E "error:|warning:.*Sources|BUILD|TEST BUILD"
+      - run: tar cf products.tar -C ios/build/Build Products
+      - uses: actions/upload-artifact@v4
+        with: { name: duo-app, path: products.tar, retention-days: 2 }
+  pictures:
+    needs: [web, app]
+    runs-on: xcode-27
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        on: ['iPhone Duo', 'iPhone 18 Pro']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'duo-{web,app}', merge-multiple: true }
       - name: Pictures
         env:
+          D: ${{ matrix.on }}
           TEST_RUNNER_SCREENS: '/mushaf/50 /'
           TEST_RUNNER_PAST: "for (const k of ['v2-welcome','v2-hifz-beta-seen']) localStorage.setItem('mushaf-preview:'+k,'1')"
         run: |
-          tar xf dist.tar && mkdir -p site sim && mv dist site/mushaf-preview
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          tar xf dist.tar && tar xf products.tar && mkdir -p site sim && mv dist site/mushaf-preview
           python3 scripts/iphone/serve.py &
-          export TEST_RUNNER_OUT="$PWD/sim"
-          for D in "iPhone Duo" "iPhone 18 Pro"; do
-            U=$(xcrun simctl list devices available -j | D="$D" python3 -c "import json,os,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS-27-2' in k for x in v if x['name']==os.environ['D']][0])")
-            bash scripts/iphone/boot.sh "$U"
-            xcrun simctl install "$U" ios/build/Build/Products/Debug-iphonesimulator/AlMauiza.app
-            xcrun simctl io "$U" enumerate | head -60
-            export TEST_RUNNER_POSE="$(echo $D | tr ' ' '-')"
-            xcodebuild test-without-building -xctestrun ios/build/Build/Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testDuo 2>&1 | tee -a sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
-            xcrun simctl shutdown "$U"
-          done
+          export TEST_RUNNER_OUT="$PWD/sim" TEST_RUNNER_POSE="${D// /-}"
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,os,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS-27-2' in k for x in v if x['name']==os.environ['D']][0])")
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" Products/Debug-iphonesimulator/AlMauiza.app
+          xcrun simctl io "$U" enumerate | head -60
+          xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testDuo 2>&1 | tee sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
           grep -qE "^TAP DUO" sim/xcode.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: duo, path: sim/, retention-days: 7 }
+        with: { name: 'duo-${{ strategy.job-index }}', path: sim/, retention-days: 7 }

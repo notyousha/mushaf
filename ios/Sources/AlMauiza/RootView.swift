@@ -90,6 +90,10 @@ private struct Tabs: UIViewControllerRepresentable {
         tabs.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak coordinator] (tabs: UITabBarController, _: UITraitCollection) in
             coordinator?.show(in: tabs)
         }
+        // An iPhone Duo opened or closed: which ways it may be held is asked again (Turning).
+        tabs.registerForTraitChanges([UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]) { (tabs: UITabBarController, _: UITraitCollection) in
+            tabs.setNeedsUpdateOfSupportedInterfaceOrientations()
+        }
         return tabs
     }
 
