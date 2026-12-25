@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mac: { description: 'Which Mac', default: macos-15 }
+  push:
+    branches: [rebuild]
+    paths: ['.github/workflows/ipad-shots.yml']
 
 concurrency:
   group: ipad-shots-${{ inputs.mac }}
@@ -13,7 +16,7 @@ concurrency:
 
 jobs:
   shots:
-    runs-on: ${{ inputs.mac }}
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 60
     strategy: { fail-fast: false, matrix: { lang: [en, ar] } }
     steps:
