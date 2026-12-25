@@ -130,7 +130,7 @@ async function device(p) {
   const { dev, dw: w } = p, shot = { spread: 'page', end: 'home' }[p.key] ?? p.key, dark = !LIGHT.includes(shot)
   const img = await load(`/raw/${LANG}/${dev}-${shot}.png`)
   const c = document.createElement('canvas'), film = FILM && ['recite', 'makkah', 'madinah', 'studio', 'archive'].includes(p.key)
-  c.width = FILM ? 990 : img.width; c.height = Math.round((c.width * img.height) / img.width)
+  c.width = img.width; c.height = Math.round((c.width * img.height) / img.width)
   const x = c.getContext('2d')
   const show = (im, a = 1) => { x.globalAlpha = a; x.drawImage(im, 0, 0, c.width, c.height); x.globalAlpha = 1 }
   const finish = (d) => { if (dev !== 'raw') return; x.save(); x.scale(c.width / 1320, c.width / 1320); androidBar(x, d); x.restore() }
