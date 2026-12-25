@@ -7,11 +7,10 @@ const all = (q) => [...document.querySelectorAll(q)]
 const go = async (h, ms) => (say('at', (performance.now() / 1000).toFixed(1), h), (location.hash = h), await wait(ms))
 addEventListener('error', (e) => say('ERROR', e.message))
 ;(async () => {
-  if (localStorage.getItem('mushaf-preview:v2-welcome') !== '1') {
-    for (const k of ['v2-welcome', 'v2-hifz-beta-seen']) localStorage.setItem('mushaf-preview:' + k, '1')
-    location.reload()
-    return
-  }
+  // The shell runs this once a launch: a reload here would be the end of it.
+  await wait(5000)
+  const skip = all('.hi button').find((b) => b.textContent.trim() === 'Skip')
+  if (skip) (skip.click(), await wait(2500))
   if ($('.hi')) return say('FAIL the welcome covers everything END')
   let moved = 0
   const animate = Element.prototype.animate
