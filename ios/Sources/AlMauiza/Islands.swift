@@ -72,6 +72,8 @@ final class IslandLayer {
     var nowWords: () -> UIView? = { nil }
     /// The play button has reached the bar's place: the bar itself may be put there, unseen beneath it.
     var landed: @MainActor () -> Void = {}
+    /// The button that covered the bar goes in this frame: the bar is to be seen.
+    var uncovered: @MainActor () -> Void = {}
     /// The bar, held where it was from the moment the tab bar goes until the reader's play button takes over from it.
     private var standIn: UIVisualEffectView?
     var hasPlay: Bool { !still && drawn.values.contains { $0.island.play == true } }
@@ -374,11 +376,12 @@ final class IslandLayer {
                 g.center = CGPoint(x: to.midX, y: to.midY)
             } completion: { [weak self] _ in
                 self?.landed()
-                // The bar's own glass comes up grey for a moment: this one covers it until it is clear.
-                UIView.animate(withDuration: 0.15, delay: 0.35) {
-                    g.effect = nil
-                    g.contentView.alpha = 0
-                } completion: { _ in g.removeFromSuperview() }
+                // The bar's own glass comes up grey for a moment: this one has its place until it is clear.
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(0.35))
+                    self?.uncovered()
+                    g.removeFromSuperview()
+                }
             }
             return
         }

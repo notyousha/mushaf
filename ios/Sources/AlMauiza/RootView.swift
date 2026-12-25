@@ -157,11 +157,17 @@ private struct Tabs: UIViewControllerRepresentable {
                             guard self.model.now != nil, !self.model.chromeHidden, tabs.bottomAccessory == nil, let v = self.bar?.view else { return }
                             tabs.setBottomAccessory(UITabAccessory(contentView: v), animated: false)
                             tabs.view.layoutIfNeeded()
-                            // Its glass and the button's that covers it (IslandLayer.leave) were dark one on the other: it comes as that goes.
+                            // Its glass and the button's that covers it (IslandLayer.leave) were dark one on the other, and a fade between
+                            // them blurred the names: it is shown in the very frame that one goes.
                             var box: UIView = v
                             while let up = box.superview, up !== tabs.view, !tabs.tabBar.isDescendant(of: up) { box = up }
                             box.alpha = 0
-                            UIView.animate(withDuration: 0.15, delay: 0.35, options: .allowUserInteraction) { box.alpha = 1 }
+                            self.model.islands.uncovered = { [weak box] in box?.alpha = 1 }
+                            // Nothing covered it after all.
+                            Task { [weak box] in
+                                try? await Task.sleep(for: .seconds(0.6))
+                                box?.alpha = 1
+                            }
                             tabs.tabBarMinimizeBehavior = .onScrollDown
                         }
                         model.islands.landed = put
