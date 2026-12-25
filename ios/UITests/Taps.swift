@@ -171,7 +171,13 @@ final class Taps: XCTestCase {
             app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: to.x, dy: to.y)).tap()
             Thread.sleep(forTimeInterval: 1.5)
         }
-        open("", js: env["PAST"] ?? "")
+        // Marked as seen by a script inside the page, which comes late on a slow Mac: the first screen was then the welcome.
+        for _ in 0..<4 {
+            open("", js: env["PAST"] ?? "")
+            Thread.sleep(forTimeInterval: 12)
+            open("")
+            if !spots().contains(where: { $0.label.hasPrefix("Get started") }) { break }
+        }
 
         for route in (env["SCREENS"] ?? "/").split(separator: " ").map(String.init) {
             let short = route.replacingOccurrences(of: "/", with: "_")
