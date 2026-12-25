@@ -7,6 +7,9 @@ on:
       devices:
         description: The devices, as a JSON list
         default: '["se", "promax", "fold", "tablet", "computer", "safari"]'
+      mac:
+        description: on Macs, where WebKit is Apple's own (the iPhone sizes only)
+        type: boolean
   push:
     branches: [rebuild]
     paths: ['scripts/press.mjs', '.github/workflows/press.yml']
@@ -32,7 +35,7 @@ jobs:
           retention-days: 1
   press:
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.mac && 'macos-15-intel' || 'ubuntu-24.04' }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
