@@ -579,3 +579,10 @@ Each has my recommendation first.
 - The mark: a side of the ribbon follows its arch back and stays inside its outline, so no step or notch shows as the mark sways.
 
 **Last round, 24 December, on `6f2e6be`** (on the preview): Press, Personas, Speed, Break it, Ayahs alike, Download and Store pictures by hand, the push runs of that commit, and iPhone checks 51652259475 (marks film on Al-An'am, two Listen runs). When they are in: fill PRESSED, FOUND, FELL, KNOWN, ALLF, FIXED and the tested commit in the session's `final.py`, run it, look at `docs/release/qa.html`, send the report, and stop the hourly wake-up.
+
+## 24 December, late evening
+
+- Owner tested IPA 3 on the phone. Fixed since: place pill stays, Madinah's slider green, no Home bars over the welcome, slider at the first drag, no bounce past the ends, no stray glass at Recite, microphone always on the welcome's Al-Ikhlas, whole-page mushaf samples, IndoPak marked Experimental, the app's own mushaf page with no internet (`OwnPage.tsx`).
+- IPA 4 is `63da53f`, built on macos-15 (Xcode 26.3), in the owner's Downloads. `ios.yml` asks three kinds of Mac; GitHub drops jobs when short.
+- Recite in the simulator: 15 of 15 words when the sound is given directly, 0 of 15 through a made-up stream, although a pure tone passes a stream clean. A real voice on the phone decides.
+- Waiting: `ios.yml` pictures (opening, sheet, switch, madinah), taps `away`, offline-check on the margins.
