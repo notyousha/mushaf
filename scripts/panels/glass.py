@@ -73,5 +73,5 @@ if __name__ == '__main__':
     if kind == 'play':  # the banner over the page in Google Play: the book, the ribbon, the first page
         x, y, w, h = (round(v * S) for v in (0 if lang == 'en' else N * 1320 - 2867, 870, 2867, 1400))
         full.crop((x, y, x + w, y + h)).resize((1024, 500), Image.LANCZOS).save(f'{out}/banner.png')
-    full.resize((N * 330, round(H / 4)), Image.LANCZOS).save(f'panels/out/{lang}{kind and "-" + kind}-all.jpg', quality=90)
+    full.resize((N * 330, round(N * 330 * full.height / full.width)), Image.LANCZOS).save(f'panels/out/{lang}{kind and "-" + kind}-all.jpg', quality=90)
     print('done', out, len(seen), 'glasses')

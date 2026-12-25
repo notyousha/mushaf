@@ -13,7 +13,10 @@ const ROOTS = { fonts: 'src/v2/fonts', three: 'node_modules/three', raw: 'panels
 const server = createServer((q, s) => {
   const p = new URL(q.url, 'http://x').pathname.slice(1), [top, ...rest] = p.split('/')
   try {
-    if (top === 'list') return s.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(readdirSync(join('panels/raw', ...rest))))
+    if (top === 'list') {
+      const names = JSON.stringify(readdirSync(join('panels/raw', ...rest)))
+      return s.writeHead(200, { 'content-type': 'application/json' }).end(names)
+    }
     const file = readFileSync(ROOTS[top] ? join(ROOTS[top], ...rest) : join('scripts/panels', p))
     s.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'text/html' }).end(file)
   } catch { s.writeHead(404).end() }

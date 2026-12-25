@@ -95,11 +95,11 @@ const FAR = FILM ? 3400 : 30000
 const cam = new THREE.PerspectiveCamera((2 * Math.atan(H / 2 / FAR) * 180) / Math.PI, 1, FILM ? 60 : 1000, 60000)
 const sun = new THREE.DirectionalLight('#fff3dc', 2.2)
 sun.castShadow = true
-sun.shadow.mapSize.set(2048, 2048)
+sun.shadow.mapSize.set(4096, 2048)
 sun.shadow.radius = 22
 sun.shadow.blurSamples = 25
 sun.shadow.bias = -0.0006
-Object.assign(sun.shadow.camera, { left: -2300, right: 2300, top: 2300, bottom: -2300, near: 100, far: 9000 })
+Object.assign(sun.shadow.camera, { left: -4200, right: 4200, top: 2300, bottom: -2300, near: 100, far: 9000 })
 scene.add(sun, sun.target)
 const wall = new THREE.Mesh(new THREE.PlaneGeometry(FULL * 2, H * 5), new THREE.ShadowMaterial({ opacity: 0.4 }))
 wall.position.set(FULL / 2, H / 2, -900)
@@ -197,7 +197,7 @@ async function mark(p) {
 }
 
 document.getElementById('tx').innerHTML = P.map((p) => {
-  const [h, s] = WORDS[p.key], f = p.kind === 'top' ? (p.w < 1000 ? 92 : 106) : FILM ? (p.dev === 'mark' ? 176 : 142) : p.w < 2000 ? 116 : 112
+  const [h, s] = WORDS[p.key], f = p.kind === 'top' ? (p.w < 1000 ? 92 : 106) : FILM ? (p.dev === 'mark' ? 176 : 142) : p.w < 2000 ? 106 : 112
   const w = p.kind === 'top' ? p.w * 0.86 : p.w * (FILM ? 0.38 : p.w < 2000 ? 0.41 : 0.30)
   return `<div class="t ${p.kind}" style="--f:${f}px;width:${w}px"><h1>${h.replace(/\[(.+?)\]/, '<span data-lens>$1</span>').replace(/(^|\|)<span/g, '$1<span class="first"').replace('|', '<br>')}</h1><p>${s}</p></div>`
 }).join('')
