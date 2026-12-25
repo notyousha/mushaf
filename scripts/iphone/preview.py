@@ -22,7 +22,7 @@ PLAN = [
 # thing that moves and keeps no still moments, so the script's own times do not hold.
 AT = {
     'en': {'home': 15.6, 'page': 55.5, 'words': 62.7, 'recite': 77.0, 'makkah': 21.5, 'madinah': 28.1, 'rings': 41.7, 'studio': 33.4, 'player': 106.2},
-    'ar': {'home': 15.0, 'page': 51.0, 'words': 57.9, 'recite': 72.3, 'makkah': 21.2, 'madinah': 27.2, 'rings': 40.4, 'studio': 33.0, 'player': 104.6},
+    'ar': {'home': 15.0, 'page': 55.0, 'words': 57.9, 'recite': 72.3, 'makkah': 21.2, 'madinah': 27.2, 'rings': 40.4, 'studio': 33.0, 'player': 104.6},
 }[lang]
 CARD = 1.15
 
@@ -51,7 +51,8 @@ last, at, cues = 'c0', 0, [0]
 for i in range(1, len(lens)):
     at += lens[i - 1] - FADE
     # Nothing is ever drawn over the Quran's words, not even in passing: a title goes out before the page comes, and a page slides.
-    how = 'fadeblack' if i in cards or i - 1 in cards else 'slideleft' if names[i] == 'words' else 'fade'
+    # In Arabic both shots are of the same still page: a fade between them does not show.
+    how = 'fadeblack' if i in cards or i - 1 in cards else ('fade' if lang == 'ar' else 'slideleft') if names[i] == 'words' else 'fade'
     g.append(f'[{last}][c{i}]xfade=transition={how}:duration={FADE}:offset={at:.3f}[x{i}]'); last = f'x{i}'; cues.append(at)
 total = at + lens[-1]
 assert 15 <= total <= 29.9, total
