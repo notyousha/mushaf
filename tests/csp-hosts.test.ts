@@ -121,8 +121,8 @@ describe('the policy permits every audio host', () => {
 
 // The Haramain pages embed the mosques' live streams and the adhan and prayer videos (src/v2/haramain.ts).
 describe('the policy permits the Haramain videos', () => {
-  it('frames YouTube without cookies, and its thumbnails, and nothing else', () => {
-    expect(hostsOf('frame-src')).toEqual(['https://www.youtube-nocookie.com'])
+  it('frames YouTube without cookies and our own page (Video in Haramain.tsx), and nothing else', () => {
+    expect(hostsOf('frame-src')).toEqual(["'self'", 'https://www.youtube-nocookie.com'])
     expect(permits(hostsOf('img-src'), 'https://i.ytimg.com/vi/LE5hEAY6JUI/mqdefault.jpg')).toBe(true)
     expect(permits(hostsOf('connect-src'), 'https://mushaf-audio.mushaftarteel.workers.dev/haramain')).toBe(true)
   })
