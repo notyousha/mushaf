@@ -164,7 +164,8 @@
 .vs {
   max-width: 640px;
   margin: 0 auto;
-  padding: 6px 8px 40cqh;
+  /* The last ayah stops above the bars, with nothing to scroll to below it. */
+  padding: 6px 8px calc(env(safe-area-inset-bottom) + 96px);
   position: relative;
 }
 .vs-ayah {
@@ -234,7 +235,7 @@
 .tv {
   max-width: 640px;
   margin: 0 auto;
-  padding-bottom: 30cqh;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 96px);
   outline: none;
 }
 .tv .vs {

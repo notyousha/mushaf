@@ -5,13 +5,14 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { haptic } from '../../native/shell'
 import { PLACES, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
-import { ayahsOfSurah, loadLayout, loadSurahTimings, type Layout, type Timings } from '../../mushaf/data'
+import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, type Layout, type Timings } from '../../mushaf/data'
 import { buildView, surahMeta } from '../../catalog/load'
 import { searchSurahs } from '../../catalog/search'
 import { cancelDownload, removeDownload, startDownload, useDownload } from '../downloads'
 import { Glass } from '../glass'
 import { profileOf } from '../haramain'
 import { imamFile } from '../salah'
+import { qfPageOf } from '../qf'
 import { HaramainScene } from '../HaramainScene'
 import { isPrayer, prayerName } from '../salah'
 import { Chevron, FitAr, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, plainAr, PLACE_NAME, yearOf, type Now, type Player, type Sleep } from './common'
@@ -211,6 +212,18 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
   const hp = haramainOf(now)
   const photos = usePhotos()
   const cur = verses ? ayahAt(verses, time.t * 1000) : 0
+  /** The page being recited. Opened at the surah's first, the reader showed that one, then slid on to this as its bars came. */
+  const [said, setSaid] = useState<{ surah: number; page: number } | null>(null)
+  useEffect(() => {
+    let live = true
+    const [surah, key] = [now.view.surah, `${now.view.surah}:${cur}`]
+    if (cur)
+      void pageForKey(key)
+        .then((p) => (p ? qfPageOf('v4', key, p) : p))
+        .then((p) => live && p && setSaid({ surah, page: p }))
+        .catch(() => {})
+    return () => void (live = false)
+  }, [now.view.surah, cur])
   // Repeat this ayah N times (timed recordings only). Read from the audio clock every 50 ms, not the ~4 Hz time,
   // so the jump back lands before the next ayah's first word. Moving away (a seek, another surah) ends it.
   const [rep, setRep] = useState<{ ayah: number; times: number; done: number } | null>(null)
@@ -362,7 +375,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           Voices
         </button>
         {page ? (
-          <a className={`press${verses ? ' pl-lit' : ''}`} href={`#/2/mushaf/${page}`}>
+          <a className={`press${verses ? ' pl-lit' : ''}`} href={`#/2/mushaf/${said?.surah === now.view.surah ? said.page : page}`}>
             Read
           </a>
         ) : (

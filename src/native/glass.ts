@@ -185,6 +185,14 @@ export const glassNow = () => {
   if (isNativeShell() && window.MushafNative?.glass) look()
 }
 
+/** Takes down the glass that belongs to the page, before the page gives way: it jumped as the next screen's scroll began at 0. */
+export const glassOff = () => {
+  if (!isNativeShell() || !window.MushafNative?.glass || !sent) return
+  const left = (JSON.parse(sent) as Island[]).filter((i) => i.fixed)
+  sent = JSON.stringify(left)
+  send('islands', left)
+}
+
 /** Called by the shell. */
 const answer = {
   press(id: number, i: number) {

@@ -71,6 +71,11 @@ export function applyNativeInsets() {
   const root = document.documentElement
   root.classList.toggle('is-native', b !== null)
   root.style.setProperty('--native-bottom', b ? `${b.insetBottom ?? 88}px` : '0px')
+  // As an app, two fingers are the reader's own text size: the system's zoom took the bars off their places and scrolled
+  // past the page. In a browser's tab that zoom stays, for whoever needs it.
+  const view = document.querySelector('meta[name=viewport]')
+  if (view && !/user-scalable/.test(view.getAttribute('content') ?? '') && (b || window.matchMedia?.('(display-mode: standalone)').matches))
+    view.setAttribute('content', `${view.getAttribute('content')}, maximum-scale=1, user-scalable=no`)
 }
 
 export function send(kind: string, payload: unknown) {

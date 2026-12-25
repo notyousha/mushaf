@@ -251,7 +251,7 @@ html.is-native .rd {
 .rd-toast {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 4px);
+  bottom: calc(100% + 12px);
   translate: -50% 0;
   box-sizing: border-box;
   width: max-content;
@@ -261,6 +261,10 @@ html.is-native .rd {
   text-align: center;
   text-wrap: balance;
   animation: rd-rise 420ms var(--spring-move) both;
+}
+/* The shell's glass comes in by itself: measured on the way up, it stood on the bar beneath. */
+.is-native .rd-toast {
+  animation: none;
 }
 .rd-toast > button {
   min-height: 44px;

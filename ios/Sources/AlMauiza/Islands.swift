@@ -304,7 +304,8 @@ final class IslandLayer {
     /// The reader's play button is the now-playing bar drawn in to a circle, and goes back to being it. Other bars fixed
     /// to the screen slide in from its edge. The rest come and go by glass's own effect, not by fading, which would grey it.
     private func arrive(_ v: UIView, _ i: Island, outOf bar: CGRect? = nil) {
-        if i.play == true, !still, let from = nowFrame(), let g = v as? UIVisualEffectView {
+        // Only out of the bar itself: from the player it is not there, and the button came across the bars from where it had been.
+        if i.play == true, !still, standIn != nil, let from = nowFrame(), let g = v as? UIVisualEffectView {
             g.bounds.size = from.size
             g.center = CGPoint(x: from.midX, y: from.midY)
             standIn?.removeFromSuperview()
@@ -376,6 +377,12 @@ final class IslandLayer {
         if let off = away(i) {
             UIView.animate(springDuration: 0.3, bounce: 0) { v.transform = off } completion: { _ in v.removeFromSuperview() }
             return
+        }
+        // What belonged to the page goes where it stood: the next screen's scroll begins at 0 and took it along.
+        if !i.fixed, let from = v.superview, from !== overlay {
+            let at = overlay.convert(v.center, from: from)
+            overlay.addSubview(v)
+            v.center = at
         }
         UIView.animate(withDuration: 0.16) {
             if let g = v as? UIVisualEffectView {
