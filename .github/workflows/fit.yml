@@ -68,6 +68,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build --minify false
       - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
       - run: node scripts/turned.mjs
   # Does Home's switch stand still once the app is open? (scripts/stand.mjs)

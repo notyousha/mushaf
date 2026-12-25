@@ -1,10 +1,10 @@
-// A page turned by hand while a surah plays stays turned, by key and by finger, and says what moved it if not. The dev
-// server, so a stack names the code. node scripts/turned.mjs
+// A page turned by hand while a surah plays stays turned, by key and by finger, and says what moved it if not. A build
+// with its names kept (vite build --minify false), so a stack names the code.
 import { settled } from './lib/settled.mjs'
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 
-const server = spawn('npx', ['vite', '--port', '5177', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
+const server = spawn('npx', ['vite', 'preview', '--port', '4179', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 await wait(5000)
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
@@ -24,7 +24,7 @@ await Promise.all(['key', 'finger'].map(async (by) => {
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('error', by, String(e).slice(0, 200)))
   const go = async (h, ms) => { await page.evaluate((x) => (location.hash = x), h); await wait(ms) }
-  await page.goto('http://localhost:5177/mushaf-preview/#/2/ramadan/madinah/1447')
+  await page.goto('http://localhost:4179/mushaf-preview/#/2/ramadan/madinah/1447')
   await page.waitForSelector('.fd-go', { timeout: 60000 })
   await wait(1500)
   await page.evaluate(() => document.querySelector('.fd-go').click())
