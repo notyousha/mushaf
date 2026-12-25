@@ -190,7 +190,7 @@ function look() {
   }
   for (const el of document.querySelectorAll('[data-native]')) if (!drawn.has(el)) el.removeAttribute('data-native')
   for (const el of drawn) el.setAttribute('data-native', '')
-  if (swapped) setTimeout(look, 50)
+  if (swapped) setTimeout(look, 120)
   const covered = !!document.querySelector('.sh-scrim')
   if (covered !== wasCovered) send('covered', (wasCovered = covered))
   const now = JSON.stringify(all)

@@ -966,6 +966,10 @@ html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.gt):not(.g-C) {
   border-radius: 3px;
   background: var(--ink);
 }
+/* The shell's own slider, which takes this one's place, is gold. */
+html.is-native .pl-track i {
+  background: var(--accent);
+}
 /* As wide as the track and moved as a layer: the knob glides all the while a surah plays. */
 .pl-at {
   position: absolute;

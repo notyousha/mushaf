@@ -499,7 +499,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   }
   const onScrolled = (p: number) => {
     reach(p)
-    if (followKey && player.playing) setDetached(true)
+    if (followKey && player.playing) detach()
   }
   const onMenu = useCallback((s: number, a: number, low: boolean) => {
     setCopied(false)
@@ -542,8 +542,15 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   // Turning a page by hand while following lets the reader browse: the recitation stops pulling them back
   // until they tap "Back to …" or return to its page themselves.
   const [detached, setDetached] = useState(false)
+  // The page being left still holds the word for a moment: taken for a return, it pulled the reader back at the next word.
+  const left = useRef<string[] | null>(null)
+  const detach = () => {
+    left.current = keys
+    setDetached(true)
+  }
   useEffect(() => {
-    if (detached && followKey && keys.includes(followKey)) setDetached(false)
+    if (keys !== left.current) left.current = null
+    if (detached && !left.current && followKey && keys.includes(followKey)) setDetached(false)
   }, [detached, followKey, keys])
   useEffect(() => {
     if (!followKey || !player.playing || detached || keys.includes(followKey) || turning.current === followKey) return
@@ -622,7 +629,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     if (qfEd === 'indopak' && ip) {
       const n = Math.min(PAGES.indopak, Math.max(1, facing ? (ip % 2 ? ip : ip - 1) + d * 2 : ip + d))
       if (n !== ip) goIp(n)
-      if (mode === 'read' && followKey && player.playing) setDetached(true)
+      if (mode === 'read' && followKey && player.playing) detach()
       return
     }
     // A spread turns a whole opening: from the right-hand (odd) page of this one to that of the next.
@@ -636,7 +643,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       }
       location.hash = `#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`
     }
-    if (mode === 'read' && followKey && player.playing) setDetached(true)
+    if (mode === 'read' && followKey && player.playing) detach()
   }
   const swipe = useRef<{ x: number; y: number } | null>(null)
   // The pages either side, drawn out of sight once this one is up, so they come in under the finger.

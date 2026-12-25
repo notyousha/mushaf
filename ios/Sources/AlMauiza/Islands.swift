@@ -318,7 +318,16 @@ final class IslandLayer {
     /// The reader's play button is the now-playing bar drawn in to a circle, and goes back to being it. Other bars fixed
     /// to the screen slide in from its edge. The rest come and go by glass's own effect, not by fading, which would grey it.
     private func arrive(_ v: UIView, _ i: Island, outOf bar: CGRect? = nil) {
-        if i.swap == true { return }
+        if i.swap == true {
+            // Its words are drawn a frame or two after it: until then the web's own is seen, not an empty glass.
+            v.alpha = 0
+            v.layoutIfNeeded()
+            Task { [weak v] in
+                try? await Task.sleep(for: .seconds(0.06))
+                UIView.performWithoutAnimation { v?.alpha = 1 }
+            }
+            return
+        }
         // Only out of the bar itself: from the player it is not there, and the button came across the bars from where it had been.
         if i.play == true, !still, standIn != nil, let from = nowFrame(), let g = v as? UIVisualEffectView {
             g.bounds.size = from.size
