@@ -106,13 +106,20 @@ async function recite(speak, how) {
       if (!b.classList.contains('on')) b.click()
       say((await until(() => row(n).querySelector('.sv-one.on'), 60)) ? 'OK' : 'FAIL', 'saves surah', n)
     }
+    const from = Date.now()
+    let n = 0
+    while ((n = (await (await caches.open('mushaf-preview-qf-fonts')).keys()).length) < 605 && Date.now() - from < 300000) await wait(3000)
+    say(n >= 605 ? 'OK' : 'FAIL', 'King Fahd files kept:', n, 'of 605 after', Math.round((Date.now() - from) / 1000), 's more')
   } else {
     say(document.body.innerText.length > 100 ? 'OK' : 'FAIL', 'opens')
     for (const p of [1, 77, 300, 604]) {
       await go('#/2/mushaf/' + p, 2500)
       const n = document.querySelectorAll('.pg-page [data-k]').length
       const fonts = [...document.fonts].filter((f) => f.status === 'error').map((f) => f.family)
-      say(n > 20 && !fonts.length ? 'OK' : 'FAIL', 'page', p, n, 'words, fonts missing:', fonts.join() || 'none')
+      const print = [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'qf4-' + p && f.status === 'loaded') && !!document.querySelector('.qf [data-k]')
+      say(n > 20 && !fonts.length && print ? 'OK' : 'FAIL', 'page', p, n, 'words, King Fahd print', print, 'fonts missing:', fonts.join() || 'none')
+      // Long enough for the picture that is taken every 20 seconds.
+      if (p === 300) await wait(21000)
     }
     await go('#/2/reciter/qdc-husary', 3500)
   }
