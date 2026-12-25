@@ -228,7 +228,7 @@ for (const screen of SCREENS) {
       } else if (!same && !said && !c.on && c.tag !== 'SELECT' && c.type !== 'range' && still(after) === still(before)) {
         // Read by hand: right for "Back 10 seconds", wrong for most others. A slow answer gets a second look.
         await wait(1500)
-        if (still(await state().catch(() => 'left')) === still(before)) note(screen, c, 'only the clock moved')
+        if (still(await state().catch(() => 'left')) === still(before)) { note(screen, c, 'only the clock moved'); trail.slice(-5).forEach((x) => console.log('  before it:', x)) }
       }
     }
   } catch (e) {

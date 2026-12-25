@@ -262,3 +262,10 @@ button.st-go {
     font-size: 12px;
   }
 }
+/* "English" in full on the narrowest screens, and beside a small folding phone's rail. */
+@media (max-width: 300px), (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-width: 480px) {
+  .st-line > .st-select {
+    padding-inline: 10px 28px;
+    font-size: 14px;
+  }
+}
