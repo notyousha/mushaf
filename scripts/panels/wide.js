@@ -46,8 +46,8 @@ const LIGHT = ['page', 'recite', 'mistakes']
 const eight = ['spread', 'recite', 'mistakes', 'makkah', 'madinah', 'archive', 'studio', 'home']
 const SETS = {
   tablet: eight.map((k) => [k, 2560, 'tablet', 1800]),
-  // Upright, where the app shows one page, not two.
-  ipad: eight.map((k) => [k === 'spread' ? 'page' : k, 1080, 'ipad', 800]),
+  // From the app itself (ipad-shots.yml). The meanings beneath the words are English, so not in the Arabic set.
+  ipad: ['page', ...(AR ? [] : ['words']), 'mistakes', 'makkah', 'madinah', 'archive', 'studio', 'home'].map((k) => [k, 1080, 'ipad', 740]),
   desk: eight.map((k) => [k, 2560, 'desk', 1690]),
   // Play asks for one open in 4:3, one open in 1:1, one closed in 10:16; the others are as it likes.
   fold: [['spread', 1920, 'fold', 900], ['makkah', 1440, 'fold', 730], ['recite', 900, 'raw', 500], ['madinah', 1920, 'fold', 900], [AR ? 'player' : 'words', 1440, 'fold', 730], ['home', 1920, 'fold', 900]],
@@ -164,7 +164,7 @@ async function device(p) {
   }
   const [rx, ry, rz] = dev === 'desk' ? [0, 0, 0] : BARE ? [-0.02, p.i % 2 ? 0.09 : -0.09, p.i % 2 ? -0.012 : 0.012] : p.kind === 'top' ? [-0.03, p.i % 2 ? -0.13 : 0.13, p.i % 2 ? 0.02 : -0.02] : FILM ? [-0.04, -0.30, 0.045] : [-0.03, -0.17, 0.02]
   g.rotation.set(rx, AR ? -ry : ry, AR ? -rz : rz)
-  g.position.copy(p.kind === 'top' ? at(p.x + p.w / 2, dev === 'raw' ? 0.745 : 0.68, 40) : at(p.x + p.w * (BARE ? 0.5 : FILM ? 0.70 : p.w < 2000 ? 0.735 : 0.685), dev === 'desk' ? 0.485 : 0.5, 40))
+  g.position.copy(p.kind === 'top' ? at(p.x + p.w / 2, dev === 'raw' ? 0.745 : dev === 'ipad' ? 0.655 : 0.68, 40) : at(p.x + p.w * (BARE ? 0.5 : FILM ? 0.70 : p.w < 2000 ? 0.735 : 0.685), dev === 'desk' ? 0.485 : 0.5, 40))
   scene.add(g)
   let reel = null
   if (film) {

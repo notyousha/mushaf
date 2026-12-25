@@ -1,0 +1,61 @@
+name: iPad pictures
+
+# The App Store's 13-inch iPad screens (2064 by 2752), from the app itself in Apple's simulator, reading the live preview.
+# scripts/panels/wide.js sets them in the connected pictures. Nothing is uploaded to a store.
+on:
+  workflow_dispatch:
+    inputs:
+      mac: { description: 'Which Mac', default: macos-15 }
+
+concurrency:
+  group: ipad-shots-${{ inputs.mac }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { lang: [en, ar] } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        working-directory: ios
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          brew install xcodegen >/dev/null
+          xcodegen generate
+          set -o pipefail
+          xcodebuild -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGN_IDENTITY=- build | grep -E "error|BUILD|FAILED"
+          echo "APP=$PWD/$(find build/Build/Products -maxdepth 2 -name "AlMauiza.app" -type d | head -1)" >> $GITHUB_ENV
+      - name: Pictures
+        env: { L: '${{ matrix.lang }}' }
+        run: |
+          out="ipad/$L"; mkdir -p "$out"
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPad Pro 13')]; print(a[0]['udid'])")
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" "$APP"
+          xcrun simctl status_bar "$U" override --time 9:41 --dataNetwork wifi --wifiBars 3 --batteryState charged --batteryLevel 100
+          open_at() { # theme, route, script
+            xcrun simctl terminate "$U" com.almauiza.quran 2>/dev/null || true
+            xcrun simctl ui "$U" appearance "$1"
+            SIMCTL_CHILD_START_URL="https://notyousha.github.io/mushaf-preview/#/2$2" SIMCTL_CHILD_START_JS="$3" xcrun simctl launch "$U" com.almauiza.quran >/dev/null
+            sleep 45
+          }
+          shot() { open_at "$2" "$3" "$4"; xcrun simctl io "$U" screenshot --type=png "$out/ipad-$1.png"; }
+          # An example of mistakes, as the screen shows them after a few days' use (as in scripts/store-shots.mjs).
+          KEPT="const n=Date.now(),D=864e5,put=(k,v)=>localStorage.setItem('mushaf-preview:v2-'+k,v);put('lang','$L');put('welcome','1');put('hifz-beta-seen','1');put('mistakes',JSON.stringify({'2:255':{page:42,slips:[{at:n-3*D,w:[6],v:[]},{at:n-4e6,w:[12],v:[]}],right:[n-3e6],fixed:[]},'2:256':{page:42,slips:[{at:n-2*D,w:[4],v:[]}],right:[],fixed:[]}}))"
+          place() { echo "document.querySelectorAll('.hs-toggle button')[$1].click()"; }
+          open_at light "" "$KEPT"
+          shot page light /mushaf/106 ""
+          shot mistakes light /mistakes ""
+          shot makkah dark "" "$(place 1)"
+          shot madinah dark "" "$(place 2)"
+          shot studio dark "" "$(place 3)"
+          shot home dark "" "$(place 0)"
+          shot archive dark /library/makkah ""
+          open_at dark "" "localStorage.setItem('mushaf-preview:v2-reader',JSON.stringify({view:'words',v:2}))"
+          shot words dark /mushaf/562 ""
+          [ "$(ls "$out" | wc -l)" -eq 8 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'store-${{ matrix.lang }}ipad', path: ipad/, retention-days: 30 }

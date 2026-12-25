@@ -2,7 +2,7 @@ name: What the drawn pictures need
 description: The bare screens of the last Store pictures run that has them, three.js, a browser, numpy.
 inputs:
   lang: { required: true, description: en or ar }
-  kinds: { required: true, description: "raw, fold, tablet, desk, film: any, with spaces" }
+  kinds: { required: true, description: "raw, fold, tablet, ipad, desk, film: any, with spaces" }
   token: { required: true, description: to read the runs }
 runs:
   using: composite
@@ -13,11 +13,12 @@ runs:
       env: { GH_TOKEN: '${{ inputs.token }}' }
       run: |
         runs=$(gh run list -w store-shots.yml -b rebuild -L 12 --json databaseId --jq '.[].databaseId')
+        pads=$(gh run list -w ipad-shots.yml -b rebuild -L 8 --json databaseId --jq '.[].databaseId')
         kinds="${{ inputs.kinds }}"
         # The film is taken a screen to a machine.
         for k in ${kinds//film/film-recite film-makkah film-madinah film-studio film-archive}; do
           k="${k/film-/film }"
-          for r in $runs; do gh run download $r -n "store-${{ inputs.lang }}$k" -D panels/raw 2>/dev/null && { echo "$k from $r"; break; }; done
+          for r in $([ "$k" = ipad ] && echo $pads || echo $runs); do gh run download $r -n "store-${{ inputs.lang }}$k" -D panels/raw 2>/dev/null && { echo "$k from $r"; break; }; done
           # Not there by itself: taken from the last run that filmed all five on one machine.
           s="${k#film }"; d="panels/raw/${{ inputs.lang }}/film-$s"
           if [ "$s" != "$k" ] && [ ! -d "$d" ]; then
