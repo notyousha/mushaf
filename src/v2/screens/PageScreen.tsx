@@ -542,19 +542,20 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   // Turning a page by hand while following lets the reader browse: the recitation stops pulling them back
   // until they tap "Back to …" or return to its page themselves.
   const [detached, setDetached] = useState(false)
-  // The page being left still holds the word for a moment, and its words are listed anew meanwhile, so it is known by its
-  // first one: taken for a return, it pulled the reader back at once.
+  // The first word of the page being left. Known at once, where the state is not: React draws the new address first, and
+  // for that one frame the recitation pulled the reader back (scripts/turned.mjs).
   const left = useRef<string | undefined>(undefined)
   const detach = () => {
     left.current = keys[0]
     setDetached(true)
   }
   useEffect(() => {
+    if (!detached) return
     if (keys[0] !== left.current) left.current = undefined
-    if (detached && !left.current && followKey && keys.includes(followKey)) setDetached(false)
+    if (!left.current && followKey && keys.includes(followKey)) setDetached(false)
   }, [detached, followKey, keys])
   useEffect(() => {
-    if (!followKey || !player.playing || detached || keys.includes(followKey) || turning.current === followKey) return
+    if (!followKey || !player.playing || detached || left.current || keys.includes(followKey) || turning.current === followKey) return
     turning.current = followKey
     void turnTo(followKey)
   }, [followKey, keys, player.playing, detached])
@@ -564,6 +565,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const rejoin = useRef(() => {})
   rejoin.current = () => {
     if (!followKey || !player.playing) return
+    left.current = undefined
     setDetached(false)
     turning.current = ''
     setBring((n) => n + 1)
@@ -629,21 +631,21 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const turn = (d: number) => {
     if (qfEd === 'indopak' && ip) {
       const n = Math.min(PAGES.indopak, Math.max(1, facing ? (ip % 2 ? ip : ip - 1) + d * 2 : ip + d))
-      if (n !== ip) goIp(n)
+      if (n === ip) return
+      goIp(n)
       if (mode === 'read' && followKey && player.playing) detach()
       return
     }
     // A spread turns a whole opening: from the right-hand (odd) page of this one to that of the next.
     const from = spread && page % 2 === 0 ? page - 1 : page
     const p = Math.min(604, Math.max(1, from + d * (spread ? 2 : 1)))
-    if (p !== page) {
-      if (large || own) {
-        slid()
-        // Turned with the finger, the app's own page is in its place already.
-        entering.current = pageEl.current?.hasAttribute('data-turning') ? 0 : d
-      }
-      location.hash = `#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`
+    if (p === page) return
+    if (large || own) {
+      slid()
+      // Turned with the finger, the app's own page is in its place already.
+      entering.current = pageEl.current?.hasAttribute('data-turning') ? 0 : d
     }
+    location.hash = `#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`
     if (mode === 'read' && followKey && player.playing) detach()
   }
   const swipe = useRef<{ x: number; y: number } | null>(null)
