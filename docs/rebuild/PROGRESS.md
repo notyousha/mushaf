@@ -623,3 +623,11 @@ Each has my recommendation first.
 **iPhone simulator, run 51710494673 (macos-26, live link at 022463d), English and Arabic:** passed: Home's switch at one height in its four places (374 English, 384 Arabic), Madinah's year slider green, nothing of Home left behind the player, the player does not scroll and its bar and slider are Apple's, the weeks of imams. Failed: the player's cover was not square (297 by 313), and Arabic Home stood 10px lower than English on a Friday; both changed in 63010b1. The Listen or Watch step was not tested (nothing was posted yet that day); the check now asks for yesterday's. Recheck pending.
 
 **iPhone simulator offline, run 51706065973 (ecadcce):** with the link dead and in plane mode, King Fahd pages 1, 77, 300 and 604 opened with no font missing, and a saved surah played. Recite followed Al-Ikhlas 15 of 15 words when the test sound was handed to the listener, and 0 of 15 when it came as a microphone stream, online as well as offline: the real microphone is still unproven.
+
+## 25 December, morning: the store films
+
+- **Done:** both Google Play films (3840x2160, 30 fps, 30.0 s, effects only, no music or voice), drawn by `film.yml` and muxed by hand with the effects track. Every frame decoded, no jump at the joins, twelve frames of each looked at. Not listened to by a person. In the owner's Downloads folder with the pictures and a guide to where each goes.
+- **Done:** foldable pictures redrawn without the fold over the Quran's words.
+- **Waiting for a Mac:** the App Store preview, filmed by `iphone-preview.yml` (run 51751320649) and cut by `iphone-cut.yml`. The first filming stopped because surah numbers are Arabic in Arabic; mended. The cut has not yet run from start to finish. Both start from the simulator, not a physical phone.
+- **iPhone bars (run 51748093421):** no crash, every reader button answered, recitation played, the Recite pill followed the voice.
+- **Then:** merge `fixes-25dec` when its session is finished, the last full round on the final commit, `final.py`, the 26-point report.
