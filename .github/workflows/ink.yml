@@ -1,0 +1,77 @@
+name: Ink
+
+# Is every word of a page painted, each time it is opened, in the app on an iPad and an iPhone? (scripts/iphone/ink.py)
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: A run of "iPhone taps" on macos-15-intel whose app is used
+        default: '51812675626'
+  push:
+    branches: [fixes-25dec]
+    paths: ['.github/workflows/ink.yml', 'scripts/iphone/ink.py']
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npx vite build && tar cf dist.tar dist
+        env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+      - uses: actions/upload-artifact@v4
+        with: { name: ink-web, path: dist.tar, retention-days: 2 }
+  ink:
+    needs: web
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    permissions: { actions: read, contents: read }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: ipad, device: 'iPad Pro 13', pages: '50 3 255' }
+          - { on: iphone, device: 'iPhone 17', pages: '50 3 255' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ink-web }
+      - uses: actions/download-artifact@v4
+        with:
+          name: taps-app
+          run-id: ${{ inputs.app || '51812675626' }}
+          github-token: ${{ github.token }}
+      - name: Open and look
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          tar xf dist.tar && tar xf products.tar && mkdir -p site sim && mv dist site/mushaf-preview
+          python3 scripts/iphone/serve.py &
+          pip3 install --break-system-packages pillow >/dev/null
+          RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['isAvailable'] and 'iOS-26' in r['identifier']][-1])")
+          T=$(xcrun simctl list devicetypes -j | python3 -c "import json,os,sys; d=os.environ['DEVICE']; a=json.load(sys.stdin)['devicetypes']; print(([t['identifier'] for t in a if t['name']==d] or [t['identifier'] for t in a if t['name'].startswith(d)])[0])")
+          U=$(xcrun simctl create ink "$T" "$RT")
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl status_bar "$U" override --time 9:41
+          xcrun simctl install "$U" Products/Debug-iphonesimulator/AlMauiza.app
+          export SIMCTL_CHILD_START_JS="for (const k of ['v2-welcome','v2-hifz-beta-seen']) localStorage.setItem('mushaf-preview:'+k,'1')"
+          for n in 1 2; do
+            SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/#/2" xcrun simctl launch "$U" com.almauiza.quran; sleep 40
+            xcrun simctl terminate "$U" com.almauiza.quran
+          done
+          unset SIMCTL_CHILD_START_JS
+          for n in $(seq 1 12); do
+            for p in ${{ matrix.pages }}; do
+              SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/#/2/mushaf/$p" xcrun simctl launch "$U" com.almauiza.quran >/dev/null
+              sleep 14
+              xcrun simctl io "$U" screenshot --type=jpeg "sim/$p-$n.jpg" >/dev/null 2>&1
+              xcrun simctl terminate "$U" com.almauiza.quran
+            done
+          done
+          python3 scripts/iphone/ink.py sim
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ink-${{ matrix.on }}, path: sim/, retention-days: 7 }
