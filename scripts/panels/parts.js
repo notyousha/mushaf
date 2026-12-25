@@ -18,11 +18,14 @@ export function room(R, scene) {
 }
 export const gold = new THREE.MeshPhysicalMaterial({ color: '#eabb6c', metalness: 1, roughness: 0.27, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide, envMapIntensity: 1.15 })
 const edge = new THREE.MeshPhysicalMaterial({ color: '#ffe3a0', metalness: 1, roughness: 0.16, envMapIntensity: 1.7 })
-export function ribbon(path, { wide = 128, rolls = 9, n = 2600 } = {}) {
+/** `upto`: how much of it is drawn, 0 to 1; there it narrows to a round end. */
+export function ribbon(path, { wide: full = 128, rolls = 9, n: all = 2600, upto = 1 } = {}) {
+  const n = Math.max(40, Math.round(all * upto)), long = path.getLength()
   const m = 20, group = new THREE.Group()
   const pos = [], idx = [], rims = [[], []]
   for (let i = 0; i <= n; i++) {
-    const s = i / n, c = path.getPointAt(s), t = path.getTangentAt(s)
+    const s = (i / n) * upto, k0 = upto < 1 ? Math.min(1, ((upto - s) * long) / (full * 3)) : 1, wide = Math.max(1, full * Math.sqrt(k0 * (2 - k0)))
+    const c = path.getPointAt(s), t = path.getTangentAt(s)
     // Flat to the eye, rolling over as it goes.
     const side = new THREE.Vector3(-t.y, t.x, 0).normalize()
     const turn = 0.46 * Math.sin(s * Math.PI * rolls) + 0.26 * Math.sin(s * Math.PI * rolls * 0.44 + 1)
@@ -43,7 +46,7 @@ export function ribbon(path, { wide = 128, rolls = 9, n = 2600 } = {}) {
   band.castShadow = band.receiveShadow = true
   group.add(band)
   for (const r of rims) {
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(r.filter((_, i) => i % 4 === 0)), n, wide * 0.05, 10), edge)
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(r.filter((_, i) => i % 4 === 0)), n, full * 0.05, 10), edge)
     tube.castShadow = true
     group.add(tube)
   }
