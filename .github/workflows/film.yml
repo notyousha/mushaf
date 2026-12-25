@@ -4,12 +4,14 @@ name: Film
 # that is laid on afterwards. Started by a change to film.txt, which says why.
 on:
   workflow_dispatch:
+    inputs:
+      langs: { description: 'As a JSON list', default: '["en", "ar"]' }
   push:
     branches: [rebuild]
     paths: ['scripts/panels/film.txt', '.github/workflows/film.yml']
 
 concurrency:
-  group: film
+  group: film ${{ inputs.langs }}
   cancel-in-progress: true
 
 jobs:
@@ -20,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [en, ar]
+        lang: ${{ fromJSON(inputs.langs || '["en", "ar"]') }}
         part: [1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +40,7 @@ jobs:
     needs: draw
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    strategy: { matrix: { lang: [en, ar] } }
+    strategy: { matrix: { lang: '${{ fromJSON(inputs.langs || ''["en", "ar"]'') }}' } }
     steps:
       - uses: actions/download-artifact@v4
         with: { pattern: 'film-${{ matrix.lang }}-*', merge-multiple: true }
