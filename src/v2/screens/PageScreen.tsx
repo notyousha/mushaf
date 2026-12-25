@@ -1141,7 +1141,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           else if (mode === 'hifz' && !(e.target as Element).closest('.rp-mistake, .rp-harakat, .rp-saved')) nextWord()
         }}
       >
-        {!lines && (
+        {/* The printed page may come before the layout: with the lines still there it lay below them, off the screen. */}
+        {!lines && !(printed && drawn) && (
           <div className="pg-skel" aria-label="Loading the page" role="status">
             {Array.from({ length: 15 }, (_, i) => (
               <i key={i} style={{ animationDelay: `${i * 40}ms` }} />

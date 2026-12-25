@@ -64,6 +64,17 @@ await page.waitForSelector('.qf:not(.pg-side) > .qf-line[data-row]', { timeout: 
 await wait(3500)
 await look('24 font arriving late')
 await page.screenshot({ path: 'shots/fit-late.png' })
+// The words' layout coming after the printed page: the loading lines stayed above it and pushed it off the screen.
+const slow = await browser.newContext({ storageState: settled, ...devices['iPhone 14'], serviceWorkers: 'block' })
+let heldBack = 0
+await slow.route(/mushaf-layout[^/]*\.js/, async (r) => (heldBack++, await wait(6000), r.continue()))
+page = await slow.newPage()
+await page.goto(`${at}#/2/mushaf/50`)
+await page.waitForSelector('.qf:not(.pg-side) > .qf-line[data-row]', { timeout: 20000 }).catch(() => {})
+await wait(600)
+seen++
+const early = await page.evaluate(() => ({ lines: !!document.querySelector('.pg-skel'), top: document.querySelector('.qf:not(.pg-side)')?.getBoundingClientRect().top ?? 9999, tall: innerHeight }))
+if (!heldBack || early.lines || early.top > early.tall / 3) (bad++, console.log('WRONG 50 page before its layout', heldBack, JSON.stringify(early)))
 await browser.close()
 if (server) process.kill(-server.pid)
 console.log(`${seen} pages looked at, ${bad} wrong`)
