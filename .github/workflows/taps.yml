@@ -138,7 +138,9 @@ jobs:
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
           if [ -n "$DEVICE" ]; then
             RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['isAvailable'] and 'iOS-26' in r['identifier']][-1])")
-            U=$(xcrun simctl create tapped "$DEVICE" "$RT") || { xcrun simctl list devicetypes | grep -i iphone; exit 1; }
+            # Its full name, or the start of one: "iPad Pro 13" is the newest of them.
+            T=$(xcrun simctl list devicetypes -j | D="$DEVICE" python3 -c "import json,os,sys; d=os.environ['D']; a=json.load(sys.stdin)['devicetypes']; print(([t['identifier'] for t in a if t['name']==d] or [t['identifier'] for t in a if t['name'].startswith(d)] or [d])[-1])")
+            U=$(xcrun simctl create tapped "$T" "$RT") || { xcrun simctl list devicetypes | grep -iE 'iphone|ipad'; exit 1; }
           fi
           bash scripts/iphone/boot.sh "$U"
           xcrun simctl ui "$U" appearance ${{ matrix.look }}

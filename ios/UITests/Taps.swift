@@ -188,10 +188,13 @@ final class Taps: XCTestCase {
                 }
             }
             var fresh = true
-            for (n, s) in start.enumerated() {
+            for (n, first) in start.enumerated() {
                 if Date() > until { print("TAP LATE \(route): stopped at \(n) of \(start.count)"); return }
                 if !fresh { open(route) }
-                if !spots().contains(where: { abs($0.x - s.x) < 12 && abs($0.y - s.y) < 12 }) { print("TAP GONE \(route): \(s.name)"); fresh = false; continue }
+                let here = spots()
+                // Not where it was: Home comes back on the place last chosen, where the same buttons stand elsewhere.
+                guard let s = here.first(where: { abs($0.x - first.x) < 12 && abs($0.y - first.y) < 12 }) ?? here.first(where: { !first.label.isEmpty && $0.label == first.label })
+                else { print("TAP GONE \(route): \(first.name)"); fresh = false; continue }
                 let before = XCUIScreen.main.screenshot().pngRepresentation
                 app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: s.x, dy: s.y)).tap()
                 Thread.sleep(forTimeInterval: 0.25)
