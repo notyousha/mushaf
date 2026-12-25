@@ -13,7 +13,9 @@ let sound = null
 const play = HTMLMediaElement.prototype.play
 HTMLMediaElement.prototype.play = function () { sound = this; return play.call(this) }
 addEventListener('error', (e) => say('ERROR', e.message))
-const row = (n) => all('li').find((l) => l.querySelector('.sh-num')?.textContent.trim() === String(n))
+// In Arabic the numbers are Arabic too.
+const digits = (s) => s.trim().replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660)
+const row = (n) => all('li').find((l) => digits(l.querySelector('.sh-num')?.textContent ?? '') === String(n))
 const listen = async (n) => { await go('#/2/reciter/qdc-husary', 3500); sound = null; row(n)?.querySelector('.sh-item')?.click(); return until(() => sound && sound.currentTime > 1, 30) }
 const place = async (i) => { if (location.hash !== '#/2') await go('#/2', 2500); all('.hs-toggle button')[i].click() }
 /** The recitation is put where the app connects its microphone (offline.js says why). */
@@ -64,9 +66,11 @@ const SCENES = [
     return say('END')
   }
   if (!(await (await caches.open('test-voice')).match('/voice-112'))) {
-    await listen(112)
-    await (await caches.open('test-voice')).put('/voice-112', new Response(await (await fetch(sound.currentSrc)).arrayBuffer()))
-    sound.pause()
+    if (!(await listen(112))) say('FAIL the recitation for the microphone did not play', all('.sh-num').length, 'rows')
+    else {
+      await (await caches.open('test-voice')).put('/voice-112', new Response(await (await fetch(sound.currentSrc)).arrayBuffer()))
+      sound.pause()
+    }
   }
   for (const [name, reach, before, act, after = 0] of SCENES) {
     // One screen that fails does not take the others with it.
