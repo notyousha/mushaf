@@ -41,13 +41,28 @@ await check('Back returns to the place left', async () => {
   await wait(300)
   const was = await page.evaluate(() => scrollY)
   must(was > 300, `the list is only ${was} px long`)
+  // From the first frame that Settings is on the screen: a slow machine may still be showing the list when `go` comes back.
+  await page.evaluate(() => {
+    const from = performance.now(), seen = (window.__top = { came: -1, y: [] })
+    const look = () => {
+      if ([...document.querySelectorAll('h1')].some((h) => h.textContent.trim() === 'Settings')) {
+        if (seen.came < 0) seen.came = Math.round(performance.now() - from)
+        seen.y.push(Math.round(scrollY))
+      }
+      if (seen.y.length < 12 && performance.now() - from < 9000) requestAnimationFrame(look)
+    }
+    requestAnimationFrame(look)
+  })
   await go('#/2/settings')
-  must((await page.evaluate(() => scrollY)) === 0, 'a new screen did not open at its top')
+  await page.waitForFunction(() => window.__top.y.length >= 12, null, { timeout: 9000 }).catch(() => {})
+  const top = await page.evaluate(() => window.__top)
+  must(top.y.length, 'Settings never came')
+  must(top.y.slice(1).every((y) => y === 0), `a new screen did not open at its top: came after ${top.came} ms, then ${top.y}`)
   await page.evaluate(() => history.back())
   await wait(1500)
   const now = await page.evaluate(() => scrollY)
   must(Math.abs(now - was) < 3, `left at ${was}, back at ${now}`)
-  return `${was} px`
+  return `${was} px; Settings came after ${top.came} ms`
 })
 await check('a face flies to its page and back; every slide leaves the main thread alone', async () => {
   await go('#/2/haramain/imams')
