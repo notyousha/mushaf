@@ -3,10 +3,6 @@ name: Ink
 # Is every word of a page painted, each time it is opened, in the app on an iPad and an iPhone? (scripts/iphone/ink.py)
 on:
   workflow_dispatch:
-    inputs:
-      app:
-        description: A run of "iPhone taps" on macos-15-intel whose app is used
-        default: '51812675626'
   push:
     branches: [fixes-25dec]
     paths: ['.github/workflows/ink.yml', 'scripts/iphone/ink.py']
@@ -26,15 +22,16 @@ jobs:
         with: { name: ink-web, path: dist.tar, retention-days: 2 }
   ink:
     needs: web
-    runs-on: macos-15-intel
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 45
     permissions: { actions: read, contents: read }
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { on: ipad, device: 'iPad Pro 13', pages: '50 3 255' }
-          - { on: iphone, device: 'iPhone 17', pages: '50 3 255' }
+          # The same iPad on both kinds of Mac, each with the app a run of "iPhone taps" built there.
+          - { mac: macos-15-intel, device: 'iPad Pro 13', app: '51812675626' }
+          - { mac: macos-26, device: 'iPad Pro 13', app: '51819675155' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -42,7 +39,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: taps-app
-          run-id: ${{ inputs.app || '51812675626' }}
+          run-id: ${{ matrix.app }}
           github-token: ${{ github.token }}
       - name: Open and look
         env:
@@ -63,15 +60,21 @@ jobs:
             xcrun simctl terminate "$U" com.almauiza.quran
           done
           unset SIMCTL_CHILD_START_JS
-          for n in $(seq 1 12); do
-            for p in ${{ matrix.pages }}; do
-              SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/#/2/mushaf/$p" xcrun simctl launch "$U" com.almauiza.quran >/dev/null
-              sleep 14
-              xcrun simctl io "$U" screenshot --type=jpeg "sim/$p-$n.jpg" >/dev/null 2>&1
+          css() { echo "document.head.insertAdjacentHTML('beforeend','<style>$1</style>')"; }
+          for how in plain again flat palette; do
+            case $how in
+              flat) JS=$(css '.qf-w{transition:none!important}.qf-w::before,.qf-w::after{display:none!important}') ;;
+              palette) JS=$(css '.qf-w,.qf-line{font-palette:normal!important}') ;;
+              *) JS='1' ;;
+            esac
+            for p in 50 255 293; do
+              SIMCTL_CHILD_START_JS="$JS" SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/#/2/mushaf/$p" xcrun simctl launch "$U" com.almauiza.quran >/dev/null
+              sleep 22
+              xcrun simctl io "$U" screenshot --type=jpeg "sim/$p-$how.jpg" >/dev/null 2>&1
               xcrun simctl terminate "$U" com.almauiza.quran
             done
           done
           python3 scripts/iphone/ink.py sim
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'ink-${{ matrix.on }}', path: sim/, retention-days: 7 }
+        with: { name: 'ink-${{ matrix.mac }}', path: sim/, retention-days: 7 }
