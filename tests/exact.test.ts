@@ -7,7 +7,7 @@ const table = () => {
   const b = new ArrayBuffer(12 + 6)
   new Uint32Array(b, 0, 3).set([500, 40, 48000])
   new Uint16Array(b, 12).set([1000, 3000, 2000])
-  return readTable(b)
+  return { ...readTable(b), open: 'https://x.test/b/1.mp3' }
 }
 
 describe('seeking in a recording of varying bitrate', () => {

@@ -6,6 +6,14 @@ import { PAGES, printFonts, printPage } from './qf'
 /** When every page's words were last fetched: they may be kept a week, so they are fetched again well before. */
 const WHEN = lsKey('v2-print-words')
 const THREE_DAYS = 3 * 86400e3
+/** A round of the words cut short: when it began, and the first page still to come. */
+const ROUND = lsKey('v2-print-round')
+export function wordsLeft(said: string | null, now: number) {
+  const [began, page] = (said ?? '').split(' ').map(Number)
+  return page >= 1 && page <= PAGES.v4 + 1 && now - began < THREE_DAYS ? { began, page } : { began: now, page: 1 }
+}
+/** Files fetched side by side. Four took more than a minute with the app open, and few visits last that long. */
+const LANES = 12
 /** The service worker's name for the fonts (cn() in vite.config.ts). */
 const FONTS = NS === 'mushaf' ? 'qf-fonts' : `${NS}-qf-fonts`
 const WORDS = NS === 'mushaf' ? 'qf-week' : `${NS}-qf-week`
@@ -43,7 +51,7 @@ export function usePrintWhole() {
 }
 
 /**
- * Brings the whole King Fahd mushaf to the phone behind the app, about 45 MB once, four files at a time: the service
+ * Brings the whole King Fahd mushaf to the phone behind the app, about 45 MB once: the service
  * worker keeps what passes through it. What is left is tried again a minute later, and at the next launch.
  */
 export function useKeepPrint() {
@@ -55,14 +63,27 @@ export function useKeepPrint() {
       if (!r.ok) throw new Error(`${r.status}`)
       return r
     }
-    const each = async <T,>(list: T[], one: (x: T) => Promise<unknown>) => {
+    const each = async <T,>(list: T[], one: (x: T) => Promise<unknown>, upTo?: (n: number) => void) => {
       let i = 0
+      let whole = 0
+      const got = new Set<number>()
       let missed = 0
       // One file lost must not end the rest; many in a row, and there is no connection.
       const lane = async () => {
-        while (live && navigator.onLine && missed < 8 && i < list.length) await one(list[i++]).catch(() => void missed++)
+        while (live && navigator.onLine && missed < 8 && i < list.length) {
+          const k = i++
+          try {
+            await one(list[k])
+            got.add(k)
+            const was = whole
+            while (got.delete(whole)) whole++
+            if (whole > was) upTo?.(whole)
+          } catch {
+            missed++
+          }
+        }
       }
-      await Promise.all([lane(), lane(), lane(), lane()])
+      await Promise.all(Array.from({ length: LANES }, lane))
       return live && i >= list.length && !missed
     }
     let busy = false
@@ -74,10 +95,21 @@ export function useKeepPrint() {
       try {
         // The words first: they are small, and a font without them draws nothing.
         if (!(Date.now() - Number(localStorage.getItem(WHEN) ?? 0) < THREE_DAYS)) {
-          all = await each(Array.from({ length: PAGES.v4 }, (_, i) => i + 1), async (n) => {
-            for (let at: number | null = 1; at; ) at = ((await (await get(printPage(n, at))).json()) as { pagination: { next_page: number | null } }).pagination.next_page
-          })
-          if (all) lsPut(WHEN, String(Date.now()))
+          const from = wordsLeft(localStorage.getItem(ROUND), Date.now())
+          const began = from.began
+          all = await each(
+            Array.from({ length: PAGES.v4 - from.page + 1 }, (_, i) => from.page + i),
+            async (n) => {
+              for (let at: number | null = 1; at; ) at = ((await (await get(printPage(n, at))).json()) as { pagination: { next_page: number | null } }).pagination.next_page
+            },
+            // Closed half way, the next launch goes on from here: every page up to it has come.
+            (got) => lsPut(ROUND, `${began} ${from.page + got}`),
+          )
+          // Dated from its first page, which is the oldest.
+          if (all) {
+            lsPut(WHEN, String(began))
+            localStorage.removeItem(ROUND)
+          }
         }
         const list = await missing()
         if (list.length) void requestPersistence()
@@ -88,7 +120,7 @@ export function useKeepPrint() {
       busy = false
       if (!all && live) timer = window.setTimeout(go, 60000)
     }
-    timer = window.setTimeout(go, 6000)
+    timer = window.setTimeout(go, 2500)
     addEventListener('online', go)
     // The very first launch: the worker that keeps them takes over only once it is installed.
     navigator.serviceWorker?.addEventListener('controllerchange', go)

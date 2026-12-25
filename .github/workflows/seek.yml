@@ -22,4 +22,7 @@ jobs:
       - id: name
         run: echo "n=$(echo '${{ matrix.part }}' | tr ' ' -)" >> $GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
-        with: { name: 'seek-${{ matrix.who }}-${{ steps.name.outputs.n }}', path: public/seek/${{ matrix.who }}, if-no-files-found: ignore }
+        with:
+          name: seek-${{ matrix.who }}-${{ steps.name.outputs.n }}
+          path: public/seek/${{ matrix.who }}
+          if-no-files-found: ignore

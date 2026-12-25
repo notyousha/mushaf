@@ -209,6 +209,12 @@ export default defineConfig({
         ],
         runtimeCaching: [
           {
+            // Seek tables (src/player/exact.ts): one is fetched with each surah saved.
+            urlPattern: /\/seek\/[\w-]+\/\d+\.bin$/,
+            handler: 'CacheFirst',
+            options: { cacheName: cn('seek'), expiration: { maxEntries: 700 }, cacheableResponse: { statuses: [200] } },
+          },
+          {
             // The printed pages' own fonts: kept for good, as the Quran Foundation's terms allow whoever holds a Developer
             // Console account (the owner does, since 24 December 2026) and credits them.
             urlPattern: /^https:\/\/verses\.quran\.foundation\/fonts\/quran\//,

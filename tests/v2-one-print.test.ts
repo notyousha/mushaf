@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { NS, lsKey } from '../src/storage/ns'
-import { printWhole } from '../src/v2/keepPrint'
+import { printWhole, wordsLeft } from '../src/v2/keepPrint'
 import { printFonts, printPage } from '../src/v2/qf'
 
 const cacheOf = (fonts: string[], words: string[]) => ({
@@ -24,4 +24,11 @@ it('is not whole once the words may no longer be kept', async () => {
   at(8)
   vi.stubGlobal('caches', cacheOf(printFonts(), words))
   expect(await printWhole()).toBe(false)
+})
+
+it('goes on with the words from the page it had come to, for three days', () => {
+  const now = 10 * 86400e3
+  expect(wordsLeft(`${now - 3600e3} 240`, now)).toEqual({ began: now - 3600e3, page: 240 })
+  expect(wordsLeft(`${now - 4 * 86400e3} 240`, now)).toEqual({ began: now, page: 1 })
+  expect(wordsLeft(null, now)).toEqual({ began: now, page: 1 })
 })
