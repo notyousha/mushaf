@@ -216,7 +216,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
   const [said, setSaid] = useState<{ surah: number; page: number } | null>(null)
   useEffect(() => {
     let live = true
-    const [surah, key] = [now.view.surah, `${now.view.surah}:${cur}`]
+    const [surah, key] = [now.view.surah, `${now.view.surah}:${cur}:1`]
     if (cur)
       void pageForKey(key)
         .then((p) => (p ? qfPageOf('v4', key, p) : p))

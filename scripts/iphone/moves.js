@@ -61,7 +61,7 @@ addEventListener('error', (e) => say('ERROR', e.message))
   await wait(5000)
   say(location.hash === to ? 'ok' : 'FAIL', 'and it stays there:', location.hash)
   // Away from the recitation: the way back to it stands clear of the bar.
-  await go('#/2/mushaf/300', 4000)
+  for (let i = 0; i < 2; i++) (dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })), await wait(2000))
   const [pill, foot] = [$('.rd-toast'), $('.rd-tools')].map((e) => e?.getBoundingClientRect())
   say(pill && foot && foot.top - pill.bottom >= 8 ? 'ok' : 'FAIL', 'the way back to the recitation, above the bar by', pill && foot && foot.top - pill.bottom)
   say(/user-scalable=no/.test($('meta[name=viewport]').content) ? 'ok' : 'FAIL', 'the system does not zoom the app')
