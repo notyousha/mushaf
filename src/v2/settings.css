@@ -20,7 +20,8 @@
   gap: 14px;
 }
 .st-select {
-  max-width: 46vw;
+  /* Of its row as well: beside a rail 46vw ran past the card. */
+  max-width: min(46vw, 55%);
   height: 44px;
   padding-block: 0;
   padding-inline: 14px 34px;
@@ -241,5 +242,11 @@ button.st-go {
   .st-row .sh-seg2 button {
     padding: 0 4px;
     font-size: 14px;
+  }
+}
+@media (max-width: 300px) {
+  .st-row .sh-seg2 button {
+    padding: 0 2px;
+    font-size: 12px;
   }
 }

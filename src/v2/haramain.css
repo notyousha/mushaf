@@ -793,7 +793,8 @@ a:hover > .hr-arch img {
   top: 0;
   left: 50%;
   z-index: -2;
-  width: calc(100vw / var(--zoom, 1));
+  /* And beyond both: beside a rail its middle is not the screen's, and its edge showed. */
+  width: calc(140vw / var(--zoom, 1));
   height: min(620px, 80vh);
   translate: -50% 0;
   mask-image: linear-gradient(transparent, #000 120px);
@@ -1902,6 +1903,11 @@ html[dir='rtl'] .hs-latest img {
   }
   .rg-year {
     grid-area: 1 / 2 / 4;
+    container-type: inline-size;
+  }
+  /* By its own column, not the screen: beside the rail of an open iPhone Duo the year lost its last figure. */
+  .rg-num {
+    font-size: clamp(3rem, 40cqi, 7.5rem);
   }
 }
 
@@ -1939,6 +1945,16 @@ html[dir='rtl'] .hs-latest img {
   .hs-toggle > button {
     padding: 0 9px;
     font-size: 0.875rem;
+  }
+}
+/* A folding phone's small screen gives some of its width to the rail. */
+@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-width: 480px) {
+  .hs-toggle {
+    max-width: 100%;
+  }
+  .hs-toggle > button {
+    padding: 0 7px;
+    font-size: 0.8125rem;
   }
 }
 @media (max-width: 340px) {
