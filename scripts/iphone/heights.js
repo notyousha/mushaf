@@ -24,6 +24,12 @@ addEventListener('error', (e) => say('ERROR', e.message))
   same('the switch on Home, its four places', tops)
   all('.hs-toggle button')[2].click()
   await wait(1500)
+  // Madinah's year slider is Madinah's green, for Apple's slider too: that one reads accent-color.
+  const slider = $('.rg .gr')
+  const [r, g, b] = (slider ? getComputedStyle(slider).accentColor : '').match(/[\d.]+/g)?.map(Number) ?? []
+  say(g > r && g > b ? 'ok' : 'FAIL', "Madinah's year slider is green", r, g, b)
+  slider?.scrollIntoView({ block: 'center' })
+  await wait(3000)
   $('button.hs-hear')?.click()
   await wait(4000)
   say('drawn by Apple on Home', all('[data-native]').length)
