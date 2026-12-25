@@ -1,0 +1,41 @@
+name: Connected pictures
+
+# The store's connected pictures (scripts/panels): one 3D scene, cut into eight, from the bare screens of the last
+# "Store pictures" run. Nothing is uploaded to a store.
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild]
+    paths: ['scripts/panels/**', '.github/workflows/panels.yml']
+
+concurrency:
+  group: panels
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: { contents: read, actions: read }
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, ar]
+        kind: ['', play]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for r in $(gh run list -w store-shots.yml -b rebuild -L 12 --json databaseId --jq '.[].databaseId'); do
+            gh run download $r -n store-${{ matrix.lang }}raw -D panels/raw/${{ matrix.lang }} && break
+          done
+          ls panels/raw/${{ matrix.lang }}
+      - run: mkdir -p /tmp/x && cd /tmp/x && npm init -y >/dev/null && npm i three@0.180.0 playwright@1.66.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null && ln -s /tmp/x/node_modules $GITHUB_WORKSPACE/node_modules
+      - run: pip install --quiet numpy pillow
+      - run: node scripts/panels/render.mjs ${{ matrix.lang }} ${{ matrix.kind }}
+      - run: python scripts/panels/glass.py ${{ matrix.lang }} ${{ matrix.kind }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'panels-${{ matrix.lang }}${{ matrix.kind }}', path: panels/out/, retention-days: 30 }
