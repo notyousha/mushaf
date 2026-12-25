@@ -84,6 +84,9 @@ jobs:
       # The surah and the page in the bar, after a swipe (scripts/title.mjs)
       - if: always() && matrix.phone == 'iphone'
         run: node scripts/title.mjs
+      # Nothing to scroll to under the last ayah (scripts/end.mjs)
+      - if: always() && matrix.phone == 'max'
+        run: node scripts/end.mjs
       # Reading, Translation and Words, one after another (scripts/switch.mjs)
       - if: always() && matrix.phone == 'iphone'
         run: node scripts/switch.mjs
