@@ -20,7 +20,13 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-26
+    # GitHub drops jobs when its Apple-chip Macs run short (24 December): three kinds are asked, any one is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-26, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -67,7 +73,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AlMauiza-ipa
+          name: AlMauiza-ipa-${{ matrix.on }}
           path: ios/AlMauiza.ipa
           if-no-files-found: error
 
