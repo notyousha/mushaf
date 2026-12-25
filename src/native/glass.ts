@@ -95,8 +95,11 @@ export function pieceOf(el: HTMLElement, left = 0): Piece {
 const PANEL = '.sh-sheet, .rd-card2, .rd-pick'
 
 /** Null: the web draws this one. 'away': nobody does for now; were the web's own shown meanwhile, it would flash. */
-function islandOf(el: HTMLElement): Island | 'away' | null {
+export function islandOf(el: HTMLElement): Island | 'away' | null {
   if (el.closest(PANEL)) return null
+  // The welcome covers everything. Said outright: while light turns to dark the hit test below finds only the root,
+  // and Home's bars stood over the welcome.
+  if (!el.closest('.hi') && document.querySelector('.hi')) return 'away'
   const b = el.getBoundingClientRect()
   if (b.width < 20 || b.height < 8 || b.bottom < -2 * innerHeight || b.top > 3 * innerHeight) return null
   const cs = getComputedStyle(el)

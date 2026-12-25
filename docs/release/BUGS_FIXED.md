@@ -68,3 +68,4 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | Opening a page flashed the large ayahs for one frame before the print | iphone.yml bars film, frames 628 to 632 |
 | Makkah, Madinah, Studio: the whole screen faded at each change, and the iPhone's pill with it | owner's picture, 24 December; ios.yml picture 'switch' |
 | Madinah's year slider was gold on the iPhone | owner's picture; ios.yml picture 'madinah' |
+| Choosing light or dark in the welcome showed Home's bars over it on the iPhone | owner's picture, 24 December; tests/native-glass.test.ts |
