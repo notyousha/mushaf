@@ -9,7 +9,7 @@ export type MediaHandlers = {
   play: () => void
   pause: () => void
   stop: () => void
-  seek: (seconds: number, fast?: boolean) => void
+  seek: (seconds: number) => void
 }
 
 const ms = () =>
@@ -178,10 +178,7 @@ export function registerMediaHandlers(ref: { current: MediaHandlers | null }) {
   on('seekto', (d) => {
     seen('seekto', { seekTime: d.seekTime, fastSeek: d.fastSeek === true })
     if (typeof d.seekTime !== 'number') return
-    // fastSeek is what a drag sends while the finger is still moving: the OS
-    // is asking for a cheap approximate jump, and answering every one of them
-    // precisely is what makes a scrub feel like it is fighting back.
-    ref.current?.seek(d.seekTime, d.fastSeek === true)
+    ref.current?.seek(d.seekTime)
   })
 }
 

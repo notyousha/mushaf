@@ -75,3 +75,4 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | The welcome's Al-Ikhlas had no microphone until the voice model was there, and nothing there fetched it | owner; Welcome.tsx |
 | The welcome's mushaf samples were cropped to a few lines spread apart | owner's picture; goto.css, sizes were for the reader only |
 | With no internet the Mushaf showed only large ayahs: no page, and zooming out never came back to one | owner, 24 December; offline-check 'a page never opened before' |
+| Dragging the bar on the lock screen or in Control Centre did not move the recitation | owner, 24 December; the drag used `fastSeek`, which WebKit may land short; now an exact seek |

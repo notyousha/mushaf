@@ -859,7 +859,7 @@ export default function App() {
       // The flag matters: it is how the system says the finger is still down,
       // and it is what lets the browser land on a keyframe instead of
       // decoding to an exact offset in a two-hour file.
-      seek: (sec, fast) => engine.current!.seek(sec, fast),
+      seek: (sec) => engine.current!.seek(sec),
       step: (dir) => {
         const el = engine.current!.el
         const starts = current !== null ? ayahStartsFor(reciterId, current) : null

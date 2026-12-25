@@ -478,7 +478,7 @@ function ShellInner() {
       play: () => goOn(),
       pause: () => e.pause(),
       stop: () => e.pause(),
-      seek: (sec, fast) => e.seek(sec, fast),
+      seek: (sec) => e.seek(sec),
     }
     e.onError = setError
     engine.current = e

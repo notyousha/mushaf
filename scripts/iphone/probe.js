@@ -58,5 +58,18 @@ async function one(name, from, to, { clone = false, mono = false } = {}) {
   const el = new Audio(URL.createObjectURL(new Blob([wav], { type: 'audio/wav' })))
   await el.play().then(() => wait(1500), (e) => say('no recording', e.message)); el.pause()
   await one('after a recording')
+  // A drag on the lock screen: where a real recording lands when it is asked for a place, the fast way and the exact way.
+  const q = new Audio('https://server13.mp3quran.net/husr/002.mp3')
+  await q.play().catch((e) => say('seek: no recording', e.message))
+  await wait(4000)
+  for (const [way, to] of [['fast', 1800], ['exact', 1800], ['fast', 600], ['exact', 600]]) {
+    const from = q.currentTime
+    const landed = new Promise((r) => q.addEventListener('seeked', r, { once: true }))
+    if (way === 'fast') q.fastSeek(to); else q.currentTime = to
+    await Promise.race([landed, wait(10000)]); await wait(300)
+    say(`seek ${way}: from ${from.toFixed(1)} asked ${to} landed ${q.currentTime.toFixed(1)} of ${q.duration.toFixed(0)}`)
+    q.currentTime = 1200; await wait(3000)
+  }
+  q.pause()
   say('END')
 })()

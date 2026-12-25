@@ -565,13 +565,11 @@ export class PlayerEngine {
    * before any data arrives, so there is a true answer to report at once and
    * no reason to make the system wait for the network to confirm it.
    */
-  seek(seconds: number, fast = false) {
+  seek(seconds: number) {
     try {
-      // fastSeek lets the browser land on the nearest keyframe rather than
-      // decoding to an exact offset, which is what keeps a lock-screen drag
-      // responsive on a two-hour file.
-      if (fast && typeof this.el.fastSeek === 'function') this.el.fastSeek(seconds)
-      else this.el.currentTime = seconds
+      // Never fastSeek, though a lock-screen drag asks for it: WebKit lets that land anywhere between here and the
+      // place asked for, so the drag could spring back; and it goes past the seek tables in exact.ts.
+      this.el.currentTime = seconds
     } catch {
       /* not seekable yet */
       return
