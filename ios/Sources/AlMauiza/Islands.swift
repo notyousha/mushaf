@@ -107,52 +107,18 @@ final class IslandLayer {
 
     /// The tabs as the bar has them now, for the glass that stands in for it.
     var barLook: () -> (tabs: [(title: String, symbol: String)], chosen: Int, arabic: Bool) = { ([], 0, false) }
-    /// The same over the reader's glass on its way back, until the bar itself is there.
-    private var barNames: UIView?
-    /// The reader's glass has the bar's place: the bar may be shown beneath it.
-    var barLanded: @MainActor () -> Void = {}
-    /// The reader's glass is up, or on its way back in to the bar.
-    var barComing: Bool { hasFoot || barNames != nil }
+    /// Where the reader's bar stood as it left, and when.
+    private var footLeft: (at: CGRect, when: Date)?
+    /// Where the reader's bar stands, or stood a moment ago: the tab bar itself grows out of that place. A picture of it that
+    /// grew there first had to be exchanged for the bar, and the exchange was seen (owner's films, 25 December).
+    var footAt: CGRect? {
+        guard !still, barFrame != nil else { return nil }
+        if let at = around(drawn.values.map(\.island).filter(atFoot).map(\.frame)) { return at }
+        return footLeft.flatMap { Date().timeIntervalSince($0.when) < 0.4 ? $0.at : nil }
+    }
 
-    /// The way in, backwards: one glass, the widest, takes the whole of the bar's place, the others melt in to it, and only once
-    /// it stands there does the bar itself show. Two glasses over a third showed a seam, and every name twice.
-    private func growBar(from gone: [UIVisualEffectView]) {
-        guard let at = barFrame, let g = gone.max(by: { $0.bounds.width < $1.bounds.width }) else { return }
-        barNames?.removeFromSuperview()
-        let all = UIView(frame: at)
-        all.isUserInteractionEnabled = false
-        all.alpha = 0
-        overlay.addSubview(all)
-        barNames = all
-        for v in gone {
-            v.isUserInteractionEnabled = false
-            UIView.animate(withDuration: 0.12) { v.contentView.alpha = 0 }
-            guard v !== g else { continue }
-            UIView.animate(withDuration: 0.18) { v.effect = nil } completion: { _ in v.removeFromSuperview() }
-        }
-        UIView.animate(springDuration: 0.3, bounce: 0) {
-            g.bounds.size = at.size
-            g.center = CGPoint(x: at.midX, y: at.midY)
-        }
-        Task { [weak self] in
-            // The reader's own buttons go first, and by then the page has told which tab it is on.
-            try? await Task.sleep(for: .seconds(0.08))
-            for v in self?.names(at.size) ?? [] { all.addSubview(v) }
-            self?.overlay.bringSubviewToFront(all)
-            UIView.animate(withDuration: 0.14) { all.alpha = 1 }
-            try? await Task.sleep(for: .seconds(0.26))
-            if let self, self.barNames === all {
-                self.barNames = nil
-                self.barLanded()
-            }
-            UIView.animate(withDuration: 0.12) {
-                g.effect = nil
-                all.alpha = 0
-            } completion: { _ in
-                g.removeFromSuperview()
-                all.removeFromSuperview()
-            }
-        }
+    private func around(_ all: [CGRect]) -> CGRect? {
+        all.dropFirst().reduce(all.first) { $0?.union($1) }
     }
 
     private func names(_ size: CGSize) -> [UIView] {
@@ -186,8 +152,6 @@ final class IslandLayer {
 
     func holdBar(at frame: CGRect) {
         guard !still, barStandIn == nil, !drawn.values.contains(where: { atFoot($0.island) }) else { return }
-        barNames?.removeFromSuperview()
-        barNames = nil
         barFrame = frame
         let g = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
         g.cornerConfiguration = .capsule()
@@ -257,13 +221,18 @@ final class IslandLayer {
         let ids = Set(islands.map(\.id))
         let were = drawn.values.map(\.island)
         let returns = !still && barReturns()
-        var back: [UIVisualEffectView] = []
+        var left: [CGRect] = []
         for (id, d) in drawn where !ids.contains(id) {
             drawn[id] = nil
             dim[id] = nil
-            if returns, barFrame != nil, atFoot(d.island), let g = d.view as? UIVisualEffectView { back.append(g) } else { leave(d.view, d.island) }
+            if returns, atFoot(d.island) {
+                left.append(d.island.frame)
+                melt(d.view)
+            } else {
+                leave(d.view, d.island)
+            }
         }
-        growBar(from: back)
+        if let at = around(left) { footLeft = (at, Date()) }
         let held = barStandIn
         let comes = held != nil && islands.contains(where: atFoot)
         #if DEBUG
@@ -373,6 +342,15 @@ final class IslandLayer {
             g.effect = effect
             g.contentView.alpha = 1
         }
+    }
+
+    /// Gives its place to the tab bar, which comes up beneath it.
+    private func melt(_ v: UIView) {
+        v.isUserInteractionEnabled = false
+        UIView.animate(withDuration: 0.12) {
+            (v as? UIVisualEffectView)?.effect = nil
+            (v as? UIVisualEffectView)?.contentView.alpha = 0
+        } completion: { _ in v.removeFromSuperview() }
     }
 
     private func leave(_ v: UIView, _ i: Island) {
