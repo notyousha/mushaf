@@ -3,12 +3,19 @@ name: iPhone taps
 # In the app itself, in Apple's simulator: a finger on every button of every screen, with a picture after each.
 on:
   workflow_dispatch:
+    inputs:
+      device:
+        description: Any iPhone Apple's simulator knows, by its full name
+        default: ''
+      mac:
+        description: Which Mac (macos-15-intel is seldom short)
+        default: macos-15
   push:
     branches: [rebuild]
     paths: ['.github/workflows/taps.yml', 'ios/UITests/**']
 
 concurrency:
-  group: taps
+  group: taps-${{ inputs.device || 'push' }}
   cancel-in-progress: false
 
 jobs:
@@ -25,7 +32,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: taps-web, path: dist.tar, retention-days: 2 }
   app:
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     steps:
       - uses: actions/checkout@v4
       - name: Build
@@ -43,7 +50,7 @@ jobs:
         with: { name: taps-app, path: products.tar, retention-days: 2 }
   taps:
     needs: [web, app]
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 50
     strategy:
       fail-fast: false
@@ -64,12 +71,17 @@ jobs:
           TEST_RUNNER_AWAY: ${{ matrix.away }}
           TEST_RUNNER_WELCOME: ${{ matrix.welcome }}
           TEST_RUNNER_SECONDS: 2100
+          DEVICE: ${{ inputs.device }}
           TEST_RUNNER_PAST: "for (const k of ['v2-welcome','v2-hifz-beta-seen']) localStorage.setItem('mushaf-preview:'+k,'1')"
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           tar xf dist.tar && tar xf products.tar && mkdir -p site sim && mv dist site/mushaf-preview && touch sim/log.txt
           python3 scripts/iphone/serve.py &
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
+          if [ -n "$DEVICE" ]; then
+            RT=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; print([r['identifier'] for r in json.load(sys.stdin)['runtimes'] if r['isAvailable'] and 'iOS-26' in r['identifier']][-1])")
+            U=$(xcrun simctl create tapped "$DEVICE" "$RT") || { xcrun simctl list devicetypes | grep -i iphone; exit 1; }
+          fi
           bash scripts/iphone/boot.sh "$U"
           xcrun simctl ui "$U" appearance ${{ matrix.look }}
           xcrun simctl status_bar "$U" override --time 9:41
