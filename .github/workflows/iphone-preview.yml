@@ -3,15 +3,18 @@ name: iPhone preview
 # The live link in Apple's simulator of an iPhone 17 Pro Max, filmed and pictured for the App Store (scripts/iphone/preview.js).
 on:
   workflow_dispatch:
+    inputs:
+      langs: { description: 'As a JSON list', default: '["en", "ar"]' }
+      mac: { description: 'macos-15, macos-26 or macos-15-intel: each has its own queue', default: 'macos-15' }
   push:
     branches: [rebuild]
     paths: ['.github/workflows/iphone-preview.yml', 'scripts/iphone/preview.js']
 
 jobs:
   film:
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 60
-    strategy: { fail-fast: false, matrix: { lang: [en, ar] } }
+    strategy: { fail-fast: false, matrix: { lang: '${{ fromJSON(inputs.langs || ''["en", "ar"]'') }}' } }
     steps:
       - uses: actions/checkout@v4
       - name: Build
