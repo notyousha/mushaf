@@ -102,6 +102,26 @@ await check('offline: the King Fahd page itself, never opened before', async () 
     await page.screenshot({ path: `shots/offline-king-fahd-${n}.png` })
   }
 })
+// One page of it missing (the owner's recording, 24 December: 313 in King Fahd's print, 314 in the app's own, blank paper between).
+await check('offline: a page missing, and every page is in the one print, with no blank paper in a swipe', async () => {
+  await page.evaluate(async () => { const c = await caches.open('mushaf-preview-qf-fonts'); for (const r of await c.keys()) if (/\/p314\.woff2$/.test(r.url)) await c.delete(r) })
+  await open('#/2/mushaf/313')
+  await until(() => document.querySelector('.own:not(.pg-side)[data-n="313"] [data-k]') && document.querySelector('.own.pg-side[data-n="314"] [data-k]') && !document.querySelector('.rd-page .qf'), 15000)
+  await page.waitForTimeout(500)
+  const b = await page.locator('.rd-page').boundingBox()
+  const y = b.y + b.height / 2
+  await page.mouse.move(b.x + 60, y)
+  await page.mouse.down()
+  await page.mouse.move(b.x + 60 + b.width * 0.55, y, { steps: 12 })
+  const mid = await page.evaluate(() => { const e = document.querySelector('.own[data-n="314"]'); const r = e.getBoundingClientRect(); return { seen: getComputedStyle(e).visibility, right: Math.round(r.right), words: e.querySelectorAll('[data-k]').length } })
+  await page.screenshot({ path: 'shots/offline-swipe.png' })
+  await page.mouse.up()
+  must(mid.seen === 'visible' && mid.right > b.width * 0.4 && mid.words > 60, `blank paper: ${JSON.stringify(mid)}`)
+  await until(() => /314/.test(location.hash) && document.querySelector('.own:not(.pg-side)[data-n="314"] [data-k]') && !document.querySelector('.rd-page .qf'), 5000)
+  await page.waitForTimeout(600)
+  const at = await page.evaluate(() => Math.round(document.querySelector('.own:not(.pg-side)').getBoundingClientRect().left - document.querySelector('.rd-page').getBoundingClientRect().left))
+  must(Math.abs(at) < 20, `the page stands ${at} px off`)
+})
 // And with nothing kept, the app's own print.
 await page.evaluate(async () => { for (const k of await caches.keys()) if (/qf-(fonts|week)$/.test(k)) await caches.delete(k) })
 await (await ctx.newCDPSession(page)).send('Network.clearBrowserCache')
@@ -118,8 +138,8 @@ await check('offline: a page never opened before', async () => {
   await page.screenshot({ path: 'shots/offline-page.png' })
   // As a page of the mushaf, whole on the screen, not as large ayahs to scroll.
   const own = await page.evaluate(() => {
-    const [p, r] = ['.rd-page.rd-print', '.own .rp'].map((s) => document.querySelector(s)?.getBoundingClientRect())
-    return { lines: document.querySelectorAll('.own [data-line]').length, fits: !!p && !!r && r.height <= p.height + 1 && r.height > p.height * 0.6 && [...document.querySelectorAll('.own [data-k]')].every((w) => { const b = w.getBoundingClientRect(); return b.left >= p.left + 6 && b.right <= p.right - 6 }) }
+    const [p, r] = ['.rd-page.rd-print', '.own:not(.pg-side) .rp'].map((s) => document.querySelector(s)?.getBoundingClientRect())
+    return { lines: document.querySelectorAll('.own:not(.pg-side) [data-line]').length, fits: !!p && !!r && r.height <= p.height + 1 && r.height > p.height * 0.6 && [...document.querySelectorAll('.own:not(.pg-side) [data-k]')].every((w) => { const b = w.getBoundingClientRect(); return b.left >= p.left + 6 && b.right <= p.right - 6 }) }
   })
   if (own.lines !== 15 || !own.fits) throw new Error(`the page is not whole: ${JSON.stringify(own)}`)
   await page.keyboard.press('ArrowLeft')
