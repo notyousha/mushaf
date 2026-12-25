@@ -104,7 +104,7 @@ const PEOPLE = {
       await tap(/^Read the Quran$/); await page.screenshot({ path: 'personas/welcome-3.png' }); await tap(/^Continue$/)
       await sees(/Recite Surah Al-Ikhlas/); await wait(1500); await page.screenshot({ path: 'personas/welcome-4.png' }); await tap(/^(Skip for now|Continue)$/)
       await sees(/Travel through decades/); await wait(3200); await page.screenshot({ path: 'personas/welcome-5.png' }); await tap(/^Continue$/)
-      await sees(/A gift for the Ummah/); await page.screenshot({ path: 'personas/welcome-6.png' }); await tap(/^Enter Al Mau/); await wait(1500); at(/mushaf\/1/)
+      await sees(/A gift for the Ummah/); await page.screenshot({ path: 'personas/welcome-6.png' }); await tap(/^Enter Al Mau/); for (let i = 0; i < 12 && !/mushaf\/1/.test(page.url()); i++) await wait(1000); at(/mushaf\/1/)
     })
     await errand('open the app and read what it is', async () => { await tap(/^Home$/); await sees(/Read, Recite and/) })
     await errand('find Surah Al-Kahf', async () => { await tap(/^Mushaf/); await toSurah('kahf', /Kahf/); at(/mushaf\/29[34]/) })
@@ -173,14 +173,14 @@ const PEOPLE = {
   },
   async access() {
     await enter({ reducedMotion: 'reduce', forcedColors: 'none', contrast: 'more' })
-    const stops = async (n) => { const out = []; for (let i = 0; i < n; i++) { await page.keyboard.press('Tab'); out.push(await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const r = e.getBoundingClientRect(); return { name: (e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || '').trim().slice(0, 40), ring: getComputedStyle(e).outlineStyle !== 'none' || getComputedStyle(e).boxShadow !== 'none', seen: r.width > 0 && r.height > 0 } })) } return out.filter(Boolean) }
+    const stops = async (n) => { const out = []; for (let i = 0; i < n; i++) { await page.keyboard.press('Tab'); out.push(await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const r = e.getBoundingClientRect(); return { html: e.outerHTML.slice(0, 160), name: (e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || '').trim().slice(0, 40), ring: getComputedStyle(e).outlineStyle !== 'none' || getComputedStyle(e).boxShadow !== 'none', seen: r.width > 0 && r.height > 0 } })) } return out.filter(Boolean) }
     for (const [where, how] of [['Home', null], ['Listen', /^Listen/], ['Me', /^Me/]])
       await errand(`go round ${where} by keyboard: every stop has a name and a ring`, async () => {
         if (how) await tap(how)
         const s = await stops(18)
         const bad = s.filter((x) => !x.name || !x.ring || !x.seen)
         if (s.length < 5) throw new Error(`only ${s.length} stops`)
-        if (bad.length) throw new Error(bad.slice(0, 4).map((x) => `${x.name || 'no name'}${x.ring ? '' : ' (no ring)'}${x.seen ? '' : ' (not in view)'}`).join(' | '))
+        if (bad.length) throw new Error(bad.slice(0, 4).map((x) => `${x.name || `no name: ${x.html}`}${x.ring ? '' : ' (no ring)'}${x.seen ? '' : ' (not in view)'}`).join(' | '))
       })
     await errand('open a page by keyboard and turn it', async () => { await tap(/^Mushaf/); const a = page.url(); await page.keyboard.press('ArrowLeft'); await wait(1200); if (page.url() === a) throw new Error('the page did not turn') })
     await errand('open the settings of the page and leave them with Escape', async () => { await tap(/Reading settings/); await sees(/Theme/); await page.keyboard.press('Escape'); await wait(800); if (await page.getByRole('dialog').filter({ visible: true }).count()) throw new Error('still open') })
