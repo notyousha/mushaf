@@ -1,0 +1,33 @@
+name: Wide pictures
+
+# Connected pictures for foldables, tablets and laptops, and some moments of the film (scripts/panels/wide.js), from the
+# bare screens of the last "Store pictures" run. Nothing is uploaded to a store.
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild]
+    paths: ['scripts/panels/*wide*', 'scripts/panels/parts.js', 'scripts/panels/glass.py', '.github/workflows/wide.yml']
+
+concurrency:
+  group: wide
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: { contents: read, actions: read }
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, ar]
+        set: [tablet, desk, fold, film]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/panels
+        with: { lang: '${{ matrix.lang }}', kinds: "raw ${{ matrix.set }}", token: '${{ github.token }}' }
+      - run: node scripts/panels/render-wide.mjs ${{ matrix.lang }} ${{ matrix.set }} ${{ matrix.set == 'film' && 'at 1,2.6,5,6.9,8.5,12,16,19.5,20.4,23,27,30.5' || '' }}
+      - run: python scripts/panels/wide.py ${{ matrix.lang }} ${{ matrix.set }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'wide-${{ matrix.lang }}-${{ matrix.set }}', path: panels/out/, retention-days: 30 }

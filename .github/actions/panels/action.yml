@@ -1,0 +1,24 @@
+name: What the drawn pictures need
+description: The bare screens of the last Store pictures run that has them, three.js, a browser, numpy.
+inputs:
+  lang: { required: true, description: en or ar }
+  kinds: { required: true, description: "raw, fold, tablet, desk, film: any, with spaces" }
+  token: { required: true, description: to read the runs }
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with: { node-version: 22 }
+    - shell: bash
+      env: { GH_TOKEN: '${{ inputs.token }}' }
+      run: |
+        runs=$(gh run list -w store-shots.yml -b rebuild -L 12 --json databaseId --jq '.[].databaseId')
+        for k in ${{ inputs.kinds }}; do
+          for r in $runs; do gh run download $r -n "store-${{ inputs.lang }}$k" -D panels/raw 2>/dev/null && { echo "$k from $r"; break; }; done
+        done
+        ls panels/raw/${{ inputs.lang }}
+    - shell: bash
+      run: |
+        mkdir -p /tmp/x && cd /tmp/x && npm init -y >/dev/null && npm i three@0.180.0 playwright@1.66.1 >/dev/null
+        npx playwright install --with-deps chromium >/dev/null && ln -s /tmp/x/node_modules $GITHUB_WORKSPACE/node_modules
+        pip install --quiet numpy pillow
