@@ -15,7 +15,18 @@ for (const [phone, width, height, top, foot] of [['iphone', 393, 852, 59, 34], [
   for (const [day, date] of [['friday', '2026-12-25T15:00:00Z'], ['thursday', '2026-12-24T15:00:00Z']]) {
     const ctx = await browser.newContext({ storageState: settled, viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, colorScheme: 'dark' })
     const page = await ctx.newPage()
-    await page.clock.setFixedTime(new Date(date))
+    // The day moved, the clock still running.
+    await page.addInitScript((by) => {
+      const D = Date
+      globalThis.Date = class extends D {
+        constructor(...x) {
+          x.length ? super(...x) : super(D.now() + by)
+        }
+        static now() {
+          return D.now() + by
+        }
+      }
+    }, new Date(date) - Date.now())
     const cdp = await ctx.newCDPSession(page)
     const room = (bottom) => cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom } })
     const stands = async (bottom) => {
@@ -25,9 +36,15 @@ for (const [phone, width, height, top, foot] of [['iphone', 393, 852, 59, 34], [
     }
     await room(foot)
     await page.goto('http://localhost:4174/mushaf-preview/#/2')
+    await wait(2500)
     for (const place of ['makkah', 'madinah']) {
       await page.evaluate((p) => (location.hash = '#/2/library/' + p), place)
-      await page.waitForSelector('.hs-toggle')
+      if (!(await page.waitForSelector('.hs-toggle', { timeout: 15000 }).catch(() => null))) {
+        bad++
+        await page.screenshot({ path: `shots/${phone}-${day}-${place}-none.png` })
+        console.log('WRONG', phone, day, place, 'no switch', await page.evaluate(() => location.hash + ' ' + document.body.innerText.slice(0, 80)))
+        continue
+      }
       await wait(5000)
       // The phone's own, with the tab bar, and with the playing bar over it.
       const at = [await stands(Math.max(foot, 34)), await stands(83), await stands(137)]
