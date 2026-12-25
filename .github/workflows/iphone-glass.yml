@@ -40,6 +40,14 @@ jobs:
             sleep 1
           done
           grep SAY sim/glass.txt || echo "SAY nothing at all"
+          xcrun simctl terminate "$U" com.almauiza.quran
+          SIMCTL_CHILD_START_URL="https://notyousha.github.io/mushaf-preview/#/2/live/makkah" SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/glass.js)}" xcrun simctl launch --stdout="$PWD/sim/cold.txt" "$U" com.almauiza.quran
+          for i in $(seq 1 60); do
+            xcrun simctl io "$U" screenshot --type=jpeg sim/cold-$(printf %03d $i).jpg >/dev/null 2>&1
+            grep -q "glass END" sim/cold.txt && break
+            sleep 1
+          done
+          grep SAY sim/cold.txt || echo "SAY nothing at all"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'glass-${{ matrix.on }}', path: sim/, retention-days: 14 }
