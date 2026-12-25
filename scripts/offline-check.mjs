@@ -106,7 +106,7 @@ await check('offline: the King Fahd page itself, never opened before', async () 
 await page.evaluate(async () => { for (const k of await caches.keys()) if (/qf-(fonts|week)$/.test(k)) await caches.delete(k) })
 await (await ctx.newCDPSession(page)).send('Network.clearBrowserCache')
 await check('offline: a page never opened before', async () => {
-  await open('#/2/mushaf/345')
+  await open('#/2/mushaf/400')
   await until(() => document.querySelectorAll('.rd-page [data-k]').length > 60, 25000)
   await page.screenshot({ path: 'shots/offline-page.png' })
   // As a page of the mushaf, whole on the screen, not as large ayahs to scroll.
@@ -116,9 +116,9 @@ await check('offline: a page never opened before', async () => {
   })
   if (own.lines !== 15 || !own.fits) throw new Error(`the page is not whole: ${JSON.stringify(own)}`)
   await page.keyboard.press('ArrowLeft')
-  await until(() => document.querySelector('.own [data-k]') && /346/.test(location.hash), 5000)
+  await until(() => document.querySelector('.own [data-k]') && /401/.test(location.hash), 5000)
   await page.keyboard.press('ArrowRight')
-  await until(() => document.querySelector('.own [data-k]') && /345/.test(location.hash), 5000)
+  await until(() => document.querySelector('.own [data-k]') && /400/.test(location.hash), 5000)
   return `${await page.locator('.rd-page [data-k]').count()} words`
 })
 await check('offline: its translation', async () => {
