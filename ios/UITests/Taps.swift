@@ -33,14 +33,16 @@ final class Taps: XCTestCase {
         Thread.sleep(forTimeInterval: 20)
         for route in routes.split(separator: " ").map(String.init) {
             let short = route.replacingOccurrences(of: "/", with: "_")
-            for way in ["home", "safari"] {
+            for way in ["staying", "home", "safari"] {
                 app.terminate()
                 app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": env["PAST"] ?? ""]
                 app.launch()
                 Thread.sleep(forTimeInterval: 14)
-                if way == "home" { XCUIDevice.shared.press(.home) } else { safari.launch() }
-                Thread.sleep(forTimeInterval: 6)
-                app.activate()
+                if way != "staying" {
+                    if way == "home" { XCUIDevice.shared.press(.home) } else { safari.launch() }
+                    Thread.sleep(forTimeInterval: 6)
+                    app.activate()
+                }
                 Thread.sleep(forTimeInterval: 2)
                 picture("away\(short)-\(way)-0")
                 let me = follows("Me", "Your progress")
@@ -48,6 +50,8 @@ final class Taps: XCTestCase {
                 let listen = follows("Listen", "Listen")
                 picture("away\(short)-\(way)-2")
                 print("TAP \(me && listen ? "ALIVE" : "FROZEN") \(route) back from \(way): Me \(me), Listen \(listen)")
+                // taps.yml looks at what every process is doing.
+                if !(me && listen) { Thread.sleep(forTimeInterval: 50) }
             }
         }
     }

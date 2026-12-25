@@ -16,12 +16,15 @@ on:
       link:
         description: Only a link out to Safari and back
         type: boolean
+      live:
+        description: Only out of the Live page, with what the app was doing if its page stands still
+        type: boolean
   push:
     branches: [rebuild]
     paths: ['.github/workflows/taps.yml', 'ios/UITests/**']
 
 concurrency:
-  group: taps-${{ inputs.device || 'push' }}-${{ inputs.link }}-${{ inputs.pad }}-${{ inputs.mac }}
+  group: taps-${{ inputs.device || 'push' }}-${{ inputs.link }}-${{ inputs.pad }}-${{ inputs.live }}-${{ inputs.mac }}
   cancel-in-progress: false
 
 jobs:
@@ -113,12 +116,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { part: first, look: light, welcome: 1, screens: '/ /me /settings' }
-          - { part: away, look: light, welcome: 0, screens: '', away: '/ /live/makkah /library/studio /salah' }
-          - { part: reader, look: light, welcome: 0, screens: '/mushaf/50 /recite/50 /hifz/50 /mushaf/604' }
-          - { part: listen, look: dark, welcome: 0, screens: '/library/studio /library/makkah /player /surah/67 /person/sudais /search' }
-          - { part: rest, look: dark, welcome: 1, screens: '/ /mushaf/2 /salah /live/makkah /mistakes /challenge' }
+        # `live`: only out of the Live page, where an iPad's page stood still (25 December).
+        include: >-
+          ${{ fromJSON(inputs.live
+          && '[{"part": "away", "look": "light", "welcome": 0, "screens": "", "away": "/live/makkah"}]'
+          || '[{"part": "first", "look": "light", "welcome": 1, "screens": "/ /me /settings"},
+          {"part": "away", "look": "light", "welcome": 0, "screens": "", "away": "/ /live/makkah /library/studio /salah"},
+          {"part": "reader", "look": "light", "welcome": 0, "screens": "/mushaf/50 /recite/50 /hifz/50 /mushaf/604"},
+          {"part": "listen", "look": "dark", "welcome": 0, "screens": "/library/studio /library/makkah /player /surah/67 /person/sudais /search"},
+          {"part": "rest", "look": "dark", "welcome": 1, "screens": "/ /mushaf/2 /salah /live/makkah /mistakes /challenge"}]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -153,6 +159,12 @@ jobs:
           while sleep 20; do
             now=$(grep -acE '^TAP' sim/xcode.txt 2>/dev/null || true)
             if [ "$now" = "$old" ]; then n=$((n+1)); else n=0; old=$now; fi
+            f=$(grep -ac '^TAP FROZEN' sim/xcode.txt 2>/dev/null || true)
+            if [ "${f:-0}" -gt "${g:-0}" ]; then
+              g=$f
+              ps -axo pid,pcpu,comm | grep -iE "webkit|AlMauiza" | grep -v grep > "sim/frozen-$f.txt"
+              for q in $(pgrep -x AlMauiza) $(pgrep -f com.apple.WebKit | head -8); do sample $q 2 -file "sim/frozen-$f-$q.txt" >/dev/null 2>&1; done
+            fi
             if [ $n = 12 ]; then
               xcrun simctl io "$U" screenshot --type=jpeg "sim/hang-$now.jpg" >/dev/null 2>&1 &
               top -l 2 -s 5 -o cpu -n 12 -stats pid,command,cpu,time,mem > "sim/hang-$now-top.txt" 2>&1
