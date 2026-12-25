@@ -94,7 +94,7 @@ await check('offline: a page never opened before', async () => {
   // As a page of the mushaf, whole on the screen, not as large ayahs to scroll.
   const own = await page.evaluate(() => {
     const [p, r] = ['.rd-page.rd-print', '.own .rp'].map((s) => document.querySelector(s)?.getBoundingClientRect())
-    return { lines: document.querySelectorAll('.own [data-line]').length, fits: !!p && !!r && r.height <= p.height + 1 && r.height > p.height * 0.6 }
+    return { lines: document.querySelectorAll('.own [data-line]').length, fits: !!p && !!r && r.height <= p.height + 1 && r.height > p.height * 0.6 && [...document.querySelectorAll('.own [data-k]')].every((w) => { const b = w.getBoundingClientRect(); return b.left >= p.left + 6 && b.right <= p.right - 6 }) }
   })
   if (own.lines !== 15 || !own.fits) throw new Error(`the page is not whole: ${JSON.stringify(own)}`)
   await page.keyboard.press('ArrowLeft')

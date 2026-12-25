@@ -116,6 +116,8 @@
 .own {
   height: 100%;
   display: grid;
+  /* No wider than the page: a full line would push the column out over the margin. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
 }
 .own > .rp {
