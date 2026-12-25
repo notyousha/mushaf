@@ -226,6 +226,9 @@ final class IslandLayer {
         }
         if comes {
             barStandIn = nil
+            #if DEBUG
+            tell(held)
+            #endif
             // Its glass is now that of the bars themselves; its names go as their buttons come.
             if let held {
                 held.effect = nil
@@ -234,6 +237,26 @@ final class IslandLayer {
             }
         }
     }
+
+    #if DEBUG
+    /// Where the reader's bars stand on the screen once they should have landed (scripts/iphone/bar.js).
+    private func tell(_ held: UIView?) {
+        print("SAY bar came")
+        fflush(stdout)
+        Task { [weak self, weak held] in
+            try? await Task.sleep(for: .seconds(1.2))
+            guard let self else { return }
+            let bars = self.drawn.values.filter { self.atFoot($0.island) }.map { d in
+                let at = d.view.layer.presentation()?.frame ?? .null
+                let off = abs(at.minX - d.island.frame.minX) + abs(at.width - d.island.frame.width)
+                let seen = d.view as? UIVisualEffectView
+                return "off \(Int(off)) of \(Int(d.island.frame.width)) icons \(seen?.contentView.subviews.map { $0.layer.presentation()?.opacity ?? -1 } ?? [])"
+            }
+            print("SAY bar", held?.superview == nil ? "alone" : "UNDER THE STAND-IN", bars.joined(separator: " | "))
+            fflush(stdout)
+        }
+    }
+    #endif
 
     /// By centre and size, never by frame, which means nothing while the view is still moving in.
     private func place(_ v: UIView, _ i: Island) {
