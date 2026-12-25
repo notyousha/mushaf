@@ -19,9 +19,18 @@
 .st-line {
   gap: 14px;
 }
-/* At most this much of its row, not of the screen: beside a rail 46vw ran past the card. */
+/* The words keep their part of the row and the choice gives way: beside a rail it ran past the card. A grid cannot say
+   it: a long choice will not go under its own width there, and lay over the words. */
 .st-line:has(> .st-select) {
-  grid-template-columns: minmax(0, 1fr) fit-content(55%);
+  display: flex;
+}
+.st-line:has(> .st-select) > .st-label {
+  flex: 1 1 45%;
+  min-width: 45%;
+}
+.st-line > .st-select {
+  flex: 0 1 auto;
+  min-width: 0;
 }
 .st-select {
   max-width: 100%;
