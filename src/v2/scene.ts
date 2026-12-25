@@ -145,9 +145,10 @@ export type Scene = {
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
-let opened = false
+/** The heroes that have gathered already: come back to, they stand whole, as they were left. */
+const stood = new Set<Place>()
 /** The welcome is over (Welcome.tsx): Home opens as the app does, with the ribbon. */
-if (typeof addEventListener !== 'undefined') addEventListener('welcome-done', () => (opened = false))
+if (typeof addEventListener !== 'undefined') addEventListener('welcome-done', () => stood.clear())
 
 /** Puts the scene in `host` (filled, behind its content). Null where WebGL is not available, so the host shows its still picture. */
 export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null {
@@ -209,12 +210,10 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   gl.depthFunc(gl.LEQUAL)
   host.appendChild(canvas)
 
-  /** The ribbon's opening is the app's: later the mark gathers straight out of its own loose points. */
-  const again = opened && opts.world === 'mz' && !opts.still
+  const again = opts.place === 'hero' && stood.has(opts.world)
   let from: Place = opts.world
   let to: Place = opts.world
-  // Half way through a change the points are furthest apart.
-  let morph = again ? 0.5 : 1
+  let morph = 1
   let held = false
   let back = false
   let intro = opts.still || again ? 1 : 0
@@ -237,7 +236,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   }
   // The Quran opens slowly, once, when the app does.
   const opening = opts.world === 'mz' ? 5.4 : 2.8
-  if (opts.world === 'mz') opened = true
+  if (opts.place === 'hero') stood.add(opts.world)
   let time = opts.still ? 2 : 0
   let open = 0
   let day = opts.day ? 1 : 0

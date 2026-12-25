@@ -1243,6 +1243,9 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
+:is(.hs-title, .hr-ar).here {
+  animation: none !important;
+}
 @keyframes hs-in {
   from {
     opacity: 0;

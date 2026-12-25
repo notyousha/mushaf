@@ -95,6 +95,8 @@ export function useWorld(open?: City): [Stop, City, (w: Stop) => void] {
  * Everything comes from one feed and the computed prayer times; a panel with nothing real to
  * show is left out.
  */
+let cameIn = false
+
 export function Sanctuary({
   player,
   reciters,
@@ -136,6 +138,12 @@ export function Sanctuary({
     onWorld(w)
   }
   const [studioScene, setStudioScene] = useState(() => SCENES.find((s) => s.id === localStorage.getItem(SCENE_KEY)) ?? SCENES[0])
+  // Home come back to is as it was left: its headline comes in the first time, and when the place changes.
+  const calm = useRef(cameIn)
+  const placed = useRef(world)
+  if (placed.current !== world) calm.current = false
+  useEffect(() => void (cameIn = true), [])
+  const here = calm.current ? ' here' : ''
   const isMark = world === 'mz'
   const shown = world === 'st' ? studioScene.id : world
   const finished = useFinished()
@@ -197,12 +205,12 @@ export function Sanctuary({
             {isMark ? (
               <span className="hs-name" role="img" aria-label="Al Mau'iza" />
             ) : (
-              <span className="hr-ar" dir="rtl" lang="ar" key={world}>
+              <span className={`hr-ar${here}`} dir="rtl" lang="ar" key={world}>
                 {WORLD_AR[world]}
               </span>
             )}
           </div>
-          <h1 className="hs-title" key={world}>
+          <h1 className={`hs-title${here}`} key={world}>
             {isMark ? (door ? DOOR[door].title : 'Read, Recite and Memorise the Quran') : isStudio ? 'The Whole Quran, Recorded in the Studio' : `Prayer by Prayer, From ${CITY_NAME[city]}`}
           </h1>
           <div className="hs-do">
