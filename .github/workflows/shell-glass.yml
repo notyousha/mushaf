@@ -1,0 +1,19 @@
+name: Shell glass
+
+# What the iPhone app is told about its glass as screens change (scripts/shell-glass.mjs), in Safari's engine, on the preview.
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild]
+    paths: ['scripts/shell-glass.mjs', '.github/workflows/shell-glass.yml']
+
+jobs:
+  glass:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-package-lock playwright@1.66.1 && npx playwright install --with-deps webkit
+      - run: node scripts/shell-glass.mjs
