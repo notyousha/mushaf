@@ -2,7 +2,8 @@ import { lastAtOrBefore, seekFor } from '../follow'
 import { noteMode } from '../ReciteModes'
 import { HifzBeta } from '../Notes'
 import { LOOK_AROUND } from '../Cursor'
-import { Icon, RdGlass, TopPill } from '../reader/Bars'
+import { glassNow } from '../../native/glass'
+import { Icon, RdGlass, TopPill, type Where } from '../reader/Bars'
 import { Card } from '../reader/Card'
 import { Picker } from '../reader/Picker'
 import { SuraHead } from '../SuraHead'
@@ -33,7 +34,7 @@ import { Verses, versesOf } from '../Verses'
 import { TranslationView } from '../TranslationView'
 import { TafsirSheet } from '../TafsirSheet'
 import { meaningOf } from '../offline'
-import { juzOfPage } from '../../mushaf/divisions'
+import { juzOfPage, surahOfPage } from '../../mushaf/divisions'
 import '../reader.css'
 import '../reader/bars.css'
 import { t, useLang } from '../words'
@@ -727,15 +728,23 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     const go = () => (replace ? replaceHash(href) : void (location.hash = href))
     // IndoPak's own page follows from the address, so its number is not known here.
     if (printed?.ed === 'indopak') return paging.jump(p > page ? 1 : -1, () => (slid(), go()))
+    if (qfEd !== 'indopak') aimAt(facing ? p - ((p + 1) % 2) : p)
     const mate = spread ? (p % 2 ? p + 1 : p - 1) : 0
     slideTo(p > page ? 1 : -1, mate ? [p, mate] : [p], go)
+  }
+  /** The bar says where a turn is going as the finger lets go; the phone's own glass is told a frame later. */
+  const aimAt = (first: number) => {
+    aim.current?.(where(first))
+    requestAnimationFrame(glassNow)
   }
   /** One turn from a key: as a swipe looks, with no finger to follow. */
   const flip = (d: 1 | -1) => {
     const to = leaves.filter((l) => l.side === d).map((l) => l.n)
+    if (to.length) aimAt(Math.min(...to))
     to.length ? slideTo(d, to, () => turn(d)) : turn(d)
   }
-  const paging = usePageTurn(pageEl, turn, [printed?.ed, printed?.n, !!facing, own && page], [near, by, own], (n) => setGone({ from: firstLeaf, by: n }))
+  const aim = useRef<((to: Where) => void) | null>(null)
+  const paging = usePageTurn(pageEl, turn, [printed?.ed, printed?.n, !!facing, own && page], [near, by, own], (n) => setGone({ from: firstLeaf, by: n }), (n) => aimAt(firstLeaf + n * (facing ? 2 : 1)))
   usePinch(pageEl, () => {
     clearTimeout(holdTimer.current)
     clearTimeout(bareTimer.current)
@@ -769,7 +778,6 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     if (k) setShown(new Set(shown).add(k))
   }
 
-  const name = firstSurah ? meta(lastSurah ?? firstSurah).nameEn : ''
   const warning =
     voice.error ||
     (away && `You are reciting ${meta(away.s).nameEn} ${away.s}:${away.a}, not this page. Go back to the marked word, or turn to that page.`) ||
@@ -1025,7 +1033,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const free = mode === 'read' || (mode === 'recite' && !listening)
   const quietNote = asked && mode !== 'read' && voice.phase === 'idle' && voice.stored === false ? t('Recite follows your voice. It needs a 48 MB download, once. Tap Recite to start it. Your voice stays on this device.') : ''
   // Mistakes are counted only from memory; with the words in view they are marked on the page and nothing more.
-  const sub =
+  const note =
     voice.phase === 'loading' && mode !== 'read'
       ? voice.cached || !voice.progress
         ? t('Getting voice following ready…')
@@ -1036,7 +1044,19 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           ? t('Recite on from {ref}', { ref: testFrom })
           : mode === 'hifz' && (recited > 0 || totalMistakes > 0)
             ? `${totalMistakes === 1 ? t('{n} mistake', { n: 1 }) : t('{n} mistakes', { n: totalMistakes })} · ${unheard ? t('{n} words not heard', { n: unheard }) : `${accuracy}%`}${done && !slipped.length && !unheard && streak.now > 1 ? ` · ${t('{n} pages in a row', { n: streak.now })}` : ''}`
-            : t('Juz {n}', { n: juzOfPage(page) })
+            : null
+  /** What the bar says of a page (of two, their first). By the page itself, not its ayahs, which are still on their way when it
+      is turned to: every surah of the King Fahd print begins on the page ours does. IndoPak's pages are its own: there the ayahs say. */
+  const where = (first: number) => {
+    const s = qfEd === 'indopak' ? (lastSurah ?? firstSurah) : surahOfPage(facing ? first + 1 : first)
+    const sub = note ?? t('Juz {n}', { n: juzOfPage(qfEd === 'indopak' ? page : first) })
+    return {
+      name: s ? meta(s).nameEn : '',
+      ar: reader.arabic && s ? plainAr(meta(s).name) : undefined,
+      sub: mode !== 'read' && (listening || recited > 0) ? <>{mended || sub} <Beta /></> : sub,
+      n: facing ? `${first}–${first + 1}` : first,
+    }
+  }
 
   return (
     <div
@@ -1047,10 +1067,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     >
       <i className="edge" aria-hidden="true" />
       <TopPill
-        name={name}
-        ar={reader.arabic && firstSurah ? plainAr(meta(lastSurah ?? firstSurah).name) : undefined}
-        sub={mode !== 'read' && (listening || recited > 0) ? <>{mended || sub} <Beta /></> : sub}
-        n={by ? (facing ? `${front}–${front + 1}` : front) : facing && qfN ? `${Math.min(qfN, facing)}–${Math.max(qfN, facing)}` : shownPage}
+        {...where(front || shownPage)}
+        aim={aim}
         open={picker === 'open'}
         still={listening}
         warn={totalMistakes > 0 && mode === 'hifz' && recited > 0}

@@ -22,7 +22,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
  * pages already drawn and the screen follows once it rests: changing it at every turn held the next swipe up.
  * Everything here writes to the pages' own style: a render, or a variable they inherit, would restyle every word each frame.
  */
-export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: number) => void, shown: unknown[], drawn: unknown[], onAhead: (by: number) => void) {
+export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: number) => void, shown: unknown[], drawn: unknown[], onAhead: (by: number) => void, onAim?: (by: number) => void) {
   const drag = useRef<{ x: number; y: number; id: number; on: boolean; from: number; carry: number; dx: number; seen: [number, number][] } | null>(null)
   const run = useRef<{ stop: Animation[]; done: () => void } | null>(null)
   const pages = () => [...(root.current?.querySelectorAll<HTMLElement>(':scope > .qf:not(.pg-held), :scope > .own') ?? [])]
@@ -221,6 +221,7 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
           return false
         }
         ahead.current += to
+        onAim?.(ahead.current)
         follow()
         return true
       }
@@ -228,6 +229,7 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
       ahead.current += to
       near()
       glide(from, ahead.current * width, speed, landed)
+      if (to) onAim?.(ahead.current)
       // After the glide has begun: it runs without the app, which has this time to draw the page after next.
       if (to) requestAnimationFrame(() => requestAnimationFrame(() => ahead.current && onAhead(ahead.current)))
       return true

@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Glass } from '../glass'
 import { t } from '../words'
 
@@ -129,15 +129,31 @@ function Rolling({ n }: { n: string }) {
   )
 }
 
-/** The one bar above the page: where the reader is. A tap opens the picker of surahs, juz and pages. */
-export function TopPill({ name, ar, sub, n, open, still, warn, onClick }: { name: string; ar?: string; sub: ReactNode; n: ReactNode; open: boolean; still: boolean; warn?: boolean; onClick: () => void }) {
+export type Where = { name: string; ar?: string; sub: ReactNode; n: ReactNode }
+
+/** The one bar above the page: where the reader is. `aim` names the page a turn is on its way to, before the screen itself is drawn anew. A tap opens the picker of surahs, juz and pages. */
+export function TopPill({ aim, open, still, warn, onClick, ...here }: Where & { aim?: RefObject<((to: Where) => void) | null>; open: boolean; still: boolean; warn?: boolean; onClick: () => void }) {
+  const [to, setTo] = useState<Where | null>(null)
+  if (to && to.n === here.n) setTo(null)
+  useEffect(() => {
+    if (aim) aim.current = setTo
+  }, [aim])
+  // The page did not come after all (a slow line, two fingers): the bar says again where the reader is.
+  useEffect(() => {
+    if (!to) return
+    const id = setTimeout(() => setTo(null), 1800)
+    return () => clearTimeout(id)
+  }, [to])
+  const { name, ar, sub, n } = to ?? here
   return (
     <header className="rd-top">
       <RdGlass className="rd-pill">
         <button className="rd-where" onClick={onClick} aria-expanded={open} aria-label={t('{name}, page {n}. Go to another surah, juz or page', { name, n: String(n) })}>
           <span>
             <b>
-              {ar ? <span lang="ar" dir="rtl">{ar}</span> : name}
+              <span key={ar ?? name} className="rd-new" {...(ar && { lang: 'ar', dir: 'rtl' })}>
+                {ar ?? name}
+              </span>
               {!still && (
                 <svg className={open ? 'up' : ''} width="15" height="15" viewBox="0 0 24 24" {...line} strokeWidth={2.6}>
                   <path d="M5.5 9 12 15.5 18.5 9" />
@@ -145,7 +161,9 @@ export function TopPill({ name, ar, sub, n, open, still, warn, onClick }: { name
               )}
             </b>
             <small className={warn ? 'has' : undefined} role="status">
-              {sub}
+              <span key={typeof sub === 'string' && !sub.includes('%') ? sub : ''} className="rd-new">
+                {sub}
+              </span>
             </small>
           </span>
           <Rolling n={String(n)} />

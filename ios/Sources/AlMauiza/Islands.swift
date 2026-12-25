@@ -485,7 +485,16 @@ final class IslandLayer {
             for (n, b) in g.contentView.subviews.compactMap({ $0 as? UIButton }).enumerated() {
                 let p = i.pieces[n]
                 b.frame = CGRect(x: p.x, y: 0, width: p.w, height: i.h)
-                b.configuration = look(p, instead: b.configuration?.image)
+                let next = look(p, instead: b.configuration?.image), was = b.configuration
+                // The surah and the page of the reader's top bar: the new words come up through the old ones.
+                if p.end != nil, was?.attributedTitle != nil, was?.attributedTitle != next.attributedTitle || was?.attributedSubtitle != next.attributedSubtitle {
+                    UIView.transition(with: b, duration: 0.18, options: [.transitionCrossDissolve, .allowUserInteraction, .beginFromCurrentState]) {
+                        b.configuration = next
+                        b.layoutIfNeeded()
+                    }
+                } else {
+                    b.configuration = next
+                }
                 b.isEnabled = !p.off
                 b.isSelected = p.on
                 b.accessibilityLabel = p.label
