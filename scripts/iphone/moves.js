@@ -31,7 +31,7 @@ addEventListener('error', (e) => say('ERROR', e.message))
   }
   await go('#/2/mushaf/106', 6000)
   await go('#/2', 2500)
-  await go('#/2/ramadan/makkah/1440', 3000)
+  await go('#/2/ramadan/madinah/1447', 3000)
   $('.fd-go')?.click()
   await wait(5000)
   await go('#/2', 3000)
