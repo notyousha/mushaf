@@ -57,7 +57,9 @@ function iconOf(svg: SVGElement): string {
   copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
   copy.setAttribute('width', String(w * 3))
   copy.setAttribute('height', String(h * 3))
-  const text = copy.outerHTML.replace(/currentColor/g, '#000').replace(/var\(--[^)]*\)/g, 'transparent')
+  let text = copy.outerHTML.replace(/currentColor/g, '#000').replace(/var\(--[^)]*\)/g, 'transparent')
+  // An id made anew each time its button is put up made a new drawing of it: the moon came a third of a second after its bar.
+  copy.querySelectorAll('[id]').forEach((x, n) => (text = text.replaceAll(x.id, `d${n}`)))
   let key = icons.get(text)
   if (key) return key
   icons.set(text, (key = `i${icons.size}`))
