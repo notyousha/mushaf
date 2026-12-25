@@ -50,7 +50,7 @@ final class WebModel: NSObject, ObservableObject {
         config.mediaTypesRequiringUserActionForPlayback = []
         // Only a view bound to its own site (WKAppBoundDomains) may keep the app on the phone to open without internet.
         #if DEBUG
-        config.limitsNavigationsToAppBoundDomains = ProcessInfo.processInfo.environment["START_URL"] == nil
+        config.limitsNavigationsToAppBoundDomains = ProcessInfo.processInfo.environment["START_URL"] == nil || ProcessInfo.processInfo.environment["BOUND"] == "1"
         #else
         config.limitsNavigationsToAppBoundDomains = true
         #endif
@@ -60,6 +60,23 @@ final class WebModel: NSObject, ObservableObject {
         // down from the first frame. insetBottom clears the floating chrome.
         let boot = "window.MushafNative = { ready: true, glass: true, sheets: true, ear: true, hold: true, insetBottom: 160 };"
         controller.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // A link to another site is handed over before the web view sets out for it. Once it had, even though it was turned
+        // back, the view no longer counted as on its own site, and iOS kept every word of the shell from the page: the tabs
+        // moved and the page stood still.
+        let leave = """
+        addEventListener('click', (e) => {
+          const a = e.target.closest && e.target.closest('a[href]')
+          if (!a || (a.protocol !== 'mailto:' && (!/^https?:$/.test(a.protocol) || a.host === location.host))) return
+          e.preventDefault()
+          webkit.messageHandlers.mushaf.postMessage(JSON.stringify({ kind: 'leave', payload: a.href }))
+        }, true)
+        """
+        #if DEBUG
+        let old = ProcessInfo.processInfo.environment["LINK_OLD"] == "1"
+        #else
+        let old = false
+        #endif
+        if !old { controller.addUserScript(WKUserScript(source: leave, injectionTime: .atDocumentStart, forMainFrameOnly: true)) }
         config.userContentController = controller
 
         webView = WKWebView(frame: .zero, configuration: config)
@@ -153,6 +170,10 @@ extension WebModel: WKScriptMessageHandler {
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let kind = obj["kind"] as? String else { return }
         switch kind {
+        case "leave":
+            if let link = obj["payload"] as? String, let url = URL(string: link), ["https", "http", "mailto"].contains(url.scheme) {
+                UIApplication.shared.open(url)
+            }
         case "tab":
             if let name = obj["payload"] as? String, let tab = AppTab(rawValue: name) {
                 applyingFromWeb = true
@@ -238,14 +259,6 @@ extension WebModel: WKNavigationDelegate {
         guard let url = action.request.url, action.navigationType == .linkActivated, action.targetFrame?.isMainFrame ?? true,
               let home = webView.url?.host, let host = url.host, host != home
         else { return decisionHandler(.allow) }
-        #if DEBUG
-        // The simulator's trial (Taps.testLink): the page is answered first, and Safari is asked for after.
-        if ProcessInfo.processInfo.environment["LINK_LATE"] == "1" {
-            decisionHandler(.cancel)
-            DispatchQueue.main.async { UIApplication.shared.open(url) }
-            return
-        }
-        #endif
         UIApplication.shared.open(url)
         decisionHandler(.cancel)
     }
