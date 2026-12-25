@@ -148,7 +148,21 @@ jobs:
           xcrun simctl install "$U" Products/Debug-iphonesimulator/AlMauiza.app
           xcrun simctl privacy "$U" grant microphone com.almauiza.quran
           export TEST_RUNNER_OUT="$PWD/sim"
+          # Quiet for four minutes: what is everyone doing? Quiet for ten: enough, and what was found is kept.
+          (old=-1; n=0
+          while sleep 20; do
+            now=$(grep -acE '^TAP' sim/xcode.txt 2>/dev/null || true)
+            if [ "$now" = "$old" ]; then n=$((n+1)); else n=0; old=$now; fi
+            if [ $n = 12 ]; then
+              xcrun simctl io "$U" screenshot --type=jpeg "sim/hang-$now.jpg" >/dev/null 2>&1 &
+              top -l 2 -s 5 -o cpu -n 12 -stats pid,command,cpu,time,mem > "sim/hang-$now-top.txt" 2>&1
+              for q in $(pgrep -x AlMauiza) $(pgrep -f com.apple.WebKit | head -4); do sample $q 3 -file "sim/hang-$now-$q.txt" >/dev/null 2>&1; done
+            fi
+            if [ $n = 30 ]; then echo "TAP HUNG after $now" >> sim/log.txt; pkill -f "xcodebuild test-without"; break; fi
+          done) & W=$!
           xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/${{ matrix.away && 'testAway' || 'testEveryButton' }} 2>&1 | tee sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
+          kill $W 2>/dev/null || true
+          cat sim/log.txt
           ls -t ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "webcontent\|AlMauiza" | sed 's/^/CRASHLOG /' || true
           grep -qE "^TAP (screen|ALIVE|FROZEN)" sim/xcode.txt
       - uses: actions/upload-artifact@v4
