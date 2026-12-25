@@ -133,7 +133,8 @@ for (const lang of only ? [only] : ['en', 'ar']) {
       // Room for the clock and the bar at the foot, as on the phone.
       if (kind === 'raw' || film) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, topMax: 62, bottom: 34, bottomMax: 34 } }).catch((e) => console.log('no insets', String(e).slice(0, 90)))
       await page.goto(URL0)
-      await page.evaluate(([a, l, b, k]) => { localStorage.setItem(a, l); localStorage.setItem(b, k) }, [key('v2-lang'), lang, key('v2-mistakes'), JSON.stringify(name === 'mistakes' ? KEPT : {})])
+      // The note that memorising is in beta has been read, or it lies over the page.
+      await page.evaluate((all) => all.forEach(([k, v]) => localStorage.setItem(k, v)), [[key('v2-lang'), lang], [key('v2-hifz-beta-seen'), '1'], [key('v2-mistakes'), JSON.stringify(name === 'mistakes' ? KEPT : {})]])
       await page.reload()
       await wait(2500)
       await steps(page)
