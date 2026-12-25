@@ -640,6 +640,9 @@ Each has my recommendation first.
 
 - **Done:** both Google Play films (3840x2160, 30 fps, 30.0 s, effects only, no music or voice), drawn by `film.yml` and muxed by hand with the effects track. Every frame decoded, no jump at the joins, twelve frames of each looked at. Not listened to by a person. In the owner's Downloads folder with the pictures and a guide to where each goes.
 - **Done:** foldable pictures redrawn without the fold over the Quran's words.
-- **Waiting for a Mac:** the App Store preview, filmed by `iphone-preview.yml` (run 51751320649) and cut by `iphone-cut.yml`. The first filming stopped because surah numbers are Arabic in Arabic; mended. The cut has not yet run from start to finish. Both start from the simulator, not a physical phone.
+- **Done:** the English App Store preview (886x1920, 30 fps, 27.3 s), filmed in the iPhone 17 Pro Max simulator, not on a physical phone, and cut by `iphone-cut.yml`. Every change of scene looked at. Not listened to by a person.
+- **Waiting for a Mac:** the Arabic film (`preview-ar`, run 51751320649). Then: lay it on a steady clock (`fps=30:start_time=0`), read each scene's true start by eye into `AT['ar']` in `scripts/iphone/preview.py`, push, and `iphone-cut.yml` runs. The script's own times do not hold: the recorder keeps no still moments.
 - **iPhone bars (run 51748093421):** no crash, every reader button answered, recitation played, the Recite pill followed the voice.
 - **Then:** merge `fixes-25dec` when its session is finished, the last full round on the final commit, `final.py`, the 26-point report.
+- **Done, 11:45 UTC:** `fixes-25dec` was merged into `rebuild` by its own session (e55f98c, live on the preview). Final report and `qa.html` written again on that build: 84.5 of 100, thirteen cycles. Press everything: 17 of 18 parts passed, the last ended with the known Linux WebKit stop, in the player.
+- **Left without the owner:** the Arabic App Store preview (run 51751320649, waits for a Mac); the taps on the iPhone SE and 17 Pro Max of the other session (51771513130, 51771509081). If those change the app, the last round and the report are run again.

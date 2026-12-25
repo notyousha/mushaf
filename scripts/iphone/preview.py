@@ -1,33 +1,29 @@
-"""The App Store preview from the simulator's film: preview.py <dir with dark.mp4, light.mp4, *.at, *.start> en|ar out.mp4
+"""The App Store preview from the simulator's film: preview.py <dir with dark.mp4, light.mp4> en|ar out.mp4
 886x1920, 30 a second, H.264 High 4.0, about 11 Mbit, AAC stereo 256k 48 kHz: what Apple's page asks."""
-import os, re, subprocess, sys, tempfile
+import os, subprocess, sys, tempfile
 from PIL import Image
 FF = 'ffmpeg'
 src, lang, out = sys.argv[1:4]
 W, H, FADE = 886, 1920, 0.3
 F = os.getcwd() + '/src/v2/fonts/'
-# clip, theme, seconds in, seconds long, words before it
+# clip, theme, seconds long, words before it. The sound is made for these lengths.
 PLAN = [
-    ('home', 'dark', 0.2, 2.6, None),
-    ('page', 'light', 0.2, 2.0, ('Every page, as printed', 'كل صفحة كما طُبعت')),
-    ('words', 'light', 1.0, 2.6, None),
-    ('recite', 'light', 2.0, 4.2, ('Recite, and it follows', 'اتلُ فتتبعك الصفحة')),
-    ('makkah', 'dark', 1.0, 3.0, ('Makkah and Madinah', 'مكة والمدينة')),
-    ('madinah', 'dark', 1.4, 2.8, None),
-    ('rings', 'dark', 0.8, 3.2, ('Taraweeh, year by year', 'التراويح سنةً بعد سنة')),
-    ('studio', 'dark', 1.4, 2.4, None),
-    ('player', 'dark', 0.3, 2.6, ('No adverts. No account.', 'بلا إعلانات وبلا حساب')),
+    ('home', 'dark', 2.6, None),
+    ('page', 'light', 2.0, ('Every page, as printed', 'كل صفحة كما طُبعت')),
+    ('words', 'light', 2.6, None),
+    ('recite', 'light', 4.2, ('Recite, and it follows', 'اتلُ فتتبعك الصفحة')),
+    ('makkah', 'dark', 3.0, ('Makkah and Madinah', 'مكة والمدينة')),
+    ('madinah', 'dark', 2.8, None),
+    ('rings', 'dark', 3.2, ('Taraweeh, year by year', 'التراويح سنةً بعد سنة')),
+    ('studio', 'dark', 2.4, None),
+    ('player', 'dark', 2.6, ('No adverts. No account.', 'بلا إعلانات وبلا حساب')),
 ]
+# Where each begins, in seconds of the film on a steady clock, chosen by eye: the simulator's recorder counts from the first
+# thing that moves and keeps no still moments, so the script's own times do not hold.
+AT = {
+    'en': {'home': 15.6, 'page': 55.5, 'words': 62.7, 'recite': 77.0, 'makkah': 21.5, 'madinah': 28.1, 'rings': 41.7, 'studio': 33.4, 'player': 106.2},
+}[lang]
 CARD = 1.15
-
-
-def stamps(theme):
-    start = float(re.search(r'([\d.]+) .*[Rr]ecording started', open(f'{src}/{theme}.start').read()).group(1))
-    at = {}
-    for l in open(f'{src}/film-{theme}.at', encoding='utf8', errors='replace'):
-        m = re.match(r'([\d.]+) SAY FILM (\w+)', l)
-        if m: at[m[2]] = float(m[1]) - start
-    return at
 
 
 def card(text, path):
@@ -41,18 +37,21 @@ body{{margin:0;height:100vh;display:grid;place-items:center;background:radial-gr
     assert Image.open(path).size == (W, H), Image.open(path).size
 
 
-T = {t: stamps(t) for t in ('dark', 'light')}
-tmp, args, lens, cards = tempfile.mkdtemp(), [], [], []
-for name, theme, a, long, words in PLAN:
+tmp, args, lens, cards, names = tempfile.mkdtemp(), [], [], [], []
+for t in ('dark', 'light'):
+    subprocess.run([FF, '-v', 'error', '-y', '-i', f'{src}/{t}.mp4', '-an', '-vf', f'fps=30:start_time=0,scale={W}:-2:flags=lanczos', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '10', f'{tmp}/{t}.mp4'], check=True)
+for name, theme, long, words in PLAN:
     if words:
         p = f'{tmp}/{name}.png'; card(words[lang == 'ar'], p)
-        args += ['-loop', '1', '-framerate', '30', '-t', str(CARD), '-i', p]; cards.append(len(lens)); lens.append(CARD)
-    args += ['-ss', f'{T[theme][name] + a:.3f}', '-t', str(long), '-i', f'{src}/{theme}.mp4']; lens.append(long)
+        args += ['-loop', '1', '-framerate', '30', '-t', str(CARD), '-i', p]; cards.append(len(lens)); lens.append(CARD); names.append('title')
+    args += ['-ss', str(AT[name]), '-t', str(long), '-i', f'{tmp}/{theme}.mp4']; lens.append(long); names.append(name)
 g = [f'[{i}:v]setpts=PTS-STARTPTS,fps=30,tpad=stop_mode=clone:stop_duration=1,trim=duration={lens[i]},scale={W}:-2:flags=lanczos,crop={W}:{H},setsar=1,format=yuv420p,fps=30,settb=1/30[c{i}]' for i in range(len(lens))]
 last, at, cues = 'c0', 0, [0]
 for i in range(1, len(lens)):
     at += lens[i - 1] - FADE
-    g.append(f'[{last}][c{i}]xfade=transition=fade:duration={FADE}:offset={at:.3f}[x{i}]'); last = f'x{i}'; cues.append(at)
+    # Nothing is ever drawn over the Quran's words, not even in passing: a title goes out before the page comes, and a page slides.
+    how = 'fadeblack' if i in cards or i - 1 in cards else 'slideleft' if names[i] == 'words' else 'fade'
+    g.append(f'[{last}][c{i}]xfade=transition={how}:duration={FADE}:offset={at:.3f}[x{i}]'); last = f'x{i}'; cues.append(at)
 total = at + lens[-1]
 assert 15 <= total <= 29.9, total
 g.append(f'[{len(lens)}:a]volume=5dB,alimiter=limit=0.84:level=disabled:attack=2:release=80,afade=t=out:st={total - 1:.3f}:d=1,aresample=48000[a]')
