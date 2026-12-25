@@ -54,6 +54,56 @@ const spread = (page) =>
     return JSON.stringify({ title: document.querySelector('.rd-where')?.textContent, pages: q })
   })
 
+// Nothing just appears (the owner's recordings, 24 and 25 December): each panel under Makkah and Madinah is first seen on
+// its way in, and the bars come while the opening lifts, not after it.
+await open('safari-arrive', 393, 852, 'dark', {}, async (page, go, shot) => {
+  for (const [i, name] of [[1, 'Makkah'], [2, 'Madinah'], [1, 'Makkah again']]) {
+    await page.evaluate(() => {
+      scrollTo(0, 0)
+      const seen = (window.seen = new Map())
+      const run = (window.run = {})
+      const look = () => {
+        if (window.run !== run) return
+        for (const e of document.querySelectorAll('.hs-bento > *, .hs-h2, .hr-h2, .hs-arches > li, .hr-shelf > li, .hr-card')) {
+          const b = e.getBoundingClientRect()
+          if (seen.has(e) || b.bottom < 8 || b.top > innerHeight - 8 || b.right < 8 || b.left > innerWidth - 8 || !b.height) continue
+          seen.set(e, [+getComputedStyle(e).opacity, e.className || e.tagName])
+        }
+        requestAnimationFrame(look)
+      }
+      window.look = look
+    })
+    await page.locator('.hs-toggle button').nth(i).click()
+    await page.evaluate(() => look())
+    await wait(250)
+    await shot(`${name}-coming`)
+    await wait(1500)
+    for (let k = 0; k < 9; k++) (await page.evaluate(() => scrollBy({ top: 300, behavior: 'smooth' })), await wait(450))
+    await shot(`${name}-below`)
+    const all = await page.evaluate(() => [...window.seen.values()])
+    const popped = all.filter(([o]) => o > 0.9).map(([, n]) => n)
+    const ok = all.length > 5 && !popped.length
+    console.log('LOOK safari-arrive', ok ? 'ok' : 'FAIL', name, all.length, 'panels seen,', popped.length, 'just there', popped.slice(0, 6).join(' | '))
+    if (!ok) process.exitCode = 1
+  }
+})
+await open('safari-opening', 393, 852, 'dark', {}, async (page, go, shot) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })
+    sessionStorage.removeItem('v2-opened')
+    addEventListener('opening-done', () => (window.done = +getComputedStyle(document.querySelector('.op') ?? document.body).opacity))
+  })
+  await page.reload()
+  await page.waitForFunction(() => window.done !== undefined, null, { timeout: 15000 })
+  await shot('lifting')
+  await wait(900)
+  await shot('after')
+  const [veil, gone] = await page.evaluate(() => [window.done, !document.querySelector('.op')])
+  const ok = veil > 0.5 && gone && (await page.evaluate(() => !!window.done))
+  console.log('LOOK safari-opening', ok ? 'ok' : 'FAIL', 'bars are let in with the opening at', veil, 'of its strength; gone after', gone)
+  if (!ok) process.exitCode = 1
+})
+
 // Every screen on a phone, top to bottom.
 for (const scheme of ['light', 'dark'])
   await open(`phone-${scheme}`, 393, 852, scheme, {}, async (page, go, shot) => {
