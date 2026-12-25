@@ -52,8 +52,8 @@ jobs:
             xcrun simctl launch --stdout="$PWD/$L" "$U" com.almauiza.quran
             n=0
             for i in $(seq 1 400); do
-              c=$(grep -c "bar came" "$L" || true)
-              if [ "$c" -gt "$n" ]; then n=$c; sleep 1.5; xcrun simctl io "$U" screenshot --type=jpeg "sim/bar-$l-$n.jpg" >/dev/null 2>&1; fi
+              c=$(grep -c "SAY in " "$L" || true)
+              if [ "$c" -gt "$n" ]; then n=$c; sleep 3; xcrun simctl io "$U" screenshot --type=jpeg "sim/bar-$l-$n.jpg" >/dev/null 2>&1; fi
               grep -q END "$L" && break
               sleep 0.3
             done

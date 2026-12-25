@@ -179,6 +179,10 @@ private struct Tabs: UIViewControllerRepresentable {
             if hidden {
                 // Into the reader the bar becomes the reader's own (IslandLayer); anywhere else it sinks away.
                 let reader = model.chromeHidden && (model.selection == .mushaf || model.selection == .recite) && !UIAccessibility.isReduceMotionEnabled
+                #if DEBUG
+                print("SAY bar tabs go, reader", reader, "its bar is already up", model.islands.hasFoot, "pill", pill(tabs.tabBar) ?? .null)
+                fflush(stdout)
+                #endif
                 if reader, let at = pill(tabs.tabBar) {
                     model.islands.holdBar(at: at, tabs: AppTab.allCases.map { ($0.title(model.arabic), $0.symbol) }, chosen: AppTab.allCases.firstIndex(of: model.selection) ?? 0, arabic: model.arabic)
                     tabs.setTabBarHidden(true, animated: false)

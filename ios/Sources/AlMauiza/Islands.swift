@@ -208,6 +208,9 @@ final class IslandLayer {
         }
         let held = barStandIn
         let comes = held != nil && islands.contains(where: atFoot)
+        #if DEBUG
+        if islands.contains(where: atFoot), !were.contains(where: atFoot) { tell(held) }
+        #endif
         for i in islands {
             if let d = drawn[i.id], d.island.sameMake(as: i) {
                 if d.island == i { continue }
@@ -226,9 +229,6 @@ final class IslandLayer {
         }
         if comes {
             barStandIn = nil
-            #if DEBUG
-            tell(held)
-            #endif
             // Its glass is now that of the bars themselves; its names go as their buttons come.
             if let held {
                 held.effect = nil
@@ -241,7 +241,7 @@ final class IslandLayer {
     #if DEBUG
     /// Where the reader's bars stand on the screen once they should have landed (scripts/iphone/bar.js).
     private func tell(_ held: UIView?) {
-        print("SAY bar came")
+        print("SAY bar came", held == nil ? "BY ITSELF, no stand-in" : "out of the tab bar")
         fflush(stdout)
         Task { [weak self, weak held] in
             try? await Task.sleep(for: .seconds(1.2))
