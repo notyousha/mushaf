@@ -33,7 +33,7 @@ for (const [which, base] of [['live', 'https://notyousha.github.io/mushaf-previe
       return { scrolls: !!box, gap: Math.round(foot.top - last.getBoundingClientRect().bottom) }
     })
     // Above the bar, and by no more than a line or two.
-    const ok = !r.scrolls || (r.gap >= 0 && r.gap <= 90)
+    const ok = !r.scrolls || (r.gap >= 0 && r.gap <= 60)
     if (which === 'this' && !ok) bad++
     console.log('END', which, n, size, ok ? 'ok' : 'FAIL', JSON.stringify(r))
     await page.screenshot({ path: `shots/end-${which}-${size}-${n}.jpg`, type: 'jpeg', quality: 60 })
