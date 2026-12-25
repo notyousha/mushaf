@@ -76,7 +76,7 @@ if (raw) {
     ['page-dark', 'dark', '', '', (p) => go(p, '#/2/mushaf/106', 7000)],
     ['me', 'dark', '', '', (p) => go(p, '#/2/me', 4000)],
   )
-  const wanted = film ? 'recite makkah madinah studio archive' : kind === 'raw' ? '' : 'page recite mistakes home archive makkah madinah studio words player'
+  const wanted = film ? process.argv[4] || 'recite makkah madinah studio archive' : kind === 'raw' ? '' : 'page recite mistakes home archive makkah madinah studio words player'
   if (wanted) SHOTS.splice(0, SHOTS.length, ...SHOTS.filter(([name]) => wanted.split(' ').includes(name)))
 }
 /** The picture under its caption, drawn on the app's own page so that its fonts are there. */
