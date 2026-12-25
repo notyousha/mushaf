@@ -1723,6 +1723,10 @@ function createEngine(): GlassEngine | null {
   const attr = gl.getAttribLocation(program, 'a')
   gl.enableVertexAttribArray(attr)
   gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0)
+  // A driver finishes a program at its first draw: one dot now, or the first pill to slide waits for it.
+  gl.viewport(0, 0, 1, 1)
+  gl.drawArrays(gl.TRIANGLES, 0, 3)
+  gl.flush()
 
   // Shared canvases for textured lenses: what lies beneath, and what rides on top.
   // Each view keeps its own pair of textures, so a frame that only moves the light re-uses them.
