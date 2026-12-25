@@ -4,10 +4,16 @@
  */
 .rd {
   --bar: 48px;
-  --rd-foot: calc(env(safe-area-inset-bottom) + var(--bar) + 10px);
+  --home-bar: env(safe-area-inset-bottom);
+  --rd-foot: calc(var(--home-bar) + var(--bar) + 10px);
   --rd-head: calc(env(safe-area-inset-top) + 4px + 55px);
   --chip: color-mix(in srgb, var(--paper-ink) 9%, transparent);
   --bright: #fff;
+}
+/* The iPhone shell counts its tab bar, and what plays above it, in to that room until some time after both have gone: the
+   reader opened with its bar that much too high, and then dropped. No iPhone's own is more than 34. */
+html.is-native .rd {
+  --home-bar: min(env(safe-area-inset-bottom), 34px);
 }
 .rd.pg-dim,
 .rd.pg-night {
@@ -172,7 +178,7 @@
   display: flex;
   justify-content: center;
   gap: 9px;
-  padding: 6px 16px calc(env(safe-area-inset-bottom) + 4px);
+  padding: 6px 16px calc(var(--home-bar) + 4px);
   transition: opacity 220ms ease, translate var(--dur-sheet) var(--spring-sheet), visibility 0s;
 }
 .rd-tools {

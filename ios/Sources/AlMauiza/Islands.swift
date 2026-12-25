@@ -133,14 +133,22 @@ final class IslandLayer {
         g.contentView.addSubview(row)
         overlay.addSubview(g)
         barStandIn = g
-        // The page is on its way: the tabs' names go first, and the glass waits for what comes on it.
-        UIView.animate(withDuration: 0.2) { row.alpha = 0 }
+        // The tabs' names stay on it until the reader's bar is there to come out of it: without them it lay empty.
         Task { [weak self, weak g] in
-            try? await Task.sleep(for: .seconds(1.2))
+            try? await Task.sleep(for: .seconds(2.5))
             guard let self, let g, self.barStandIn === g else { return }
-            self.barStandIn = nil
-            UIView.animate(withDuration: 0.2) { g.effect = nil } completion: { _ in g.removeFromSuperview() }
+            self.dropBar()
         }
+    }
+
+    /// Nothing came out of it, or the tab bar itself is back.
+    func dropBar() {
+        guard let g = barStandIn else { return }
+        barStandIn = nil
+        UIView.animate(withDuration: 0.2) {
+            g.effect = nil
+            g.contentView.alpha = 0
+        } completion: { _ in g.removeFromSuperview() }
     }
 
     /// One of the reader's bars at the foot of the screen; the play button has the now-playing bar to come out of.
@@ -211,7 +219,12 @@ final class IslandLayer {
         }
         if comes {
             barStandIn = nil
-            held?.removeFromSuperview()
+            // Its glass is now that of the bars themselves; its names go as their buttons come.
+            if let held {
+                held.effect = nil
+                overlay.bringSubviewToFront(held)
+                UIView.animate(withDuration: 0.16) { held.contentView.alpha = 0 } completion: { _ in held.removeFromSuperview() }
+            }
         }
     }
 

@@ -177,13 +177,13 @@ private struct Tabs: UIViewControllerRepresentable {
                 } else {
                     tabs.setTabBarHidden(true, animated: true)
                 }
-            } else if model.islands.hasFoot {
+            } else {
+                model.islands.dropBar()
+                guard model.islands.hasFoot else { return tabs.setTabBarHidden(false, animated: true) }
                 // The reader's bar grows in to it first.
                 tabs.setTabBarHidden(false, animated: false)
                 tabs.tabBar.alpha = 0
                 UIView.animate(withDuration: 0.2, delay: 0.26, options: .allowUserInteraction) { tabs.tabBar.alpha = 1 }
-            } else {
-                tabs.setTabBarHidden(false, animated: true)
             }
         }
 
