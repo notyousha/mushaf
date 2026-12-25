@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         lang: [en, ar]
-        kind: ['', raw]
+        kind: ['', raw, fold, tablet, desk, film]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
