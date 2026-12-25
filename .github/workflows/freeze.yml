@@ -16,6 +16,10 @@ on:
       browser:
         description: another Playwright, and so another Chromium
         default: ''
+      mac:
+        description: instead, WebKit as Apple builds it, on three Macs
+        type: boolean
+        default: false
       sound:
         description: ten machines, five of them with a silent sound card
         type: boolean
@@ -28,7 +32,33 @@ on:
         default: ''
 
 jobs:
+  # The crash seen on Linux is in WPEWebProcess, a build of WebKit no iPhone runs: does Apple's own do it?
+  mac:
+    if: inputs.mac
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install webkit
+      - run: node scripts/crash.mjs
+        env:
+          ENGINE: webkit
+          SECONDS_EACH: 180
   freeze:
+    if: ${{ !inputs.mac }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:

@@ -1115,8 +1115,10 @@ a.hs-go,
 .h-mark[data-coming],
 :has(> .hs[data-mark]) > .h-top .h-mark {
   opacity: 0;
+  /* Out of the keyboard's and VoiceOver's reach too, not only out of sight. */
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s;
+  transition: opacity 0.25s, visibility 0s 0.25s;
 }
 .h-mark[data-coming]::before,
 :has(> .hs[data-mark]) > .h-top .h-mark::before {
