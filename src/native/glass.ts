@@ -26,6 +26,8 @@ export type Island = {
   under?: boolean
   value?: number
   max?: number
+  /** A slider's own colour, red, green and blue to 255; without one it is the app's gold. */
+  tint?: number[]
 }
 
 /** The bars and groups drawn by the shell. The tab bar and the mini player are its own already. */
@@ -138,7 +140,8 @@ function islandOf(el: HTMLElement): Island | 'away' | null {
     play: !!el.querySelector('[data-play]') || undefined,
     under: under || undefined,
   }
-  if (range) return { ...spot, kind: 'slider', value: Number(range.value), max: Number(range.max) }
+  const tint = cs.accentColor?.match(/[\d.]+/g)?.slice(0, 3).map(Number)
+  if (range) return { ...spot, kind: 'slider', value: Number(range.value), max: Number(range.max), tint }
   return { ...spot, kind: el.matches('[data-glass-host]') ? 'segment' : 'bar' }
 }
 

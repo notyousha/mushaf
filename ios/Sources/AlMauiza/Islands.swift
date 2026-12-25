@@ -33,6 +33,8 @@ struct Island: Decodable, Equatable {
     var under: Bool?
     var value: Float?
     var max: Float?
+    /// A slider's own colour, to 255.
+    var tint: [CGFloat]?
 
     var frame: CGRect { CGRect(x: x, y: y, width: w, height: h) }
     /// The same but for where it stands and what is chosen: the view can be kept.
@@ -225,6 +227,7 @@ final class IslandLayer {
             }
         } else if let s = view as? UISlider {
             s.maximumValue = i.max ?? 1
+            s.minimumTrackTintColor = i.tint.flatMap { $0.count == 3 ? UIColor(red: $0[0] / 255, green: $0[1] / 255, blue: $0[2] / 255, alpha: 1) : nil } ?? .mauizaGold
             if !s.isTracking { s.setValue(i.value ?? 0, animated: false) }
         } else if let g = view as? UIVisualEffectView {
             g.cornerConfiguration = i.r >= i.h / 2 - 1 ? .capsule() : .corners(radius: .fixed(i.r))

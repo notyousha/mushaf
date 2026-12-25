@@ -66,3 +66,5 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | iPhone app: a surah not saved, tapped with no internet, did nothing and said nothing: the reason was written only on the web bar | iphone-offline.yml "a surah never saved" |
 | iPhone app: Exam could not be started: the screen ended just above its Start button | taps.yml /challenge; ios.yml picture exam |
 | Opening a page flashed the large ayahs for one frame before the print | iphone.yml bars film, frames 628 to 632 |
+| Makkah, Madinah, Studio: the whole screen faded at each change, and the iPhone's pill with it | owner's picture, 24 December; ios.yml picture 'switch' |
+| Madinah's year slider was gold on the iPhone | owner's picture; ios.yml picture 'madinah' |

@@ -162,12 +162,14 @@ const tabAt = (r: Route) => (r.name === 'page' ? (r.mode === 'read' ? 0 : 3) : [
 /** The page a link to the reader opens. */
 const pageIn = (href: string) => Number(/\/(?:mushaf|recite|hifz)\/(\d+)/.exec(href)?.[1] ?? 0)
 
-export function navDirection(from: string, to: string): 'push' | 'pop' | 'up' | 'down' | 'next' | 'prev' | 'left' | 'right' | 'fade' {
+export function navDirection(from: string, to: string): 'push' | 'pop' | 'up' | 'down' | 'next' | 'prev' | 'left' | 'right' | 'stay' | 'fade' {
   const a = parse(from, 1, 1)
   const b = parse(to, 1, 1)
   if (b.name === 'player') return 'up'
   if (a.name === 'player') return 'down'
   if (a.name === 'page' && b.name === 'page' && a.mode === b.mode) return b.page > a.page ? 'next' : 'prev'
+  // Makkah, Madinah, Studio: the pill that chooses stays where it is, and only what is under it changes.
+  if (a.name === 'hub' && b.name === 'hub') return 'stay'
   // Between the dock's tabs the screens lie side by side, as the tabs do.
   const [i, j] = [tabAt(a), tabAt(b)]
   if (i >= 0 && j >= 0 && i !== j) return j > i ? 'right' : 'left'
@@ -277,7 +279,7 @@ function ShellInner() {
       // the player rises, pages turn right to left as a mushaf does. Old browsers just switch.
       const doc = document as Document & { startViewTransition?: (f: () => void) => { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void } }
       const done = wasSlid()
-      if (done || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
+      if (done || dir === 'stay' || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
       // Two quick taps overlap: only the latest transition may clear the flag, or the second loses its motion and flashes.
       const mine = `${++turns}`
       root.dataset.nav = dir

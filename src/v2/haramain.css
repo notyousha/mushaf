@@ -1703,6 +1703,13 @@ button.hs-hear .hs-hear-text {
 }
 
 /* The Taraweeh archive: one ring a Ramadan (Rings.tsx). */
+/* The year slider in the mosque's own colour. The iPhone app reads accent-color for Apple's slider (native/glass.ts). */
+.rg-lib .gr {
+  accent-color: var(--tint);
+}
+.rg-lib .gr-track i {
+  background: var(--tint);
+}
 .hr.rg-lib {
   min-height: 0;
   overflow: visible;

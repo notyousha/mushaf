@@ -3628,6 +3628,14 @@ html[data-v2-theme='light'] .v2 .pl {
   transition: bottom 1s linear;
 }
 /* Search and the archive */
+.fd-tab {
+  animation: sh-fade 220ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-tab {
+    animation: none;
+  }
+}
 .fd mark {
   background: none;
   color: var(--accent);

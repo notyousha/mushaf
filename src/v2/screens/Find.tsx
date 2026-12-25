@@ -128,7 +128,9 @@ export function LibraryHub({ tab, imam, people, byId }: { tab: LibTab; imam?: st
           </button>
         ))}
       </Glass>
-      {tab === 'studio' ? <Studio people={people} /> : <Mosque place={tab} imam={imam} people={people} byId={byId} />}
+      <div key={tab} className="fd-tab">
+        {tab === 'studio' ? <Studio people={people} /> : <Mosque place={tab} imam={imam} people={people} byId={byId} />}
+      </div>
     </div>
   )
 }
