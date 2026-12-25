@@ -947,6 +947,17 @@ for (const [name, scheme, lang] of [['sheet-dark', 'dark', 'en'], ['sheet-light'
     await page.locator('.rd-list').click()
     await wait(1200)
     await shot('goto')
+    const shut = await page.evaluate(() => {
+      const out = []
+      for (let e = document.querySelector('.sh-sheet .g-pane > i')?.parentElement; e && e !== document.body; e = e.parentElement) {
+        const s = getComputedStyle(e)
+        const fades = e.getAnimations().some((a) => a.effect.getKeyframes().some((k) => 'opacity' in k))
+        if (s.opacity !== '1' || s.filter !== 'none' || s.mixBlendMode !== 'normal' || fades) out.push(e.className)
+      }
+      return out
+    })
+    console.log('LOOK', name, shut.length ? `FAIL the sheet's glass is shut off from the page by ${shut}` : 'the glass sees the page')
+    if (shut.length) process.exitCode = 1
   })
 // The welcome from Settings, the note on Hifz, the report, what is ready offline; on an ordinary phone and the smallest.
 for (const [name, w, h, scheme, lang] of [['fresh-dark', 393, 852, 'dark', 'en'], ['fresh-ar', 393, 852, 'light', 'ar'], ['fresh-ar-small', 320, 568, 'dark', 'ar'], ['safari-fresh', 375, 667, 'light', 'en']])

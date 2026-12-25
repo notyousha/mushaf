@@ -26,7 +26,7 @@ export function Sheet({ label, onClose, done, children }: { label: string; onClo
     const h = s.offsetHeight
     // Faster flicks leave faster, never slower than the finger.
     const ms = Math.max(160, Math.min(380, ((h - from) / Math.max(v, 0.6)) * 1.1))
-    scrim.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: 'forwards' })
+    scrim.current?.animate({ backgroundColor: 'transparent' }, { duration: ms, fill: 'forwards' })
     s.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${h + 24}px)` }], { duration: ms, easing: SHEET_EASE, fill: 'forwards' }).onfinish = onClose
   }
 

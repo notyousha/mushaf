@@ -476,7 +476,13 @@ a.h-count {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  animation: sh-fade 240ms ease both;
+  /* Its colour comes, never its opacity: that would shut the page out of the sheet's glass, which then blurs nothing. */
+  animation: sh-dim 240ms ease backwards;
+}
+@keyframes sh-dim {
+  from {
+    background-color: transparent;
+  }
 }
 @keyframes sh-fade {
   from {
