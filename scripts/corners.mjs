@@ -38,7 +38,7 @@ for (const [when, origin] of [['was', 'https://notyousha.github.io'], ['now', 'h
         await wait(700)
         await close(`dock-${y}`)
       }
-      await page.locator('.dock-tab').nth(2).click()
+      await page.locator('.dock-tab').nth(0).click()
       await wait(120)
       await close('dock-moving')
       await wait(1500)

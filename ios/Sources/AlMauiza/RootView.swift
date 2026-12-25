@@ -76,7 +76,7 @@ private struct Tabs: UIViewControllerRepresentable {
         tabs.viewControllers = AppTab.allCases.map { WebHolder(web: model.webView, tab: $0) }
         tabs.delegate = context.coordinator
         tabs.tabBar.tintColor = .mauizaGold
-        tabs.tabBarMinimizeBehavior = .onScrollDown
+        tabs.tabBarMinimizeBehavior = .never
         tabs.isTabBarHidden = true
         let coordinator = context.coordinator
         tabs.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak coordinator] (tabs: UITabBarController, _: UITraitCollection) in
@@ -148,6 +148,7 @@ private struct Tabs: UIViewControllerRepresentable {
                             self.landing = false
                             guard self.model.now != nil, !self.model.chromeHidden, tabs.bottomAccessory == nil, let v = self.bar?.view else { return }
                             tabs.setBottomAccessory(UITabAccessory(contentView: v), animated: false)
+                            tabs.tabBarMinimizeBehavior = .onScrollDown
                         }
                         model.islands.landed = put
                         // Should the button go some other way, the bar still comes.
@@ -163,6 +164,9 @@ private struct Tabs: UIViewControllerRepresentable {
                 landing = false
                 if tabs.bottomAccessory != nil { tabs.setBottomAccessory(nil, animated: !becomes) }
             }
+            // The bar draws in to one button only when there is a recitation to show beside it.
+            let draws: UITabBarController.MinimizeBehavior = tabs.bottomAccessory == nil ? .never : .onScrollDown
+            if tabs.tabBarMinimizeBehavior != draws { tabs.tabBarMinimizeBehavior = draws }
             if tabs.isTabBarHidden != hidden { tabs.setTabBarHidden(hidden, animated: true) }
         }
     }

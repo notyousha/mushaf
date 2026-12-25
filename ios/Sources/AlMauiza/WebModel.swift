@@ -58,7 +58,7 @@ final class WebModel: NSObject, ObservableObject {
         let controller = WKUserContentController()
         // Declare the native shell before the app boots, so the web dock stands
         // down from the first frame. insetBottom clears the floating chrome.
-        let boot = "window.MushafNative = { ready: true, glass: true, sheets: true, ear: true, insetBottom: 160 };"
+        let boot = "window.MushafNative = { ready: true, glass: true, sheets: true, ear: true, hold: true, insetBottom: 160 };"
         controller.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController = controller
 
@@ -82,6 +82,7 @@ final class WebModel: NSObject, ObservableObject {
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         // The page stops at its ends: pulled past them it showed white behind.
         webView.scrollView.bounces = false
+        webView.scrollView.showsVerticalScrollIndicator = false
         webView.isOpaque = false
         #if DEBUG
         // The simulator run (.github/workflows/ios.yml) opens this build of the web app, on a screen of its choosing.
@@ -119,6 +120,15 @@ final class WebModel: NSObject, ObservableObject {
     func tell(_ what: String) { call("tell('\(what)')") }
 
     func search() { navigate("#/2/search") }
+
+    /// The screen as it is, laid over itself while the page and the glass change their look, then faded away.
+    private func holdPicture() {
+        guard let window = webView.window, let picture = window.snapshotView(afterScreenUpdates: false) else { return call("hold()") }
+        picture.isUserInteractionEnabled = false
+        window.addSubview(picture)
+        call("hold()")
+        UIView.animate(withDuration: 0.32, delay: 0.18, options: .curveEaseInOut) { picture.alpha = 0 } completion: { _ in picture.removeFromSuperview() }
+    }
 
     private func call(_ js: String) {
         webView.evaluateJavaScript("window.MushafNative.\(js)")
@@ -173,6 +183,8 @@ extension WebModel: WKScriptMessageHandler {
         case "ear":
             // The surah's words to listen for; nothing ends it.
             if let words = obj["payload"] as? [String] { ear.start(expecting: words) } else { ear.stop() }
+        case "hold":
+            holdPicture()
         case "tight":
             tight = obj["payload"] as? Bool ?? false
         #if DEBUG

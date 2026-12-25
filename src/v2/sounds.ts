@@ -52,7 +52,7 @@ function sound(c: AudioContext, notes: Note[], wet = 0, start = c.currentTime + 
     o.stop(t + n.rise + n.fall + 0.05)
     end = Math.max(end, n.at + n.rise + n.fall)
   }
-  setTimeout(() => (out.disconnect(), sounding.delete(out)), (end + 0.4) * 1000)
+  setTimeout(() => (out.disconnect(), sounding.delete(out), navigator.mediaSession?.playbackState === 'playing' && closeSounds()), (end + 0.4) * 1000)
 }
 
 /** A touch: a soft wooden tap with a little tone above it. Recording rises, stopping falls. */
@@ -71,8 +71,14 @@ const WRONG: Note[] = [
   { hz: 233, at: 0.13, rise: 0.006, fall: 0.19, level: 0.22 },
 ]
 
-/** From a tap: lets later sounds play without one (the mistake sound comes while the reader's hands are still). */
-export const unlockSounds = () => void (soundsOn() ? context() : null)?.resume().catch(() => {})
+/**
+ * Ends the app's own audio while a recitation plays. On the iPhone the lock screen's slider belongs to whichever sound began
+ * last, and WebKit answers for this kind that it cannot be moved (AudioContext::supportsSeeking), so the slider was dead.
+ */
+export function closeSounds() {
+  void ctx?.close().catch(() => {})
+  ctx = hall = null
+}
 
 /** A recitation is starting: nothing of ours sounds over it. */
 export function hushSounds() {

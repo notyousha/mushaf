@@ -22,7 +22,7 @@ describe('screen transitions', () => {
     expect(navDirection('#/2/mushaf/10', '#/2/mushaf/11')).toBe('next')
     expect(navDirection('#/2/mushaf/11', '#/2/mushaf/10')).toBe('prev')
     expect(navDirection('#/2/mushaf/11', '#/2/recite/11')).toBe('right')
-    expect(navDirection('#/2', '#/2/library')).toBe('left')
+    expect(navDirection('#/2', '#/2/library')).toBe('right')
     expect(navDirection('#/2', '#/2/recite/11')).toBe('right')
     expect(navDirection('#/2/me', '#/2')).toBe('left')
     expect(navDirection('#/2/recite/11', '#/2/hifz/11')).toBe('fade')

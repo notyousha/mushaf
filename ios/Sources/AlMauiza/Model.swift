@@ -4,7 +4,7 @@ import SwiftUI
 /// tab names the web side publishes over the bridge (publishTab, lower-cased),
 /// and `hash` is the route a tap navigates the web view to.
 enum AppTab: String, CaseIterable, Hashable {
-    case mushaf, listen, home, recite, me
+    case home, mushaf, listen, recite, me
 
     /// No page number: the web app's parser falls back to the last page read
     /// for mushaf, recite and hifz, so the native bar need not track it.

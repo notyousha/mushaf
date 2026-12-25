@@ -52,8 +52,15 @@ export function Welcome({ byId, player }: { byId: Map<string, Reciter>; player: 
   }
   const leave = (to = '#/2') => {
     if (player.playing) player.toggle()
-    location.hash = to
+    location.hash = '#/2'
+    dispatchEvent(new Event('welcome-done'))
     setWelcome(false)
+    if (to === '#/2') return
+    // Home first, for the ribbon that draws the mark (5.4 s, scene.ts), then what they came for, unless they go on by themselves.
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const stay = () => (clearTimeout(on), removeEventListener('pointerdown', stay))
+    const on = setTimeout(() => (stay(), location.hash === '#/2' && (location.hash = to)), still ? 0 : 6200)
+    addEventListener('pointerdown', stay)
   }
   return (
     <div className="hi" role="dialog" aria-modal="true" aria-label={t('Welcome')} ref={box} tabIndex={-1}>
@@ -300,7 +307,7 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
                     ? t('Tap the microphone and recite.')
                     : t('Tap the microphone and recite. The first time, it downloads voice following: 48 MB, once. Your voice stays on this phone.')}
       </p>
-      <div className="ex-page rd-page hi-page" ref={sheet}>
+      <div className="ex-page rd-page hi-page word-glass" ref={sheet}>
         <Verses print={print} ayahs={ayahs} size={size} marks={marks} current={here ?? sounding} />
       </div>
       <div className="hi-count" role="img" aria-label={t('{n} of {m} ayahs', { n: read, m: 4 })}>

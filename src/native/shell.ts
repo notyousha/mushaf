@@ -41,6 +41,8 @@ type Bridge = {
   sheets?: boolean
   /** The shell can listen through Apple's online service; the page puts its own function here to be answered (src/v2/onlineEar.ts). */
   ear?: ((kind: string, value: unknown) => void) | boolean
+  /** The shell can lay a picture of the screen over it while the theme changes beneath; it calls the function put here once it is up. */
+  hold?: (() => void) | boolean
 }
 
 declare global {
@@ -161,4 +163,19 @@ export function haptic(kind: Haptic) {
     document.body.append(tick)
   }
   tick.click()
+}
+
+/** Changes the look of everything beneath a still picture of the screen, which the shell then fades away. */
+export function beneathPicture(change: () => void) {
+  const b = bridge()
+  if (!b?.hold) return change()
+  let done = false
+  const go = () => {
+    if (done) return
+    done = true
+    change()
+  }
+  b.hold = go
+  send('hold', null)
+  setTimeout(go, 250)
 }

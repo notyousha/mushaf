@@ -146,6 +146,8 @@ export type Scene = {
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
 let opened = false
+/** The welcome is over (Welcome.tsx): Home opens as the app does, with the ribbon. */
+if (typeof addEventListener !== 'undefined') addEventListener('welcome-done', () => (opened = false))
 
 /** Puts the scene in `host` (filled, behind its content). Null where WebGL is not available, so the host shows its still picture. */
 export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null {

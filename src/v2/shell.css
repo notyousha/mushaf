@@ -2806,49 +2806,15 @@ html.is-native .shell.no-bar {
   --native-bottom: 0px;
 }
 
-/* iOS's grabbable scroll indicator (ScrollThumb.tsx): a thin bar while a long page moves,
-   a glass capsule once pressed. The hit area is wider than the bar it draws. */
-.sthumb {
-  position: fixed;
-  inset-inline-end: 0;
-  width: 30px;
-  z-index: 8;
-  touch-action: none;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 320ms ease;
-}
-.sthumb::before {
-  content: '';
-  position: absolute;
-  inset-inline-end: 3px;
-  top: 0;
-  bottom: 0;
-  width: 5px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--ink) 55%, transparent);
-  transition:
-    width var(--dur-press) var(--spring-press),
-    right var(--dur-press) var(--spring-press),
-    background 200ms ease,
-    box-shadow 200ms ease;
-}
-.sthumb.long.show {
-  opacity: 1;
-  pointer-events: auto;
-  transition-duration: 120ms;
-}
-.sthumb.grab::before {
-  inset-inline-end: 4px;
-  width: 22px;
-  background: color-mix(in srgb, var(--ink) 40%, var(--bg));
-  box-shadow:
-    inset 0 1px 0 rgba(var(--fg-rgb), 0.35),
-    0 6px 18px rgba(0, 0, 0, 0.35);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .sthumb.grab::before {
-    background: var(--ink-sub);
+/* No bar at the side of a page that is scrolled by hand (owner, 24 December). */
+@media (pointer: coarse) {
+  html[data-v2-theme],
+  html[data-v2-theme] * {
+    scrollbar-width: none;
+  }
+  html[data-v2-theme]::-webkit-scrollbar,
+  html[data-v2-theme] *::-webkit-scrollbar {
+    display: none;
   }
 }
 

@@ -204,6 +204,8 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
   const time = usePlayTime()
   const { verses, layout } = useVerses(now.reciter.id, now.view.surah)
   const [drag, setDrag] = useState<number | null>(null)
+  /** The knob follows the finger; the sound may take a moment to be there. */
+  const along = drag !== null && time.d ? Math.min(1, drag / time.d) : p
   const [queue, setQueue] = useState(false)
   const [voices, setVoices] = useState(false)
   const hp = haramainOf(now)
@@ -288,7 +290,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           {place && ce ? ` · Ramadan ${ce}` : ''}
         </p>
         {player.error && <p className="pl-error">{player.error}</p>}
-        <label className="pl-scrub" style={{ ['--p' as string]: p }} onPointerDown={(e) => grabRange(e.nativeEvent, e.currentTarget, () => setDrag(Math.floor(time.t)), () => setDrag(null))}>
+        <label className="pl-scrub" style={{ ['--p' as string]: along }} onPointerDown={(e) => grabRange(e.nativeEvent, e.currentTarget, () => setDrag(Math.floor(time.t)), () => setDrag(null))}>
           <span className="pl-track" data-track="" aria-hidden="true">
             <i />
             <span className="pl-at">

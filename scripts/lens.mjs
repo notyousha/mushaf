@@ -62,7 +62,7 @@ export async function films(page, go, dir, name, say) {
   try {
     // Dragged from Mushaf to Home: the glass follows the pointer, and letting go opens the tab.
     const at = async (i) => { const b = await page.locator('.dock-tab').nth(i).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2] }
-    const [a, b] = [await at(0), await at(2)]
+    const [a, b] = [await at(1), await at(0)]
     await page.mouse.move(...a)
     await page.mouse.down()
     for (let i = 1; i <= 12; i++) await page.mouse.move(a[0] + ((b[0] - a[0]) * i) / 16, a[1]), await wait(16)

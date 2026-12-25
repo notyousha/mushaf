@@ -80,3 +80,9 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | The launch sound is gone for good | owner, 24 December |
 | The playing bar melted grey and came back empty between Home and the reader | owner, 24 December; one piece of glass now carries it both ways (Islands.swift, RootView.swift); needs the new iPhone file |
 | Home to Listen flickered in the iPhone app | owner, 24 December; tabs change at once there (Shell.tsx) |
+| The lock screen's slider could not be moved, second cause | owner, 24 December; WebKit asks the sound begun last whether it can be moved, and the button sounds' AudioContext always says no. It is closed whenever a recitation plays (sounds.ts). Read from WebKit's source, to be confirmed on the phone |
+| The first drag of the player's slider stuck, the second worked | owner, 24 December; the knob waited for the sound, now it follows the finger (PlayerScreen.tsx) |
+| No glass on the word in the welcome | owner, 24 December; its colour was defined on the mushaf page only (glass.css) |
+| The tab bar shrank to one button with nothing playing | owner, 24 December; RootView.swift, needs the new iPhone file |
+| Changing between light and dark flickered in the iPhone app | owner, 24 December; one still picture fades over the change (WebModel.swift, theme.ts); the fade needs the new iPhone file |
+| Asked for: tabs are Home, Mushaf, Listen, Recite, Me; no scroll bar at the side; the ribbon draws the mark after the welcome; the King Fahd pages are kept for reading offline | owner, 24 December |

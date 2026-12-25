@@ -39,7 +39,6 @@ import { installFeel } from './feel'
 import { useTight } from './tight'
 import { installNativeGlass } from '../native/glass'
 import { applyNativeInsets, isNativeShell, publishChrome, publishNowPlaying, publishTab, publishTight } from '../native/shell'
-import { ScrollThumb } from './ScrollThumb'
 import { Home } from './screens/Home'
 import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
@@ -56,7 +55,7 @@ import { useWelcome } from './welcome'
 import { holdUpdatesWhile } from '../pwa'
 import { createListenMeter, finish } from './finished'
 import { noteEnded, noteListening } from './history'
-import { hushSounds, pressSound, unlockSounds } from './sounds'
+import { closeSounds, hushSounds, pressSound } from './sounds'
 import './glass.css'
 import './shell.css'
 import './transitions.css'
@@ -157,7 +156,7 @@ const DEPTH: Record<string, number> = {
 }
 
 /** Which of the dock's tabs this is the front of, left to right, or -1. */
-const tabAt = (r: Route) => (r.name === 'page' ? (r.mode === 'read' ? 0 : 3) : ['', 'hub', 'home', '', 'me'].indexOf(r.name))
+const tabAt = (r: Route) => (r.name === 'page' ? (r.mode === 'read' ? 1 : 3) : ['home', '', 'hub', '', 'me'].indexOf(r.name))
 
 /** How one screen relates to the next, for the transition between them. */
 /** The page a link to the reader opens. */
@@ -238,8 +237,6 @@ function ShellInner() {
   useEffect(() => {
     // A new build waits while something plays, a reader recites or sits an exam (and, in pwa.ts, until the app is out of sight).
     holdUpdatesWhile(() => busy.current || downloading() || mic.on || location.hash.startsWith('#/2/challenge'))
-    // A click, not a pointerdown: iOS lets sound start only from a finished tap. In capture, so it runs before the button's own.
-    addEventListener('click', unlockSounds, { once: true, capture: true })
     const press = (e: MouseEvent) => (e.target as Element | null)?.closest?.('a[href^="#/2/recite"]:not([href^="#/2/reciter"]), a[href^="#/2/hifz"], .h-practice') && pressSound()
     addEventListener('click', press)
     // The tab already open, tapped again: up to the top, as on iOS.
@@ -247,7 +244,6 @@ function ShellInner() {
       (e.target as Element | null)?.closest?.('.sh-dock a')?.getAttribute('href') === location.hash && scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     addEventListener('click', top)
     return () => {
-      removeEventListener('click', unlockSounds, { capture: true })
       removeEventListener('click', press)
       removeEventListener('click', top)
     }
@@ -400,6 +396,7 @@ function ShellInner() {
     const el = e.el
     el.addEventListener('play', () => {
       setPlaying(true)
+      closeSounds()
       // A timer that ran out while paused is over: it must not stop what has just been started.
       const s = sleepRef.current
       if (s?.kind === 'time' && Date.now() >= s.until) setSleep(null)
@@ -598,7 +595,13 @@ function ShellInner() {
       if (e.el.paused) goOn()
       else e.pause()
     },
-    seek: (s) => engine.current?.seek(s),
+    seek: (s) => {
+      const e = engine.current
+      if (!e) return
+      e.seek(s)
+      // At once: a recording opened elsewhere (exact.ts) says where it is only when its sound has come.
+      setPlayTime(e.el.currentTime, e.el.duration)
+    },
     rate,
     setRate: (r) => {
       engine.current?.setRate(r)
@@ -620,9 +623,9 @@ function ShellInner() {
   const lang = useLang()
   const myName = useMyName()
   const tabs: (DockTab & { id: string })[] = [
+    { label: t('Home'), id: 'home', href: '#/2', d: ICONS.Home },
     { label: t('Mushaf'), id: 'mushaf', href: `#/2/mushaf/${lastPage}`, d: ICONS.Mushaf },
     { label: t('Listen'), id: 'listen', href: '#/2/library', d: ICONS.Listen },
-    { label: t('Home'), id: 'home', href: '#/2', d: ICONS.Home },
     { label: t('Recite'), id: 'recite', href: reciteHref(lastPage), d: ICONS.Recite },
     { label: t('Me'), id: 'me', href: '#/2/me', d: '', face: <Avatar name={myName} /> },
   ]
@@ -631,13 +634,13 @@ function ShellInner() {
   const active =
     route.name === 'page'
       ? route.mode === 'read'
-        ? 0
+        ? 1
         : 3
       : ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah', 'search'].includes(route.name)
-        ? 1
+        ? 2
         : route.name === 'me' || route.name === 'mistakes'
           ? 4
-          : 2
+          : 0
 
   // A native wrapper (ios/) draws the dock and the now-playing bar in real Liquid Glass; the web side stands down.
   const native = isNativeShell()
@@ -700,7 +703,7 @@ function ShellInner() {
           <Welcome byId={byId} player={player} />
         </Suspense>
       )}
-      <main className="sh-main" key={lang} lang={lang} {...(welcome && { inert: '' as unknown as boolean })}>
+      <main className="sh-main" key={`${lang}${welcome}`} lang={lang} {...(welcome && { inert: '' as unknown as boolean })}>
         {route.name === 'home' && (
           <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} player={player} open={route.open} />
         )}
@@ -778,7 +781,6 @@ function ShellInner() {
 
       {/* Kept mounted so the lens can glide to the tab just tapped while the bar slides away, and back again. A native wrapper draws its own glass dock instead. */}
       {!native && <Dock tabs={tabs} active={active} className={`sh-dock${barred ? '' : ' away'}`} />}
-      {route.name !== 'page' && <ScrollThumb />}
     </div>
   )
 }

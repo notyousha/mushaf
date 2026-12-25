@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { beneathPicture, isNativeShell } from '../native/shell'
 import { lsKey, lsPut } from '../storage/ns'
 
 /**
@@ -64,6 +65,8 @@ const apply = (change: () => void) => {
     paint()
     emit()
   }
+  // In the iPhone app Apple's glass changes at once and the page's sweep came after it, a flicker: one picture fades over both.
+  if (isNativeShell()) return beneathPicture(now)
   if (!vt || matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.nav) return now()
   const sweep = (swap?: () => void) => {
     if (root.dataset.nav) return now()
