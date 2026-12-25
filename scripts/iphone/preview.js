@@ -27,6 +27,8 @@ const speak = async () => {
   s.buffer = b; s.connect(at); s.start()
 }
 const recite = async () => {
+  // The meanings under the words are in English only: in Arabic the printed page is filmed.
+  if (lang === 'ar') ($('.rd-tools [aria-label*=":"]')?.click(), await wait(1500))
   await go('#/2/recite/604', 3500)
   const open = await until(() => { const b = $('.rd-recite'); if (b && !b.disabled && !$('.listen-pill')) b.click(); return $('.listen-pill') }, 170)
   if (!open) say('FAIL recite never opened')

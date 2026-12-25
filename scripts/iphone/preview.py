@@ -22,6 +22,7 @@ PLAN = [
 # thing that moves and keeps no still moments, so the script's own times do not hold.
 AT = {
     'en': {'home': 15.6, 'page': 55.5, 'words': 62.7, 'recite': 77.0, 'makkah': 21.5, 'madinah': 28.1, 'rings': 41.7, 'studio': 33.4, 'player': 106.2},
+    'ar': {'home': 15.0, 'page': 51.0, 'words': 57.9, 'recite': 72.3, 'makkah': 21.2, 'madinah': 27.2, 'rings': 40.4, 'studio': 33.0, 'player': 104.6},
 }[lang]
 CARD = 1.15
 
