@@ -40,13 +40,11 @@ def glass(l):
     back *= 1 - (0.30 * 1 / (1 + np.exp(-s / 16)))[..., None]
     d, nx, ny = sdf(X - cx, Y - cy, l['w'], l['h'])
     r = min(l['w'], l['h']) / 2
-    band = r * (0.42 if l['k'] != 'orb' else 0.85)
+    band = r * 0.36
     k = np.clip(1 - d / band, 0, 1)
     # A rounded edge: straight through the middle, thrown further the nearer the rim.
-    bend = (1 - np.sqrt(np.clip(1 - k * k, 0, 1))) * band * (1.55 if l['k'] != 'orb' else 1.15)
-    zoom = {'word': 1.0, 'orb': 0.86}[l['k']]
-    px, py = cx + (X - cx) * zoom, cy + (Y - cy) * zoom
-    through = np.stack([sample(pan[..., c], px - nx * bend * q, py - ny * bend * q) for c, q in enumerate((0.93, 1.0, 1.08))], -1)
+    bend = (1 - np.sqrt(np.clip(1 - k * k, 0, 1))) * band * 1.5
+    through = np.stack([sample(pan[..., c], X - nx * bend * q, Y - ny * bend * q) for c, q in enumerate((0.93, 1.0, 1.08))], -1)
     through = through * 1.04 + 9
     # Light on the rim, brightest where it faces the lamp.
     lit = np.abs(nx * -0.55 + ny * -0.83)

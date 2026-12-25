@@ -29,9 +29,6 @@ const WORDS = {
     ['مجاني|[للجميع]', 'بلا إعلانات ولا حساب'],
   ],
 }[LANG]
-// Empty lenses that lie across the cut between two pictures: panels, down, size.
-const LENSES = [[1.0, 0.80, 330, 330], [3.03, 0.74, 250, 250], [4.02, 0.72, 300, 300]]
-
 // Colour along the way, top and foot.
 const SKY = [
   [-0.4, '#2c1f0a', '#060402'], [0.5, '#6b4c1a', '#0d0803'], [1.5, '#94692a', '#1c1106'], [2.5, '#3f51b0', '#0a0d2a'],
@@ -94,8 +91,9 @@ scene.add(wall)
 const path = new THREE.CatmullRomCurve3([
   [0.46, 0.56, -200], [0.12, 0.64, -160], [0.17, 0.83, 100], [0.60, 0.915, 220], [0.98, 0.79, 80], [1.15, 0.54, -380], [1.5, 0.38, -640], [1.93, 0.42, -600],
   [2.10, 0.60, -480], [2.24, 0.82, -480], [2.62, 0.90, -560], [2.97, 0.78, -200], [3.12, 0.52, -480], [3.5, 0.375, -660], [3.88, 0.47, -460], [4.02, 0.72, -60],
-  [4.14, 0.91, -260], [4.55, 0.80, -660], [4.86, 0.52, -700], [5.05, 0.385, -760], [5.35, 0.38, -760], [5.8, 0.44, -720], [6.02, 0.52, -760], [6.30, 0.43, -760],
-  [6.62, 0.375, -740], [6.95, 0.44, -740], [7.12, 0.52, -760], [7.40, 0.42, -760], [7.72, 0.375, -700], [8.02, 0.47, -560], [8.2, 0.70, -400],
+  [4.14, 0.91, -260], [4.55, 0.80, -660], [4.86, 0.55, -720], [5.10, 0.42, -760], [5.42, 0.378, -760],
+  // A long, easy wave from here on: it was pinched to a point between the last pictures.
+  [5.75, 0.425, -760], [6.05, 0.472, -760], [6.35, 0.425, -760], [6.65, 0.378, -760], [6.95, 0.425, -760], [7.22, 0.472, -760], [7.50, 0.425, -740], [7.76, 0.385, -720], [8.02, 0.43, -700], [8.3, 0.56, -640],
 ].map(([u, v, z]) => at(u, v, z)), false, 'centripetal')
 const gold = new THREE.MeshPhysicalMaterial({ color: '#eabb6c', metalness: 1, roughness: 0.27, clearcoat: 0.5, clearcoatRoughness: 0.2, side: THREE.DoubleSide, envMapIntensity: 1.15 })
 const edge = new THREE.MeshPhysicalMaterial({ color: '#ffe3a0', metalness: 1, roughness: 0.16, envMapIntensity: 1.7 })
@@ -106,7 +104,7 @@ const edge = new THREE.MeshPhysicalMaterial({ color: '#ffe3a0', metalness: 1, ro
     const s = i / n, c = path.getPointAt(s), t = path.getTangentAt(s)
     // Flat to the eye, rolling over as it goes.
     const side = new THREE.Vector3(-t.y, t.x, 0).normalize()
-    const turn = 0.62 * Math.sin(s * Math.PI * 11.5) + 0.42 * Math.sin(s * Math.PI * 5 + 1)
+    const turn = 0.46 * Math.sin(s * Math.PI * 9) + 0.26 * Math.sin(s * Math.PI * 4 + 1)
     side.applyAxisAngle(t, turn)
     const nor = new THREE.Vector3().crossVectors(t, side).normalize()
     for (let j = 0; j <= m; j++) {
@@ -208,14 +206,15 @@ await Promise.all([
   phone('recite', 2.52, 0.79, 60, 900, [-0.04, 0.24, -0.04], false),
   phone('mistakes', 3.60, 0.81, 0, 860, [-0.05, -0.30, 0.06], false),
   phone('makkah', 4.56, 0.78, 40, 900, [-0.03, 0.22, -0.03], true),
-  phone('madinah', 5.13, 0.93, -420, 760, [-0.05, -0.36, 0.10], true),
-  phone('rings', 5.62, 0.79, 80, 860, [-0.04, -0.20, 0.03], true),
+  phone('rings', 5.13, 0.93, -420, 760, [-0.05, 0.34, -0.09], true),
+  phone('madinah', 5.62, 0.79, 80, 860, [-0.04, -0.20, 0.03], true),
   phone('player', 6.13, 0.92, -400, 760, [-0.05, 0.34, -0.09], true),
   phone('studio', 6.64, 0.79, 80, 860, [-0.04, -0.24, 0.04], true),
   phone('words', 7.12, 0.92, -400, 760, [-0.05, 0.34, -0.09], true),
   phone('home', 7.62, 0.79, 80, 860, [-0.04, -0.22, 0.04], true),
 ])
 
+const LENS = AR ? 1.36 : 1.3
 window.panel = (i) => {
   document.getElementById('tx').style.display = ''
   cam.setViewOffset(FULL, H, i * W, 0, W, H)
@@ -247,9 +246,8 @@ window.panel = (i) => {
   document.querySelectorAll('.t').forEach((t) => { t.style.left = `${(t.dataset.u - i) * W}px` })
   document.querySelectorAll('.t [data-lens]').forEach((e) => {
     const r = e.getBoundingClientRect(), h1 = parseFloat(getComputedStyle(e).fontSize)
-    if (r.right > 0 && r.left < W) lens.push({ x: r.left - h1 * 0.26, y: r.top + (r.height - h1 * 1.12) / 2, w: r.width + h1 * 0.52, h: h1 * 1.12, k: 'word' })
+    if (r.right > 0 && r.left < W) lens.push({ x: r.left - h1 * 0.36, y: r.top + (r.height - h1 * LENS) / 2 + h1 * 0.03, w: r.width + h1 * 0.72, h: h1 * LENS })
   })
-  for (const [u, v, w, h] of LENSES) { const l = (u - i) * W - w / 2; if (l + w > -60 && l < W + 60) lens.push({ x: l, y: v * H - h / 2, w, h, k: 'orb' }) }
   return lens
 }
 window.ready = true
