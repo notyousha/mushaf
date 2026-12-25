@@ -7,10 +7,11 @@
 
 - **Fixed:** one print for every page offline (`keepPrint.ts`); panels under Makkah and Madinah slide in (`arrive.ts`); dim on by default; tab bar and reader's bar become each other (`Islands.swift`); play button in Recite as well; welcome pill faster; the bars come while the opening lifts (`opening.ts`); no pink wave as the microphone opens; surah list in frosted glass (the scrim fades its colour, never its opacity, or glass blurs nothing).
 - **Seen on film (iPhone moves) and mended:** the tab bar lay empty for over a second and the reader's bar opened too high. `env(safe-area-inset-bottom)` holds the tab bar's height for a while after it has gone: the reader uses `--home-bar`.
-- **Sizes:** `testers.yml`, 39 devices, 19 pages, plus an agent's reading of 18 of them. Linux WebKit's faults are not the app's: palettes ignored (black on black), raised tanween, no 3D scene.
-- **Rounds:** `press.yml` takes `devices` as a JSON list (iPhone SE, Max, Duo, iPads in WebKit; Android sizes and the Fold in Chromium). `taps.yml` takes `device` and `mac`.
-- **Open:** the Listen crash in Linux WebKit (`WPEWebProcess`), about 1 in 60 to 250 rounds, with or without a sound card. Being compared with and without the slide (`freeze.yml`, run 51749147169), and in Apple's WebKit (run 51747227775).
-- **Left:** three clean iPhone rounds, the film again, Android rounds, then `rebuild`, the preview and a new IPA.
+- **Sizes:** `testers.yml`, 39 devices, 19 pages, plus an agent's reading of 18 of them. Mended from it: the year cut on an open Duo, the light's edge beside the rail, Settings' choices over their words, the Exam's tabs, the place switch on a flip's cover. Linux WebKit's faults are not the app's: palettes ignored (black on black), raised tanween.
+- **Rounds:** `press.yml` takes `devices` as a JSON list (iPhone SE, Max, Duo, iPads in WebKit; Android sizes and the Fold in Chromium) and `mac` (Apple's WebKit). `taps.yml` takes `device` and `mac`. Six iPhone rounds of about 2,050 presses, Android rounds of about 1,795. Until round 5 a playing recording hid a dead button in WebKit: the clock moved and passed for an answer. Round 5 and 6 are free of it.
+- **Open:** Linux WebKit stops (`WPEWebProcess`, SIGABRT) with a recording playing, most often Mushaf then Listen: 2 in 257 rounds with the slide, 0 in 502 without, and twice inside the player, so the slide alone is not proven. Apple's WebKit: 0 in 416 rounds of the other ways (run 51747227775, machine 1); the Listen way is run 51756427528, the whole press test run 51766201098.
+- **Open:** on the iPad sizes a header button on Makkah's page sometimes takes over 5 s in Linux WebKit, which draws the scene without a graphics chip. The same run on Macs will tell.
+- **Left:** the film of the bar (run 51758906571), taps in the real app on the SE and 17 Pro Max, then `rebuild`, the preview and a new IPA.
 - **Owner:** the iPhone app is built for iPhone only (`TARGETED_DEVICE_FAMILY` 1); an iPad runs it in a window.
 
 ## 25 Dec, early morning: the store film and pictures for foldables, tablets and laptops
