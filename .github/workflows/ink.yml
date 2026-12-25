@@ -74,4 +74,4 @@ jobs:
           python3 scripts/iphone/ink.py sim
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: ink-${{ matrix.on }}, path: sim/, retention-days: 7 }
+        with: { name: 'ink-${{ matrix.on }}', path: sim/, retention-days: 7 }
