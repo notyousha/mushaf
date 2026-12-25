@@ -105,9 +105,16 @@ await check('offline: the King Fahd page itself, never opened before', async () 
 // And with nothing kept, the app's own print.
 await page.evaluate(async () => { for (const k of await caches.keys()) if (/qf-(fonts|week)$/.test(k)) await caches.delete(k) })
 await (await ctx.newCDPSession(page)).send('Network.clearBrowserCache')
+// The browser's own cache can still hold what the app let go of: the words are refused outright.
+const refuse = () => {
+  const real = window.fetch
+  window.fetch = (u, o) => (/qurancdn\.com/.test(String(u?.url ?? u)) ? Promise.reject(new TypeError('Failed to fetch')) : real(u, o))
+}
+await page.addInitScript(refuse)
+await page.evaluate(refuse)
 await check('offline: a page never opened before', async () => {
   await open('#/2/mushaf/400')
-  await until(() => document.querySelectorAll('.rd-page [data-k]').length > 60, 25000)
+  await until(() => document.querySelectorAll('.own [data-k]').length > 60, 25000)
   await page.screenshot({ path: 'shots/offline-page.png' })
   // As a page of the mushaf, whole on the screen, not as large ayahs to scroll.
   const own = await page.evaluate(() => {
@@ -124,12 +131,12 @@ await check('offline: a page never opened before', async () => {
 await check('offline: its translation', async () => {
   // The view button goes round: printed page, translation, words.
   await page.click('.rd-tools [aria-label^="View:"]')
-  await page.waitForSelector('[data-page="345"] .vs-tr', { timeout: 15000 })
+  await page.waitForSelector('[data-page="400"] .vs-tr', { timeout: 15000 })
   await page.waitForTimeout(800)
   await page.screenshot({ path: 'shots/offline-translation.png' })
 })
 await check('translation view: an ayah menu opens', async () => {
-  const more = page.locator('[data-page="345"] .vs-more').first()
+  const more = page.locator('[data-page="400"] .vs-more').first()
   try {
     await more.click({ timeout: 5000 })
   } catch (e) {
