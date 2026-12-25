@@ -27,6 +27,29 @@ for (const [which, base] of [['live', 'https://notyousha.github.io/mushaf-previe
   await page.screenshot({ path: `shots/switch-${which}.png` })
   const cdp = await ctx.newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  // What the first tap after opening is busy with (a build with names: vite build --minify false).
+  if (process.argv[2] === 'profile') {
+    if (which === 'live') continue
+    await cdp.send('Profiler.enable')
+    await cdp.send('Profiler.start')
+    await page.evaluate(() => [...document.querySelectorAll('.rc-seg button')][1].click())
+    await wait(330)
+    const { profile } = await cdp.send('Profiler.stop')
+    const own = new Map()
+    const kids = new Map(profile.nodes.map((n) => [n.id, n]))
+    const self = new Map()
+    profile.samples.forEach((id, i) => self.set(id, (self.get(id) ?? 0) + profile.timeDeltas[i] / 1000))
+    const all = (n) => (self.get(n.id) ?? 0) + (n.children ?? []).reduce((a, c) => a + all(kids.get(c)), 0)
+    for (const n of profile.nodes) {
+      const k = n.callFrame.functionName || `(${n.callFrame.url.split('/').pop()}:${n.callFrame.lineNumber})`
+      const o = own.get(k) ?? { self: 0, total: 0 }
+      o.self += self.get(n.id) ?? 0
+      o.total = Math.max(o.total, all(n))
+      own.set(k, o)
+    }
+    for (const by of ['self', 'total']) console.log('PROFILE', by, [...own].sort((a, b) => b[1][by] - a[1][by]).slice(0, 22).map(([k, o]) => `${k} ${Math.round(o[by])}`).join(', '))
+    break
+  }
   let worst = 0
   let moved = 0
   for (const tab of ['Translation', 'Words', 'Reading', 'Words', 'Translation', 'Reading']) {

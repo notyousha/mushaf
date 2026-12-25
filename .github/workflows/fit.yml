@@ -81,6 +81,11 @@ jobs:
       # Reading, Translation and Words, one after another (scripts/switch.mjs)
       - if: always() && matrix.phone == 'iphone'
         run: node scripts/switch.mjs
+      - if: always() && matrix.phone == 'iphone'
+        env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build --minify false --logLevel error && node scripts/switch.mjs profile
       - uses: actions/upload-artifact@v4
         if: always()
         with:
