@@ -52,6 +52,31 @@ final class Taps: XCTestCase {
         }
     }
 
+    /// The screens of an iPad, upright and on its side; PAD_TOP puts the bar where Apple's own iPad apps have it.
+    @MainActor
+    func testPad() throws {
+        continueAfterFailure = true
+        let env = ProcessInfo.processInfo.environment
+        let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
+        let app = XCUIApplication()
+        for top in ["", "1"] {
+            for route in (env["SCREENS"] ?? "").split(separator: " ").map(String.init).prefix(top == "1" ? 3 : 99) {
+                app.terminate()
+                XCUIDevice.shared.orientation = .portrait
+                app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + (route == "/" ? "" : route), "START_JS": env["PAST"] ?? "", "PAD_TOP": top]
+                app.launch()
+                Thread.sleep(forTimeInterval: 14)
+                for (way, name) in [(UIDeviceOrientation.portrait, "up"), (.landscapeLeft, "side")] {
+                    XCUIDevice.shared.orientation = way
+                    Thread.sleep(forTimeInterval: 4)
+                    let file = "pad\(top.isEmpty ? "" : "-top")-\(name)\(route.replacingOccurrences(of: "/", with: "_")).jpg"
+                    try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.6)?.write(to: out.appendingPathComponent(file))
+                    print("TAP PAD \(file) \(app.state == .runningForeground ? "ok" : "GONE") window \(app.windows.firstMatch.frame)")
+                }
+            }
+        }
+    }
+
     /// A link out to Safari and back: the old way (LINK_OLD) and the app's, on this machine's copy and on
     /// the preview with the view bound to its site, as on a phone (BOUND).
     /// PROBE is written by the page itself: its ticks, its frames, whether it is hidden, where it is, when it was loaded.

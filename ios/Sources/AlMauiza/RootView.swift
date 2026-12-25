@@ -78,6 +78,14 @@ private struct Tabs: UIViewControllerRepresentable {
         tabs.tabBar.tintColor = .mauizaGold
         tabs.tabBarMinimizeBehavior = .never
         tabs.isTabBarHidden = true
+        // On an iPad the bar stands at the foot as on a phone, where the recitation and the reader's bar grow out of it.
+        // At the top, Apple's place for it there, it would lie over the page's own header.
+        #if DEBUG
+        let top = ProcessInfo.processInfo.environment["PAD_TOP"] == "1"
+        #else
+        let top = false
+        #endif
+        if UIDevice.current.userInterfaceIdiom == .pad, !top { tabs.traitOverrides.horizontalSizeClass = .compact }
         let coordinator = context.coordinator
         tabs.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak coordinator] (tabs: UITabBarController, _: UITraitCollection) in
             coordinator?.show(in: tabs)
