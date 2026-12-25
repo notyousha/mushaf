@@ -78,6 +78,9 @@ jobs:
         run: npx vite build
       - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
       - run: node scripts/stand.mjs ${{ matrix.phone }}
+      # From the Mushaf back to Home, as an Android phone has it (scripts/home.mjs)
+      - if: always() && matrix.phone == 'iphone'
+        run: node scripts/home.mjs
       # The surah and the page in the bar, after a swipe (scripts/title.mjs)
       - if: always() && matrix.phone == 'iphone'
         run: node scripts/title.mjs

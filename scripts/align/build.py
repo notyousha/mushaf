@@ -123,7 +123,18 @@ def audio(reciter, route, surah):
         return fetch_catalog(reciter, surah)
     from evaluate import fetch
 
-    return fetch(route, surah)
+    return whole(fetch(route, surah))
+
+
+def whole(path):
+    """The same frames under a header that counts them all. Makkah 1435's own says too few, and its long surahs were read,
+    and timed, only to 60% of the way."""
+    import subprocess
+
+    out = f'{path}.whole.mp3'
+    if not os.path.exists(out):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-map', '0:a', '-c', 'copy', out], check=True)
+    return out
 
 
 def source_of(reciter, route):
@@ -153,10 +164,10 @@ def ours(path):
     return t.get('source', '').startswith('forced alignment')
 
 
-def seed(reciter, part_dir):
+def seed(reciter, part_dir, again=()):
     """
     Surahs already committed count as done, so a fresh runner (no .cache)
-    skips them and the reassembled file never loses them.
+    skips them and the reassembled file never loses them. Those named in `again` are made anew.
     """
     path = f'data/timings-{reciter}.json'
     if not os.path.exists(path) or not ours(path):
@@ -164,7 +175,7 @@ def seed(reciter, part_dir):
     t = json.load(io.open(path, encoding='utf-8'))
     for n, verses in t['surahs'].items():
         part = os.path.join(part_dir, f'{int(n):03d}.json')
-        if not os.path.exists(part):
+        if int(n) not in again and not os.path.exists(part):
             json.dump({str(a): v for a, v in verses}, io.open(part, 'w', encoding='utf-8'))
 
 
@@ -249,7 +260,10 @@ def main():
 
     part_dir = os.path.join(PART_DIR, reciter)
     os.makedirs(part_dir, exist_ok=True)
-    seed(reciter, part_dir)
+    # The whole list, not this shard's: each shard uploads what it was seeded with, over the others' new work.
+    # A merge seeds all it did not get, so a surah that failed keeps what it had.
+    named = parse_surahs([os.environ.get('SURAHS') or ' '.join(args[2:])])
+    seed(reciter, part_dir, () if merge else named or ())
 
     def part_of(surah):
         return os.path.join(part_dir, f'{surah:03d}.json')

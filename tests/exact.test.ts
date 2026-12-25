@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { exactClock, readTable } from '../src/player/exact'
+import { exactClock, fits, readTable } from '../src/player/exact'
 // @ts-expect-error plain JavaScript, shared with the Worker
 import { answerFrom, rangeFrom } from '../worker/src/from.js'
 
@@ -7,7 +7,7 @@ const table = () => {
   const b = new ArrayBuffer(12 + 6)
   new Uint32Array(b, 0, 3).set([500, 40, 48000])
   new Uint16Array(b, 12).set([1000, 3000, 2000])
-  return readTable(b)
+  return { ...readTable(b), open: 'https://x.test/b/1.mp3' }
 }
 
 describe('seeking in a recording of varying bitrate', () => {
@@ -54,4 +54,12 @@ describe('seeking in a recording of varying bitrate', () => {
     expect(answerFrom(100, 'bytes 150-199/1000')).toBe('bytes 50-99/900')
     expect(answerFrom(100, null)).toBeNull()
   })
+})
+
+it('takes a table only for a file that ends where it does', () => {
+  const end = table().at.at(-1)!
+  expect(fits(table(), end + 3000)).toBe(true)
+  expect(fits(table(), end + 150_000)).toBe(false)
+  expect(fits(table(), end - 1)).toBe(false)
+  expect(fits(table(), NaN)).toBe(false)
 })

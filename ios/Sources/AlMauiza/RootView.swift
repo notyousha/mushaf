@@ -180,6 +180,9 @@ private struct Tabs: UIViewControllerRepresentable {
             let draws: UITabBarController.MinimizeBehavior = tabs.bottomAccessory == nil ? .never : .onScrollDown
             if tabs.tabBarMinimizeBehavior != draws { tabs.tabBarMinimizeBehavior = draws }
             guard tabs.isTabBarHidden != hidden else { return }
+            tabs.tabBar.layer.removeAllAnimations()
+            tabs.tabBar.transform = .identity
+            tabs.tabBar.alpha = 1
             if hidden {
                 // Into the reader the bar becomes the reader's own (IslandLayer); anywhere else it sinks away.
                 let reader = model.chromeHidden && (model.selection == .mushaf || model.selection == .recite) && !UIAccessibility.isReduceMotionEnabled
@@ -195,16 +198,18 @@ private struct Tabs: UIViewControllerRepresentable {
                 }
             } else {
                 model.islands.dropBar()
-                guard model.islands.barComing else { return tabs.setTabBarHidden(false, animated: true) }
-                // The reader's bar grows in to it first.
+                guard let from = model.islands.footAt else { return tabs.setTabBarHidden(false, animated: true) }
+                // The bar itself grows out of the place of the reader's.
                 tabs.setTabBarHidden(false, animated: false)
-                tabs.tabBar.alpha = 0
-                model.islands.barLanded = { [weak tabs] in tabs?.tabBar.alpha = 1 }
-                // The reader's glass stayed after all, or had landed already: a screen is never left without its bar.
-                Task { [weak tabs] in
-                    try? await Task.sleep(for: .seconds(0.7))
-                    tabs?.tabBar.alpha = 1
-                }
+                tabs.view.layoutIfNeeded()
+                let bar = tabs.tabBar
+                guard let at = pill(bar) else { return }
+                let k = min(1, from.width / at.width)
+                let c = bar.convert(CGPoint(x: bar.bounds.midX, y: bar.bounds.midY), to: nil)
+                bar.alpha = 0
+                bar.transform = CGAffineTransform(a: k, b: 0, c: 0, d: k, tx: from.midX - c.x - k * (at.midX - c.x), ty: from.midY - c.y - k * (at.midY - c.y))
+                UIView.animate(springDuration: 0.36, bounce: 0, options: .allowUserInteraction) { bar.transform = .identity }
+                UIView.animate(withDuration: 0.16, delay: 0.04, options: .allowUserInteraction) { bar.alpha = 1 }
             }
         }
 

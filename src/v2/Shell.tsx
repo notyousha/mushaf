@@ -203,13 +203,26 @@ function paperOf(el: Element | null) {
   }
   return null
 }
-/** A sheet of a colour over the page that clears: the page beneath keeps its own opacity, which the native glass reads. */
-export function liftFrom(colour: string) {
+/**
+ * The page just read, fading over the screen it was left for: the reader's own element, which React has let go of, so nothing
+ * is copied and nothing is drawn twice. The screen beneath keeps its own opacity, which the native glass reads.
+ */
+export function fadeOut(rd: HTMLElement, colour: string, height: number) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  // The iPhone draws the bars itself; the pages either side were never in sight. The rows keep their height (Shell).
+  if (isNativeShell()) rd.querySelectorAll('.rd-top, .rd-foot, .rd-bar').forEach((x) => x.replaceChildren())
+  rd.querySelectorAll('.pg-side, .pg-held, .qf-left, .edge, [role=dialog], video, audio').forEach((x) => x.remove())
   const sheet = document.createElement('div')
-  sheet.style.cssText = `position:fixed;inset:0;z-index:9999;pointer-events:none;background:${colour}`
+  sheet.className = 'v2 sh-left'
+  sheet.inert = true
+  sheet.style.cssText = `position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:none;background:${colour}`
+  rd.style.height = `${height}px`
+  sheet.append(rd)
   document.body.append(sheet)
-  sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }).finished.catch(() => {}).finally(() => sheet.remove())
+  sheet
+    .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out' })
+    .finished.catch(() => {})
+    .finally(() => sheet.remove())
 }
 
 export default function Shell() {
@@ -281,11 +294,11 @@ function ShellInner() {
       const root = document.documentElement
       // Told now, not once it is drawn: the player's cover keeps the page busy, and Home's glass hung over it meanwhile.
       if (isNativeShell() && /^#\/2\/(player|challenge)/.test(next)) publishChrome(true)
-      const apply = () => {
+      const apply = (asLeft = back) => {
         leave(shown, scrollY)
         shown = next
         // A screen come back to is as it was left: its rows do not all slide in again (enter.css).
-        root.toggleAttribute('data-back', back)
+        root.toggleAttribute('data-back', asLeft)
         flushSync(() => {
           setHash(next)
         })
@@ -298,16 +311,18 @@ function ShellInner() {
       const done = wasSlid()
       // In the iPhone app a tab changes at once, as Apple's do: sliding pictures of two screens under its glass flickered.
       const tab = isNativeShell() && (dir === 'left' || dir === 'right') && !/\/(mushaf|recite|hifz)\//.test(shown + next)
-      // Out of the reader to a screen with the tab bar: the bar is asked back while the reader's own still stand, which grow
-      // in to it. The slide never showed on the owner's phone (Home stood there from one frame to the next) and brought its
-      // headline in twice where it did: Home comes up out of the page's own colour instead.
+      // Out of the reader to a screen with the tab bar: the page fades off a screen that stands there as it was left. No slide:
+      // on the owner's iPhone it never showed, and elsewhere Home was built during it, and came in twice.
       const alone = (h: string) => /^(page|player|challenge)$/.test(parse(h, 1, 1).name)
-      if (isNativeShell() && parse(shown, 1, 1).name === 'page' && !alone(next)) {
-        const colour = paperOf(document.querySelector('.rd'))
+      const rd = parse(shown, 1, 1).name === 'page' && !alone(next) ? document.querySelector<HTMLElement>('.sh-main > .rd') : null
+      if (rd) {
+        const [colour, height] = [paperOf(rd) ?? '', rd.offsetHeight]
+        rd.style.gridTemplateRows = getComputedStyle(rd).gridTemplateRows
+        // The iPhone's tab bar is asked back while the reader's own bar still stands, which grows in to it.
         glassNow()
-        publishChrome(false)
-        apply()
-        if (colour) liftFrom(colour)
+        if (isNativeShell()) publishChrome(false)
+        apply(true)
+        fadeOut(rd, colour, height)
         return
       }
       if (done || tab || dir === 'stay' || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()

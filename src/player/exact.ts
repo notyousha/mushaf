@@ -7,7 +7,16 @@
  * with the app (scripts/seek-table.py), and a seek opens the recording there instead: the Worker serves
  * `?from=<byte>`, a saved copy is sliced. The element goes on answering `currentTime` and `duration` for the whole surah.
  */
-const VBR = new Set(['burhaji-nabawi'])
+const WORKER = 'https://mushaf-audio.mushaftarteel.workers.dev'
+/** Those recordings, and where the Worker has each: some are played from archive.org, which cannot open a file part way. */
+const VBR: Record<string, string> = {
+  'burhaji-nabawi': 'b',
+  dosari: 'd',
+  'nabawi-1447': 'nabawi/1447',
+  'nabawi-1441': 'nabawi/1441',
+  'haram-1438': 'haram/1438',
+  'haram-1435': 'haram/1435',
+}
 
 export interface SeekTable {
   /** Byte of every tenth frame. */
@@ -15,10 +24,12 @@ export interface SeekTable {
   /** Seconds between two entries, and of the whole. */
   step: number
   total: number
+  /** The address that takes `?from=<byte>`. */
+  open: string
 }
 
 /** A u32 first byte, a u32 frame count, a u32 sample rate, then u16 distances. */
-export function readTable(buf: ArrayBuffer): SeekTable {
+export function readTable(buf: ArrayBuffer): Omit<SeekTable, 'open'> {
   const [first, frames, rate] = new Uint32Array(buf, 0, 3)
   const gaps = new Uint16Array(buf, 12)
   const at = new Uint32Array(gaps.length + 1)
@@ -27,12 +38,20 @@ export function readTable(buf: ArrayBuffer): SeekTable {
   return { at, step: 11520 / rate, total: (frames * 1152) / rate }
 }
 
-export async function seekTable(reciterId: string, surah: number): Promise<SeekTable | null> {
-  if (!VBR.has(reciterId)) return null
+/** Whether a file of this size can be the one the table was made from: its last ten frames, and tags, end it. */
+export const fits = (t: { at: Uint32Array }, size: number) => size - t.at[t.at.length - 1] > 0 && size - t.at[t.at.length - 1] < 20_000
+
+/** `saved`: the copy on the device, when that is what plays. */
+export async function seekTable(reciterId: string, surah: number, saved?: Blob): Promise<SeekTable | null> {
+  const place = VBR[reciterId]
+  if (!place) return null
   const r = await fetch(`${import.meta.env.BASE_URL}seek/${reciterId}/${surah}.bin`).catch(() => null)
   // A host that answers a missing file with a page is not giving a table.
   if (!r?.ok || /html/.test(r.headers.get('content-type') ?? '')) return null
-  return readTable(await r.arrayBuffer())
+  const table = { ...readTable(await r.arrayBuffer()), open: `${WORKER}/${place}/${surah}.mp3` }
+  // Recordings are replaced at their source now and then, and an old table would misplace every seek.
+  const size = saved ? saved.size : Number((await fetch(table.open, { headers: { Range: 'bytes=0-0' } })).headers.get('content-range')?.split('/')[1])
+  return fits(table, size) ? table : null
 }
 
 /** Takes over the clock of `el`. Call before anything else listens to it. */
@@ -68,7 +87,7 @@ export function exactClock(el: HTMLAudioElement) {
     swapping = true
     if (slice) URL.revokeObjectURL(slice)
     slice = typeof now.source === 'string' ? '' : URL.createObjectURL(now.source.slice(now.at[k], undefined, 'audio/mpeg'))
-    el.src = slice || `${now.source}?from=${now.at[k]}`
+    el.src = slice || `${now.open}?from=${now.at[k]}`
     if (again) void el.play().catch(() => {})
   }
   // Opening the recording elsewhere is a seek to everyone else: not a pause, not a new surah.

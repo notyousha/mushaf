@@ -1,3 +1,4 @@
+import { seekTable } from '../player/exact'
 import { saveTrouble } from './trouble'
 import { useEffect, useState } from 'react'
 import type { Reciter } from '../catalog/types'
@@ -135,6 +136,8 @@ function add(job: Job) {
   const key = dlKey(job.reciterId, job.surah)
   full.delete(key)
   sizes.set(key, job.bytes ?? 0)
+  // Where each moment of a file of varying bitrate is, so a seek in the saved copy lands on it too.
+  void seekTable(job.reciterId, job.surah).catch(() => {})
   q.enqueue(job)
 }
 
