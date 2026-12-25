@@ -19,7 +19,8 @@
 - **Google Play shows Android phones**, not iPhones, says nothing of price ("No adverts. No account."), and has no added words on tablets and laptops, as Google's page on preview assets asks. The App Store set keeps the iPhone. The owner's first Google Play phone set stays until they choose.
 - **Mended from the captures:** on an open fold the greeting lay over the Kaaba; in Arabic on a wide screen the scene faded out over the Kaaba, the dome and the mark (the fade was built for left to right only). Both on the preview.
 - **iPhone run 51720195329** finished: no crash in any part. Its offline part is red only for the simulator's microphone (0 of 15 words by stream, 15 of 15 given by hand).
-- **Open fault:** leaving the live page, its Makkah/Madinah pill of glass stays over the next screen, over the Quran's words too. In Safari's engine the web tells the shell rightly (Shell glass), so it is inside the iPhone app; workflow iPhone glass asks there.
+- **Not a fault after all:** the Makkah/Madinah pill of glass left behind after the live page. The tests open a debug build at START_URL, and `WebModel.swift` then sets `limitsNavigationsToAppBoundDomains` to false; opened that way on the live link the shell never reached the page at all (web bars, no script run). Opened as a reader opens it, the pill went each time, to Me, to Me and to page 2 (workflow iPhone glass, run 51742418311). Not tried: a live picture truly playing, since YouTube refuses the simulator.
+- **App Store film:** Apple's page asks for footage of the app itself, 15 to 30 s, so it is filmed in an iPhone 17 Pro Max simulator (workflow iPhone preview, `scripts/iphone/preview.js`), not drawn round a phone. The app is for iPhone only, so no iPad pictures are asked for.
 
 ## 25 Dec, night: connected store pictures; the all-night iPhone run
 

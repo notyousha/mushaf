@@ -338,7 +338,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
 
   function draw(now: number, once = false) {
     if (!gl || !w || !h) return
-    const dt = once || !last ? 0 : Math.min(0.05, (now - last) / 1000)
+    // Never below nothing: a clock set back (the store film takes the page's over) left the scene empty.
+    const dt = once || !last ? 0 : Math.max(0, Math.min(0.05, (now - last) / 1000))
     if (!once) last = now
     if (dt) {
       // Slow frames: a little less resolution, once or twice. Not in the first seconds, when the app itself is loading:

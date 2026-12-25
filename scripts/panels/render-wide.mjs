@@ -21,13 +21,13 @@ const server = createServer((q, s) => {
     s.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'text/html' }).end(file)
   } catch { s.writeHead(404).end() }
 }).listen(4199)
-const scale = { tablet: 1.5, desk: 1.5, fold: 2, film: 1 }[set]
+const scale = { tablet: 1.5, desk: 1.5, fold: 2, film: 1.5 }[set]
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: scale })
 let bad = ''
 page.on('pageerror', (e) => { bad = String(e); console.log('page error', bad) })
 page.on('console', (m) => m.type() === 'error' && console.log('console', m.text().slice(0, 300)))
-await page.goto(`http://localhost:4199/wide.html?lang=${lang}&set=${set}&ss=${film ? 1.5 : 2.5}`)
+await page.goto(`http://localhost:4199/wide.html?lang=${lang}&set=${set}&ss=${film ? 2.25 : 2.5}`)
 for (let i = 0; !(await page.evaluate(() => window.ready)); i++) { if (i > 200 || bad) throw new Error('the scene never came'); await page.waitForTimeout(1000) }
 const keep = async (name, lens) => {
   writeFileSync(`${out}/${name}.json`, JSON.stringify(lens))

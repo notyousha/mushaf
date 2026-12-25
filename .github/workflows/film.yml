@@ -1,0 +1,51 @@
+name: Film
+
+# The store film (scripts/panels/wide.js, "film"): each machine draws a part, one joins them. 2560x1440, 30 a second, no sound:
+# that is laid on afterwards. Started by a change to film.txt, which says why.
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild]
+    paths: ['scripts/panels/film.txt', '.github/workflows/film.yml']
+
+concurrency:
+  group: film
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions: { contents: read, actions: read }
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, ar]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/panels
+        with: { lang: '${{ matrix.lang }}', kinds: raw film, token: '${{ github.token }}' }
+      - run: command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+      - run: |
+          node scripts/panels/render-wide.mjs ${{ matrix.lang }} film ${{ matrix.part }}/9
+          python scripts/panels/wide.py ${{ matrix.lang }} film
+          cd panels/out/${{ matrix.lang }}-film && ls | wc -l
+          ffmpeg -loglevel error -framerate 30 -pattern_type glob -i '*.jpg' -c:v libx264 -preset medium -crf 10 -pix_fmt yuv420p ../part-${{ matrix.part }}.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: 'film-${{ matrix.lang }}-${{ matrix.part }}', path: 'panels/out/part-*.mp4', retention-days: 7 }
+  join:
+    needs: draw
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy: { matrix: { lang: [en, ar] } }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'film-${{ matrix.lang }}-*', merge-multiple: true }
+      - run: |
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          for i in 1 2 3 4 5 6 7 8 9; do echo "file part-$i.mp4" >> l.txt; done
+          ffmpeg -loglevel error -f concat -i l.txt -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart film-${{ matrix.lang }}.mp4
+          ls -la film-*.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: 'film-whole-${{ matrix.lang }}', path: 'film-${{ matrix.lang }}.mp4', retention-days: 30 }

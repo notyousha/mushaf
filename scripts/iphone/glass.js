@@ -23,7 +23,9 @@ JSON.stringify = (...x) => {
     location.reload()
     return
   }
-  for (const [from, to] of [['#/2/salah', '#/2/me'], ['#/2/live/makkah', '#/2/me'], ['#/2/live/madinah', '#/2/mushaf/2']]) {
+  // Opened on the live page itself, as the taps are: there the pill once stayed behind.
+  const pairs = location.hash.startsWith('#/2/live') ? [[location.hash, '#/2/me'], ['#/2/live/makkah', '#/2']] : [['#/2/salah', '#/2/me'], ['#/2/live/makkah', '#/2/me'], ['#/2/live/madinah', '#/2/mushaf/2']]
+  for (const [from, to] of pairs) {
     location.hash = from
     await wait(9000)
     say(from, 'told', stringify(told))

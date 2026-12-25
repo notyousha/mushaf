@@ -1,0 +1,59 @@
+name: iPhone preview
+
+# The live link in Apple's simulator of an iPhone 17 Pro Max, filmed and pictured for the App Store (scripts/iphone/preview.js).
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild]
+    paths: ['.github/workflows/iphone-preview.yml', 'scripts/iphone/preview.js']
+
+jobs:
+  film:
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { lang: [en, ar] } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        working-directory: ios
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          brew install xcodegen >/dev/null
+          xcodegen generate
+          set -o pipefail
+          xcodebuild -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGN_IDENTITY=- build | grep -E "error|BUILD|FAILED"
+          echo "APP=$PWD/$(find build/Build/Products -maxdepth 2 -name "AlMauiza.app" -type d | head -1)" >> $GITHUB_ENV
+      - name: Film
+        env: { L: '${{ matrix.lang }}' }
+        run: |
+          mkdir sim
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17 Pro Max')]; print(a[0]['udid'])")
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" "$APP"
+          xcrun simctl privacy "$U" grant microphone com.almauiza.quran
+          xcrun simctl status_bar "$U" override --time 9:41 --dataNetwork wifi --wifiBars 3 --cellularBars 4 --batteryState charged --batteryLevel 100
+          stamp() { while IFS= read -r l; do echo "$(perl -MTime::HiRes=time -e 'printf "%.2f", time') $l"; done; }
+          run() { # what, theme, seconds at most
+            xcrun simctl terminate "$U" com.almauiza.quran 2>/dev/null || true
+            : > sim/$1-$2.txt; (tail -n0 -F sim/$1-$2.txt | stamp >> sim/$1-$2.at) & T=$!
+            SIMCTL_CHILD_START_JS="{const what='$1',lang='$L',theme='$2';$(cat scripts/iphone/preview.js)}" xcrun simctl launch --stdout="$PWD/sim/$1-$2.txt" "$U" com.almauiza.quran
+            for i in $(seq 1 $(($3 * 2))); do
+              grep -q "SAY.*END" sim/$1-$2.txt && break
+              s=$(grep "SAY STILL" sim/$1-$2.txt | tail -1 | awk '{print $3}')
+              [ -n "$s" ] && [ ! -f sim/$2-$s.png ] && xcrun simctl io "$U" screenshot sim/$2-$s.png >/dev/null 2>&1
+              sleep 0.5
+            done
+            kill $T 2>/dev/null || true
+            grep SAY sim/$1-$2.txt || echo "SAY $1 nothing at all"
+          }
+          xcrun simctl launch "$U" com.almauiza.quran; sleep 60
+          for t in dark light; do
+            run prep $t 40
+            run still $t 420
+            (xcrun simctl io "$U" recordVideo --codec=h264 --force sim/$t.mp4 2>&1 | stamp > sim/$t.start) & sleep 2
+            run film $t 420
+            pkill -INT -f "simctl io .* recordVideo" || true; sleep 8
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'preview-${{ matrix.lang }}', path: sim/, retention-days: 30 }

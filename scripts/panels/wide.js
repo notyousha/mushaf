@@ -130,7 +130,7 @@ async function device(p) {
   const { dev, dw: w } = p, shot = { spread: 'page', end: 'home' }[p.key] ?? p.key, dark = !LIGHT.includes(shot)
   const img = await load(`/raw/${LANG}/${dev}-${shot}.png`)
   const c = document.createElement('canvas'), film = FILM && ['recite', 'makkah', 'madinah', 'studio', 'archive'].includes(p.key)
-  c.width = FILM ? 990 : img.width; c.height = Math.round((c.width * img.height) / img.width)
+  c.width = img.width; c.height = Math.round((c.width * img.height) / img.width)
   const x = c.getContext('2d')
   const show = (im, a = 1) => { x.globalAlpha = a; x.drawImage(im, 0, 0, c.width, c.height); x.globalAlpha = 1 }
   const finish = (d) => { if (dev !== 'raw') return; x.save(); x.scale(c.width / 1320, c.width / 1320); androidBar(x, d); x.restore() }
@@ -150,7 +150,9 @@ async function device(p) {
     const k = f.getContext('2d'), l = k.createLinearGradient(0, 0, 128, 0)
     for (const [o, v] of [[0, 'rgba(0,0,0,0)'], [0.42, 'rgba(0,0,0,.13)'], [0.5, 'rgba(0,0,0,.2)'], [0.56, 'rgba(255,255,255,.13)'], [1, 'rgba(255,255,255,0)']]) l.addColorStop(o, v)
     k.fillStyle = l; k.fillRect(0, 0, 128, 4)
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.075, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(f), transparent: true, toneMapped: false })); m.position.z = 3; g.add(m)
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.075, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(f), transparent: true, toneMapped: false })); m.position.z = 3
+    // Between two pages it shows; over the Quran's own words it does not.
+    if (!['words', 'player'].includes(p.key)) g.add(m)
     for (const s of [1, -1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(34, 14, 30), titan); b.position.set(0, s * (h / 2 + rim + edge), -24); g.add(b) }
   }
   if (dev === 'desk') {

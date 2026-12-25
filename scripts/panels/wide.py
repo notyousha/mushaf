@@ -23,8 +23,9 @@ def save(pan, path, **k):
 if kind == 'film':
     for f in sorted(glob.glob(src + '/*.png')):
         pan = picture(f)
+        S = pan.shape[0] / 1440
         for l in json.load(open(f[:-3] + 'json')):
-            glass(pan, l, 1)
+            glass(pan, {**l, **{k: l[k] * S for k in 'xywh'}}, S)
         save(pan, f'{out}/{os.path.basename(f)[:-4]}.jpg', quality=96, subsampling=0)
         os.remove(f)
 else:

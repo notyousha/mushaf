@@ -1,0 +1,27 @@
+name: iPhone cut
+
+# The App Store's preview cut from what iPhone preview filmed (scripts/iphone/preview.py). A change to preview.py starts it.
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild]
+    paths: ['.github/workflows/iphone-cut.yml', 'scripts/iphone/preview.py']
+
+jobs:
+  cut:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: { contents: read, actions: read }
+    strategy: { fail-fast: false, matrix: { lang: [en, ar] } }
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}', L: '${{ matrix.lang }}' }
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          pip install --quiet --break-system-packages pillow
+          for r in $(gh run list -w iphone-preview.yml -b rebuild -L 8 --json databaseId --jq '.[].databaseId'); do gh run download $r -n preview-$L -D film && break; done
+          python3 scripts/iphone/preview.py film $L al-mauiza-app-store-$L.mp4
+          ffprobe -v error -show_entries stream=codec_name,profile,level,width,height,r_frame_rate,sample_rate,channels,bit_rate,duration -of csv al-mauiza-app-store-$L.mp4
+          ffmpeg -v error -i al-mauiza-app-store-$L.mp4 -vf "fps=2,scale=200:-1,tile=14x4" -frames:v 1 sheet-$L.jpg
+      - uses: actions/upload-artifact@v4
+        with: { name: 'cut-${{ matrix.lang }}', path: '*-${{ matrix.lang }}.*', retention-days: 30 }
