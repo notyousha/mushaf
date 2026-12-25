@@ -13,20 +13,11 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 let bad = 0
 for (const [phone, width, height, top, foot] of [['iphone', 393, 852, 59, 34], ['max', 440, 956, 62, 34], ['se', 375, 667, 20, 0]])
   for (const [day, date] of [['friday', '2026-12-25T15:00:00Z'], ['thursday', '2026-12-24T15:00:00Z']]) {
-    const ctx = await browser.newContext({ storageState: settled, viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, colorScheme: 'dark' })
+    const ctx = await browser.newContext({ storageState: settled, viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, colorScheme: 'dark', serviceWorkers: 'block' })
     const page = await ctx.newPage()
     // The day moved, the clock still running.
-    await page.addInitScript((by) => {
-      const D = Date
-      globalThis.Date = class extends D {
-        constructor(...x) {
-          x.length ? super(...x) : super(D.now() + by)
-        }
-        static now() {
-          return D.now() + by
-        }
-      }
-    }, new Date(date) - Date.now())
+    await page.clock.install({ time: new Date(date) })
+    page.on('pageerror', (e) => console.log('error', phone, day, String(e).slice(0, 160)))
     const cdp = await ctx.newCDPSession(page)
     const room = (bottom) => cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom } })
     const stands = async (bottom) => {
