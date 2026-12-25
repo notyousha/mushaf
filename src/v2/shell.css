@@ -2045,16 +2045,18 @@ button.sh-link:disabled {
 .tf-text {
   min-height: 30vh;
   padding: 10px 0;
-  font-size: 17px;
+  font-size: calc(17px * var(--tr-k, 1));
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
 .tf-text[dir='rtl'] { font-family: 'Cairo', var(--font-ui); line-height: 2; }
 .tf-text p { margin: 0 0 12px; }
-.tf-text h3 { margin: 18px 0 8px; font-size: 18px; line-height: 1.5; }
+.tf-text h3 { margin: 18px 0 8px; font-size: 1.06em; line-height: 1.5; }
 .tf-text button { min-height: 44px; border: 0; background: transparent; color: inherit; font: 600 16px var(--font-ui); text-decoration: underline; cursor: pointer; }
 .tf-span,
 .tf-by { font-size: 15px; opacity: 0.8; }
+.tf-text .tf-span { font-size: 0.88em; }
+.tf-size { margin-top: 12px; }
 .tf-turn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .tf-turn button {
   height: 48px;
@@ -2864,8 +2866,9 @@ html.is-native .shell .sh-main {
 html.is-native .shell.no-bar {
   --native-bottom: 0px;
 }
-/* The player is as tall as the window by itself: room under it made the page scroll. */
-html .shell.shell .sh-main:has(> .pl:not(.pl-empty)) {
+/* The player and the reader are as tall as the window by themselves: room under them made the page scroll, and the whole
+   Mushaf slid up under the clock with a dark strip below it (owner, 25 December). */
+html .shell.shell .sh-main:is(:has(> .pl:not(.pl-empty)), :has(> .rd)) {
   padding-bottom: 0;
 }
 

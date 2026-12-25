@@ -9,6 +9,8 @@ export type ReaderPrefs = {
   focus: boolean
   /** Type size of the ayah view, px. */
   verseSize: number
+  /** Type size of translations, tafsir and the words' meanings, px. */
+  meaningSize: number
   /** A translation shown under each ayah in the ayah view; empty for none. */
   meaning: string
   /** The surah's name on the printed page: in the ornate band, or plain. */
@@ -30,6 +32,7 @@ export type ReaderPrefs = {
   arabic: boolean
 }
 export const VERSE_SIZES = [26, 30, 34, 40, 48]
+export const MEANING_SIZES = [17, 20, 24, 28, 34]
 /** The mushaf page's colour: read by PageScreen when it opens. */
 export const PAPER_KEY = lsKey('v2-paper')
 export const PAPERS = [
@@ -55,7 +58,7 @@ export type InkId = (typeof INKS)[number]['id']
 export const inkOn = (paper: (typeof PAPERS)[number], ink: InkId) => INKS.find((x) => x.id === ink)![paper.dim ? 'dark' : 'light'] || paper.ink
 
 const KEY = lsKey('v2-reader')
-const DEFAULTS: ReaderPrefs = { view: 'page', focus: true, verseSize: 34, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false }
+const DEFAULTS: ReaderPrefs = { view: 'page', focus: true, verseSize: 34, meaningSize: 17, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false }
 export const read = (): ReaderPrefs => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ReaderPrefs> & { v?: number }
@@ -64,6 +67,7 @@ export const read = (): ReaderPrefs => {
       // On since 25 December 2026. Before that every change of any setting stored it as off, so an old "off" is no choice.
       focus: v.v !== 2 || v.focus !== false,
       verseSize: VERSE_SIZES.includes(v.verseSize ?? 0) ? v.verseSize! : DEFAULTS.verseSize,
+      meaningSize: MEANING_SIZES.includes(v.meaningSize ?? 0) ? v.meaningSize! : DEFAULTS.meaningSize,
       meaning: typeof v.meaning === 'string' ? v.meaning : '',
       band: v.band !== false,
       ink: INKS.find((x) => x.id === v.ink)?.id ?? 'std',
@@ -79,9 +83,13 @@ export const read = (): ReaderPrefs => {
   }
 }
 let now = read()
+/** One figure for the whole app: the tafsir opens in a sheet of its own, outside the page. */
+const paint = () => typeof document !== 'undefined' && document.documentElement.style.setProperty('--tr-k', String(now.meaningSize / 17))
+paint()
 const subs = new Set<() => void>()
 export function setReader(p: Partial<ReaderPrefs>) {
   now = { ...now, ...p }
+  paint()
   lsPut(KEY, JSON.stringify({ ...now, v: 2 }))
   subs.forEach((f) => f())
 }

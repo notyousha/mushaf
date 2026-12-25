@@ -1,12 +1,12 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { useDialogFocus } from '../dialogFocus'
 import { TRANSLATIONS } from '../../mushaf/translations'
-import { GlassRange } from '../GlassRange'
+import { GlassRange, SizeRange } from '../GlassRange'
 import { Lens, LensOn } from '../Lens'
 import { Switch } from '../Switch'
 import { SCRIPTS, setScript, useScript } from '../qf'
 import { GLASSES, setGlassHue, useGlassHue } from '../accent'
-import { EDGED, INKS, PAPERS, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
+import { EDGED, INKS, MEANING_SIZES, PAPERS, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
 import { t } from '../words'
 import { Beta } from '../screens/common'
 import { Icon, RdGlass } from './Bars'
@@ -166,6 +166,14 @@ export function Card({
               after={<span className="big" aria-hidden="true">ع</span>}
             />
           </div>
+          {(view !== 'page' || !!reader.meaning) && (
+            <>
+              <h3>{t('Translation and Tafsir Size')}</h3>
+              <div className="rc-size">
+                <SizeRange label={t('Translation and Tafsir Size')} sizes={MEANING_SIZES} value={reader.meaningSize} onChange={(meaningSize) => setReader({ meaningSize })} />
+              </div>
+            </>
+          )}
           <div className="rc-list icons">
             <button className="rc-row press" onClick={() => setSub('marks')}>
               {Icon.marks}{' '}

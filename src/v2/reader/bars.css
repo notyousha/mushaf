@@ -1021,7 +1021,7 @@ a.rc-row {
 }
 .wv-w small {
   max-width: 132px;
-  font: 400 14px/1.3 var(--font-ui);
+  font: 400 calc(14px * var(--tr-k, 1)) / 1.3 var(--font-ui);
   color: var(--paper-ink-2);
 }
 /* The glass (Cursor.tsx) holds the word alone; its meaning lights up underneath. */

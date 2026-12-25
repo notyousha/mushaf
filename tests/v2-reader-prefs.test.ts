@@ -15,6 +15,15 @@ it('every ink can be read on every paper', () => {
     }
 })
 
+it('keeps the size of translations and tafsir, and the page takes it at once', () => {
+  expect(read().meaningSize).toBe(17)
+  setReader({ meaningSize: 34 })
+  expect(read().meaningSize).toBe(34)
+  expect(document.documentElement.style.getPropertyValue('--tr-k')).toBe('2')
+  localStorage.setItem(lsKey('v2-reader'), JSON.stringify({ meaningSize: 900 }))
+  expect(read().meaningSize).toBe(17)
+})
+
 it('dims all but the line being read unless that was turned off here', () => {
   const key = lsKey('v2-reader')
   localStorage.removeItem(key)

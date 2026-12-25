@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
+import { SizeRange } from './GlassRange'
 import { Sheet } from './Sheet'
 import { meta } from './screens/common'
 import { TAFSIRS, creditOf, loadTafsir, setTafsir, useTafsir, type Passage } from './tafsir'
+import { MEANING_SIZES, setReader, useReader } from './readerPrefs'
 import { LANGS2, t, useLang } from './words'
 
 /** What the scholars say of one ayah, with the ayah itself above it; Previous and Next go on through the surah. */
 export function TafsirSheet({ s, a: first, textOf, onClose }: { s: number; a: number; textOf: (a: number) => string; onClose: () => void }) {
   const lang = useLang()
   const x = useTafsir(lang)
+  const { meaningSize } = useReader()
   const [a, setA] = useState(first)
   const [got, setGot] = useState<Passage | 'failed' | null>(null)
   const [again, setAgain] = useState(0)
@@ -44,6 +47,9 @@ export function TafsirSheet({ s, a: first, textOf, onClose }: { s: number; a: nu
           </optgroup>
         ))}
       </select>
+      <div className="tf-size">
+        <SizeRange label={t('Translation and Tafsir Size')} sizes={MEANING_SIZES} value={meaningSize} onChange={(n) => setReader({ meaningSize: n })} />
+      </div>
       <div className="tf-text" lang={x.lang} dir={x.lang === 'ar' || x.lang === 'ur' ? 'rtl' : 'ltr'} aria-busy={!got}>
         {!got && <span className="st-skel" role="status" aria-label={t('Checking')} />}
         {got === 'failed' && (

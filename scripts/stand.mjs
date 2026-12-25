@@ -57,6 +57,36 @@ for (const [phone, [width, height, top, foot]] of Object.entries(phones).filter(
       if (!still || !fits) bad++
       console.log(still && fits ? 'ok   ' : 'WRONG', phone, day, place, 'switch', at.map((a) => a[0]).join(' '), 'play ends', at[2][3], 'of', height, '| as it was', was.map((a) => a[0]).join(' to '))
     }
+    // The reader is as tall as the window: nothing under it to pull the whole page up by, as there was in the app.
+    for (const at of ['mushaf/50', 'recite/50']) {
+      await page.evaluate((h) => (location.hash = '#/2/' + h), at)
+      await page.waitForSelector('.rd')
+      await page.evaluate(() => document.documentElement.classList.add('is-native'))
+      await room(Math.max(foot, 34))
+      await wait(1500)
+      const over = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+      if (over > 0) bad++
+      console.log(over > 0 ? 'WRONG' : 'ok   ', phone, day, at, 'can be pulled up by', over)
+      await page.evaluate(() => document.documentElement.classList.remove('is-native'))
+    }
+    // The largest translation, the settings that set it, and the tafsir: pictures to look at.
+    if (day === 'friday') {
+      await page.evaluate(() => localStorage.setItem('mushaf-preview:v2-reader', JSON.stringify({ v: 2, view: 'translation', meaningSize: 34 })))
+      await page.goto('http://localhost:4174/mushaf-preview/?big#/2/mushaf/299')
+      await page.waitForSelector('.vs-tr')
+      await wait(1500)
+      await page.screenshot({ path: `shots/${phone}-big.png` })
+      await page.getByRole('button', { name: 'Reading settings' }).click()
+      await wait(1200)
+      await page.screenshot({ path: `shots/${phone}-big-card.png` })
+      await page.keyboard.press('Escape')
+      await wait(600)
+      await page.locator('.vs-more').first().click()
+      await wait(600)
+      await page.getByText('Tafsir', { exact: true }).first().click()
+      await wait(4000)
+      await page.screenshot({ path: `shots/${phone}-big-tafsir.png` })
+    }
     await ctx.close()
   }
 await browser.close()
