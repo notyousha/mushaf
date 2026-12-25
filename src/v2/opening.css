@@ -12,6 +12,10 @@
 .op:has(.op-name) {
   animation: op-lift 450ms cubic-bezier(0.5, 0, 0.3, 1) 2450ms both;
 }
+/* Lifting: a touch, and the look for what is in view (native/glass.ts), go through to the app. */
+.op.going {
+  pointer-events: none;
+}
 .op.out {
   opacity: 0;
   transition: opacity 240ms ease;

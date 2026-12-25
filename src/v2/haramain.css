@@ -1046,6 +1046,8 @@ a:hover > .hr-arch img {
 html[data-v2-theme='light'] .hs-name {
   background-image: url('/mauiza-arabic-day.webp');
 }
+/* Named as a link too: `.hr a` gave its words the page's own light ink, on gold. */
+a.hs-go,
 .hs-go {
   min-height: 52px;
   padding: 0 24px;

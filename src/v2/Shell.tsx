@@ -669,11 +669,11 @@ function ShellInner() {
   // Voice following chosen in the welcome comes down behind the app, whichever screen is open.
   useEffect(() => (welcome ? undefined : fetchWantedVoice()), [welcome])
   // Nor does the bar stand over the opening.
-  const [opened, setOpened] = useState(() => !document.querySelector('.op'))
+  const [opened, setOpened] = useState(() => !document.querySelector('.op:not(.going)'))
   useEffect(() => {
     const done = () => setOpened(true)
     addEventListener('opening-done', done)
-    if (!document.querySelector('.op')) done()
+    if (!document.querySelector('.op:not(.going)')) done()
     return () => removeEventListener('opening-done', done)
   }, [])
   useEffect(() => publishChrome(!barred || !opened), [barred, opened])

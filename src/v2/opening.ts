@@ -36,12 +36,21 @@ export function playOpening() {
   document.body.append(veil)
   veilEdge(true)
   let last = 0
+  /** As it begins to lift, not once it has gone: the bars come up with the app, and what their coming moves, moves unseen. */
+  const lift = () => {
+    if (veil.classList.contains('going')) return
+    veil.classList.add('going')
+    dispatchEvent(new Event('opening-done'))
+  }
   const close = () => {
     clearTimeout(last)
+    lift()
     veil.remove()
-    dispatchEvent(new Event('opening-done'))
     veilEdge(false)
   }
+  veil.addEventListener('animationstart', (e) => {
+    if (e.target === veil) lift()
+  })
   veil.addEventListener('animationend', (e) => {
     if (e.target === veil) close()
   })
@@ -49,6 +58,7 @@ export function playOpening() {
     'click',
     () => {
       veil.classList.add('out')
+      lift()
       clearTimeout(last)
       last = window.setTimeout(close, 260)
     },
