@@ -37,6 +37,8 @@ final class WebModel: NSObject, ObservableObject {
     let webView: WKWebView
     /// The web app's own bars, switches and sliders, in Apple's glass.
     let islands: IslandLayer
+    /// Apple's online listener, for the welcome only.
+    private let ear = Ear()
     /// Set while applying a tab the web side reported, so echoing it back as a
     /// navigation does not fight the web app's own routing.
     private var applyingFromWeb = false
@@ -56,13 +58,17 @@ final class WebModel: NSObject, ObservableObject {
         let controller = WKUserContentController()
         // Declare the native shell before the app boots, so the web dock stands
         // down from the first frame. insetBottom clears the floating chrome.
-        let boot = "window.MushafNative = { ready: true, glass: true, sheets: true, insetBottom: 160 };"
+        let boot = "window.MushafNative = { ready: true, glass: true, sheets: true, ear: true, insetBottom: 160 };"
         controller.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.userContentController = controller
 
         webView = WKWebView(frame: .zero, configuration: config)
         islands = IslandLayer(scroll: webView.scrollView)
         super.init()
+        ear.tell = { [weak self] kind, value in
+            guard let raw = try? JSONSerialization.data(withJSONObject: [kind, value]), let list = String(data: raw, encoding: .utf8) else { return }
+            self?.call("ear(...\(list))")
+        }
         islands.press = { [weak self] id, n in self?.call("press(\(id), \(n))") }
         islands.hold = { [weak self] id, n, down in self?.call("hold(\(id), \(n), \(down))") }
         islands.nowFrame = { [weak self] in self?.now == nil ? nil : self?.nowFrame }
@@ -164,6 +170,9 @@ extension WebModel: WKScriptMessageHandler {
         case "sheet":
             guard let p = obj["payload"] as? [String: Any], let title = p["title"] as? String else { return }
             note = Note(title: title, lines: p["lines"] as? [String] ?? [], button: p["button"] as? String ?? "OK")
+        case "ear":
+            // The surah's words to listen for; nothing ends it.
+            if let words = obj["payload"] as? [String] { ear.start(expecting: words) } else { ear.stop() }
         case "tight":
             tight = obj["payload"] as? Bool ?? false
         #if DEBUG
@@ -229,6 +238,7 @@ extension WebModel: WKNavigationDelegate {
     /// The system took the page's memory back while the app was away: without this it returns to an empty screen.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         islands.show([])
+        ear.stop()
         now = nil
         covered = false
         chromeHidden = true

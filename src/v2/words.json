@@ -353,11 +353,23 @@
   "Vibration des boutons, des curseurs et des erreurs",
   "बटन, स्लाइडर और गलती पर कंपन"
  ],
- "Opening, button and mistake sounds": [
-  "أصوات الافتتاح والأزرار والتنبيه على الخطأ",
-  "آغاز، بٹن اور غلطی کی آوازیں",
-  "Sons d’ouverture, des boutons et d’erreur",
-  "शुरुआत, बटन और ग़लती की आवाज़ें"
+ "Button and mistake sounds": [
+  "أصوات الأزرار والتنبيه على الخطأ",
+  "بٹن اور غلطی کی آوازیں",
+  "Sons des boutons et d’erreur",
+  "बटन और ग़लती की आवाज़ें"
+ ],
+ "Tap the microphone and recite. For this first try, Apple listens over the internet. In the app, your voice stays on this phone.": [
+  "اضغط على الميكروفون واتلُ. في هذه التجربة الأولى تستمع خدمة Apple عبر الإنترنت، أما داخل التطبيق فيبقى صوتك على هذا الهاتف.",
+  "مائیکروفون پر ٹیپ کریں اور تلاوت کریں۔ اس پہلی کوشش میں Apple انٹرنیٹ پر سنتا ہے۔ ایپ میں آپ کی آواز اسی فون پر رہتی ہے۔",
+  "Touchez le micro et récitez. Pour ce premier essai, Apple écoute par internet. Dans l’app, votre voix reste sur ce téléphone.",
+  "माइक्रोफ़ोन पर टैप करें और तिलावत करें। इस पहली कोशिश में Apple इंटरनेट पर सुनता है। ऐप में आपकी आवाज़ इसी फ़ोन पर रहती है।"
+ ],
+ "Apple listened over the internet this time. In the app, your own phone listens, and your voice stays on it.": [
+  "استمعت خدمة Apple عبر الإنترنت هذه المرة. أما داخل التطبيق فهاتفك هو الذي يستمع، ويبقى صوتك عليه.",
+  "اس بار Apple نے انٹرنیٹ پر سنا۔ ایپ میں آپ کا اپنا فون سنتا ہے، اور آپ کی آواز اسی پر رہتی ہے۔",
+  "Cette fois, Apple a écouté par internet. Dans l’app, c’est votre téléphone qui écoute, et votre voix y reste.",
+  "इस बार Apple ने इंटरनेट पर सुना। ऐप में आपका अपना फ़ोन सुनता है, और आपकी आवाज़ उसी पर रहती है।"
  ],
  "Open on": [
   "يفتح على",

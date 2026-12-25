@@ -166,7 +166,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
 
       <Group title={t('Sounds and vibration')}>
         <Switch
-          label={t('Opening, button and mistake sounds')}
+          label={t('Button and mistake sounds')}
           on={sounds}
           onChange={(on) => {
             setSounds(on)

@@ -21,7 +21,8 @@ targets:
         CFBundleDisplayName: Al Mau'iza
         CFBundleName: Al Mau'iza
         UILaunchScreen: {}
-        NSMicrophoneUsageDescription: Al Mau'iza listens while you recite, on your device only. Nothing is recorded or sent anywhere.
+        NSMicrophoneUsageDescription: Al Mau'iza listens while you recite, on your device. Only the first try in the welcome uses Apple's online speech service. Nothing is recorded.
+        NSSpeechRecognitionUsageDescription: For your first try in the welcome, Apple's speech service hears your recitation over the internet. After that your own phone listens.
         # A recitation goes on with the phone locked.
         UIBackgroundModes: [audio]
         WKAppBoundDomains: [notyousha.github.io]

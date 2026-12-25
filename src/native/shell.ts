@@ -39,6 +39,8 @@ type Bridge = {
   glass?: boolean
   /** The shell can show a note in Apple's own sheet. */
   sheets?: boolean
+  /** The shell can listen through Apple's online service; the page puts its own function here to be answered (src/v2/onlineEar.ts). */
+  ear?: ((kind: string, value: unknown) => void) | boolean
 }
 
 declare global {

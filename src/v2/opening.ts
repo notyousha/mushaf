@@ -1,5 +1,4 @@
 import './opening.css'
-import { loadOpeningSound, openingSound, soundsOn } from './sounds'
 import { currentTheme, veilEdge } from './theme'
 
 /**
@@ -36,7 +35,6 @@ export function playOpening() {
   veil.setAttribute('aria-hidden', 'true')
   document.body.append(veil)
   veilEdge(true)
-  let began = 0
   let last = 0
   const close = () => {
     clearTimeout(last)
@@ -44,16 +42,12 @@ export function playOpening() {
     dispatchEvent(new Event('opening-done'))
     veilEdge(false)
   }
-  veil.addEventListener('animationstart', (e) => {
-    if (e.animationName === 'op-seam') openingSound((began = performance.now()))
-  })
   veil.addEventListener('animationend', (e) => {
     if (e.target === veil) close()
   })
   veil.addEventListener(
     'click',
     () => {
-      openingSound(began, true)
       veil.classList.add('out')
       clearTimeout(last)
       last = window.setTimeout(close, 260)
@@ -61,7 +55,6 @@ export function playOpening() {
     { once: true },
   )
 
-  if (soundsOn()) loadOpeningSound(file('opening.mp3'))
   const [mark, word, arabic] = ['mauiza-mark.webp', `mauiza-word${day}.webp`, `mauiza-arabic${day}.webp`].map((n) => Object.assign(new Image(), { src: file(n), alt: '' }))
   arabic.className = 'op-ar'
   veil.style.setProperty('--mark', `url(${mark.src})`)

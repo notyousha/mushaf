@@ -7,6 +7,7 @@ import { usePlayTime } from '../playTime'
 import { recordRight, recordSlip } from '../practice'
 import { Mushafs } from '../reader/Mushafs'
 import { setThemePref, useTheme, useThemePref, type ThemePref } from '../theme'
+import { useOnlineEar } from '../onlineEar'
 import { useRecitation } from '../useRecitation'
 import { lettersOf, Verses, versesOf } from '../Verses'
 import { voiceMarks } from '../voiceMarks'
@@ -208,28 +209,47 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
     fit()
     void document.fonts?.ready.then(fit)
   }, [ayahs, letters])
-  const listening = voice.phase === 'listening'
+  // Until the app's own listener is on the phone, Apple's hears the surah, at the first tap and with nothing to download.
+  const net = useOnlineEar(useMemo(() => ayahs.flatMap((x) => x.w.map((w) => w[0])), [ayahs]))
+  const [linked, setLinked] = useState(navigator.onLine)
+  useEffect(() => {
+    const see = () => setLinked(navigator.onLine)
+    addEventListener('online', see)
+    addEventListener('offline', see)
+    return () => {
+      removeEventListener('online', see)
+      removeEventListener('offline', see)
+    }
+  }, [])
+  const online = net.listening || (net.can && linked && !voice.stored && voice.phase === 'idle')
+  const listening = net.listening || voice.phase === 'listening'
+  const heard = useMemo(() => (online ? new Set([...net.heard].map((i) => words[i])) : voice.heard), [online, net.heard, voice.heard, words])
+  /** The word the glass stands on: the first, from the moment the microphone opens. */
+  const here = !listening ? null : online ? (words[net.next] ?? words[words.length - 1]) : (voice.pos?.key ?? words[0])
   // Skipped while the model is still coming: the app goes on fetching it.
   const skip = () => {
     if (voice.phase === 'loading' && !voice.stored) wantVoice()
     onNext()
   }
-  const marks = useMemo(() => voiceMarks('recite', voice.mistakes, listening ? voice.pos : null, voice.heard, words, false), [voice.mistakes, voice.pos, voice.heard, listening, words])
-  const read = ayahs.filter((x) => x.w.every(([, k]) => voice.heard.has(k) || marks[k] === 'mistake' || marks[k] === 'harakat')).length
-  const [done, setDone] = useState<{ offline: boolean } | null>(null)
+  const marks = useMemo(() => voiceMarks('recite', voice.mistakes, listening ? voice.pos : null, heard, words, false), [voice.mistakes, voice.pos, heard, listening, words])
+  const read = ayahs.filter((x) => x.w.every(([, k]) => heard.has(k) || marks[k] === 'mistake' || marks[k] === 'harakat')).length
+  const [done, setDone] = useState<{ offline: boolean; online: boolean } | null>(null)
   const listen = () => {
     if (player.playing) player.toggle()
+    if (online) return net.toggle()
     void voice.toggle({ surah: SURAH, fromAyah: 1, toAyah: 4 })
   }
   const listenRef = useRef(listen)
   listenRef.current = listen
-  const ended = listening && words.length > 0 && voice.heard.has(words[words.length - 1])
+  const ended = listening && words.length > 0 && heard.has(words[words.length - 1])
   useEffect(() => {
     if (!ended) return
     const timer = setTimeout(() => {
       listenRef.current()
       haptic('success')
-      setDone({ offline: !navigator.onLine })
+      // The app's own listener comes down behind the app, for Recite and Hifz.
+      if (online) wantVoice()
+      setDone({ offline: !navigator.onLine, online })
     }, 1500)
     return () => clearTimeout(timer)
   }, [ended])
@@ -252,7 +272,7 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
           ما شاء الله
         </p>
         <h1>{t('You have recited your first surah')}</h1>
-        <p>{t('Your recitation was followed on this device. Your voice was not sent anywhere.')}</p>
+        <p>{done.online ? t('Apple listened over the internet this time. In the app, your own phone listens, and your voice stays on it.') : t('Your recitation was followed on this device. Your voice was not sent anywhere.')}</p>
         {done.offline && <p>{t('No internet. Just you and the Quran.')}</p>}
         <p>{t('And it is completely free.')}</p>
         <Go onClick={onNext}>{t('Continue')}</Go>
@@ -274,19 +294,21 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
                 : t('Downloading voice following: {n}%', { n: Math.round(voice.progress * 100) })
               : voice.phase === 'ready'
                   ? t('Try turning on Aeroplane Mode first. It still follows your recitation.')
-                  : voice.stored
+                  : online
+                    ? t('Tap the microphone and recite. For this first try, Apple listens over the internet. In the app, your voice stays on this phone.')
+                    : voice.stored
                     ? t('Tap the microphone and recite.')
                     : t('Tap the microphone and recite. The first time, it downloads voice following: 48 MB, once. Your voice stays on this phone.')}
       </p>
       <div className="ex-page rd-page hi-page" ref={sheet}>
-        <Verses print={print} ayahs={ayahs} size={size} marks={marks} current={listening ? (voice.pos?.key ?? null) : sounding} />
+        <Verses print={print} ayahs={ayahs} size={size} marks={marks} current={here ?? sounding} />
       </div>
       <div className="hi-count" role="img" aria-label={t('{n} of {m} ayahs', { n: read, m: 4 })}>
         {ayahs.map((x, i) => (
           <i key={x.a} className={i < read ? 'on' : undefined} />
         ))}
       </div>
-      <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={listen} flowRef={(el) => (voice.levelEl.current = el)} />
+      <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={listen} flowRef={(el) => (voice.levelEl.current = net.levelEl.current = el)} />
       <div className="hi-row">
         {reciter && !listening && (
           <button className="hi-skip press" onClick={() => (mine ? player.toggle() : void player.play(reciter, SURAH))}>
