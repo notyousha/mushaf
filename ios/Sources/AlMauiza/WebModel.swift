@@ -102,6 +102,8 @@ final class WebModel: NSObject, ObservableObject {
         webView.scrollView.bounces = false
         webView.scrollView.showsVerticalScrollIndicator = false
         webView.isOpaque = false
+        // An iPad turned on its side shows this until the page is drawn there, and it was white (shell.css, html).
+        webView.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 10 / 255, green: 12 / 255, blue: 16 / 255, alpha: 1) : UIColor(red: 244 / 255, green: 238 / 255, blue: 226 / 255, alpha: 1) }
         #if DEBUG
         // The simulator run (.github/workflows/ios.yml) opens this build of the web app, on a screen of its choosing.
         let env = ProcessInfo.processInfo.environment
