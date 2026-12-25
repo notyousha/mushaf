@@ -115,7 +115,7 @@ const list = () =>
       kinds[kind] = (kinds[kind] ?? 0) + 1
       const label = (el.getAttribute('aria-label') || el.textContent || el.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 60)
       if (kinds[kind] > 3) return []
-      return [{ i, kind, label, tag: el.tagName, type: el.type ?? '', out: el.tagName === 'A' && !el.getAttribute('href').startsWith('#'), href: el.getAttribute('href'), on: el.matches('[aria-selected=true],[aria-checked=true],[aria-current]:not([aria-current=false])') || el.getAttribute('href') === location.hash }]
+      return [{ i, kind, label, tag: el.tagName, type: el.type ?? '', out: el.tagName === 'A' && !el.getAttribute('href').startsWith('#'), href: el.getAttribute('href'), on: el.matches('[aria-selected=true],[aria-pressed=true],[data-hold],[aria-checked=true],[aria-current]:not([aria-current=false])') || el.getAttribute('href') === location.hash }]
     })
   }, CONTROL)
 /** All that a press could change and a reader could notice. */
@@ -125,6 +125,15 @@ const state = () =>
     const audio = window.__heard ?? 0
     return [location.href, document.body.innerText, attrs, document.documentElement.className, JSON.stringify({ ...localStorage }), Math.round(scrollY / 20), document.querySelectorAll('*').length, [...document.querySelectorAll('input,select')].map((e) => e.value + e.checked).join(), audio].join('\u0001')
   })
+/** The same without what a playing recording moves by itself: its times, its slider, what is remembered of it. In Safari's
+    engine a recording really plays, and a dead button beside it looked as if it had done something. */
+const still = (s) => {
+  const p = s.split('\u0001')
+  p[1] = p[1].replace(/[\d\u0660-\u0669]+/g, '#')
+  p[2] = p[2].replace(/aria-value(now|text)[^,|]*/g, '')
+  p[4] = ''
+  return p.join('\u0001')
+}
 
 const found = []
 let pressed = 0
@@ -166,9 +175,9 @@ for (const screen of SCREENS) {
       else if (!same) await open(true)
       const el = page.locator(CONTROL).nth(c.i)
       // The screen may have settled differently: only press what is still the same control.
-      const still = await el.evaluate((e, l) => (e.getAttribute('aria-label') || e.textContent || e.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 60) === l, c.label).catch(() => false)
-      const target = still ? el : page.locator(CONTROL).filter({ hasText: c.label }).first()
-      if (!still && !(c.label && (await target.count()))) continue
+      const there = await el.evaluate((e, l) => (e.getAttribute('aria-label') || e.textContent || e.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 60) === l, c.label).catch(() => false)
+      const target = there ? el : page.locator(CONTROL).filter({ hasText: c.label }).first()
+      if (!there && !(c.label && (await target.count()))) continue
       if (c.out) {
         if (!/^(https:|mailto:|\/)/.test(c.href)) note(screen, c, `link leads nowhere: ${c.href}`)
         continue
@@ -216,6 +225,10 @@ for (const screen of SCREENS) {
       if (same && !said && !c.on) {
         note(screen, c, 'does nothing')
         await page.screenshot({ path: `press/${id}-${found.length}.png` })
+      } else if (!same && !said && !c.on && c.tag !== 'SELECT' && c.type !== 'range' && still(after) === still(before)) {
+        // Read by hand: right for "Back 10 seconds", wrong for most others. A slow answer gets a second look.
+        await wait(1500)
+        if (still(await state().catch(() => 'left')) === still(before)) note(screen, c, 'only the clock moved')
       }
     }
   } catch (e) {
