@@ -84,30 +84,6 @@ final class Taps: XCTestCase {
         }
     }
 
-    /// The reader and Home on whichever way the iPhone Duo (or any phone) is folded now, held each way (iphone-duo.yml).
-    @MainActor
-    func testDuo() throws {
-        continueAfterFailure = true
-        let env = ProcessInfo.processInfo.environment
-        let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
-        let app = XCUIApplication()
-        for route in (env["SCREENS"] ?? "").split(separator: " ").map(String.init) {
-            app.terminate()
-            XCUIDevice.shared.orientation = .portrait
-            app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + (route == "/" ? "" : route), "START_JS": env["PAST"] ?? ""]
-            app.launch()
-            Thread.sleep(forTimeInterval: 14)
-            for (way, name) in [(UIDeviceOrientation.portrait, "up"), (.landscapeLeft, "left"), (.landscapeRight, "right"), (.portrait, "back")] {
-                XCUIDevice.shared.orientation = way
-                Thread.sleep(forTimeInterval: 4)
-                let file = "\(env["POSE"] ?? "phone")-\(name)\(route.replacingOccurrences(of: "/", with: "_")).jpg"
-                let shot = XCUIScreen.main.screenshot().image
-                try? shot.jpegData(compressionQuality: 0.6)?.write(to: out.appendingPathComponent(file))
-                print("TAP DUO \(file) \(app.state == .runningForeground ? "ok" : "GONE") screen \(shot.size) window \(app.windows.firstMatch.frame) web \(app.webViews.firstMatch.frame)")
-            }
-        }
-    }
-
     /// A link out to Safari and back: the old way (LINK_OLD) and the app's, on this machine's copy and on
     /// the preview with the view bound to its site, as on a phone (BOUND).
     /// PROBE is written by the page itself: its ticks, its frames, whether it is hidden, where it is, when it was loaded.

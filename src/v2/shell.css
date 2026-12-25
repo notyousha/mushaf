@@ -2862,6 +2862,11 @@ html.is-native .shell .sh-main {
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--native-bottom, 0px));
 }
 
+/* An iPhone Duo has its clock, camera and tab bar down one side: the page keeps off them. Nothing on other phones held upright. */
+html.is-native .v2.shell {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
 /* No bar on this screen, no room kept for one: Exam ended just above its Start button. */
 html.is-native .shell.no-bar {
   --native-bottom: 0px;
