@@ -172,7 +172,11 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
       go()
     },
     down(e: RPE) {
-      drag.current = e.isPrimary ? { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, from: 0, carry: 0, dx: 0, seen: [] } : null
+      // A second finger, or the edge of a palm: the swipe stays the first one's. Forgotten here, its page stood still part of the way.
+      if (!e.isPrimary) return
+      // The end of the last touch never came: its page goes back to its place.
+      if (drag.current?.on) this.cancel()
+      drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, from: 0, carry: 0, dx: 0, seen: [] }
     },
     move(e: RPE) {
       const s = drag.current
@@ -202,6 +206,7 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
     /** True when the release has been dealt with here. */
     up(e: RPE): boolean {
       const s = drag.current
+      if (s && s.id !== e.pointerId) return s.on
       drag.current = null
       if (!s?.on) return false
       const [t, x] = s.seen[0] ?? [e.timeStamp, e.clientX]
@@ -231,7 +236,7 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
     cancel(now = false) {
       const s = drag.current
       drag.current = null
-      if (now && (s?.on || ahead.current)) {
+      if (now && (s?.on || run.current || ahead.current)) {
         run.current?.stop.forEach((a) => a.cancel())
         run.current = null
         if (!ahead.current) return rest()

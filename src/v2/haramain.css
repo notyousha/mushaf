@@ -984,16 +984,19 @@ a:hover > .hr-arch img {
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  /* What the header and the dock leave, so the play button is never under the dock. */
-  min-height: var(--stage);
-  --stage: clamp(430px, (100svh - var(--dock-h, 66px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--zoom, 1) - 160px, 820px);
+  /* What the header and the dock leave, so the play button is never under the dock. In the iPhone app the inset at the
+     foot also holds the tab bar, and the playing bar once it comes: only the phone's own 34px count, or the switch
+     moved up the screen a moment after the app opened. */
+  --home: min(env(safe-area-inset-bottom), 34px);
+  min-height: calc(var(--stage) + var(--drop, 0px));
+  --stage: clamp(430px, (100svh - var(--dock-h, 66px) - env(safe-area-inset-top) - var(--home)) / var(--zoom, 1) - 160px, 820px);
   padding-bottom: 8px;
   /* A sideways finger carries the scene to the next place; up and down stay the page's. */
   touch-action: pan-y;
 }
 .hs-stage .hr-scene-hero {
   top: -150px;
-  bottom: 0;
+  bottom: var(--drop, 0px);
   opacity: 1;
 }
 /* The sky and the scene reach up behind the header, never over it. */
@@ -1007,7 +1010,7 @@ a:hover > .hr-arch img {
     display: none;
   }
   .h-greet-plain + .hs .hs-stage {
-    --stage: clamp(430px, 100svh - 178px - env(safe-area-inset-top) - env(safe-area-inset-bottom), 820px);
+    --stage: clamp(430px, 100svh - 178px - env(safe-area-inset-top) - var(--home), 820px);
   }
   /* Wholly behind the dock until the page is scrolled: the tops of its letters stood out above it. */
   .h-greet-plain + .hs .hs-stage .hs-now {
@@ -1200,7 +1203,14 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
   max-width: 620px;
   /* Measured from the top, never from the foot: the switch stands at one height whatever is written under it, in every
      language. The 330px are the scene's own `foot` (Sanctuary.tsx). */
-  margin-top: max(0px, var(--stage) - 330px);
+  margin-top: calc(max(0px, var(--stage) - 330px) + var(--drop, 0px));
+}
+/* Upright, the switch lay over the foot of the Kaaba and of the Prophet's Mosque: it stands lower by this much, and the
+   scene stays where it was. */
+@media (max-width: 899px) and (min-height: 600px) and (orientation: portrait) {
+  .hs-stage {
+    --drop: 28px;
+  }
 }
 .hs-pick {
   display: flex;

@@ -19,5 +19,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
       const bar = document.querySelector('.rd-tools')
       say('page:', bar ? (bar.hasAttribute('data-native') ? 'given to the app' : 'NOT GIVEN') : 'NO BAR', getComputedStyle(bar ?? document.body).opacity)
     }
+  // Home's switch stands still when the playing bar comes, and the room iOS then says it takes at the foot.
+  location.hash = '#/2/library/makkah'
+  await wait(4000)
+  const foot = Object.assign(document.createElement('i'), { style: 'position:fixed;visibility:hidden;height:env(safe-area-inset-bottom)' })
+  document.body.append(foot)
+  const stands = () => `switch at ${Math.round(document.querySelector('.hs-toggle').getBoundingClientRect().top)}, foot ${foot.offsetHeight}`
+  const before = stands()
+  document.querySelector('.hs-do button')?.click()
+  await wait(5000)
+  say('still:', before, '| playing:', stands())
   say('END')
 })().catch((e) => say('FAIL', e.message, 'END'))

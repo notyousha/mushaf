@@ -51,6 +51,9 @@ jobs:
         run: npx vite build
       - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.engine }}
       - run: node scripts/order.mjs ${{ matrix.engine }}
+      # Does Home's switch stand still once the app is open? (scripts/stand.mjs)
+      - if: ${{ !cancelled() && matrix.engine == 'chromium' }}
+        run: node scripts/stand.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

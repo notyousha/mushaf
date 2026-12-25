@@ -1,0 +1,47 @@
+// Does Home's switch stand still when iOS makes room for the playing bar, and clear of the play button's end of the screen?
+// On 25 December it stood low at the opening of the app and moved up once the playing bar had come.
+import { settled } from './lib/settled.mjs'
+import { chromium } from 'playwright'
+import { spawn } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+
+const server = spawn('npx', ['vite', 'preview', '--port', '4174', '--strictPort'], { env: { ...process.env, BASE_PATH: '/mushaf-preview/' }, stdio: 'ignore', detached: true })
+mkdirSync('shots', { recursive: true })
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+await wait(4000)
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+let bad = 0
+for (const [phone, width, height, top, foot] of [['iphone', 393, 852, 59, 34], ['max', 440, 956, 62, 34], ['se', 375, 667, 20, 0]])
+  for (const [day, date] of [['friday', '2026-12-25T15:00:00Z'], ['thursday', '2026-12-24T15:00:00Z']]) {
+    const ctx = await browser.newContext({ storageState: settled, viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, colorScheme: 'dark' })
+    const page = await ctx.newPage()
+    await page.clock.setFixedTime(new Date(date))
+    const cdp = await ctx.newCDPSession(page)
+    const room = (bottom) => cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom } })
+    const stands = async (bottom) => {
+      await room(bottom)
+      await wait(400)
+      return page.evaluate(() => ['.hs-toggle', '.hs-do'].map((s) => document.querySelector(s).getBoundingClientRect()).flatMap((r) => [Math.round(r.top), Math.round(r.bottom)]))
+    }
+    await room(foot)
+    await page.goto('http://localhost:4174/mushaf-preview/#/2')
+    for (const place of ['makkah', 'madinah']) {
+      await page.evaluate((p) => (location.hash = '#/2/library/' + p), place)
+      await page.waitForSelector('.hs-toggle')
+      await wait(5000)
+      // The phone's own, with the tab bar, and with the playing bar over it.
+      const at = [await stands(Math.max(foot, 34)), await stands(83), await stands(137)]
+      await page.screenshot({ path: `shots/${phone}-${day}-${place}.png` })
+      const old = await page.addStyleTag({ content: '.hs-stage { --home: env(safe-area-inset-bottom) !important }' })
+      const was = [await stands(34), await stands(137)]
+      await old.evaluate((e) => e.remove())
+      const still = at.every((a) => a[0] === at[0][0])
+      const fits = at[2][3] <= height - 83
+      if (!still || !fits) bad++
+      console.log(still && fits ? 'ok   ' : 'WRONG', phone, day, place, 'switch', at.map((a) => a[0]).join(' '), 'play ends', at[2][3], 'of', height, '| as it was', was.map((a) => a[0]).join(' to '))
+    }
+    await ctx.close()
+  }
+await browser.close()
+process.kill(-server.pid)
+process.exit(bad ? 1 : 0)

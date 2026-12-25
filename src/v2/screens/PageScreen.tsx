@@ -1093,7 +1093,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
         }}
         onPointerMove={(e) => {
           const s = swipe.current
-          if (s) paging.move(e)
+          paging.move(e)
           if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) clearTimeout(holdTimer.current)
         }}
         onPointerCancel={() => {
