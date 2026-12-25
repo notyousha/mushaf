@@ -42,10 +42,12 @@ const sky = (u) => {
 }
 
 // The colours lean, so that no picture is a stripe.
-const LUT = Array.from({ length: 3600 }, (_, n) => sky(n / 400 - 0.4).map((c) => c.toArray()))
+const LUT = Array.from({ length: 3600 }, (_, n) => sky(AR ? N - (n / 400 - 0.4) : n / 400 - 0.4).map((c) => c.toArray()))
 
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src })
-const at = (u, v, z = 0) => new THREE.Vector3(u * W, H - v * 2868 * (PLAY ? 0.86 : 1), z)
+// Arabic runs from right to left, and so does its row of pictures in a store: the first stands at the right.
+const across = (u) => (AR ? N - u : u)
+const at = (u, v, z = 0) => new THREE.Vector3(across(u) * W, H - v * 2868 * (PLAY ? 0.86 : 1), z)
 
 const R = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), alpha: true, antialias: true, preserveDrawingBuffer: true })
 R.setPixelRatio(Number(q.get('ss') ?? 2))
@@ -89,8 +91,8 @@ scene.add(wall)
 
 // ---- the ribbon
 const path = new THREE.CatmullRomCurve3([
-  [0.46, 0.56, -200], [0.12, 0.64, -160], [0.17, 0.83, 100], [0.60, 0.915, 220], [0.98, 0.79, 80], [1.15, 0.54, -380], [1.5, 0.38, -640], [1.93, 0.42, -600],
-  [2.10, 0.60, -480], [2.24, 0.82, -480], [2.62, 0.90, -560], [2.97, 0.78, -200], [3.12, 0.52, -480], [3.5, 0.375, -660], [3.88, 0.47, -460], [4.02, 0.72, -60],
+  [0.46, 0.56, -200], [0.12, 0.64, -160], [0.17, 0.83, 100], [0.60, 0.915, 220], [0.98, 0.79, 80], [1.13, 0.56, -380], [1.30, 0.435, -560], [1.56, 0.385, -640], [1.84, 0.43, -600],
+  [2.06, 0.58, -520], [2.24, 0.82, -480], [2.62, 0.90, -560], [2.97, 0.78, -200], [3.08, 0.58, -480], [3.25, 0.44, -600], [3.52, 0.385, -660], [3.79, 0.44, -600], [3.93, 0.56, -420], [4.02, 0.72, -60],
   [4.14, 0.91, -260], [4.55, 0.80, -660], [4.86, 0.55, -720], [5.10, 0.42, -760], [5.42, 0.378, -760],
   // A long, easy wave from here on: it was pinched to a point between the last pictures.
   [5.75, 0.425, -760], [6.05, 0.472, -760], [6.35, 0.425, -760], [6.65, 0.378, -760], [6.95, 0.425, -760], [7.22, 0.472, -760], [7.50, 0.425, -740], [7.76, 0.385, -720], [8.02, 0.43, -700], [8.3, 0.56, -640],
@@ -185,7 +187,7 @@ async function phone(name, u, v, z, w, [rx, ry, rz], dark) {
   for (const [yy, l, s] of [[0.30, 120, -1], [0.20, 190, -1], [0.11, 190, -1], [0.19, 300, 1]]) {
     const b = new THREE.Mesh(new THREE.BoxGeometry(12, l * w / 900, 30), titan); b.position.set(s * (w / 2 + 32), h * yy, -45); g.add(b)
   }
-  g.rotation.set(rx, ry, rz)
+  g.rotation.set(rx, AR ? -ry : ry, AR ? -rz : rz)
   g.position.copy(at(u, v, z))
   scene.add(g)
 }
@@ -214,7 +216,7 @@ await Promise.all([
   phone('home', 7.62, 0.79, 80, 860, [-0.04, -0.22, 0.04], true),
 ])
 
-const LENS = AR ? 1.36 : 1.3
+const LENS = AR ? 1.72 : 1.38
 window.panel = (i) => {
   document.getElementById('tx').style.display = ''
   cam.setViewOffset(FULL, H, i * W, 0, W, H)
@@ -243,7 +245,7 @@ window.panel = (i) => {
   g.addColorStop(0, 'rgba(255,236,196,.16)'); g.addColorStop(1, 'rgba(255,240,205,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H)
   R.render(scene, cam)
   const lens = []
-  document.querySelectorAll('.t').forEach((t) => { t.style.left = `${(t.dataset.u - i) * W}px` })
+  document.querySelectorAll('.t').forEach((t) => { t.style.left = `${((AR ? N - 1 - t.dataset.u : t.dataset.u) - i) * W}px` })
   document.querySelectorAll('.t [data-lens]').forEach((e) => {
     const r = e.getBoundingClientRect(), h1 = parseFloat(getComputedStyle(e).fontSize)
     if (r.right > 0 && r.left < W) lens.push({ x: r.left - h1 * 0.36, y: r.top + (r.height - h1 * LENS) / 2 + h1 * 0.03, w: r.width + h1 * 0.72, h: h1 * LENS })

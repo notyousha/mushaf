@@ -63,6 +63,6 @@ for i in range(N):
     c = full.crop((i * W, 0, i * W + W, H))
     if c.size != size:
         c = c.resize(size, Image.LANCZOS)
-    c.save(f'{out}/{i + 1}.png', optimize=True)
+    c.save(f'{out}/{N - i if lang == 'ar' else i + 1}.png', optimize=True)
 full.resize((N * 330, round(H / 4)), Image.LANCZOS).save(f'panels/out/{lang}{kind and "-" + kind}-all.jpg', quality=90)
 print('done', out, len(seen), 'glasses')
