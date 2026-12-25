@@ -44,6 +44,22 @@ async function open(name, w, h, scheme, prefs, steps) {
     await steps(page, go, shot)
   } catch (e) {
     console.log('LOOK failed', name, String(e).replace(/\s+/g, ' ').slice(0, 1500))
+    // Whether the page itself had stopped, or only the picture of it, and whether a second one comes.
+    const state = () =>
+      page.evaluate(
+        () =>
+          new Promise((done) => {
+            const t = performance.now()
+            let n = 0
+            const say = () => done(`${location.hash} at ${Math.round(scrollY)}, ${n} frames in ${Math.round(performance.now() - t)} ms, ${document.visibilityState}, ${document.getAnimations().filter((a) => a.playState === 'running').length} moving, turning ${!!document.activeViewTransition}, ${document.documentElement.className}`)
+            const f = () => (performance.now() - t > 3000 ? say() : (n++, requestAnimationFrame(f)))
+            f()
+            setTimeout(say, 6000)
+          }),
+      )
+    const held = (p) => Promise.race([p, wait(12000).then(() => 'no answer in 12 s')]).catch((x) => String(x).slice(0, 160))
+    console.log('LOOK state', name, await held(state()))
+    console.log('LOOK again', name, await held(page.screenshot({ path: `look/${name}-again.png`, timeout: 11000 }).then(() => 'a second picture came')))
   }
   await ctx.close()
 }
@@ -107,29 +123,6 @@ await open('safari-opening', 393, 852, 'dark', {}, async (page, go, shot) => {
   if (!ok) process.exitCode = 1
 })
 
-// How fast the scene's page draws, dark and light, straight there and after the other pages.
-for (const scheme of ['light', 'dark'])
-  for (const first of [[], ['#/2/library/studio', '#/2/library/makkah']])
-    await open(`pace-${scheme}-${first.length}`, 393, 852, scheme, {}, async (page, go, shot) => {
-      for (const h of first) await go(h)
-      await go('#/2/haramain')
-      const pace = () =>
-        page.evaluate(
-          () =>
-            new Promise((done) => {
-              const t = performance.now()
-              let n = 0
-              const f = () => (performance.now() - t > 3000 ? done(`${n} frames in 3 s`) : (n++, requestAnimationFrame(f)))
-              f()
-              setTimeout(() => done(`only ${n} frames in 9 s`), 9000)
-            }),
-        )
-      const what = () => page.evaluate(() => `${location.hash} ${document.getAnimations().filter((a) => a.playState === 'running').length} moving, sky ${Math.round(document.querySelector('.hs-sky, .hr-glow')?.getBoundingClientRect().width ?? 0)} of ${innerWidth}, canvas ${[...document.querySelectorAll('canvas')].map((c) => `${c.width}x${c.height}`)}`)
-      console.log('LOOK pace', scheme, first.length, await pace(), await what())
-      const t = Date.now()
-      await shot('page').catch(() => {})
-      console.log('LOOK pace', scheme, first.length, `picture ${Date.now() - t} ms, then ${await pace()}`)
-    })
 // Every screen on a phone, top to bottom.
 for (const scheme of ['light', 'dark'])
   await open(`phone-${scheme}`, 393, 852, scheme, {}, async (page, go, shot) => {
