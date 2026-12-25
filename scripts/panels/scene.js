@@ -2,7 +2,7 @@
 import * as THREE from 'three'
 const q = new URLSearchParams(location.search)
 const LANG = q.get('lang') ?? 'en', PLAY = q.has('play'), AR = LANG === 'ar'
-const W = 1320, H = PLAY ? 2346 : 2868, N = 8, FULL = W * N
+const W = 1320, H = PLAY ? 2347 : 2868, N = 8, FULL = W * N
 document.documentElement.dir = AR ? 'rtl' : 'ltr'
 document.documentElement.classList.toggle('play', PLAY)
 
@@ -50,7 +50,7 @@ const across = (u) => (AR ? N - u : u)
 const at = (u, v, z = 0) => new THREE.Vector3(across(u) * W, H - v * 2868 * (PLAY ? 0.86 : 1), z)
 
 const R = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), alpha: true, antialias: true, preserveDrawingBuffer: true })
-R.setPixelRatio(Number(q.get('ss') ?? 2))
+R.setPixelRatio(PLAY ? 3 : 2)
 R.setSize(W, H, false)
 R.shadowMap.enabled = true
 R.shadowMap.type = THREE.VSMShadowMap
