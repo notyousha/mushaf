@@ -279,7 +279,9 @@ function ShellInner() {
       // the player rises, pages turn right to left as a mushaf does. Old browsers just switch.
       const doc = document as Document & { startViewTransition?: (f: () => void) => { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void } }
       const done = wasSlid()
-      if (done || dir === 'stay' || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
+      // In the iPhone app a tab changes at once, as Apple's do: sliding pictures of two screens under its glass flickered.
+      const tab = isNativeShell() && (dir === 'left' || dir === 'right') && !/\/(mushaf|recite|hifz)\//.test(shown + next)
+      if (done || tab || dir === 'stay' || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
       // Two quick taps overlap: only the latest transition may clear the flag, or the second loses its motion and flashes.
       const mine = `${++turns}`
       root.dataset.nav = dir
@@ -638,6 +640,7 @@ function ShellInner() {
   // A native wrapper (ios/) draws the dock and the now-playing bar in real Liquid Glass; the web side stands down.
   const native = isNativeShell()
   useEffect(() => applyNativeInsets(), [])
+  // Before the bars come or go (publishChrome): the shell asks which tab it is going to.
   useEffect(() => {
     if (isNativeShell()) publishTab(tabs[active].id)
   }, [tabs[active].id])

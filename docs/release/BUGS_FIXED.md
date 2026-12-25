@@ -78,3 +78,5 @@ Written from the history of `rebuild`; the reasons are in the commits.
 | Dragging the bar on the lock screen or in Control Centre did not move the recitation | owner, 24 December; the drag used `fastSeek`, which WebKit may land short; now an exact seek |
 | The welcome's Al-Ikhlas needed a 48 MB download and several taps before it heard anything, and no glass stood on the word | owner, 24 December; `onlineEar.ts`, tests/online-ear.test.ts; needs the new iPhone file |
 | The launch sound is gone for good | owner, 24 December |
+| The playing bar melted grey and came back empty between Home and the reader | owner, 24 December; one piece of glass now carries it both ways (Islands.swift, RootView.swift); needs the new iPhone file |
+| Home to Listen flickered in the iPhone app | owner, 24 December; tabs change at once there (Shell.tsx) |

@@ -94,6 +94,7 @@ private struct Tabs: UIViewControllerRepresentable {
         }
         let n = AppTab.allCases.firstIndex(of: model.selection) ?? 0
         if tabs.selectedIndex != n { tabs.selectedIndex = n }
+        model.islands.nowWords = { [weak tabs, weak c = context.coordinator] in c?.words(dark: tabs?.traitCollection.userInterfaceStyle == .dark) }
         context.coordinator.show(in: tabs)
     }
 
@@ -102,11 +103,20 @@ private struct Tabs: UIViewControllerRepresentable {
         private let model: WebModel
         private var bar: UIHostingController<NowPlayingBar>?
 
+        /// The reader's play button is on its way back to being the bar, which waits for it.
+        private var landing = false
+
         init(_ model: WebModel) { self.model = model }
 
         func tabBarController(_ tabs: UITabBarController, shouldSelect holder: UIViewController) -> Bool {
             if let tab = (holder as? WebHolder)?.place { model.select(tab) }
             return true
+        }
+
+        /// The bar's words again, for the glass that stands in for it (IslandLayer).
+        func words(dark: Bool) -> UIView? {
+            guard let now = model.now else { return nil }
+            return UIHostingConfiguration { NowPlayingBar(now: now, model: model, dark: dark) }.margins(.all, 0).makeContentView()
         }
 
         /// Every tab is the same web view: a cross-fade between them would only dim it.
@@ -117,7 +127,11 @@ private struct Tabs: UIViewControllerRepresentable {
         func show(in tabs: UITabBarController) {
             let hidden = model.chromeHidden || model.covered
             // The reader's play button grows out of the bar where it last stood (IslandLayer).
-            if hidden, !tabs.isTabBarHidden, let v = bar?.view, v.window != nil { model.nowFrame = v.convert(v.bounds, to: nil) }
+            let leaving = hidden && !tabs.isTabBarHidden
+            if leaving, let v = bar?.view, v.window != nil { model.nowFrame = v.convert(v.bounds, to: nil) }
+            // Into the reader the bar becomes its play button. The player and the rest let it go as Apple does.
+            let becomes = leaving && model.chromeHidden && model.now != nil && tabs.bottomAccessory != nil && (model.selection == .mushaf || model.selection == .recite)
+            if becomes { model.islands.holdNow() }
             if let now = model.now, !model.chromeHidden {
                 let shown = NowPlayingBar(now: now, model: model, dark: tabs.traitCollection.userInterfaceStyle == .dark)
                 if let bar {
@@ -126,9 +140,28 @@ private struct Tabs: UIViewControllerRepresentable {
                     bar = UIHostingController(rootView: shown)
                     bar?.view.backgroundColor = .clear
                 }
-                if tabs.bottomAccessory == nil, let v = bar?.view { tabs.setBottomAccessory(UITabAccessory(contentView: v), animated: true) }
-            } else if tabs.bottomAccessory != nil {
-                tabs.setBottomAccessory(nil, animated: true)
+                if tabs.bottomAccessory == nil, !landing, let v = bar?.view {
+                    if model.islands.hasPlay, model.nowFrame != nil {
+                        landing = true
+                        let put: @MainActor @Sendable () -> Void = { [weak self, weak tabs] in
+                            guard let self, let tabs, self.landing else { return }
+                            self.landing = false
+                            guard self.model.now != nil, !self.model.chromeHidden, tabs.bottomAccessory == nil, let v = self.bar?.view else { return }
+                            tabs.setBottomAccessory(UITabAccessory(contentView: v), animated: false)
+                        }
+                        model.islands.landed = put
+                        // Should the button go some other way, the bar still comes.
+                        Task {
+                            try? await Task.sleep(for: .seconds(1))
+                            put()
+                        }
+                    } else {
+                        tabs.setBottomAccessory(UITabAccessory(contentView: v), animated: true)
+                    }
+                }
+            } else {
+                landing = false
+                if tabs.bottomAccessory != nil { tabs.setBottomAccessory(nil, animated: !becomes) }
             }
             if tabs.isTabBarHidden != hidden { tabs.setTabBarHidden(hidden, animated: true) }
         }

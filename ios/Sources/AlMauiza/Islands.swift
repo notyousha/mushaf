@@ -66,6 +66,47 @@ final class IslandLayer {
     var nowFrame: () -> CGRect? = { nil }
     /// Whether the now-playing bar is on its way back, so a leaving play button may grow into it.
     var nowReturns: () -> Bool = { false }
+    /// The now-playing bar's own words, for the glass that stands in for it while it changes shape.
+    var nowWords: () -> UIView? = { nil }
+    /// The play button has reached the bar's place: the bar itself may be put there, unseen beneath it.
+    var landed: @MainActor () -> Void = {}
+    /// The bar, held where it was from the moment the tab bar goes until the reader's play button takes over from it.
+    private var standIn: UIVisualEffectView?
+    var hasPlay: Bool { !still && drawn.values.contains { $0.island.play == true } }
+
+    /// Without this the bar melted away grey, and an empty one came up in its place a moment later.
+    func holdNow() {
+        guard !still, standIn == nil, !hasPlay, let at = nowFrame() else { return }
+        let g = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+        g.cornerConfiguration = .capsule()
+        g.frame = at
+        g.isUserInteractionEnabled = false
+        addWords(to: g, size: at.size, alpha: 1)
+        overlay.addSubview(g)
+        standIn = g
+        // No play button came after all.
+        Task { [weak self, weak g] in
+            try? await Task.sleep(for: .seconds(0.8))
+            guard let self, let g, self.standIn === g else { return }
+            self.standIn = nil
+            UIView.animate(withDuration: 0.2) {
+                g.effect = nil
+                g.contentView.alpha = 0
+            } completion: { _ in g.removeFromSuperview() }
+        }
+    }
+
+    @discardableResult
+    private func addWords(to g: UIVisualEffectView, size: CGSize, alpha: CGFloat) -> UIView? {
+        guard let words = nowWords() else { return nil }
+        words.frame = CGRect(origin: .zero, size: size)
+        words.backgroundColor = .clear
+        words.alpha = alpha
+        words.isUserInteractionEnabled = false
+        g.contentView.clipsToBounds = true
+        g.contentView.addSubview(words)
+        return words
+    }
 
     init(scroll: UIScrollView) {
         self.scroll = scroll
@@ -126,9 +167,14 @@ final class IslandLayer {
         if i.play == true, !still, let from = nowFrame(), let g = v as? UIVisualEffectView {
             g.bounds.size = from.size
             g.center = CGPoint(x: from.midX, y: from.midY)
-            g.contentView.alpha = 0
+            standIn?.removeFromSuperview()
+            standIn = nil
+            let icons = g.contentView.subviews
+            for x in icons { x.alpha = 0 }
+            let words = addWords(to: g, size: from.size, alpha: 1)
             UIView.animate(springDuration: 0.5, bounce: 0.12) { place(g, i) }
-            UIView.animate(withDuration: 0.2, delay: 0.24) { g.contentView.alpha = 1 }
+            UIView.animate(withDuration: 0.16) { words?.alpha = 0 } completion: { _ in words?.removeFromSuperview() }
+            UIView.animate(withDuration: 0.2, delay: 0.2) { for x in icons { x.alpha = 1 } }
             return
         }
         if let off = away(i) {
@@ -152,11 +198,21 @@ final class IslandLayer {
     private func leave(_ v: UIView, _ i: Island) {
         v.isUserInteractionEnabled = false
         if i.play == true, !still, nowReturns(), let to = nowFrame(), let g = v as? UIVisualEffectView {
+            let icons = g.contentView.subviews
+            let words = addWords(to: g, size: to.size, alpha: 0)
+            UIView.animate(withDuration: 0.14) { for x in icons { x.alpha = 0 } }
+            UIView.animate(withDuration: 0.2, delay: 0.16) { words?.alpha = 1 }
             UIView.animate(springDuration: 0.4, bounce: 0) {
                 g.bounds.size = to.size
                 g.center = CGPoint(x: to.midX, y: to.midY)
-                g.contentView.alpha = 0
-            } completion: { _ in g.removeFromSuperview() }
+            } completion: { [weak self] _ in
+                self?.landed()
+                // The bar's own glass comes up grey for a moment: this one covers it until it is clear.
+                UIView.animate(withDuration: 0.15, delay: 0.35) {
+                    g.effect = nil
+                    g.contentView.alpha = 0
+                } completion: { _ in g.removeFromSuperview() }
+            }
             return
         }
         if let off = away(i) {
