@@ -286,6 +286,12 @@ function ShellInner() {
       const mine = `${++turns}`
       root.dataset.nav = dir
       root.dataset.navId = mine
+      // Out of the reader to a screen with the tab bar: the bar is asked back while the reader's own still stand, which grow
+      // in to it. Told once they had gone, it found nothing there, and the foot was empty in between.
+      const alone = (h: string) => /^(page|player|challenge)$/.test(parse(h, 1, 1).name)
+      const bars = isNativeShell() && parse(shown, 1, 1).name === 'page' && !alone(next)
+      root.toggleAttribute('data-bars', bars)
+      if (bars) publishChrome(false)
       glassNow()
       // The face on the link and the one at the head of its page are one picture, both ways.
       const flight = face(shown, next, back)
@@ -306,7 +312,9 @@ function ShellInner() {
           clearTimeout(late)
           giveBack()
           if (running === turn) running = null
-          if (root.dataset.navId === mine) delete root.dataset.nav
+          if (root.dataset.navId !== mine) return
+          delete root.dataset.nav
+          delete root.dataset.bars
         })
     }
     addEventListener('hashchange', on)
