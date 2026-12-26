@@ -1,4 +1,4 @@
-"""Serves the built app and one silent ten-minute recording whose connection breaks off after 30 seconds of sound, then
+"""Serves the built app and one silent ten-minute recording whose connection breaks off after 45 seconds of sound, then
 refuses for 15 seconds, then works again (scripts/iphone/cut.js). python3 cut.py <folder> <port>"""
 import re, sys, time
 from functools import partial
@@ -6,7 +6,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 FRAME = bytes([0xFF, 0xFB, 0x90, 0x64]) + bytes(413)  # MPEG 1 layer 3, 128 kbit/s, 44.1 kHz: 26.1 ms of silence
 SOUND = FRAME * 23000
-CUT = 30 * 16000
+CUT = 45 * 16000
 broke = 0.0
 
 
@@ -36,7 +36,13 @@ class Site(SimpleHTTPRequestHandler):
         self.end_headers()
         end = last + 1 if whole or last < CUT else CUT
         try:
-            self.wfile.write(SOUND[first:end])
+            # Twenty seconds at once and the rest no faster than it is heard: sent whole, it broke off before a sound was made.
+            at = min(end, max(first, 20 * 16000)) if not whole else end
+            self.wfile.write(SOUND[first:at])
+            while at < end:
+                time.sleep(0.25)
+                self.wfile.write(SOUND[at:at + 4000])
+                at += 4000
         except OSError:
             return
         if end <= last:

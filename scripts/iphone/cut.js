@@ -32,8 +32,11 @@ addEventListener('error', (e) => say('ERROR', e.message))
   await wait(3000)
   location.hash = '#/2/player'
   const name = () => document.querySelector('.sh-main h1')?.textContent
+  for (let i = 0; i < 40 && !(el?.currentTime > 1); i++) await wait(500)
+  await wait(2000)
   const first = name(), begun = played.length
-  for (let i = 0; i < 14; i++) {
+  say(at(), 'begun:', first, el?.currentTime.toFixed(1))
+  for (let i = 0; i < 18; i++) {
     await wait(5000)
     say(at(), name(), 'time', el?.currentTime.toFixed(1), el?.paused ? 'paused' : 'playing')
   }
