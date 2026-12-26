@@ -107,6 +107,7 @@ final class WebModel: NSObject, ObservableObject {
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         // The page stops at its ends: pulled past them it showed white behind.
         webView.scrollView.bounces = false
+        webView.scrollView.delegate = self
         webView.scrollView.showsVerticalScrollIndicator = false
         webView.isOpaque = false
         // An iPad turned on its side shows this until the page is drawn there, and it was white (shell.css, html).
@@ -296,6 +297,18 @@ extension WebModel: WKNavigationDelegate {
         covered = false
         chromeHidden = true
         webView.reload()
+    }
+}
+
+extension WebModel: UIScrollViewDelegate {
+    /// Two fingers set the size of the words, which the page does itself. The system's zoom took them now and then, and the
+    /// whole screen was enlarged with its words as they were.
+    func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) {
+        scrollView.pinchGestureRecognizer?.isEnabled = false
+    }
+
+    func scrollViewDidZoom(_ scrollView: UIScrollView) {
+        if scrollView.zoomScale != 1, scrollView.minimumZoomScale <= 1 { scrollView.setZoomScale(1, animated: false) }
     }
 }
 
