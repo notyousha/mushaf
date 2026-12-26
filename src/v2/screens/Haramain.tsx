@@ -87,7 +87,7 @@ function Frame({ city, children, label }: { city: City; children: ReactNode; lab
         </nav>
         {children}
         <p className="hr-credit">
-          Recordings of the prayers are from <a href="https://haramain.info/">Haramain Recordings</a> (haramain.info) and its YouTube channel; the audio streams from Quran.com's QuranicAudio. Live video is from the Saudi Broadcasting Authority (SBA).
+          Recordings of the prayers are from <a href="https://haramain.info/" target="_blank" rel="noreferrer">Haramain Recordings</a> (haramain.info) and its YouTube channel; the audio streams from Quran.com's QuranicAudio. Live video is from the Saudi Broadcasting Authority (SBA).
         </p>
       </div>
     </div>
