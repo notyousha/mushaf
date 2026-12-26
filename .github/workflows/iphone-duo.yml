@@ -2,7 +2,11 @@ name: iPhone Duo
 
 # The app on the iPhone Duo's own simulator, closed and open, held each way, and on an ordinary iPhone.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      film:
+        description: Only films, of the ways in and out of the reader and of the Duo opened with a page on it
+        type: boolean
   push:
     branches: [rebuild]
     paths: ['.github/workflows/iphone-duo.yml', 'scripts/iphone/duo.sh']
@@ -39,6 +43,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: duo-app, path: products.tar, retention-days: 2 }
   pictures:
+    if: ${{ !inputs.film }}
     needs: [web, app]
     runs-on: xcode-27
     timeout-minutes: 40
@@ -77,3 +82,37 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'duo-${{ strategy.job-index }}', path: sim/, retention-days: 7 }
+  film:
+    if: ${{ inputs.film }}
+    needs: [web, app]
+    runs-on: xcode-27
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [open, closed, fold]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'duo-{web,app}', merge-multiple: true }
+      - name: Film
+        env:
+          D: iPhone Duo
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          tar xf dist.tar && tar xf products.tar && mkdir -p site sim && mv dist site/mushaf-preview && touch sim/log.txt
+          python3 scripts/iphone/serve.py &
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,os,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS-27-2' in k for x in v if x['name']==os.environ['D']][0])")
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" Products/Debug-iphonesimulator/AlMauiza.app
+          if [ "$D" = "iPhone Duo" ]; then
+            # Read and pinned: it only sends the hinge and the way it is held to the simulator.
+            git clone -q https://github.com/tatsuz0u/foldctl.git "$RUNNER_TEMP/foldctl"
+            git -C "$RUNNER_TEMP/foldctl" checkout -q be3846f6b7371945c7c3eda973ff02ce330c9032
+            export FOLD="$RUNNER_TEMP/foldctl/foldctl"
+            "$FOLD" "$U"
+          fi
+          bash scripts/iphone/duo-film.sh "$U" ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'duo-film-${{ matrix.part }}', path: sim/, retention-days: 7 }
