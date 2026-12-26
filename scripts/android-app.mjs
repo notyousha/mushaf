@@ -660,11 +660,13 @@ const parts = {
       await wait(5000)
       await open()
       await wait(5000)
-      if (await page.evaluate(() => !localStorage.getItem('mushaf:v2-welcome'))) await settle()
+      await settle()
       console.log('APP', name, await page.evaluate(() => `${innerWidth} x ${innerHeight}`))
       for (const at of screens) {
         await go(at, 2500)
         await shot(`${name}-${at.slice(4).replace(/\W+/g, '-') || 'home'}`)
+        // Once every size passed on pictures of the welcome alone.
+        if (await page.evaluate(() => !!document.querySelector('.hi-mark'))) throw new Error(`the welcome covers ${name} ${at}`)
         const r = await page.evaluate(() => {
           const off = [...document.querySelectorAll('.v2 button, .v2 a, .v2 input')].filter((e) => {
             const b = e.getBoundingClientRect()
