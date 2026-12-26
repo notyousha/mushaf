@@ -22,6 +22,9 @@ on:
       shrink:
         description: With found, only what was found on 26 December
         type: boolean
+      again:
+        description: Only ask again for the Macs of these runs (numbers) each time GitHub drops them, for five hours
+        default: ''
       small:
         description: Only small copies of the films of this run (its number), for a slow line
         default: ''
@@ -33,10 +36,32 @@ on:
     paths: ['.github/workflows/taps.yml', 'ios/UITests/**']
 
 concurrency:
-  group: taps-${{ inputs.small }}-${{ inputs.device || 'push' }}-${{ inputs.link }}-${{ inputs.pad }}-${{ inputs.live }}-${{ inputs.found }}-${{ inputs.shrink }}-${{ inputs.mac }}
+  group: taps-${{ inputs.small }}${{ inputs.again }}-${{ inputs.device || 'push' }}-${{ inputs.link }}-${{ inputs.pad }}-${{ inputs.live }}-${{ inputs.found }}-${{ inputs.shrink }}-${{ inputs.mac }}
   cancel-in-progress: false
 
 jobs:
+  again:
+    if: inputs.again
+    runs-on: ubuntu-latest
+    timeout-minutes: 310
+    permissions: { actions: write, contents: read }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - run: |
+          left="${{ inputs.again }}"
+          for i in $(seq 300); do
+            next=""
+            for r in $left; do
+              s=$(gh run view "$r" --json status,jobs --jq '.status+" "+([.jobs[]|select(.conclusion=="cancelled")]|length|tostring)' || echo "unknown 0")
+              case "$s" in
+                "completed 0") echo "$r ran" ;;
+                completed*) echo "$(date -u +%T) $r dropped, again"; gh run rerun "$r" --failed || true; next="$next $r" ;;
+                *) next="$next $r" ;;
+              esac
+            done
+            left="$next"; [ -z "${left// }" ] && exit 0
+            sleep 60
+          done
   small:
     if: inputs.small
     runs-on: ubuntu-latest
@@ -50,7 +75,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: small, path: small-*.mp4, retention-days: 7 }
   web:
-    if: ${{ !inputs.small }}
+    if: ${{ !inputs.small && !inputs.again }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +88,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: taps-web, path: dist.tar, retention-days: 2 }
   app:
-    if: ${{ !inputs.small }}
+    if: ${{ !inputs.small && !inputs.again }}
     # Built where there is nearly always a Mac free; only the finger needs a fast one, and can be asked for again by itself.
     runs-on: macos-15-intel
     steps:
