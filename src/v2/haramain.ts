@@ -91,9 +91,13 @@ export function hijriOf(date: string): [number, number, number] {
   const n = (t: string) => Number(parts.find((x) => x.type === t)?.value)
   return [n('year'), n('month'), n('day')]
 }
+/** Written here: Chrome on Android has the calendar without its names, and wrote "16 July 1448 BC". */
+const HIJRI_MONTHS = ['Muharram', 'Safar', 'Rabiʻ I', 'Rabiʻ II', 'Jumada I', 'Jumada II', 'Rajab', 'Shaʻban', 'Ramadan', 'Shawwal', 'Dhuʻl-Qiʻdah', 'Dhuʻl-Hijjah']
 /** "12 Rajab 1448". */
-export const hijriLabel = (date: string) =>
-  new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`)).replace(/ AH$/, '')
+export const hijriLabel = (date: string) => {
+  const [y, m, d] = hijriOf(date)
+  return `${d} ${HIJRI_MONTHS[m - 1]} ${y}`
+}
 
 const memoTimes = new Map<string, Record<Five | 'sunrise', number>>()
 /** The day's times in minutes after midnight, Saudi time (UTC+3). Isha is 90 minutes after Maghrib, 120 in Ramadan. */

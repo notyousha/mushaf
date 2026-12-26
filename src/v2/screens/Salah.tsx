@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { surahMeta } from '../../catalog/load'
 import { PLACES } from '../../catalog/mosques'
-import { whenFresh } from '../haramain'
+import { hijriLabel, whenFresh } from '../haramain'
 import { Embed } from './Haramain'
 import { FIRST_MONTH, prayerName, loadMonth, loadPrayers, makkahToday, prayerReciter, shiftDay, whyNot, type Day } from '../salah'
 import { Back, isArabic, PLACE_NAME, go, plainAr, type Player } from './common'
@@ -13,8 +13,8 @@ export const passageInArabic = (p: { passage: string; surahs: number[] }) => {
   return `${names.join('، ')} ${ayahs}`.trim()
 }
 
-const hijri = (d: string, opts: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura', { ...opts, timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`))
+/** "Rajab 1448 AH". */
+const hijriMonth = (d: string) => `${hijriLabel(d).replace(/^\d+ /, '')} AH`
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -49,8 +49,8 @@ function Calendar({ selected }: { selected: string }) {
   const count = new Date(Date.UTC(y, m, 0)).getUTCDate()
   const first = `${ym}-01`
   const end = `${ym}-${pad(count)}`
-  const hFrom = hijri(first, { month: 'long', year: 'numeric' })
-  const hTo = hijri(end, { month: 'long', year: 'numeric' })
+  const hFrom = hijriMonth(first)
+  const hTo = hijriMonth(end)
 
   return (
     <div className="sl-cal">
@@ -158,7 +158,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
         <Back to="#/2" />
         <span className="h-eyebrow">THE HARAMAIN · DAILY PRAYERS</span>
         <h1 className="sh-h1">{shown ? longDate(shown) : 'Today'}</h1>
-        <p className="sh-sub">{shown ? `${hijri(shown, { day: 'numeric', month: 'long', year: 'numeric' })} · ` : ''}Every prayer posted from Makkah and Madinah.</p>
+        <p className="sh-sub">{shown ? `${hijriLabel(shown)} AH · ` : ''}Every prayer posted from Makkah and Madinah.</p>
         {shown && (
           <div className="fd-chips" role="group" aria-label="Choose the day">
             <a className="fd-chip press" href={`#/2/salah/${shiftDay(shown, -1)}`}>

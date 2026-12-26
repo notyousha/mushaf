@@ -99,6 +99,8 @@ async function take() {
     if (i > 40) throw new Error('the app never opened its page')
   }
   page.setDefaultTimeout(40_000)
+  // Playwright tells every page it is light; the phone's own setting is what is tested.
+  await page.emulateMedia({ colorScheme: null })
   // The browser's own pop-up, which is headed by the site's address.
   page.on('dialog', (d) => (ok('no browser pop-up', false, d.message()), void d.dismiss()))
   page.on('pageerror', (e) => errs.push(`${page.url().split('#')[1]}: ${String(e).split('\n')[0].slice(0, 200)}`))
@@ -501,6 +503,8 @@ const parts = {
         await go(h, 2200)
         await shot(`${how}-${h.slice(4).replace(/\W+/g, '-') || 'home'}`)
         const r = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, text: document.body.innerText.length }))
+        const bc = await page.evaluate(() => document.body.innerText.match(/.{0,20}1[45]\d\d BC/)?.[0] ?? '')
+        if (bc) ok(`${how} ${h} writes the Hijri date`, false, bc)
         ok(`${how} ${h}`, r.over <= 1 && r.text > 20, JSON.stringify(r))
       }
     }
