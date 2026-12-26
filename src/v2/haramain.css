@@ -1785,6 +1785,7 @@ html[dir='rtl'] .hs-latest img {
 .rg-stage .rg-lit {
   position: absolute;
   inset: 0;
+  animation: rg-lift 0.45s var(--ease) backwards;
 }
 /* Each ring is a dotted line: dashes of no length with round ends. */
 .rg-stage ellipse {
@@ -1814,16 +1815,13 @@ html[dir='rtl'] .hs-latest img {
   stroke-width: 2.5;
   stroke-dasharray: 0.01 4.35;
   translate: 0 -5px;
-  animation:
-    rg-spin 40s linear infinite,
-    rg-lift 0.45s var(--ease) backwards;
+  /* Turning is drawing: it begins once the tab has come to rest. */
+  animation: rg-spin 40s 1.2s linear infinite;
 }
 @keyframes rg-lift {
   from {
-    stroke: var(--ink);
-    stroke-width: 1;
-    opacity: 0.42;
-    translate: 0 0;
+    opacity: 0.4;
+    translate: 0 6px;
   }
 }
 @keyframes rg-spin {

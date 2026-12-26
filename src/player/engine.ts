@@ -67,6 +67,9 @@ export class PlayerEngine {
   /** The surah started by `startPrepared` could not be opened: the caller loads it the long way, with its fallback. */
   onFollowFailed: (() => void) | null = null
   private following = false
+  /** The longest this file has said it is, and where it was last picked up again: see `pickUp`. */
+  private whole = 0
+  private pickedUp = -1
   /** Read by the media session handlers, which are registered once. */
   readonly handlers: { current: MediaHandlers | null } = { current: null }
   private rate = 1
@@ -200,7 +203,11 @@ export class PlayerEngine {
       sync()
     })
     // A new duration changes the whole scale, so it is worth saying at once.
-    this.el.addEventListener('durationchange', () => setPosition(this.el, true))
+    this.el.addEventListener('durationchange', () => {
+      if (Number.isFinite(this.el.duration)) this.whole = Math.max(this.whole, this.el.duration)
+      setPosition(this.el, true)
+    })
+    this.el.addEventListener('emptied', () => (this.whole = 0))
     this.el.addEventListener('seeked', sync)
     this.el.addEventListener('ratechange', sync)
     this.el.addEventListener('timeupdate', sync)
@@ -459,6 +466,22 @@ export class PlayerEngine {
       // The caller's own path can try again when the app is looked at.
     })
     return p.surah
+  }
+
+  /**
+   * An end that is not one. A stream that breaks off tells WebKit the file is over: it takes the moment it reached for the
+   * whole length and says `ended`, and the app went on to the next surah from the middle of this one. True when it was so
+   * and the same file is being asked for again from there. Only once at any one place, so a file whose length was
+   * guessed too long at first still ends.
+   */
+  pickUp(): boolean {
+    const at = this.el.currentTime
+    if (this.objectUrl || this.whole - at < 20 || Math.abs(at - this.pickedUp) < 2) return false
+    this.pickedUp = at
+    this.el.addEventListener('loadedmetadata', () => (this.el.currentTime = at), { once: true })
+    this.el.load()
+    void this.el.play().catch(() => {})
+    return true
   }
 
   private releaseObjectUrl() {

@@ -47,8 +47,8 @@ export function Rings({ place, has, led, imam }: { place: Place; has: (year: num
         ))}
       </svg>
       {/* The lit ring turns without rest: on a picture of its own, or every ring is drawn again at each step of it. */}
-      <svg viewBox="0 0 290 200" className="rg-lit">
-        <ellipse key={row.year} cx="145" cy="100" rx={radius(sel, n) * RX * 290} ry={radius(sel, n) * RY * 200} />
+      <svg viewBox="0 0 290 200" className="rg-lit" key={row.year}>
+        <ellipse cx="145" cy="100" rx={radius(sel, n) * RX * 290} ry={radius(sel, n) * RY * 200} />
       </svg>
       </div>
       <GlassRange label={`Ramadan in ${PLACE_SHORT[place]}`} text={`Ramadan ${row.year}`} value={sel} max={n - 1} onChange={setPicked} />
