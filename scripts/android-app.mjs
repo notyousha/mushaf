@@ -524,9 +524,12 @@ const parts = {
   /** The home screen player and the Quick Settings button, pressed with the app behind; the pictures are the widgets' own. */
   async widget() {
     const peek = async (name) => {
-      sh(`rm -f /data/data/${PKG}/files/peek.png; am start -S -n ${PKG}/.WidgetPeek`)
-      await wait(6000)
-      if (name) adb('pull', `/data/data/${PKG}/files/peek.png`, `phone/widget-${name}.png`)
+      const at = `/data/data/${PKG}/files/peek.png`
+      const said = sh(`rm -f ${at}; am start -S -W -n ${PKG}/.WidgetPeek 2>&1`)
+      for (let i = 0; i < 40 && !sh(`ls ${at} 2>/dev/null || true`).trim(); i++) await wait(1000)
+      await wait(1500)
+      if (!sh(`ls ${at} 2>/dev/null || true`).trim()) throw new Error(`${name}: no picture; ${said} ${sh(`logcat -d -t 400 | grep -iE 'WidgetPeek|AndroidRuntime|InflateException|${PKG}' | tail -25 || true`)}`)
+      adb('pull', at, `phone/widget-${name}.png`)
     }
     for (const [name, night, lang] of [['light', 'no', 'en'], ['dark', 'yes', 'en'], ['arabic', 'no', 'ar']]) {
       sh(`cmd uimode night ${night}; cmd locale set-app-locales ${PKG} --locales ${lang}`)
@@ -723,7 +726,7 @@ const parts = {
 try {
   await parts[PART]()
 } catch (e) {
-  ok(`${PART} ran to its end`, false, String(e).slice(0, 400))
+  ok(`${PART} ran to its end`, false, String(e).slice(0, 4000))
   try {
     await shot('stopped')
   } catch {
