@@ -149,17 +149,19 @@ final class Taps: XCTestCase {
             Thread.sleep(forTimeInterval: 14)
         }
         let bar = app.buttons["now-bar"].firstMatch
-        let screen = app.frame
+        /// Known once the app is open.
+        var screen = CGRect.null
         /// The bar beside the one button (`small`), or above the whole row of tabs.
         func look(_ name: String, small: Bool) {
             Thread.sleep(forTimeInterval: 1.5)
             picture(name)
             let at = bar.exists ? bar.frame : .null
             let foot = screen.maxY - at.midY
-            say(!at.isNull && (small ? foot < 70 && at.minX > 70 : foot > 90 && at.minX < 60), "\(name) \(at)")
+            say(!at.isNull && (small ? foot < 70 && at.minX > 70 : foot > 90 && at.minX < 60), "\(name) \(at), tabs \(app.tabBars.buttons.allElementsBoundByIndex.map { $0.frame })")
         }
         open("")
         open("/reciter/juhany-hafs")
+        screen = app.frame
         app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Baqara' AND NOT label BEGINSWITH 'Download'")).firstMatch.tap()
         say(bar.waitForExistence(timeout: 15), "it plays")
         app.tabBars.buttons["Home"].firstMatch.tap()
