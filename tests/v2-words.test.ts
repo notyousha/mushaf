@@ -43,7 +43,7 @@ it('says lines put together from names, dates and numbers', () => {
   expect(said(' · 7 imams')).toBe(' · ٧ أئمة')
   expect(said('Fajr, something nobody has said')).toBe('Fajr, something nobody has said')
   expect(told('i', { translate: 'no', children: 'Close' })).toEqual({ translate: 'no', children: 'Close' })
-  expect(said('Murattal mushaf — Hafs from Asim')).toBe('مصحف مرتّل، حفص عن عاصم')
+  expect(said('Murattal mushaf · Hafs from Asim')).toBe('مصحف مرتّل · حفص عن عاصم')
   expect(said('Play Fajr, Wed, 23 Dec, Al-Anbiyaa')).toBe('تشغيل الفجر، الأربعاء، ٢٣ ديسمبر، الأنبياء')
   expect(said('23 December 2026')).toBe('٢٣ ديسمبر ٢٠٢٦')
   expect(said('2 Ramadans in the app')).toBe('رمضانان في التطبيق')

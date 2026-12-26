@@ -24,7 +24,7 @@ def twaManifest = [
     applicationId: 'com.almauiza.quran',
     hostName: 'notyousha.github.io', // The domain being opened in the TWA.
     launchUrl: '/mushaf/?android=2', // The start path for the TWA. Must be relative to the domain.
-    name: 'Al Mau\\\'iza — الموعظة', // The application name.
+    name: 'Al Mau\\\'iza · الموعظة', // The application name.
     launcherName: 'Al Mau\\\'iza', // The name shown on the Android Launcher.
     themeColor: '#F6F0E6', // The color used for the status bar.
     themeColorDark: '#17120C', // The color used for the dark status bar.

@@ -44,17 +44,17 @@ export function LockScreenPanel({ t, el }: Props) {
       setState({
         mediaSession: s ? 'yes' : 'no',
         setPositionState: s?.setPositionState ? 'yes' : 'no',
-        playbackState: s?.playbackState ?? '—',
-        handlers: registeredActions().join(', ') || '—',
-        source: !el?.src ? '—' : el.src.startsWith('blob:') ? 'saved copy' : 'streaming',
-        duration: el ? fmt(el.duration) : '—',
-        currentTime: el ? fmt(el.currentTime) : '—',
+        playbackState: s?.playbackState ?? '-',
+        handlers: registeredActions().join(', ') || '-',
+        source: !el?.src ? '-' : el.src.startsWith('blob:') ? 'saved copy' : 'streaming',
+        duration: el ? fmt(el.duration) : '-',
+        currentTime: el ? fmt(el.currentTime) : '-',
         // An empty seekable range is the state in which the system refuses to
         // make the bar draggable at all, so it is the first thing to read.
         seekable: ranges.length ? ranges.join(' ') : 'none',
-        readyState: el ? String(el.readyState) : '—',
-        paused: el ? String(el.paused) : '—',
-        rate: el ? String(el.playbackRate) : '—',
+        readyState: el ? String(el.readyState) : '-',
+        paused: el ? String(el.paused) : '-',
+        rate: el ? String(el.playbackRate) : '-',
       })
     }
     tick()

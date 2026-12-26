@@ -254,7 +254,7 @@ function toReciter(place: Place, row: YearRow): Reciter {
     source: NEEDS_PROXY.has(`${m.route}-${row.year}`)
       ? 'archive.org, via the mushaf-audio Worker'
       : 'archive.org',
-    note: 'تلاوات لأئمة متعددين — لم تُنسب كل سورة إلى قارئها.',
+    note: 'تلاوات لأئمة متعددين، لم تُنسب كل سورة إلى قارئها.',
     // A compilation has no one face, and picking any single imam's would
     // misrepresent everyone else who led that year.
     photo: null,

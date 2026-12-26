@@ -150,7 +150,7 @@ export function ForkDrill({ t, reciterId, playRange, stop }: Props) {
         <ul className="fork-branches">
           {drill.branches.map((b, i) => (
             <li key={`${b.at.s}:${b.at.a}:${b.at.w}`} className={i === asked ? 'was-asked' : ''}>
-              <span className="fork-next">{b.at.next ?? '—'}</span>
+              <span className="fork-next">{b.at.next ?? '-'}</span>
               <span className="fork-where">{t.ayahRef(b.at.s, b.at.a)}</span>
               <button className="btn tiny" onClick={() => void playRange(b.at.s, b.cut, b.after)}>
                 {t.forkHear}

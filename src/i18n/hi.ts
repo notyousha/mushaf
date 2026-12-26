@@ -56,7 +56,7 @@ export const hi: Strings = {
   dismiss: 'बंद करें',
   skipBack: (n: number | string) => `${n} सेकंड पीछे`,
   skipForward: (n: number | string) => `${n} सेकंड आगे`,
-  haramYears: 'हरम मक्की तरावीह — वर्ष अनुसार',
+  haramYears: 'हरम मक्की तरावीह: वर्ष अनुसार',
   haramShort: 'हरम तरावीह',
   haramPick: 'वर्ष चुनें',
   haramCount: (n: number | string) => `${n} वर्ष`,
@@ -104,7 +104,7 @@ export const hi: Strings = {
   listenNow: 'सुनें',
   hearAgain: 'फिर से सुनें',
   skipTurn: 'छोड़ें',
-  talqeenOn: 'तलक़ीन चालू है — क़ारी एक पंक्ति पढ़ते हैं, फिर उतनी ही देर रुकते हैं ताकि आप दोहरा सकें।',
+  talqeenOn: 'तलक़ीन चालू है: क़ारी एक पंक्ति पढ़ते हैं, फिर उतनी ही देर रुकते हैं ताकि आप दोहरा सकें।',
   talqeenNeedsTimings:
     'तलक़ीन के लिए शब्दों की टाइमिंग चाहिए, जो अभी केवल मुहम्मद बरहजी के लिए उपलब्ध है।',
   textSmaller: 'छोटा टेक्स्ट',
@@ -148,8 +148,8 @@ export const hi: Strings = {
   familyTajweed: 'तजवीद',
   familyIndoPak: 'इंडो-पाक',
   experimental: 'प्रायोगिक',
-  editionLive: 'जीवंत पाठ — शब्द दर शब्द अनुसरण, खोज, और बोलकर पढ़ा जा सकता है।',
-  editionGlyphs: 'मुद्रित लिपि — शब्द दर शब्द अनुसरण, पर खोज या बोलकर पढ़ना नहीं।',
+  editionLive: 'जीवंत पाठ: शब्द दर शब्द अनुसरण, खोज, और बोलकर पढ़ा जा सकता है।',
+  editionGlyphs: 'मुद्रित लिपि: शब्द दर शब्द अनुसरण, पर खोज या बोलकर पढ़ना नहीं।',
   notYetHere: 'अभी उपलब्ध नहीं',
   unavailableWhy: {
     'no-source': 'इसका कोई सार्वजनिक स्रोत मौजूद नहीं है।',
@@ -195,7 +195,7 @@ export const hi: Strings = {
   forkFailed: 'अभ्यास तैयार नहीं हो सका।',
   ayahRef: (s: number, a: number) => `${s}:${a}`,
   outOfSpaceStopped:
-    'आपके डिवाइस में जगह ख़त्म हो गई, इसलिए डाउनलोड रुक गया। कुछ जगह ख़ाली करें और जारी रखें — जो पहले ही डाउनलोड हो चुका है वह सुरक्षित है।',
+    'आपके डिवाइस में जगह ख़त्म हो गई, इसलिए डाउनलोड रुक गया। कुछ जगह ख़ाली करें और जारी रखें। जो पहले ही डाउनलोड हो चुका है वह सुरक्षित है।',
 
   confirmTitle: 'पूरा क़ुरआन डाउनलोड करें?',
   confirmBody: (reciter: string, count: number, size: string) =>
@@ -264,12 +264,12 @@ export const hi: Strings = {
   importPick: 'ऑडियो फ़ाइलें चुनें',
   importReady: (ready: number, total: number, size: string) =>
     `${total} में से ${ready} तैयार · ${size}`,
-  importChoose: '— सूरह चुनें —',
+  importChoose: 'सूरह चुनें',
   importSave: (n: number) => `${n} सूरहें सहेजें`,
   importSaving: 'सहेजा जा रहा है…',
   importSaved: (n: number, reciter: string) => `${n} सूरहें ${reciter} के तहत सहेजी गईं।`,
   importClash: (list: string) =>
-    `एक ही सूरह के लिए एक से ज़्यादा फ़ाइलें: ${list} — केवल आख़िरी रखी जाएगी।`,
+    `एक ही सूरह के लिए एक से ज़्यादा फ़ाइलें: ${list}। केवल आख़िरी रखी जाएगी।`,
   remove: 'हटाएँ',
   cancel: 'रद्द करें',
   noResults: 'कोई नतीजा नहीं',
@@ -277,7 +277,7 @@ export const hi: Strings = {
   textNeedsNet: 'पृष्ठ का ख़ाका एक बार लाना होगा। इंटरनेट से जुड़ें, फिर दोबारा कोशिश करें।',
   retry: 'दोबारा कोशिश करें',
   purgedSuspect: (n: number | string) =>
-    `${n} सहेजी गई सूरतें हटाई गईं जो ग़लत रिकॉर्डिंग हो सकती थीं — आप उन्हें दोबारा सहेज सकते हैं।`,
+    `${n} सहेजी गई सूरतें हटाई गईं जो ग़लत रिकॉर्डिंग हो सकती थीं। आप उन्हें दोबारा सहेज सकते हैं।`,
   lastAvailable: (name: string) => `अंतिम उपलब्ध सूरह: ${name}`,
   sleepMins: (n: number | string) => `${n} मिनट`,
   sleepEndSurah: 'सूरह के अंत में',

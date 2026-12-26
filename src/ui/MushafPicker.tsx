@@ -104,7 +104,7 @@ export function MushafPicker({ t, lang, chosen, onChoose }: Props) {
           <ul>
             {missing.map((m) => (
               <li key={m.name}>
-                <strong>{m.name}</strong> — {t.unavailableWhy[m.reason]}
+                <strong>{m.name}</strong>: {t.unavailableWhy[m.reason]}
               </li>
             ))}
           </ul>

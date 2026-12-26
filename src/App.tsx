@@ -2685,7 +2685,7 @@ export default function App() {
                 >
                   Quran-Mus’haf Al Tajweed
                 </a>{' '}
-                — Amr Fayez (TheEgyptian), Wikimedia Commons,{' '}
+                by Amr Fayez (TheEgyptian), Wikimedia Commons,{' '}
                 <a
                   href="https://creativecommons.org/licenses/by/2.5"
                   target="_blank"
