@@ -762,9 +762,11 @@ const parts = {
     await open()
     await wait(5000)
     await settle()
-    for (const at of ['#/2', '#/2/haramain/makkah', '#/2/haramain/madinah', '#/2/haramain/studio']) {
-      await go(at, 0)
-      const name = at.slice(4).replace(/\W+/g, '-') || 'home'
+    for (const at of ['#/2', '#/2/haramain/makkah', '#/2/haramain/madinah', 'studio']) {
+      // Studio has no address of its own: it is a press on Home.
+      if (at === 'studio') await tap(page.locator('.hs-toggle [role=radio]').last())
+      else await go(at, 0)
+      const name = at === 'studio' ? at : at.slice(4).replace(/\W+/g, '-') || 'home'
       let gone = 0
       for (const s of [5, 20, 60]) {
         await wait((s - gone) * 1000)
@@ -773,6 +775,8 @@ const parts = {
       }
       const c = await page.evaluate(() => [...document.querySelectorAll('canvas')].map((c) => `${c.className || c.parentElement.className} ${c.width}x${c.height}`).join('; '))
       ok(`${name}: there is a canvas to draw on`, !!c, c)
+      const on = await page.evaluate(() => [...document.querySelectorAll('.hs-toggle [role=radio]')].findIndex((b) => b.getAttribute('aria-checked') === 'true'))
+      ok(`${name}: its own tab is the chosen one`, on === ['home', 'haramain-makkah', 'haramain-madinah', 'studio'].indexOf(name), on)
     }
   },
   async screens() {
