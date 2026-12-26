@@ -131,7 +131,7 @@ def shot_cassette():
     rib = ribbon([(.9, -1.6, .3), (.75, -2.3, .55), (.35, -3.2, 1.0), (.0, -4.6, 1.2), (0, -7, 1.3), (0, -12, 1.3)], .34, pbr('tape', '#7a4526', .22, .35, .6), g)
     drop = lambda t: S(t, 4.6, 5.7); move(rib, lambda t: dict(loc=(0, 3.6*(1-drop(t)), -1.2*(1-drop(t))))); move(g, lambda t: dict(rot=(mix(0, -7, S(t, 3.4, 4.8)), mix(0, 7, S(t, 3.4, 5.4)), mix(0, 3, S(t, 3.4, 5.2)))))
     def cam(t):
-        a = out(t, 3.25, 4.6); k = S(t, 4.7, 5.95); e = mix((-1.02, -.25, 1.25), (0, .1, 13.6), a); l = mix((-1.02, -.25, 0), (0, .1, 0), a); e = mix(e, (0, -7.4, 3.6), k); l = mix(l, (0, -7.6, 1.2), k); return e, l, 38, mix((-1.02, -.25, .25), (0, 0, .3), a) if k < .5 else (0, -7, 1.3), 4, 0
+        a = out(t, 3.25, 4.6); k = S(t, 4.7, 5.95); e = mix((-1.02, -.25, 1.25), (0, .1, 13.6), a); l = mix((-1.02, -.25, 0), (0, .1, 0), a); e = mix(e, (.53, -7.4, 3.9), k); l = mix(l, (.53, -7.6, 1.2), k); return e, l, 38, mix((-1.02, -.25, .25), (0, 0, .3), a) if k < .5 else (.53, -7, 1.3), 4, 0
     camera(cam)
 def sheet_hole(P, Q, m, parent, z):
     xs = [p[0] for p in P]; ys = [p[1] for p in P]; o = solid(P, .012, .002, m, parent, z=z, res=1, holes=[Q]); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); me.uv_layers.clear() if hasattr(me.uv_layers, 'clear') else None
@@ -210,7 +210,7 @@ def shot_counter():
     fr = solid(rr(4.5, 1.86, .34), .5, .12, METAL(G), g, z=.72, holes=[rr(3.86, 1.24, .12)]); solid(rr(4.5, 1.86, .34), .2, .06, METAL(G), g, z=-1.2); move(g, lambda t: dict(loc=(0, mix(0, 2.05, S(t, 11.1, 12.3)), 0), rot=(mix(0, 5, S(t, 11, 12.6))-5*S(t, 16.2, 17), 0, 0)))
     j, _ = photo('print-ayyub.jpg', 3.7); move(j, lambda t: dict(loc=(mix(0, -.0, 1), mix(-9.5, -2.05, out(t, 11.0, 12.1))-9*inn(t, 15.0, 15.9), .2), rot=(-4, mix(26, -5, out(t, 11, 12.3))+3*math.sin(t*.8), mix(-14, -3, out(t, 11, 12.2)))))
     s, _ = photo('print-sudais.jpg', 3.7); move(s, lambda t: dict(loc=(0, mix(-9.8, -2.05, out(t, 15.55, 16.6)), .2), rot=(-4, mix(-24, 5, out(t, 15.6, 16.9)), mix(12, 2.5, out(t, 15.6, 16.7)))))
-    def cam(t): z = mix(9.2, 12.0, S(t, 10.9, 12.4)); z -= 1.7*S(t, 12.0, 15.3)-1.7*S(t, 15.2, 16.6); return (mix(0, .5*math.sin((t-12)*.45), S(t, 11.5, 13)), mix(0, -.1, S(t, 11, 12.4)), z), (0, mix(0, -.1, S(t, 11, 12.4)), 0), 38, (0, 0, 1), 5.6, 0
+    def cam(t): z = mix(9.2, 12.9, S(t, 10.9, 12.4)); z -= 1.0*S(t, 12.0, 15.3)-1.0*S(t, 15.2, 16.6); return (mix(0, .5*math.sin((t-12)*.45), S(t, 11.5, 13)), mix(0, -.1, S(t, 11, 12.4)), z), (0, mix(0, -.1, S(t, 11, 12.4)), 0), 38, (0, 0, 1), 5.6, 0
     camera(cam)
 x_ = lambda i: (i-1.5)*.94
 TURN = lambda d: 90-((9-d)+.5)/10*360*1                    # digit d faces us
@@ -258,7 +258,7 @@ def shot_morph():
     move(nd, lambda t: dict(loc=(mix(YX(yearat(t) if t < 17 else 1414), ps(148, 0)[0], S(t, 19.9, 21.2)), mix(DY, LY, S(t, 19.9, 21.2)), mix(-.05, .1, S(t, 19.9, 21.2))+1.0*S(t, T0, T0+.8)*(1-S(t, 19.4, 19.9))), s=(1, mix(1, .12, S(t, 20, 21.2)), 1)))
     # the great knob becomes the play button
     kx, ky, _ = ps(660, 2340); kn = P['knob']; move(kn, lambda t: dict(loc=mix((0, KY, -.05+1.9*S(t, T0-.2, T0+.7)), (kx, ky, .03), S(t, 19.9, 21.3)), rot=(mix(0, 24, S(t, T0, T0+.8))*(1-S(t, 20.2, 21.2)), 0, 300*S(t, T0-.2, 21.3)), s=(mix(1, .30, S(t, 19.9, 21.3)), mix(1, .30, S(t, 19.9, 21.3)), mix(1, .06, S(t, 20.3, 21.3))))); EACH.append(lambda t: [setattr(c, 'hide_render', t > 21.4) for c in kn.children])
-    def cam(t): k = S(t, 16.9, 18.4); e = mix((mix(0, YX(1414), 1)*.6, DY+.25, 5.4), (0, 0, 11.9), k); e = mix(e, (.0, .25, 11.0), S(t, 20.4, 22.4)); l = mix((YX(1414)*.6, DY, 0), (0, 0, 0), k); l = mix(l, (0, .75, 0), S(t, 20.4, 22.4)); return e, l, 38, (0, 0, .3), 5.6, 0
+    def cam(t): k = S(t, 16.9, 18.4); e = mix((mix(0, YX(1414), 1)*.6, DY+.25, 5.4), (0, .62, 12.2), k); e = mix(e, (.0, .25, 11.0), S(t, 20.4, 22.4)); l = mix((YX(1414)*.6, DY, 0), (0, .62, 0), k); l = mix(l, (0, .75, 0), S(t, 20.4, 22.4)); return e, l, 38, (0, 0, .3), 5.6, 0
     camera(cam)
 def PLAY(t): return int(cl(round(12+(t-21.0)*1.0), 10, 16))      # the app's own screen on ayah 7, as it is being recited
 # ---------------------------------------------------------------- the app
@@ -281,7 +281,7 @@ def shot_coin():
     P = [((R0+(.03 if i % 2 else 0))*math.cos(math.pi*i/90), (R0+(.03 if i % 2 else 0))*math.sin(math.pi*i/90)) for i in range(180)]; solid(P, .32, .04, GD, c, res=3)
     for s in (1, -1):
         f = group('face', (0, 0, s*.165), (0, 0 if s > 0 else 180, 0), c); tube(ring(R0*.9, 128), .05, GD, f, cyclic=True); [ball_(.045, GD, f, (R0*.97*math.cos(k*math.pi/36), R0*.97*math.sin(k*math.pi/36), 0)) for k in range(72)]; o = sheet(rect(2.9, 2.9*1208/1655), glow('mk', img=A+'mark.png', alpha=True, k=.95), f, z=.03)
-        for q in (0, 45): star = solid(rect(R0*1.22, R0*1.22), .03, .012, brass('st', '#D9A548', .5), f, z=.002); star.rotation_euler.z = math.radians(q)
+        for q in (0, 45): star = solid(rect(R0*1.22, R0*1.22), .03, .012, brass('st', '#D9A548', .5), f, z=.002+q*.0004); star.rotation_euler.z = math.radians(q)
     spin = lambda t: 90-90*S(t, 30.3, 31.0)-90*S(t, 31.45, 32.0)
     move(c, lambda t: dict(loc=(0, mix(-1.1, 0, S(t, 30.3, 31.0)), 0), rot=(0, spin(t), 0), s=mix(E0/R0, 1, S(t, 30.3, 30.9)))); EACH.append(lambda t: hide(c, t >= 32.0))
     d = json.load(open(A+'letters.json'))['$0']; GL = glass('g0', '#ffe9b8', spread=.045, ior=1.42, milk=.03); sz = 4.6; f = lambda q, x0: [((x-x0)*sz, (y)*sz) for x, y in q]; Q = []

@@ -166,7 +166,7 @@ WAVE = {'d': [(12.6, -1.4), (15, .3), (17.6, -.4), (20, -2.4), (22.6, -3.2), (25
         'a': [(12.6, .2), (15, .2), (17.6, -1.4), (20, -3), (22.6, -2.6), (25, -.8), (27.6, .4), (30, -.4), (32.6, -2.2), (35, -3)],
         'm': [(7.4, -11.6), (10.2, -8), (11.8, -3.9), (14.2, -1.3), (17.6, 0), (20, -1), (22.6, -2.8), (25, -3.2), (27.6, -1.4), (30, .3), (32.6, -.6), (35, -2.4)],
         'h': [(7.4, -11.8), (10.0, -8.4), (11.7, -4.4), (14.4, -2.2), (17.6, -.6), (20, .2), (22.6, -.8), (25, -2.6), (27.6, -3.3), (30, -1.6), (32.6, .2), (35, -.8)]}
-if SET == 'C':
+if SET == 'C' and tile != 'url':
     cx, cy, n = COVER[tile[0]]; o = T(cx, cy); PATH_C = [(x-o.x, y-o.y, z, r, w) for x, y, z, r, w in PATH[max(0, n-9):n]]
     for i, (x, y) in enumerate(WAVE[tile[0]]+[(37.4, -2.6), (39.2, -1.5), (40.6, -1.0)]): PATH_C.append((x, y, [1.0, .8, 1.1, 1.3][i % 4], PATH_C[-1][3]+55, 1.5))
     PX = 10
@@ -184,7 +184,7 @@ def ribbon():
         s = t.cross(Vector((0, 0, 1))).normalized(); nn = s.cross(t).normalized()
         # it leans one way and the other and shows its face most of the time: never edge-on for long
         ang = .95*math.sin(math.radians(c[3])*1.0); sd = s*math.cos(ang)+nn*math.sin(ang); up = nn*math.cos(ang)-s*math.sin(ang)
-        k = i/(n-1) if SET != 'C' else .1+.1*min(1, max(0, (40-p.x)/4)); g = min(1, max(0, (k-.10)/.10)); w = c[4]/2; h = .05+.13*g
+        k = i/(n-1) if SET != 'C' else .1+.1*min(1, max(0, (37.7-p.x)/2.3)); g = min(1, max(0, (k-.10)/.10)); w = c[4]/2; h = .05+.13*g
         for j in range(N):
             q = 2*math.pi*j/N; cq, sq = math.cos(q), math.sin(q); e = .32
             V.append(p+sd*(w*math.copysign(abs(cq)**e, cq))+up*(h*math.copysign(abs(sq)**.7, sq))); at.append(k)
@@ -271,7 +271,7 @@ PATH_B = [L(4,0,.3,-1.0,.7,0,1.3), L(4,0,-1.2,-2.4,.8,20,1.4), L(4,0,-3.3,-3.2,1
   L(0,0,2.9,-1.6,1.1,790), L(0,0,.4,.2,.8,850), L(0,0,-2.6,-.2,1.0,905), L(0,0,-4.4,-2.6,1.4,950), L(0,0,-7,-4.6,1.6,990)]
 def ending(k, tint):
     g = G(k); m = glass('clear', tint, spread=.07); solid(rr(5.7, 5.1, 1.42, 40), 1.0, .44, m, g, z=1.75, res=16).location.y = -1.05
-    mark(4.15, g, (0, -1.05, 3.0)); p = group('pill', (0, -4.85, 1.0), (0, 0, 0), g); solid(rr(6.5, 1.36, .679, 40), .62, .3, m, p, res=16)
+    mark(4.15, g, (0, -1.05, 3.0)); p = group('pill', (0, -4.85, 1.0), (0, 0, 0), g); solid(rr(6.5, 1.36, .66, 40), .62, .3, m, p, res=16)
     words('www.almauiza.app', 'fig600.ttf', .56, glow('url', INK[k][1]), p, (0, -.17, .36), track=1.0)
 def gold(): return bpy.data.materials.get("goldobj") or goldobj()
 def goldobj(): m, t, o = mat('goldobj'); t.links.new(gold_nodes(t), o.inputs[0]); return m
@@ -280,18 +280,18 @@ def objects_c():
     ribbon(); p = tile[0]
     if p == 'd':
         g = G('d1'); iphone('p-years33.jpg', 3.75, (.55, -2.75, 2.6), (-8, -14, 5), g, DARK)
-        s = group('slider', (-.35, -.95, 5.2), (-8, 14, -7), g); solid(rr(7.6, 1.1, .549, 40), .8, .36, glass('track', '#fff3e2', spread=.06), s, res=16)
+        s = group('slider', (-.45, -1.75, 5.2), (-8, 14, -5), g); solid(rr(7.6, 1.1, .549, 40), .8, .36, glass('track', '#fff3e2', spread=.06), s, res=16)
         solid(rr(1.9, .42, .209, 30), .3, .1, gold(), s, z=-.1).location.x = -2.5; ball(.98, glass('knob', '#ffe3b4', spread=.07), s, (-1.75, 0, .35), (1, 1, .7))
-        g = G('d2'); iphone('p-y1414.jpg', 4.2, (1.3, -4.15, 3.0), (-11, -16, 7), g, DARK); shape('114', 2.75, glass('n', '#fff1ee', spread=.06, milk=.13), g, (-1.75, -3.7, 5.6), (-8, 16, 8), .62, .13)
+        g = G('d2'); iphone('p-y1414.jpg', 4.2, (1.3, -4.15, 3.0), (-11, -16, 7), g, DARK); shape('114', 2.5, glass('n', '#fff1ee', spread=.06, milk=.13), g, (-2.35, -4.3, 5.6), (-8, 16, 8), .62, .13)
         g = G('d3'); iphone('p-play12.jpg', 4.0, (-1.0, -3.65, 3.0), (-10, 16, -6), g, DARK)
         s = group('play', (2.35, -2.6, 5.2), (-10, -20, 6), g); solid(rr(3.5, 3.5, 1.749, 60), 1.0, .46, glass('disc', '#ffe9c4', spread=.07), s, res=16)
         o = solid(smooth([(-.5, .78), (-.62, .7), (-.62, -.7), (-.5, -.78), (.76, -.08), (.76, .08)], 3), .3, .09, gold(), s, z=.62); o.location.x = .06
         ending('d4', '#ffe9ea')
     if p == 'a':
         g = G('a1'); iphone('p-offline.jpg', 4.2, (1.25, -3.95, 3.0), (-11, -16, 7), g, SILVER)
-        s = shape('cloud', 1.12, glass('cloud', '#dcebff', spread=.07), g, (-2.05, -1.1, 5.4), (-8, 18, 6), 1.3, .56); shape('down', .72, pbr('arrow', '#ffffff', .2, 0, 1), s, (0, -.12, .9), (0, 0, 0), .24, .07)
+        s = shape('cloud', 1.12, glass('cloud', '#dcebff', spread=.07), g, (-2.6, -1.05, 5.4), (-8, 18, 6), 1.3, .56); shape('down', .72, pbr('arrow', '#ffffff', .2, 0, 1), s, (0, -.12, .9), (0, 0, 0), .24, .07)
         g = G('a2'); iphone('p-words.jpg', 4.2, (-1.2, -3.95, 3.0), (-11, 16, -7), g, SILVER)
-        s = shape('bubble', 1.02, glass('bub', '#bcd7ff', spread=.06, milk=.1), g, (2.1, -1.15, 5.4), (-8, -16, 7), .95, .4); words('Blessed is', 'fig600.ttf', .60, glow('bubt', '#0b2350'), s, (0, .23, .56), track=.98)
+        s = shape('bubble', 1.02, glass('bub', '#bcd7ff', spread=.06, milk=.1), g, (2.1, -1.15, 5.4), (-8, -16, 7), .8, .24); words('Blessed is', 'fig600.ttf', .60, glow('bubt', '#0b2350'), s, (0, .23, .48), track=.98)
         g = G('a3'); iphone('p-player.jpg', 4.1, (1.2, -3.8, 3.0), (-11, -16, 6), g, DARK)
         s = group('save', (-2.15, -1.6, 5.4), (-9, 18, -8), g); solid(rr(3.2, 3.2, .95, 40), 1.0, .46, glass('tile', '#cfe2ff', spread=.07), s, res=16)
         shape('down', .95, pbr('arrow2', '#ffffff', .2, 0, 1), s, (0, .22, .7), (0, 0, 0), .22, .07); solid(rr(1.5, .3, .149, 20), .22, .07, pbr('tray', '#ffffff', .2, 0, 1), s, z=.7).location.y = -.98
@@ -306,8 +306,7 @@ def objects_c():
         F += [(L_*q, j, (j+1) % q) for j in range(q)]+[(L_*q+1, (L_-1)*q+(j+1) % q, (L_-1)*q+j) for j in range(q)]
         me = bpy.data.meshes.new('dome'); me.from_pydata(V, [], F); me.shade_smooth(); me.materials.append(glass('domeg', '#7fe0b8', spread=.06)); o = link(bpy.data.objects.new('dome', me)); o.parent = s
         tube([(0, 1.2), (0, 2.0)], .05, gold(), s); ball(.17, gold(), s, (0, 1.5, 0)); ball(.11, gold(), s, (0, 1.78, 0))
-        outer = [(.34*math.cos(t), .34*math.sin(t)) for t in [math.radians(130+280*i/60) for i in range(61)]]; inner = [(.27*math.cos(t), .1+.27*math.sin(t)) for t in [math.radians(128+284*i/60) for i in range(61)]][::-1]
-        solid(outer+inner, .1, .02, gold(), s).location.y = 2.28
+        shape('moon', 1, gold(), s, (0, 2.24, 0), (0, 0, 0), .1, .02)
         g = G('m2'); iphone('p-reciters.jpg', 4.2, (-1.15, -3.95, 3.0), (-11, 16, -6), g, DARK)
         s = group('phones', (2.05, -2.0, 5.3), (-8, -26, -8), g); b = glass('band', '#c9f2df', spread=.06)
         tube([(1.62*math.cos(t), 1.75*math.sin(t)) for t in [math.radians(-6+192*i/60) for i in range(61)]], .2, b, s)
@@ -317,7 +316,7 @@ def objects_c():
         tube([(-1.08, -1.08), (-1.4, -1.4)], .16, gold(), s); tube([(-1.4, -1.4), (-2.35, -2.35)], .3, glass('handle', '#7fe0b8', spread=.05), s)
         ending('m4', '#dff7ec')
     if p == 'h':
-        g = G('h1'); iphone('p-exam.jpg', 4.2, (1.0, -3.95, 3.0), (-11, -16, 6), g, DARK); s = group('steps', (-.5, -.35, 5.4), (-8, 14, 6), g)
+        g = G('h1'); iphone('p-exam.jpg', 4.2, (1.0, -3.95, 3.0), (-11, -16, 6), g, DARK); s = group('steps', (-.45, -3.45, 5.4), (-8, 14, 6), g)
         for i in range(5): solid(rr(1.32, .82, .409, 30), .7, .32, glass('st%d' % (i == 0), '#ffc65c' if i == 0 else '#d6f3e6', spread=.06), s, res=14).location.x = (i-2)*1.52
         g = G('h2'); iphone('p-mistakes.jpg', 4.2, (-1.1, -3.95, 3.0), (-11, 16, -6), g, SILVER); shape('tick', 1.22, glass('tick', '#8fe6bd', spread=.07), g, (2.2, -1.6, 5.4), (-8, -20, 4), .95, .4)
         g = G('h3'); iphone('p-me.jpg', 3.8, (1.15, -2.9, 2.8), (-9, -14, 5), g, DARK); s = shape('star', 1.32, glass('starg', '#ffe6b0', spread=.07), g, (-2.1, -2.0, 5.3), (-8, 20, 6), .9, .4); shape('star', .72, gold(), s, (0, 0, .55), (0, 0, 0), .34, .1)
@@ -360,7 +359,7 @@ def stage(k):
     if k == '11': top = -4.25
     head = [words(h, 'fig600.ttf', 1.12, I, g, (0, top, .03), maxw=7.9, track=.95)]
     head.append(words(s, 'fig500.ttf', .39, S, g, (0, top-1.1*n-.72, .03), maxw=7.9, track=1.0))
-    if k == '22':  # the ribbon mirrored the headline as dark shards between the beads
+    if k == '22' or SET == 'C':  # the ribbon mirrored the headline as dark shards between the beads
         for o in head: o.visible_glossy = o.visible_transmission = False
     if k == '00': words('*After one 48 MB\ndownload. Beta.', 'fig500.ttf', .22, S, g, (-3.1, -5.68, .03), 'LEFT', track=1.0)
     if k != '11' and not (SET != 'A' and k[1] == '4'):
@@ -378,7 +377,13 @@ def stage(k):
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (1, 1, 1, 1); b.inputs[1].default_value = .42 if not dark else .26 if k != '11' else .07
     cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = 12.5; cam.clip_end = 200; o = link(bpy.data.objects.new('c', cam)); o.location = o0+Vector((0, 0, 60)); sc.camera = o
 
-{'A': objects, 'B': objects_b, 'C': objects_c}[SET](); stage(tile)
+if tile == 'url':     # the address in its glass pill, on black, for the ends of the films
+    sheet([(-30, -30), (30, -30), (30, 30), (-30, 30)], glow('black0', '#000000', k=0)); p = group('pill', (0, 0, 1.2)); solid(rr(6.5, 1.36, .66, 40), .62, .3, glass('urlg', '#ffffff', spread=.07), p, res=16)
+    words('www.almauiza.app', 'fig600.ttf', .56, glow('urlt', '#fff6e2'), p, (0, -.17, .36), track=1.0)
+    for x, y, z, sx, sy, e, c in ((-5, 6, 6, 9, 1, 380, '#fff3da'), (5, 5, 5, 6, .8, 240, '#cfe0ff'), (0, -6, 5, 10, .8, 200, '#ffd9a0')):
+        l = bpy.data.lights.new('l', 'AREA'); l.energy = e; l.color = lin(c)[:3]; l.shape = 'RECTANGLE'; l.size, l.size_y = sx, sy; o = link(bpy.data.objects.new('l', l)); o.location = (x, y, z); o.rotation_euler = (Vector((0, 0, 1))-o.location).to_track_quat('-Z', 'Y').to_euler()
+    cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = 12.5; o = link(bpy.data.objects.new('c', cam)); o.location = (0, 0, 60); sc.camera = o
+else: {'A': objects, 'B': objects_b, 'C': objects_c}[SET](); stage(tile)
 r = sc.render; r.engine = 'CYCLES'; cy = sc.cycles; cy.samples = spp; cy.adaptive_threshold = .015; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
 cy.max_bounces = 16; cy.transmission_bounces = 14; cy.transparent_max_bounces = 16; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6
 r.resolution_x, r.resolution_y = int(1080*scale), int(1350*scale); r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '16'
