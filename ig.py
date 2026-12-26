@@ -203,7 +203,7 @@ TEXT = {'00': ('Airplane mode.\nRecitation mode.', 'It follows your voice, even 
         '02': ('Every letter\nmatters.', 'Colour-coded Tajweed.'),
         '12': ('Everything.\nFor everyone.', 'Completely free. No adverts. No account.'),
         '22': ('Your Qur\u2019an.\nYour way.', 'Page, ink and glass, in your colours.')}
-RIM = [glow('rim%d' % i, '#fff0d2', k=.05+.13*i) for i in range(10)]
+RIM = [glow('rim%d' % i, '#fff0d2', k=.03+.026*i) for i in range(48)]
 def G(k): g = group(k); g.location = T(int(k[0]), int(k[1])) if k[0] != 'b' else T(int(k[1]), 0); return g
 
 def loupe(img, w, loc, rot, parent, tint='#ffffff'):
@@ -236,8 +236,8 @@ def objects():
     # 11 the logo, untouched, before its own tile of glass
     g = G('11'); solid(rr(7.0, 6.3, 1.7, 40), 1.0, .46, glass('clear', '#ffffff', spread=.07), g, z=1.75, res=16).location.y = .1
     # the lit edge, brighter where the light falls
-    P = rr(6.62, 5.92, 1.52, 40); lit = lambda x, y: max(0, (-.62*x+.78*y)/4)**1.5+.55*max(0, (.62*x-.78*y)/4)**2
-    for i in range(len(P)): e = lit(*P[i]); tube([P[i], P[(i+1) % len(P)]], .016, RIM[min(9, int(e*10))], g, z=2.27).location.y = .1
+    P = [(a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n) for a, b in [(p, q) for Q in [rr(6.62, 5.92, 1.52, 40)] for p, q in zip(Q, Q[1:]+Q[:1])] for n in [max(1, int(math.dist(a, b)/.05))] for k in range(n)]; lit = lambda x, y: max(0, (-.62*x+.78*y)/4)**1.5+.55*max(0, (.62*x-.78*y)/4)**2
+    for i in range(len(P)): e = lit(*P[i]); tube([P[i], P[(i+1) % len(P)]], .016, RIM[min(47, int(e*48))], g, z=2.27).location.y = .1
     mark(5.1, g, (0, .1, 3.0))
     # 21 the two cities
     g = G('21')
