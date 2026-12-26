@@ -655,12 +655,12 @@ const parts = {
     const screens = ['#/2', '#/2/library', '#/2/library/makkah', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50', '#/2/player', '#/2/me', '#/2/settings', '#/2/search', '#/2/salah', '#/2/surah/67']
     // Width, height, density, and whether it is also turned: phones are held upright by the app itself.
     const sizes = { small: [720, 1280, 320], cover: [904, 2316, 420], fold: [1812, 2176, 420], 'fold-side': [2176, 1812, 420], tablet: [1600, 2560, 320], 'tablet-side': [2560, 1600, 320] }
-    for (const [name, [w, h, d]] of Object.entries(sizes)) {
+    for (const [name, [w, h, d]] of Object.entries(sizes).filter(([n]) => !process.env.ONLY || process.env.ONLY.split(' ').includes(n))) {
       sh(`wm size ${w}x${h}; wm density ${d}`)
       await wait(5000)
       await open()
       await wait(5000)
-      if (name === 'small') await settle()
+      if (await page.evaluate(() => !localStorage.getItem('mushaf:v2-welcome'))) await settle()
       console.log('APP', name, await page.evaluate(() => `${innerWidth} x ${innerHeight}`))
       for (const at of screens) {
         await go(at, 2500)
