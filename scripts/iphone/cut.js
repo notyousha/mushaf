@@ -1,5 +1,4 @@
-// Runs inside the app in Apple's simulator (iphone-moves.yml, input `cut`): a recitation whose connection breaks off half a
-// minute in. Every recording is the server's own (cut.py). The surah must stay the same, and go on once the server does.
+// Runs inside the app in Apple's simulator (iphone-moves.yml, input `cut`): a recitation whose connection breaks off partway. Every recording is the server's own (cut.py). The surah must stay the same, and go on once the server does.
 const say = (...x) => webkit.messageHandlers.mushaf.postMessage(JSON.stringify({ kind: 'say', payload: ['cut', ...x].join(' ') }))
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 addEventListener('error', (e) => say('ERROR', e.message))
@@ -39,16 +38,28 @@ addEventListener('error', (e) => say('ERROR', e.message))
   if (!el) return say('FAIL', 'the test has no hold of the sound', 'END')
   const first = name(), begun = played.length
   say(at(), 'begun:', first, el?.currentTime.toFixed(1))
-  for (let i = 0; i < 18; i++) {
+  // Far enough for the recitation to have left the surah's first page, with the Mushaf open on it.
+  el.currentTime = 205
+  await wait(4000)
+  location.hash = '#/2/mushaf/4'
+  const pages = new Set()
+  const look = setInterval(() => pages.add(location.hash), 40)
+  await wait(4000)
+  pages.clear()
+  for (let i = 0; i < 12; i++) {
     await wait(5000)
-    say(at(), name(), 'time', el?.currentTime.toFixed(1), el?.paused ? 'paused' : 'playing')
+    say(at(), location.hash, 'time', el.currentTime.toFixed(1), el.paused ? 'paused' : 'playing', 'holds', el.readyState)
   }
+  clearInterval(look)
+  say(pages.has('#/2/mushaf/2') ? 'FAIL' : 'ok', 'the Mushaf never went back to the first page:', [...pages].join(' '))
+  location.hash = '#/2/player'
+  await wait(2500)
   say(played.length === begun && name() === first ? 'ok' : 'FAIL', 'the surah stays:', first, '->', name(), 'recordings asked for', played.join(', '))
-  say(el.currentTime > 40 && !el.paused ? 'ok' : 'NOTE', 'it went on by itself, now at', el.currentTime.toFixed(1), el.paused ? 'paused' : 'playing')
+  say(el.currentTime > 230 && !el.paused ? 'ok' : 'NOTE', 'it went on by itself, now at', el.currentTime.toFixed(1), el.paused ? 'paused' : 'playing')
   if (el.paused) {
     document.querySelector('[aria-label^="Play"]')?.click()
     await wait(6000)
-    say(el.currentTime > 25 && !el.paused && name() === first ? 'ok' : 'FAIL', 'tapped play, it goes on from its place:', name(), el.currentTime.toFixed(1))
+    say(el.currentTime > 200 && !el.paused && name() === first ? 'ok' : 'FAIL', 'tapped play, it goes on from its place:', name(), el.currentTime.toFixed(1))
   }
   say('END')
 })().catch((e) => say('ERROR', e.message, 'END'))
