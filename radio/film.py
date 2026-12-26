@@ -175,7 +175,7 @@ def shot_desk():
     lift = lambda t: 0      # the digits stay on the card, the camera goes to them
     for i, d in enumerate('1408'):
         o = words(d, 'DMSerif.ttf', .74, brass('dg', '#8c2a30', .4) if 0 else pbr('dg', '#7a1c24', .35, 0, .6), None, (0, 0, 0), extrude=.012, bevel=.006)
-        move(o, lambda t, i=i: dict(loc=(CN[0]+(i-1.5)*mix(.46, .92, lift(t)), mix(CN[1], -9, land(t, 9.1))-.1+(1.5-i)*-.024*(1-lift(t)), .28+1.5*land(t, 9.1)+1.5*lift(t)), rot=(0, 0, mix(-3, 0, lift(t))), s=mix(1, 1.62, lift(t))))
+        move(o, lambda t, i=i: dict(loc=(CN[0]+(i-1.5)*mix(.46, .92, lift(t)), mix(CN[1], -9, land(t, 9.1))-.03+(1.5-i)*-.024*(1-lift(t)), .28+1.5*land(t, 9.1)+1.5*lift(t)), rot=(0, 0, mix(-3, 0, lift(t))), s=mix(1, 1.62, lift(t))))
     def cam(t):
         a_ = out(t, 8.15, 9.3); k = S(t, 9.6, 10.65); e = mix((-.15, 1.5, 4.62), (0, -1.0, 13.4), a_); l = (e[0], e[1], 0); e = mix(e, (CN[0], CN[1]-.1, 4.3), k); l = mix(l, (CN[0], CN[1]-.1, .28), k); return e, l, 38, (l[0], l[1], .2+.08*k), 4, mix(-2.5, 0, a_)
     camera(cam)
@@ -194,7 +194,8 @@ def shot_counter():
     # each drum carries the digits round it; old enamel gives way to glass with gold figures
     m, t, o = mat('drum'); N, K = t.nodes.new, t.links.new; a, b = tex(t, ART+'drum-old.png'), tex(t, ART+'drum-new.png'); p = N('ShaderNodeBsdfPrincipled'); p.inputs['Roughness'].default_value = .3; p.inputs['Coat Weight'].default_value = .6; K(a.outputs[0], p.inputs[0])
     gl = glass_nodes(t, lin('#fbeccb'), spread=.03, ior=1.3); em = N('ShaderNodeBsdfPrincipled'); em.inputs[0].default_value = lin('#E4C58A'); em.inputs['Metallic'].default_value = 1; em.inputs['Roughness'].default_value = .2; em.inputs['Emission Color'].default_value = lin('#E4B868'); em.inputs['Emission Strength'].default_value = .75
-    m1 = N('ShaderNodeMixShader'); ge = N('ShaderNodeNewGeometry'); sz = N('ShaderNodeSeparateXYZ'); K(ge.outputs['Normal'], sz.inputs[0]); gt = N('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = .12; K(sz.outputs[2], gt.inputs[0]); ff = N('ShaderNodeMath'); ff.operation = 'MULTIPLY'; K(gt.outputs[0], ff.inputs[0]); K(b.outputs[0], ff.inputs[1]); bk = N('ShaderNodeMath'); bk.operation = 'SUBTRACT'; bk.inputs[0].default_value = 1; K(ge.outputs['Backfacing'], bk.inputs[1]); fb = N('ShaderNodeMath'); fb.operation = 'MULTIPLY'; K(ff.outputs[0], fb.inputs[0]); K(bk.outputs[0], fb.inputs[1]); K(fb.outputs[0], m1.inputs[0]); K(gl, m1.inputs[1]); K(em.outputs[0], m1.inputs[2]); m2 = N('ShaderNodeMixShader'); K(p.outputs[0], m2.inputs[1]); K(m1.outputs[0], m2.inputs[2]); K(m2.outputs[0], o.inputs[0]); EACH.append(lambda t: m2.inputs[0].__setattr__('default_value', G(t)))
+    m1 = N('ShaderNodeMixShader'); ge = N('ShaderNodeNewGeometry'); sz = N('ShaderNodeSeparateXYZ'); K(ge.outputs['Normal'], sz.inputs[0]); gt = N('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = .12; K(sz.outputs[2], gt.inputs[0]); ff = N('ShaderNodeMath'); ff.operation = 'MULTIPLY'; K(gt.outputs[0], ff.inputs[0]); K(b.outputs[0], ff.inputs[1]); fb = N('ShaderNodeMath'); fb.operation = 'MULTIPLY'; K(ff.outputs[0], fb.inputs[0]); K(ge.outputs['Backfacing'], fb.inputs[1])      # the drums' faces point inwards: Backfacing is the side we see
+    K(fb.outputs[0], m1.inputs[0]); K(gl, m1.inputs[1]); K(em.outputs[0], m1.inputs[2]); m2 = N('ShaderNodeMixShader'); K(p.outputs[0], m2.inputs[1]); K(m1.outputs[0], m2.inputs[2]); K(m2.outputs[0], o.inputs[0]); EACH.append(lambda t: m2.inputs[0].__setattr__('default_value', G(t)))
     n = 160; V = [(x, r*math.cos(2*math.pi*k/n), r*math.sin(2*math.pi*k/n)) for k in range(n) for x in (-w/2, w/2)]; F_ = [(2*k, 2*k+1, (2*k+3) % (2*n), (2*k+2) % (2*n)) for k in range(n)]
     for i in range(4):
         me = bpy.data.meshes.new('d'); me.from_pydata(V, [], F_); u = me.uv_layers.new()
@@ -265,7 +266,7 @@ def PLAY(t): return int(cl(round(12+(t-21.0)*1.0), 10, 16))      # the app's own
 FLOW = [(22.4, 23.7, 'play'), (23.7, 27.0, 'years'), (27.0, 28.1, 'madinah'), (28.1, 29.2, 'reciters'), (29.2, 30.3, 'list')]
 def frame_of(n, t):
     if n == 'play': return 's-play%02d.jpg' % PLAY(t)
-    if n == 'years': k = int(round(33*(1-S(t, 24.1, 26.6)))); return 's-years%02d.jpg' % {32: 33, 31: 33, 14: 15, 9: 10}.get(k, k)
+    if n == 'years': k = int(round(33*(1-S(t, 24.1, 26.6)))); return 's-years%02d.jpg' % {32: 33, 31: 33, 14: 15, 9: 10, 7: 8, 4: 5}.get(k, k)
     return {'madinah': 's-listen-madinah.jpg', 'reciters': 's-reciters.jpg', 'list': 's-y1414.jpg'}[n]
 def shot_phone():
     world('#120a07', .35); wall('#080706', '#080706', z=-6); cool(1.15); halo('#7a2a1e', 8, (0, 0, -5.5), .5); ph, show = phone()
