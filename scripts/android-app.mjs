@@ -756,6 +756,24 @@ const parts = {
     }
     ok('all were pressed', n > 60, String(n))
   },
+  // Home's drawn places. The emulator has no graphics chip, so each gets a minute; the screens part looks after two seconds.
+  async places() {
+    await open()
+    await wait(5000)
+    await settle()
+    for (const at of ['#/2', '#/2/haramain/makkah', '#/2/haramain/madinah', '#/2/haramain/studio']) {
+      await go(at, 0)
+      const name = at.slice(4).replace(/\W+/g, '-') || 'home'
+      let gone = 0
+      for (const s of [5, 20, 60]) {
+        await wait((s - gone) * 1000)
+        gone = s
+        await shot(`${name}-${s}s`)
+      }
+      const c = await page.evaluate(() => [...document.querySelectorAll('canvas')].map((c) => `${c.className || c.parentElement.className} ${c.width}x${c.height}`).join('; '))
+      ok(`${name}: there is a canvas to draw on`, !!c, c)
+    }
+  },
   async screens() {
     await open()
     await wait(5000)
