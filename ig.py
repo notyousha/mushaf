@@ -203,6 +203,7 @@ TEXT = {'00': ('Airplane mode.\nRecitation mode.', 'It follows your voice, even 
         '02': ('Every letter\nmatters.', 'Colour-coded Tajweed.'),
         '12': ('Everything.\nFor everyone.', 'Completely free. No adverts. No account.'),
         '22': ('Your Qur\u2019an.\nYour way.', 'Page, ink and glass, in your colours.')}
+RIM = [glow('rim%d' % i, '#fff0d2', k=.05+.13*i) for i in range(10)]
 def G(k): g = group(k); g.location = T(int(k[0]), int(k[1])) if k[0] != 'b' else T(int(k[1]), 0); return g
 
 def loupe(img, w, loc, rot, parent, tint='#ffffff'):
@@ -234,6 +235,9 @@ def objects():
     tube([(-1.75, .5), *arc, (1.75, .5)], .17, b, m); tube([(0, -2.3), (0, -3.15)], .17, b, m); tube([(-.95, -3.2), (.95, -3.2)], .17, b, m)
     # 11 the logo, untouched, before its own tile of glass
     g = G('11'); solid(rr(7.0, 6.3, 1.7, 40), 1.0, .46, glass('clear', '#ffffff', spread=.07), g, z=1.75, res=16).location.y = .1
+    # the lit edge, brighter where the light falls
+    P = rr(6.62, 5.92, 1.52, 40); lit = lambda x, y: max(0, (-.62*x+.78*y)/4)**1.5+.55*max(0, (.62*x-.78*y)/4)**2
+    for i in range(len(P)): e = lit(*P[i]); tube([P[i], P[(i+1) % len(P)]], .016, RIM[min(9, int(e*10))], g, z=2.27).location.y = .1
     mark(5.1, g, (0, .1, 3.0))
     # 21 the two cities
     g = G('21')
@@ -268,7 +272,7 @@ INK.update({'b0': ('#4B0B1C', '#ffffff', '#eac3c8'), 'b1': ('#F3E1DF', '#4B0B1C'
 TEXT.update({'b0': ('The word you\u2019re on,\nunder glass.', 'It moves as you recite. Beta'), 'b1': ('Make it rose.', 'Pages and glass, matched.'), 'b2': ('Make it violet.', 'Eight glass colours to choose from.'),
   'b3': ('Room for\nboth pages.', 'The printed mushaf, side by side on a Mac.'), 'b4': ('Free.\nFor everyone.', 'Built as Sadaqah Jariyah.')})
 # where the light sits on each wall: x, y, radius, colour, strength
-HALO = {'00': (-1, 0, 7, '#ffffff', .12), '10': (0, 0, 7.5, '#c23a52', .55), '20': (-1, -.5, 7, '#fff4dc', .15), '01': (-.6, .8, 7, '#2f6fe0', .75), '11': (0, .1, 6.6, '#7a5520', .55), '21': (0, 1, 8, '#12876b', .5),
+HALO = {'00': (-1, 0, 7, '#ffffff', .12), '10': (0, 0, 7.5, '#c23a52', .55), '20': (-1, -.5, 7, '#fff4dc', .15), '01': (-.6, .8, 7, '#2f6fe0', .75), '11': (0, .1, 5.6, '#5a3c12', .22), '21': (0, 1, 8, '#12876b', .5),
   '02': (1, -2, 7, '#ffffff', .15), '12': (0, -2.4, 7, '#fff3d4', .4), '22': (0, -1, 8, '#ffffff', .2), 'b0': (-1, -1, 7.5, '#c23a52', .5), 'b1': (0, -2, 8, '#ffffff', .15), 'b2': (0, -1, 8, '#8a45c4', .5), 'b3': (0, -1, 8, '#ffffff', .1), 'b4': (0, -1.5, 7, '#d04a60', .6)}
 def wallmat(k, c):
     """The post's own colour, with a soft light on the wall behind its object for the glass to bend."""
@@ -295,10 +299,10 @@ def stage(k):
         if kind == 'AREA': l.shape = 'RECTANGLE'; l.size, l.size_y = size
         for a, b in kw.items(): setattr(l, a, b)
         o = link(bpy.data.objects.new('l', l)); o.location = o0+Vector(loc); o.rotation_euler = (o0+Vector(look)-o.location).to_track_quat('-Z', 'Y').to_euler(); return o
-    light('SUN', 2.3 if not dark else 3.0, (-7, 9, 13), (0, 0, 0), angle=math.radians(5))
+    light('SUN', 2.3 if not dark else 3.0 if k != '11' else 1.2, (-7, 9, 13), (0, 0, 0), angle=math.radians(5))
     f = 1 if not dark else 1.25
     light('AREA', 420*f, (-13, 3, 9), (0, 0, 2), (1.6, 16)); light('AREA', 300*f, (13, 5, 8), (0, 0, 2), (1.2, 14)); light('AREA', 260*f, (0, 14, 9), (0, 0, 1), (14, 1.4)); light('AREA', 160*f, (2, -14, 7), (0, -1, 2), (12, 1))
-    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (1, 1, 1, 1); b.inputs[1].default_value = .42 if not dark else .26
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (1, 1, 1, 1); b.inputs[1].default_value = .42 if not dark else .26 if k != '11' else .07
     cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = 12.5; cam.clip_end = 200; o = link(bpy.data.objects.new('c', cam)); o.location = o0+Vector((0, 0, 60)); sc.camera = o
 
 (objects if SET == 'A' else objects_b)(); stage(tile)

@@ -1,11 +1,11 @@
 name: Instagram posts
 on: { push: { branches: [ig-posts], paths: [ig.py, size.txt, 'a/**', .github/workflows/ig.yml] } }
-concurrency: { group: ig, cancel-in-progress: true }
+concurrency: { group: "ig-${{ github.sha }}", cancel-in-progress: true }
 jobs:
   draw:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { tile: ['00', '10', '20', '01', '11', '21', '02', '12', '22', b0, b1, b2, b3, b4] } }
+    strategy: { fail-fast: false, matrix: { tile: ['11', b0] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
