@@ -173,10 +173,19 @@ let held = false
 let wasCovered = false
 /** A bar that nobody draws for now: it has to be looked for again, or it stays gone. */
 let someAway = false
+/** The slide into the reader whose bars have been told (Shell.tsx, navId). */
+let toldIn = ''
 let theme: string | undefined
 let lang: string | undefined
 function look() {
   if (held) return
+  // Into the reader its bars are measured once, as the slide begins, and again when it is over: in between they were said to
+  // stand elsewhere, and left and came back.
+  const { nav, navId = '' } = document.documentElement.dataset
+  if (/^(left|right)$/.test(nav ?? '') && document.querySelector('.rd')) {
+    if (toldIn === navId) return
+    toldIn = navId
+  }
   // The choice, not what shows: told "dark" on a dark phone, the shell held the page dark for good.
   if (theme !== themePref()) send('theme', (theme = themePref()))
   if (lang !== document.documentElement.dataset.v2Lang) send('lang', (lang = document.documentElement.dataset.v2Lang))

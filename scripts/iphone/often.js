@@ -11,7 +11,7 @@ UserMessageHandler.prototype.postMessage = function (m) {
   try {
     const { kind, payload } = JSON.parse(m)
     if (kind === 'chrome' || kind === 'tab') note(`TOLD ${kind} ${payload}`)
-    if (kind === 'islands') note(`TOLD bars, ${payload.filter((i) => i.fixed && !i.play && i.kind === 'bar' && i.y > innerHeight - 170).length} at the foot of ${payload.length}`)
+    if (kind === 'islands') note(`TOLD bars, ${payload.filter((i) => i.fixed && !i.play && i.kind === 'bar' && i.y > innerHeight - 170).length} at the foot of ${payload.length}, y ${payload.map((i) => i.y)} of ${innerHeight}, scrolled ${Math.round(scrollY)}`)
   } catch {}
   return post.call(this, m)
 }
