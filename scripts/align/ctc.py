@@ -196,6 +196,10 @@ def align_words(x, words):
     lp, frame_s = emissions(x)
 
     blank = vocab.get('[PAD]', vocab.get('<pad>', 0))
+    # One token after the last word that fits any sound, scored as the frame's best: a file that goes on (Makkah 1432 and
+    # 1435 keep about ninety seconds of the prayer) otherwise has its last ayah stretched over what follows.
+    tokens.append(lp.shape[1])
+    lp = torch.cat([lp, lp.max(dim=1, keepdim=True).values], dim=1)
     # The trellis is T x (2L+1) cells; past TRELLIS_CELLS forced_align crashes
     # the process, so long surahs take the checkpointed Viterbi (same path).
     if lp.shape[0] * (2 * len(tokens) + 1) > TRELLIS_CELLS:
