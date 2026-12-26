@@ -1,6 +1,6 @@
 // The Play app itself on an emulator, opening this branch's own build (.github/workflows/android-app.yml).
 // Chrome is told that notyousha.github.io is this machine, so the app, its address and its full screen are the real ones.
-// PART: back | hold | saves | fonts | screens | theme | sound | upgrade.
+// PART: back | hold | saves | fonts | screens | theme | buzz | sound | upgrade.
 import { execFileSync, execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:https'
@@ -497,6 +497,28 @@ const parts = {
         ok(`${h} turns ${want} while it is open`, !!done, `told after ${told - from} ms, turned ${done - told} ms later`)
         await shot(`${want}-${h.slice(4).replace(/\W+/g, '-') || 'home'}`)
       }
+  },
+  /** A pressed button is felt: the app asks for it, and Android's own list of vibrations has it from Chrome. */
+  async buzz() {
+    await open()
+    await wait(5000)
+    await settle()
+    await page.evaluate(() => {
+      window.__buzz = []
+      const was = navigator.vibrate.bind(navigator)
+      navigator.vibrate = (p) => (window.__buzz.push([JSON.stringify(p), was(p)]), window.__buzz.at(-1)[1])
+    })
+    const list = () => sh('dumpsys vibrator_manager 2>/dev/null; dumpsys vibrator 2>/dev/null')
+    const chrome = (t) => (t.match(/.*com\.android\.chrome.*/g) ?? []).length
+    const before = chrome(list())
+    const tabs = page.locator('[role=tablist][aria-label="Sections"] a')
+    for (const i of [1, 2, 0]) await tap(tabs.nth(i)), await wait(2500)
+    const asked = await page.evaluate(() => window.__buzz)
+    ok('the app asks for a tick at each press', asked.length >= 3, JSON.stringify(asked))
+    ok('Chrome takes it', asked.length > 0 && asked.every((x) => x[1]), '')
+    const after = list()
+    console.log('APP this phone has a vibrator:', (after.match(/.*(mVibratorIds|VibratorIds|hasVibrator|mCapabilities|capabilities).*/gi) ?? []).slice(0, 4).join(' | ').slice(0, 300))
+    ok('Android has it from Chrome', chrome(after) > before, `${before} -> ${chrome(after)}: ${(after.match(/.*com\.android\.chrome.*/g) ?? []).at(-1)?.trim().slice(0, 260) ?? 'none'}`)
   },
   async screens() {
     await open()
