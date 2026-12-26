@@ -47,7 +47,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: taps-web, path: dist.tar, retention-days: 2 }
   app:
-    runs-on: ${{ inputs.mac || 'macos-15' }}
+    # Built where there is nearly always a Mac free; only the finger needs a fast one, and can be asked for again by itself.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Build
