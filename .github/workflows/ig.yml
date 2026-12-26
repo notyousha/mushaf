@@ -1,0 +1,18 @@
+name: Instagram posts
+on: { push: { branches: [ig-posts] } }
+concurrency: { group: ig, cancel-in-progress: true }
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { tile: ['00', '10', '20', '01', '11', '21', '02', '12', '22'] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          sudo apt-get install -y -qq libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libsm6 libgl1 libegl1 >/dev/null
+          pip install -q bpy==4.5.4 --extra-index-url https://download.blender.org/pypi/
+      - run: read S N < size.txt; time python ig.py ${{ matrix.tile }} $S $N | tail -5; ls -la out
+      - uses: actions/upload-artifact@v4
+        with: { name: 'ig-${{ matrix.tile }}', path: out, retention-days: 5 }

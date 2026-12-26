@@ -1,0 +1,259 @@
+# Al Mau'iza, nine connected Instagram posts: one studio, one ribbon, nine pictures of it.
+# python ig.py TILE SCALE SAMPLES   (TILE is column+row, "00" to "22"; needs bpy 4.5)
+import bpy, math, os, sys
+from mathutils import Vector, Matrix
+tile, scale, spp = sys.argv[1], float(sys.argv[2]), int(sys.argv[3])
+HERE = os.path.dirname(os.path.abspath(__file__)); A = HERE + '/a/'
+PX, PY = 9.375, 12.5   # Instagram's grid shows the middle 1012 of 1080 across: that is the step between posts
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene; col = sc.collection
+def lin(h):
+    c = [int(h[i:i+2], 16)/255 for i in (1, 3, 5)]
+    return tuple(x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4 for x in c)+(1,)
+def link(o): col.objects.link(o); return o
+
+# ---------------------------------------------------------------- materials
+def mat(name):
+    m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear()
+    return m, t, t.nodes.new('ShaderNodeOutputMaterial')
+def pbr(name, c, rough=.5, metal=0, coat=0):
+    m, t, o = mat(name); p = t.nodes.new('ShaderNodeBsdfPrincipled')
+    p.inputs['Base Color'].default_value = lin(c); p.inputs['Roughness'].default_value = rough
+    p.inputs['Metallic'].default_value = metal; p.inputs['Coat Weight'].default_value = coat
+    t.links.new(p.outputs[0], o.inputs[0]); return m
+def glow(name, c=None, img=None, k=1, alpha=False, gloss=0):
+    m, t, o = mat(name); e = t.nodes.new('ShaderNodeEmission'); e.inputs[1].default_value = k; out = e.outputs[0]
+    if img:
+        i = t.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(img, check_existing=True); i.extension = 'EXTEND'
+        t.links.new(i.outputs[0], e.inputs[0])
+        if alpha:
+            tr = t.nodes.new('ShaderNodeBsdfTransparent'); mx = t.nodes.new('ShaderNodeMixShader')
+            t.links.new(i.outputs[1], mx.inputs[0]); t.links.new(tr.outputs[0], mx.inputs[1]); t.links.new(out, mx.inputs[2]); out = mx.outputs[0]
+    else: e.inputs[0].default_value = lin(c)
+    if gloss:
+        g = t.nodes.new('ShaderNodeBsdfGlossy'); g.inputs[0].default_value = (gloss,)*3+(1,); g.inputs['Roughness'].default_value = .04
+        ad = t.nodes.new('ShaderNodeAddShader'); t.links.new(out, ad.inputs[0]); t.links.new(g.outputs[0], ad.inputs[1]); out = ad.outputs[0]
+    t.links.new(out, o.inputs[0]); return m
+def glass_nodes(t, tint, spread=.035, rough=0, ior=1.46, dens=0):
+    """Red, green and blue each bent by its own amount: that is the coloured edge of real glass."""
+    last = None
+    for k in range(3):
+        g = t.nodes.new('ShaderNodeBsdfGlass'); c = [0, 0, 0, 1]; c[k] = tint[k]
+        g.inputs['Color'].default_value = c; g.inputs['IOR'].default_value = ior+(k-1)*spread; g.inputs['Roughness'].default_value = rough
+        if last: a = t.nodes.new('ShaderNodeAddShader'); t.links.new(last, a.inputs[0]); t.links.new(g.outputs[0], a.inputs[1]); last = a.outputs[0]
+        else: last = g.outputs[0]
+    lp = t.nodes.new('ShaderNodeLightPath'); tr = t.nodes.new('ShaderNodeBsdfTransparent'); mx = t.nodes.new('ShaderNodeMixShader')
+    tr.inputs[0].default_value = tuple(.80*x**.8 for x in tint[:3])+(1,)
+    t.links.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); t.links.new(last, mx.inputs[1]); t.links.new(tr.outputs[0], mx.inputs[2])
+    return mx.outputs[0]
+def glass(name, c='#ffffff', **k):
+    m, t, o = mat(name); t.links.new(glass_nodes(t, lin(c), **k), o.inputs[0]); return m
+def gold_nodes(t):
+    p = t.nodes.new('ShaderNodeBsdfPrincipled'); p.inputs['Base Color'].default_value = lin('#E8BE72'); p.inputs['Metallic'].default_value = 1
+    p.inputs['Roughness'].default_value = .17; return p.outputs[0]
+TITAN = pbr('titan', '#8d8a86', .28, 1); SILVER = pbr('silver', '#d9dade', .3, 1); DARK = pbr('dark', '#3a3a3e', .3, 1); BLACK = pbr('black', '#050506', .12, 0, .4)
+KEY = pbr('key', '#141416', .55); DECK = pbr('deck', '#c9cace', .38, 1)
+
+# ---------------------------------------------------------------- shapes
+def group(name, loc=(0, 0, 0), rot=(0, 0, 0), parent=None):
+    e = link(bpy.data.objects.new(name, None)); e.location = loc; e.rotation_euler = [math.radians(r) for r in rot]; e.parent = parent; return e
+def rr(w, h, r, n=14):
+    P = []
+    for cx, cy, a0 in ((w/2-r, h/2-r, 0), (-w/2+r, h/2-r, 90), (-w/2+r, -h/2+r, 180), (w/2-r, -h/2+r, 270)):
+        for i in range(n+1): a = math.radians(a0+90*i/n); P.append((cx+r*math.cos(a), cy+r*math.sin(a)))
+    return P
+def solid(P, depth, bevel, m, parent=None, z=0, res=8, holes=()):
+    """An outline pushed to a depth with round edges; it keeps the outline's own size."""
+    cu = bpy.data.curves.new('s', 'CURVE'); cu.dimensions = '2D'; cu.fill_mode = 'BOTH'
+    for Q in (P, *holes):
+        s = cu.splines.new('POLY'); s.points.add(len(Q)-1); s.use_cyclic_u = True
+        for i, (x, y) in enumerate(Q): s.points[i].co = (x, y, 0, 1)
+    cu.extrude = max(0, depth/2-bevel); cu.bevel_depth = bevel; cu.bevel_resolution = res; cu.offset = -bevel; cu.materials.append(m)
+    o = link(bpy.data.objects.new('s', cu)); o.parent = parent; o.location.z = z; return o
+def sheet(P, m, parent=None, z=0, uv=None):
+    xs = [p[0] for p in P]; ys = [p[1] for p in P]; x0, x1, y0, y1 = uv or (min(xs), max(xs), min(ys), max(ys))
+    me = bpy.data.meshes.new('f'); me.from_pydata([(x, y, 0) for x, y in P], [], [list(range(len(P)))]); u = me.uv_layers.new()
+    for l in me.loops: x, y = P[l.vertex_index]; u.data[l.index].uv = ((x-x0)/(x1-x0), (y-y0)/(y1-y0))
+    me.materials.append(m); o = link(bpy.data.objects.new('f', me)); o.parent = parent; o.location.z = z; return o
+def smooth(P, n=3):
+    for _ in range(n):
+        Q = []
+        for i in range(len(P)):
+            a, b = P[i], P[(i+1) % len(P)]; Q += [(a[0]*.75+b[0]*.25, a[1]*.75+b[1]*.25), (a[0]*.25+b[0]*.75, a[1]*.25+b[1]*.75)]
+        P = Q
+    return P
+def words(s, font, size, m, parent, loc, align='CENTER', extrude=0, bevel=0, track=.965, maxw=None, line=.98):
+    cu = bpy.data.curves.new('t', 'FONT'); cu.body = s; cu.font = bpy.data.fonts.load(A+font, check_existing=True); cu.size = size; cu.align_x = align
+    cu.space_character = track; cu.space_line = line; cu.extrude = extrude; cu.bevel_depth = bevel; cu.bevel_resolution = 8; cu.resolution_u = 24; cu.materials.append(m)
+    o = link(bpy.data.objects.new('t', cu)); o.parent = parent; o.location = loc
+    if maxw:
+        bpy.context.view_layer.update()
+        if o.dimensions.x > maxw: cu.size = size*maxw/o.dimensions.x
+    return o
+def ball(r, m, parent, loc, s=(1, 1, 1)):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=r); o = bpy.context.object; o.parent = parent; o.location = loc; o.scale = s
+    o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
+def tube(P, r, m, parent, z=0, cyclic=False):
+    cu = bpy.data.curves.new('c', 'CURVE'); cu.dimensions = '3D'; s = cu.splines.new('POLY'); s.points.add(len(P)-1); s.use_cyclic_u = cyclic
+    for i, p in enumerate(P): s.points[i].co = (*p, 0, 1) if len(p) == 2 else (*p, 1)
+    cu.bevel_depth = r; cu.bevel_resolution = 12; cu.use_fill_caps = True; cu.materials.append(m)
+    o = link(bpy.data.objects.new('c', cu)); o.parent = parent; o.location.z = z; return o
+
+def iphone(img, w, loc, rot, parent, frame=TITAN):
+    g = group('iphone', loc, rot, parent); h = w*2868/1320; r = w*.158; b = w*.026
+    solid(rr(w+2*b, h+2*b, r+b), w*.112, w*.026, frame, g, z=-w*.056)
+    solid(rr(w+1.35*b, h+1.35*b, r+.7*b), w*.012, w*.005, BLACK, g, z=w*.002)
+    sheet(rr(w, h, r), glow('scr'+img, img=A+img, gloss=.035), g, z=w*.0095)
+    for y, l, s in ((.30, .10, -1), (.205, .165, -1), (.105, .165, -1), (.185, .25, 1)):
+        o = solid(rr(w*.03, l*w*1.05, w*.012), w*.045, w*.01, frame, g, z=-w*.056); o.location.x = s*(w/2+b+w*.002); o.location.y = h*y
+    return g
+def macbook(img, w, loc, rot, parent, open_=104):
+    """The lid stands at the hinge; the group's own turn tips the whole machine towards the camera."""
+    g = group('mac', loc, rot, parent); h = w*.645; lid = group('lid', (0, 0, 0), (0, 0, 0), g)
+    o = solid(rr(w, h, w*.026), w*.014, w*.005, SILVER, lid, z=-w*.009); o.location.y = h/2
+    o = solid(rr(w*.992, h*.988, w*.023), w*.004, w*.0015, BLACK, lid); o.location.y = h/2
+    sw = w*.962; sh = sw/1.6; o = sheet(rr(sw, sh, w*.012), glow('scr'+img, img=A+img, gloss=.03), lid, z=w*.0025); o.location.y = h*.985-sh/2-w*.012
+    base = group('base', (0, 0, 0), (-open_, 0, 0), g); d = w*.70; off = -d/2-w*.004   # its top faces up the lid
+    base.rotation_euler = (math.radians(-(180-open_)), 0, 0)
+    P = [(x, y+off) for x, y in rr(w, d, w*.03)]; solid(P, w*.026, w*.009, SILVER, base, z=-w*.013)
+    kb = lambda x, y, a, b: solid([(p+x, q+y) for p, q in rr(a, b, w*.004, 5)], w*.004, w*.001, KEY, base, z=w*.0015, res=2)
+    solid([(p, q-w*.235) for p, q in rr(w*.80, w*.285, w*.008)], w*.001, w*.0003, pbr('well', '#0b0b0d', .7), base, z=w*.0004)
+    for r_ in range(6):
+        n = 14; rowh = w*.0415; y = -w*.12-r_*w*.0465
+        if r_ == 5:
+            for x, a in ((-.352, .045), (-.299, .045), (-.246, .045), (-.186, .058), (-.02, .258), (.147, .058), (.2, .036), (.262, .046), (.312, .046), (.362, .046)): kb(x*w, y, a*w, rowh)
+        else:
+            u = w*.782/n
+            for k in range(n): kb((k-(n-1)/2)*u, y, u*.9, rowh)
+    solid([(p, q-w*.535) for p, q in rr(w*.37, w*.24, w*.012)], w*.0012, w*.0004, pbr('pad', '#c2c3c7', .3, 1), base, z=w*.0006)
+    return g
+def mark(w, parent, loc):
+    h = w*1208/1655; return sheet([(-w/2, -h/2), (w/2, -h/2), (w/2, h/2), (-w/2, h/2)], glow('mark', img=A+'mark.png', alpha=True), parent).__setattr__('location', loc)
+
+# ---------------------------------------------------------------- the ribbon: out of the logo, once round every post
+def T(c, r): return Vector((c*PX, -r*PY, 0))
+def L(c, r, x, y, z, roll, w=1.55): return (*(T(c, r)+Vector((x, y, z))), roll, w)
+PATH = [L(1,1,.2,-.6,.7,0,1.3), L(1,1,-2.2,-2.0,.9,25), L(1,1,-4.2,-2.3,1.6,75),
+  L(0,1,3.2,-1.0,1.9,140), L(0,1,.6,-1.6,1.1,185), L(0,1,-2.3,-1.0,1.4,215), L(0,1,-4.1,1.6,1.8,275), L(0,1,-4.35,4.6,1.7,340),
+  L(0,0,-4.1,-4.6,1.6,365), L(0,0,-3.3,-1.0,1.5,410), L(0,0,-.6,.9,.9,470), L(0,0,2.6,.2,.9,530), L(0,0,4.7,-1.2,1.3,560),
+  L(1,0,-2.4,-2.4,1.2,600), L(1,0,.4,-1.0,.9,650), L(1,0,3.0,.4,1.2,705), L(1,0,4.9,.3,1.5,735),
+  L(2,0,-2.6,-1.4,1.4,770), L(2,0,.2,-2.6,.9,820), L(2,0,3.0,-2.3,1.1,880), L(2,0,4.3,-4.6,1.5,930),
+  L(2,1,4.35,4.6,1.6,965), L(2,1,4.0,1.4,1.5,1010), L(2,1,1.6,-.4,.8,1070), L(2,1,1.2,-2.0,.8,1090), L(2,1,3.9,-3.4,1.4,1120), L(2,1,4.4,-5.4,1.6,1150),
+  L(2,2,4.3,4.9,1.6,1165), L(2,2,3.6,1.4,1.4,1215), L(2,2,.8,-.4,.9,1270), L(2,2,-2.4,.6,1.0,1330), L(2,2,-4.6,.9,1.4,1365),
+  L(1,2,2.4,-.6,1.2,1410), L(1,2,-.4,-2.6,.8,1465), L(1,2,-3.2,-1.6,1.1,1525), L(1,2,-4.8,-.4,1.4,1555),
+  L(0,2,2.6,.6,1.2,1600), L(0,2,-.2,-.6,.8,1660), L(0,2,-2.8,-3.2,1.2,1715), L(0,2,-5.6,-4.4,1.6,1760), L(0,2,-9,-4,1.6,1800)]
+def crom(P, n=26):
+    out = []
+    for i in range(len(P)-1):
+        p0, p1, p2, p3 = P[max(0, i-1)], P[i], P[i+1], P[min(len(P)-1, i+2)]
+        for k in range(n):
+            t = k/n; out.append([.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3) for a, b, c, d in zip(p0, p1, p2, p3)])
+    return out+[list(P[-1])]
+def ribbon():
+    C = crom(PATH); N = 40; V = []; F = []; at = []; prev = None; n = len(C)
+    for i, c in enumerate(C):
+        p = Vector(c[:3]); a = Vector(C[max(0, i-1)][:3]); b = Vector(C[min(n-1, i+1)][:3]); t = (b-a).normalized()
+        s = t.cross(Vector((0, 0, 1))).normalized(); nn = s.cross(t).normalized()
+        # it leans one way and the other and shows its face most of the time: never edge-on for long
+        ang = .95*math.sin(math.radians(c[3])*1.0); sd = s*math.cos(ang)+nn*math.sin(ang); up = nn*math.cos(ang)-s*math.sin(ang)
+        k = i/(n-1); g = min(1, max(0, (k-.10)/.10)); w = c[4]/2; h = .05+.13*g
+        for j in range(N):
+            q = 2*math.pi*j/N; cq, sq = math.cos(q), math.sin(q); e = .32
+            V.append(p+sd*(w*math.copysign(abs(cq)**e, cq))+up*(h*math.copysign(abs(sq)**.7, sq))); at.append(k)
+        if i:
+            for j in range(N): A0 = (i-1)*N; F.append((A0+j, A0+(j+1) % N, A0+N+(j+1) % N, A0+N+j))
+    F += [tuple(range(N))[::-1], tuple(range((n-1)*N, n*N))]
+    me = bpy.data.meshes.new('ribbon'); me.from_pydata(V, [], F); me.shade_smooth()
+    u = me.attributes.new('along', 'FLOAT', 'POINT'); u.data.foreach_set('value', at)
+    m, t, o = mat('ribbon'); an = t.nodes.new('ShaderNodeAttribute'); an.attribute_name = 'along'
+    r = t.nodes.new('ShaderNodeMapRange'); r.inputs[1].default_value = .105; r.inputs[2].default_value = .165; r.interpolation_type = 'SMOOTHSTEP'
+    mx = t.nodes.new('ShaderNodeMixShader'); t.links.new(an.outputs['Fac'], r.inputs[0]); t.links.new(r.outputs[0], mx.inputs[0])
+    t.links.new(gold_nodes(t), mx.inputs[1]); t.links.new(glass_nodes(t, lin('#fffaf0'), spread=.05), mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs[0])
+    me.materials.append(m); link(bpy.data.objects.new('ribbon', me))
+
+# ---------------------------------------------------------------- the nine
+INK = {'00': ('#F7F7F5', '#101114', '#6b6d73'), '10': ('#5A0F22', '#ffffff', '#e9c3c6'), '20': ('#F3EADB', '#0b3b31', '#5d6f62'),
+       '01': ('#0A1B3A', '#ffffff', '#a9bfe6'), '11': ('#070708', '#ffffff', '#b9ab8c'), '21': ('#06382E', '#ffffff', '#a5cdbd'),
+       '02': ('#F1D9D6', '#4a1020', '#8a5560'), '12': ('#DDBB82', '#2b1a06', '#6b4c1f'), '22': ('#DAD3F0', '#2a1c57', '#665a94')}
+TEXT = {'00': ('Airplane mode.\nRecitation mode.', 'It follows your voice, even offline.*'),
+        '10': ('Decades of Ramadan.\nIn your pocket.', 'Taraweeh from Makkah since 1414 AH.'),
+        '20': ('From the page.\nTo the heart.', 'Hide the words. Recite from memory.'),
+        '01': ('It listens.\nYou recite.', 'The page follows you, word by word. Beta'),
+        '11': ('Made for the Ummah.', 'Built as Sadaqah Jariyah.'),
+        '21': ('Two sacred cities.\nOne app.', 'Makkah and Madinah, prayer by prayer.'),
+        '02': ('Every letter\nmatters.', 'Colour-coded Tajweed.'),
+        '12': ('Everything.\nFor everyone.', 'Completely free. No adverts. No account.'),
+        '22': ('Your Qur\u2019an.\nYour way.', 'Page, ink and glass, in your colours.')}
+def G(k): g = group(k); g.location = T(int(k[0]), int(k[1])); return g
+
+def objects():
+    ribbon()
+    # 00 the switch, on
+    g = G('00'); iphone('p-recite.jpg', 4.7, (1.55, -4.75, 2.6), (-14, 20, -13), g, SILVER)
+    s = group('switch', (-1.15, -.15, 5.2), (-10, 16, 14), g)
+    solid(rr(5.0, 2.45, 1.224, 40), 1.0, .48, glass('blue', '#3d95ff', spread=.05), s, res=16)
+    ball(.98, pbr('knob', '#ffffff', .16, 0, 1), s, (1.24, 0, .12), (1, 1, .62))
+    half = [(0, 1.0), (.09, .9), (.12, .62), (.12, .3), (.92, -.2), (.92, -.42), (.12, -.16), (.09, -.62), (.36, -.84), (.36, -1.0), (0, -.88)]
+    pl = [(x*.62, y*.62) for x, y in half]+[(-x*.62, y*.62) for x, y in half[-2:0:-1]]
+    o = solid(smooth(pl, 2), .05, .02, pbr('planeink', '#0a6cf0', .3), s, z=.74); o.location.x = 1.24; o.rotation_euler.z = math.radians(-45)
+    # 10 the year
+    g = G('10'); iphone('p-archive.jpg', 4.55, (.55, -4.5, 2.4), (-10, -17, 8), g, DARK)
+    words('1447', 'fig600.ttf', 5.0, glass('rose', '#ffd9d4', spread=.05), g, (-.05, -1.15, 1.2), extrude=.22, bevel=.13, track=.93)
+    # 20 the page lifts off in layers
+    g = G('20'); p = iphone('p-hifz.jpg', 3.9, (-.2, -3.3, 2.2), (-52, 0, 34), g, DARK)
+    for i, c in enumerate(('#1f9d7c', '#3fbf9b', '#d8fff2')):
+        solid(rr(3.9, 8.47, .6), .16, .07, glass('em%d' % i, c, spread=.04), p, z=1.15+i*1.05)
+    # 01 the microphone
+    g = G('01'); m = group('mic', (.35, 1.75, 3.2), (-8, 22, -10), g); b = glass('sapphire', '#5f9dff', spread=.06)
+    solid(rr(2.1, 4.3, 1.049, 40), 2.1, 1.04, b, m, res=20)
+    arc = [(1.75*math.cos(a), -.35+1.95*math.sin(a)) for a in [math.pi+math.pi*i/60 for i in range(61)]]
+    tube([(-1.75, .5), *arc, (1.75, .5)], .17, b, m); tube([(0, -2.3), (0, -3.25)], .17, b, m); tube([(-.95, -3.25), (.95, -3.25)], .17, b, m)
+    # 11 the logo, untouched, on its own tile of glass
+    g = G('11'); solid(rr(6.7, 6.7, 1.75, 40), .7, .3, glass('clear', '#ffffff', spread=.06), g, z=1.6).location.y = .75
+    mark(5.1, g, (0, .75, 2.4))
+    # 21 the two cities
+    g = G('21'); macbook('d-madinah.jpg', 8.3, (-.35, -1.15, 2.2), (14, -13, 2), g); iphone('p-makkah.jpg', 2.35, (2.75, .35, 4.9), (-6, -16, 5), g, TITAN)
+    # 02 the glass over the letters
+    g = G('02'); iphone('p-taj604.jpg', 4.9, (-.3, -4.6, 2.2), (-12, 18, -9), g, SILVER)
+    # 12 the price
+    g = G('12'); z = group('zero', (0, -2.7, 2.6), (-12, 20, 4), g)
+    words('$0', 'fig600.ttf', 7.2, glass('honey', '#ffd68a', spread=.055), z, (0, -2.3, 0), extrude=.55, bevel=.33, track=.95)
+    # 22 three pages, eight glasses
+    g = G('22'); iphone('p-theme-black-violet.jpg', 3.1, (-3.0, -3.7, 1.9), (-6, 20, 9), g, DARK); iphone('p-theme-blue-blue.jpg', 3.1, (3.0, -3.9, 1.9), (-6, -20, -9), g, SILVER)
+    iphone('p-page.jpg', 3.45, (0, -3.3, 3.6), (-6, 0, 0), g, SILVER)
+    for i, c in enumerate(('#ffffff', '#dba93f', '#f08a45', '#e56f94', '#9d78e6', '#4a8cec', '#33b3b8', '#43ad75')):
+        ball(.36, glass('bead%d' % i, c, spread=.05), g, (-3.32+i*.95, 1.15+.16*math.sin(i*.9), 5.2))
+
+def lens(k):
+    pass
+
+def stage(k):
+    wall, ink, soft = INK[k]; g = G(k); c, r = int(k[0]), int(k[1]); o0 = T(c, r); dark = sum(lin(wall)[:3]) < .6
+    sheet([(-30, -30), (30, -30), (30, 30), (-30, 30)], pbr('wall', wall, .75), g)
+    h, s = TEXT[k]; low = r == 1; n = h.count('\n'); I = glow('ink', ink); S = glow('soft', soft)
+    top = -3.45 if low else 3.75
+    if k == '11': top = -4.15
+    words(h, 'fig600.ttf', 1.12, I, g, (0, top, .03), maxw=8.1, track=.95)
+    words(s, 'fig500.ttf', .39, S, g, (0, top-1.1*n-.72, .03), maxw=8.2, track=1.0)
+    if k == '00': words('*After one 48 MB download. Beta.', 'fig500.ttf', .24, S, g, (-4.35, -5.95, .03), 'LEFT', track=1.0)
+    if k != '11':
+        y = 5.5 if not low else 5.45
+        words('Al Mau\u2019iza', 'DMSerif.ttf', .40, I, g, (.3, y-.13, .03), track=1.0); mark(.52, g, (-1.0, y, .05))
+    # light: a hard-edged sun for the shadow, long soft boxes for the glass and metal to catch
+    def light(kind, e, loc, look, size=None, col='#ffffff', **kw):
+        l = bpy.data.lights.new('l', kind); l.energy = e; l.color = lin(col)[:3]
+        if kind == 'AREA': l.shape = 'RECTANGLE'; l.size, l.size_y = size
+        for a, b in kw.items(): setattr(l, a, b)
+        o = link(bpy.data.objects.new('l', l)); o.location = o0+Vector(loc); o.rotation_euler = (o0+Vector(look)-o.location).to_track_quat('-Z', 'Y').to_euler(); return o
+    light('SUN', 2.3 if not dark else 3.0, (-7, 9, 13), (0, 0, 0), angle=math.radians(5))
+    f = 1 if not dark else 1.25
+    light('AREA', 420*f, (-13, 3, 9), (0, 0, 2), (1.6, 16)); light('AREA', 300*f, (13, 5, 8), (0, 0, 2), (1.2, 14)); light('AREA', 260*f, (0, 14, 9), (0, 0, 1), (14, 1.4)); light('AREA', 160*f, (2, -14, 7), (0, -1, 2), (12, 1))
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (1, 1, 1, 1); b.inputs[1].default_value = .42 if not dark else .12
+    cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = 12.5; cam.clip_end = 200; o = link(bpy.data.objects.new('c', cam)); o.location = o0+Vector((0, 0, 60)); sc.camera = o
+
+objects(); stage(tile)
+r = sc.render; r.engine = 'CYCLES'; cy = sc.cycles; cy.samples = spp; cy.adaptive_threshold = .015; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
+cy.max_bounces = 16; cy.transmission_bounces = 14; cy.transparent_max_bounces = 16; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6
+r.resolution_x, r.resolution_y = int(1080*scale), int(1350*scale); r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '16'
+sc.view_settings.view_transform = 'Khronos PBR Neutral'
+r.filepath = f'{HERE}/out/{tile}.png'; bpy.ops.render.render(write_still=True)
