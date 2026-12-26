@@ -48,6 +48,13 @@ html[data-back] .sh-main :is(.fd-grid, .fd-strip, .st-group) > * {
   animation: none !important;
 }
 
+/* Apple's glass is laid where a switch or a slider stands (native/glass.ts, and arrive.ts keeps the same rule): sliding in,
+   it left the glass hopping along behind it. What holds one is in its place from the first frame. */
+html.is-native .v2 :is(.h-wrap, .sh-pad, .st-group) > :is([data-glass-host], .gr, .h-actions, .me-top),
+html.is-native .v2 :is(.h-wrap, .sh-pad, .st-group) > :has([data-glass-host]:not(.sh-seg2), .gr, .h-actions, .me-top) {
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v2 :is(.sh-list, .hr-list, .hr-grid, .pl-queue, .hs-studio) > li,
   .v2 :is(.fd-grid, .fd-strip, .st-group) > * {

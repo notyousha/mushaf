@@ -95,8 +95,9 @@ export function pieceOf(el: HTMLElement, left = 0): Piece {
   }
 }
 
-/** A panel that opens, is dragged and closes: the shell would trail behind it, so the web draws what is on it. */
-const PANEL = '.sh-sheet, .rd-card2, .rd-pick, [data-pulling]'
+/** A panel that opens, is dragged and closes: the shell would trail behind it, so the web draws what is on it. A switch
+ * among the settings too: the web's came in with its screen and was then exchanged for Apple's, which was seen. */
+const PANEL = '.sh-seg2, .sh-sheet, .rd-card2, .rd-pick, [data-pulling]'
 
 /** Bars the web draws while their screen slides in, so they come with it. The shell's own, sent off beside the slide, were there first. */
 const lent = new WeakSet<Element>()

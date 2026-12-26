@@ -29,7 +29,24 @@ addEventListener('error', (e) => say('ERROR', e.message))
     scrollTo(0, 0)
     await wait(500)
   }
-  await go('#/2/mushaf/106', 6000)
+  // Listen's switch and the sliders among the settings stand still from their first frame: Apple's glass is laid on them.
+  const steady = async (h, q) => {
+    location.hash = h
+    const at = []
+    for (let i = 0; i < 40; i++) {
+      await new Promise(requestAnimationFrame)
+      const b = $(q)?.getBoundingClientRect()
+      if (b) at.push(Math.round(b.left))
+    }
+    say(at.length && new Set(at).size === 1 ? 'ok' : 'FAIL', h, q, 'stands still, left', [...new Set(at)].join(' '))
+    await wait(2500)
+  }
+  await steady('#/2/library/makkah', '.fd-seg')
+  for (const i of [1, 2, 0]) (all('.fd-seg button')[i].click(), await wait(1600))
+  await go('#/2', 2000)
+  await go('#/2/settings', 3000)
+  say($('.sh-seg2') && !$('.sh-seg2[data-native]') ? 'ok' : 'FAIL', 'the theme switch is drawn once, not exchanged')
+  for (const i of [2, 1, 0]) (all('.sh-seg2')[0].children && [...all('.sh-seg2')[0].querySelectorAll('button')][i].click(), await wait(1500))
   await go('#/2', 2500)
   await go('#/2/ramadan/madinah/1447', 3000)
   $('.fd-go')?.click()
@@ -71,7 +88,8 @@ addEventListener('error', (e) => say('ERROR', e.message))
   const [pill, foot] = [$('.rd-toast'), $('.rd-tools')].map((e) => e?.getBoundingClientRect())
   say(pill && foot && foot.top - pill.bottom >= 8 ? 'ok' : 'FAIL', 'the way back to the recitation, above the bar by', pill && foot && foot.top - pill.bottom)
   say(/user-scalable=no/.test($('meta[name=viewport]').content) ? 'ok' : 'FAIL', 'the system does not zoom the app')
-  await go('#/2', 4000)
+  // Straight home from the reader opened by the player's Read, as the owner did.
+  await go('#/2', 5000)
   say(JSON.parse(localStorage.getItem('mushaf-preview:v2-reader') ?? '{}').focus === false ? 'FAIL' : 'ok', 'dims by default')
   say('END')
 })().catch((e) => say('FAIL', e.message, 'END'))

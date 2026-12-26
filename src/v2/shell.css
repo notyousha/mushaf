@@ -4230,6 +4230,40 @@ html.is-native {
 html.is-native [data-native] {
   opacity: 0 !important;
 }
+/* An app's words are not picked out as a web page's are: a held button offered Copy, Look Up and Translate. */
+html.is-native :not(input, textarea) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+@media (display-mode: standalone) {
+  :not(input, textarea) {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+  }
+}
+/* A switch among the settings, as Apple draws one: a grey track and one pale key. */
+html.is-native .sh-seg2 {
+  gap: 0;
+  padding: 3px;
+  border-radius: 24px;
+  background: rgba(var(--fg-rgb), 0.12);
+}
+html.is-native .sh-seg2 button {
+  height: 42px;
+  border-radius: 21px;
+  background: none;
+}
+html.is-native .sh-seg2 button.on {
+  color: var(--ink);
+}
+html.is-native .sh-seg2 .lens-on {
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+html.is-native[data-v2-theme='dark'] .sh-seg2 .lens-on {
+  background: rgba(255, 255, 255, 0.28);
+}
 
 /*
  * Arabic turns the whole layout round (words.ts sets html[dir]). What runs with time or is a page of the Mushaf keeps

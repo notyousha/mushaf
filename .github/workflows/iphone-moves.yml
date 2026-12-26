@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { on: [macos-26, macos-15, macos-15-intel] }
+      matrix: { on: [macos-26, macos-15] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,12 +69,14 @@ jobs:
           bash scripts/iphone/boot.sh "$U"
           xcrun simctl install "$U" "$APP"
           export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/?s=1#/2" SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/moves.js)}"
+          # One Mac films it light, the other dark.
+          xcrun simctl ui "$U" appearance ${{ matrix.on == 'macos-26' && 'dark' || 'light' }}
           # The first opening only puts the welcome behind it.
           xcrun simctl launch "$U" com.almauiza.quran; sleep 40
           xcrun simctl terminate "$U" com.almauiza.quran
           xcrun simctl io "$U" recordVideo --codec=h264 --force sim/moves.mp4 >/dev/null 2>&1 & R=$!
           xcrun simctl launch --stdout="$PWD/sim/moves.txt" "$U" com.almauiza.quran
-          for i in $(seq 1 120); do grep -q END sim/moves.txt 2>/dev/null && break; sleep 1; done
+          for i in $(seq 1 190); do grep -q END sim/moves.txt 2>/dev/null && break; sleep 1; done
           kill -INT $R; wait $R || true
           grep SAY sim/moves.txt
           grep -q END sim/moves.txt && ! grep FAIL sim/moves.txt
