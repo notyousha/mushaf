@@ -287,8 +287,10 @@ def stage(k):
     h, s = TEXT[k]; low = r == 1; n = h.count('\n'); I = glow('ink', ink); S = glow('soft', soft)
     top = -3.0 if low else 3.75
     if k == '11': top = -4.25
-    words(h, 'fig600.ttf', 1.12, I, g, (0, top, .03), maxw=7.9, track=.95)
-    words(s, 'fig500.ttf', .39, S, g, (0, top-1.1*n-.72, .03), maxw=7.9, track=1.0)
+    head = [words(h, 'fig600.ttf', 1.12, I, g, (0, top, .03), maxw=7.9, track=.95)]
+    head.append(words(s, 'fig500.ttf', .39, S, g, (0, top-1.1*n-.72, .03), maxw=7.9, track=1.0))
+    if k == '22':  # the ribbon mirrored the headline as dark shards between the beads
+        for o in head: o.visible_glossy = o.visible_transmission = False
     if k == '00': words('*After one 48 MB\ndownload. Beta.', 'fig500.ttf', .22, S, g, (-3.1, -5.68, .03), 'LEFT', track=1.0)
     if k not in ('11', 'b4'):
         y = 5.5 if not low else -5.72
