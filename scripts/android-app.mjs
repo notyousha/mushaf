@@ -45,12 +45,23 @@ for (let i = 0; i < 5; i++) {
   if (sh('id -u').trim() === '0') break
 }
 adb('reverse', 'tcp:4443', 'tcp:4443')
-sh(`echo '_ --disable-fre --no-first-run --no-default-browser-check --user-data-dir=/x --ignore-certificate-errors-spki-list=${spki} --disable-features=Vulkan --autoplay-policy=no-user-gesture-required --host-resolver-rules="MAP notyousha.github.io:443 127.0.0.1:4443" --disable-digital-asset-link-verification-for-url="${HOST}"' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`)
+sh(`echo '_ --disable-fre --no-first-run --no-default-browser-check --user-data-dir=/x --ignore-certificate-errors-spki-list=${spki} ${process.env.GL === 'off' ? '--disable-3d-apis ' : ''}--disable-features=Vulkan --autoplay-policy=no-user-gesture-required --host-resolver-rules="MAP notyousha.github.io:443 127.0.0.1:4443" --disable-digital-asset-link-verification-for-url="${HOST}"' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`)
 sh('am set-debug-app --persistent com.android.chrome')
 adb('install', '-r', execSync("find out -name '*debug*.apk' | head -1").toString().trim())
 sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS || true`)
 console.log('CHROME', sh('dumpsys package com.android.chrome | grep -m1 versionName').trim())
 
+// When the emulator's own program dies, said at once: everything after it would only look like the app's fault.
+const born = Date.now()
+const alive = setInterval(() => {
+  try {
+    execSync('pgrep -f qemu-system')
+  } catch {
+    clearInterval(alive)
+    console.log('APP EMULATOR DIED', Math.round((Date.now() - born) / 1000), 's after the start, at', page?.url() ?? 'no page yet')
+    process.exit(1)
+  }
+}, 1000)
 let browser, page
 const errs = []
 /** Opens the app as a tap on its icon does, and takes hold of its page. */
@@ -408,8 +419,13 @@ const parts = {
 try {
   await parts[PART]()
 } catch (e) {
-  shot('stopped')
   ok(`${PART} ran to its end`, false, String(e).slice(0, 400))
+  try {
+    shot('stopped')
+  } catch {
+    console.log('APP the emulator itself is gone')
+    process.exit(1)
+  }
 }
 for (const e of errs) ok('no error on the page', false, e)
 const crash = sh('logcat -d -b crash || true').split('\n').slice(0, 30).join('\n')

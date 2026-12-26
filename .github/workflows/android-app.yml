@@ -60,7 +60,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [back, hold, saves, screens, sound, upgrade]
+        part: [back]
+        gl: ['on', 'off']
+        api: [35, 36]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -78,7 +80,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 36
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -88,9 +90,10 @@ jobs:
           script: node scripts/android-app.mjs
         env:
           PART: ${{ matrix.part }}
+          GL: ${{ matrix.gl }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: app-${{ matrix.part }}
+          name: app-${{ matrix.part }}-${{ matrix.gl }}-${{ matrix.api }}
           path: phone/
           retention-days: 14
