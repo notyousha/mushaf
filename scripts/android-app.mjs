@@ -554,11 +554,11 @@ const parts = {
     // Not -S here: stopping the package first is for the pictures only.
     sh(`am start -n ${PKG}/.WidgetPeek`)
     await wait(4000)
-    const press = async (label) => {
+    const press = async (label, times = 1) => {
       sh('uiautomator dump /data/local/tmp/ui.xml')
       const b = sh('cat /data/local/tmp/ui.xml').match(new RegExp(`content-desc="${label}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`))
       if (!b) throw new Error(`no ${label} on the widget`)
-      sh(`input tap ${(+b[1] + +b[3]) / 2} ${(+b[2] + +b[4]) / 2}`)
+      sh(Array(times).fill(`input tap ${(+b[1] + +b[3]) / 2} ${(+b[2] + +b[4]) / 2}`).join('; sleep 0.7; '))
       await wait(1500)
     }
     await press('Play or pause')
@@ -574,8 +574,9 @@ const parts = {
     ok('the widget goes to the next surah', await until(() => what() !== first && playing()), `${first} -> ${what()}`)
     const second = what()
     await wait(3000)
-    await press('Previous surah')
-    ok('and to the one before', await until(() => what() !== second && playing()), `${second} -> ${what()}`)
+    // Once goes back to the surah's beginning, as in the app itself; twice to the surah before.
+    await press('Previous surah', 2)
+    ok('and, pressed twice, to the one before', await until(() => what() !== second && playing()), `${second} -> ${what()}`)
     sh(`cmd statusbar add-tile ${PKG}/.PlayTile`)
     await wait(4000)
     sh(`cmd statusbar click-tile ${PKG}/.PlayTile`)
