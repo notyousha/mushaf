@@ -15,13 +15,15 @@ public class QuranWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context c, AppWidgetManager manager, int[] ids) {
-        for (int id : ids) {
-            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
-            for (int i = 0; i < VIEWS.length; i++) {
-                Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(c.getString(R.string.launchUrl) + "#/2/" + PLACES[i]), c, LauncherActivity.class);
-                v.setOnClickPendingIntent(VIEWS[i], PendingIntent.getActivity(c, 10 + i, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-            }
-            manager.updateAppWidget(id, v);
+        manager.updateAppWidget(ids, views(c));
+    }
+
+    static RemoteViews views(Context c) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+        for (int i = 0; i < VIEWS.length; i++) {
+            Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(c.getString(R.string.launchUrl) + "#/2/" + PLACES[i]), c, LauncherActivity.class);
+            v.setOnClickPendingIntent(VIEWS[i], PendingIntent.getActivity(c, 10 + i, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         }
+        return v;
     }
 }

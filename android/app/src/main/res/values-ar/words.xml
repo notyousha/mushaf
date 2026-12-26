@@ -11,4 +11,9 @@
     <string name="remind_on">ضُبط التذكير اليومي</string>
     <string name="remind_off">أُوقف التذكير اليومي</string>
     <string name="remind_refused">الإشعارات متوقفة لتطبيق الموعظة. فعّلها من إعدادات الهاتف.</string>
+    <string name="player">مشغّل الموعظة</string>
+    <string name="previous_surah">السورة السابقة</string>
+    <string name="play_pause">تشغيل أو إيقاف مؤقت</string>
+    <string name="next_surah">السورة التالية</string>
+    <string name="player_about">التشغيل والإيقاف وتغيير السورة من الشاشة الرئيسية</string>
 </resources>

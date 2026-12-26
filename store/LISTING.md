@@ -101,7 +101,7 @@ THE PRINTED PAGE
 Follow the recitation on the mushaf page as it is printed, with the word being recited marked where word timings exist. For a reciter reading a riwayah other than Hafs, the page is hidden rather than shown disagreeing with the voice.
 
 MEMORISATION
-Keep a wird, mark the places you stumble, and see which pages need review. Nothing is assessed or scored: the app cannot hear you and does not pretend to.
+Recite, and the app follows your place on the page. See which pages need review. Your voice is heard on your device only: it is not recorded, saved or sent.
 
 TARAWEEH BY THE NIGHT
 For the years the Haram and the Prophet's Mosque publish changeover times, the app knows which imam is reciting at any moment and can step to the next voice — measured against the audio itself, not guessed from a chapter list.
@@ -109,7 +109,7 @@ For the years the Haram and the Prophet's Mosque publish changeover times, the a
 TWO LANGUAGES
 Arabic and English, each with its own script and numerals, and full right-to-left layout for Arabic.
 
-NO ACCOUNTS, NO ADS, NO TRACKING No sign-in, no advertising, no analytics, and no third-party SDKs of any kind. The only requests the app makes are for the recitation audio itself, mostly straight from the Internet Archive — and that is enforced by a Content-Security-Policy rather than merely promised.
+NO ACCOUNTS, NO ADS, NO TRACKING No sign-in, no advertising, no analytics, and no third-party SDKs of any kind. The app asks the internet only for recitations, printed pages, translations and tafsir, prayer lists and the live channels, and nothing in those requests says who you are.
 
 Recitations are produced by the Saudi Center for Quranic Recitations, the King Fahd Glorious Qur'an Printing Complex, and the Presidency of the Two Holy Mosques, and are credited in the app on each reciter's entry.
 
@@ -131,13 +131,13 @@ Arabic:
 
 الصفحة المطبوعة تابع التلاوة على صفحة المصحف كما طُبعت، مع تعليم الكلمة المتلوّة حيث توجد توقيتات للكلمات. وللقارئ الذي يقرأ برواية غير حفص تُخفى الصفحة بدلًا من عرضها مخالِفةً للصوت.
 
-الحفظ اجعل لك وِردًا، وعلِّم المواضع التي تتعثّر فيها، واعرف الصفحات التي تحتاج مراجعة. ولا شيء هنا يُقيَّم أو يُعطى درجة: التطبيق لا يسمعك ولا يدّعي ذلك.
+الحفظ اتلُ، فيتابع التطبيق موضعك في الصفحة. واعرف الصفحات التي تحتاج مراجعة. صوتك يُسمع على جهازك وحده: لا يُسجَّل ولا يُحفظ ولا يُرسل.
 
 التراويح ليلةً ليلة في السنوات التي يُنشَر فيها وقت تبادل الأئمة في المسجد الحرام والمسجد النبوي، يعرف التطبيق مَن يتلو في كل لحظة، ويستطيع الانتقال إلى الصوت التالي — مقيسًا على التسجيل نفسه، لا مُستنتَجًا من قائمة.
 
-خمس لغات العربية والإنجليزية والأردية والهندية والفرنسية، لكلٍّ رسمها وأرقامها، مع تخطيط كامل من اليمين إلى اليسار.
+لغتان العربية والإنجليزية، لكلٍّ رسمها وأرقامها، مع تخطيط كامل للعربية من اليمين إلى اليسار.
 
-بلا حسابات ولا إعلانات ولا تتبُّع لا تسجيل دخول، ولا إعلانات، ولا تحليلات، ولا أي حزمة تطوير خارجية. والطلبات الوحيدة التي يرسلها التطبيق هي طلب التلاوة نفسها، من أرشيف الإنترنت في الغالب — وهذا مفروضٌ بسياسة أمان المحتوى (CSP) لا موعودٌ به فحسب.
+بلا حسابات ولا إعلانات ولا تتبُّع لا تسجيل دخول، ولا إعلانات، ولا تحليلات، ولا أي حزمة تطوير خارجية. ولا يطلب التطبيق من الإنترنت إلا التلاوات وصفحات المصحف والترجمات والتفسير وقوائم الصلوات والقنوات المباشرة، وليس في هذه الطلبات ما يدل عليك.
 
 التلاوات من إنتاج المركز السعودي للتلاوات القرآنية، ومجمع الملك فهد لطباعة المصحف الشريف، والرئاسة العامة لشؤون المسجد الحرام والمسجد النبوي، وهي منسوبة إليها داخل التطبيق عند كل قارئ.
 
