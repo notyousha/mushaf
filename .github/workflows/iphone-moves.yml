@@ -7,6 +7,9 @@ on:
       bar:
         description: Only the tab bar turning into the reader's bar, in English and Arabic, with a picture after each
         type: boolean
+      cut:
+        description: Only a recitation whose connection breaks off
+        type: boolean
       listen:
         description: Only what the switch on Listen waits for
         type: boolean
@@ -63,6 +66,22 @@ jobs:
             grep SAY "$L" || echo "SAY FAIL nothing was said in $l"
             xcrun simctl terminate "$U" com.almauiza.quran
           done
+      - name: Cut
+        if: inputs.cut
+        run: |
+          mkdir -p site sim && cp -R dist site/mushaf-preview
+          (python3 scripts/iphone/cut.py site 4173 > sim/asked.txt 2>&1 &)
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" "$APP"
+          export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/?s=1#/2" SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/cut.js)}"
+          xcrun simctl launch "$U" com.almauiza.quran; sleep 40
+          xcrun simctl terminate "$U" com.almauiza.quran
+          xcrun simctl launch --stdout="$PWD/sim/cut.txt" "$U" com.almauiza.quran
+          for i in $(seq 1 150); do grep -q END sim/cut.txt 2>/dev/null && break; sleep 1; done
+          grep "SAY cut" sim/cut.txt
+          grep -q END sim/cut.txt
+          cat sim/asked.txt; ! grep -q 'SAY cut FAIL' sim/cut.txt
       - name: Listen
         if: inputs.listen
         run: |
@@ -79,7 +98,7 @@ jobs:
           grep "SAY listen" sim/listen.txt
           grep -q END sim/listen.txt
       - name: Film
-        if: ${{ !inputs.bar && !inputs.listen }}
+        if: ${{ !inputs.bar && !inputs.listen && !inputs.cut }}
         run: |
           mkdir -p site sim && cp -R dist site/mushaf-preview
           (cd site && python3 -m http.server 4173 >/dev/null 2>&1 &)

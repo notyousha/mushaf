@@ -1,0 +1,38 @@
+name: Update proof
+
+# The Play update tried before it is made (scripts/update-proof.mjs): the November app's own build, used, then this one in its place.
+on:
+  workflow_dispatch:
+  push:
+    branches: [fixes-25dec]
+    paths: [scripts/update-proof.mjs, .github/workflows/update.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: e05654038c1c41966a390dfd73d87ac8176cecff # what Play readers have
+          path: november
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build both sides at once
+        run: |
+          (cd november && npm ci --no-audit --no-fund && npx vite build) > november.log 2>&1 & A=$!
+          npm ci --no-audit --no-fund && npx vite build > new.log 2>&1 || { tail -30 new.log; exit 1; }
+          wait $A || { tail -30 november.log; exit 1; }
+          mv november/dist old
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
+      - run: node scripts/update-proof.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-shots
+          path: update-shots

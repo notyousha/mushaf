@@ -140,6 +140,14 @@ const nextSleep = (s: Sleep): Sleep =>
 const at = (min: number): Sleep => ({ kind: 'time', min, until: Date.now() + min * 60_000 })
 const sleepLabel = (s: Sleep) => (!s ? 'Sleep' : s.kind === 'surah' ? 'Surah end' : `${Math.max(1, Math.ceil((s.until - Date.now()) / 60_000))} min`)
 
+/** The page of the Mushaf an ayah begins on. */
+const pageSaid = (surah: number, ayah: number) => {
+  const key = `${surah}:${ayah}:1`
+  return pageForKey(key)
+    .then((p) => (p ? qfPageOf('v4', key, p) : p))
+    .catch(() => null)
+}
+
 export function PlayerScreen({ player, pageOf, reciters }: { player: Player; pageOf: (surah: number) => number | null; reciters: Reciter[] }) {
   const { now, playing } = player
   const time = usePlayTime()
@@ -217,12 +225,8 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
   const [said, setSaid] = useState<{ surah: number; page: number } | null>(null)
   useEffect(() => {
     let live = true
-    const [surah, key] = [now.view.surah, `${now.view.surah}:${cur}:1`]
-    if (cur)
-      void pageForKey(key)
-        .then((p) => (p ? qfPageOf('v4', key, p) : p))
-        .then((p) => live && p && setSaid({ surah, page: p }))
-        .catch(() => {})
+    const surah = now.view.surah
+    if (cur) void pageSaid(surah, cur).then((p) => live && p && setSaid({ surah, page: p }))
     return () => void (live = false)
   }, [now.view.surah, cur])
   // Repeat this ayah N times (timed recordings only). Read from the audio clock every 50 ms, not the ~4 Hz time,
@@ -376,7 +380,12 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           Voices
         </button>
         {page ? (
-          <a className={`press${verses ? ' pl-lit' : ''}`} href={`#/2/mushaf/${said?.surah === now.view.surah ? said.page : page}`}>
+          <a className={`press${verses ? ' pl-lit' : ''}`} href={`#/2/mushaf/${said?.surah === now.view.surah ? said.page : page}`} onClick={async (e) => {
+            // Tapped before that page is known: it waits, where it opened the surah's first page.
+            if (!cur || said?.surah === now.view.surah) return
+            e.preventDefault()
+            location.hash = `#/2/mushaf/${(await pageSaid(now.view.surah, cur)) ?? page}`
+          }}>
             Read
           </a>
         ) : (

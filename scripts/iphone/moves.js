@@ -85,9 +85,10 @@ addEventListener('error', (e) => say('ERROR', e.message))
   await wait(2000)
   await go('#/2/player', 3500)
   const read = $('a[href^="#/2/mushaf/"].press')
-  const to = read?.getAttribute('href')
-  say(to && to !== '#/2/mushaf/2' ? 'ok' : 'FAIL', 'the player opens the page being recited:', to)
   read?.click()
+  for (let i = 0; i < 100 && !/mushaf/.test(location.hash); i++) await wait(50)
+  const to = location.hash
+  say(/mushaf/.test(to) && to !== '#/2/mushaf/2' ? 'ok' : 'FAIL', 'the player opens the page being recited:', to)
   await wait(5000)
   say(location.hash === to ? 'ok' : 'FAIL', 'and it stays there:', location.hash)
   // Away from the recitation: the way back to it stands clear of the bar.
