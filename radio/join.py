@@ -16,9 +16,9 @@ def year(n):
     im = Image.open(f'a/w-{n}.png').convert('RGBA').crop((0, 2066, 1440, 2560)); return im.crop(im.getbbox())     # below the last mark of the Arabic line
 # word, width (of the frame), centre height, in, out
 CUES = [(crop('hook'), .82, .185, -.5, 3.0), (crop('v-jaber'), .60, .19, 3.9, 5.1), (year('v-ayyub'), .56, .145, 11.9, 15.3), (crop('v-sudais'), .60, .165, 17.95, 20.5),
-        (crop('now'), .74, .17, 21.0, 23.3), (crop('decades'), .80, .175, 23.8, 26.4), (crop('v-shuraim'), .60, .18, 26.8, 29.8), (crop('free'), .72, .25, 32.35, 33.75), (crop('soon'), .76, .705, 37.75, 99)]
+        (crop('now'), .74, .17, 21.0, 23.3), (crop('decades'), .80, .175, 23.8, 26.4), (crop('v-shuraim'), .60, .18, 26.8, 29.8), (crop('free'), .72, .25, 32.35, 33.75), (crop('soon'), .76, .715, 37.75, 99)]
 CUES = [(fit(i, w), y, a, b) for i, w, y, a, b in CUES]
-url = Image.open('a/url.png').convert('RGB'); url = fit(url, .74); URLY = .60
+url = Image.open('a/url.png').convert('RGB'); url = fit(url, .62); URLY = .628
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); vig = 1-.34*np.clip(((xx/W-.5)**2*1.5+(yy/H-.5)**2*1.25)*2.2-.12, 0, 1)[..., None]; top = np.clip(1-(yy/H-.30)/.16, 0, 1)[..., None]
 rng = np.random.default_rng(3); GR = [np.asarray(Image.fromarray((np.clip(rng.standard_normal((H//2, W//2))*36+128, 0, 255)).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32)[..., None]/255-.5 for _ in range(6)]
 def film(n):

@@ -5,7 +5,7 @@ jobs:
   draw:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { tile: [d3, m3, h1, h3, url] } }
+    strategy: { fail-fast: false, matrix: { tile: [h3] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
