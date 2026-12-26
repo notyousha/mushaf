@@ -153,7 +153,8 @@ final class IslandLayer {
             guard let self, self.nowReturns(), self.nowFrame() != nil else { return }
             let gap = self.nowBar.map { tabs.minY - $0.frame.maxY } ?? -999
             let words = self.nowBar?.contentView.subviews.map { $0.layer.presentation()?.opacity ?? -1 } ?? []
-            print("SAY now", gap > 4 && gap < 20 && words == [1] ? "ok" : "FAIL", "the bar stands above the tabs by", gap, "its words", words)
+            let others = self.overlay.subviews.filter { $0 is UIVisualEffectView && $0 !== self.nowBar && $0.frame.intersects(self.nowBar?.frame ?? .null) }.count
+            print("SAY now", gap > 4 && gap < 20 && words == [1] && others == 0 ? "ok" : "FAIL", "the bar stands above the tabs by", gap, "its words", words, "other glass there", others)
             fflush(stdout)
         }
     }
@@ -441,7 +442,8 @@ final class IslandLayer {
 
     private func leave(_ v: UIView, _ i: Island) {
         v.isUserInteractionEnabled = false
-        if i.play == true, !still, nowReturns(), let to = nowFrame(), let g = v as? UIVisualEffectView {
+        // One bar only: a second would be forgotten where it lay, empty, over whatever screen came next.
+        if i.play == true, !still, nowBar == nil, growing == nil, nowReturns(), let to = nowFrame(), let g = v as? UIVisualEffectView {
             let icons = g.contentView.subviews.filter { $0 !== nowWords() }
             growing = g
             overlay.bringSubviewToFront(g)
