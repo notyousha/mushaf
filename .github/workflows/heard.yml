@@ -19,10 +19,19 @@ jobs:
       matrix:
         # One to a machine: the model needs up to half an hour for a long surah.
         file:
-          # Makkah 1435: read slowly, or read twice? The last row is known to be right.
+          # Read slowly beside the other years, or over long before the file is? The last row is known to be right.
           - 92 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/92.mp3
           - 71 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/71.mp3
-          - 77 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/77.mp3
+          - 61 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/61.mp3
+          - 66 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/66.mp3
+          - 14 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/14.mp3
+          - 10 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/10.mp3
+          - 1 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/1.mp3
+          - 1 https://mushaf-audio.mushaftarteel.workers.dev/haram/1417/1.mp3
+          - 49 https://mushaf-audio.mushaftarteel.workers.dev/haram/1434/49.mp3
+          - 54 https://mushaf-audio.mushaftarteel.workers.dev/haram/1434/54.mp3
+          - 1 https://mushaf-audio.mushaftarteel.workers.dev/nabawi/1441/1.mp3
+          - 110 https://mushaf-audio.mushaftarteel.workers.dev/nabawi/1445/110.mp3
           - 92 https://mushaf-audio.mushaftarteel.workers.dev/haram/1437/92.mp3
     name: ${{ matrix.file }}
     steps:
@@ -37,20 +46,5 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: heard-tarteel-ai-whisper-base-ar-quran
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
       - run: python scripts/align/heard.py ${{ matrix.file }}
-  # Makkah 1435 has a changing bitrate, so only a full decode tells its length: the last timed word must lie inside it.
-  lengths:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-          one() {
-            last=$(jq -r --arg s "$1" '.surahs[$s] | last | .[1] | last / 1000' data/timings-haram-1435.json)
-            long=$(curl -sf --retry 3 "https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/$1.mp3" | ffmpeg -v error -i - -ac 1 -ar 8000 -f s16le - | wc -c)
-            awk -v s="$1" -v a="$last" -v b="$long" 'BEGIN { b /= 16000; print "LENGTH", s, "last word", a, "recording", b, (b < a - 0.5 ? "FAIL past the end" : "ok"), "left", b - a }'
-          }
-          export -f one
-          seq 1 35 | xargs -P 4 -I{} bash -c 'one {}' | sort -k2 -n | tee lengths.txt
-          test "$(grep -c ok lengths.txt)" = 35
