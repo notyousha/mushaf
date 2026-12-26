@@ -755,6 +755,16 @@ const parts = {
       }
       console.log('APP', at, names.length, 'pressed', quiet.length ? `; nothing seen to change: ${quiet.join(' / ')}` : '')
     }
+    // A real tap: a script's click may not open a second page. The site opens over the app, which must be there on Back.
+    await go('#/2/me', 900)
+    await go('#/2/salah', 2500)
+    await page.evaluate(() => document.querySelector('a[href="https://haramain.info/"]').scrollIntoView({ block: 'center' }))
+    await page.locator('a[href="https://haramain.info/"]').click({ timeout: 15_000 })
+    await wait(8000)
+    ok('an outside link opens over the app', (await page.evaluate(() => document.visibilityState)) === 'hidden' && page.url().endsWith('#/2/salah'), page.url())
+    sh('input keyevent 4')
+    await wait(4000)
+    ok('Back returns to the same page', (await page.evaluate(() => document.visibilityState)) === 'visible' && (await hash()) === '#/2/salah', page.url())
     ok('all were pressed', n > 60, String(n))
   },
   // Home's drawn places. The emulator has no graphics chip, so each gets a minute; the screens part looks after two seconds.
