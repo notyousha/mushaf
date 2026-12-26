@@ -11,4 +11,9 @@
     <string name="remind_on">Daily reminder set</string>
     <string name="remind_off">Daily reminder off</string>
     <string name="remind_refused">Notifications are off for Al Mau\'iza. Turn them on in the phone\'s settings.</string>
+    <string name="player">Al Mau\'iza player</string>
+    <string name="previous_surah">Previous surah</string>
+    <string name="play_pause">Play or pause</string>
+    <string name="next_surah">Next surah</string>
+    <string name="player_about">Play, pause and change surah from the home screen</string>
 </resources>

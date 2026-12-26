@@ -2,4 +2,5 @@
 <resources>
     <color name="widgetGround">#F4EEE2</color>
     <color name="widgetInk">#5C4310</color>
+    <dimen name="widgetRadius">24dp</dimen>
 </resources>

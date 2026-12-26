@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later: the colours the phone takes from its wallpaper. -->
+<resources>
+    <color name="widgetGround">@android:color/system_accent2_800</color>
+    <color name="widgetInk">@android:color/system_accent1_100</color>
+</resources>

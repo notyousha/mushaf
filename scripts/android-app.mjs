@@ -1,6 +1,6 @@
 // The Play app itself on an emulator, opening this branch's own build (.github/workflows/android-app.yml).
 // Chrome is told that notyousha.github.io is this machine, so the app, its address and its full screen are the real ones.
-// PART: back | hold | saves | fonts | screens | theme | buzz | sound | upgrade.
+// PART: back | hold | saves | fonts | screens | theme | buzz | widget | sound | upgrade.
 import { execFileSync, execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:https'
@@ -512,13 +512,77 @@ const parts = {
     const chrome = (t) => (t.match(/.*com\.android\.chrome.*/g) ?? []).length
     const before = chrome(list())
     const tabs = page.locator('[role=tablist][aria-label="Sections"] a')
-    for (const i of [1, 2, 0]) await tap(tabs.nth(i)), await wait(2500)
+    // Not the Mushaf's: it opens a page, and the bar goes away.
+    for (const i of [2, 4, 0]) await tap(tabs.nth(i)), await wait(2500)
     const asked = await page.evaluate(() => window.__buzz)
     ok('the app asks for a tick at each press', asked.length >= 3, JSON.stringify(asked))
     ok('Chrome takes it', asked.length > 0 && asked.every((x) => x[1]), '')
     const after = list()
     console.log('APP this phone has a vibrator:', (after.match(/.*(mVibratorIds|VibratorIds|hasVibrator|mCapabilities|capabilities).*/gi) ?? []).slice(0, 4).join(' | ').slice(0, 300))
     ok('Android has it from Chrome', chrome(after) > before, `${before} -> ${chrome(after)}: ${(after.match(/.*com\.android\.chrome.*/g) ?? []).at(-1)?.trim().slice(0, 260) ?? 'none'}`)
+  },
+  /** The home screen player and the Quick Settings button, pressed with the app behind; the pictures are the widgets' own. */
+  async widget() {
+    const peek = async (name) => {
+      sh(`rm -f /data/data/${PKG}/files/peek.png; am start -S -n ${PKG}/.WidgetPeek`)
+      await wait(6000)
+      if (name) adb('pull', `/data/data/${PKG}/files/peek.png`, `phone/widget-${name}.png`)
+    }
+    for (const [name, night, lang] of [['light', 'no', 'en'], ['dark', 'yes', 'en'], ['arabic', 'no', 'ar']]) {
+      sh(`cmd uimode night ${night}; cmd locale set-app-locales ${PKG} --locales ${lang}`)
+      await wait(2000)
+      await peek(name)
+    }
+    sh(`cmd locale set-app-locales ${PKG} --locales en`)
+    await open()
+    await wait(5000)
+    await settle()
+    await list()
+    const session = () => sh('dumpsys media_session')
+    const playing = () => /state=PlaybackState \{state=(3|PLAYING)/.test(session())
+    const what = () => session().match(/metadata: .*description=([^\n]*)/)?.[1] ?? ''
+    const until = async (yes, s = 25) => {
+      for (let i = 0; i < s && !yes(); i++) await wait(1000)
+      return yes()
+    }
+    const front = () => sh('dumpsys activity activities').match(/topResumedActivity=.*?(\S+\/\S+)/)?.[1] ?? ''
+    await tap(page.locator('.sh-list li button:not(.sv-one)').nth(3))
+    ok('a recitation plays', await until(playing))
+    // Not -S here: stopping the package first is for the pictures only.
+    sh(`am start -n ${PKG}/.WidgetPeek`)
+    await wait(4000)
+    const press = async (label) => {
+      sh('uiautomator dump /data/local/tmp/ui.xml')
+      const b = sh('cat /data/local/tmp/ui.xml').match(new RegExp(`content-desc="${label}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`))
+      if (!b) throw new Error(`no ${label} on the widget`)
+      sh(`input tap ${(+b[1] + +b[3]) / 2} ${(+b[2] + +b[4]) / 2}`)
+      await wait(1500)
+    }
+    await press('Play or pause')
+    ok('the widget pauses it', await until(() => !playing(), 8))
+    await wait(4000)
+    ok('the home screen stays in front', front().includes('WidgetPeek'), front())
+    await press('Play or pause')
+    ok('the widget plays it again', await until(playing))
+    await wait(4000)
+    ok('and the home screen still stays', front().includes('WidgetPeek'), front())
+    const first = what()
+    await press('Next surah')
+    ok('the widget goes to the next surah', await until(() => what() !== first && playing()), `${first} -> ${what()}`)
+    const second = what()
+    await wait(3000)
+    await press('Previous surah')
+    ok('and to the one before', await until(() => what() !== second && playing()), `${second} -> ${what()}`)
+    sh(`cmd statusbar add-tile ${PKG}/.PlayTile`)
+    await wait(4000)
+    sh(`cmd statusbar click-tile ${PKG}/.PlayTile`)
+    ok('the Quick Settings button pauses it', await until(() => !playing(), 10))
+    sh('am force-stop com.android.chrome')
+    await wait(2000)
+    sh(`am start -n ${PKG}/.WidgetPeek`)
+    await wait(3000)
+    await press('Play or pause')
+    ok('with nothing to play, it opens the app', await until(() => !/WidgetPeek|PlayerActivity/.test(front()), 15), front())
   },
   async screens() {
     await open()
