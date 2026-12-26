@@ -742,3 +742,9 @@ Each has my recommendation first.
 - What would settle it: the same film with a plain page in the same shell (does the engine stop there too?), or a count of the app's own display link beside the page's.
 - 26 Dec, sound: the files of Dosari, Al-Bu'ayjan and Al-Qarafi moved to media.haramainaudio.com on 23 Dec. Eight of Dosari's differ in size from the catalogue: seven by a tag, Ya-Sin (36) by 149 kB, so its word timings must be checked.
 - **Correction:** the recordings at `assets/192` (Al-Bu'ayjan) and `assets/197` (Al-Qarafi) are NOT the Saudi Center's. Their publishers are a Madinah association of recitation centres and Waqf Ta'zim al-Wahyayn; ours of Al-Bu'ayjan is the Saudi Center's. The owner had said yes to a switch on that wrong word, so nothing was switched; with the links kept there is no need.
+
+### 26 Dec, 12:45 UTC
+
+- Dark film of c51f11a passed and was watched from 66 s on: bars, pill, surahs right. The finger test passed when run again. Android: hold, widget and press passed when repaired (51946091429, only the test script differs).
+- Seen by eye, under the watchdog's 3 s: Read in the player holds half-way through its slide for 1 to 2 s, in every film. The owner called going into the Mushaf smooth on the phone (25 Dec), so not changed; ask about Read by name.
+- Plain page in the same shell (51946240849): macos-26 ran seven minutes and 67 screens with no standstill. macos-15 still running.
