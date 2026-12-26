@@ -187,8 +187,15 @@ final class Taps: XCTestCase {
         let env = ProcessInfo.processInfo.environment
         let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
         let app = XCUIApplication()
+        // Opened once and shut: the first opening shows the welcome pages, whatever it is told.
+        app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2", "START_JS": env["PAST"] ?? ""]
+        app.launch()
+        Thread.sleep(forTimeInterval: 14)
         for top in ["", "1"] {
             for route in (env["SCREENS"] ?? "").split(separator: " ").map(String.init).prefix(top == "1" ? 3 : 99) {
+                // Taken before the simulator broke down: this is the run after.
+                let last = "pad\(top.isEmpty ? "" : "-top")-side\(route.replacingOccurrences(of: "/", with: "_")).jpg"
+                if FileManager.default.fileExists(atPath: out.appendingPathComponent(last).path) { continue }
                 app.terminate()
                 XCUIDevice.shared.orientation = .portrait
                 app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + (route == "/" ? "" : route), "START_JS": env["PAST"] ?? "", "PAD_TOP": top]

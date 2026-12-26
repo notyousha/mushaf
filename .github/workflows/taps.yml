@@ -136,8 +136,14 @@ jobs:
           bash scripts/iphone/boot.sh "$U"
           xcrun simctl install "$U" Products/Debug-iphonesimulator/AlMauiza.app
           export TEST_RUNNER_OUT="$PWD/sim"
-          xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testPad 2>&1 | tee sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
-          grep -qE "^TAP PAD" sim/xcode.txt
+          # A simulator that breaks down is started again and goes on where it stopped. 14 pages, 3 of them scrolled, two ways up.
+          for i in 1 2 3; do
+            xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testPad 2>&1 | tee -a sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
+            [ "$(ls sim/pad-*.jpg | wc -l)" -ge 34 ] && break
+            xcrun simctl shutdown "$U" || true; bash scripts/iphone/boot.sh "$U"
+          done
+          ls sim/pad-*.jpg | wc -l
+          [ "$(ls sim/pad-*.jpg | wc -l)" -ge 34 ]
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'pad-${{ strategy.job-index }}', path: sim/, retention-days: 7 }
