@@ -373,7 +373,10 @@ const parts = {
     if (await stop.count()) await tap(stop.first())
     ok('it stops', await till(async () => !(await stop.count()), 8000))
     await wait(1500)
-    ok('and leaves nothing', (await kept()) <= n0 + 1, `${await kept()}`)
+    // Its pieces stay, so that it can go on later; Settings has them under Unfinished downloads, and they are removed there below.
+    const held = await kept()
+    await wait(4000)
+    ok('and nothing more comes down', (await kept()) === held, `${held}, ${await kept()}`)
     // All of them: started, paused, gone on with, stopped; then all removed from Settings.
     const all = page.locator('section.sv button.sv-btn').first()
     await all.scrollIntoViewIfNeeded()
