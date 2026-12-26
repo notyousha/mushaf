@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
 /**
- * The listening pill: a round stop button with soft colours flowing beside it.
- * Turning it on opens the microphone and the colours swell with your voice.
+ * The listening pill: silk in emerald and gold, with a round stop button at its end.
+ * Turning it on opens the microphone and the silk swells with your voice.
  * The level is measured on the device and nothing is recorded or sent.
  */
 type Controlled = {
@@ -88,9 +88,11 @@ function Pill({ on, onToggle, busy = false, flowRef, className = '' }: Controlle
       aria-busy={busy || undefined}
     >
       <span className="flow" ref={flowRef} aria-hidden="true">
-        <i />
-        <i />
-        <i />
+        {[1, 2, 3, 4].map((n) => (
+          <i key={n}>
+            <b />
+          </i>
+        ))}
       </span>
       <span className="stop">
         {on ? (

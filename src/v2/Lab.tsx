@@ -4,6 +4,7 @@ import { Glass, GlassProvider, supportedTier, useGlass, type TierMode } from './
 import { Dock } from './Dock'
 import { MicProbe } from './MicProbe'
 import { ReciteProbe } from './ReciteProbe'
+import { ListenPill } from './ListenPill'
 import { ReadingPage, type Mark } from './ReadingPage'
 import { useFrameMeter } from './useFrameMeter'
 import './tokens.css'
@@ -149,14 +150,7 @@ function Lab({ reduce, setReduce }: { reduce: boolean; setReduce: (b: boolean) =
         <h2 className="lab-h2">Listening pill</h2>
         <p className="lab-p">Look and motion only. The microphone is checked on the Microphone test page.</p>
         <div className="lab-pill-stage">
-          <button className={`listen-pill press${listening ? '' : ' off'}`} onClick={() => setListening(!listening)} aria-label={listening ? 'Pause the animation' : 'Play the animation'}>
-            <span className="flow" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            <span className="stop">{listening ? <span className="stop-sq" /> : <span className="play-tri" />}</span>
-          </button>
+          <ListenPill on={listening} onToggle={() => setListening(!listening)} />
         </div>
       </section>
 
