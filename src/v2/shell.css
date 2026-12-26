@@ -1121,6 +1121,10 @@ html.is-native .pl-track i {
   pointer-events: none;
   animation: pl-lit 2.4s ease-in-out 0.8s 3;
 }
+/* In the iPhone app Apple's glass takes this place a moment later: the glow showed first, then went. */
+html.is-native .pl-lit::before {
+  display: none;
+}
 @keyframes pl-lit {
   50% {
     opacity: 1;

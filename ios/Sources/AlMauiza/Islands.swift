@@ -114,10 +114,17 @@ final class IslandLayer {
     }
 
     /// To where the tab bar has moved.
-    func moveNow() {
+    func moveNow(gliding: Bool = false) {
         guard let g = nowBar, let at = nowFrame(), g.bounds.size != at.size || g.center != CGPoint(x: at.midX, y: at.midY) else { return }
-        g.bounds.size = at.size
-        g.center = CGPoint(x: at.midX, y: at.midY)
+        let move = {
+            g.bounds.size = at.size
+            g.center = CGPoint(x: at.midX, y: at.midY)
+        }
+        guard gliding, !still else { return move() }
+        UIView.animate(springDuration: 0.35, bounce: 0, options: .allowUserInteraction) {
+            move()
+            g.layoutIfNeeded()
+        }
     }
 
     /// The bar goes: in to the reader's play button (`becomes`), or down with the tab bar.
@@ -147,10 +154,10 @@ final class IslandLayer {
 
     #if DEBUG
     /// How far the now-playing bar stands above the tabs (scripts/iphone/moves.js).
-    func tellNow(above tabs: CGRect) {
+    func tellNow(above place: @escaping () -> CGRect?) {
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(1.6))
-            guard let self, self.nowReturns(), self.nowFrame() != nil else { return }
+            guard let self, self.nowReturns(), self.nowFrame() != nil, let tabs = place(), tabs.width > 120 else { return }
             let gap = self.nowBar.map { tabs.minY - $0.frame.maxY } ?? -999
             let words = self.nowBar?.contentView.subviews.map { $0.layer.presentation()?.opacity ?? -1 } ?? []
             let others = self.overlay.subviews.filter { $0 is UIVisualEffectView && $0 !== self.nowBar && $0.frame.intersects(self.nowBar?.frame ?? .null) }.count
@@ -464,6 +471,7 @@ final class IslandLayer {
                 guard self.nowReturns(), self.nowFrame() != nil else { return self.melt(g) }
                 self.nowBar = g
                 g.isUserInteractionEnabled = true
+                self.moveNow(gliding: true)
             }
             return
         }

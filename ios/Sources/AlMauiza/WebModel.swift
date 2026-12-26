@@ -27,6 +27,8 @@ final class WebModel: NSObject, ObservableObject {
     @Published var note: Note?
     /// Where the now-playing bar stands, in the window: the reader's play button grows out of it.
     var nowFrame: CGRect?
+    /// The page moved: the tab bar may be drawing in, or out again.
+    var scrolled: () -> Void = {}
     /// Scrolled down under a recitation: the tab bar draws in to one button, with the recitation beside it.
     @Published var tight = false
     /// The reader's own choice; none is the phone's.
@@ -301,6 +303,8 @@ extension WebModel: WKNavigationDelegate {
 }
 
 extension WebModel: UIScrollViewDelegate {
+    func scrollViewDidScroll(_ scrollView: UIScrollView) { scrolled() }
+
     /// Two fingers set the size of the words, which the page does itself. The system's zoom took them now and then, and the
     /// whole screen was enlarged with its words as they were.
     func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) {

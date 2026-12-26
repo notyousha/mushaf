@@ -19,6 +19,9 @@ on:
       found:
         description: Only what the owner found by hand on 25 December
         type: boolean
+      shrink:
+        description: With found, only the tab bar that draws in on scrolling
+        type: boolean
       live:
         description: Only out of the Live page, with what the app was doing if its page stands still
         type: boolean
@@ -27,7 +30,7 @@ on:
     paths: ['.github/workflows/taps.yml', 'ios/UITests/**']
 
 concurrency:
-  group: taps-${{ inputs.device || 'push' }}-${{ inputs.link }}-${{ inputs.pad }}-${{ inputs.live }}-${{ inputs.found }}-${{ inputs.mac }}
+  group: taps-${{ inputs.device || 'push' }}-${{ inputs.link }}-${{ inputs.pad }}-${{ inputs.live }}-${{ inputs.found }}-${{ inputs.shrink }}-${{ inputs.mac }}
   cancel-in-progress: false
 
 jobs:
@@ -102,12 +105,17 @@ jobs:
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
           bash scripts/iphone/boot.sh "$U"
           xcrun simctl install "$U" Products/Debug-iphonesimulator/AlMauiza.app
+          if [ "${{ inputs.shrink }}" != true ]; then
           xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testFoundSaved -only-testing:Taps/Taps/testFoundHeld 2>&1 | tee sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
           # The pinches are watched on film.
           xcrun simctl io "$U" recordVideo --codec=h264 --force sim/pinch.mp4 >/dev/null 2>&1 & R=$!
           xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testFoundPinch 2>&1 | tee -a sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
           kill -INT $R; wait $R || true
-          test "$(grep -c "^TAP FOUND END" sim/xcode.txt)" = 3 && ! grep "^TAP FOUND FAIL" sim/xcode.txt
+          fi
+          xcrun simctl io "$U" recordVideo --codec=h264 --force sim/shrink.mp4 >/dev/null 2>&1 & R=$!
+          xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testFoundShrink 2>&1 | tee -a sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
+          kill -INT $R; wait $R || true
+          test "$(grep -c "^TAP FOUND END" sim/xcode.txt)" = ${{ inputs.shrink && 1 || 4 }} && ! grep "^TAP FOUND FAIL" sim/xcode.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: found, path: sim/, retention-days: 7 }

@@ -131,6 +131,71 @@ final class Taps: XCTestCase {
         print("TAP FOUND END pinch")
     }
 
+    /// Scrolled down under a recitation, the tabs draw in to one button with the recitation beside it, and come out again.
+    @MainActor
+    func testFoundShrink() {
+        continueAfterFailure = true
+        let env = ProcessInfo.processInfo.environment
+        let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
+        let app = XCUIApplication()
+        func picture(_ name: String) {
+            try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.5)?.write(to: out.appendingPathComponent("shrink-" + name + ".jpg"))
+        }
+        func say(_ good: Bool, _ what: String) { print("TAP FOUND \(good ? "ok" : "FAIL") shrink: \(what)") }
+        func open(_ route: String) {
+            app.terminate()
+            app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": env["PAST"] ?? ""]
+            app.launch()
+            Thread.sleep(forTimeInterval: 14)
+        }
+        let bar = app.buttons["now-bar"].firstMatch
+        let screen = app.frame
+        /// The bar beside the one button (`small`), or above the whole row of tabs.
+        func look(_ name: String, small: Bool) {
+            Thread.sleep(forTimeInterval: 1.5)
+            picture(name)
+            let at = bar.exists ? bar.frame : .null
+            let foot = screen.maxY - at.midY
+            say(!at.isNull && (small ? foot < 70 && at.minX > 70 : foot > 90 && at.minX < 60), "\(name) \(at)")
+        }
+        open("")
+        open("/reciter/juhany-hafs")
+        app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Baqara' AND NOT label BEGINSWITH 'Download'")).firstMatch.tap()
+        say(bar.waitForExistence(timeout: 15), "it plays")
+        app.tabBars.buttons["Home"].firstMatch.tap()
+        look("home", small: false)
+        for n in 1...3 {
+            app.swipeUp(velocity: 700)
+            look("down-\(n)", small: true)
+            app.swipeDown(velocity: 700)
+            app.swipeDown(velocity: 700)
+            look("up-\(n)", small: false)
+        }
+        // The one button brings the tabs out again.
+        app.swipeUp(velocity: 700)
+        look("down-4", small: true)
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 45, dy: screen.maxY - 45)).tap()
+        look("button", small: false)
+        // Into the reader from there and back: one bar over the tabs, not two and not across them.
+        app.tabBars.buttons["Mushaf"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 4)
+        picture("reader")
+        let home = app.buttons["Home"].firstMatch
+        if home.exists { home.tap() } else { say(false, "no way home") }
+        look("back", small: false)
+        // And to the player out of the small one.
+        app.swipeUp(velocity: 700)
+        look("down-5", small: true)
+        bar.tap()
+        Thread.sleep(forTimeInterval: 3)
+        picture("player")
+        say(!bar.exists, "the player has the screen to itself")
+        let close = app.webViews.buttons["Close player"].firstMatch
+        if close.exists { close.tap() }
+        look("closed", small: false)
+        print("TAP FOUND END shrink")
+    }
+
     /// Out to another app and back, as a reader does all day: the page must still follow the tab bar.
     @MainActor
     func testAway() throws {

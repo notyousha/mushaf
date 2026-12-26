@@ -64,7 +64,8 @@ private struct Unreachable: View {
     }
 }
 
-/// Apple's own tab bar controller: its lens slides and can be dragged from tab to tab. Every tab shows the one web view, which goes to whichever is chosen.
+/// Apple's own tab bar controller: its lens slides and can be dragged from tab to tab, and scrolled down under a recitation the
+/// bar draws in to one button with the recitation beside it. Every tab shows the one web view, which goes to whichever is chosen.
 private struct Tabs: UIViewControllerRepresentable {
     @ObservedObject var model: WebModel
 
@@ -116,7 +117,31 @@ private struct Tabs: UIViewControllerRepresentable {
         private let model: WebModel
         private var bar: UIHostingController<NowPlayingBar>?
 
-        init(_ model: WebModel) { self.model = model }
+        /// Follows the tab bar while it draws in or out, which it does in its own time after a scroll.
+        private var link: CADisplayLink?
+        private var until: CFTimeInterval = 0
+        private weak var tabs: UITabBarController?
+
+        init(_ model: WebModel) {
+            self.model = model
+            super.init()
+            model.scrolled = { [weak self] in self?.watch() }
+        }
+
+        private func watch() {
+            guard model.now != nil, !model.chromeHidden, !model.covered else { return }
+            until = CACurrentMediaTime() + 0.8
+            guard link == nil else { return }
+            link = CADisplayLink(target: self, selector: #selector(look))
+            link?.add(to: .main, forMode: .common)
+        }
+
+        @objc private func look() {
+            if let tabs { follow(tabs, gliding: true) }
+            guard CACurrentMediaTime() > until || tabs == nil else { return }
+            link?.invalidate()
+            link = nil
+        }
 
         func tabBarController(_ tabs: UITabBarController, shouldSelect holder: UIViewController) -> Bool {
             if let tab = (holder as? WebHolder)?.place { model.select(tab) }
@@ -144,9 +169,13 @@ private struct Tabs: UIViewControllerRepresentable {
         }
 
         func show(in tabs: UITabBarController) {
+            self.tabs = tabs
             let hidden = model.chromeHidden || model.covered
             let words = self.words(dark: tabs.traitCollection.userInterfaceStyle == .dark)
             model.islands.nowWords = { words }
+            // Only with a recitation to show beside the one button, and full again on each return from the reader.
+            let draws: UITabBarController.MinimizeBehavior = !hidden && words != nil && UIDevice.current.userInterfaceIdiom == .phone ? .onScrollDown : .never
+            if tabs.tabBarMinimizeBehavior != draws { tabs.tabBarMinimizeBehavior = draws }
             if hidden || words == nil {
                 // Into the reader the bar becomes its play button. The player and the rest let it go.
                 model.islands.hideNow(becomes: words != nil && model.chromeHidden && (model.selection == .mushaf || model.selection == .recite))
@@ -200,21 +229,33 @@ private struct Tabs: UIViewControllerRepresentable {
             follow(tabs)
             model.islands.showNow(rising: rising)
             #if DEBUG
-            if let at = pill(tabs.tabBar) { model.islands.tellNow(above: at) }
+            model.islands.tellNow { [weak self, weak tabs] in tabs.flatMap { self?.pill($0.tabBar) } }
             #endif
         }
 
         /// Turned, opened or folded, the phone has its tabs elsewhere.
-        func follow(_ tabs: UITabBarController) {
+        func follow(_ tabs: UITabBarController, gliding: Bool = false) {
             guard !tabs.isTabBarHidden, tabs.tabBar.transform.isIdentity, let at = pill(tabs.tabBar) else { return }
-            model.nowFrame = above(at, in: tabs.view)
-            model.islands.moveNow()
+            let to = above(at, in: tabs.view)
+            #if DEBUG
+            if to != model.nowFrame { print("SAY tabs", at, "now", to, "in", tabs.tabBar.subviews.map { "\(type(of: $0)) \($0.frame) \($0.isHidden)" }); fflush(stdout) }
+            #endif
+            // Between a full bar and one button it glides, whoever saw it first: a scroll or a layout.
+            let turns = model.nowFrame.map { abs($0.minY - to.minY) > 20 && $0.width != to.width } ?? false
+            model.nowFrame = to
+            model.islands.moveNow(gliding: gliding || turns)
         }
 
         /// Its place: as wide as the tabs and just above them, where Apple puts its own. Where the tabs do not lie along the
         /// foot it lies there alone.
         private func above(_ at: CGRect, in view: UIView) -> CGRect {
             let all = view.convert(view.bounds, to: nil)
+            // Drawn in to one button, at whichever side the language begins: beside it, to the other edge.
+            if max(at.width, at.height) < 120, at.midY > all.midY {
+                let right = at.midX > all.midX
+                let edge = right ? all.maxX - at.maxX : at.minX - all.minX
+                return CGRect(x: right ? all.minX + edge : at.maxX + 8, y: at.midY - 24, width: all.width - 2 * edge - at.width - 8, height: 48)
+            }
             let along = at.width > at.height && at.midY > all.midY && at.maxY <= all.maxY
             let width = min(max(along ? at.width : 0, 340), all.width - 42)
             return CGRect(x: (along ? at.midX : all.midX) - width / 2, y: (along ? at.minY : all.maxY - view.safeAreaInsets.bottom) - 56, width: width, height: 48)
@@ -291,6 +332,7 @@ private struct NowPlayingBar: View {
                 .contentShape(Rectangle())
             }
             .accessibilityHint(model.arabic ? "يفتح المشغّل" : "Opens the player")
+            .accessibilityIdentifier("now-bar")
             Button { model.tell("toggle") } label: {
                 Image(systemName: now.playing ? "pause.fill" : "play.fill")
                     .contentTransition(.symbolEffect(.replace))
