@@ -638,10 +638,17 @@ const parts = {
     ok('with no network it does not go to another surah', off.surah === a.surah, `${a.surah} -> ${off.surah}`)
     await shot('away')
     sh('svc wifi enable; svc data enable')
+    await wait(8000)
     let on = await now()
-    for (let i = 0; i < 90 && !(on.at > from.at + 15); i++) await wait(1000), (on = await now())
+    // Chrome gives the stream up after some seconds, and the app says to tap play once connected.
+    if (on.paused) {
+      ok('it said what to do', /tap play/.test(await page.evaluate(() => document.body.innerText)))
+      await tap(page.locator('.sh-mini-btn[aria-label="Play"]'))
+    }
+    for (let i = 0; i < 90 && !(on.at > from.at + 5 && !on.paused); i++) await wait(1000), (on = await now())
     await shot('back')
-    ok('the network back, the same surah goes on', on.surah === a.surah && on.at > from.at + 15 && on.at < from.at + 200, JSON.stringify(on))
+    ok('the network back, the same surah goes on from there', on.surah === a.surah && !on.paused && on.at > from.at + 5 && on.at < from.at + 60, JSON.stringify(on))
+    ok('and the message is gone', !/You are offline/.test(await page.evaluate(() => document.body.innerText)))
   },
   async screens() {
     await open()
