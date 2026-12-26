@@ -225,6 +225,12 @@ export const glassWhenDrawn = (fade = 0) => {
   setTimeout(go, 1500)
 }
 
+/** The reader stands: its bars at once, whatever was being waited for. Held until its page had been drawn, the tab bar lay over it meanwhile. */
+export const glassOfReader = () => {
+  held = false
+  glassNow()
+}
+
 /** The glass as the page has it this moment, for a change of screen: the timer below may come late. */
 export const glassNow = () => {
   if (isNativeShell() && window.MushafNative?.glass) look()

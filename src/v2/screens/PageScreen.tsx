@@ -2,7 +2,7 @@ import { lastAtOrBefore, seekFor } from '../follow'
 import { noteMode } from '../ReciteModes'
 import { HifzBeta } from '../Notes'
 import { LOOK_AROUND } from '../Cursor'
-import { glassNow } from '../../native/glass'
+import { glassNow, glassOfReader } from '../../native/glass'
 import { Icon, RdGlass, TopPill, type Where } from '../reader/Bars'
 import { Card } from '../reader/Card'
 import { Picker } from '../reader/Picker'
@@ -991,6 +991,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   // Laid before the slide in is pictured: later, Home's ground showed below the page for a moment.
   useLayoutEffect(() => tintEdge(edge), [edge])
   useLayoutEffect(() => () => tintEdge(null), [])
+  // After the tab bar has been asked away (Shell.tsx, publishChrome): the bars come out of it.
+  useLayoutEffect(() => queueMicrotask(glassOfReader), [])
   const bookmarkOn = marked.some((b) => b.page === page)
   // Double-tap a word to see it large: the word's own text from the layout, never retyped.
   const lastTap = useRef<{ k: string; t: number } | null>(null)
