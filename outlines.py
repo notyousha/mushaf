@@ -19,7 +19,7 @@ def pts(ch):
         elif op=='closePath': C.append(c)
     return C,gs[cm[ord(ch)]].width
 area=lambda c:sum(c[i][0]*c[(i+1)%len(c)][1]-c[(i+1)%len(c)][0]*c[i][1] for i in range(len(c)))/2
-for word in ('$0','1447'):
+for word in ('$0','1447','114'):
     x=0;L=[]
     for ch in word:
         C,w=pts(ch);big=max(C,key=lambda c:abs(area(c)));sg=area(big)>0

@@ -1,0 +1,7 @@
+# Where this work stands (25-26 Dec 2026, night). The owner is asleep: ask nothing, check everything, nothing gets posted.
+Deliver to ~/Downloads/Al-Mauiza Instagram. 14 posts + glass logo reel already there and final.
+1. Swipe slides: covers 10, 00, 21, 20 stay as they are; each gets 4 new connected slides (set C in ig.py). All different features. Last slide has www.almauiza.app in a Liquid Glass pill. b4 (last burgundy slide) and the ends of both reels get it too; every caption ends with it.
+   Domain bought 26 Dec 2026, was still a parking page with no HTTPS: tell the owner to open the site before posting.
+   Caption 6 said "Your voice stays on your phone": wrong for the iPhone welcome (Apple's speech service, one try). Reword.
+2. Radio reel (radio/): film.py draws 0-34.3 s, then the glass logo film and an end card. Voices proven by voice match: Jaber 1408, Ayyub 1410, Sudais 1414, Shuraim 1416; Ar-Rahman 1-9 whole. Final 1440x2560.
+   To do: drafts until right, sound.py, finals, join, check, READ ME, memory.
