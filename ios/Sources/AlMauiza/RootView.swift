@@ -128,6 +128,10 @@ private struct Tabs: UIViewControllerRepresentable {
             model.scrolled = { [weak self] in self?.watch() }
         }
 
+        #if DEBUG
+        private var told = ""
+        #endif
+
         private func watch() {
             guard model.now != nil, !model.chromeHidden, !model.covered else { return }
             until = CACurrentMediaTime() + 0.8
@@ -137,6 +141,18 @@ private struct Tabs: UIViewControllerRepresentable {
         }
 
         @objc private func look() {
+            #if DEBUG
+            if let bar = tabs?.tabBar {
+                let state = bar.subviews.map { v in
+                    let p = v.layer.presentation()
+                    return "\(type(of: v)) \(Int(v.frame.minX)),\(Int(v.frame.width))x\(Int(v.frame.height)) shown \(Int(p?.frame.minX ?? -1)),\(Int(p?.frame.width ?? -1)) a\(v.alpha) p\(p?.opacity ?? -1) h\(v.isHidden)"
+                }.joined(separator: " | ")
+                if state != told {
+                    told = state
+                    NSLog("SAY look %.0f %@", CACurrentMediaTime() * 1000, state)
+                }
+            }
+            #endif
             if let tabs { follow(tabs, gliding: true) }
             // Beside the one button it goes on looking: a tap on that button brings the tabs out with nothing scrolled.
             let small = model.now != nil && !model.chromeHidden && !model.covered && tabs.map { !$0.isTabBarHidden && (pill($0.tabBar)?.width ?? 999) < 120 } ?? false

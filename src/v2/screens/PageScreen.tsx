@@ -988,8 +988,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   const night = mode === 'hifz' && dim && paper !== 'black'
   // The strip behind the phone's clock continues the paper.
   const edge = night ? '#101114' : PAPERS.find((x) => x.id === paper)!.bg
-  useEffect(() => tintEdge(edge), [edge])
-  useEffect(() => () => tintEdge(null), [])
+  // Laid before the slide in is pictured: later, Home's ground showed below the page for a moment.
+  useLayoutEffect(() => tintEdge(edge), [edge])
+  useLayoutEffect(() => () => tintEdge(null), [])
   const bookmarkOn = marked.some((b) => b.page === page)
   // Double-tap a word to see it large: the word's own text from the layout, never retyped.
   const lastTap = useRef<{ k: string; t: number } | null>(null)

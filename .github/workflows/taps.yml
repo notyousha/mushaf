@@ -133,6 +133,7 @@ jobs:
           xcrun simctl io "$U" recordVideo --codec=h264 --force sim/shrink.mp4 >/dev/null 2>&1 & R=$!
           xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testFoundShrink 2>&1 | tee -a sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
           kill -INT $R; wait $R || true
+          xcrun simctl spawn "$U" log show --last 8m --style compact --predicate 'eventMessage BEGINSWITH "SAY look"' > sim/look.txt 2>&1 || true
           xcrun simctl io "$U" recordVideo --codec=h264 --force sim/often.mp4 >/dev/null 2>&1 & R=$!
           xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testFoundOften 2>&1 | tee -a sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
           kill -INT $R; wait $R || true
