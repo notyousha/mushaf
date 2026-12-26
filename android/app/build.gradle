@@ -23,7 +23,7 @@ plugins {
 def twaManifest = [
     applicationId: 'com.almauiza.quran',
     hostName: 'notyousha.github.io', // The domain being opened in the TWA.
-    launchUrl: '/mushaf/?android=2', // The start path for the TWA. Must be relative to the domain.
+    launchUrl: '/mushaf-preview/?android=2', // The start path for the TWA. Must be relative to the domain.
     name: 'Al Mau\\\'iza · الموعظة', // The application name.
     launcherName: 'Al Mau\\\'iza', // The name shown on the Android Launcher.
     themeColor: '#F6F0E6', // The color used for the status bar.
@@ -40,10 +40,10 @@ def twaManifest = [
     // - url: Absolute path of the URL to launch the app with (e.g '/create').
     // - icon: Name of the resource in the drawable folder to use as an icon.
     shortcuts: [
-        [name: 'Read', short_name: 'Read', url: 'https://notyousha.github.io/mushaf/?android=2#/2/mushaf', icon: 'ic_book'],
-        [name: 'Recite', short_name: 'Recite', url: 'https://notyousha.github.io/mushaf/?android=2#/2/recite', icon: 'ic_mic'],
-        [name: 'Hifz', short_name: 'Hifz', url: 'https://notyousha.github.io/mushaf/?android=2#/2/hifz', icon: 'ic_mind'],
-        [name: 'Listen', short_name: 'Listen', url: 'https://notyousha.github.io/mushaf/?android=2#/2/library', icon: 'ic_listen'],
+        [name: 'Read', short_name: 'Read', url: 'https://notyousha.github.io/mushaf-preview/?android=2#/2/mushaf', icon: 'ic_book'],
+        [name: 'Recite', short_name: 'Recite', url: 'https://notyousha.github.io/mushaf-preview/?android=2#/2/recite', icon: 'ic_mic'],
+        [name: 'Hifz', short_name: 'Hifz', url: 'https://notyousha.github.io/mushaf-preview/?android=2#/2/hifz', icon: 'ic_mind'],
+        [name: 'Listen', short_name: 'Listen', url: 'https://notyousha.github.io/mushaf-preview/?android=2#/2/library', icon: 'ic_listen'],
     ],
     // The duration of fade out animation in milliseconds to be played when removing splash screen.
     splashScreenFadeOutDuration: 300,
@@ -83,8 +83,8 @@ android {
         applicationId "com.almauiza.quran"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 26122401
-        versionName "2.0.0"
+        versionCode 26122400
+        versionName "2.0.0-test"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name
@@ -102,12 +102,12 @@ android {
             // The URL the Web Manifest for the Progressive Web App that the TWA points to. This
             // is used by Chrome OS and Meta Quest to open the Web version of the PWA instead of
             // the TWA, as it will probably give a better user experience for non-mobile devices.
-            resValue "string", "webManifestUrl", 'https://notyousha.github.io/mushaf/manifest.webmanifest'
+            resValue "string", "webManifestUrl", 'https://notyousha.github.io/mushaf-preview/manifest.webmanifest'
         
 
         
             // This is used by Meta Quest.
-            resValue "string", "fullScopeUrl", 'https://notyousha.github.io/mushaf/'
+            resValue "string", "fullScopeUrl", 'https://notyousha.github.io/mushaf-preview/'
         
 
         

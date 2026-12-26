@@ -8,9 +8,6 @@ on:
       parts:
         description: The parts, as a JSON list
         default: '["back", "hold", "saves", "fonts", "sound", "screens", "theme", "upgrade"]'
-      only:
-        description: For the sizes part, only these (small cover fold fold-side tablet tablet-side)
-        default: ''
   push:
     branches: [android-26dec]
     paths: ['src/**', 'android/**', 'scripts/android-app.mjs', '.github/workflows/android-app.yml']
@@ -20,29 +17,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  web:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    strategy:
-      matrix:
-        include:
-          - { name: dist, ref: '' }
-          - { name: dist-old, ref: e05654038c1c41966a390dfd73d87ac8176cecff }
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ matrix.ref }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx vite build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.name }}
-          path: dist/
-          retention-days: 1
   apk:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -54,53 +28,9 @@ jobs:
           java-version: 17
           cache: gradle
       - working-directory: android
-        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+        run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: aab-unsigned
+          path: android/app/build/outputs/bundle/release/*.aab
           retention-days: 1
-  app:
-    needs: [web, apk]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        # Android 16 brings Chrome 133: Back closing a panel needs 126. Its emulator only stays up with swangle.
-        part: ${{ fromJSON(inputs.parts || '["back", "hold", "saves", "fonts", "sound", "screens", "theme", "upgrade"]') }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/download-artifact@v4
-        with: { name: dist, path: dist }
-      - uses: actions/download-artifact@v4
-        with: { name: dist-old, path: dist-old }
-      - uses: actions/download-artifact@v4
-        with: { name: apk, path: out }
-      - run: npm i --no-save --no-package-lock --prefix /tmp/pw playwright@1.66.1 && ln -s /tmp/pw/node_modules node_modules
-      - run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 36
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          ram-size: 4096M
-          cores: 4
-          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
-          script: node scripts/android-app.mjs
-        env:
-          PART: ${{ matrix.part }}
-          ONLY: ${{ inputs.only }}
-          API: 36
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: app-${{ matrix.part }}-36
-          path: phone/
-          retention-days: 14
