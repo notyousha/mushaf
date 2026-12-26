@@ -133,12 +133,14 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
     const stop = all.map((p) => p.animate([{ translate: `${from}px 0` }, { translate: `${to}px 0` }], { duration: ms, easing: GLIDE, fill: 'forwards' }))
     let over = false
     const done = () => {
-      if (over) return
+      if (over || run.current?.stop !== stop) return
       over = true
       then()
     }
     run.current = { stop, done }
     stop[0].onfinish = done
+    // Its end may never be told: the page it ran on can be gone by then.
+    setTimeout(done, ms + 200)
   }
   /** Whether there is a page drawn on that side to bring in. */
   const has = (d: number) => !!root.current?.querySelector(`:scope > [data-side="${d}"]`)
@@ -176,7 +178,23 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
       if (!e.isPrimary) return
       // The end of the last touch never came: its page goes back to its place.
       if (drag.current?.on) this.cancel()
-      drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, from: 0, carry: 0, dx: 0, seen: [] }
+      const s = (drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, from: 0, carry: 0, dx: 0, seen: [] })
+      // Swiped fast, the page the finger came down on is taken away under it, and the iPhone then tells only that page that the
+      // finger has gone: this one stood still part of the way (owner, 26 December). So it is asked too, as in pinch.ts.
+      const on = e.pointerType === 'mouse' ? null : (e.target as Element | null)
+      const gone = (t: Event) => {
+        const { touches, changedTouches } = t as TouchEvent
+        if (touches.length) return
+        for (const k of ['touchend', 'touchcancel']) on?.removeEventListener(k, gone)
+        // After the pointer's own end, which knows best.
+        setTimeout(() => {
+          if (drag.current !== s) return
+          if (t.type === 'touchend' && changedTouches[0]) this.up({ pointerId: s.id, clientX: changedTouches[0].clientX, timeStamp: t.timeStamp })
+          else this.cancel()
+          drag.current = null
+        }, 60)
+      }
+      for (const k of ['touchend', 'touchcancel']) on?.addEventListener?.(k, gone)
     },
     move(e: RPE) {
       const s = drag.current
@@ -204,7 +222,7 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
       move(ahead.current * wide() + s.dx)
     },
     /** True when the release has been dealt with here. */
-    up(e: RPE): boolean {
+    up(e: Pick<RPE, 'pointerId' | 'clientX' | 'timeStamp'>): boolean {
       const s = drag.current
       if (s && s.id !== e.pointerId) return s.on
       drag.current = null

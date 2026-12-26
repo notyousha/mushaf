@@ -18,6 +18,8 @@ function Book() {
   )
 }
 const at = (id: number, x: number, t: number) => ({ isPrimary: id === 1, pointerId: id, clientX: x, clientY: 300, timeStamp: t }) as never
+const leaves = (el: Element, type: string, x: number) =>
+  el.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { touches: [], changedTouches: [{ clientX: x }] }))
 const page = () => root.current!.querySelector<HTMLElement>('[data-n="293"]')!.style.translate
 
 describe('a page never stays part of the way through a turn', () => {
@@ -53,6 +55,39 @@ describe('a page never stays part of the way through a turn', () => {
     paging.down(at(2, 300, 410))
     paging.cancel(true)
     expect(page()).toBe('')
+  })
+  it('when the page under the finger is taken away, and only that page hears the finger go', () => {
+    vi.useFakeTimers()
+    paging.up(at(1, 160, 700))
+    const under = document.createElement('i')
+    paging.down({ ...(at(1, 100, 900) as object), target: under } as never)
+    paging.move(at(1, 120, 1100))
+    paging.move(at(1, 141, 1300))
+    expect(page()).toBe('21px 0')
+    leaves(under, 'touchend', 141)
+    vi.runAllTimers()
+    expect(page()).toBe('')
+    vi.useRealTimers()
+  })
+  it('and not before the last finger has gone, nor twice', () => {
+    vi.useFakeTimers()
+    paging.up(at(1, 160, 700))
+    const under = document.createElement('i')
+    paging.down({ ...(at(1, 100, 900) as object), target: under } as never)
+    paging.move(at(1, 120, 1100))
+    under.dispatchEvent(Object.assign(new Event('touchend'), { touches: [{}], changedTouches: [{ clientX: 1 }] }))
+    vi.runAllTimers()
+    paging.move(at(1, 141, 1300))
+    expect(page()).toBe('21px 0')
+    paging.up(at(1, 141, 1500))
+    paging.down(at(1, 100, 1510))
+    paging.move(at(1, 120, 1700))
+    paging.move(at(1, 150, 1900))
+    leaves(under, 'touchend', 141)
+    vi.runAllTimers()
+    // The next swipe is its own finger's.
+    expect(page()).toBe('30px 0')
+    vi.useRealTimers()
   })
   it('when the end of the last touch was never told', () => {
     paging.down(at(1, 200, 900))
