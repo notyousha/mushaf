@@ -199,6 +199,8 @@ const parts = {
       await wait(900)
       await shot(`${name}-open`)
       await back()
+      // Without a graphics chip the panel takes its time to slide away.
+      for (let i = 0; i < 16 && inFront() && (await page.locator(box).count()); i++) await wait(500)
       const now = inFront() ? await hash() : 'left the app'
       const left = inFront() ? await page.locator(box).count() : -1
       await shot(`${name}-back`)
@@ -411,7 +413,8 @@ const parts = {
     const look = async (when, pages) => {
       for (const at of pages) {
         await go(at, 5000)
-        const d = await drawn()
+        let d = await drawn()
+        for (let i = 0; i < 20 && d.words <= 20; i++) await wait(500), (d = await drawn())
         await shot(`${when}-${at.slice(4).replace(/\W+/g, '-') || 'home'}`)
         ok(`${when} ${at}`, d.words > 20 && !d.missing.length, JSON.stringify(d))
       }
