@@ -98,7 +98,7 @@ async function take() {
     }
     if (i > 40) throw new Error('the app never opened its page')
   }
-  page.setDefaultTimeout(8000)
+  page.setDefaultTimeout(40_000)
   // The browser's own pop-up, which is headed by the site's address.
   page.on('dialog', (d) => (ok('no browser pop-up', false, d.message()), void d.dismiss()))
   page.on('pageerror', (e) => errs.push(`${page.url().split('#')[1]}: ${String(e).split('\n')[0].slice(0, 200)}`))
@@ -108,24 +108,22 @@ async function take() {
 let lie = null
 const lies = async () => {
   if (lie) return lie
-  const landed = page.evaluate(
-    () =>
-      new Promise((r) => {
-        const kinds = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click']
-        const eat = (e) => {
-          e.stopImmediatePropagation()
-          if (e.cancelable) e.preventDefault()
-          if (e.type === 'pointerdown') r({ x: e.clientX, y: e.clientY, dpr: devicePixelRatio })
-        }
-        kinds.forEach((k) => addEventListener(k, eat, { capture: true, passive: false }))
-        setTimeout(() => (kinds.forEach((k) => removeEventListener(k, eat, true)), r(null)), 4000)
-      }),
-  )
-  await wait(300)
+  // This phone has no graphics chip: a touch can take seconds to arrive, so it is waited for and the page set free after it.
+  await page.evaluate(() => {
+    const kinds = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click']
+    window.__at = null
+    const eat = (e) => {
+      e.stopImmediatePropagation()
+      if (e.cancelable) e.preventDefault()
+      if (e.type === 'pointerdown') window.__at = { x: e.clientX, y: e.clientY, dpr: devicePixelRatio }
+    }
+    kinds.forEach((k) => addEventListener(k, eat, { capture: true, passive: false }))
+    window.__free = () => kinds.forEach((k) => removeEventListener(k, eat, true))
+  })
   sh('input tap 540 1300')
-  const at = await landed
-  if (!at) throw new Error('a touch did not reach the page')
-  await wait(4000)
+  await page.waitForFunction(() => window.__at)
+  await wait(1500)
+  const at = await page.evaluate(() => (window.__free(), window.__at))
   return (lie = { x0: Math.round(540 - at.x * at.dpr), y0: Math.round(1300 - at.y * at.dpr), dpr: at.dpr })
 }
 /** Every window on the phone: a menu or a pop-up of the browser's is one more. */
