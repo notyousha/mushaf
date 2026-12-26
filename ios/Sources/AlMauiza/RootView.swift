@@ -125,6 +125,7 @@ private struct Tabs: UIViewControllerRepresentable {
         init(_ model: WebModel) {
             self.model = model
             super.init()
+            model.barLeaves = { [weak self] in self.map { me in me.tabs.map { me.show(in: $0) } } }
             model.scrolled = { [weak self] in self?.watch() }
         }
 

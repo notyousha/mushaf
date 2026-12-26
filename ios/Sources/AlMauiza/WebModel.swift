@@ -29,6 +29,8 @@ final class WebModel: NSObject, ObservableObject {
     var nowFrame: CGRect?
     /// The page moved: the tab bar may be drawing in, or out again.
     var scrolled: () -> Void = {}
+    /// The tab bar is asked away: heard at once, or the reader's bars, told in the same breath, came before it had made way.
+    var barLeaves: () -> Void = {}
     /// Scrolled down under a recitation: the tab bar draws in to one button, with the recitation beside it.
     @Published var tight = false
     /// The reader's own choice; none is the phone's.
@@ -247,6 +249,7 @@ extension WebModel: WKScriptMessageHandler {
             arabic = obj["payload"] as? String == "ar"
         case "chrome":
             chromeHidden = obj["payload"] as? Bool ?? false
+            if chromeHidden { barLeaves() }
         case "covered":
             covered = obj["payload"] as? Bool ?? false
         case "haptic":
