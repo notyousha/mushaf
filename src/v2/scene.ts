@@ -268,6 +268,8 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
   // The room the mark has on a phone: under the header, over the words.
   const roof = 116
   const sill = () => h - (opts.foot ?? 0) + 8
+  /** The picture beside the words. On a screen under 900 it lay behind them, an open folding phone on its side; a screen too short to stack them keeps it. */
+  const beside = () => opts.place === 'hero' && w / h > 1.05 && (innerWidth >= 900 || innerHeight < 520)
   /** How far the eye stands. The mark needs 4.3 units between the header and the words, so on a short phone it steps back. */
   const stand = (n: Place, wide: boolean) => {
     const { d } = LOOK[n]
@@ -373,7 +375,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     }
 
     const aspect = w / h
-    const wide = opts.place === 'hero' && aspect > 1.05
+    const wide = beside()
     const dir = document.documentElement.dir === 'rtl' ? -1 : 1
     const e = morph < 0.5 ? 4 * morph ** 3 : 1 - (-2 * morph + 2) ** 3 / 2
     const a = LOOK[from]
@@ -610,7 +612,7 @@ export function mountScene(host: HTMLElement, opts: SceneOptions): Scene | null 
     },
     mark: () => {
       if (!w || !h) return null
-      const wide = opts.place === 'hero' && w / h > 1.05
+      const wide = beside()
       const { up, one } = markAt(wide)
       const side = wide ? LOOK.mz.sx * (document.documentElement.dir === 'rtl' ? -1 : 1) : 0
       return { x: w * (0.5 + side / 2), y: h * (0.5 - rise('mz', wide) / 2) - up, k: SIZE * one }

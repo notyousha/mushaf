@@ -35,7 +35,9 @@ await Promise.all(['key', 'finger'].map(async (by) => {
   await go('#/2/player', 3000)
   // Al-Baqarah, a little past its middle, as in the owner's film.
   await page.evaluate(() => [...document.querySelectorAll('.pl-controls button')].at(-1)?.click())
-  await wait(4000)
+  // The slider is Al-Baqarah's once it is hours long; a slow host takes longer than four seconds.
+  await page.waitForFunction(() => Number(document.querySelector('.v2 input[type=range]')?.max) > 3000, null, { timeout: 60000 })
+  await wait(1000)
   await page.evaluate(() => {
     const bar = document.querySelector('.v2 input[type=range]')
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(bar, String(Number(bar.max) * 0.55))

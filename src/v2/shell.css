@@ -2967,8 +2967,9 @@ html .shell.shell .sh-main:is(:has(> .pl:not(.pl-empty)), :has(> .rd)) {
  * where the screen is short and wide, the closed Duo, the open Duo on its side, any phone on its side,
  * the tab bar moves to the side to give the height to the content. It stays on the left in Arabic too,
  * aligned with the hardware. The open Duo upright and ordinary phones keep the bar at the bottom.
+ * From 13/20: the closed Duo is 0.69; an old Android phone of 16:9, its own bars taken off, is 0.62 to 0.64 and stays ordinary.
  */
-@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
+@media (pointer: coarse) and (min-aspect-ratio: 13/20) and (max-height: 720px) {
   .v2.shell {
     --rail: calc(env(safe-area-inset-left) + 88px);
     padding-inline-start: var(--rail);
@@ -4148,7 +4149,7 @@ html[data-v2-theme='light'] .v2 .pl {
 .sh-round {
   display: none;
 }
-@media (max-width: 640px) and (max-aspect-ratio: 3/5) {
+@media (max-width: 640px) and (max-aspect-ratio: 13/20) {
   .sh-round {
     display: block;
     position: fixed;
@@ -4319,7 +4320,7 @@ html[dir='rtl'] :is(.fd-hero-ar, .fd-person .sh-item-ar) {
 html[dir='rtl'] .rd-switch[data-on]::after {
   translate: -20px 0;
 }
-@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
+@media (pointer: coarse) and (min-aspect-ratio: 13/20) and (max-height: 720px) {
   html[dir='rtl'] .sh-dock.away {
     transform: translateX(calc(100% + 28px + env(safe-area-inset-right)));
   }
@@ -4361,7 +4362,7 @@ html.is-native .h-actions {
 }
 
 /* The bar is at the side: nothing at the foot of the screen to fade under. */
-@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
+@media (pointer: coarse) and (min-aspect-ratio: 13/20) and (max-height: 720px) {
   .shell.docked:not(.has-mini)::after {
     height: calc(env(safe-area-inset-bottom) + 16px);
     -webkit-backdrop-filter: none;

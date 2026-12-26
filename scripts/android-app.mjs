@@ -1,6 +1,6 @@
 // The Play app itself on an emulator, opening this branch's own build (.github/workflows/android-app.yml).
 // Chrome is told that notyousha.github.io is this machine, so the app, its address and its full screen are the real ones.
-// PART: back | hold | saves | fonts | screens | theme | buzz | widget | cut | sound | upgrade.
+// PART: back | hold | saves | fonts | screens | theme | buzz | widget | cut | sizes | press | sound | upgrade.
 import { execFileSync, execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:https'
@@ -649,6 +649,110 @@ const parts = {
     await shot('back')
     ok('the network back, the same surah goes on from there', on.surah === a.surah && !on.paused && on.at > from.at + 5 && on.at < from.at + 60, JSON.stringify(on))
     ok('and the message is gone', !/You are offline/.test(await page.evaluate(() => document.body.innerText)))
+  },
+  /** Small, folding and tablet screens, upright and on their side: nothing runs off the edge, and a picture of each. */
+  async sizes() {
+    const screens = ['#/2', '#/2/library', '#/2/library/makkah', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50', '#/2/player', '#/2/me', '#/2/settings', '#/2/search', '#/2/salah', '#/2/surah/67']
+    // Width, height, density, and whether it is also turned: phones are held upright by the app itself.
+    const sizes = { small: [720, 1280, 320], cover: [904, 2316, 420], fold: [1812, 2176, 420], 'fold-side': [2176, 1812, 420], tablet: [1600, 2560, 320], 'tablet-side': [2560, 1600, 320] }
+    for (const [name, [w, h, d]] of Object.entries(sizes).filter(([n]) => !process.env.ONLY || process.env.ONLY.split(' ').includes(n))) {
+      sh(`wm size ${w}x${h}; wm density ${d}`)
+      await wait(5000)
+      await open()
+      await wait(5000)
+      if (await page.evaluate(() => !localStorage.getItem('mushaf:v2-welcome'))) await settle()
+      console.log('APP', name, await page.evaluate(() => `${innerWidth} x ${innerHeight}`))
+      for (const at of screens) {
+        await go(at, 2500)
+        await shot(`${name}-${at.slice(4).replace(/\W+/g, '-') || 'home'}`)
+        const r = await page.evaluate(() => {
+          const off = [...document.querySelectorAll('.v2 button, .v2 a, .v2 input')].filter((e) => {
+            const b = e.getBoundingClientRect()
+            if (!b.width || !b.height || b.bottom < 0 || b.top > innerHeight || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false
+            // A strip that scrolls sideways may hold more than fits.
+            for (let p = e.parentElement; p; p = p.parentElement) if (p.scrollWidth > p.clientWidth + 1 && /auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)) return false
+            return b.left < -1 || b.right > innerWidth + 1
+          })
+          // A word that runs out of its own button, measured as drawn.
+          const cut = [...document.querySelectorAll('.v2 button')].filter((e) => {
+            const b = e.getBoundingClientRect()
+            if (!b.width || !e.innerText.trim() || getComputedStyle(e).textOverflow === 'ellipsis' || e.querySelector('*')?.scrollWidth > b.width) return false
+            const r = document.createRange()
+            r.selectNodeContents(e)
+            return [...e.childNodes].some((n) => n.nodeType === 3 && (r.selectNode(n), r.getBoundingClientRect().width > b.width - 2))
+          })
+          return { cut: cut.slice(0, 4).map((e) => e.innerText.slice(0, 30)), bar: ((q) => q && q.height > q.width ? 'side' : 'bottom')(document.querySelector('.v2 [role=tablist][aria-label="Sections"]')?.getBoundingClientRect()), over: document.documentElement.scrollWidth - innerWidth, text: document.body.innerText.length, off: off.slice(0, 4).map((e) => e.getAttribute('aria-label') ?? e.textContent.slice(0, 30)) }
+        })
+        ok(`${name} ${at}`, r.over <= 1 && r.text > 20 && !r.off.length && !r.cut.length, JSON.stringify(r))
+        if (name === 'small' && at === '#/2/settings') ok('a small phone keeps its bar at the bottom', r.bar === 'bottom', r.bar)
+      }
+      if (/side/.test(name)) ok(`${name}: the app fills the turned screen`, await page.evaluate(() => innerWidth > innerHeight), await page.evaluate(() => `${innerWidth} x ${innerHeight}`))
+    }
+    sh('wm size reset; wm density reset')
+  },
+  /** Every button and link on every page, pressed once from a fresh start: no error, no empty page, never out of the app. */
+  async press() {
+    await open()
+    await wait(5000)
+    await settle()
+    const screens = ['#/2', '#/2/library', '#/2/library/makkah', '#/2/haramain/makkah', '#/2/person/sudais', '#/2/mushaf', '#/2/mushaf/50', '#/2/recite', '#/2/recite/50', '#/2/hifz', '#/2/hifz/50', '#/2/player', '#/2/me', '#/2/settings', '#/2/search', '#/2/salah', '#/2/surah/67', '#/2/mistakes', '#/2/ramadan']
+    // Rows of one kind are one button many times over: the first two of each stand for them all.
+    const find = () =>
+      page.evaluate(() => {
+        const kinds = {}
+        return (window.__all = [...document.querySelectorAll('.v2 button, .v2 a[href], .v2 [role=switch], .v2 [role=tab], .v2 summary')].filter((e) => {
+          if (e.disabled || !e.getClientRects().length) return false
+          const k = `${e.tagName}.${e.className}|${e.closest('li, [role=list], nav, section')?.className}`
+          return (kinds[k] = (kinds[k] ?? 0) + 1) <= 2
+        })).map((e) => (e.getAttribute('aria-label') ?? e.textContent).trim().replace(/\s+/g, ' ').slice(0, 40))
+      })
+    const half = process.env.HALF
+    let n = 0
+    for (const at of screens.filter((_, i) => !half || i % 2 === +half)) {
+      await go('#/2/me', 900)
+      await go(at, 2200)
+      const names = await find()
+      const quiet = []
+      for (let i = 0; i < names.length; i++) {
+        try {
+          await go(at === '#/2/me' ? '#/2' : '#/2/me', 500)
+          await go(at, 1100)
+          const have = await find()
+          const j = have[i] === names[i] ? i : have.indexOf(names[i])
+          if (j < 0) continue
+          const errors = errs.length
+          const did = await page.evaluate(async (j) => {
+            let seen = 0
+            const eye = new MutationObserver((l) => (seen += l.length))
+            eye.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true })
+            const was = location.href
+            window.__all[j].click()
+            await new Promise((r) => setTimeout(r, 900))
+            eye.disconnect()
+            return { seen, moved: location.href !== was, text: document.body.innerText.length }
+          }, j)
+          n++
+          if (!did.seen && !did.moved) quiet.push(names[i])
+          if (did.text < 20 || errs.length > errors) ok(`${at}: ${names[i]}`, false, `${JSON.stringify(did)} ${errs.slice(errors).join(' ')}`)
+          await page.keyboard.press('Escape')
+        } catch (e) {
+          // A link that leaves for another page of the site takes this one with it; anything else is a fault.
+          await wait(1500)
+          const url = page.url()
+          const out = !url.startsWith(`${HOST}/mushaf/`)
+          ok(`${at}: ${names[i]}`, !out && /context was destroyed|navigation/i.test(String(e)), `${url} ${String(e).split('\n')[0].slice(0, 160)}`)
+          await open()
+          await wait(4000)
+        }
+        if (!inFront()) {
+          ok(`${at}: ${names[i]} stays in the app`, false, sh('dumpsys activity activities | grep -m1 ResumedActivity').trim())
+          await open()
+          await wait(4000)
+        }
+      }
+      console.log('APP', at, names.length, 'pressed', quiet.length ? `; nothing seen to change: ${quiet.join(' / ')}` : '')
+    }
+    ok('all were pressed', n > 60, String(n))
   },
   async screens() {
     await open()

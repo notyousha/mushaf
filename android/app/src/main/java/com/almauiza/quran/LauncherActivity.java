@@ -20,6 +20,15 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 
+import androidx.browser.customtabs.CustomTabsCallback;
+import androidx.browser.trusted.ScreenOrientation;
+import androidx.browser.trusted.TrustedWebActivityIntentBuilder;
+
+import com.google.androidbrowserhelper.trusted.SessionStore;
+import com.google.androidbrowserhelper.trusted.SharedPreferencesTokenStore;
+import com.google.androidbrowserhelper.trusted.TwaLauncher;
+import com.google.androidbrowserhelper.trusted.splashscreens.SplashScreenStrategy;
+
 
 
 public class LauncherActivity
@@ -35,11 +44,29 @@ public class LauncherActivity
         // Oreo and below. We only set the orientation on Oreo and above. This only affects the
         // splash screen and Chrome will still respect the orientation.
         // See https://github.com/GoogleChromeLabs/bubblewrap/issues/496 for details.
-        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.O && !wide()) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT);
         } else {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         }
+    }
+
+    /** A tablet or an open folding phone, by the measure Android itself uses. Asked as the app opens. */
+    private boolean wide() {
+        return getResources().getConfiguration().smallestScreenWidthDp >= 600;
+    }
+
+    /** Phones are held upright; a wide screen turns with its reader, where the app shows two pages. */
+    @Override
+    protected TwaLauncher createTwaLauncher() {
+        // The rest is as the library makes it.
+        if (!wide()) return super.createTwaLauncher();
+        return new TwaLauncher(this, null, SessionStore.makeSessionId(getTaskId()), new SharedPreferencesTokenStore(this)) {
+            @Override
+            public void launch(TrustedWebActivityIntentBuilder page, CustomTabsCallback told, SplashScreenStrategy splash, Runnable done, FallbackStrategy otherwise) {
+                super.launch(page.setScreenOrientation(ScreenOrientation.DEFAULT), told, splash, done, otherwise);
+            }
+        };
     }
 
     @Override
