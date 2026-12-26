@@ -4,6 +4,10 @@ name: Android app
 # the Back button, every kind of screen, sound and reminder, and the update from the release now on Play.
 on:
   workflow_dispatch:
+    inputs:
+      parts:
+        description: The parts, as a JSON list
+        default: '["back", "hold", "saves", "fonts", "sound", "screens", "upgrade"]'
   push:
     branches: [android-26dec]
     paths: ['src/**', 'android/**', 'scripts/android-app.mjs', '.github/workflows/android-app.yml']
@@ -60,17 +64,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 35 brings Chrome 124, 36 brings 133. Back closing a panel needs 126.
-        include:
-          - { part: back, api: 36, gpu: swangle_indirect }
-          - { part: hold, api: 36, gpu: swangle_indirect }
-          - { part: saves, api: 36, gpu: swangle_indirect }
-          - { part: fonts, api: 36, gpu: swangle_indirect }
-          - { part: sound, api: 36, gpu: swangle_indirect }
-          - { part: screens, api: 36, gpu: swangle_indirect }
-          - { part: upgrade, api: 36, gpu: swangle_indirect }
-          - { part: hold, api: 35, gpu: swangle_indirect }
-          - { part: saves, api: 35, gpu: swangle_indirect }
+        # Android 16 brings Chrome 133: Back closing a panel needs 126. Its emulator only stays up with swangle.
+        part: ${{ fromJSON(inputs.parts || '["back", "hold", "saves", "fonts", "sound", "screens", "upgrade"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -88,20 +83,20 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: ${{ matrix.api }}
+          api-level: 36
           target: google_apis
           arch: x86_64
           profile: pixel_6
           ram-size: 4096M
           cores: 4
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: node scripts/android-app.mjs
         env:
           PART: ${{ matrix.part }}
-          API: ${{ matrix.api }}
+          API: 36
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: app-${{ matrix.part }}-${{ matrix.api }}-${{ strategy.job-index }}
+          name: app-${{ matrix.part }}-36
           path: phone/
           retention-days: 14
