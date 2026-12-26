@@ -470,7 +470,12 @@ function ShellInner() {
     })
     // A skip shows at once, not when its sound has come.
     for (const k of ['seeking', 'seeked']) el.addEventListener(k, () => setPlayTime(el.currentTime, el.duration))
+    // The recording before is gone: until the next says how long it is, a drag on the old one's slider set a wrong place in the new
+    // one. The place itself stays: a stream picked up again must not send the Mushaf to the surah's first page.
+    el.addEventListener('emptied', () => setPlayTime(place.current, 0))
     el.addEventListener('timeupdate', () => {
+      // Loading again, the element says 0 before it has anything: that would be kept as the reader's place.
+      if (!el.readyState) return
       setPlayTime(el.currentTime, el.duration)
       if (current.current && e.isReady(current.current.reciter.id, current.current.view.surah)) place.current = el.currentTime
       if (!el.paused) note(false)
@@ -643,7 +648,10 @@ function ShellInner() {
     const to = d < 0 ? player.near.next : player.near.prev
     if (to && now) void play(now.reciter, to.surah)
   })
-  const clock = useCallback(() => engine.current?.el.currentTime ?? 0, [])
+  const clock = useCallback(() => {
+    const el = engine.current?.el
+    return el?.readyState ? el.currentTime : place.current
+  }, [])
 
   // Stable between ticks and turns, so the memoised screens below truly rest while a recording plays.
   const player: Player = useMemo(() => ({
