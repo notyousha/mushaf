@@ -32,9 +32,17 @@ const server = createServer({ key: readFileSync('key.pem'), cert: readFileSync('
 })
 await new Promise((r) => server.listen(4443, r))
 
-adb('root')
-await wait(2000)
-adb('wait-for-device')
+// The phone's side restarts here, and the answer is sometimes cut off with it.
+for (let i = 0; i < 5; i++) {
+  try {
+    adb('root')
+  } catch {
+    // Asked again.
+  }
+  await wait(3000)
+  adb('wait-for-device')
+  if (sh('id -u').trim() === '0') break
+}
 adb('reverse', 'tcp:4443', 'tcp:4443')
 sh(`echo '_ --disable-fre --no-first-run --no-default-browser-check --ignore-certificate-errors --autoplay-policy=no-user-gesture-required --host-resolver-rules="MAP notyousha.github.io:443 127.0.0.1:4443" --disable-digital-asset-link-verification-for-url="${HOST}"' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`)
 sh('am set-debug-app --persistent com.android.chrome')
