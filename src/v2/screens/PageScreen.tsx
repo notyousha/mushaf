@@ -646,7 +646,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       // Turned with the finger, the app's own page is in its place already.
       entering.current = pageEl.current?.hasAttribute('data-turning') ? 0 : d
     }
-    location.hash = `#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`
+    // In place of the last page: Android's Back leaves the Mushaf, however many pages were turned.
+    replaceHash(`#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`)
     if (mode === 'read' && followKey && player.playing) detach()
   }
   const swipe = useRef<{ x: number; y: number } | null>(null)

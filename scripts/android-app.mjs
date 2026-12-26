@@ -24,6 +24,7 @@ const ok = (what, yes, more = '') => {
 
 let root = PART === 'upgrade' ? 'dist-old' : 'dist'
 execSync('openssl req -x509 -newkey rsa:2048 -nodes -days 3 -keyout key.pem -out cert.pem -subj /CN=notyousha.github.io 2>/dev/null')
+const spki = execSync('openssl x509 -in cert.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64').toString().trim()
 const server = createServer({ key: readFileSync('key.pem'), cert: readFileSync('cert.pem') }, (req, res) => {
   const path = decodeURIComponent(new URL(req.url, HOST).pathname)
   const p = path.startsWith('/mushaf/') ? join(root, path.slice(8) || 'index.html') : ''
@@ -44,7 +45,7 @@ for (let i = 0; i < 5; i++) {
   if (sh('id -u').trim() === '0') break
 }
 adb('reverse', 'tcp:4443', 'tcp:4443')
-sh(`echo '_ --disable-fre --no-first-run --no-default-browser-check --ignore-certificate-errors --autoplay-policy=no-user-gesture-required --host-resolver-rules="MAP notyousha.github.io:443 127.0.0.1:4443" --disable-digital-asset-link-verification-for-url="${HOST}"' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`)
+sh(`echo '_ --disable-fre --no-first-run --no-default-browser-check --user-data-dir=/x --ignore-certificate-errors-spki-list=${spki} --disable-features=Vulkan --autoplay-policy=no-user-gesture-required --host-resolver-rules="MAP notyousha.github.io:443 127.0.0.1:4443" --disable-digital-asset-link-verification-for-url="${HOST}"' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`)
 sh('am set-debug-app --persistent com.android.chrome')
 adb('install', '-r', execSync("find out -name '*debug*.apk' | head -1").toString().trim())
 sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS || true`)
@@ -80,6 +81,22 @@ async function take() {
   page.on('pageerror', (e) => errs.push(`${page.url().split('#')[1]}: ${String(e).split('\n')[0].slice(0, 200)}`))
   await page.waitForLoadState('domcontentloaded')
 }
+/** Where the page lies on the glass, in the phone's own pixels. */
+const dump = () => sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml')
+const lies = async () => {
+  const b = /class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/.exec(dump())
+  if (!b) throw new Error('the page is not on the screen')
+  return { x0: Number(b[1]), y0: Number(b[2]), dpr: await page.evaluate(() => devicePixelRatio) }
+}
+/** A finger on the glass, not an event sent to the page. */
+async function tap(at) {
+  await at.waitFor()
+  await at.scrollIntoViewIfNeeded()
+  await wait(400)
+  const b = await at.boundingBox()
+  const { x0, y0, dpr } = await lies()
+  sh(`input tap ${Math.round(x0 + (b.x + b.width / 2) * dpr)} ${Math.round(y0 + (b.y + b.height / 2) * dpr)}`)
+}
 const go = async (hash, ms = 2500) => {
   await page.evaluate((h) => void (location.hash = h), hash)
   await wait(ms)
@@ -102,7 +119,8 @@ const parts = {
     await wait(6000)
     shot('first')
     console.log('APP opens at', page.url())
-    ok('full screen, no address bar', await page.evaluate(() => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches))
+    const seen = dump()
+    ok('full screen, no address bar', !/text="[^"]*github\.io|url_bar|id\/toolbar"/.test(seen), /resource-id="[^"]*(url_bar|toolbar)[^"]*"/.exec(seen)?.[0] ?? '')
     await settle()
     const panels = [
       ['#/2/mushaf/50', 'Reading settings', '.rd-card2'],
@@ -110,12 +128,20 @@ const parts = {
       ['#/2/player', 'Surahs and what plays next', '.sh-sheet'],
       ['#/2/player', 'Hear this surah from another imam', '.sh-sheet'],
     ]
+    let heard = false
     for (const [at, label, box] of panels) {
+      // The player has nothing to show until something plays.
+      if (at === '#/2/player' && !heard) {
+        await go('#/2/person/sudais', 4000)
+        await tap(page.locator('.sh-list li button:not(.sv-one)').last())
+        await wait(4000)
+        heard = true
+      }
       if ((await hash()) !== '#/2') await go('#/2')
       await go(at)
       const name = `${at.slice(4).replace('/', '-')}-${label.split(' ')[0]}`
       try {
-        await page.locator(`button[aria-label="${label}"]:visible`).first().tap()
+        await tap(page.locator(`button[aria-label="${label}"]:visible`).first())
         await page.locator(box).first().waitFor()
       } catch (e) {
         shot(name)
@@ -139,24 +165,21 @@ const parts = {
     console.log('APP viewport', JSON.stringify(w), 'screen', px)
     for (let i = 0; i < 2; i++) {
       sh(`input swipe ${Math.round(px * 0.25)} 1100 ${Math.round(px * 0.8)} 1100 180`)
-      await wait(1500)
+      await wait(3500)
     }
     const turned = await hash()
     shot('turned')
     ok('two swipes turn two pages', /\/(52|48)$/.test(turned), turned)
     await back()
-    console.log('APP after turning, Back goes to', inFront() ? await hash() : 'out of the app')
+    const out = inFront() ? await hash() : 'out of the app'
+    ok('Back leaves the Mushaf after pages were turned', out === '#/2', out)
     shot('turned-back')
   },
   async hold() {
     await open()
     await wait(5000)
     await settle()
-    // Where the page lies on the glass, in the phone's own pixels.
-    const dump = () => sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml')
-    const box = /class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/.exec(dump())
-    const [x0, y0] = box ? [Number(box[1]), Number(box[2])] : [0, 0]
-    const dpr = await page.evaluate(() => devicePixelRatio)
+    const { x0, y0, dpr } = await lies()
     console.log('APP page at', x0, y0, 'ratio', dpr)
     let held = 0
     for (const at of ['#/2', '#/2/library/makkah', '#/2/haramain/makkah', '#/2/person/sudais', '#/2/me', '#/2/settings', '#/2/search', '#/2/player', '#/2/mushaf/50']) {
@@ -215,7 +238,7 @@ const parts = {
     const last = by('Download ').last()
     const name = (await last.getAttribute('aria-label')).slice(9)
     await last.scrollIntoViewIfNeeded()
-    await last.tap()
+    await tap(last)
     const gone = page.locator(`button.sv-one[aria-label="Remove ${name} from this device"]`)
     ok(`${name} downloads`, await till(() => gone.count(), 90_000))
     ok('it is kept on the phone', (await kept()) > n0, `${n0} -> ${await kept()}`)
@@ -227,64 +250,64 @@ const parts = {
     await wait(3000)
     const row = page.locator('li', { has: gone }).last()
     await row.scrollIntoViewIfNeeded()
-    await row.locator('a, button:not(.sv-one)').first().tap()
+    await tap(row.locator('a, button:not(.sv-one)').first())
     await wait(5000)
-    if (!/state=(3|PLAYING)/.test(sh('dumpsys media_session'))) await page.locator('button[aria-label="Play"]:visible').first().tap().catch(() => {})
+    if (!/state=(3|PLAYING)/.test(sh('dumpsys media_session'))) await tap(page.locator('button[aria-label="Play"]:visible').first()).catch(() => {})
     ok('it plays with no connection', await till(() => /PlaybackState \{state=(3|PLAYING)/.test(sh('dumpsys media_session')), 8000), await hash())
     shot('offline-play')
     sh('svc wifi enable; svc data enable')
     await wait(8000)
     await go(AT, 4000)
     await gone.scrollIntoViewIfNeeded()
-    await gone.tap()
+    await tap(gone)
     await wait(1200)
     shot('ask')
-    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).tap()
+    await tap(page.getByRole('dialog').getByRole('button', { name: 'Cancel' }))
     await wait(1200)
     ok('Cancel keeps it', (await gone.count()) === 1)
-    await gone.tap()
+    await tap(gone)
     await wait(1200)
     await back()
     ok('Back keeps it', (await gone.count()) === 1 && (await page.getByRole('dialog').count()) === 0)
-    await gone.tap()
+    await tap(gone)
     await wait(1200)
-    await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).tap()
+    await tap(page.getByRole('dialog').getByRole('button', { name: 'Remove' }))
     ok('Remove removes it', await till(async () => !(await gone.count()) && (await kept()) === n0, 10_000), `${await kept()} kept`)
     shot('removed')
     // A long one stopped half way leaves nothing behind.
     const first = by('Download ').nth(1)
     await first.scrollIntoViewIfNeeded()
-    await first.tap()
+    await tap(first)
     const stop = by('Stop downloading ')
     ok('a long one starts', await till(() => stop.count(), 8000))
     await wait(1500)
-    if (await stop.count()) await stop.first().tap()
+    if (await stop.count()) await tap(stop.first())
     ok('it stops', await till(async () => !(await stop.count()), 8000))
     await wait(1500)
     ok('and leaves nothing', (await kept()) <= n0 + 1, `${await kept()}`)
     // All of them: started, paused, gone on with, stopped; then all removed from Settings.
     const all = page.locator('section.sv button.sv-btn').first()
     await all.scrollIntoViewIfNeeded()
-    await all.tap()
+    await tap(all)
     await wait(6000)
     shot('all')
     const n1 = await kept()
-    await page.locator('section.sv button.sv-btn').first().tap()
+    await tap(page.locator('section.sv button.sv-btn').first())
     await wait(6000)
     const n2 = await kept()
     await wait(6000)
     ok('Pause holds it', (await kept()) === n2, `${n1}, ${n2}, ${await kept()}`)
-    await page.locator('section.sv button.sv-btn').first().tap()
+    await tap(page.locator('section.sv button.sv-btn').first())
     ok('it goes on', await till(async () => (await kept()) > n2, 40_000), `${await kept()}`)
-    await page.locator('section.sv button.sv-quiet').first().tap()
+    await tap(page.locator('section.sv button.sv-quiet').first())
     await wait(3000)
     await go('#/2/settings', 3000)
     const wipe = page.locator('button.st-remove').first()
     await wipe.scrollIntoViewIfNeeded()
-    await wipe.tap()
+    await tap(wipe)
     await wait(1200)
     shot('settings-ask')
-    await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).tap()
+    await tap(page.getByRole('dialog').getByRole('button', { name: 'Remove' }))
     ok('Settings removes them all', await till(async () => (await kept()) === n0, 15_000), `${await kept()} kept`)
   },
   async screens() {
@@ -308,11 +331,10 @@ const parts = {
     await open()
     await wait(5000)
     await settle()
-    await go('#/2/surah/67', 3000)
-    shot('surah')
-    await go('#/2/player')
+    await go('#/2/person/sudais', 4000)
+    shot('list')
     const playing = () => /state=PlaybackState \{state=(3|PLAYING)/.test(sh('dumpsys media_session'))
-    await page.locator('button[aria-label="Play"]:visible').first().tap()
+    await tap(page.locator('.sh-list li button:not(.sv-one)').nth(3))
     await wait(8000)
     shot('playing')
     ok('a recitation plays', playing())
@@ -335,7 +357,7 @@ const parts = {
     const set = page.getByRole('button', { name: 'Set the reminder' })
     await set.scrollIntoViewIfNeeded().catch(() => {})
     shot('reminder')
-    await set.tap().catch((e) => ok('the reminder can be set', false, String(e).split('\n')[0]))
+    await tap(set).catch((e) => ok('the reminder can be set', false, String(e).split('\n')[0]))
     await wait(3000)
     shot('reminder-set')
     ok('the reminder reaches the phone', /\.Reminder|remind/.test(sh(`dumpsys alarm | grep -A3 ${PKG} || true`)))
