@@ -23,3 +23,9 @@ h3 star redraw run: 51911072636
 07:35 REVIEW of reel.mp4: MUST FIX 1) 20.1-21.2 s speaker bars cover the Kaaba art + ayah; 2) 24.57 s slider passes "1416, no recording found yet"; 3) 9.5-10.6 s 1408 digits over printed words/off the card. SHOULD: bars vanish one frame 18.87-19.27; Sudais print cuts through Ayyub's 15.7; counter mirrored digits 16-17; 5.9 s white patches on tape. Fix film.py, redraw only those frames via RANGE (final run is over, pushing film.py is fine now), rejoin those 5 s pieces.
 radio FIX test frames run (film.py fixed 07:50, old copy radio/s/film-before-review.py): 51946881864
 Test frames: gh run download <run> -n radio-<part>; look at all 18. If good: size.txt "20 1 1 40 177-245,270-317,450-509,550-646,<year frames>" and push = the redraw; put the new pngs over radio/s/f, delete s/small.npz, check.py, rejoin a2 b1 b2 c (5-10,10-15,15-20,20-28) + a1 if touched, concat (s/j/list.txt), mux s/mix.wav, reviewer looks at the changed parts again, deliver.
+08:05 radio REDRAW run (287 frames, 20 parts; look first at 505-509 = counter glass, must read 1414 the right way up): 51947497987
+08:20: redraw looked at (5 of 20 parts): counter, desk, tape, morph all GOOD. bash radio/fetch2.sh for the rest -> s/f2 (287 frames), then copy over s/f, rm s/small.npz entries, rejoin 5 s pieces a2 b1 b2 c1(20-24) c2(24-28).
+09:20: all 287 redrawn frames in s/f. Join again: a2 5-7.5.. etc pieces in s/j2/, seconds 5-28 (a1, d, e in s/j are still good).
+09:35: check clean. Joining s/j2/p1..p9 (2.5 s pieces 5..28), then list: j/a1, j2/p1-9, j/d, j/e. ok.txt lists finished ones.
+09:55: s/reel2.mp4 assembled+measured -> second review of changed parts, then deliver
+10:00: reviewer looking at reel2.mp4; s/phone.mp4 = small copy to send. If passed: deliver.

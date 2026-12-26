@@ -266,7 +266,7 @@ def PLAY(t): return int(cl(round(12+(t-21.0)*1.0), 10, 16))      # the app's own
 FLOW = [(22.4, 23.7, 'play'), (23.7, 27.0, 'years'), (27.0, 28.1, 'madinah'), (28.1, 29.2, 'reciters'), (29.2, 30.3, 'list')]
 def frame_of(n, t):
     if n == 'play': return 's-play%02d.jpg' % PLAY(t)
-    if n == 'years': k = int(round(33*(1-S(t, 24.1, 26.6)))); return 's-years%02d.jpg' % {32: 33, 31: 33, 14: 15, 9: 10, 7: 8, 4: 5}.get(k, k)
+    if n == 'years': k = int(round(33*(1-S(t, 24.1, 26.6)))); return 's-years%02d.jpg' % {32: 33, 31: 33, 14: 15, 9: 10, 7: 8, 4: 5, 17: 18}.get(k, k)
     return {'madinah': 's-listen-madinah.jpg', 'reciters': 's-reciters.jpg', 'list': 's-y1414.jpg'}[n]
 def shot_phone():
     world('#120a07', .35); wall('#080706', '#080706', z=-6); cool(1.15); halo('#7a2a1e', 8, (0, 0, -5.5), .5); ph, show = phone()
