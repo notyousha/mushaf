@@ -203,6 +203,9 @@ function paperOf(el: Element | null) {
   }
   return null
 }
+/** How long the reader's page fades off the screen beneath it, in ms. */
+const FADE = 240
+
 /**
  * The page just read, fading over the screen it was left for: the reader's own element, which React has let go of, so nothing
  * is copied and nothing is drawn twice. The screen beneath keeps its own opacity, which the native glass reads.
@@ -220,7 +223,7 @@ export function fadeOut(rd: HTMLElement, colour: string, height: number) {
   sheet.append(rd)
   document.body.append(sheet)
   sheet
-    .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out' })
+    .animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE, easing: 'ease-out' })
     .finished.catch(() => {})
     .finally(() => sheet.remove())
 }
@@ -325,12 +328,16 @@ function ShellInner() {
         glassNow()
         titleOff()
         if (isNativeShell()) publishChrome(false)
-        glassWhenDrawn()
+        glassWhenDrawn(FADE)
         apply(true)
         fadeOut(rd, colour, height)
         return
       }
-      if (tab) glassWhenDrawn()
+      if (tab) {
+        // Listen's switch and slider lay across Home's words until Home was drawn. Between Listen's own tabs they stay.
+        if (parse(shown, 1, 1).name !== parse(next, 1, 1).name) glassOff()
+        glassWhenDrawn()
+      }
       if (done || tab || dir === 'stay' || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
       // Two quick taps overlap: only the latest transition may clear the flag, or the second loses its motion and flashes.
       const mine = `${++turns}`

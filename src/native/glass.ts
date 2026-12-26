@@ -202,8 +202,8 @@ function look() {
   send('islands', all)
 }
 
-/** The next screen's glass, once that screen has been drawn: sent at once, Home's switch lay over the page of the Mushaf. */
-export const glassWhenDrawn = () => {
+/** The next screen's glass, once that screen has been drawn: sent at once, Home's switch lay over the page of the Mushaf. `fade`: how long the last screen still lies over it, in ms. */
+export const glassWhenDrawn = (fade = 0) => {
   if (!isNativeShell() || !window.MushafNative?.glass) return
   held = true
   const go = () => {
@@ -211,7 +211,7 @@ export const glassWhenDrawn = () => {
     held = false
     look()
   }
-  requestAnimationFrame(() => requestAnimationFrame(go))
+  requestAnimationFrame(() => requestAnimationFrame(() => (fade ? void setTimeout(go, fade) : go())))
   // An app put away in that moment draws no frames.
   setTimeout(go, 1500)
 }
