@@ -127,13 +127,14 @@ def audio(reciter, route, surah):
 
 
 def whole(path):
-    """The same frames under a header that counts them all. Makkah 1435's own says too few, and its long surahs were read,
-    and timed, only to 60% of the way."""
+    """All of it, decoded by ffmpeg, with silence for what cannot be. Read directly, a file stopped where its header said
+    (Makkah 1435, 60% of the way) or at its first damaged frame (Makkah 1431: 91 s of the 372 of surah 54), and every
+    ayah was timed into that much."""
     import subprocess
 
-    out = f'{path}.whole.mp3'
+    out = f'{path}.wav'
     if not os.path.exists(out):
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-map', '0:a', '-c', 'copy', out], check=True)
+        subprocess.run(['ffmpeg', '-v', 'fatal', '-y', '-i', path, '-map', '0:a', '-af', 'aresample=async=1:first_pts=0', '-ac', '1', '-ar', '16000', out], check=True)
     return out
 
 
