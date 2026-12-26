@@ -1205,9 +1205,9 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
      language. The 330px are the scene's own `foot` (Sanctuary.tsx). */
   margin-top: calc(max(0px, var(--stage) - 330px) + var(--drop, 0px));
 }
-/* Upright, the switch lay over the foot of the Kaaba and of the Prophet's Mosque: it stands lower by this much, and the
-   scene stays where it was. */
-@media (max-width: 899px) and (min-height: 600px) and (orientation: portrait) {
+/* Upright, or on an open folding phone on its side, the switch lay over the foot of the Kaaba and of the Prophet's Mosque:
+   it stands lower by this much, and the scene stays where it was. */
+@media (max-width: 899px) and (min-height: 600px) {
   .hs-stage {
     --drop: 28px;
   }

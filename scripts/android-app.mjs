@@ -660,11 +660,14 @@ const parts = {
       await wait(5000)
       await open()
       await wait(5000)
-      if (await page.evaluate(() => !localStorage.getItem('mushaf:v2-welcome'))) await settle()
+      await settle()
       console.log('APP', name, await page.evaluate(() => `${innerWidth} x ${innerHeight}`))
       for (const at of screens) {
-        await go(at, 2500)
+        // Home's logo gathers slowly without a graphics chip.
+        await go(at, at === '#/2' ? 20_000 : 2500)
         await shot(`${name}-${at.slice(4).replace(/\W+/g, '-') || 'home'}`)
+        // Once every size passed on pictures of the welcome alone.
+        if (await page.evaluate(() => !!document.querySelector('.hi-mark'))) throw new Error(`the welcome covers ${name} ${at}`)
         const r = await page.evaluate(() => {
           const off = [...document.querySelectorAll('.v2 button, .v2 a, .v2 input')].filter((e) => {
             const b = e.getBoundingClientRect()
@@ -753,6 +756,28 @@ const parts = {
       console.log('APP', at, names.length, 'pressed', quiet.length ? `; nothing seen to change: ${quiet.join(' / ')}` : '')
     }
     ok('all were pressed', n > 60, String(n))
+  },
+  // Home's drawn places. The emulator has no graphics chip, so each gets a minute; the screens part looks after two seconds.
+  async places() {
+    await open()
+    await wait(5000)
+    await settle()
+    for (const at of ['#/2', '#/2/haramain/makkah', '#/2/haramain/madinah', 'studio']) {
+      // Studio has no address of its own: it is a press on Home.
+      if (at === 'studio') await tap(page.locator('.hs-toggle [role=radio]').last())
+      else await go(at, 0)
+      const name = at === 'studio' ? at : at.slice(4).replace(/\W+/g, '-') || 'home'
+      let gone = 0
+      for (const s of [5, 20, 60]) {
+        await wait((s - gone) * 1000)
+        gone = s
+        await shot(`${name}-${s}s`)
+      }
+      const c = await page.evaluate(() => [...document.querySelectorAll('canvas')].map((c) => `${c.className || c.parentElement.className} ${c.width}x${c.height}`).join('; '))
+      ok(`${name}: there is a canvas to draw on`, !!c, c)
+      const on = await page.evaluate(() => [...document.querySelectorAll('.hs-toggle [role=radio]')].findIndex((b) => b.getAttribute('aria-checked') === 'true'))
+      ok(`${name}: its own tab is the chosen one`, on === ['home', 'haramain-makkah', 'haramain-madinah', 'studio'].indexOf(name), on)
+    }
   },
   async screens() {
     await open()
