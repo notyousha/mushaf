@@ -748,3 +748,11 @@ Each has my recommendation first.
 - Dark film of c51f11a passed and was watched from 66 s on: bars, pill, surahs right. The finger test passed when run again. Android: hold, widget and press passed when repaired (51946091429, only the test script differs).
 - Seen by eye, under the watchdog's 3 s: Read in the player holds half-way through its slide for 1 to 2 s, in every film. The owner called going into the Mushaf smooth on the phone (25 Dec), so not changed; ask about Read by name.
 - Plain page in the same shell (51946240849): macos-26 ran seven minutes and 67 screens with no standstill. macos-15 still running.
+### 26 Dec, Android: all 14 parts on the app code of c51f11a
+
+- Run 51943853120 (c51f11a): back, saves, fonts, sound, screens, theme, upgrade, buzz, sizes, places passed; the pictures of screens (52), sizes (71) and places (11) were looked at and are right. Its cut part passed every check, then the emulator did not shut down and the run was stopped by hand.
+- hold, widget and press failed there and passed in 51946091429; cut passed in 51947689588. Both ran 1923efe, which is c51f11a plus `scripts/android-app.mjs` only.
+- press: a real fault was found on 6048794. The "Haramain Recordings" links (Haramain, Salah) opened in the app's own page, which ends the recitation. Fixed in 775aa0a; a real tap now shows haramain.info as a second page, and Back returns to Salah. The failure on c51f11a was the new check itself: Playwright makes every page report itself visible.
+- hold: the first touch never reached the page, so nothing had been tested. The test now sends another.
+- widget: two presses of Previous stayed on the surah once and went back at the first try in the next run. The app goes back only within 3 s of the start; the slow emulator is the likely cause, not proven.
+- Package for Internal testing: branch `play-test-2`, 26122400, opens `/mushaf-preview/`, built from 6048794 (nothing under `android/` changed up to c51f11a), signed on the laptop, not uploaded. Never to be promoted; the real 2.0 is 26122401.

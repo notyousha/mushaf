@@ -127,7 +127,11 @@ const lies = async () => {
   for (let i = 0, was = null; i < 8 && !at; i++) {
     await page.evaluate(() => void (window.__at = null))
     sh('input tap 540 1300')
-    await page.waitForFunction(() => window.__at)
+    // A touch can be lost altogether on this phone: the next round sends another, eight in all.
+    if (!(await page.waitForFunction(() => window.__at, null, { timeout: 15_000 }).catch(() => null))) {
+      console.log('APP a touch never reached the page')
+      continue
+    }
     await wait(1500)
     const now = await page.evaluate(() => window.__at)
     if (was && Math.abs(was.y - now.y) < 1 && Math.abs(was.x - now.x) < 1) at = now
@@ -575,8 +579,17 @@ const parts = {
     const second = what()
     await wait(3000)
     // Once goes back to the surah's beginning, as in the app itself; twice to the surah before.
-    await press('Previous surah', 2)
-    ok('and, pressed twice, to the one before', await until(() => what() !== second && playing()), `${second} -> ${what()}`)
+    // The second counts only within 3 s of the first, and this phone can take longer than that between two touches: three tries, each told.
+    const place = () => session().match(/state=PlaybackState \{[^}]*?position=\d+/)?.[0] ?? 'no session'
+    let tries = 0
+    do {
+      console.log('APP before Previous', place())
+      await press('Previous surah', 2)
+      tries++
+      await until(() => what() !== second && playing(), 12)
+      console.log('APP after Previous', place())
+    } while (what() === second && tries < 3)
+    ok('and, pressed twice, to the one before', what() !== second && (await until(playing)), `${second} -> ${what()}, tries ${tries}`)
     sh(`cmd statusbar add-tile ${PKG}/.PlayTile`)
     await wait(4000)
     sh(`cmd statusbar click-tile ${PKG}/.PlayTile`)
@@ -761,10 +774,12 @@ const parts = {
     await page.evaluate(() => document.querySelector('a[href="https://haramain.info/"]').scrollIntoView({ block: 'center' }))
     await page.locator('a[href="https://haramain.info/"]').click({ timeout: 15_000 })
     await wait(8000)
-    ok('an outside link opens over the app', (await page.evaluate(() => document.visibilityState)) === 'hidden' && page.url().endsWith('#/2/salah'), page.url())
+    // Asked of the browser, not the page: Playwright makes every page say it is visible.
+    const site = () => page.context().pages().some((p) => p.url().startsWith('https://haramain.info'))
+    ok('an outside link opens over the app', site() && page.url().endsWith('#/2/salah'), page.context().pages().map((p) => p.url()).join(' '))
     sh('input keyevent 4')
     await wait(4000)
-    ok('Back returns to the same page', (await page.evaluate(() => document.visibilityState)) === 'visible' && (await hash()) === '#/2/salah', page.url())
+    ok('Back returns to the same page', !site() && (await hash()) === '#/2/salah', page.context().pages().map((p) => p.url()).join(' '))
     ok('all were pressed', n > 60, String(n))
   },
   // Home's drawn places. The emulator has no graphics chip, so each gets a minute; the screens part looks after two seconds.
