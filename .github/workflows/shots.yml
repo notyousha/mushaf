@@ -4,7 +4,7 @@ jobs:
   shots:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy: { fail-fast: false, matrix: { look: [rose-rose, black-rose, black-violet, rose-violet] } }
+    strategy: { fail-fast: false, matrix: { look: [black-rose-big, black-taj-big, black-taj] } }
     steps:
       - uses: actions/checkout@v4
       - run: |
