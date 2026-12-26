@@ -88,7 +88,7 @@ export function OfflineReading() {
           </button>
         )}
       </div>
-      <div className="st-row st-line st-voice">
+      <div className="st-row st-voice">
         <span className="st-label">
           {t('Voice following, for Recite and Memorise')}
           <span className="st-sub" role="status">
@@ -110,9 +110,6 @@ export function OfflineReading() {
             {voice.got !== null ? t('Stop') : t('Save')}
           </button>
         )}
-      </div>
-      <div className="st-row">
-        <span className="st-note">{t('The printed pages need the internet. Without it, the same page opens as Large ayahs.')}</span>
       </div>
     </>
   )

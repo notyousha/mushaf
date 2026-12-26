@@ -391,12 +391,14 @@ const parts = {
     await tap(page.locator('section.sv button.sv-quiet').first())
     await wait(3000)
     await go('#/2/settings', 3000)
-    const wipe = page.locator('button.st-remove').first()
-    await wipe.scrollIntoViewIfNeeded()
-    await tap(wipe)
+    const wipe = () => page.locator('button.st-remove:not(.st-do)')
+    await tap(wipe().first())
     await wait(1200)
     await shot('settings-ask')
     await tap(page.getByRole('dialog').getByRole('button', { name: 'Remove' }))
+    await wait(3000)
+    // What was half down has a row of its own, and asks nothing.
+    if (await wipe().count()) await tap(wipe().first())
     ok('Settings removes them all', await till(async () => (await kept()) === n0, 15_000), `${await kept()} kept`)
   },
   async fonts() {
