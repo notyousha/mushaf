@@ -40,7 +40,7 @@ MOSQUE = re.compile(r'^(haram|nabawi)-(\d{4})$')
 REFUSED = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'refused.json')
 
 
-def align_surah(path, surah, words):
+def align_surah(path, surah, words, listen_from=None):
     """Per-ayah word start times in ms."""
     from ctc import align_words, read_audio
     from evaluate import BASMALA
@@ -58,7 +58,14 @@ def align_surah(path, surah, words):
     lead = [] if surah in (1, 9) else BASMALA.split()
     # Something else may stand before any ayah: the imam bows, and goes on in the next rak'ah.
     breaks = {len(lead) + n for n, (_, i) in enumerate(index) if i == 0}
-    times = align_words(read_audio(path), lead + flat, breaks)[len(lead):]
+    x, not_here = read_audio(path), []
+    if listen_from is not None:
+        from heard import by_fifteen, letters, spans
+
+        text = letters(''.join(w for a in order for w in ayahs[a]))
+        not_here = spans(by_fifteen(x[int(listen_from * 16000):]), text, listen_from)
+        print(f'  {surah}: heard from {listen_from:.0f} s, not the surah at', [(round(a), round(b)) for a, b in not_here], flush=True)
+    times = align_words(x, lead + flat, breaks, not_here)[len(lead):]
 
     out = {}
     for (a, i), t in zip(index, times):
@@ -301,7 +308,10 @@ def main():
 
             row['audio_s'] = round(soundfile.info(path).duration, 1)
             t1 = time.time()
-            result = align_surah(path, surah, words)
+            # ALIGN_LISTEN: the closing ayahs are listened to as well, from where the last timings have the fourth from the end.
+            were = json.load(io.open(f'data/timings-{reciter}.json', encoding='utf-8'))['surahs'] if os.environ.get('ALIGN_LISTEN') == 'true' else {}
+            near = were.get(str(surah), [])[-4:]
+            result = align_surah(path, surah, words, max(0, near[0][1][0] / 1000 - 5) if near else None)
             check(result, surah, words)
             row['align_s'] = round(time.time() - t1, 1)
         except Exception as e:  # noqa: BLE001

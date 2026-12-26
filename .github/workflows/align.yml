@@ -33,6 +33,10 @@ on:
         description: how many runners to split the surahs across
         default: '8'
         type: string
+      listen:
+        description: listen to the closing ayahs too, where the prayer stands between or after them (scripts/align/endings.py)
+        default: false
+        type: boolean
       commit:
         description: commit the result to rebuild (false = artifact only, for scoring a run)
         default: true
@@ -117,6 +121,7 @@ jobs:
           ALIGN_SHARD: ${{ matrix.shard }}
           ALIGN_BUDGET_S: '18000'
           SHARD_SURAHS: ${{ matrix.surahs }}
+          ALIGN_LISTEN: ${{ inputs.listen }}
         run: |
           nproc; free -g
           python scripts/align/build.py "$RECITER" "$ROUTE" $SHARD_SURAHS

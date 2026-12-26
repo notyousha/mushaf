@@ -32,17 +32,43 @@ def letters(s):
     return re.sub('[^ء-ي]', '', s.translate(FOLD))
 
 
+def asr():
+    if not _asr:
+        _asr.append(pipeline('automatic-speech-recognition', model='tarteel-ai/whisper-base-ar-quran', chunk_length_s=30, stride_length_s=5))
+    return _asr[0]
+
+
+def by_fifteen(x):
+    n = 15 * 16000
+    return [letters(t['text']) for t in asr()([{'raw': x[i:i + n].numpy(), 'sampling_rate': 16000} for i in range(0, max(1, len(x) - 16000), n)])]
+
+
+def share_of(text, w):
+    return sum(n for _, _, n in SequenceMatcher(None, text, w, autojunk=False).get_matching_blocks() if n >= 5) / max(1, len(w))
+
+
+def spans(parts, text, t0=0.0):
+    """Seconds where something other than the surah is said: two stretches running, with words in one of them. Five
+    seconds are left free at each end, as the surah may stop or go on inside a stretch."""
+    out, run = [], []
+    for i, w in enumerate([*parts, None]):
+        if w is not None and (len(w) <= 5 or share_of(text, w) < 0.2):
+            run.append(i)
+            continue
+        if len(run) > 1 and any(len(parts[k]) > 5 for k in run):
+            out.append((t0 + run[0] * 15 + 5, t0 + run[-1] * 15 + (15 if w is None else 10)))
+        run = []
+    return out
+
+
 def heard(url):
     with tempfile.NamedTemporaryFile(suffix='.mp3', delete=False) as f:
         f.write(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'curl/8'}), timeout=300).read())
     # Decoded by ffmpeg: read directly, a file stopped where its header said (57% of Makkah 1435's 92).
     x = read_audio(whole(f.name))
     os.unlink(f.name)
-    if not _asr:
-        _asr.append(pipeline('automatic-speech-recognition', model='tarteel-ai/whisper-base-ar-quran', chunk_length_s=30, stride_length_s=5))
-    n = 15 * 16000
-    parts = [letters(t['text']) for t in _asr[0]([{'raw': x[i:i + n].numpy(), 'sampling_rate': 16000} for i in range(0, max(1, len(x) - 16000), n)])]
-    return letters(_asr[0]({'raw': x.numpy(), 'sampling_rate': 16000})['text']), len(x) / 16000, parts
+    parts = by_fifteen(x)
+    return letters(asr()({'raw': x.numpy(), 'sampling_rate': 16000})['text']), len(x) / 16000, parts
 
 
 def match(said, ayahs):
@@ -83,7 +109,7 @@ if __name__ == '__main__':
             more = f'{len(piece)} letters at {extra.start() / len(said):.0%}, {own:.0%} of them this surah again'
         # Fifteen seconds at a time, how much of what was heard is this surah, 0 to 9: where it falls to 0 the surah is over.
         text = ''.join(ayahs)
-        own = [sum(n for _, _, n in SequenceMatcher(None, text, w, autojunk=False).get_matching_blocks() if n >= 5) / max(1, len(w)) for w in parts]
+        own = [share_of(text, w) for w in parts]
         print(f'WHERE {surah} each 15 s: ' + ''.join(str(min(9, int(o * 10))) if len(w) > 5 else '.' for o, w in zip(own, parts)), url[-14:], flush=True)
         # What the listener made of each stretch, to be read by a person; never a source of text.
         for n, w in enumerate(parts):

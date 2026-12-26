@@ -178,7 +178,7 @@ def viterbi(lp, tokens, blank):
 OTHER_PER_S = 1.0
 
 
-def align_words(x, words, breaks=()):
+def align_words(x, words, breaks=(), not_here=()):
     """
     Start time of each word, in seconds.
 
@@ -188,6 +188,7 @@ def align_words(x, words, breaks=()):
 
     At the start, before each word index in `breaks` and at the end, any sound may stand: a Taraweeh recording can hold
     the prayer between two ayahs (Makkah 1435, before 71:28) or after the last (92), and those words were spread over it.
+    `not_here`: seconds (from, to) known to hold something else (heard.py, spans).
     """
     proc, _ = load_model()
     vocab = proc.tokenizer.get_vocab()
@@ -209,6 +210,8 @@ def align_words(x, words, breaks=()):
     blank = vocab.get('[PAD]', vocab.get('<pad>', 0))
     tokens = [lp.shape[1] if t == other else t for t in tokens + [other]]
     lp = torch.cat([lp, lp.max(dim=1, keepdim=True).values + OTHER_PER_S * frame_s], dim=1)
+    for a, b in not_here:
+        lp[int(a / frame_s):int(b / frame_s), :-1] -= 50
     # The trellis is T x (2L+1) cells; past TRELLIS_CELLS forced_align crashes
     # the process, so long surahs take the checkpointed Viterbi (same path).
     if lp.shape[0] * (2 * len(tokens) + 1) > TRELLIS_CELLS:
