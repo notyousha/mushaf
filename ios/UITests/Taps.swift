@@ -204,7 +204,9 @@ final class Taps: XCTestCase {
         open("")
         open("/reciter/juhany-hafs")
         screen = app.frame
-        app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Baqara' AND NOT label BEGINSWITH 'Download'")).firstMatch.tap()
+        let surah = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Baqara' AND NOT label BEGINSWITH 'Download'")).firstMatch
+        guard surah.waitForExistence(timeout: 60) else { picture("nothing"); return say(false, "no surah to play") }
+        surah.tap()
         say(bar.waitForExistence(timeout: 15), "it plays")
         app.tabBars.buttons["Home"].firstMatch.tap()
         look("home", small: false)
