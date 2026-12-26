@@ -26,7 +26,7 @@ fieldset{border:0;padding:0;margin:18px 0 12px;min-width:0}legend{padding:0;marg
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* The phone */
 .phone{--p:#f7f5f0;--i:#1e1912;--s:1;--t:1;--gold:#8a640f;--soft:color-mix(in srgb,var(--i) 62%,var(--p));--hair:color-mix(in srgb,var(--i) 13%,var(--p));--up:color-mix(in srgb,#fff 55%,var(--p));--chip:color-mix(in srgb,var(--i) 6%,var(--p));
- position:relative;width:100%;max-width:390px;height:760px;margin:0 auto;border-radius:38px;overflow:hidden;background:var(--p);color:var(--i);border:1px solid var(--line)}
+ position:relative;width:100%;max-width:390px;height:760px;margin:0 auto;border-radius:38px;overflow:hidden;overflow:clip;user-select:none;-webkit-user-select:none;background:var(--p);color:var(--i);border:1px solid var(--line)}
 .phone.dim{--gold:#e6c069;--up:color-mix(in srgb,#fff 9%,var(--p));--chip:color-mix(in srgb,#fff 15%,var(--p));--hair:color-mix(in srgb,#fff 20%,var(--p));--soft:color-mix(in srgb,var(--i) 74%,var(--p))}
 .page{position:absolute;inset:0;padding:34px 26px;overflow:hidden}
 .page .ln{display:flex;flex-direction:row-reverse;gap:calc(7px*var(--s));height:calc(9px*var(--s));margin-bottom:calc(20px*var(--s))}
@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .mini s{display:grid;grid-template-columns:1fr 1fr;gap:4px}.mini s i{height:8px;opacity:.28}
 .views::after{content:"";position:absolute;left:0;bottom:0;width:33.333%;height:3px;border-radius:3px;background:linear-gradient(var(--gold),var(--gold)) center/34px 100% no-repeat;transform:translateX(calc(100%*var(--v,0)));transition:transform .36s cubic-bezier(.2,.9,.25,1)}
 /* Nine papers, fanned like leaves of a book */
-.leaves{display:flex;padding-top:9px;height:74px;overflow:hidden}
+.leaves{display:flex;padding-top:9px;height:74px;overflow:hidden;overflow:clip}
 .leaves button{position:relative;flex:1;min-width:0;height:80px;border-radius:11px 11px 0 0;margin-right:-7px;box-shadow:0 0 0 1px var(--hair),-4px 0 10px rgba(0,0,0,.1);transition:transform .3s cubic-bezier(.2,.9,.25,1)}
 .leaves button:last-child{margin-right:0}
 .leaves button:not([aria-pressed=true]){transform:translateY(13px)}
@@ -67,7 +67,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .auto{color:var(--gold);font-weight:600;height:32px;margin:-6px 0}
 /* Letters that grow */
 .steps{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:58px;border-radius:15px;background:var(--chip)}
-.steps button{position:relative;z-index:1;font:600 20px/1 Cairo,serif;transition:color .2s}
+.steps button{position:relative;z-index:1;padding-bottom:var(--lift,0);font:600 20px/1 Cairo,serif;transition:color .2s}
 .steps button[aria-pressed=true]{color:var(--p)}
 .steps::before{content:"";position:absolute;inset:5px auto 5px 0;width:calc(100%/var(--n));background:linear-gradient(var(--gold),var(--gold)) center/calc(100% - 10px) 100% no-repeat;border-radius:11px;clip-path:inset(0 5px round 11px);transform:translateX(calc(100%*var(--v,0)));transition:transform .34s cubic-bezier(.2,.9,.25,1)}
 .which button{height:32px;margin:-6px 0;padding:0 2px;margin-left:16px;font-weight:500;border-bottom:2px solid transparent}
@@ -80,7 +80,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .tiles button[aria-pressed=true]{background:var(--gold);color:var(--p)}.tiles button[aria-pressed=true] small{color:inherit}
 svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* A second level slides over the first */
-.more{position:absolute;inset:0;padding:0 18px;border-radius:inherit;background:var(--up);transform:translateX(103%);visibility:hidden;transition:transform .34s cubic-bezier(.2,.9,.25,1),visibility 0s .34s}
+.more{position:absolute;z-index:3;inset:0;padding:0 18px;border-radius:inherit;background:var(--up);transform:translateX(103%);visibility:hidden;transition:transform .34s cubic-bezier(.2,.9,.25,1),visibility 0s .34s}
 .more.in{transform:none;visibility:visible;transition-delay:0s}
 .more .grip{touch-action:auto;cursor:auto}.more .grip::before{display:none}
 .row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;border-bottom:1px solid var(--hair);text-align:left;gap:14px}
@@ -89,7 +89,7 @@ svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-wi
 [aria-checked=true] .sw{background:var(--gold)}[aria-checked=true] .sw::after{transform:translateX(18px)}
 /* B: the small bar */
 .b{left:14px;right:14px;bottom:18px;padding:12px 12px 8px;border-radius:24px;box-shadow:0 0 0 1px var(--hair),0 14px 40px rgba(0,0,0,.2);transform:translateY(125%)}
-.stage{position:relative;height:104px;overflow:hidden}
+.stage{position:relative;height:104px;overflow:hidden;overflow:clip}
 .stage>div{position:absolute;inset:0;opacity:0;transform:translateX(26px);visibility:hidden;transition:transform .3s cubic-bezier(.2,.9,.25,1),opacity .16s,visibility 0s .3s}
 .stage>div.on{opacity:1;transform:none;visibility:visible;transition-delay:0s}
 .stage .leaves{height:104px;padding-top:14px}.stage .leaves button{height:110px}
@@ -149,7 +149,7 @@ const html = {
   views: `<div class="views" role="group" aria-label="View">${['Page', 'Translation', 'Words'].map((n, i) => `<button data-view="${i}"><span class="mini">${pages[i]}</span>${n}</button>`).join('')}</div>`,
   leaves: `<div class="leaves" role="group" aria-label="Paper">${PAPERS.map(([n, bg, ink], i) => `<button data-paper="${i}" aria-label="${n}" title="${n}" style="background:${bg};color:${ink}"></button>`).join('')}</div>`,
   steps: '<div class="steps" role="group" aria-label="Text size"></div>',
-  tiles: `<div class="tiles"><button data-mem>${I.mem}<span>Memorise<small>Hides words to recall</small></span></button><button data-go="mis">${I.mis}<span>Mistakes<small>And tajweed, Beta</small></span></button><button data-go="exam">${I.exam}<span>Exam<small>Test this page</small></span></button><button data-go="more">${I.more}<span>More<small>Following and screen</small></span></button></div>`,
+  tiles: `<div class="tiles"><button data-mem>${I.mem}<span>Memorise<small>Hides words</small></span></button><button data-go="mis">${I.mis}<span>Mistakes<small>And tajweed, Beta</small></span></button><button data-go="exam">${I.exam}<span>Exam<small>Test this page</small></span></button><button data-go="more">${I.more}<span>More<small>Follow, screen</small></span></button></div>`,
 }
 $('[data-put]').forEach((e) => (e.innerHTML = html[e.dataset.put]))
 document.getElementById('page').innerHTML = Array.from({ length: 24 }, (_, l) => `<div class="ln">${Array.from({ length: 6 }, (_, k) => `<i style="flex:${1 + ((l * 7 + k * 5) % 4)}"></i>`).join('')}</div><div class="tr" style="width:${62 + ((l * 13) % 34)}%"></div>`).join('')
@@ -181,6 +181,7 @@ function draw() {
     if (s.dataset.for !== st.size) {
       s.dataset.for = st.size
       s.style.setProperty('--n', n)
+      s.style.setProperty('--lift', st.size === 'q' ? '11px' : '0px')
       s.innerHTML = Array.from({ length: n }, (_, i) => `<button data-step="${i}" style="font-size:${15 + i * 3.4}px" aria-label="Size ${i + 1} of ${n}">${st.size === 'q' ? 'ع' : 'A'}</button>`).join('')
     }
     s.style.setProperty('--v', st[st.size])
