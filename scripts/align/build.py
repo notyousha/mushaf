@@ -56,7 +56,9 @@ def align_surah(path, surah, words):
     # ayah 1 already, and At-Tawba, which has none. Aligning it explicitly
     # keeps it from being charged to the surah's first words.
     lead = [] if surah in (1, 9) else BASMALA.split()
-    times = align_words(read_audio(path), lead + flat)[len(lead):]
+    # Something else may stand before any ayah: the imam bows, and goes on in the next rak'ah.
+    breaks = {len(lead) + n for n, (_, i) in enumerate(index) if i == 0}
+    times = align_words(read_audio(path), lead + flat, breaks)[len(lead):]
 
     out = {}
     for (a, i), t in zip(index, times):

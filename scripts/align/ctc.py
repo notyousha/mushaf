@@ -174,32 +174,41 @@ def viterbi(lp, tokens, blank):
     return path
 
 
-def align_words(x, words):
+# What a second of "anything else" earns over holding a word through it: a prayer has long silences, where holding is free.
+OTHER_PER_S = 1.0
+
+
+def align_words(x, words, breaks=()):
     """
     Start time of each word, in seconds.
 
     `words` is the surah's words in order. Anything the model has no token for
     is dropped from the target but still occupies a slot in the result, so the
     caller's indices line up with the mushaf's word keys.
+
+    At the start, before each word index in `breaks` and at the end, any sound may stand: a Taraweeh recording can hold
+    the prayer between two ayahs (Makkah 1435, before 71:28) or after the last (92), and those words were spread over it.
     """
     proc, _ = load_model()
     vocab = proc.tokenizer.get_vocab()
+    other = -1
 
     tokens, owner = [], []
     for i, w in enumerate(words):
+        if i == 0 or i in breaks:
+            tokens.append(other)
+            owner.append(None)
         n = normalise(w, vocab)
         for ch in n:
             tokens.append(vocab[ch])
             owner.append(i)
-    if not tokens:
+    if all(o is None for o in owner):
         raise ValueError('nothing to align')
     lp, frame_s = emissions(x)
 
     blank = vocab.get('[PAD]', vocab.get('<pad>', 0))
-    # One token after the last word that fits any sound, scored as the frame's best: a file that goes on (Makkah 1432 and
-    # 1435 keep about ninety seconds of the prayer) otherwise has its last ayah stretched over what follows.
-    tokens.append(lp.shape[1])
-    lp = torch.cat([lp, lp.max(dim=1, keepdim=True).values], dim=1)
+    tokens = [lp.shape[1] if t == other else t for t in tokens + [other]]
+    lp = torch.cat([lp, lp.max(dim=1, keepdim=True).values + OTHER_PER_S * frame_s], dim=1)
     # The trellis is T x (2L+1) cells; past TRELLIS_CELLS forced_align crashes
     # the process, so long surahs take the checkpointed Viterbi (same path).
     if lp.shape[0] * (2 * len(tokens) + 1) > TRELLIS_CELLS:
@@ -221,7 +230,7 @@ def align_words(x, words):
             continue
         if tok != prev:
             t_index += 1
-            if t_index < len(owner):
+            if t_index < len(owner) and owner[t_index] is not None:
                 starts.setdefault(owner[t_index], frame)
         prev = tok
 
