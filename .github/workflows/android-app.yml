@@ -60,9 +60,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [back]
-        gl: ['on', 'off']
+        part: [back, hold, saves, screens, sound, upgrade]
+        # 35 brings Chrome 124, 36 brings 133. Back closing a panel needs 126.
         api: [35, 36]
+        exclude:
+          - { part: back, api: 35 }
+          - { part: screens, api: 36 }
+          - { part: upgrade, api: 36 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -90,10 +94,10 @@ jobs:
           script: node scripts/android-app.mjs
         env:
           PART: ${{ matrix.part }}
-          GL: ${{ matrix.gl }}
+          API: ${{ matrix.api }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: app-${{ matrix.part }}-${{ matrix.gl }}-${{ matrix.api }}
+          name: app-${{ matrix.part }}-${{ matrix.api }}
           path: phone/
           retention-days: 14

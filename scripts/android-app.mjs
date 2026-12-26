@@ -15,7 +15,18 @@ mkdirSync('phone', { recursive: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 28 }).toString()
 const sh = (c) => adb('shell', c)
-const shot = (name) => writeFileSync(`phone/${PART}-${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }))
+/** Android 16's emulator dies when its screen is copied, so there Chrome draws the page; the phone's own bars are not on those. */
+const shot = async (name) => {
+  if (process.env.API !== '36') return writeFileSync(`phone/${PART}-${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }))
+  try {
+    const cdp = await page.context().newCDPSession(page)
+    const { data } = await Promise.race([cdp.send('Page.captureScreenshot', { format: 'png' }), wait(8000).then(() => ({}))])
+    if (data) writeFileSync(`phone/${PART}-${name}.png`, Buffer.from(data, 'base64'))
+    await cdp.detach()
+  } catch (e) {
+    console.log('APP no picture of', name, String(e).split('\n')[0])
+  }
+}
 let bad = 0
 const ok = (what, yes, more = '') => {
   console.log(yes ? 'APP ok  ' : 'APP FAIL', what, more)
@@ -45,7 +56,7 @@ for (let i = 0; i < 5; i++) {
   if (sh('id -u').trim() === '0') break
 }
 adb('reverse', 'tcp:4443', 'tcp:4443')
-sh(`echo '_ --disable-fre --no-first-run --no-default-browser-check --user-data-dir=/x --ignore-certificate-errors-spki-list=${spki} ${process.env.GL === 'off' ? '--disable-3d-apis ' : ''}--disable-features=Vulkan --autoplay-policy=no-user-gesture-required --host-resolver-rules="MAP notyousha.github.io:443 127.0.0.1:4443" --disable-digital-asset-link-verification-for-url="${HOST}"' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`)
+sh(`echo '_ --disable-fre --no-first-run --no-default-browser-check --user-data-dir=/x --ignore-certificate-errors-spki-list=${spki} --disable-features=Vulkan --autoplay-policy=no-user-gesture-required --host-resolver-rules="MAP notyousha.github.io:443 127.0.0.1:4443" --disable-digital-asset-link-verification-for-url="${HOST}"' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`)
 sh('am set-debug-app --persistent com.android.chrome')
 adb('install', '-r', execSync("find out -name '*debug*.apk' | head -1").toString().trim())
 sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS || true`)
@@ -66,6 +77,7 @@ let browser, page
 const errs = []
 /** Opens the app as a tap on its icon does, and takes hold of its page. */
 async function open(hash = '') {
+  lie = null
   await browser?.close().catch(() => {})
   sh(`am force-stop com.android.chrome; am force-stop ${PKG}`)
   await wait(800)
@@ -94,10 +106,12 @@ async function take() {
 }
 /** Where the page lies on the glass, in the phone's own pixels. */
 const dump = () => sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml')
+let lie = null
 const lies = async () => {
+  if (lie) return lie
   const b = /class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/.exec(dump())
   if (!b) throw new Error('the page is not on the screen')
-  return { x0: Number(b[1]), y0: Number(b[2]), dpr: await page.evaluate(() => devicePixelRatio) }
+  return (lie = { x0: Number(b[1]), y0: Number(b[2]), dpr: await page.evaluate(() => devicePixelRatio) })
 }
 /** A finger on the glass, not an event sent to the page. */
 async function tap(at) {
@@ -107,6 +121,13 @@ async function tap(at) {
   const b = await at.boundingBox()
   const { x0, y0, dpr } = await lies()
   sh(`input tap ${Math.round(x0 + (b.x + b.width / 2) * dpr)} ${Math.round(y0 + (b.y + b.height / 2) * dpr)}`)
+}
+/** The surahs of one studio recording: its address, found as a reader finds it. */
+const list = async () => {
+  await go('#/2/person/sudais', 4000)
+  const to = await page.locator('a[href^="#/2/library/"]', { hasText: 'All 114' }).first().getAttribute('href')
+  await go(to, 4000)
+  return to
 }
 const go = async (hash, ms = 2500) => {
   await page.evaluate((h) => void (location.hash = h), hash)
@@ -128,7 +149,7 @@ const parts = {
   async back() {
     await open()
     await wait(6000)
-    shot('first')
+    await shot('first')
     console.log('APP opens at', page.url())
     const seen = dump()
     ok('full screen, no address bar', !/text="[^"]*github\.io|url_bar|id\/toolbar"/.test(seen), /resource-id="[^"]*(url_bar|toolbar)[^"]*"/.exec(seen)?.[0] ?? '')
@@ -143,7 +164,7 @@ const parts = {
     for (const [at, label, box] of panels) {
       // The player has nothing to show until something plays.
       if (at === '#/2/player' && !heard) {
-        await go('#/2/person/sudais', 4000)
+        await list()
         await tap(page.locator('.sh-list li button:not(.sv-one)').last())
         await wait(4000)
         heard = true
@@ -155,16 +176,16 @@ const parts = {
         await tap(page.locator(`button[aria-label="${label}"]:visible`).first())
         await page.locator(box).first().waitFor()
       } catch (e) {
-        shot(name)
+        await shot(name)
         ok(`${label} opens`, false, String(e).split('\n')[0])
         continue
       }
       await wait(900)
-      shot(`${name}-open`)
+      await shot(`${name}-open`)
       await back()
       const now = inFront() ? await hash() : 'left the app'
       const left = inFront() ? await page.locator(box).count() : -1
-      shot(`${name}-back`)
+      await shot(`${name}-back`)
       ok(`Back closes "${label}" and stays on ${at}`, now === at && left === 0, `${now}, panels left ${left}`)
       if (now === 'left the app') await open(at), await wait(3000)
     }
@@ -179,12 +200,12 @@ const parts = {
       await wait(3500)
     }
     const turned = await hash()
-    shot('turned')
+    await shot('turned')
     ok('two swipes turn two pages', /\/(52|48)$/.test(turned), turned)
     await back()
     const out = inFront() ? await hash() : 'out of the app'
     ok('Back leaves the Mushaf after pages were turned', out === '#/2', out)
-    shot('turned-back')
+    await shot('turned-back')
   },
   async hold() {
     await open()
@@ -215,7 +236,7 @@ const parts = {
         const menu = /Copy link|Open in|Download (image|link)|Share (image|link)|Preview page|text="[^"]*github\.io/i.exec(seen)
         held++
         if (menu) {
-          shot(`menu-${held}`)
+          await shot(`menu-${held}`)
           sh('input keyevent 4')
           await wait(700)
         }
@@ -242,9 +263,9 @@ const parts = {
       for (const t = Date.now(); Date.now() - t < ms; await wait(500)) if (await f()) return true
       return false
     }
-    const AT = '#/2/person/sudais'
-    await go(AT, 5000)
-    shot('list')
+    const AT = await list()
+    console.log('APP list at', AT)
+    await shot('list')
     const n0 = await kept()
     const last = by('Download ').last()
     const name = (await last.getAttribute('aria-label')).slice(9)
@@ -253,7 +274,7 @@ const parts = {
     const gone = page.locator(`button.sv-one[aria-label="Remove ${name} from this device"]`)
     ok(`${name} downloads`, await till(() => gone.count(), 90_000))
     ok('it is kept on the phone', (await kept()) > n0, `${n0} -> ${await kept()}`)
-    shot('saved')
+    await shot('saved')
     await open(AT)
     await wait(6000)
     ok('it is still there when the app opens again', await till(() => gone.count(), 10_000))
@@ -265,14 +286,14 @@ const parts = {
     await wait(5000)
     if (!/state=(3|PLAYING)/.test(sh('dumpsys media_session'))) await tap(page.locator('button[aria-label="Play"]:visible').first()).catch(() => {})
     ok('it plays with no connection', await till(() => /PlaybackState \{state=(3|PLAYING)/.test(sh('dumpsys media_session')), 8000), await hash())
-    shot('offline-play')
+    await shot('offline-play')
     sh('svc wifi enable; svc data enable')
     await wait(8000)
     await go(AT, 4000)
     await gone.scrollIntoViewIfNeeded()
     await tap(gone)
     await wait(1200)
-    shot('ask')
+    await shot('ask')
     await tap(page.getByRole('dialog').getByRole('button', { name: 'Cancel' }))
     await wait(1200)
     ok('Cancel keeps it', (await gone.count()) === 1)
@@ -284,7 +305,7 @@ const parts = {
     await wait(1200)
     await tap(page.getByRole('dialog').getByRole('button', { name: 'Remove' }))
     ok('Remove removes it', await till(async () => !(await gone.count()) && (await kept()) === n0, 10_000), `${await kept()} kept`)
-    shot('removed')
+    await shot('removed')
     // A long one stopped half way leaves nothing behind.
     const first = by('Download ').nth(1)
     await first.scrollIntoViewIfNeeded()
@@ -301,7 +322,7 @@ const parts = {
     await all.scrollIntoViewIfNeeded()
     await tap(all)
     await wait(6000)
-    shot('all')
+    await shot('all')
     const n1 = await kept()
     await tap(page.locator('section.sv button.sv-btn').first())
     await wait(6000)
@@ -317,7 +338,7 @@ const parts = {
     await wipe.scrollIntoViewIfNeeded()
     await tap(wipe)
     await wait(1200)
-    shot('settings-ask')
+    await shot('settings-ask')
     await tap(page.getByRole('dialog').getByRole('button', { name: 'Remove' }))
     ok('Settings removes them all', await till(async () => (await kept()) === n0, 15_000), `${await kept()} kept`)
   },
@@ -325,14 +346,14 @@ const parts = {
     await open()
     await wait(5000)
     await settle()
-    const list = ['#/2', '#/2/library/makkah', '#/2/haramain/makkah', '#/2/mushaf/2', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50', '#/2/player', '#/2/me', '#/2/settings', '#/2/search', '#/2/salah', '#/2/surah/67']
+    const screens = ['#/2', '#/2/library/makkah', '#/2/haramain/makkah', '#/2/mushaf/2', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50', '#/2/player', '#/2/me', '#/2/settings', '#/2/search', '#/2/salah', '#/2/surah/67']
     for (const how of ['light', 'dark', 'large', 'arabic']) {
       sh(`cmd uimode night ${how === 'dark' ? 'yes' : 'no'}; settings put system font_scale ${how === 'large' ? 1.3 : 1}`)
       if (how === 'arabic') await page.evaluate(() => localStorage.setItem('mushaf:v2-lang', 'ar')).then(() => page.reload())
       await wait(2500)
-      for (const h of list) {
+      for (const h of screens) {
         await go(h, 2200)
-        shot(`${how}-${h.slice(4).replace(/\W+/g, '-') || 'home'}`)
+        await shot(`${how}-${h.slice(4).replace(/\W+/g, '-') || 'home'}`)
         const r = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, text: document.body.innerText.length }))
         ok(`${how} ${h}`, r.over <= 1 && r.text > 20, JSON.stringify(r))
       }
@@ -342,35 +363,35 @@ const parts = {
     await open()
     await wait(5000)
     await settle()
-    await go('#/2/person/sudais', 4000)
-    shot('list')
+    await list()
+    await shot('list')
     const playing = () => /state=PlaybackState \{state=(3|PLAYING)/.test(sh('dumpsys media_session'))
     await tap(page.locator('.sh-list li button:not(.sv-one)').nth(3))
     await wait(8000)
-    shot('playing')
+    await shot('playing')
     ok('a recitation plays', playing())
     sh('input keyevent 3')
     await wait(12_000)
     ok('it goes on behind the home screen', playing())
     sh('cmd statusbar expand-notifications')
     await wait(1500)
-    shot('controls')
+    await shot('controls')
     sh('cmd statusbar collapse')
     sh('input keyevent 85')
     await wait(2000)
     ok('the pause key pauses it', !playing())
     sh(`am start -n ${PKG}/.LauncherActivity`)
     await wait(3000)
-    shot('returned')
+    await shot('returned')
     ok('the app comes back', inFront())
     // The reminder, from its own setting.
     await go('#/2/settings', 3000)
     const set = page.getByRole('button', { name: 'Set the reminder' })
     await set.scrollIntoViewIfNeeded().catch(() => {})
-    shot('reminder')
+    await shot('reminder')
     await tap(set).catch((e) => ok('the reminder can be set', false, String(e).split('\n')[0]))
     await wait(3000)
-    shot('reminder-set')
+    await shot('reminder-set')
     ok('the reminder reaches the phone', /\.Reminder|remind/.test(sh(`dumpsys alarm | grep -A3 ${PKG} || true`)))
     // The app again with no server behind it.
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => 1))
@@ -379,14 +400,14 @@ const parts = {
     adb('reverse', '--remove', 'tcp:4443')
     await open()
     await wait(6000)
-    shot('offline')
+    await shot('offline')
     ok('opens with no connection', (await page.evaluate(() => document.body.innerText.length)) > 20)
   },
   async upgrade() {
     // The release of 6 November first, used; then this build in its place, as Play users will meet it.
     await open()
     await wait(12_000)
-    shot('old')
+    await shot('old')
     const kept = { 'mushaf:theme': 'sepia', 'mushaf:bookmarks': '[50,255]' }
     await page.evaluate((k) => Object.entries(k).forEach(([a, b]) => localStorage.setItem(a, b)), kept)
     const stores = () =>
@@ -405,7 +426,7 @@ const parts = {
     for (let i = 1; i <= 3; i++) {
       await open()
       await wait(9000)
-      shot(`new-${i}`)
+      await shot(`new-${i}`)
       console.log('APP opening', i, page.url(), await page.evaluate(() => document.querySelector('.v2') !== null))
     }
     const after = await stores()
@@ -421,7 +442,7 @@ try {
 } catch (e) {
   ok(`${PART} ran to its end`, false, String(e).slice(0, 400))
   try {
-    shot('stopped')
+    await shot('stopped')
   } catch {
     console.log('APP the emulator itself is gone')
     process.exit(1)
