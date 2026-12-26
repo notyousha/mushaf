@@ -4,7 +4,8 @@ import bpy, math, os, sys
 from mathutils import Vector, Matrix
 tile, scale, spp = sys.argv[1], float(sys.argv[2]), int(sys.argv[3])
 HERE = os.path.dirname(os.path.abspath(__file__)); A = HERE + '/a/'
-PX, PY = 9.375, 12.5   # Instagram's grid shows the middle 1012 of 1080 across: that is the step between posts
+SET = 'B' if tile[0] == 'b' else 'A'
+PX, PY = (9.375 if SET == 'A' else 10), 12.5   # Instagram's grid shows the middle 1012 of 1080 across: that is the step between posts
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; col = sc.collection
 def lin(h):
@@ -34,7 +35,7 @@ def glow(name, c=None, img=None, k=1, alpha=False, gloss=0):
         g = t.nodes.new('ShaderNodeBsdfGlossy'); g.inputs[0].default_value = (gloss,)*3+(1,); g.inputs['Roughness'].default_value = .04
         ad = t.nodes.new('ShaderNodeAddShader'); t.links.new(out, ad.inputs[0]); t.links.new(g.outputs[0], ad.inputs[1]); out = ad.outputs[0]
     t.links.new(out, o.inputs[0]); return m
-def glass_nodes(t, tint, spread=.035, rough=0, ior=1.46, dens=0):
+def glass_nodes(t, tint, spread=.035, rough=0, ior=1.46, milk=0):
     """Red, green and blue each bent by its own amount: that is the coloured edge of real glass."""
     last = None
     for k in range(3):
@@ -42,8 +43,11 @@ def glass_nodes(t, tint, spread=.035, rough=0, ior=1.46, dens=0):
         g.inputs['Color'].default_value = c; g.inputs['IOR'].default_value = ior+(k-1)*spread; g.inputs['Roughness'].default_value = rough
         if last: a = t.nodes.new('ShaderNodeAddShader'); t.links.new(last, a.inputs[0]); t.links.new(g.outputs[0], a.inputs[1]); last = a.outputs[0]
         else: last = g.outputs[0]
+    if milk:   # a breath of white inside, so that it shows on a dark wall
+        d = t.nodes.new('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = tint; b = t.nodes.new('ShaderNodeMixShader'); b.inputs[0].default_value = milk
+        t.links.new(last, b.inputs[1]); t.links.new(d.outputs[0], b.inputs[2]); last = b.outputs[0]
     lp = t.nodes.new('ShaderNodeLightPath'); tr = t.nodes.new('ShaderNodeBsdfTransparent'); mx = t.nodes.new('ShaderNodeMixShader')
-    tr.inputs[0].default_value = tuple(.80*x**.8 for x in tint[:3])+(1,)
+    tr.inputs[0].default_value = tuple(.88*x**.8 for x in tint[:3])+(1,)
     t.links.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); t.links.new(last, mx.inputs[1]); t.links.new(tr.outputs[0], mx.inputs[2])
     return mx.outputs[0]
 def glass(name, c='#ffffff', **k):
@@ -86,10 +90,17 @@ def words(s, font, size, m, parent, loc, align='CENTER', extrude=0, bevel=0, tra
     cu = bpy.data.curves.new('t', 'FONT'); cu.body = s; cu.font = bpy.data.fonts.load(A+font, check_existing=True); cu.size = size; cu.align_x = align
     cu.space_character = track; cu.space_line = line; cu.extrude = extrude; cu.bevel_depth = bevel; cu.bevel_resolution = 8; cu.resolution_u = 24; cu.materials.append(m)
     o = link(bpy.data.objects.new('t', cu)); o.parent = parent; o.location = loc
+    if not extrude: o.visible_shadow = False
     if maxw:
         bpy.context.view_layer.update()
         if o.dimensions.x > maxw: cu.size = size*maxw/o.dimensions.x
     return o
+def glass_words(s, font, size, m, parent, loc, extrude, bevel, track=.95):
+    """Letters as one skin: strokes that cross inside a letter would show through the glass."""
+    o = words(s, font, size, m, None, loc, extrude=extrude, bevel=bevel, track=track); o.data.resolution_u = 12; bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); q = link(bpy.data.objects.new('gw', me)); q.parent = parent; q.location = loc
+    bpy.data.objects.remove(o); a = q.modifiers.new('r', 'REMESH'); a.mode = 'VOXEL'; a.voxel_size = size*.0065; a.use_smooth_shade = True
+    b = q.modifiers.new('s', 'SMOOTH'); b.factor = .5; b.iterations = 14; me.materials.clear(); me.materials.append(m); return q
 def ball(r, m, parent, loc, s=(1, 1, 1)):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=r); o = bpy.context.object; o.parent = parent; o.location = loc; o.scale = s
     o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
@@ -103,7 +114,7 @@ def iphone(img, w, loc, rot, parent, frame=TITAN):
     g = group('iphone', loc, rot, parent); h = w*2868/1320; r = w*.158; b = w*.026
     solid(rr(w+2*b, h+2*b, r+b), w*.112, w*.026, frame, g, z=-w*.056)
     solid(rr(w+1.35*b, h+1.35*b, r+.7*b), w*.012, w*.005, BLACK, g, z=w*.002)
-    sheet(rr(w, h, r), glow('scr'+img, img=A+img, gloss=.035), g, z=w*.0095)
+    sheet(rr(w, h, r), glow('scr'+img, img=A+img), g, z=w*.0095)
     for y, l, s in ((.30, .10, -1), (.205, .165, -1), (.105, .165, -1), (.185, .25, 1)):
         o = solid(rr(w*.03, l*w*1.05, w*.012), w*.045, w*.01, frame, g, z=-w*.056); o.location.x = s*(w/2+b+w*.002); o.location.y = h*y
     return g
@@ -112,7 +123,7 @@ def macbook(img, w, loc, rot, parent, open_=104):
     g = group('mac', loc, rot, parent); h = w*.645; lid = group('lid', (0, 0, 0), (0, 0, 0), g)
     o = solid(rr(w, h, w*.026), w*.014, w*.005, SILVER, lid, z=-w*.009); o.location.y = h/2
     o = solid(rr(w*.992, h*.988, w*.023), w*.004, w*.0015, BLACK, lid); o.location.y = h/2
-    sw = w*.962; sh = sw/1.6; o = sheet(rr(sw, sh, w*.012), glow('scr'+img, img=A+img, gloss=.03), lid, z=w*.0025); o.location.y = h*.985-sh/2-w*.012
+    sw = w*.962; sh = sw/1.6; o = sheet(rr(sw, sh, w*.012), glow('scr'+img, img=A+img), lid, z=w*.0025); o.location.y = h*.985-sh/2-w*.012
     base = group('base', (0, 0, 0), (-open_, 0, 0), g); d = w*.70; off = -d/2-w*.004   # its top faces up the lid
     base.rotation_euler = (math.radians(-(180-open_)), 0, 0)
     P = [(x, y+off) for x, y in rr(w, d, w*.03)]; solid(P, w*.026, w*.009, SILVER, base, z=-w*.013)
@@ -133,7 +144,7 @@ def mark(w, parent, loc):
 # ---------------------------------------------------------------- the ribbon: out of the logo, once round every post
 def T(c, r): return Vector((c*PX, -r*PY, 0))
 def L(c, r, x, y, z, roll, w=1.55): return (*(T(c, r)+Vector((x, y, z))), roll, w)
-PATH = [L(1,1,.2,-.6,.7,0,1.3), L(1,1,-2.2,-2.0,.9,25), L(1,1,-4.2,-2.3,1.6,75),
+PATH = [L(1,1,.6,.6,.7,0,1.3), L(1,1,-1.0,-.4,.7,15,1.4), L(1,1,-2.7,-1.9,.9,35), L(1,1,-4.3,-1.9,1.5,75),
   L(0,1,3.2,-1.0,1.9,140), L(0,1,.6,-1.6,1.1,185), L(0,1,-2.3,-1.0,1.4,215), L(0,1,-4.1,1.6,1.8,275), L(0,1,-4.35,4.6,1.7,340),
   L(0,0,-4.1,-4.6,1.6,365), L(0,0,-3.3,-1.0,1.5,410), L(0,0,-.6,.9,.9,470), L(0,0,2.6,.2,.9,530), L(0,0,4.7,-1.2,1.3,560),
   L(1,0,-2.4,-2.4,1.2,600), L(1,0,.4,-1.0,.9,650), L(1,0,3.0,.4,1.2,705), L(1,0,4.9,.3,1.5,735),
@@ -150,7 +161,7 @@ def crom(P, n=26):
             t = k/n; out.append([.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3) for a, b, c, d in zip(p0, p1, p2, p3)])
     return out+[list(P[-1])]
 def ribbon():
-    C = crom(PATH); N = 40; V = []; F = []; at = []; prev = None; n = len(C)
+    C = crom(PATH if SET == 'A' else PATH_B); N = 40; V = []; F = []; at = []; prev = None; n = len(C)
     for i, c in enumerate(C):
         p = Vector(c[:3]); a = Vector(C[max(0, i-1)][:3]); b = Vector(C[min(n-1, i+1)][:3]); t = (b-a).normalized()
         s = t.cross(Vector((0, 0, 1))).normalized(); nn = s.cross(t).normalized()
@@ -168,7 +179,7 @@ def ribbon():
     m, t, o = mat('ribbon'); an = t.nodes.new('ShaderNodeAttribute'); an.attribute_name = 'along'
     r = t.nodes.new('ShaderNodeMapRange'); r.inputs[1].default_value = .105; r.inputs[2].default_value = .165; r.interpolation_type = 'SMOOTHSTEP'
     mx = t.nodes.new('ShaderNodeMixShader'); t.links.new(an.outputs['Fac'], r.inputs[0]); t.links.new(r.outputs[0], mx.inputs[0])
-    t.links.new(gold_nodes(t), mx.inputs[1]); t.links.new(glass_nodes(t, lin('#fffaf0'), spread=.05), mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs[0])
+    t.links.new(gold_nodes(t), mx.inputs[1]); t.links.new(glass_nodes(t, lin('#ffffff' if SET == 'A' else '#ffe4e6'), spread=.05), mx.inputs[2]); t.links.new(mx.outputs[0], o.inputs[0])
     me.materials.append(m); link(bpy.data.objects.new('ribbon', me))
 
 # ---------------------------------------------------------------- the nine
@@ -184,60 +195,93 @@ TEXT = {'00': ('Airplane mode.\nRecitation mode.', 'It follows your voice, even 
         '02': ('Every letter\nmatters.', 'Colour-coded Tajweed.'),
         '12': ('Everything.\nFor everyone.', 'Completely free. No adverts. No account.'),
         '22': ('Your Qur\u2019an.\nYour way.', 'Page, ink and glass, in your colours.')}
-def G(k): g = group(k); g.location = T(int(k[0]), int(k[1])); return g
+def G(k): g = group(k); g.location = T(int(k[0]), int(k[1])) if k[0] != 'b' else T(int(k[1]), 0); return g
 
+def loupe(img, box, w, loc, rot, parent, tint='#ffffff'):
+    """A piece of the real screen, larger, under a pebble of glass: flat over the words, so no letter is bent; round only at the rim."""
+    x0, y0, x1, y1 = box; h = w*(y1-y0)/(x1-x0); g = group('loupe', loc, rot, parent); P = rr(w, h, h/2-.001, 40)
+    fx = w/(x1-x0); uv = (-w/2-x0*fx, w/2+(1320-x1)*fx, -h/2-(2868-y1)*fx, h/2+y0*fx)
+    sheet(P, glow('lp'+img, img=A+img), g, z=-.02, uv=uv)
+    solid(rr(w+.62, h+.62, h/2+.309, 40), .62, .3, glass('loupe', tint, spread=.05), g, z=.30, res=16); return g
 def objects():
     ribbon()
     # 00 the switch, on
-    g = G('00'); iphone('p-recite.jpg', 4.7, (1.55, -4.75, 2.6), (-14, 20, -13), g, SILVER)
-    s = group('switch', (-1.15, -.15, 5.2), (-10, 16, 14), g)
-    solid(rr(5.0, 2.45, 1.224, 40), 1.0, .48, glass('blue', '#3d95ff', spread=.05), s, res=16)
-    ball(.98, pbr('knob', '#ffffff', .16, 0, 1), s, (1.24, 0, .12), (1, 1, .62))
+    g = G('00'); iphone('p-recite.jpg', 4.2, (1.6, -4.25, 3.4), (-14, 20, -13), g, SILVER)
+    s = group('switch', (-1.45, .05, 5.6), (-10, 16, 14), g)
+    solid(rr(4.8, 2.36, 1.179, 40), .95, .46, glass('blue', '#a9cfff', spread=.06), s, res=16)
+    solid(rr(4.3, 1.86, .929, 40), .06, .02, pbr('on', '#0a7aff', .35), s, z=-.62)
+    ball(.93, pbr('knob', '#ffffff', .16, 0, 1), s, (1.2, 0, .12), (1, 1, .62))
     half = [(0, 1.0), (.09, .9), (.12, .62), (.12, .3), (.92, -.2), (.92, -.42), (.12, -.16), (.09, -.62), (.36, -.84), (.36, -1.0), (0, -.88)]
-    pl = [(x*.62, y*.62) for x, y in half]+[(-x*.62, y*.62) for x, y in half[-2:0:-1]]
-    o = solid(smooth(pl, 2), .05, .02, pbr('planeink', '#0a6cf0', .3), s, z=.74); o.location.x = 1.24; o.rotation_euler.z = math.radians(-45)
+    pl = [(x*.6, y*.6) for x, y in half]+[(-x*.6, y*.6) for x, y in half[-2:0:-1]]
+    o = solid(smooth(pl, 2), .05, .02, pbr('planeink', '#0a6cf0', .3), s, z=.71); o.location.x = 1.2; o.rotation_euler.z = math.radians(-45)
     # 10 the year
-    g = G('10'); iphone('p-archive.jpg', 4.55, (.55, -4.5, 2.4), (-10, -17, 8), g, DARK)
-    words('1447', 'fig600.ttf', 5.0, glass('rose', '#ffd9d4', spread=.05), g, (-.05, -1.15, 1.2), extrude=.22, bevel=.13, track=.93)
-    # 20 the page lifts off in layers
-    g = G('20'); p = iphone('p-hifz.jpg', 3.9, (-.2, -3.3, 2.2), (-52, 0, 34), g, DARK)
-    for i, c in enumerate(('#1f9d7c', '#3fbf9b', '#d8fff2')):
-        solid(rr(3.9, 8.47, .6), .16, .07, glass('em%d' % i, c, spread=.04), p, z=1.15+i*1.05)
+    g = G('10'); iphone('p-archive.jpg', 3.9, (.35, -4.75, 3.6), (-10, -15, 7), g, DARK)
+    glass_words('1447', 'fig600.ttf', 4.55, glass('year', '#fff1ee', spread=.06, milk=.16), g, (0, -1.75, 1.7), .22, .10, .95)
+    # 20 the heart
+    g = G('20'); iphone('p-hifz.jpg', 4.2, (1.0, -4.2, 3.0), (-13, 18, -11), g, DARK)
+    H = [(16*math.sin(a)**3/16, (13*math.cos(a)-5*math.cos(2*a)-2*math.cos(3*a)-math.cos(4*a))/16) for a in [2*math.pi*i/120 for i in range(120)]]
+    q = group('heart', (-2.0, -.55, 5.4), (-10, 20, 12), g); solid([(x*1.75, y*1.75) for x, y in H], 1.15, .5, glass('heart', '#8fe3c4', spread=.06), q, res=16)
     # 01 the microphone
-    g = G('01'); m = group('mic', (.35, 1.75, 3.2), (-8, 22, -10), g); b = glass('sapphire', '#5f9dff', spread=.06)
-    solid(rr(2.1, 4.3, 1.049, 40), 2.1, 1.04, b, m, res=20)
+    g = G('01'); m = group('mic', (-.55, .75, 4.6), (-8, 24, -10), g); m.scale = (.86,)*3; b = glass('sapphire', '#c4dbff', spread=.07)
+    solid(rr(2.1, 4.1, 1.049, 40), 2.08, 1.03, b, m, res=20)
     arc = [(1.75*math.cos(a), -.35+1.95*math.sin(a)) for a in [math.pi+math.pi*i/60 for i in range(61)]]
-    tube([(-1.75, .5), *arc, (1.75, .5)], .17, b, m); tube([(0, -2.3), (0, -3.25)], .17, b, m); tube([(-.95, -3.25), (.95, -3.25)], .17, b, m)
-    # 11 the logo, untouched, on its own tile of glass
-    g = G('11'); solid(rr(6.7, 6.7, 1.75, 40), .7, .3, glass('clear', '#ffffff', spread=.06), g, z=1.6).location.y = .75
-    mark(5.1, g, (0, .75, 2.4))
+    tube([(-1.75, .5), *arc, (1.75, .5)], .17, b, m); tube([(0, -2.3), (0, -3.15)], .17, b, m); tube([(-.95, -3.2), (.95, -3.2)], .17, b, m)
+    # 11 the logo, untouched, before its own tile of glass
+    g = G('11'); solid(rr(7.0, 6.3, 1.7, 40), 1.0, .46, glass('clear', '#ffffff', spread=.07), g, z=1.75, res=16).location.y = .1
+    mark(5.1, g, (0, .1, 3.0))
     # 21 the two cities
-    g = G('21'); macbook('d-madinah.jpg', 8.3, (-.35, -1.15, 2.2), (14, -13, 2), g); iphone('p-makkah.jpg', 2.35, (2.75, .35, 4.9), (-6, -16, 5), g, TITAN)
-    # 02 the glass over the letters
-    g = G('02'); iphone('p-taj604.jpg', 4.9, (-.3, -4.6, 2.2), (-12, 18, -9), g, SILVER)
+    g = G('21'); macbook('d-madinah.jpg', 7.1, (.05, -.35, 2.6), (7, -12, 2), g, 100); iphone('p-makkah.jpg', 2.1, (3.0, .1, 5.2), (-6, -16, 5), g, TITAN)
+    # 02 the words under the glass
+    g = G('02'); iphone('p-taj604.jpg', 4.4, (-.9, -4.3, 3.0), (-12, 18, -9), g, SILVER)
+    loupe(*TAJ, 5.6, (1.25, -2.6, 5.6), (-8, 12, -7), g)
     # 12 the price
-    g = G('12'); z = group('zero', (0, -2.7, 2.6), (-12, 20, 4), g)
-    words('$0', 'fig600.ttf', 7.2, glass('honey', '#ffd68a', spread=.055), z, (0, -2.3, 0), extrude=.55, bevel=.33, track=.95)
+    g = G('12'); z = group('zero', (0, -2.75, 2.8), (-10, 20, 4), g)
+    glass_words('$0', 'fig600.ttf', 7.2, glass('honey', '#fff0cf', spread=.06), z, (0, -2.3, 0), .55, .22, .97)
     # 22 three pages, eight glasses
-    g = G('22'); iphone('p-theme-black-violet.jpg', 3.1, (-3.0, -3.7, 1.9), (-6, 20, 9), g, DARK); iphone('p-theme-blue-blue.jpg', 3.1, (3.0, -3.9, 1.9), (-6, -20, -9), g, SILVER)
-    iphone('p-page.jpg', 3.45, (0, -3.3, 3.6), (-6, 0, 0), g, SILVER)
-    for i, c in enumerate(('#ffffff', '#dba93f', '#f08a45', '#e56f94', '#9d78e6', '#4a8cec', '#33b3b8', '#43ad75')):
-        ball(.36, glass('bead%d' % i, c, spread=.05), g, (-3.32+i*.95, 1.15+.16*math.sin(i*.9), 5.2))
-
-def lens(k):
-    pass
-
+    g = G('22'); iphone('p-violetdark.jpg', 3.1, (-2.95, -3.9, 2.4), (-6, 20, 9), g, DARK); iphone('p-rosecard.jpg', 3.1, (2.95, -4.1, 2.4), (-6, -20, -9), g, SILVER)
+    iphone('p-rose.jpg', 3.4, (0, -3.6, 4.0), (-6, 0, 0), g, SILVER); beads(g, .85)
+def beads(g, y, r=.36):
+    for i, c in enumerate(('#ffffff', '#f7d489', '#ffbf8f', '#ffb0c4', '#cdb8ff', '#a5c9ff', '#97e4e6', '#a3e3bf')):
+        ball(r, glass('bead%d' % i, c, spread=.05), g, (-3.32+i*.95, y+.16*math.sin(i*.9), 5.6))
+TAJ = ('p-taj604.jpg', (880, 1452, 1318, 1627)); PILL = ('p-rosedark.jpg', (160, 832, 456, 977))
+# ---------------------------------------------------------------- the burgundy and white set: five pictures to swipe
+PATH_B = [L(4,0,.3,-1.0,.7,0,1.3), L(4,0,-1.2,-2.4,.8,20,1.4), L(4,0,-3.3,-3.2,1.1,45), L(4,0,-4.9,-2.2,1.4,90),
+  L(3,0,3.2,-.2,1.0,140), L(3,0,.4,1.0,.8,190), L(3,0,-2.8,.2,1.0,250), L(3,0,-4.8,-2.0,1.4,300),
+  L(2,0,3.0,-3.6,1.2,355), L(2,0,.2,-2.6,.8,410), L(2,0,-2.4,-.2,1.0,470), L(2,0,-4.8,.9,1.3,520),
+  L(1,0,2.8,.4,1.0,575), L(1,0,.2,-1.4,.8,635), L(1,0,-2.6,-3.4,1.0,690), L(1,0,-4.9,-3.4,1.4,740),
+  L(0,0,2.9,-1.6,1.1,790), L(0,0,.4,.2,.8,850), L(0,0,-2.6,-.2,1.0,905), L(0,0,-4.4,-2.6,1.4,950), L(0,0,-7,-4.6,1.6,990)]
+def objects_b():
+    ribbon()
+    g = G('b0'); iphone('p-rosedark.jpg', 4.4, (.9, -4.3, 3.0), (-12, 18, -9), g, DARK); loupe(*PILL, 4.6, (-1.35, -1.35, 5.8), (-8, 14, 10), g, '#fff0f2')
+    g = G('b1'); iphone('p-rose.jpg', 4.3, (-1.35, -4.0, 3.4), (-10, 16, 6), g, SILVER); iphone('p-rosecard.jpg', 3.7, (2.35, -4.9, 2.2), (-10, -16, -8), g, SILVER)
+    g = G('b2'); iphone('p-violetdark.jpg', 4.3, (1.35, -4.0, 3.4), (-10, -16, -6), g, DARK); iphone('p-violetcard.jpg', 3.7, (-2.35, -4.9, 2.2), (-10, 16, 8), g, DARK)
+    g = G('b3'); macbook('d-page.jpg', 8.0, (0, -3.4, 2.8), (8, -10, 1.5), g, 100)
+    g = G('b4'); solid(rr(6.6, 5.9, 1.6, 40), 1.0, .46, glass('clear', '#ffe9ea', spread=.07), g, z=1.75, res=16).location.y = -1.5
+    mark(4.8, g, (0, -1.5, 3.0))
+INK.update({'b0': ('#4B0B1C', '#ffffff', '#eac3c8'), 'b1': ('#F3E1DF', '#4B0B1C', '#8c5560'), 'b2': ('#331238', '#ffffff', '#d5bfe6'), 'b3': ('#F8F5F2', '#4B0B1C', '#85616a'), 'b4': ('#5A0F22', '#ffffff', '#eac3c8')})
+TEXT.update({'b0': ('The word you\u2019re on,\nunder glass.', 'It moves as you recite. Beta'), 'b1': ('Make it rose.', 'Pages and glass, matched.'), 'b2': ('Make it violet.', 'Eight glass colours to choose from.'),
+  'b3': ('Room for\nboth pages.', 'The printed mushaf, side by side on a Mac.'), 'b4': ('Free.\nFor everyone.', 'Built as Sadaqah Jariyah.')})
+# where the light sits on each wall: x, y, radius, colour, strength
+HALO = {'00': (-1, 0, 7, '#ffffff', .12), '10': (0, 0, 7.5, '#c23a52', .55), '20': (-1, -.5, 7, '#fff4dc', .15), '01': (-.6, .8, 7, '#2f6fe0', .75), '11': (0, .1, 6.6, '#7a5520', .55), '21': (0, 1, 8, '#12876b', .5),
+  '02': (1, -2, 7, '#ffffff', .15), '12': (0, -2.4, 7, '#fff3d4', .4), '22': (0, -1, 8, '#ffffff', .2), 'b0': (-1, -1, 7.5, '#c23a52', .5), 'b1': (0, -2, 8, '#ffffff', .15), 'b2': (0, -1, 8, '#8a45c4', .5), 'b3': (0, -1, 8, '#ffffff', .1), 'b4': (0, -1.5, 7, '#d04a60', .6)}
+def wallmat(k, c):
+    """The post's own colour, with a soft light on the wall behind its object for the glass to bend."""
+    m = pbr('wall', c, .75); t = m.node_tree; p = t.nodes['Principled BSDF']; x, y, rad, hc, e = HALO[k]
+    tc = t.nodes.new('ShaderNodeTexCoord'); mp = t.nodes.new('ShaderNodeMapping'); mp.vector_type = 'TEXTURE'; mp.inputs['Location'].default_value = (x, y, 0); mp.inputs['Scale'].default_value = (rad,)*3
+    gr = t.nodes.new('ShaderNodeTexGradient'); gr.gradient_type = 'QUADRATIC_SPHERE'; mu = t.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = e
+    t.links.new(tc.outputs['Object'], mp.inputs[0]); t.links.new(mp.outputs[0], gr.inputs[0]); t.links.new(gr.outputs[1], mu.inputs[0]); t.links.new(mu.outputs[0], p.inputs['Emission Strength']); p.inputs['Emission Color'].default_value = lin(hc)
+    return m
 def stage(k):
-    wall, ink, soft = INK[k]; g = G(k); c, r = int(k[0]), int(k[1]); o0 = T(c, r); dark = sum(lin(wall)[:3]) < .6
-    sheet([(-30, -30), (30, -30), (30, 30), (-30, 30)], pbr('wall', wall, .75), g)
+    wall, ink, soft = INK[k]; g = G(k); c, r = (int(k[0]), int(k[1])) if SET == 'A' else (int(k[1]), 0); o0 = T(c, r); dark = sum(lin(wall)[:3]) < .6
+    sheet([(-30, -30), (30, -30), (30, 30), (-30, 30)], wallmat(k, wall), g)
     h, s = TEXT[k]; low = r == 1; n = h.count('\n'); I = glow('ink', ink); S = glow('soft', soft)
-    top = -3.45 if low else 3.75
-    if k == '11': top = -4.15
-    words(h, 'fig600.ttf', 1.12, I, g, (0, top, .03), maxw=8.1, track=.95)
-    words(s, 'fig500.ttf', .39, S, g, (0, top-1.1*n-.72, .03), maxw=8.2, track=1.0)
-    if k == '00': words('*After one 48 MB download. Beta.', 'fig500.ttf', .24, S, g, (-4.35, -5.95, .03), 'LEFT', track=1.0)
-    if k != '11':
-        y = 5.5 if not low else 5.45
+    top = -3.0 if low else 3.75
+    if k == '11': top = -4.25
+    words(h, 'fig600.ttf', 1.12, I, g, (0, top, .03), maxw=7.9, track=.95)
+    words(s, 'fig500.ttf', .39, S, g, (0, top-1.1*n-.72, .03), maxw=7.9, track=1.0)
+    if k == '00': words('*After one 48 MB download. Beta.', 'fig500.ttf', .22, S, g, (-3.15, -5.95, .03), 'LEFT', track=1.0)
+    if k not in ('11', 'b4'):
+        y = 5.5 if not low else -5.72
         words('Al Mau\u2019iza', 'DMSerif.ttf', .40, I, g, (.3, y-.13, .03), track=1.0); mark(.52, g, (-1.0, y, .05))
     # light: a hard-edged sun for the shadow, long soft boxes for the glass and metal to catch
     def light(kind, e, loc, look, size=None, col='#ffffff', **kw):
@@ -248,10 +292,10 @@ def stage(k):
     light('SUN', 2.3 if not dark else 3.0, (-7, 9, 13), (0, 0, 0), angle=math.radians(5))
     f = 1 if not dark else 1.25
     light('AREA', 420*f, (-13, 3, 9), (0, 0, 2), (1.6, 16)); light('AREA', 300*f, (13, 5, 8), (0, 0, 2), (1.2, 14)); light('AREA', 260*f, (0, 14, 9), (0, 0, 1), (14, 1.4)); light('AREA', 160*f, (2, -14, 7), (0, -1, 2), (12, 1))
-    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (1, 1, 1, 1); b.inputs[1].default_value = .42 if not dark else .12
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = (1, 1, 1, 1); b.inputs[1].default_value = .42 if not dark else .26
     cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = 12.5; cam.clip_end = 200; o = link(bpy.data.objects.new('c', cam)); o.location = o0+Vector((0, 0, 60)); sc.camera = o
 
-objects(); stage(tile)
+(objects if SET == 'A' else objects_b)(); stage(tile)
 r = sc.render; r.engine = 'CYCLES'; cy = sc.cycles; cy.samples = spp; cy.adaptive_threshold = .015; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
 cy.max_bounces = 16; cy.transmission_bounces = 14; cy.transparent_max_bounces = 16; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6
 r.resolution_x, r.resolution_y = int(1080*scale), int(1350*scale); r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '16'

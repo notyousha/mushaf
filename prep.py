@@ -19,3 +19,6 @@ for n in ('dark-taj604','dark-hue-black-green','dark-theme-black-violet','dark-t
     bar(o,(20,20,22) if sum(c)>380 else (255,255,255)).save('a/p-'+n[5:]+'.jpg',quality=94)
 for n in 'home madinah makkah page studio archive recite'.split(): Image.open(S+f'desk/en/desk-{n}.png').convert('RGB').save(f'a/d-{n}.jpg',quality=93)
 Image.open(H+'/mauiza-reveal/assets/mark.png').save('a/mark.png')
+for a,n in (('black-rose-recite5','rosedark'),('black-violet-recite3','violetdark'),('rose-rose-recite5','rose'),('rose-violet-recite5','roseviolet'),('rose-rose-card','rosecard'),('black-violet-card','violetcard'),('black-rose-card','rosedarkcard')):
+    im=Image.open(f's/shots-{"-".join(a.split("-")[:2])}/{a}.png').convert('RGB');assert im.size==(1320,2868),im.size
+    bar(im,(20,20,22) if a.startswith('rose') else (255,255,255)).save(f'a/p-{n}.jpg',quality=94)
