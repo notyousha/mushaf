@@ -1,0 +1,21 @@
+name: Glass logo film
+on: { push: { branches: [ig-posts], paths: [glass_logo.py, film.txt, a/name.png] } }
+concurrency: { group: ig-film, cancel-in-progress: true }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { step: '${{ steps.p.outputs.step }}', scale: '${{ steps.p.outputs.scale }}' }
+    steps: [ { uses: actions/checkout@v4 }, { id: p, run: 'read A B < film.txt; echo "step=$A" >> $GITHUB_OUTPUT; echo "scale=$B" >> $GITHUB_OUTPUT' } ]
+  draw:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q opencv-python-headless scipy numpy
+      - run: |
+          P=${{ matrix.part }}; S=${{ needs.plan.outputs.step }}
+          for k in 0 1 2 3; do python glass_logo.py $(( (P*4+k)*S )) 999 $(( 32*S )) ${{ needs.plan.outputs.scale }} & done; wait; ls film | wc -l
+      - uses: actions/upload-artifact@v4
+        with: { name: 'film-${{ matrix.part }}', path: film, retention-days: 5 }
