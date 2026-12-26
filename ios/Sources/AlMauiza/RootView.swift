@@ -138,7 +138,18 @@ private struct Tabs: UIViewControllerRepresentable {
 
         @objc private func look() {
             if let tabs { follow(tabs, gliding: true) }
-            guard CACurrentMediaTime() > until || tabs == nil else { return }
+            // Beside the one button it goes on looking: a tap on that button brings the tabs out with nothing scrolled.
+            let small = model.now != nil && !model.chromeHidden && !model.covered && tabs.map { !$0.isTabBarHidden && (pill($0.tabBar)?.width ?? 999) < 120 } ?? false
+            link?.preferredFrameRateRange = small && CACurrentMediaTime() > until ? .init(minimum: 15, maximum: 30, preferred: 30) : .default
+            // At the head of the page the whole bar stands. Apple's own now and then stayed drawn in after a quick swipe back up.
+            if small, CACurrentMediaTime() > until, model.webView.scrollView.contentOffset.y <= 0, let tabs, tabs.tabBarMinimizeBehavior != .never {
+                tabs.tabBarMinimizeBehavior = .never
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(0.6))
+                    self?.show(in: tabs)
+                }
+            }
+            guard !small, CACurrentMediaTime() > until else { return }
             link?.invalidate()
             link = nil
         }

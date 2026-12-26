@@ -121,7 +121,10 @@ jobs:
           test "$(grep -c "^TAP FOUND END" sim/xcode.txt)" = ${{ inputs.shrink && 2 || 5 }} && ! grep "^TAP FOUND FAIL" sim/xcode.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: found, path: sim/, retention-days: 7 }
+        with: { name: found, path: "sim/*\n!sim/*.mp4", retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: found-films, path: sim/*.mp4, retention-days: 7 }
   pad:
     if: inputs.pad
     needs: [web, app]

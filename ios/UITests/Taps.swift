@@ -223,8 +223,8 @@ final class Taps: XCTestCase {
         app.tabBars.buttons["Mushaf"].firstMatch.tap()
         Thread.sleep(forTimeInterval: 4)
         picture("reader")
-        let home = app.buttons["Home"].firstMatch
-        if home.exists { home.tap() } else { say(false, "no way home") }
+        // The reader's own Home, at the left of its bar.
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 74, dy: screen.maxY - 62)).tap()
         look("back", small: false)
         // And to the player out of the small one.
         app.swipeUp(velocity: 700)
