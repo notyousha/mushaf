@@ -91,8 +91,10 @@ final class Taps: XCTestCase {
         policy.press(forDuration: 1.6)
         Thread.sleep(forTimeInterval: 1)
         picture("found-link-held")
-        let done = app.buttons["Done"].exists ? app.buttons["Done"] : app.buttons["Close"]
-        if !done.exists { policy.tap() }
+        // Let go of, it opens by itself; its close button is there only once the page has begun to load.
+        let done = app.buttons["Done"].firstMatch, close = app.buttons["Close"].firstMatch
+        for _ in 0..<10 where !done.exists && !close.exists { Thread.sleep(forTimeInterval: 1) }
+        if !done.exists, !close.exists, policy.exists { policy.tap() }
         Thread.sleep(forTimeInterval: 12)
         picture("found-privacy")
         let shut = app.buttons["Done"].exists ? app.buttons["Done"] : app.buttons["Close"]

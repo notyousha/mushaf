@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest'
-import { glassNow, glassWhenDrawn, installNativeGlass, islandOf, pieceOf } from '../src/native/glass'
+import { glassNow, glassWhenDrawn, installNativeGlass, islandOf, pieceOf, titleOff } from '../src/native/glass'
 
 const log = vi.hoisted(() => [] as [string, unknown][])
 vi.mock('../src/native/shell', () => ({ isNativeShell: () => true, send: (k: string, v: unknown) => void log.push([k, v]) }))
@@ -93,7 +93,7 @@ it("lets the reader's title go before Home is drawn", async () => {
   document.elementFromPoint = () => null
   glassNow()
   log.length = 0
-  glassWhenDrawn(true)
+  titleOff()
   const told = log.filter(([k]) => k === 'islands')
   expect(told).toHaveLength(1)
   expect((told[0][1] as { y: number }[]).map((i) => i.y)).toEqual([innerHeight - 60])

@@ -1,6 +1,6 @@
 import { replaceHash } from '../nav'
 import { Lens, LensOn } from '../Lens'
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { startTransition, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { buildView, surahMeta } from '../../catalog/load'
 import { surahSeconds, yearRows, type Place } from '../../catalog/mosques'
 import { isHafs } from '../../catalog/riwayah'
@@ -129,14 +129,31 @@ export function LibraryHub({ tab, imam, people, byId }: { tab: LibTab; imam?: st
         ))}
       </Glass>
       <div key={tab} className="fd-tab">
-        {tab === 'studio' ? <Studio people={people} /> : <Mosque place={tab} imam={imam} people={people} byId={byId} />}
+        {tab === 'studio' ? <Studio people={people} /> : <Mosque key={tab} place={tab} imam={imam} people={people} byId={byId} />}
       </div>
     </div>
   )
 }
 
+/**
+ * False as a tab is first drawn, true once it has been: what lies below the screen is built then, in pieces, and Listen's switch
+ * is not held up by it. Come back to, a screen is whole at once, for its scroll to be put back.
+ */
+function useLater() {
+  const [on, setOn] = useState(() => document.documentElement.hasAttribute('data-back'))
+  useEffect(() => {
+    if (on) return
+    let at = requestAnimationFrame(() => (at = requestAnimationFrame(() => startTransition(() => setOn(true)))))
+    return () => cancelAnimationFrame(at)
+  }, [on])
+  return on
+}
+/** As many faces as the first screen can hold. */
+const firstFaces = () => (innerWidth < 700 ? 8 : 30)
+
 /** The mosque tab, optionally narrowed to the Ramadans one imam led. Taraweeh live here, not on a reciter's page. */
 function Mosque({ place, imam, people, byId }: { place: Place; imam?: string; people: Person[]; byId: Map<string, Reciter> }) {
+  const later = useLater()
   const here = (p: Person) => p.seasons.filter((s) => s.place === place).length
   const imams = people.filter((p) => here(p) > 0).sort((a, b) => here(b) - here(a))
   const chosen = imams.find((p) => p.id === imam)
@@ -150,7 +167,7 @@ function Mosque({ place, imam, people, byId }: { place: Place; imam?: string; pe
       </div>
       <h2 className="sh-h2">The imams</h2>
       <div className="fd-strip">
-        {imams.map((p) => (
+        {(later ? imams : imams.slice(0, firstFaces())).map((p) => (
           <a
             key={p.id}
             className={`fd-face press${chosen?.id === p.id ? ' on' : ''}`}
@@ -175,7 +192,7 @@ function Mosque({ place, imam, people, byId }: { place: Place; imam?: string; pe
           </a>
         </div>
       ) : (
-        <OneSurah place={place} byId={byId} />
+        later && <OneSurah place={place} byId={byId} />
       )}
       <div className="fd-years">
         {(chosen ? rows : []).map((r) => (
@@ -249,6 +266,7 @@ export const styleOf = (r: Pick<Reciter, 'tagEn' | 'mushafEn'>) => {
 }
 
 function Studio({ people }: { people: Person[] }) {
+  const later = useLater()
   const [f, setF] = useState<Filter>('all')
   const gen = useDownloads()
   const [saved, setSaved] = useState<Set<string> | null>(null)
@@ -303,7 +321,7 @@ function Studio({ people }: { people: Person[] }) {
         </p>
       ) : (
         <div className="fd-grid">
-          {list.map((p) => {
+          {(later ? list : list.slice(0, firstFaces())).map((p) => {
             const n = count(p)
             return (
               <a key={p.id} className="fd-card press" href={personLink(p)}>

@@ -7,6 +7,8 @@ import { ramadanHref } from './Find'
 /** The recorded Ramadans in one mosque: the nearest to a year someone was born in, and who led in which. */
 export function WhoLed({ place, people, has }: { place: Place; people: Person[]; has: (year: number) => boolean }) {
   const [born, setBorn] = useState('')
+  // A mark for every imam in every year: not made until it is asked for, or each visit to the tab waited for it.
+  const [open, setOpen] = useState(false)
   const rows = yearRows(place)
     .filter((r) => has(r.year))
     .sort((a, b) => a.year - b.year)
@@ -29,9 +31,9 @@ export function WhoLed({ place, people, has }: { place: Place; people: Person[];
           {near.ce === y ? `Open Ramadan ${near.ce}` : `None from ${y}. The nearest is ${near.ce}`}
         </a>
       )}
-      <details>
+      <details onToggle={(e) => setOpen(e.currentTarget.open)}>
         <summary>Who led in {PLACE_SHORT[place]}, year by year</summary>
-        <div className="wl-scroll">
+        {open && <div className="wl-scroll">
           <table>
             <caption>
               {rows[0].year} to {rows[rows.length - 1].year} AH, as far as the imams are known
@@ -49,7 +51,7 @@ export function WhoLed({ place, people, has }: { place: Place; people: Person[];
               ))}
             </tbody>
           </table>
-        </div>
+        </div>}
       </details>
     </section>
   )
