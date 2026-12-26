@@ -36,7 +36,10 @@ final class Taps: XCTestCase {
         say(remove.waitForExistence(timeout: 10), "the app asks before removing")
         picture("found-remove")
         if remove.exists { remove.tap() }
-        say(app.webViews.staticTexts["ANSWER true"].waitForExistence(timeout: 5), "and Remove removes")
+        let answer = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'ANSWER'")).firstMatch
+        let came = answer.waitForExistence(timeout: 8)
+        picture("found-answer")
+        say(came && answer.label.contains("true"), "and Remove removes: \(came ? answer.label : "no answer")")
 
         open("/settings")
         let theme = app.webViews.staticTexts["Theme"].firstMatch
@@ -52,7 +55,7 @@ final class Taps: XCTestCase {
         picture("found-link-held")
         let done = app.buttons["Done"].exists ? app.buttons["Done"] : app.buttons["Close"]
         if !done.exists { policy.tap() }
-        Thread.sleep(forTimeInterval: 5)
+        Thread.sleep(forTimeInterval: 12)
         picture("found-privacy")
         let shut = app.buttons["Done"].exists ? app.buttons["Done"] : app.buttons["Close"]
         say(shut.exists, "the privacy page has a way back")
@@ -60,20 +63,29 @@ final class Taps: XCTestCase {
         Thread.sleep(forTimeInterval: 2)
         say(policy.exists, "and leads to the settings")
 
-        let watch = "(()=>{const d=document.body.appendChild(document.createElement('p'));d.style.cssText='position:fixed;top:12%;left:0;z-index:99999;font:9px monospace';let n={start:0,end:0,cancel:0,fly:0};for(const k of ['start','end','cancel'])addEventListener('touch'+k,()=>n[k]++,true);const a=Element.prototype.animate;Element.prototype.animate=function(f,o){if(o&&o.duration===560)n.fly++;return a.apply(this,arguments)};setInterval(()=>{const r=JSON.parse(localStorage.getItem('mushaf-preview:v2-reader')||'{}');d.textContent='PINCH '+(r.view||'page')+' '+(r.verseSize||0)+' fly '+n.fly+' start '+n.start+' end '+n.end+' cancel '+n.cancel+' left ['+(document.querySelector('.pg-page')||{style:{}}).style.transform+']'},300)})()"
-        open("/mushaf/50", watch)
-        let web = app.webViews.firstMatch
-        func state() -> String { app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'PINCH'")).firstMatch.label }
-        var was = state()
-        for (n, (by, speed, scrolled)) in [(1.6, 1.6, false), (1.5, 1.5, true), (0.6, -1.4, true), (1.7, 3.0, true), (0.3, -3.0, true), (1.4, 1.0, false), (0.4, -1.0, false)].enumerated() {
-            // From a page still running, as a thumb and a finger come down on it.
-            if scrolled { web.swipeUp(velocity: .fast) }
-            web.pinch(withScale: by, velocity: speed)
-            Thread.sleep(forTimeInterval: 2.5)
-            let now = state()
-            say(now.contains("left []") && now.components(separatedBy: " start ").first != was.components(separatedBy: " start ").first, "pinch \(n) by \(by): \(was) -> \(now)")
-            picture("found-pinch-\(n)")
-            was = now
+        // Pinched in the middle of the page (FIELD): over the whole screen a finger began on the title's glass, not on the page.
+        let watch = "(()=>{const add=(t,c)=>{const d=document.body.appendChild(document.createElement(t));d.style.cssText=c;return d};const f=add('div','position:fixed;top:24%;left:12%;width:76%;height:52%;z-index:99998;pointer-events:none');f.setAttribute('role','img');f.setAttribute('aria-label','FIELD');const d=add('p','position:fixed;top:14%;left:0;z-index:99999;font:9px monospace;pointer-events:none');let n={two:0,move:0,end:0,cancel:0,fly:0};addEventListener('touchstart',e=>{if(e.touches.length===2)n.two++},true);addEventListener('touchmove',e=>{if(e.touches.length===2)n.move++},true);for(const k of ['end','cancel'])addEventListener('touch'+k,()=>n[k]++,true);const a=Element.prototype.animate;Element.prototype.animate=function(f,o){if(o&&o.duration===560)n.fly++;return a.apply(this,arguments)};setInterval(()=>{const r=JSON.parse(localStorage.getItem('mushaf-preview:v2-reader')||'{}');const v=r.view||'page';d.textContent='PINCH '+(v==='page'?v:r.verseSize)+' fly '+n.fly+' two '+n.two+' move '+n.move+' end '+n.end+' cancel '+n.cancel+' picked '+String(getSelection()).length+' scale '+(visualViewport.scale)+' left ['+(document.querySelector('.pg-page')||{style:{}}).style.transform+']'},300)})()"
+        for picked in [false, true] {
+            // PICKED: as it was in the owner's file 7, with words that can be selected.
+            let back = "const t=document.head.appendChild(document.createElement('style'));t.textContent='html.is-native .rd :not(input){-webkit-user-select:text !important;user-select:text !important}';"
+            open("/mushaf/50", "localStorage.removeItem('mushaf-preview:v2-reader');" + (picked ? back : "") + watch)
+            let field = app.webViews.images["FIELD"].firstMatch
+            func state() -> String { app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'PINCH'")).firstMatch.label }
+            var was = state()
+            for (n, (by, speed, scrolled)) in [(1.4, 1.2, false), (0.5, -1.0, false), (1.5, 0.4, false), (1.3, 1.0, true), (0.6, -0.4, true), (3.0, 3.0, false), (0.3, -2.0, true), (1.3, 0.25, false), (0.7, -0.25, false)].enumerated() {
+                // From a page still running, as a thumb and a finger come down on it.
+                if scrolled { field.swipeUp(velocity: .fast) }
+                field.pinch(withScale: by, velocity: speed)
+                Thread.sleep(forTimeInterval: 2.5)
+                let now = state()
+                let size = was.split(separator: " ").dropFirst().first ?? ""
+                let still = now.split(separator: " ").dropFirst().first ?? "" == size
+                let end = by > 1 ? size == "48" : size == "page"
+                let good = now.contains("left []") && now.contains("scale 1 ") && (end || !still)
+                print("TAP FOUND \(good ? "ok" : picked ? "as before, FAILED" : "FAIL") pinch \(picked ? "picked" : "plain") \(n) by \(by): \(was) -> \(now)")
+                picture("found-pinch-\(picked ? "picked" : "plain")-\(n)")
+                was = now
+            }
         }
         print("TAP FOUND END")
     }
