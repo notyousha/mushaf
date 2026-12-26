@@ -742,3 +742,12 @@ Each has my recommendation first.
 - What would settle it: the same film with a plain page in the same shell (does the engine stop there too?), or a count of the app's own display link beside the page's.
 - 26 Dec, sound: the files of Dosari, Al-Bu'ayjan and Al-Qarafi moved to media.haramainaudio.com on 23 Dec. Eight of Dosari's differ in size from the catalogue: seven by a tag, Ya-Sin (36) by 149 kB, so its word timings must be checked.
 - **Correction:** the recordings at `assets/192` (Al-Bu'ayjan) and `assets/197` (Al-Qarafi) are NOT the Saudi Center's. Their publishers are a Madinah association of recitation centres and Waqf Ta'zim al-Wahyayn; ours of Al-Bu'ayjan is the Saudi Center's. The owner had said yes to a switch on that wrong word, so nothing was switched; with the links kept there is no need.
+
+### 26 Dec, Android: all 14 parts on the app code of c51f11a
+
+- Run 51943853120 (c51f11a): back, saves, fonts, sound, screens, theme, upgrade, buzz, sizes, places passed; the pictures of screens (52), sizes (71) and places (11) were looked at and are right. Its cut part passed every check, then the emulator did not shut down and the run was stopped by hand.
+- hold, widget and press failed there and passed in 51946091429; cut passed in 51947689588. Both ran 1923efe, which is c51f11a plus `scripts/android-app.mjs` only.
+- press: a real fault was found on 6048794. The "Haramain Recordings" links (Haramain, Salah) opened in the app's own page, which ends the recitation. Fixed in 775aa0a; a real tap now shows haramain.info as a second page, and Back returns to Salah. The failure on c51f11a was the new check itself: Playwright makes every page report itself visible.
+- hold: the first touch never reached the page, so nothing had been tested. The test now sends another.
+- widget: two presses of Previous stayed on the surah once and went back at the first try in the next run. The app goes back only within 3 s of the start; the slow emulator is the likely cause, not proven.
+- Package for Internal testing: branch `play-test-2`, 26122400, opens `/mushaf-preview/`, built from 6048794 (nothing under `android/` changed up to c51f11a), signed on the laptop, not uploaded. Never to be promoted; the real 2.0 is 26122401.
