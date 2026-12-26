@@ -1,5 +1,4 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { useBackCloses } from './backCloses'
 import { useDialogFocus } from './dialogFocus'
 import { Glass } from './glass'
 import { t } from './words'
@@ -30,8 +29,6 @@ export function Sheet({ label, onClose, done, children }: { label: string; onClo
     scrim.current?.animate({ backgroundColor: 'transparent' }, { duration: ms, fill: 'forwards' })
     s.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${h + 24}px)` }], { duration: ms, easing: SHEET_EASE, fill: 'forwards' }).onfinish = onClose
   }
-
-  useBackCloses(true, () => close())
 
   /** Let go of short of closing: it springs back up. */
   const home = (s: HTMLElement, from: number) => {

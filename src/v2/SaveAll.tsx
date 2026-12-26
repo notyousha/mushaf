@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import type { Reciter } from '../catalog/types'
-import { ask } from './ask'
 import { cancelDownload, pauseDownloads, removeDownload, resumeDownloads, saveAll, startDownload, stopAll, useQueue, useSaved } from './downloads'
 import { t } from './words'
 
@@ -72,8 +71,8 @@ export function SaveAll({ reciter }: { reciter: Reciter }) {
         </div>
         <button
           className="sv-quiet press"
-          onClick={async () => {
-            if (await ask(t('Remove all {n} surahs from this device?', { n: all.length }))) void Promise.all([...saved.keys()].map((n) => removeDownload(reciter.id, n)))
+          onClick={() => {
+            if (confirm(t('Remove all {n} surahs from this device?', { n: all.length }))) void Promise.all([...saved.keys()].map((n) => removeDownload(reciter.id, n)))
           }}
         >
           {t('Remove')}
@@ -131,10 +130,10 @@ export function SaveOne({ reciter, surah, name, saved }: { reciter: Reciter; sur
     <button
       className={`sv-one press${saved ? ' on' : ''}`}
       aria-label={going ? t('Stop downloading {name}', { name }) : saved ? t('Remove {name} from this device', { name }) : t('Download {name}', { name })}
-      onClick={async () => {
+      onClick={() => {
         if (going) cancelDownload(reciter.id, surah)
         else if (!saved) startDownload(reciter.id, surah, s.url!, s.bytes)
-        else if (await ask(t('Remove {name} from this device?', { name }))) void removeDownload(reciter.id, surah)
+        else if (confirm(t('Remove {name} from this device?', { name }))) void removeDownload(reciter.id, surah)
       }}
     >
       {going ? (

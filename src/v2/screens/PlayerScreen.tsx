@@ -8,7 +8,6 @@ import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, type Layout, type Timings } from '../../mushaf/data'
 import { buildView, surahMeta } from '../../catalog/load'
 import { searchSurahs } from '../../catalog/search'
-import { ask } from '../ask'
 import { cancelDownload, removeDownload, startDownload, useDownload } from '../downloads'
 import { Glass } from '../glass'
 import { profileOf } from '../haramain'
@@ -551,9 +550,9 @@ function SaveButton({ now }: { now: Now }) {
   const entry = now.reciter.surahs.find((x) => x.surah === n)
   const label =
     dl.kind === 'saved' ? 'Saved for offline. Tap to remove' : dl.kind === 'loading' ? t('Saving, {n}%. Tap to stop', { n: Math.round(dl.p * 100) }) : dl.kind === 'failed' ? `${t(dl.err)} ${t('Tap to try again')}` : 'Save for offline'
-  const on = async () => {
+  const on = () => {
     if (dl.kind === 'saved') {
-      if (await ask(t('Remove the saved copy of this surah?'))) void removeDownload(id, n)
+      if (confirm(t('Remove the saved copy of this surah?'))) void removeDownload(id, n)
     } else if (dl.kind === 'loading') cancelDownload(id, n)
     else if (entry?.url) startDownload(id, n, entry.url, entry.bytes)
   }

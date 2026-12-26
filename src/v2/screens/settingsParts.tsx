@@ -1,4 +1,3 @@
-import { ask } from '../ask'
 import { Lens, LensOn } from '../Lens'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Reciter } from '../../catalog/types'
@@ -218,8 +217,8 @@ export function Downloads({ byId }: { byId: Map<string, Reciter> }) {
           </span>
           <button
             className="st-remove press"
-            onClick={async () => {
-              if (await ask(`Remove ${es.length} saved ${es.length === 1 ? 'surah' : 'surahs'} by ${byId.get(id)?.nameEn ?? id}?`)) void Promise.all(es.map((e) => removeDownload(id, e.surah)))
+            onClick={() => {
+              if (confirm(`Remove ${es.length} saved ${es.length === 1 ? 'surah' : 'surahs'} by ${byId.get(id)?.nameEn ?? id}?`)) void Promise.all(es.map((e) => removeDownload(id, e.surah)))
             }}
           >
             Remove
