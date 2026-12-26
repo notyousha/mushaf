@@ -1,7 +1,8 @@
 import { Lens, LensOn } from '../Lens'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Reciter } from '../../catalog/types'
 import { listDownloaded, type SavedEntry } from '../../db/audio'
+import { isNativeShell } from '../../native/shell'
 import { getQuota } from '../../storage/quota'
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { pauseDownloads, removeDownload, queued, resumeDownloads, stopAll, useDownloads, useQueue } from '../downloads'
@@ -20,14 +21,17 @@ export function Group({ title, children }: { title: string; children: ReactNode 
   )
 }
 export function Seg<T extends string | number | boolean>({ label, value, options, onPick }: { label: string; value: T; options: readonly (readonly [T, string])[]; onPick: (v: T) => void }) {
+  // In the iPhone app one key slides, as Apple's does: the lens drawn for browsers flashed white there as it landed.
+  const app = isNativeShell()
+  const at = { '--at': Math.max(0, options.findIndex(([v]) => v === value)), '--of': options.length } as CSSProperties
   return (
     <div className="st-row">
       <span className="st-label">{label}</span>
-      <div className="sh-seg2" data-glass-host="" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-        <Lens value={String(value)} />
+      <div className={`sh-seg2${app ? ' seg-app' : ''}`} data-glass-host={app ? undefined : ''} role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+        {app ? <span className="seg-key" aria-hidden="true" style={at} /> : <Lens value={String(value)} />}
         {options.map(([v, text]) => (
           <button key={String(v)} className={`press${value === v ? ' on' : ''}`} aria-pressed={value === v} onClick={() => onPick(v)}>
-            {value === v && <LensOn />}
+            {value === v && !app && <LensOn />}
             {text}
           </button>
         ))}

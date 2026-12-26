@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest'
-import { installNativeGlass, islandOf, pieceOf } from '../src/native/glass'
+import { glassWhenDrawn, installNativeGlass, islandOf, pieceOf } from '../src/native/glass'
 
 const log = vi.hoisted(() => [] as [string, unknown][])
 vi.mock('../src/native/shell', () => ({ isNativeShell: () => true, send: (k: string, v: unknown) => void log.push([k, v]) }))
@@ -71,4 +71,16 @@ it("takes Home's bars away under a sheet that is slow to rise", async () => {
   await vi.advanceTimersByTimeAsync(400)
   expect(bars()).toBe(0)
   vi.useRealTimers()
+})
+
+it("holds the next screen's glass until that screen has been drawn", async () => {
+  Object.assign(window, { MushafNative: { ready: true, glass: true } })
+  document.body.innerHTML = '<div class="h-actions"><button>Search</button></div>'
+  const el = document.querySelector<HTMLElement>('.h-actions')!
+  el.getBoundingClientRect = () => ({ left: 20, top: 300, bottom: 348, right: 370, width: 350, height: 48, x: 20, y: 300 }) as DOMRect
+  document.elementFromPoint = () => null
+  log.length = 0
+  glassWhenDrawn()
+  expect(log.filter(([k]) => k === 'islands')).toHaveLength(0)
+  await vi.waitFor(() => expect(log.filter(([k]) => k === 'islands')).toHaveLength(1))
 })

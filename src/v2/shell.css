@@ -4242,27 +4242,52 @@ html.is-native :not(input, textarea) {
     user-select: none !important;
   }
 }
-/* A switch among the settings, as Apple draws one: a grey track and one pale key. */
-html.is-native .sh-seg2 {
+/* A switch among the settings, as Apple draws one: a grey track and one pale key, which slides. */
+.sh-seg2.seg-app {
+  position: relative;
   gap: 0;
   padding: 3px;
   border-radius: 24px;
   background: rgba(var(--fg-rgb), 0.12);
 }
-html.is-native .sh-seg2 button {
+.sh-seg2.seg-app button {
+  position: relative;
   height: 42px;
   border-radius: 21px;
   background: none;
-}
-html.is-native .sh-seg2 button.on {
   color: var(--ink);
 }
-html.is-native .sh-seg2 .lens-on {
+.seg-key {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: calc(3px + (100% - 6px) * var(--at) / var(--of));
+  width: calc((100% - 6px) / var(--of));
+  border-radius: 21px;
   background: #fff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: inset-inline-start 320ms var(--spring-move);
 }
-html.is-native[data-v2-theme='dark'] .sh-seg2 .lens-on {
-  background: rgba(255, 255, 255, 0.28);
+html[data-v2-theme='dark'] .seg-key {
+  background: rgba(255, 255, 255, 0.26);
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg-key {
+    transition: none;
+  }
+}
+/* The switches Apple's glass is laid on, for the moments only the web's own is seen, as a screen slides away: they were gold
+   for that moment. The colours are those of Apple's, off the film. */
+html.is-native .v2 :is(.hr-toggle, .tm-seg, .hp-days)[data-glass-host] {
+  background: rgba(142, 142, 147, 0.55);
+}
+html.is-native .v2 :is(.hr-toggle, .tm-seg, .hp-days)[data-glass-host] > * {
+  color: var(--ink);
+}
+html.is-native .v2 :is(.hr-toggle, .tm-seg, .hp-days)[data-glass-host] .lens-on {
+  background: #fff;
+}
+html.is-native[data-v2-theme='dark'] .v2 :is(.hr-toggle, .tm-seg, .hp-days)[data-glass-host] .lens-on {
+  background: rgba(255, 255, 255, 0.26);
 }
 
 /*

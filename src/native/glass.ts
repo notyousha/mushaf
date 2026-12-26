@@ -166,10 +166,12 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
 }
 
 let sent = ''
+let held = false
 let wasCovered = false
 let theme: string | undefined
 let lang: string | undefined
 function look() {
+  if (held) return
   // The choice, not what shows: told "dark" on a dark phone, the shell held the page dark for good.
   if (theme !== themePref()) send('theme', (theme = themePref()))
   if (lang !== document.documentElement.dataset.v2Lang) send('lang', (lang = document.documentElement.dataset.v2Lang))
@@ -198,6 +200,20 @@ function look() {
   if (now === sent) return
   sent = now
   send('islands', all)
+}
+
+/** The next screen's glass, once that screen has been drawn: sent at once, Home's switch lay over the page of the Mushaf. */
+export const glassWhenDrawn = () => {
+  if (!isNativeShell() || !window.MushafNative?.glass) return
+  held = true
+  const go = () => {
+    if (!held) return
+    held = false
+    look()
+  }
+  requestAnimationFrame(() => requestAnimationFrame(go))
+  // An app put away in that moment draws no frames.
+  setTimeout(go, 600)
 }
 
 /** The glass as the page has it this moment, for a change of screen: the timer below may come late. */
