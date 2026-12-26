@@ -452,10 +452,32 @@ const parts = {
     await wait(5000)
     await settle()
     const screens = ['#/2', '#/2/library/makkah', '#/2/haramain/makkah', '#/2/mushaf/2', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50', '#/2/player', '#/2/me', '#/2/settings', '#/2/search', '#/2/salah', '#/2/surah/67']
-    for (const how of ['light', 'dark', 'large', 'arabic']) {
+    for (const how of (process.env.HOW || 'light dark large arabic').split(' ')) {
       sh(`cmd uimode night ${how === 'dark' ? 'yes' : 'no'}; settings put system font_scale ${how === 'large' ? 1.3 : 1}`)
+      // The phone draws the app anew for another text size, and the old page goes with it.
+      await wait(4000)
+      const dark = () => page.evaluate(() => [matchMedia('(prefers-color-scheme: dark)').matches, document.documentElement.dataset.v2Theme].join())
+      if (how === 'dark') console.log('APP turned dark while open:', await dark().catch((e) => String(e).split('\n')[0]))
+      await open()
+      await wait(4000)
+      ok(`${how}: the theme follows the phone`, (await dark()) === (how === 'dark' ? 'true,dark' : 'false,light'), await dark())
       if (how === 'arabic') await page.evaluate(() => localStorage.setItem('mushaf:v2-lang', 'ar')).then(() => page.reload({ waitUntil: 'commit', timeout: 60_000 }))
       await wait(2500)
+      if (how === 'light') {
+        // The keyboard over the page: nothing may take the phone for one on its side.
+        await go('#/2/search', 3000)
+        const bar = () => page.evaluate(() => { const b = document.querySelector('.v2 [role=tablist][aria-label="Sections"], .v2 nav, .sh-tabs')?.getBoundingClientRect(); return b ? { x: Math.round(b.x), w: Math.round(b.width), h: Math.round(b.height), page: innerHeight } : null })
+        const was = await bar()
+        sh('settings put secure show_ime_with_hard_keyboard 1')
+        await tap(page.locator('input[type=search], .v2 input').first())
+        await wait(4000)
+        const now = await bar()
+        const up = /mInputShown=true/.test(sh('dumpsys input_method'))
+        await shot('keyboard')
+        ok('the keyboard is up', up)
+        ok('the tab bar stays where it is', !!now && now.w > now.h, JSON.stringify([was, now]))
+        await back()
+      }
       for (const h of screens) {
         await go(h, 2200)
         await shot(`${how}-${h.slice(4).replace(/\W+/g, '-') || 'home'}`)
