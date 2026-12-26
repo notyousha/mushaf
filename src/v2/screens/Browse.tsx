@@ -123,7 +123,7 @@ function Takes({ all, current }: { all: Reciter[]; current: Reciter }) {
                 <div>
                   {list.map((r) => (
                     <button key={r.id} className="press" aria-pressed={r.id === current.id} onClick={() => pick(r)}>
-                      {named ? takeOf(r).narrator : (r.tagEn ?? r.mushafEn ?? 'Full mushaf').split(' \u2014 ')[0]}
+                      {named ? takeOf(r).narrator : (r.tagEn ?? r.mushafEn ?? 'Full mushaf').split(' · ')[0]}
                       {countOf(r) < 114 && <small>{countOf(r)} of 114</small>}
                     </button>
                   ))}

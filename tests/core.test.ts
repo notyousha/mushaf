@@ -587,7 +587,7 @@ describe('play queue', () => {
 
 describe('formatting', () => {
   it('formats sizes', () => {
-    expect(formatBytes(0)).toBe('—')
+    expect(formatBytes(0)).toBe('-')
     expect(formatBytes(228_582_855)).toBe('218 MB')
     expect(formatBytes(1_985_000_000)).toBe('1.85 GB')
   })

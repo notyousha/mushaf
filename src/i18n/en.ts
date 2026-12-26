@@ -71,7 +71,7 @@ export const en = {
   skipBack: (n: number | string) => `Back ${n} seconds`,
   skipForward: (n: number | string) => `Forward ${n} seconds`,
   /** The Grand Mosque year list, which stands apart from the reciter strip. */
-  haramYears: 'Grand Mosque — Taraweeh by year',
+  haramYears: 'Grand Mosque: Taraweeh by year',
   /** Short enough for a chip in the reciter strip. */
   haramShort: 'Haram Taraweeh',
   haramPick: 'Choose a year',
@@ -120,7 +120,7 @@ export const en = {
   listenNow: 'Listen',
   hearAgain: 'Hear it again',
   skipTurn: 'Skip',
-  talqeenOn: 'Talqeen is on — the reciter reads a line, then leaves exactly that long for you.',
+  talqeenOn: 'Talqeen is on: the reciter reads a line, then leaves exactly that long for you.',
   talqeenNeedsTimings:
     'Talqeen needs word timings, which so far exist only for Muhammad Barhaji.',
   textSmaller: 'Smaller text',
@@ -174,8 +174,8 @@ export const en = {
   familyIndoPak: 'IndoPak',
   experimental: 'EXPERIMENTAL',
   /** What a reader keeps, or gives up, by choosing an edition. */
-  editionLive: 'Live text — followed word by word, searchable, read aloud.',
-  editionGlyphs: 'Printed glyphs — followed word by word, but not searchable or read aloud.',
+  editionLive: 'Live text: followed word by word, searchable, read aloud.',
+  editionGlyphs: 'Printed glyphs: followed word by word, but not searchable or read aloud.',
   notYetHere: 'Not here yet',
   unavailableWhy: {
     'no-source':
@@ -224,7 +224,7 @@ export const en = {
   forkFailed: 'Could not prepare a drill.',
   ayahRef: (s: number, a: number) => `${s}:${a}`,
   outOfSpaceStopped:
-    'Your device ran out of space, so downloading stopped. Free some up and continue — what already downloaded is kept.',
+    'Your device ran out of space, so downloading stopped. Free some up and continue. What already downloaded is kept.',
 
   confirmTitle: 'Download the whole Quran?',
   confirmBody: (reciter: string, count: number, size: string) =>
@@ -294,12 +294,12 @@ export const en = {
   importPick: 'Choose audio files',
   importReady: (ready: number, total: number, size: string) =>
     `${ready} of ${total} ready · ${size}`,
-  importChoose: '— choose surah —',
+  importChoose: 'choose surah',
   importSave: (n: number) => `Save ${n} surahs`,
   importSaving: 'Saving…',
   importSaved: (n: number, reciter: string) => `Saved ${n} surahs under ${reciter}.`,
   importClash: (list: string) =>
-    `More than one file for the same surah: ${list} — only the last is kept.`,
+    `More than one file for the same surah: ${list}. Only the last is kept.`,
   remove: 'Remove',
   cancel: 'Cancel',
   noResults: 'No results',
@@ -310,7 +310,7 @@ export const en = {
   textNeedsNet: 'The page layout has to be fetched once. Connect, then try again.',
   retry: 'Try again',
   purgedSuspect: (n: number | string) =>
-    `Removed ${n} saved surah(s) that may have been the wrong recording — you can save them again.`,
+    `Removed ${n} saved surah(s) that may have been the wrong recording. You can save them again.`,
   lastAvailable: (name: string) => `Last available: ${name}`,
   sleepMins: (n: number | string) => `${n} min`,
   sleepEndSurah: 'end of surah',

@@ -96,7 +96,7 @@ export default defineConfig({
       injectRegister: false,
       manifest: {
         // The preview installs beside the Play app, so it carries its own name.
-        name: ns === 'mushaf' ? "Al Mau'iza — الموعظة" : "Al Mau'iza 2.0 — الموعظة",
+        name: ns === 'mushaf' ? "Al Mau'iza · الموعظة" : "Al Mau'iza 2.0 · الموعظة",
         short_name: ns === 'mushaf' ? "Al Mau'iza" : "Al Mau'iza 2.0",
         /*
          * Pinned, rather than left to default to start_url.
@@ -125,7 +125,7 @@ export default defineConfig({
         lang: 'ar',
         dir: 'rtl',
         description:
-          'مصحف مرتل: تلاوات كاملة بأصوات قرّاء الحرمين وغيرهم، مع المصحف المطبوع، تعمل دون اتصال. — A murattal mushaf: complete recitations, the printed page, and offline listening.',
+          'مصحف مرتل: تلاوات كاملة بأصوات قرّاء الحرمين وغيرهم، مع المصحف المطبوع، تعمل دون اتصال. A murattal mushaf: complete recitations, the printed page, and offline listening.',
         categories: ['education', 'lifestyle'],
         // The printed mushaf is 604 portrait pages; landscape has nothing to
         // offer it. Bubblewrap writes this into the activity.

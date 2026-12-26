@@ -56,7 +56,7 @@ describe('formatTime', () => {
 describe('formatBytes', () => {
   it('is Western without a language', () => {
     expect(formatBytes(5 * 1_048_576)).toBe('5 MB')
-    expect(formatBytes(0)).toBe('—')
+    expect(formatBytes(0)).toBe('-')
   })
 
   it('writes the reader.s digits when given a language', () => {

@@ -9,7 +9,7 @@ import { digits } from '../i18n/script'
  * anything that is not being read by the user.
  */
 export function formatBytes(n: number, lang?: Lang): string {
-  if (!n) return '—'
+  if (!n) return '-'
   const mb = n / 1_048_576
   const num = mb < 1024 ? String(Math.round(mb)) : (mb / 1024).toFixed(2)
   const unit = mb < 1024 ? 'MB' : 'GB'

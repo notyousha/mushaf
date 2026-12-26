@@ -56,7 +56,7 @@ export const ur: Strings = {
   dismiss: 'بند کریں',
   skipBack: (n: number | string) => `${n} سیکنڈ پیچھے`,
   skipForward: (n: number | string) => `${n} سیکنڈ آگے`,
-  haramYears: 'حرم مکی تراویح — سال کے اعتبار سے',
+  haramYears: 'حرم مکی تراویح: سال کے اعتبار سے',
   haramShort: 'حرم تراویح',
   haramPick: 'سال منتخب کریں',
   haramCount: (n: number | string) => `${n} سال`,
@@ -104,7 +104,7 @@ export const ur: Strings = {
   listenNow: 'سنیں',
   hearAgain: 'دوبارہ سنیں',
   skipTurn: 'چھوڑیں',
-  talqeenOn: 'تلقین فعال ہے — قاری ایک سطر پڑھتے ہیں، پھر اتنی ہی دیر خاموش رہتے ہیں تاکہ آپ دہرائیں۔',
+  talqeenOn: 'تلقین فعال ہے: قاری ایک سطر پڑھتے ہیں، پھر اتنی ہی دیر خاموش رہتے ہیں تاکہ آپ دہرائیں۔',
   talqeenNeedsTimings:
     'تلقین کے لیے الفاظ کی ٹائمنگ درکار ہے، جو فی الحال صرف محمد برہجی کے لیے دستیاب ہے۔',
   textSmaller: 'چھوٹا خط',
@@ -148,8 +148,8 @@ export const ur: Strings = {
   familyTajweed: 'تجوید',
   familyIndoPak: 'ہند و پاک',
   experimental: 'تجرباتی',
-  editionLive: 'زندہ متن — لفظ بہ لفظ پیروی، تلاش، اور بآواز بلند پڑھا جا سکتا ہے۔',
-  editionGlyphs: 'مطبوعہ رسم — لفظ بہ لفظ پیروی، مگر تلاش اور بآواز پڑھنا ممکن نہیں۔',
+  editionLive: 'زندہ متن: لفظ بہ لفظ پیروی، تلاش، اور بآواز بلند پڑھا جا سکتا ہے۔',
+  editionGlyphs: 'مطبوعہ رسم: لفظ بہ لفظ پیروی، مگر تلاش اور بآواز پڑھنا ممکن نہیں۔',
   notYetHere: 'ابھی شامل نہیں',
   unavailableWhy: {
     'no-source': 'اس کا کوئی عوامی ماخذ موجود نہیں۔',
@@ -195,7 +195,7 @@ export const ur: Strings = {
   forkFailed: 'مشق تیار نہ ہو سکی۔',
   ayahRef: (s: number, a: number) => `${s}:${a}`,
   outOfSpaceStopped:
-    'آپ کے آلے کی جگہ ختم ہو گئی، اس لیے ڈاؤن لوڈ رک گیا۔ کچھ جگہ خالی کر کے جاری رکھیں — جو کچھ ڈاؤن لوڈ ہو چکا ہے وہ محفوظ رہے گا۔',
+    'آپ کے آلے کی جگہ ختم ہو گئی، اس لیے ڈاؤن لوڈ رک گیا۔ کچھ جگہ خالی کر کے جاری رکھیں۔ جو کچھ ڈاؤن لوڈ ہو چکا ہے وہ محفوظ رہے گا۔',
 
   confirmTitle: 'پورا قرآن ڈاؤن لوڈ کریں؟',
   confirmBody: (reciter: string, count: number, size: string) =>
@@ -264,12 +264,12 @@ export const ur: Strings = {
   importPick: 'آڈیو فائلیں منتخب کریں',
   importReady: (ready: number, total: number, size: string) =>
     `${total} میں سے ${ready} تیار · ${size}`,
-  importChoose: '— سورت منتخب کریں —',
+  importChoose: 'سورت منتخب کریں',
   importSave: (n: number) => `${n} سورتیں محفوظ کریں`,
   importSaving: 'محفوظ ہو رہا ہے…',
   importSaved: (n: number, reciter: string) => `${n} سورتیں ${reciter} کے تحت محفوظ ہو گئیں۔`,
   importClash: (list: string) =>
-    `ایک ہی سورت کے لیے ایک سے زیادہ فائلیں: ${list} — صرف آخری فائل رکھی جائے گی۔`,
+    `ایک ہی سورت کے لیے ایک سے زیادہ فائلیں: ${list}۔ صرف آخری فائل رکھی جائے گی۔`,
   remove: 'ہٹائیں',
   cancel: 'منسوخ کریں',
   noResults: 'کوئی نتیجہ نہیں',
@@ -277,7 +277,7 @@ export const ur: Strings = {
   textNeedsNet: 'صفحے کی ترتیب ایک بار حاصل کرنی ہوگی۔ انٹرنیٹ سے جڑ کر دوبارہ کوشش کریں۔',
   retry: 'دوبارہ کوشش کریں',
   purgedSuspect: (n: number | string) =>
-    `${n} محفوظ سورتیں ہٹا دی گئیں جو غلط ریکارڈنگ ہو سکتی تھیں — آپ انہیں دوبارہ محفوظ کر سکتے ہیں۔`,
+    `${n} محفوظ سورتیں ہٹا دی گئیں جو غلط ریکارڈنگ ہو سکتی تھیں۔ آپ انہیں دوبارہ محفوظ کر سکتے ہیں۔`,
   lastAvailable: (name: string) => `آخری دستیاب سورت: ${name}`,
   sleepMins: (n: number | string) => `${n} منٹ`,
   sleepEndSurah: 'سورت کے اختتام پر',

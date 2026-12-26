@@ -87,7 +87,7 @@ export const EDITIONS: Edition[] = [
     description:
       'The classic Hafs mushaf issued in Madinah in 1405 Hijri, from the King ' +
       'Fahd Glorious Quran Printing Complex. Fifteen lines to the page, set in ' +
-      'Amiri Quran — so every word can be followed, tapped and read aloud.',
+      'Amiri Quran, so every word can be followed, tapped and read aloud.',
     descriptionAr:
       'مصحف حفص الصادر في المدينة عام ١٤٠٥ هـ عن مجمع الملك فهد لطباعة المصحف ' +
       'الشريف. خمسة عشر سطرًا في الصفحة.',
@@ -101,7 +101,7 @@ export const EDITIONS: Edition[] = [
     name: 'Hafs, Tajweed',
     nameAr: 'حفص، مصحف التجويد',
     description:
-      'The same 1405 page, with the tajweed rules coloured on it — ghunnah, ' +
+      'The same 1405 page, with the tajweed rules coloured on it: ghunnah, ' +
       'ikhfa, qalqalah, the madds and the rest. Because the colour is drawn ' +
       'onto live text rather than replacing it with a picture, following the ' +
       'recitation word by word still works.',

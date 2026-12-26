@@ -56,7 +56,7 @@ export const fr: Strings = {
   dismiss: 'Fermer',
   skipBack: (n: number | string) => `${n} secondes en arrière`,
   skipForward: (n: number | string) => `${n} secondes en avant`,
-  haramYears: 'Grande Mosquée — Tarawih par année',
+  haramYears: 'Grande Mosquée : Tarawih par année',
   haramShort: 'Tarawih du Haram',
   haramPick: 'Choisir une année',
   haramCount: (n: number | string) => `${n} années`,
@@ -104,7 +104,7 @@ export const fr: Strings = {
   listenNow: 'Écouter',
   hearAgain: 'Réécouter',
   skipTurn: 'Passer',
-  talqeenOn: 'Le talqîn est activé — le récitateur lit une ligne, puis laisse exactement ce temps pour vous.',
+  talqeenOn: 'Le talqîn est activé : le récitateur lit une ligne, puis laisse exactement ce temps pour vous.',
   talqeenNeedsTimings:
     "Le talqîn nécessite le minutage des mots, qui n'existe pour l'instant que pour Muhammad Barhaji.",
   textSmaller: 'Texte plus petit',
@@ -148,8 +148,8 @@ export const fr: Strings = {
   familyTajweed: 'Tajwid',
   familyIndoPak: 'IndoPak',
   experimental: 'EXPÉRIMENTAL',
-  editionLive: 'Texte vivant — suivi mot à mot, cherchable, lu à voix haute.',
-  editionGlyphs: 'Glyphes imprimés — suivi mot à mot, mais ni cherchable ni lu à voix haute.',
+  editionLive: 'Texte vivant : suivi mot à mot, cherchable, lu à voix haute.',
+  editionGlyphs: 'Glyphes imprimés : suivi mot à mot, mais ni cherchable ni lu à voix haute.',
   notYetHere: 'Pas encore ici',
   unavailableWhy: {
     'no-source': "aucune source publique n'existe.",
@@ -197,7 +197,7 @@ export const fr: Strings = {
   forkFailed: "Impossible de préparer l'exercice.",
   ayahRef: (s: number, a: number) => `${s}:${a}`,
   outOfSpaceStopped:
-    "Votre appareil n'a plus d'espace disponible, le téléchargement s'est donc arrêté. Libérez de l'espace puis continuez — ce qui a déjà été téléchargé est conservé.",
+    "Votre appareil n'a plus d'espace disponible, le téléchargement s'est donc arrêté. Libérez de l'espace puis continuez. Ce qui a déjà été téléchargé est conservé.",
 
   confirmTitle: 'Télécharger tout le Coran ?',
   confirmBody: (reciter: string, count: number, size: string) =>
@@ -266,12 +266,12 @@ export const fr: Strings = {
   importPick: 'Choisir des fichiers audio',
   importReady: (ready: number, total: number, size: string) =>
     `${ready} sur ${total} prêts · ${size}`,
-  importChoose: '— choisir une sourate —',
+  importChoose: 'choisir une sourate',
   importSave: (n: number) => `Enregistrer ${n} sourates`,
   importSaving: 'Enregistrement…',
   importSaved: (n: number, reciter: string) => `${n} sourates enregistrées sous ${reciter}.`,
   importClash: (list: string) =>
-    `Plusieurs fichiers pour la même sourate : ${list} — seul le dernier est conservé.`,
+    `Plusieurs fichiers pour la même sourate : ${list}. Seul le dernier est conservé.`,
   remove: 'Retirer',
   cancel: 'Annuler',
   noResults: 'Aucun résultat',
@@ -279,7 +279,7 @@ export const fr: Strings = {
   textNeedsNet: 'La mise en page doit être téléchargée une fois. Connectez-vous, puis réessayez.',
   retry: 'Réessayer',
   purgedSuspect: (n: number | string) =>
-    `${n} sourate(s) enregistrée(s) ont été retirées car l'enregistrement pouvait être erroné — vous pouvez les enregistrer à nouveau.`,
+    `${n} sourate(s) enregistrée(s) ont été retirées car l'enregistrement pouvait être erroné. Vous pouvez les enregistrer à nouveau.`,
   lastAvailable: (name: string) => `Dernière disponible : ${name}`,
   sleepMins: (n: number | string) => `${n} min`,
   sleepEndSurah: 'fin de la sourate',
