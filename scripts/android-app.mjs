@@ -1,6 +1,6 @@
 // The Play app itself on an emulator, opening this branch's own build (.github/workflows/android-app.yml).
 // Chrome is told that notyousha.github.io is this machine, so the app, its address and its full screen are the real ones.
-// PART: back | hold | saves | fonts | screens | theme | buzz | widget | sound | upgrade.
+// PART: back | hold | saves | fonts | screens | theme | buzz | widget | cut | sound | upgrade.
 import { execFileSync, execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:https'
@@ -587,6 +587,53 @@ const parts = {
     await wait(3000)
     await press('Play or pause')
     ok('with nothing to play, it opens the app', await until(() => !/WidgetPeek|PlayerActivity/.test(front()), 15), front())
+  },
+  /** The network goes in the middle of a long surah and comes back: the same surah goes on from there, not the next. */
+  async cut() {
+    await open()
+    await page.addInitScript(() => {
+      const Was = window.Audio
+      window.__els = []
+      window.Audio = class extends Was {
+        constructor(...a) {
+          super(...a)
+          window.__els.push(this)
+          this.__said = []
+          for (const k of ['ended', 'error', 'stalled', 'waiting', 'playing', 'loadstart']) this.addEventListener(k, () => this.__said.push(`${k}@${Math.round(this.currentTime)}`))
+        }
+      }
+    })
+    await wait(5000)
+    await settle()
+    await list()
+    const now = () =>
+      page.evaluate(() => {
+        const e = window.__els.find((x) => !x.paused) ?? window.__els.find((x) => x.currentTime > 0) ?? window.__els[0]
+        const b = e?.buffered
+        return { surah: navigator.mediaSession.metadata?.title ?? '', at: Math.round(e?.currentTime ?? 0), of: Math.round(e?.duration || 0), held: b?.length ? Math.round(b.end(b.length - 1)) : 0, paused: e?.paused, said: e?.__said.slice(-14).join(' ') }
+      })
+    await tap(page.locator('.sh-list li button:not(.sv-one)').nth(1))
+    let a = await now()
+    for (let i = 0; i < 40 && a.at < 5; i++) await wait(1000), (a = await now())
+    ok('a long surah plays from the network', a.at >= 5 && a.of > 3600, JSON.stringify(a))
+    sh('svc wifi disable; svc data disable')
+    await wait(3000)
+    // What was already fetched would last for minutes: straight to the end of it.
+    await page.evaluate(() => {
+      const e = window.__els.find((x) => !x.paused)
+      e.currentTime = Math.max(e.currentTime, e.buffered.end(e.buffered.length - 1) - 8)
+    })
+    const from = await now()
+    await wait(45_000)
+    const off = await now()
+    console.log('APP the network is away:', JSON.stringify(from), '->', JSON.stringify(off))
+    ok('with no network it does not go to another surah', off.surah === a.surah, `${a.surah} -> ${off.surah}`)
+    await shot('away')
+    sh('svc wifi enable; svc data enable')
+    let on = await now()
+    for (let i = 0; i < 90 && !(on.at > from.at + 15); i++) await wait(1000), (on = await now())
+    await shot('back')
+    ok('the network back, the same surah goes on', on.surah === a.surah && on.at > from.at + 15 && on.at < from.at + 200, JSON.stringify(on))
   },
   async screens() {
     await open()
