@@ -22,6 +22,9 @@ on:
       shrink:
         description: With found, only what was found on 26 December
         type: boolean
+      small:
+        description: Only small copies of the films of this run (its number), for a slow line
+        default: ''
       live:
         description: Only out of the Live page, with what the app was doing if its page stands still
         type: boolean
@@ -30,11 +33,24 @@ on:
     paths: ['.github/workflows/taps.yml', 'ios/UITests/**']
 
 concurrency:
-  group: taps-${{ inputs.device || 'push' }}-${{ inputs.link }}-${{ inputs.pad }}-${{ inputs.live }}-${{ inputs.found }}-${{ inputs.shrink }}-${{ inputs.mac }}
+  group: taps-${{ inputs.small }}-${{ inputs.device || 'push' }}-${{ inputs.link }}-${{ inputs.pad }}-${{ inputs.live }}-${{ inputs.found }}-${{ inputs.shrink }}-${{ inputs.mac }}
   cancel-in-progress: false
 
 jobs:
+  small:
+    if: inputs.small
+    runs-on: ubuntu-latest
+    permissions: { actions: read, contents: read }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: found-films, run-id: '${{ inputs.small }}', github-token: '${{ github.token }}' }
+      - run: |
+          sudo apt-get install -y ffmpeg >/dev/null
+          for f in *.mp4; do ffmpeg -v error -i "$f" -vf "fps=30,scale=360:-2" -c:v libx264 -crf 30 -an "small-$f"; done; ls -la
+      - uses: actions/upload-artifact@v4
+        with: { name: small, path: small-*.mp4, retention-days: 7 }
   web:
+    if: ${{ !inputs.small }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,6 +63,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: taps-web, path: dist.tar, retention-days: 2 }
   app:
+    if: ${{ !inputs.small }}
     # Built where there is nearly always a Mac free; only the finger needs a fast one, and can be asked for again by itself.
     runs-on: macos-15-intel
     steps:
