@@ -733,3 +733,10 @@ Each has my recommendation first.
 - Timings, 11:35 UTC: 59 surahs put in (27 of 1435, 32 of 1432), each nearer to the other years' pace than before; 1435 surah 16 and 1432 surah 3 were not and keep the old ones. Still a little long at the end: 1435 surahs 9 (last ayah about 49 s), 16, 23, 31; 1432 surah 16 (ayahs 125 and 127). Two parts of 1435 are still running (71 29 25 24 3 and 66 41 27 18 6). When they are in, that commit is the final one for every test, Android too.
 - Timings, 11:55 UTC: the last ten of 1435 are in but surah 29, which was not better. Still a little long near the end in 1435: 9, 16, 23, 24, 29, 31.
 - Merged android-native 775aa0a (the Haramain Recordings links open over the app; on iPhone they already left for Safari). The merge is the commit every last test runs on.
+
+### 26 Dec, 12:20 UTC: tests on c51f11a, and a third standstill
+
+- Passed on c51f11a: check, fit 7/7, recite, offline 6/6, testers 8/8, update rehearsal.
+- Finger test: two parts failed with "Timed out while acquiring background assertion" (the simulator did not open the app); run again.
+- Light film (51943772660, macos-15): told to open the player at 95.1 s, Home stayed on the screen 12.3 s. The samples are in its artifact. The page's main thread was idle 2.3 of 2.8 s, its new content was already laid out, the graphics process was nearly idle, the "Live" dot went on blinking (that is drawn outside the page). So not the wait for a 3D context seen in the dark film of 51935219977, and Shell.tsx's own 1.5 s limit on a page change cannot account for 12 s. Cause not known. All three standstills were in films on GitHub's Macs; the owner has reported none from the phone.
+- What would settle it: the same film with a plain page in the same shell (does the engine stop there too?), or a count of the app's own display link beside the page's.
