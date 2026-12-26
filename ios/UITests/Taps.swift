@@ -131,6 +131,48 @@ final class Taps: XCTestCase {
         print("TAP FOUND END pinch")
     }
 
+    /// Home's "Read often" into the reader: the tab bar was left lying over the page (owner, 26 December). By one tap and by two quick
+    /// ones; the page keeps a list of what it was doing, by the millisecond, and says it once it is over.
+    @MainActor
+    func testFoundOften() {
+        continueAfterFailure = true
+        let env = ProcessInfo.processInfo.environment
+        let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
+        let app = XCUIApplication()
+        func picture(_ name: String) {
+            try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.5)?.write(to: out.appendingPathComponent("often-" + name + ".jpg"))
+        }
+        let watch = """
+        ;addEventListener('hashchange',()=>{if(!/mushaf/.test(location.hash))return;const t=performance.now(),r=document.documentElement,l=[];let was='';
+        const id=setInterval(()=>{const ms=Math.round(performance.now()-t),rd=document.querySelector('.rd'),now=(r.dataset.nav||'-')+(r.classList.contains('is-bare')?' bare':'')+' '+(rd?rd.querySelectorAll('[data-native]').length:'none');
+        if(now!==was)l.push(ms+' '+(was=now));if(ms>5000){clearInterval(id);const p=document.body.appendChild(document.createElement('p'));p.style.cssText='position:fixed;top:12%;z-index:9999;font-size:9px;pointer-events:none';p.textContent='OFTEN '+l.join(' | ')}},30)})
+        """
+        for (n, way) in ["warm", "one", "two", "tab"].enumerated() {
+            app.terminate()
+            app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2", "START_JS": (env["PAST"] ?? "") + watch]
+            app.launch()
+            Thread.sleep(forTimeInterval: 14)
+            if n == 0 { continue }
+            if way == "tab" {
+                app.tabBars.buttons["Mushaf"].firstMatch.tap()
+            } else {
+                let mulk = app.webViews.links.matching(NSPredicate(format: "label CONTAINS 'Mulk'")).firstMatch
+                for _ in 0..<8 where !(mulk.exists && mulk.isHittable && mulk.frame.maxY < app.frame.maxY - 130) { app.swipeUp(velocity: 300) }
+                picture(way + "-before")
+                guard mulk.exists else { print("TAP FOUND FAIL often: no Al-Mulk to tap"); continue }
+                let at = mulk.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                if way == "two" { at.doubleTap() } else { at.tap() }
+            }
+            picture(way + "-1")
+            Thread.sleep(forTimeInterval: 1)
+            picture(way + "-2")
+            let said = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'OFTEN'")).firstMatch
+            print("TAP FOUND", said.waitForExistence(timeout: 15) ? "ok" : "FAIL", "often \(way):", said.exists ? said.label : "nothing said")
+            picture(way + "-3")
+        }
+        print("TAP FOUND END often")
+    }
+
     /// Scrolled down under a recitation, the tabs draw in to one button with the recitation beside it, and come out again.
     @MainActor
     func testFoundShrink() {

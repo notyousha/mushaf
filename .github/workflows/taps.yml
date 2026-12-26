@@ -20,7 +20,7 @@ on:
         description: Only what the owner found by hand on 25 December
         type: boolean
       shrink:
-        description: With found, only the tab bar that draws in on scrolling
+        description: With found, only what was found on 26 December
         type: boolean
       live:
         description: Only out of the Live page, with what the app was doing if its page stands still
@@ -115,7 +115,10 @@ jobs:
           xcrun simctl io "$U" recordVideo --codec=h264 --force sim/shrink.mp4 >/dev/null 2>&1 & R=$!
           xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testFoundShrink 2>&1 | tee -a sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
           kill -INT $R; wait $R || true
-          test "$(grep -c "^TAP FOUND END" sim/xcode.txt)" = ${{ inputs.shrink && 1 || 4 }} && ! grep "^TAP FOUND FAIL" sim/xcode.txt
+          xcrun simctl io "$U" recordVideo --codec=h264 --force sim/often.mp4 >/dev/null 2>&1 & R=$!
+          xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testFoundOften 2>&1 | tee -a sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
+          kill -INT $R; wait $R || true
+          test "$(grep -c "^TAP FOUND END" sim/xcode.txt)" = ${{ inputs.shrink && 2 || 5 }} && ! grep "^TAP FOUND FAIL" sim/xcode.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: found, path: sim/, retention-days: 7 }
