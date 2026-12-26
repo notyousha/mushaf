@@ -16,6 +16,9 @@ on:
       plain:
         description: Only an empty page in the app's shell, to see if drawing stops there too
         type: boolean
+      often:
+        description: Only Home's Read often into the reader, on macos-15-intel (the others are often short)
+        type: boolean
       listen:
         description: Only what the switch on Listen waits for
         type: boolean
@@ -29,7 +32,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { on: [macos-26, macos-15] }
+      matrix: { on: "${{ fromJSON(inputs.often && '[\"macos-15-intel\"]' || '[\"macos-26\", \"macos-15\"]') }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -111,7 +114,7 @@ jobs:
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
           bash scripts/iphone/boot.sh "$U"
           xcrun simctl install "$U" "$APP"
-          export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/?s=1#/2" SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/watch.js scripts/iphone/${{ inputs.plain && 'plain' || inputs.still && 'still' || 'moves' }}.js)}"
+          export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/?s=1#/2" SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/watch.js scripts/iphone/${{ inputs.plain && 'plain' || inputs.often && 'often' || inputs.still && 'still' || 'moves' }}.js)}"
           if ${{ inputs.plain == true }}; then
             echo '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><body>' > site/mushaf-preview/plain.html
             export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/plain.html"
