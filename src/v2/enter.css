@@ -32,8 +32,16 @@ html[dir='rtl'] .v2 {
 
 /* Rows further down are in their place already: sliding in as they were scrolled to, they stood crooked under a
    fast finger and cost every frame of it. */
-:is(.sh-list, .hr-list, .hr-grid, .pl-queue) > li:nth-child(n + 13) {
+:is(.sh-list, .hr-list, .hr-grid, .pl-queue) > li:nth-child(n + 13),
+:is(.fd-grid, .fd-strip) > :nth-child(n + 13),
+.fd-ones > * {
   animation: none;
+}
+/* Listen's faces, its reciters and all 114 surahs slid in together, most of them off the screen: 7 frames a second. */
+@media (max-width: 700px) {
+  :is(.fd-grid, .fd-strip) > :nth-child(n + 7) {
+    animation: none;
+  }
 }
 
 /* Results change with every letter typed: rows that slid each time would never sit still. */

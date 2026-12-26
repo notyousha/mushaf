@@ -36,11 +36,11 @@ addEventListener('error', (e) => say('ERROR', e.message))
   const quiet = '*, *::before, *::after { animation: none !important; transition: none !important }'
   const ways = {
     plain: '',
-    'no rings': '.rg-rings { display: none !important }',
-    'no pictures': '.fd-tab img { display: none !important }',
+    'no fade': '.fd-tab { animation: none !important }',
+    'no rows sliding': '.fd-tab :is(.fd-grid, .fd-strip) > * { animation: none !important }',
+    'rings still': '.rg-rings * { animation: none !important; transition: none !important }',
+    'rings, fade and rows still': '.rg-rings *, .fd-tab, .fd-tab :is(.fd-grid, .fd-strip) > * { animation: none !important; transition: none !important }',
     'no style animations': quiet,
-    'no slide-in': 'JS',
-    'no glass': 'GLASS',
     'nothing drawn': '.fd-tab { display: none !important }',
     'plain again': '',
   }
