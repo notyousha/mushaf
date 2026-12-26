@@ -4,7 +4,7 @@ name: Heard
 # Runs when the list below changes.
 on:
   push:
-    branches: [rebuild]
+    branches: [rebuild, fixes-25dec]
     paths: [.github/workflows/heard.yml, scripts/align/heard.py]
 
 permissions:
@@ -19,28 +19,12 @@ jobs:
       matrix:
         # One to a machine: the model needs up to half an hour for a long surah.
         file:
-          - 52 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/052.mp3
-          - 54 https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/054.mp3
-          - 69 https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/069.mp3
-          - 70 https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/070.mp3
-          - 79 https://cdn.mp3quran.net/audio/nasser-qatami/r1/079.mp3
-          - 80 https://cdn.mp3quran.net/audio/nasser-qatami/r1/080.mp3
-          - 99 https://cdn.mp3quran.net/audio/nasser-qatami/r1/099.mp3
-          - 101 https://cdn.mp3quran.net/audio/nasser-qatami/r1/101.mp3
-          - 69 https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/069.mp3
-          - 75 https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/075.mp3
-          - 75 https://cdn.mp3quran.net/audio/idrees-abkar/r1/075.mp3
-          - 32 https://cdn.mp3quran.net/audio/raad-kurdi/r1/032.mp3
-          - 47 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/047.mp3
-          - 75 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/075.mp3
-          - 85 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/085.mp3
-          - 86 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/086.mp3
-          - 93 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/093.mp3
-          - 95 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/095.mp3
-          - 100 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/100.mp3
-          - 101 https://archive.org/download/Alwaleed-Alshamsan-Hafs-An-Assem/101.mp3
-          - 11 https://archive.org/download/Waleed-Al-Shamsan/011.mp3
-          - 78 https://archive.org/download/Waleed-Al-Shamsan/078.mp3
+          # Makkah 1435: sound after the last timed word. The last row is known to be right.
+          - 114 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/114.mp3
+          - 77 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/77.mp3
+          - 37 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/37.mp3
+          - 44 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/44.mp3
+          - 114 https://mushaf-audio.mushaftarteel.workers.dev/haram/1437/114.mp3
     name: ${{ matrix.file }}
     steps:
       - uses: actions/checkout@v4
@@ -55,3 +39,19 @@ jobs:
           path: ~/.cache/huggingface
           key: heard-tarteel-ai-whisper-base-ar-quran
       - run: python scripts/align/heard.py ${{ matrix.file }}
+  # Makkah 1435 has a changing bitrate, so only a full decode tells its length: the last timed word must lie inside it.
+  lengths:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          one() {
+            last=$(jq -r --arg s "$1" '.surahs[$s] | last | .[1] | last / 1000' data/timings-haram-1435.json)
+            long=$(curl -sf --retry 3 "https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/$1.mp3" | ffmpeg -v error -i - -ac 1 -ar 8000 -f s16le - | wc -c)
+            awk -v s="$1" -v a="$last" -v b="$long" 'BEGIN { b /= 16000; print "LENGTH", s, "last word", a, "recording", b, (b < a - 0.5 ? "FAIL past the end" : "ok"), "left", b - a }'
+          }
+          export -f one
+          seq 1 35 | xargs -P 4 -I{} bash -c 'one {}' | sort -k2 -n | tee lengths.txt
+          test "$(grep -c ok lengths.txt)" = 35
