@@ -19,6 +19,7 @@ import '../reader.css'
 import '../exam.css'
 import '../reader/goto.css'
 import '../welcome.css'
+import { useBackCloses } from '../backCloses'
 
 const STEPS = ['hello', 'look', 'mushaf', 'wants', 'recite', 'years', 'gift'] as const
 type Step = (typeof STEPS)[number]
@@ -50,6 +51,11 @@ export function Welcome({ byId, player }: { byId: Map<string, Reciter>; player: 
     if (step === 'recite' && player.playing) player.toggle()
     setStep(STEPS[Math.min(at + 1, STEPS.length - 1)])
   }
+  // Back returns to the step before.
+  useBackCloses(at, () => {
+    if (step === 'recite' && player.playing) player.toggle()
+    setStep(STEPS[at - 1])
+  })
   const leave = (to = '#/2') => {
     if (player.playing) player.toggle()
     location.hash = '#/2'
