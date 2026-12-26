@@ -1767,28 +1767,36 @@ html[dir='rtl'] .hs-latest img {
   grid-template-columns: minmax(0, 1fr);
   gap: 6px 28px;
 }
-.rg-rings {
+.rg-stage {
+  position: relative;
+}
+.rg-stage svg {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
+  pointer-events: none;
+  will-change: transform;
+}
+.rg-rings {
   /* Further off is fainter. */
   mask-image: linear-gradient(#0008, #000 75%);
-  pointer-events: none;
+}
+.rg-stage .rg-lit {
+  position: absolute;
+  inset: 0;
 }
 /* Each ring is a dotted line: dashes of no length with round ends. */
-.rg-rings ellipse {
+.rg-stage ellipse {
   fill: none;
+  stroke-linecap: round;
+}
+.rg-rings ellipse {
   stroke: var(--ink);
   stroke-width: 1;
-  stroke-linecap: round;
   stroke-dasharray: 0.01 2.9;
   opacity: 0.42;
-  transition:
-    stroke 0.3s,
-    stroke-width 0.35s var(--ease),
-    opacity 0.3s,
-    translate 0.45s var(--ease);
+  transition: opacity 0.3s;
 }
 .rg-rings .off {
   opacity: 0.12;
@@ -1798,13 +1806,25 @@ html[dir='rtl'] .hs-latest img {
   stroke-dasharray: 0.01 8.7;
   opacity: 0.3;
 }
-.rg-rings .on {
+.rg-rings .up {
+  opacity: 0;
+}
+.rg-lit ellipse {
   stroke: var(--tint);
   stroke-width: 2.5;
   stroke-dasharray: 0.01 4.35;
-  opacity: 1;
   translate: 0 -5px;
-  animation: rg-spin 40s linear infinite;
+  animation:
+    rg-spin 40s linear infinite,
+    rg-lift 0.45s var(--ease) backwards;
+}
+@keyframes rg-lift {
+  from {
+    stroke: var(--ink);
+    stroke-width: 1;
+    opacity: 0.42;
+    translate: 0 0;
+  }
 }
 @keyframes rg-spin {
   to {
