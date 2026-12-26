@@ -8,14 +8,15 @@ cx, cy = W/2, RH/2
 def key(*k): x, y = zip(*k); f = P(x, y); return lambda t: float(f(min(max(t, x[0]), x[-1])))
 half = key((3, 150), (4, 206), (5, 238), (7, 277), (9, 300), (12, 315), (16, 321), (24, 340), (28, 346), (31, 356), (34, 366))
 corner = key((3, 1), (7, 1), (8, .82), (9, .66), (10.5, .52), (12, .47), (34, .45))
-bend = key((3, .98), (5, .95), (7, .88), (9, .78), (12, .66), (16, .60), (20, .56), (24, .49), (28, .37), (30, .24), (32, .06), (33, 0))
-size1 = key((3, 1.75), (5, 1.62), (7, 1.42), (9, 1.22), (12, 1.07), (16, 1.0), (24, .95), (28, .88), (31, .77), (32.5, .70), (34, .54), (35.4, .22), (35.8, .1))
+bend = key((3, .80), (5, .78), (7, .74), (9, .69), (12, .63), (16, .59), (20, .55), (24, .49), (28, .39), (30, .24), (32, .06), (33, 0))
+size1 = key((3, 1.30), (5, 1.24), (7, 1.18), (9, 1.12), (12, 1.06), (16, 1.0), (24, .94), (28, .86), (31, .76), (32.5, .69), (34, .54), (35.4, .22), (35.8, .1))
 body = key((3, 0), (4, .55), (5, 1), (27, 1), (30, .5), (33, .12), (35, 0))
 half2 = key((35.2, 60), (36, 112), (39, 152), (41, 188), (43, 220), (47, 262), (50, 318), (52, 356), (56, 398), (60, 414), (72, 436))
 bend2 = key((35.2, .9), (43, .74), (47, .60), (52, .46), (56, .37), (60, .29), (66, .20), (71, .10), (75, 0))
 size2 = key((35.2, 1.75), (40, 1.55), (44, 1.28), (47, 1.04), (50, .955), (56, .965), (75, 1.0))
 body2 = key((35.2, .3), (36, 1), (50, 1), (56, .45), (62, .12), (68, 0))
 inner = key((35.2, .5), (38, .44), (42, .36), (44.5, .22), (46.5, 0))
+side = key((3, 1), (6, .8), (10, .25), (14, 0))
 ghost = key((4, 18), (7, 40), (12, 26), (16, 62), (24, 116), (29, 150)); ghostk = key((4, .75), (8, .8), (11, .3), (15, .85), (22, .45), (29, 0))
 
 def art(path):
@@ -37,26 +38,26 @@ def sdf(a, r):
 # nine colours of light, each bent by its own amount
 WL = np.linspace(-1, 1, 9); RGB = np.stack([np.exp(-((WL+.62)/.42)**2), np.exp(-(WL/.42)**2), np.exp(-((WL-.62)/.42)**2)], 1); RGB /= RGB.sum(0)
 line = lambda d, at, w: np.exp(-((d-at)/w)**2)
-def lens(im, w, a, r, A, k, bezel, spread, core=0):
+def lens(im, w, a, r, A, k, bezel, spread, core=0, off=(0, 0)):
     d, nx, ny = sdf(a, r); t = np.clip(1+d/(bezel*a), 0, 1); g = 1-np.sqrt(np.maximum(1-t*t, 0)); g = .30*t**3+.70*g; out = np.zeros((RH, W, 3), np.float32)
     for i, l in enumerate(WL):
         m = A*a*g*(1+spread*l); x, y = X-nx*m, Y-ny*m
         if core > .01:   # the ball's middle turns the whole picture small, as a drop does
             R = np.hypot(X, Y); c = core*a; q = np.clip(R/c, 0, 1); z = np.where(R < c, 1+(w*.62/c-1)*(1-q**2)**.5*(1+.05*l), 1); x, y = x*z, y*z
-        s = look(im, x.astype(np.float32), y.astype(np.float32), w); out += s[..., :3]*RGB[i]
+        s = look(im, (x+off[0]).astype(np.float32), (y+off[1]).astype(np.float32), w); out += s[..., :3]*RGB[i]
     inside = np.clip(.5-d*S, 0, 1)[..., None]; ang = np.arctan2(Y, X)
     hi = .35+.65*np.maximum(np.cos(ang+2.25), 0)**2+.55*np.maximum(np.cos(ang-.9), 0)**3
-    rim = (.85*line(d, -1.6, 1.3)+.28*line(d, -9, 1.6)+.10*line(d, -20, 6)+.16*line(d, -30, 1.5))*hi
+    rim = (.80*line(d, -1.6, 1.2)+.24*line(d, -8, 1.5)+.05*line(d, -20, 6)+.10*line(d, -30, 1.4))*hi
     if core > .01:
         R = np.hypot(X, Y)/a; rim = rim+(.35*line(R, core, .012)+.28*line(R, core*1.45, .02)+.22*line(R, .8, .02)+.16*line(R, .9, .015))*(.4+hi)
-    veil = np.array([.0035, .0045, .013], np.float32)*(1+3*t[..., None]**4)
+    veil = np.array([.0009, .0013, .0042], np.float32)*(1+2*t[..., None]**4)
     return (out+(rim[..., None]*np.array([.82, .92, 1.0], np.float32)*.55+veil)*k)*inside, d, nx
 def frame(t):
     im = np.zeros((RH, W, 3), np.float32)
     if 3 <= t < 35.8:
-        w = 440*size1(t); k = body(t); a = half(t)
+        w = 480*size1(t); k = body(t); a = half(t)
         if k > .01:
-            G, d, nx = lens(ICON, w, a, corner(t), bend(t), k, .95 if t < 7 else max(.62, .95-(t-7)*.05), .17)
+            G, d, nx = lens(ICON, w, a, corner(t), bend(t), k, .95 if t < 7 else max(.62, .95-(t-7)*.05), .17, 0, (70*side(t), 46*side(t)))
             im += G*min(1, k*1.6) if t < 8 else G
             e = ghost(t); g = (line(d, e, 2.0)+.45*line(d, e*.72, 1.6)+.25*line(d, e*.3, 4))*np.abs(nx)**10*ghostk(t)*.30; im += g[..., None]*np.array([.72, .86, 1], np.float32)*(d > 0)[..., None]
         else: im += look(ICON, X, Y, w)[..., :3]

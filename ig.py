@@ -223,12 +223,12 @@ def objects():
     o = solid(smooth(pl, 2), .05, .02, pbr('planeink', '#0a6cf0', .3), s, z=.71); o.location.x = 1.2; o.rotation_euler.z = math.radians(-45)
     # 10 the year
     g = G('10'); iphone('p-archive.jpg', 3.9, (.35, -4.75, 3.6), (-10, -15, 7), g, DARK)
-    glass_word('1447', 4.4, glass('year', '#fff1ee', spread=.06, milk=.13), g, (0, -1.7, 1.7), .62, .13)
+    glass_word('1447', 3.95, glass('year', '#fff1ee', spread=.06, milk=.13), g, (0, -1.4, 1.7), .62, .13)
     # 20 the heart
     g = G('20'); iphone('p-hifz.jpg', 4.0, (1.0, -3.95, 3.0), (-13, 18, -11), g, DARK)
     heart(1.62, glass('heart', '#a6ecd2', spread=.06), group('heart', (-1.95, -.6, 5.4), (-6, 22, 12), g))
     # 01 the microphone
-    g = G('01'); m = group('mic', (-.55, .75, 4.6), (-8, 24, -10), g); m.scale = (.86,)*3; b = glass('sapphire', '#e8f1ff', spread=.07)
+    g = G('01'); m = group('mic', (-.55, 1.0, 4.6), (-8, 24, -10), g); m.scale = (.82,)*3; b = glass('sapphire', '#e8f1ff', spread=.07)
     solid(rr(2.1, 4.1, 1.049, 40), 2.08, 1.03, b, m, res=20)
     arc = [(1.75*math.cos(a), -.35+1.95*math.sin(a)) for a in [math.pi+math.pi*i/60 for i in range(61)]]
     tube([(-1.75, .5), *arc, (1.75, .5)], .17, b, m); tube([(0, -2.3), (0, -3.15)], .17, b, m); tube([(-.95, -3.2), (.95, -3.2)], .17, b, m)
@@ -236,7 +236,8 @@ def objects():
     g = G('11'); solid(rr(7.0, 6.3, 1.7, 40), 1.0, .46, glass('clear', '#ffffff', spread=.07), g, z=1.75, res=16).location.y = .1
     mark(5.1, g, (0, .1, 3.0))
     # 21 the two cities
-    g = G('21'); macbook('d-madinah.jpg', 6.8, (-.05, -.55, 2.6), (7, -12, 2), g, 100); iphone('p-makkah.jpg', 2.05, (3.0, -.05, 5.2), (-6, -16, 5), g, TITAN)
+    g = G('21')
+    if tile in ('21', '11'): macbook('d-madinah.jpg', 6.6, (-.05, -.3, 2.6), (7, -12, 2), g, 100); iphone('p-makkah.jpg', 2.0, (3.0, .2, 5.2), (-6, -16, 5), g, TITAN)
     # 02 the words under the glass
     g = G('02'); iphone('p-taj604.jpg', 4.4, (-.9, -4.3, 3.0), (-12, 18, -9), g, SILVER)
     loupe('taj.png', 5.6, (1.25, -2.6, 5.6), (-8, 12, -7), g)

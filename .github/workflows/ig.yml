@@ -4,7 +4,7 @@ concurrency: { group: ig, cancel-in-progress: true }
 jobs:
   draw:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy: { fail-fast: false, matrix: { tile: ['00', '10', '20', '01', '11', '21', '02', '12', '22', b0, b1, b2, b3, b4] } }
     steps:
       - uses: actions/checkout@v4
