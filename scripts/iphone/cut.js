@@ -54,12 +54,17 @@ addEventListener('error', (e) => say('ERROR', e.message))
   say(pages.has('#/2/mushaf/2') ? 'FAIL' : 'ok', 'the Mushaf never went back to the first page:', [...pages].join(' '))
   location.hash = '#/2/player'
   await wait(2500)
-  say(played.length === begun && name() === first ? 'ok' : 'FAIL', 'the surah stays:', first, '->', name(), 'recordings asked for', played.join(', '))
+  say(played.every((p) => /^0*2\.mp3/.test(p)) && name() === first ? 'ok' : 'FAIL', 'the surah stays:', first, '->', name(), 'recordings asked for', played.join(', '))
   say(el.currentTime > 230 && !el.paused ? 'ok' : 'NOTE', 'it went on by itself, now at', el.currentTime.toFixed(1), el.paused ? 'paused' : 'playing')
   if (el.paused) {
     document.querySelector('[aria-label^="Play"]')?.click()
     await wait(6000)
     say(el.currentTime > 200 && !el.paused && name() === first ? 'ok' : 'FAIL', 'tapped play, it goes on from its place:', name(), el.currentTime.toFixed(1))
   }
+  // Seen once on film, cause unknown: the recording said it had ended in the middle, and the next surah began.
+  const [was, asked] = [el.currentTime, played.length]
+  el.dispatchEvent(new Event('ended'))
+  await wait(7000)
+  say(name() === first && Math.abs(el.currentTime - was) < 15 && !el.paused && played.slice(asked).every((p) => /^0*2\.mp3/.test(p)) ? 'ok' : 'FAIL', 'told it had ended at', was.toFixed(1), 'it goes on in the same place:', name(), el.currentTime.toFixed(1))
   say('END')
 })().catch((e) => say('ERROR', e.message, 'END'))
