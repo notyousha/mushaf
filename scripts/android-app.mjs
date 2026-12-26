@@ -120,10 +120,19 @@ const lies = async () => {
     kinds.forEach((k) => addEventListener(k, eat, { capture: true, passive: false }))
     window.__free = () => kinds.forEach((k) => removeEventListener(k, eat, true))
   })
-  sh('input tap 540 1300')
-  await page.waitForFunction(() => window.__at)
-  await wait(1500)
-  const at = await page.evaluate(() => (window.__free(), window.__at))
+  // Asked until two touches agree: while the app is still opening, its page stands somewhere else.
+  let at = null
+  for (let i = 0, was = null; i < 8 && !at; i++) {
+    await page.evaluate(() => void (window.__at = null))
+    sh('input tap 540 1300')
+    await page.waitForFunction(() => window.__at)
+    await wait(1500)
+    const now = await page.evaluate(() => window.__at)
+    if (was && Math.abs(was.y - now.y) < 1 && Math.abs(was.x - now.x) < 1) at = now
+    was = now
+  }
+  await page.evaluate(() => window.__free())
+  if (!at) throw new Error('the page would not stand still')
   return (lie = { x0: Math.round(540 - at.x * at.dpr), y0: Math.round(1300 - at.y * at.dpr), dpr: at.dpr })
 }
 /** Every window on the phone: a menu or a pop-up of the browser's is one more. */
@@ -131,10 +140,16 @@ const windows = () => sh('dumpsys window windows').split('\n').filter((l) => /^\
 /** A finger on the glass, not an event sent to the page. */
 async function tap(at) {
   await at.waitFor()
-  await at.scrollIntoViewIfNeeded()
-  await wait(400)
-  const b = await at.boundingBox()
   const { x0, y0, dpr } = await lies()
+  await at.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await wait(700)
+  const b = await at.boundingBox()
+  const over = await at.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+    return el.contains(top) || top?.contains(el) ? '' : `${top?.tagName}.${String(top?.className).slice(0, 40)}`
+  })
+  if (over) ok('nothing lies over what is tapped', false, `${over} over ${await at.evaluate((el) => el.getAttribute('aria-label') ?? el.textContent.slice(0, 40))}`)
   sh(`input tap ${Math.round(x0 + (b.x + b.width / 2) * dpr)} ${Math.round(y0 + (b.y + b.height / 2) * dpr)}`)
 }
 /** The surahs of one studio recording: its address, found as a reader finds it. */
@@ -255,6 +270,7 @@ const parts = {
       await go('#/2', 1200)
       await go(at, 2500)
       const spots = await page.evaluate(() => {
+        window.__spots = []
         const kinds = new Set()
         return [...document.querySelectorAll('a[href], img, button')].flatMap((el) => {
           const r = el.getBoundingClientRect()
@@ -262,19 +278,22 @@ const parts = {
           const kind = el.tagName + String(el.className).split(' ')[0]
           if (kinds.has(kind) || r.width < 8 || x < 4 || y < 40 || x > innerWidth - 4 || y > innerHeight - 30 || !el.contains(document.elementFromPoint(x, y))) return []
           kinds.add(kind)
-          return [{ x, y, kind, link: el.tagName === 'A' }]
+          window.__spots.push(el)
+          return [{ x, y, kind, link: el.tagName === 'A', n: window.__spots.length - 1 }]
         }).sort((a, b) => b.link - a.link).slice(0, 5)
       })
       for (const s of spots) {
         const [x, y] = [Math.round(x0 + s.x * dpr), Math.round(y0 + s.y * dpr)]
+        await page.evaluate(() => addEventListener('pointerdown', (e) => void (window.__hit = e.target), { capture: true, once: true }))
         const menu = await hold(x, y)
-        held++
+        const hit = await page.evaluate((n) => !!window.__spots?.[n]?.contains(window.__hit), s.n).catch(() => false)
+        if (hit) held++
         if (menu) {
           await shot(`menu-${held}`)
           sh('input keyevent 4')
           await wait(700)
         }
-        ok(`held ${at} ${s.kind}`, !menu, menu)
+        ok(`held ${at} ${s.kind}${hit ? '' : ' (missed)'}`, !menu, menu)
         if (!inFront()) await open(at), await wait(3000)
         if ((await hash()) !== at) await go(at, 1500)
       }
