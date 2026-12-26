@@ -663,7 +663,8 @@ const parts = {
       await settle()
       console.log('APP', name, await page.evaluate(() => `${innerWidth} x ${innerHeight}`))
       for (const at of screens) {
-        await go(at, 2500)
+        // Home's logo gathers slowly without a graphics chip.
+        await go(at, at === '#/2' ? 20_000 : 2500)
         await shot(`${name}-${at.slice(4).replace(/\W+/g, '-') || 'home'}`)
         // Once every size passed on pictures of the welcome alone.
         if (await page.evaluate(() => !!document.querySelector('.hi-mark'))) throw new Error(`the welcome covers ${name} ${at}`)
