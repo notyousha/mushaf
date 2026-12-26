@@ -134,6 +134,8 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   }
   // The reader fills the window and does not scroll: its bars stand on the screen, and the shell's tab bar turns into them
   // (Islands.swift, atFoot). Not told so, it left the tab bar lying over them for two and a half seconds.
+  // Measured from the head of its page: as a slide ends WebKit puts the last screen's scroll back for a moment, and the bars went up with it.
+  const [sx, sy] = !fixed && el.closest('.rd') ? [scrollX, scrollY] : [0, 0]
   if (el.closest('.rd')) fixed = true
   const range = el.querySelector<HTMLInputElement>('input[type=range]')
   const pieces = range ? [] : [...el.querySelectorAll<HTMLElement>(PRESS)].map((x) => pieceOf(x, b.left))
@@ -151,8 +153,8 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   const rgb = (cs.color.match(/[\d.]+/g) ?? ['0', '0', '0']).map(Number)
   const spot = {
     id: idOf(el),
-    x: Math.round(b.left + (fixed ? 0 : scrollX)),
-    y: Math.round(b.top + (fixed ? 0 : scrollY)),
+    x: Math.round(b.left + (fixed ? sx : scrollX)),
+    y: Math.round(b.top + (fixed ? sy : scrollY)),
     w: Math.round(b.width),
     h: Math.round(b.height),
     r: Math.min(parseFloat(cs.borderTopLeftRadius) || 0, b.height / 2),
@@ -173,19 +175,10 @@ let held = false
 let wasCovered = false
 /** A bar that nobody draws for now: it has to be looked for again, or it stays gone. */
 let someAway = false
-/** The slide into the reader whose bars have been told (Shell.tsx, navId). */
-let toldIn = ''
 let theme: string | undefined
 let lang: string | undefined
 function look() {
   if (held) return
-  // Into the reader its bars are measured once, as the slide begins, and again when it is over: in between they were said to
-  // stand elsewhere, and left and came back.
-  const { nav, navId = '' } = document.documentElement.dataset
-  if (/^(left|right)$/.test(nav ?? '') && document.querySelector('.rd')) {
-    if (toldIn === navId) return
-    toldIn = navId
-  }
   // The choice, not what shows: told "dark" on a dark phone, the shell held the page dark for good.
   if (theme !== themePref()) send('theme', (theme = themePref()))
   if (lang !== document.documentElement.dataset.v2Lang) send('lang', (lang = document.documentElement.dataset.v2Lang))

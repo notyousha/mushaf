@@ -219,23 +219,37 @@ final class Taps: XCTestCase {
         look("down-4", small: true)
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 45, dy: screen.maxY - 45)).tap()
         look("button", small: false)
-        // Into the reader from there and back: one bar over the tabs, not two and not across them.
+        /// A tap on the bar opens the player, and closing it brings the tabs back.
+        func player(_ when: String) {
+            print("TAP FOUND bar \(when): hittable \(bar.isHittable) \(bar.frame)")
+            bar.tap()
+            Thread.sleep(forTimeInterval: 3)
+            picture("player-" + when)
+            let close = app.webViews.buttons["Close player"].firstMatch
+            say(!bar.exists && close.exists, "a tap on the bar, \(when), opens the player")
+            if close.exists { close.tap() }
+            Thread.sleep(forTimeInterval: 2)
+        }
+        player("full, before the reader")
+        app.swipeUp(velocity: 700)
+        player("small, before the reader")
+        look("closed", small: false)
+        // Into the reader and back: one bar over the tabs, not two and not across them, and it still answers.
         app.tabBars.buttons["Mushaf"].firstMatch.tap()
         Thread.sleep(forTimeInterval: 4)
         picture("reader")
         // The reader's own Home, at the left of its bar.
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 74, dy: screen.maxY - 62)).tap()
         look("back", small: false)
-        // And to the player out of the small one.
+        player("full, after the reader")
+        app.tabBars.buttons["Mushaf"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 4)
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 74, dy: screen.maxY - 62)).tap()
+        Thread.sleep(forTimeInterval: 2)
         app.swipeUp(velocity: 700)
         look("down-5", small: true)
-        bar.tap()
-        Thread.sleep(forTimeInterval: 3)
-        picture("player")
-        say(!bar.exists, "the player has the screen to itself")
-        let close = app.webViews.buttons["Close player"].firstMatch
-        if close.exists { close.tap() }
-        look("closed", small: false)
+        player("small, after the reader")
+        look("last", small: false)
         print("TAP FOUND END shrink")
     }
 

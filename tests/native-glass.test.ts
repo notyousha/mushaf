@@ -47,6 +47,12 @@ it("tells the shell the reader's bar stands on the screen, so the tab bar can be
   document.documentElement.dataset.nav = 'right'
   expect(islandOf(bar)).toMatchObject({ kind: 'bar', fixed: true, y: 800 })
   expect(islandOf(other)).toBe('away')
+  // The last screen's scroll, put back for a moment as the slide ends, does not carry them off.
+  bar.getBoundingClientRect = () => ({ ...at(), top: 300, bottom: 348, y: 300 })
+  Object.assign(window, { scrollY: 500 })
+  expect(islandOf(bar)).toMatchObject({ fixed: true, y: 800 })
+  Object.assign(window, { scrollY: 0 })
+  bar.getBoundingClientRect = at
   document.documentElement.dataset.nav = 'up'
   // Until then the web draws it, where the shell can take its place at once; an older one goes on waiting.
   const slides = window as unknown as { MushafNative?: object }
