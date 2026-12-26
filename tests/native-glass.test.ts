@@ -79,6 +79,27 @@ it("takes Home's bars away under a sheet that is slow to rise", async () => {
   vi.useRealTimers()
 })
 
+it("brings the reader's bar back after a turn of the screen that is slow to settle", async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  document.body.innerHTML = '<p>page</p><div class="h-actions"><button>Search</button></div>'
+  const bar = document.querySelector<HTMLElement>('.h-actions')!
+  bar.getBoundingClientRect = () => ({ left: 200, top: 80, bottom: 120, right: 340, width: 140, height: 40, x: 200, y: 80 }) as DOMRect
+  let over: Element = bar
+  document.elementFromPoint = () => over
+  await vi.advanceTimersByTimeAsync(700)
+  const bars = () => (log.filter(([k]) => k === 'islands').at(-1)?.[1] as unknown[]).length
+  expect(bars()).toBe(1)
+  over = document.querySelector('p')!
+  dispatchEvent(new Event('resize'))
+  await vi.advanceTimersByTimeAsync(900)
+  expect(bars()).toBe(0)
+  // Nothing in the page changes any more: only another look can find it.
+  over = bar
+  await vi.advanceTimersByTimeAsync(400)
+  expect(bars()).toBe(1)
+  vi.useRealTimers()
+})
+
 it("holds the next screen's glass until that screen has been drawn", async () => {
   Object.assign(window, { MushafNative: { ready: true, glass: true } })
   document.body.innerHTML = '<div class="h-actions"><button>Search</button></div>'

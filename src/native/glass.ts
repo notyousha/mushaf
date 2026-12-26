@@ -168,6 +168,8 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
 let sent = ''
 let held = false
 let wasCovered = false
+/** A bar that nobody draws for now: it has to be looked for again, or it stays gone. */
+let someAway = false
 let theme: string | undefined
 let lang: string | undefined
 function look() {
@@ -177,12 +179,14 @@ function look() {
   if (lang !== document.documentElement.dataset.v2Lang) send('lang', (lang = document.documentElement.dataset.v2Lang))
   const all: Island[] = []
   let swapped = false
+  someAway = false
   const drawn = new Set<Element>()
   for (const el of document.querySelectorAll<HTMLElement>(HOSTS)) {
     if (el.parentElement?.closest(HOSTS)) continue
     const i = islandOf(el)
     if (!i) continue
-    if (i !== 'away') all.push(i)
+    if (i === 'away') someAway = true
+    else all.push(i)
     if (i !== 'away' && i.swap) {
       // The web's own stays under it for the moment the shell needs to draw it.
       lent.delete(el)
@@ -277,7 +281,9 @@ export function installNativeGlass() {
     // Something is still arriving or leaving: keep looking until it rests.
     if (performance.now() < until) due = window.setTimeout(run, 60)
     // A tall sheet on a busy phone rises for longer than that, and Home's bars were left lying on it: look while one is up.
-    else if (wasCovered) rest = window.setTimeout(run, 250)
+    // So does a slow turn of the screen: an iPad mini on its side was left without the reader's buttons. Not for ever, as
+    // some bars lie rightly under a layer that stays.
+    else if (wasCovered || (someAway && performance.now() < until + 6000)) rest = window.setTimeout(run, 250)
   }
   const soon = () => {
     until = performance.now() + 500
