@@ -30,7 +30,17 @@ jobs:
           wait $A || { tail -30 november.log; exit 1; }
           mv november/dist old
       - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
-      - run: node scripts/update-proof.mjs
+      - name: What the sound server says to this machine
+        run: |
+          W=https://mushaf-audio.mushaftarteel.workers.dev
+          for u in $W/d/112.mp3 $W/d/111.mp3 $W/t/112.mp3 $W/lh/112.mp3 $W/haram/1435/112.mp3; do
+            for r in 0-99 0-1048575 0-; do
+              curl -s -m 30 -o b -w "SERVER $u $r %{http_code} %{size_download} " -H "Range: bytes=$r" -H "Origin: https://notyousha.github.io" $u
+              head -c 160 b | tr -cd '[:print:]' | cut -c1-120; echo
+            done
+          done
+      - if: always()
+        run: node scripts/update-proof.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
