@@ -7,3 +7,4 @@ Deliver to ~/Downloads/Al-Mauiza Instagram. 14 posts + glass logo reel already t
    To do: drafts until right, sound.py, finals, join, check, READ ME, memory.
 Night log: rough preview of the radio reel sent and liked (26 Dec, "laggy" = draft was 5 fps). Slides at full size: run 51899238883 (getig.sh). Radio full-size test: run 51899238822 (radio/get.sh). Next: copy s/ig/*/X.png to final/X/X.png, url.png cropped to radio/a/url.png, python package.py, ending.py for the logo reel, radio finals ("14 1 1 SPP" in radio/size.txt), python radio/sound.py, radio/join.py, checks, reviewer, memory. Delete the ROUGH PREVIEW from Downloads once the final is there.
 26 Dec 00:20: full-size radio test was excellent. radio/size.txt = "PARTS STEP SCALE SPP RANGE". Testing clearer $0 glass (range 950-1029), then finals: "28 1 1 40 0-1028" (about 3-5 h).
+FINAL FRAMES RUN: 51903645847 (started 00:34, about 4-5 h). NEVER push radio/film.py or radio/size.txt before it is done.

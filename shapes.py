@@ -14,5 +14,5 @@ put('down', ease(unary_union([box(-.17, -.3, .17, 1.0), Polygon([(-.78, 0), (0, 
 put('bubble', ease(unary_union([box(-1.6, -.75, 1.6, .75).buffer(.45), Polygon([(-1.5, -.8), (.25, -.8), (-1.35, -2.0)])]), .1))
 put('tick', LineString([(-1.25, .05), (-.35, -.85), (1.25, .95)]).buffer(.42, 24))
 put('moon', ease(C(0, 0, .36).difference(C(0, .13, .29)), .012))
-put('star', ease(unary_union([box(-1, -1, 1, 1), affinity.rotate(box(-1, -1, 1, 1), 45)]), .04))
+put('star', ease(unary_union([box(-1, -1, 1, 1), affinity.rotate(box(-1, -1, 1, 1), 45)]), .13))
 json.dump(J, open('a/letters.json', 'w'))
