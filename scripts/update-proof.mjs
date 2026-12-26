@@ -95,8 +95,13 @@ try {
   await page.screenshot({ path: 'update-shots/2-november-surahs.png' })
   const row = page.locator('li', { has: page.locator('button.mini') }).filter({ hasText: /Ikhl/i }).first()
   await row.scrollIntoViewIfNeeded()
-  await row.locator('button.mini').click()
-  await until('the surah saved', async () => Object.values((await all(page)).downloads).some((m) => m.surah === SURAH && m.state === 'complete'))
+  // The sound server failed once with 502: pressed again, as a reader would.
+  const has = async () => Object.values((await all(page)).downloads).some((m) => m.surah === SURAH && m.state === 'complete')
+  for (let i = 0; i < 4 && !(await has()); i++) {
+    await row.locator('button.mini').click().catch(() => {})
+    await until('the surah saved', has, 20_000).catch(() => {})
+  }
+  await until('the surah saved', has, 5000)
   await until('its worker', () => page.evaluate(() => !!navigator.serviceWorker.controller))
   await page.waitForTimeout(4000)
   const before = await all(page)
