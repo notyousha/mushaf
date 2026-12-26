@@ -106,8 +106,8 @@ Keep a wird, mark the places you stumble, and see which pages need review. Nothi
 TARAWEEH BY THE NIGHT
 For the years the Haram and the Prophet's Mosque publish changeover times, the app knows which imam is reciting at any moment and can step to the next voice — measured against the audio itself, not guessed from a chapter list.
 
-FIVE LANGUAGES
-Arabic, English, Urdu, Hindi and French, each with its own script and numerals, and full right-to-left layout.
+TWO LANGUAGES
+Arabic and English, each with its own script and numerals, and full right-to-left layout for Arabic.
 
 NO ACCOUNTS, NO ADS, NO TRACKING No sign-in, no advertising, no analytics, and no third-party SDKs of any kind. The only requests the app makes are for the recitation audio itself, mostly straight from the Internet Archive — and that is enforced by a Content-Security-Policy rather than merely promised.
 
