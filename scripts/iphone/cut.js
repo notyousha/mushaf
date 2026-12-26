@@ -4,6 +4,8 @@ const say = (...x) => webkit.messageHandlers.mushaf.postMessage(JSON.stringify({
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 addEventListener('error', (e) => say('ERROR', e.message))
 ;(async () => {
+  // The app is opened twice. A surah begun at the first opening is on the player before this can listen to it at the second.
+  if (!localStorage.getItem('cut-opened')) return localStorage.setItem('cut-opened', '1')
   await wait(4000)
   const skip = [...document.querySelectorAll('.hi button')].find((b) => b.textContent.trim() === 'Skip')
   if (skip) (skip.click(), await wait(2500))
@@ -34,6 +36,7 @@ addEventListener('error', (e) => say('ERROR', e.message))
   const name = () => document.querySelector('.sh-main h1')?.textContent
   for (let i = 0; i < 40 && !(el?.currentTime > 1); i++) await wait(500)
   await wait(2000)
+  if (!el) return say('FAIL', 'the test has no hold of the sound', 'END')
   const first = name(), begun = played.length
   say(at(), 'begun:', first, el?.currentTime.toFixed(1))
   for (let i = 0; i < 18; i++) {
