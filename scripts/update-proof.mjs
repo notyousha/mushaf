@@ -33,7 +33,7 @@ const until = async (what, fn, ms = 60_000) => {
   for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 400))) if (await fn().catch(() => 0)) return
   throw new Error(`${what}: not within ${ms / 1000} s`)
 }
-const RD = 'dosari', SURAH = 112
+const RD = 'turki', SURAH = 112 // Dosari's source answered 500 on 26 December
 // As the November code writes them (setPref in src/App.tsx, HifzBoard.tsx, MushafView.tsx; stumbles in src/db).
 const KEPT = { onboarded: true, reciterId: RD, favourites: [`${RD}:36`, `${RD}:67`], pageBookmarks: [3, 293, 562], wirdPagesRead: [1, 2, 3], playerMin: true }
 
@@ -90,7 +90,7 @@ try {
   await page.waitForTimeout(2500)
   await page.screenshot({ path: 'update-shots/2-november-list.png' })
   // The reciter's face opens the list of surahs.
-  await page.getByRole('button', { name: /Dosari/ }).first().click()
+  await page.getByRole('button', { name: /Badr/ }).first().click()
   await page.waitForTimeout(2500)
   await page.screenshot({ path: 'update-shots/2-november-surahs.png' })
   const row = page.locator('li', { has: page.locator('button.mini') }).filter({ hasText: /Ikhl/i }).first()
