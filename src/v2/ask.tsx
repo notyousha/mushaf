@@ -7,15 +7,23 @@ export function ask(question: string): Promise<boolean> {
   const at = document.querySelector('.v2')!.appendChild(document.createElement('div'))
   const root = createRoot(at)
   return new Promise((answer) => {
-    const gone = (yes: boolean) => {
+    let yes = false
+    const gone = () => {
       root.unmount()
       at.remove()
       answer(yes)
     }
     root.render(
-      <Sheet label={question} done={t('Cancel')} onClose={() => gone(false)}>
+      <Sheet label={question} done={t('Cancel')} onClose={gone}>
         <h2 className="h-h2">{question}</h2>
-        <button className="rd-main press" onClick={() => gone(true)}>
+        <button
+          className="rd-main press"
+          onClick={(e) => {
+            yes = true
+            // The panel leaves as it does by Cancel, and answers once it is down.
+            e.currentTarget.closest<HTMLElement>('.sh-scrim')!.click()
+          }}
+        >
           {t('Remove')}
         </button>
       </Sheet>,

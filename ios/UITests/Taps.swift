@@ -31,6 +31,34 @@ final class Taps: XCTestCase {
 
         // The first opening only puts the welcome behind it.
         open("")
+        // A surah really saved, then removed, twice: the second time it is not the first's leftovers that are seen.
+        open("/reciter/juhany-hafs")
+        for n in 1...2 {
+            func key(_ start: String) -> XCUIElement { app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch }
+            let save = key("Download Al-Faa"), saved = key("Remove Al-Faa")
+            guard save.waitForExistence(timeout: 15) else { picture("found-save-\(n)"); say(false, "saving \(n): no button to save it"); break }
+            save.tap()
+            say(saved.waitForExistence(timeout: 60), "saving \(n): it is saved")
+            picture("found-save-\(n)")
+            guard saved.exists else { break }
+            saved.tap()
+            let no = app.webViews.buttons["Cancel"].firstMatch, yes = app.webViews.buttons["Remove"].firstMatch
+            say(yes.waitForExistence(timeout: 5), "saving \(n): it asks")
+            Thread.sleep(forTimeInterval: 1)
+            picture("found-ask-\(n)")
+            if n == 1, no.exists {
+                no.tap()
+                Thread.sleep(forTimeInterval: 1.5)
+                say(saved.exists && !yes.exists, "saving 1: Cancel keeps it")
+                saved.tap()
+                _ = yes.waitForExistence(timeout: 5)
+                Thread.sleep(forTimeInterval: 1)
+            }
+            if yes.exists { yes.tap() }
+            say(save.waitForExistence(timeout: 8) && !saved.exists, "saving \(n): Remove removes it")
+            Thread.sleep(forTimeInterval: 1)
+            picture("found-gone-\(n)")
+        }
         open("/settings", "setTimeout(()=>{const p=document.body.appendChild(document.createElement('p'));p.style.cssText='position:fixed;top:30%;z-index:9999';p.textContent='ANSWER '+confirm('Remove this surah?')},9000)")
         let remove = app.alerts.buttons["Remove"]
         say(remove.waitForExistence(timeout: 10), "the app asks before removing")
