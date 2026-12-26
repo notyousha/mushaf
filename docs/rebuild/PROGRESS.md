@@ -723,3 +723,10 @@ Each has my recommendation first.
 - **Then:** merge `fixes-25dec` when its session is finished, the last full round on the final commit, `final.py`, the 26-point report.
 - **Done, 11:45 UTC:** `fixes-25dec` was merged into `rebuild` by its own session (e55f98c, live on the preview). Final report and `qa.html` written again on that build: 84.5 of 100, thirteen cycles. Press everything: 17 of 18 parts passed, the last ended with the known Linux WebKit stop, in the player.
 - **Left without the owner:** the Arabic App Store preview (run 51751320649, waits for a Mac); the taps on the iPhone SE and 17 Pro Max of the other session (51771513130, 51771509081). If those change the app, the last round and the report are run again.
+
+### 26 Dec, morning: file 8 and the preview at de23416
+
+- Preview serves de23416 (app code of 84e0fbf); `Al-Mauiza-NEW-26-Dec-8.ipa` is the macos-15-intel build of run 51887594039. The preview build was started before the dark film had been watched; it was watched right after and its bars, pill and reader's buttons were right.
+- Home standstill: one light film stood still for 46 s or more (51924514736), one dark film for 6.5 s on coming back to Home (51935219977). In the second the page was waiting inside `getContext('webgl')` for the graphics process (sample files in its artifact). Three long tests, 68 trips down Home, had none. A busy simulator is likely, not proven; never seen on a phone by us. Not fixed.
+- iPad Pro 13, mini and A16: 34 pictures each; the reader's buttons stay after a turn.
+- Timings of Makkah 1435 and 1432 being made again (51930884988, 51930889371); not in the app yet. Check 1432 surah 20 by hand first.
