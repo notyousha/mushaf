@@ -12,3 +12,12 @@ FINAL FRAMES RUN: 51903645847 (started 00:34, about 4-5 h). NEVER push radio/fil
 51903645847 The radio reel queued
 00:55: 13 slides final in final/. Redraw of d3 m3 h1 h3 url = run 51903985270 -> final/, then url crop, package.py, ending.py.
 01:35: glass logo reel with address DELIVERED (5.8 s, both sizes). radio/a/url.png in place. d3 final. Left: m3 h1 h3 (run 51903985270) -> view, final/, package.py; radio finals run 51903645847.
+h3 star redraw run: 51911072636
+02:25: m3 final. h3 star: run 51911072636 -> s/fin/h3b, view, final/h3, package.py. Reel parts: bash radio/fetch.sh (repeat), then check, sound.py, join.py.
+02:35: all slides delivered (package.py). Only the radio reel is left.
+05:25: 774 frames in (bash radio/fetch.sh for the rest), radio/check.py = frame check, flags at 233 and 841-843 are planned moves. mix.wav rebuilt. Next: all 1029 -> contact sheets -> join.py 1440 in ranges -> mux -> reviewer agent -> deliver.
+06:10: 993 frames in, only part 23 (every 28th frame from 23) missing. Joining at 1440 in ranges into radio/s/j/ (e = 35-41.2 done).
+06:15: ALL 1029 frames in. Joining ranges a 0-10, b 10-20, c 20-28, d 28-35, e done -> s/j/.
+06:45: c d e good. Redoing a1 0-5, a2 5-10, b1 10-15, b2 15-20 (longer pieces hit the time limit). Count frames of each piece.
+07:20: radio/s/reel.mp4 = full film with sound, measured (1236 frames, -14 LUFS, smooth). Now: reviewer agent, then deliver to Downloads/Al-Mauiza Instagram/4 - Vintage radio reel, delete ROUGH PREVIEW, captions, memory, report, delete cron 3e773545.
+07:35 REVIEW of reel.mp4: MUST FIX 1) 20.1-21.2 s speaker bars cover the Kaaba art + ayah; 2) 24.57 s slider passes "1416, no recording found yet"; 3) 9.5-10.6 s 1408 digits over printed words/off the card. SHOULD: bars vanish one frame 18.87-19.27; Sudais print cuts through Ayyub's 15.7; counter mirrored digits 16-17; 5.9 s white patches on tape. Fix film.py, redraw only those frames via RANGE (final run is over, pushing film.py is fine now), rejoin those 5 s pieces.

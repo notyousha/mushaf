@@ -154,8 +154,8 @@ def ribbon(P, w, m, parent=None, n=240, wf=None):
 # ---------------------------------------------------------------- tape into film
 SW, SL = 3.0, 27.0; KA = 4292; KC = SL/2-(KA+481)/9000*SL          # the Kaaba's frame, up and down the strip
 def shot_tape():
-    world('#2a120b', .4); wall('#4A101B', '#080706', z=-3.5); warm(1.5, (0, 3, 0)); lamp('AREA', 1500, (-4, 13, 7), (0, 10, 0), (3, 6), '#ffd9a6'); dust(24, (2.5, 6, 1.5), seed=9)
-    m, t, o = mat('film'); a, e = tex(t, ART+'strip.png'), tex(t, ART+'strip-lit.png'); p = t.nodes.new('ShaderNodeBsdfPrincipled'); p.inputs['Roughness'].default_value = .16; p.inputs['Coat Weight'].default_value = .5; K = t.links.new; K(a.outputs[0], p.inputs[0]); K(a.outputs[0], p.inputs['Emission Color'])
+    world('#2a120b', .4); wall('#2E0A11', '#080706', z=-3.5); warm(1.5, (0, 3, 0)); lamp('AREA', 1500, (-4, 13, 7), (0, 10, 0), (3, 6), '#ffd9a6'); dust(24, (2.5, 6, 1.5), seed=9)
+    m, t, o = mat('film'); a, e = tex(t, ART+'strip.png'), tex(t, ART+'strip-lit.png'); p = t.nodes.new('ShaderNodeBsdfPrincipled'); p.inputs['Roughness'].default_value = .5; p.inputs['Coat Weight'].default_value = 0; p.inputs['Specular IOR Level'].default_value = .2; K = t.links.new; K(a.outputs[0], p.inputs[0]); K(a.outputs[0], p.inputs['Emission Color'])
     mu = t.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = 1.0; K(e.outputs[0], mu.inputs[0]); K(mu.outputs[0], p.inputs['Emission Strength']); tr = t.nodes.new('ShaderNodeBsdfTransparent'); mx = t.nodes.new('ShaderNodeMixShader'); K(a.outputs[1], mx.inputs[0]); K(tr.outputs[0], mx.inputs[1]); K(p.outputs[0], mx.inputs[2]); K(mx.outputs[0], o.inputs[0])
     yk = KC; pts = [(0, SL/2-i*SL/12, .55*math.sin(i*1.25)*max(0, 1-abs(SL/2-i*SL/12-yk)/2.2 if abs(SL/2-i*SL/12-yk) < 2.2 else 1)) for i in range(13)]
     ribbon([(0, SL/2-i*SL/12, 0) for i in range(13)], SW, m, wf=lambda u: mix(.55, SW, S(u, .06, .34)))
@@ -172,12 +172,12 @@ def shot_desk():
     j, _ = photo('print-jaber.jpg', 3.35); land = lambda t, u: 1-out(t, u, u+.55)
     move(j, lambda t: dict(loc=(mix(.75, 5, land(t, 8.65)), mix(-3.35, -5.5, land(t, 8.65)), .14+2.2*land(t, 8.65)), rot=(0, 0, mix(5, 38, land(t, 8.65)))))
     c, _ = photo('card.jpg', 2.9); move(c, lambda t: dict(loc=(CN[0], mix(CN[1], -9, land(t, 9.1)), .24+1.5*land(t, 9.1)), rot=(0, 0, mix(-3, -30, land(t, 9.1)))))
-    lift = lambda t: S(t, 9.95, 10.6)
+    lift = lambda t: 0      # the digits stay on the card, the camera goes to them
     for i, d in enumerate('1408'):
         o = words(d, 'DMSerif.ttf', .74, brass('dg', '#8c2a30', .4) if 0 else pbr('dg', '#7a1c24', .35, 0, .6), None, (0, 0, 0), extrude=.012, bevel=.006)
-        move(o, lambda t, i=i: dict(loc=(CN[0]+(i-1.5)*mix(.46, .92, lift(t)), mix(CN[1], -9, land(t, 9.1))-.22+(1.5-i)*-.024*(1-lift(t)), .28+1.5*land(t, 9.1)+1.5*lift(t)), rot=(0, 0, mix(-3, 0, lift(t))), s=mix(1, 1.62, lift(t))))
+        move(o, lambda t, i=i: dict(loc=(CN[0]+(i-1.5)*mix(.46, .92, lift(t)), mix(CN[1], -9, land(t, 9.1))-.1+(1.5-i)*-.024*(1-lift(t)), .28+1.5*land(t, 9.1)+1.5*lift(t)), rot=(0, 0, mix(-3, 0, lift(t))), s=mix(1, 1.62, lift(t))))
     def cam(t):
-        a_ = out(t, 8.15, 9.3); k = S(t, 9.6, 10.65); e = mix((-.15, 1.5, 4.62), (0, -1.0, 13.4), a_); l = (e[0], e[1], 0); e = mix(e, (CN[0], CN[1]-.2, 9.8), k); l = mix(l, (CN[0], CN[1]-.2, 1.5), k); return e, l, 38, (l[0], l[1], .2+1.5*k), 4, mix(-2.5, 0, a_)
+        a_ = out(t, 8.15, 9.3); k = S(t, 9.6, 10.65); e = mix((-.15, 1.5, 4.62), (0, -1.0, 13.4), a_); l = (e[0], e[1], 0); e = mix(e, (CN[0], CN[1]-.1, 4.3), k); l = mix(l, (CN[0], CN[1]-.1, .28), k); return e, l, 38, (l[0], l[1], .2+.08*k), 4, mix(-2.5, 0, a_)
     camera(cam)
 def words(s, font, size, m, parent, loc, align='CENTER', extrude=0, bevel=0):
     cu = bpy.data.curves.new('t', 'FONT'); cu.body = s; cu.font = bpy.data.fonts.load(A+font, check_existing=True); cu.size = size; cu.align_x = align; cu.align_y = 'CENTER'; cu.extrude = extrude; cu.bevel_depth = bevel; cu.bevel_resolution = 3; cu.materials.append(m); o = link(bpy.data.objects.new('t', cu)); o.parent = parent; o.location = loc; return o
@@ -194,7 +194,7 @@ def shot_counter():
     # each drum carries the digits round it; old enamel gives way to glass with gold figures
     m, t, o = mat('drum'); N, K = t.nodes.new, t.links.new; a, b = tex(t, ART+'drum-old.png'), tex(t, ART+'drum-new.png'); p = N('ShaderNodeBsdfPrincipled'); p.inputs['Roughness'].default_value = .3; p.inputs['Coat Weight'].default_value = .6; K(a.outputs[0], p.inputs[0])
     gl = glass_nodes(t, lin('#fbeccb'), spread=.03, ior=1.3); em = N('ShaderNodeBsdfPrincipled'); em.inputs[0].default_value = lin('#E4C58A'); em.inputs['Metallic'].default_value = 1; em.inputs['Roughness'].default_value = .2; em.inputs['Emission Color'].default_value = lin('#E4B868'); em.inputs['Emission Strength'].default_value = .75
-    m1 = N('ShaderNodeMixShader'); ge = N('ShaderNodeNewGeometry'); sz = N('ShaderNodeSeparateXYZ'); K(ge.outputs['Normal'], sz.inputs[0]); gt = N('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = .12; K(sz.outputs[2], gt.inputs[0]); ff = N('ShaderNodeMath'); ff.operation = 'MULTIPLY'; K(gt.outputs[0], ff.inputs[0]); K(b.outputs[0], ff.inputs[1]); K(ff.outputs[0], m1.inputs[0]); K(gl, m1.inputs[1]); K(em.outputs[0], m1.inputs[2]); m2 = N('ShaderNodeMixShader'); K(p.outputs[0], m2.inputs[1]); K(m1.outputs[0], m2.inputs[2]); K(m2.outputs[0], o.inputs[0]); EACH.append(lambda t: m2.inputs[0].__setattr__('default_value', G(t)))
+    m1 = N('ShaderNodeMixShader'); ge = N('ShaderNodeNewGeometry'); sz = N('ShaderNodeSeparateXYZ'); K(ge.outputs['Normal'], sz.inputs[0]); gt = N('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = .12; K(sz.outputs[2], gt.inputs[0]); ff = N('ShaderNodeMath'); ff.operation = 'MULTIPLY'; K(gt.outputs[0], ff.inputs[0]); K(b.outputs[0], ff.inputs[1]); bk = N('ShaderNodeMath'); bk.operation = 'SUBTRACT'; bk.inputs[0].default_value = 1; K(ge.outputs['Backfacing'], bk.inputs[1]); fb = N('ShaderNodeMath'); fb.operation = 'MULTIPLY'; K(ff.outputs[0], fb.inputs[0]); K(bk.outputs[0], fb.inputs[1]); K(fb.outputs[0], m1.inputs[0]); K(gl, m1.inputs[1]); K(em.outputs[0], m1.inputs[2]); m2 = N('ShaderNodeMixShader'); K(p.outputs[0], m2.inputs[1]); K(m1.outputs[0], m2.inputs[2]); K(m2.outputs[0], o.inputs[0]); EACH.append(lambda t: m2.inputs[0].__setattr__('default_value', G(t)))
     n = 160; V = [(x, r*math.cos(2*math.pi*k/n), r*math.sin(2*math.pi*k/n)) for k in range(n) for x in (-w/2, w/2)]; F_ = [(2*k, 2*k+1, (2*k+3) % (2*n), (2*k+2) % (2*n)) for k in range(n)]
     for i in range(4):
         me = bpy.data.meshes.new('d'); me.from_pydata(V, [], F_); u = me.uv_layers.new()
@@ -208,7 +208,7 @@ def shot_counter():
         move(d, ang)
         for s in (-1, 1): q = tube([(x+s*.45, r*1.012*math.cos(a_), r*1.012*math.sin(a_)) for a_ in np.linspace(0, 2*math.pi, 90)[:-1]], .022, METAL(G), g, cyclic=True)
     fr = solid(rr(4.5, 1.86, .34), .5, .12, METAL(G), g, z=.72, holes=[rr(3.86, 1.24, .12)]); solid(rr(4.5, 1.86, .34), .2, .06, METAL(G), g, z=-1.2); move(g, lambda t: dict(loc=(0, mix(0, 2.05, S(t, 11.1, 12.3)), 0), rot=(mix(0, 5, S(t, 11, 12.6))-5*S(t, 16.2, 17), 0, 0)))
-    j, _ = photo('print-ayyub.jpg', 3.7); move(j, lambda t: dict(loc=(mix(0, -.0, 1), mix(-9.5, -2.05, out(t, 11.0, 12.1))-9*inn(t, 15.0, 15.9), .2), rot=(-4, mix(26, -5, out(t, 11, 12.3))+3*math.sin(t*.8), mix(-14, -3, out(t, 11, 12.2)))))
+    j, _ = photo('print-ayyub.jpg', 3.7); move(j, lambda t: dict(loc=(-9*inn(t, 15.0, 15.9), mix(-9.5, -2.05, out(t, 11.0, 12.1)), .2), rot=(-4, mix(26, -5, out(t, 11, 12.3))+3*math.sin(t*.8), mix(-14, -3, out(t, 11, 12.2)))))
     s, _ = photo('print-sudais.jpg', 3.7); move(s, lambda t: dict(loc=(0, mix(-9.8, -2.05, out(t, 15.55, 16.6)), .2), rot=(-4, mix(-24, 5, out(t, 15.6, 16.9)), mix(12, 2.5, out(t, 15.6, 16.7)))))
     def cam(t): z = mix(9.2, 12.9, S(t, 10.9, 12.4)); z -= 1.0*S(t, 12.0, 15.3)-1.0*S(t, 15.2, 16.6); return (mix(0, .5*math.sin((t-12)*.45), S(t, 11.5, 13)), mix(0, -.1, S(t, 11, 12.4)), z), (0, mix(0, -.1, S(t, 11, 12.4)), 0), 38, (0, 0, 1), 5.6, 0
     camera(cam)
@@ -235,7 +235,7 @@ def phone(parent=None):
 # ---------------------------------------------------------------- the radio comes apart; the phone was inside it
 def shot_morph():
     world('#120a07', .35); wall('#080706', '#080706', z=-6); cool(1.15); hq = halo('#7a2a1e', 8, (0, 0, -5.5), .5); P = radio(); ph, show = phone(); T0, T1 = 18.55, 20.7; O = lambda t, d=0: S(t, T0+d, T1+d*.6); lp = lamp('POINT', 26, (0, DY, .5), (0, 0, 0), col='#ffc777'); EACH.append(lambda t: setattr(lp.data, 'energy', 26*(1-O(t))))
-    show('s-play00.jpg'); move(ph, lambda t: dict(loc=(0, 0, mix(-1.0, 0, S(t, 19.4, 21.0))), rot=(0, mix(0, 10, S(t, 20.6, 22.4)), 0))); EACH.append(lambda t: show('s-play%02d.jpg' % PLAY(t), lit=S(t, 19.9, 20.9)))
+    show('s-play00.jpg'); move(ph, lambda t: dict(loc=(0, 0, mix(-1.0, 0, S(t, 19.4, 21.0))), rot=(0, mix(0, 10, S(t, 20.6, 22.4)), 0))); EACH.append(lambda t: show('s-play%02d.jpg' % PLAY(t), lit=S(t, 20.1, 20.95)))
     fly = dict(left=((-7.5, 1.0, 2.5), (10, -70, 25)), right=((7.5, -1.2, 2.5), (-12, 75, -22)), crown=((.8, 9.5, 3), (60, 10, -18)), foot=((-.6, -9.8, 3.5), (-70, -8, 14)), board1=((-3.2, 9.8, 5), (35, -40, 30)), board2=((3.5, -9.8, 5.5), (-40, 35, -30)), k1=((-4.8, -7, 5), (60, 40, 200)), k2=((4.8, -6.4, 5.4), (50, -50, -220)), grille=((0, 0, 0), (0, 0, 0)))
     for i, (n, (d, r)) in enumerate(fly.items()):
         if n == 'grille': continue
@@ -248,9 +248,9 @@ def shot_morph():
     gold = brass('gb', '#E4C58A', .2)
     for i, (b, q, h) in enumerate(P['bars']):
         def f(t, i=i, h=h):
-            a = S(t, T0, T0+.9); c = S(t, 20.75, 21.45); x = (i-5)*mix(mix(.226, .27, a), (LX1-LX0)/10, c); y = mix(mix(GY, 1.15, a), LY, c); return dict(loc=(x, y, mix(-.06, .95, a)*(1-c)+.05*c), s=1.0)
+            a = S(t, T0, T0+.9); c = S(t, 19.45, 20.1); x = (i-5)*mix(mix(.226, .27, a), (LX1-LX0)/10, c); y = mix(mix(GY, 1.15, a), LY, c); return dict(loc=(x, y, (-.06+1.2*S(t, T0-.1, T0+.8)+.25*a)*(1-c)+.05*c), s=1.0)
         move(b, f)
-        def lv(t, q=q, h=h, i=i): a = S(t, T0, T0+.9); c = S(t, 20.75, 21.4); v = float(LEVEL[int(cl((t-abs(i-5)*.045)*FPS, 0, len(LEVEL)-1))]); return dict(s=(mix(1, .35, c), max(.002, mix(mix(h, .34+1.6*v*(1-abs(i-5)*.09), a), .02, c)), mix(1, .1, c)))
+        def lv(t, q=q, h=h, i=i): a = S(t, T0, T0+.9); c = S(t, 19.45, 20.1); v = float(LEVEL[int(cl((t-abs(i-5)*.045)*FPS, 0, len(LEVEL)-1))]); return dict(s=(mix(1, .35, c), max(.002, mix(mix(h, .34+1.6*v*(1-abs(i-5)*.09), a), .02, c)), mix(1, .1, c)))
         move(q, lv); EACH.append(lambda t, b=b: setattr(b.children[0], 'hide_render', t > 21.5))
     # dial: its years shrink to the playing line; its needle is where we are in the recording
     dl, nd = P['dial'], P['needle']; move(dl, lambda t: dict(loc=mix((0, DY, -.12), (0, LY, .06), S(t, 19.9, 21.2)) if t > 19.9 else (0, DY, -.12+1.0*S(t, T0, T0+.8)*(1-S(t, 19.4, 19.9)) if t < 19.4 else -.12+1.0*(1-S(t, 19.4, 19.9))), s=(mix(1, (LX1-LX0)/3.4, S(t, 19.9, 21.1)), max(.001, mix(1, .012, S(t, 20.0, 21.1))), max(.001, mix(1, .02, S(t, 20, 21.1))))))
@@ -265,7 +265,7 @@ def PLAY(t): return int(cl(round(12+(t-21.0)*1.0), 10, 16))      # the app's own
 FLOW = [(22.4, 23.7, 'play'), (23.7, 27.0, 'years'), (27.0, 28.1, 'madinah'), (28.1, 29.2, 'reciters'), (29.2, 30.3, 'list')]
 def frame_of(n, t):
     if n == 'play': return 's-play%02d.jpg' % PLAY(t)
-    if n == 'years': k = int(round(33*(1-S(t, 24.1, 26.6)))); return 's-years%02d.jpg' % (33 if k == 32 else k)
+    if n == 'years': k = int(round(33*(1-S(t, 24.1, 26.6)))); return 's-years%02d.jpg' % {32: 33, 31: 33, 14: 15, 9: 10}.get(k, k)
     return {'madinah': 's-listen-madinah.jpg', 'reciters': 's-reciters.jpg', 'list': 's-y1414.jpg'}[n]
 def shot_phone():
     world('#120a07', .35); wall('#080706', '#080706', z=-6); cool(1.15); halo('#7a2a1e', 8, (0, 0, -5.5), .5); ph, show = phone()
@@ -320,7 +320,7 @@ def draw(n):
         for _, f in CAM: f(t)
     sc.frame_set(n); rd.filepath = f'{H}/out/{n:04d}.png'; bpy.ops.render.render(write_still=True)
 if __name__ == '__main__':
-    os.makedirs('out', exist_ok=True); import time; only = os.environ.get('ONLY'); N = [n for n in range(0, round(SHOTS[-1][2]*FPS), STEP)]; r0, r1 = map(int, (os.environ.get('RANGE') or '0-9999').split('-')); N = [n for n in N if r0 <= n <= r1]; mine = [n for i, n in enumerate(N) if i % PARTS == PART]
+    os.makedirs('out', exist_ok=True); import time; only = os.environ.get('ONLY'); N = [n for n in range(0, round(SHOTS[-1][2]*FPS), STEP)]; RG = [tuple(map(int, q.split('-'))) for q in (os.environ.get('RANGE') or '0-9999').split(',')]; N = [n for n in N if any(a <= n <= b for a, b in RG)]; mine = [n for i, n in enumerate(N) if i % PARTS == PART]
     if only: mine = [int(x) for x in only.split(',')]
     for name, a, b in SHOTS:
         F_ = [n for n in mine if a <= n/FPS+1e-6 < b]

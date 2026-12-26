@@ -13,10 +13,10 @@ def crop(n, box=None):
 def fit(im, w): return im.resize((round(w*W), round(im.height*w*W/im.width)), Image.LANCZOS)
 def year(n):
     """only the line with the year: his name is already printed under his picture"""
-    im = Image.open(f'a/w-{n}.png').convert('RGBA').crop((0, 2066, 1440, 2560)); return im.crop(im.getbbox())     # below the last mark of the Arabic line
+    im = Image.open(f'a/w-{n}.png').convert('RGBA').crop((0, 2066, 1440, 2560)); a = np.array(im); a[:16, :, 3] = (a[:16, :, 3]*np.linspace(0, 1, 16)[:, None]).astype(np.uint8); im = Image.fromarray(a); return im.crop(im.getbbox())     # below the last mark of the Arabic line
 # word, width (of the frame), centre height, in, out
-CUES = [(crop('hook'), .82, .185, -.5, 3.0), (crop('v-jaber'), .60, .19, 3.9, 5.1), (year('v-ayyub'), .56, .145, 11.9, 15.3), (crop('v-sudais'), .60, .165, 17.95, 20.5),
-        (crop('now'), .74, .17, 21.0, 23.3), (crop('decades'), .80, .175, 23.8, 26.4), (crop('v-shuraim'), .60, .18, 26.8, 29.8), (crop('free'), .72, .25, 32.35, 33.75), (crop('soon'), .76, .715, 37.75, 99)]
+CUES = [(crop('hook'), .82, .185, -.5, 3.0), (crop('v-jaber'), .70, .19, 3.9, 5.1), (year('v-ayyub'), .62, .145, 11.9, 15.3), (crop('v-sudais'), .69, .165, 17.9, 19.45),
+        (crop('now'), .74, .17, 21.0, 23.3), (crop('decades'), .80, .175, 23.8, 26.4), (crop('v-shuraim'), .69, .18, 26.8, 29.8), (crop('free'), .72, .25, 32.35, 33.75), (crop('soon'), .76, .728, 37.75, 99)]
 CUES = [(fit(i, w), y, a, b) for i, w, y, a, b in CUES]
 url = Image.open('a/url.png').convert('RGB'); url = fit(url, .62); URLY = .628
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); vig = 1-.34*np.clip(((xx/W-.5)**2*1.5+(yy/H-.5)**2*1.25)*2.2-.12, 0, 1)[..., None]; top = np.clip(1-(yy/H-.30)/.16, 0, 1)[..., None]
