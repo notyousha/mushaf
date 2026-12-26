@@ -33,6 +33,7 @@ import { PAPERS, PAPER_KEY, VERSE_SIZES, inkOn, setReader, useReader, type Paper
 import { Verses, versesOf } from '../Verses'
 import { TranslationView } from '../TranslationView'
 import { TafsirSheet } from '../TafsirSheet'
+import { useBackCloses } from '../backCloses'
 import { meaningOf } from '../offline'
 import { juzOfPage, surahOfPage } from '../../mushaf/divisions'
 import '../reader.css'
@@ -645,7 +646,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       // Turned with the finger, the app's own page is in its place already.
       entering.current = pageEl.current?.hasAttribute('data-turning') ? 0 : d
     }
-    location.hash = `#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`
+    // In place of the last page: Android's Back leaves the Mushaf, however many pages were turned.
+    replaceHash(`#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`)
     if (mode === 'read' && followKey && player.playing) detach()
   }
   const swipe = useRef<{ x: number; y: number } | null>(null)
@@ -904,6 +906,14 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     judged.current = passage.surah
     void voice.toggle(passage)
   }
+  useBackCloses(panel === 'open', closePanel)
+  useBackCloses(picker === 'open', () => setPicker('closing'))
+  useBackCloses(why, () => setWhy(null))
+  useBackCloses(ayah, () => setAyah(null))
+  useBackCloses(summary && mode !== 'read', () => {
+    setSummary(false)
+    leave()
+  })
   const slipAyahs = (() => {
     const by = new Map<string, number>()
     for (const k of slipped) {

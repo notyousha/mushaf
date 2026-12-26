@@ -1,0 +1,503 @@
+// The Play app itself on an emulator, opening this branch's own build (.github/workflows/android-app.yml).
+// Chrome is told that notyousha.github.io is this machine, so the app, its address and its full screen are the real ones.
+// PART: back | hold | saves | screens | sound | upgrade.
+import { execFileSync, execSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:https'
+import { extname, join } from 'node:path'
+import { chromium } from 'playwright'
+
+const PART = process.env.PART || 'back'
+const PKG = 'com.almauiza.quran'
+const HOST = 'https://notyousha.github.io'
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' }
+mkdirSync('phone', { recursive: true })
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const adb = (...a) => execFileSync('adb', a, { maxBuffer: 1 << 28 }).toString()
+const sh = (c) => adb('shell', c)
+/** Android 16's emulator dies when its screen is copied, so there Chrome draws the page; the phone's own bars are not on those. */
+const shot = async (name) => {
+  if (process.env.API !== '36') return writeFileSync(`phone/${PART}-${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 28 }))
+  try {
+    const cdp = await page.context().newCDPSession(page)
+    const { data } = await Promise.race([cdp.send('Page.captureScreenshot', { format: 'png' }), wait(8000).then(() => ({}))])
+    if (data) writeFileSync(`phone/${PART}-${name}.png`, Buffer.from(data, 'base64'))
+    await cdp.detach()
+  } catch (e) {
+    console.log('APP no picture of', name, String(e).split('\n')[0])
+  }
+}
+let bad = 0
+const ok = (what, yes, more = '') => {
+  console.log(yes ? 'APP ok  ' : 'APP FAIL', what, more)
+  if (!yes) bad = 1
+}
+
+let root = PART === 'upgrade' ? 'dist-old' : 'dist'
+execSync('openssl req -x509 -newkey rsa:2048 -nodes -days 3 -keyout key.pem -out cert.pem -subj /CN=notyousha.github.io 2>/dev/null')
+const spki = execSync('openssl x509 -in cert.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64').toString().trim()
+const server = createServer({ key: readFileSync('key.pem'), cert: readFileSync('cert.pem') }, (req, res) => {
+  const path = decodeURIComponent(new URL(req.url, HOST).pathname)
+  const p = path.startsWith('/mushaf/') ? join(root, path.slice(8) || 'index.html') : ''
+  if (!p || !existsSync(p)) return res.writeHead(404).end()
+  res.writeHead(200, { 'content-type': TYPES[extname(p)] ?? 'application/octet-stream', 'cache-control': 'no-cache' }).end(readFileSync(p))
+})
+await new Promise((r) => server.listen(4443, r))
+
+// The phone's side restarts here, and the answer is sometimes cut off with it.
+for (let i = 0; i < 5; i++) {
+  try {
+    adb('root')
+  } catch {
+    // Asked again.
+  }
+  await wait(3000)
+  adb('wait-for-device')
+  if (sh('id -u').trim() === '0') break
+}
+adb('reverse', 'tcp:4443', 'tcp:4443')
+sh(`echo '_ --disable-fre --no-first-run --no-default-browser-check --user-data-dir=/x --ignore-certificate-errors-spki-list=${spki} --disable-features=Vulkan --autoplay-policy=no-user-gesture-required --host-resolver-rules="MAP notyousha.github.io:443 127.0.0.1:4443" --disable-digital-asset-link-verification-for-url="${HOST}"' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`)
+sh('am set-debug-app --persistent com.android.chrome')
+adb('install', '-r', execSync("find out -name '*debug*.apk' | head -1").toString().trim())
+sh(`pm grant ${PKG} android.permission.POST_NOTIFICATIONS || true`)
+console.log('CHROME', sh('dumpsys package com.android.chrome | grep -m1 versionName').trim())
+
+// When the emulator's own program dies, said at once: everything after it would only look like the app's fault.
+const born = Date.now()
+const alive = setInterval(() => {
+  try {
+    execSync('pgrep -f qemu-system')
+  } catch {
+    clearInterval(alive)
+    console.log('APP EMULATOR DIED', Math.round((Date.now() - born) / 1000), 's after the start, at', page?.url() ?? 'no page yet')
+    process.exit(1)
+  }
+}, 1000)
+let browser, page
+const errs = []
+/** Opens the app as a tap on its icon does, and takes hold of its page. */
+async function open(hash = '') {
+  lie = null
+  await browser?.close().catch(() => {})
+  sh(`am force-stop com.android.chrome; am force-stop ${PKG}`)
+  await wait(800)
+  sh(hash ? `am start -n ${PKG}/.LauncherActivity -a android.intent.action.VIEW -d '${HOST}/mushaf/?android=2${hash}'` : `am start -n ${PKG}/.LauncherActivity`)
+  await take()
+}
+async function take() {
+  for (let i = 0; ; i++) {
+    await wait(1000)
+    try {
+      adb('forward', 'tcp:9222', 'localabstract:chrome_devtools_remote')
+      browser = await chromium.connectOverCDP('http://127.0.0.1:9222')
+      page = browser.contexts()[0].pages().find((p) => p.url().startsWith(HOST))
+      if (page) break
+      await browser.close()
+    } catch (e) {
+      if (i > 40) throw e
+    }
+    if (i > 40) throw new Error('the app never opened its page')
+  }
+  page.setDefaultTimeout(8000)
+  // The browser's own pop-up, which is headed by the site's address.
+  page.on('dialog', (d) => (ok('no browser pop-up', false, d.message()), void d.dismiss()))
+  page.on('pageerror', (e) => errs.push(`${page.url().split('#')[1]}: ${String(e).split('\n')[0].slice(0, 200)}`))
+  await page.waitForLoadState('domcontentloaded')
+}
+/** Where the page lies on the glass, in the phone's own pixels: one touch, kept from the page, says where it landed. */
+let lie = null
+const lies = async () => {
+  if (lie) return lie
+  const landed = page.evaluate(
+    () =>
+      new Promise((r) => {
+        const kinds = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click']
+        const eat = (e) => {
+          e.stopImmediatePropagation()
+          if (e.cancelable) e.preventDefault()
+          if (e.type === 'pointerdown') r({ x: e.clientX, y: e.clientY, dpr: devicePixelRatio })
+        }
+        kinds.forEach((k) => addEventListener(k, eat, { capture: true, passive: false }))
+        setTimeout(() => (kinds.forEach((k) => removeEventListener(k, eat, true)), r(null)), 4000)
+      }),
+  )
+  await wait(300)
+  sh('input tap 540 1300')
+  const at = await landed
+  if (!at) throw new Error('a touch did not reach the page')
+  await wait(4000)
+  return (lie = { x0: Math.round(540 - at.x * at.dpr), y0: Math.round(1300 - at.y * at.dpr), dpr: at.dpr })
+}
+/** Every window on the phone: a menu or a pop-up of the browser's is one more. */
+const windows = () => sh('dumpsys window windows').split('\n').filter((l) => /^\s*Window #\d+/.test(l)).map((l) => l.replace(/^.*Window\{\w+ \w+ |\}.*$/g, ''))
+/** A finger on the glass, not an event sent to the page. */
+async function tap(at) {
+  await at.waitFor()
+  await at.scrollIntoViewIfNeeded()
+  await wait(400)
+  const b = await at.boundingBox()
+  const { x0, y0, dpr } = await lies()
+  sh(`input tap ${Math.round(x0 + (b.x + b.width / 2) * dpr)} ${Math.round(y0 + (b.y + b.height / 2) * dpr)}`)
+}
+/** The surahs of one studio recording: its address, found as a reader finds it. */
+const list = async () => {
+  await go('#/2/person/sudais', 4000)
+  const to = await page.locator('a[href^="#/2/reciter/"]', { hasText: 'All 114' }).first().getAttribute('href')
+  await go(to, 4000)
+  return to
+}
+const go = async (hash, ms = 2500) => {
+  await page.evaluate((h) => void (location.hash = h), hash)
+  await wait(ms)
+}
+const back = async () => {
+  sh('input keyevent 4')
+  await wait(1200)
+}
+const inFront = () => new RegExp(`(topResumedActivity|mResumedActivity|ResumedActivity).*(${PKG}|CustomTab|TrustedWeb|chrome)`).test(sh('dumpsys activity activities'))
+const hash = () => page.evaluate(() => location.hash)
+const settle = async () => {
+  await page.evaluate(() => ['v2-welcome', 'v2-hifz-beta-seen'].forEach((k) => localStorage.setItem('mushaf:' + k, '1')))
+  await page.reload()
+  await wait(4000)
+}
+
+const parts = {
+  async back() {
+    await open()
+    await wait(6000)
+    await shot('first')
+    console.log('APP opens at', page.url())
+    const { y0 } = await lies()
+    // The clock's row is about 130 of these; an address bar adds about 150.
+    ok('full screen, no address bar', y0 < 170, `the page begins at ${y0}`)
+    await settle()
+    const panels = [
+      ['#/2/mushaf/50', 'Reading settings', '.rd-card2'],
+      ['#/2/mushaf/50', 'Surahs', '.sh-sheet'],
+      ['#/2/player', 'Surahs and what plays next', '.sh-sheet'],
+      ['#/2/player', 'Hear this surah from another imam', '.sh-sheet'],
+    ]
+    let heard = false
+    for (const [at, label, box] of panels) {
+      // The player has nothing to show until something plays.
+      if (at === '#/2/player' && !heard) {
+        await list()
+        await tap(page.locator('.sh-list li button:not(.sv-one)').last())
+        await wait(4000)
+        heard = true
+      }
+      if ((await hash()) !== '#/2') await go('#/2')
+      await go(at)
+      const name = `${at.slice(4).replace('/', '-')}-${label.split(' ')[0]}`
+      try {
+        await tap(page.locator(`button[aria-label="${label}"]:visible`).first())
+        await page.locator(box).first().waitFor()
+      } catch (e) {
+        await shot(name)
+        ok(`${label} opens`, false, String(e).split('\n')[0])
+        continue
+      }
+      await wait(900)
+      await shot(`${name}-open`)
+      await back()
+      const now = inFront() ? await hash() : 'left the app'
+      const left = inFront() ? await page.locator(box).count() : -1
+      await shot(`${name}-back`)
+      ok(`Back closes "${label}" and stays on ${at}`, now === at && left === 0, `${now}, panels left ${left}`)
+      if (now === 'left the app') await open(at), await wait(3000)
+    }
+    // Several pages turned, then Back: the way the arrow on the page goes, not page by page.
+    await go('#/2')
+    await go('#/2/mushaf/50')
+    const w = page.viewportSize() ?? (await page.evaluate(() => ({ width: innerWidth, height: innerHeight })))
+    const px = Number(/(\d+)x\d+/.exec(sh('wm size'))[1])
+    console.log('APP viewport', JSON.stringify(w), 'screen', px)
+    for (let i = 0; i < 2; i++) {
+      sh(`input swipe ${Math.round(px * 0.25)} 1100 ${Math.round(px * 0.8)} 1100 180`)
+      await wait(3500)
+    }
+    const turned = await hash()
+    await shot('turned')
+    ok('two swipes turn two pages', /\/(52|48)$/.test(turned), turned)
+    await back()
+    const out = inFront() ? await hash() : 'out of the app'
+    ok('Back leaves the Mushaf after pages were turned', out === '#/2', out)
+    await shot('turned-back')
+  },
+  async hold() {
+    await open()
+    await wait(5000)
+    await settle()
+    const { x0, y0, dpr } = await lies()
+    console.log('APP page at', x0, y0, 'ratio', dpr)
+    const before = windows().length
+    const hold = async (x, y) => {
+      sh(`input swipe ${x} ${y} ${x} ${y} 1100`)
+      await wait(600)
+      const more = windows()
+      return more.length > before ? more.join(' | ') : ''
+    }
+    // A plain link the app does not guard has to open the menu, or this looks for nothing.
+    await page.evaluate(() => {
+      const a = Object.assign(document.createElement('a'), { id: 'control', href: '#/2/me', textContent: 'control' })
+      a.style.cssText = 'position:fixed;left:60px;top:300px;width:200px;height:90px;z-index:99999;background:#fff'
+      document.body.append(a)
+      addEventListener('contextmenu', (e) => e.target === a && e.stopImmediatePropagation(), true)
+    })
+    const menu0 = await hold(Math.round(x0 + 160 * dpr), Math.round(y0 + 345 * dpr))
+    ok('a link left alone does open the menu', !!menu0, menu0)
+    sh('input keyevent 4')
+    await wait(1000)
+    await page.evaluate(() => document.querySelector('#control').remove())
+    let held = 0
+    for (const at of ['#/2', '#/2/library/makkah', '#/2/haramain/makkah', '#/2/person/sudais', '#/2/me', '#/2/settings', '#/2/search', '#/2/player', '#/2/mushaf/50']) {
+      await go('#/2', 1200)
+      await go(at, 2500)
+      const spots = await page.evaluate(() => {
+        const kinds = new Set()
+        return [...document.querySelectorAll('a[href], img, button')].flatMap((el) => {
+          const r = el.getBoundingClientRect()
+          const [x, y] = [r.x + r.width / 2, r.y + r.height / 2]
+          const kind = el.tagName + String(el.className).split(' ')[0]
+          if (kinds.has(kind) || r.width < 8 || x < 4 || y < 40 || x > innerWidth - 4 || y > innerHeight - 30 || !el.contains(document.elementFromPoint(x, y))) return []
+          kinds.add(kind)
+          return [{ x, y, kind, link: el.tagName === 'A' }]
+        }).sort((a, b) => b.link - a.link).slice(0, 5)
+      })
+      for (const s of spots) {
+        const [x, y] = [Math.round(x0 + s.x * dpr), Math.round(y0 + s.y * dpr)]
+        const menu = await hold(x, y)
+        held++
+        if (menu) {
+          await shot(`menu-${held}`)
+          sh('input keyevent 4')
+          await wait(700)
+        }
+        ok(`held ${at} ${s.kind}`, !menu, menu)
+        if (!inFront()) await open(at), await wait(3000)
+        if ((await hash()) !== at) await go(at, 1500)
+      }
+    }
+    ok('enough was held', held > 20, String(held))
+  },
+  async saves() {
+    await open()
+    await wait(5000)
+    await settle()
+    const kept = () =>
+      page.evaluate(async () => {
+        const db = await new Promise((r, j) => Object.assign(indexedDB.open('mushaf'), { onsuccess: (e) => r(e.target.result), onerror: j }))
+        const n = await new Promise((r) => (db.transaction('audio').objectStore('audio').count().onsuccess = (e) => r(e.target.result)))
+        db.close()
+        return n
+      })
+    const by = (start) => page.locator(`button.sv-one[aria-label^="${start}"]`)
+    const till = async (f, ms) => {
+      for (const t = Date.now(); Date.now() - t < ms; await wait(500)) if (await f()) return true
+      return false
+    }
+    const AT = await list()
+    console.log('APP list at', AT)
+    await shot('list')
+    const n0 = await kept()
+    const last = by('Download ').last()
+    const name = (await last.getAttribute('aria-label')).slice(9)
+    await last.scrollIntoViewIfNeeded()
+    await tap(last)
+    const gone = page.locator(`button.sv-one[aria-label="Remove ${name} from this device"]`)
+    ok(`${name} downloads`, await till(() => gone.count(), 90_000))
+    ok('it is kept on the phone', (await kept()) > n0, `${n0} -> ${await kept()}`)
+    await shot('saved')
+    await open(AT)
+    await wait(6000)
+    ok('it is still there when the app opens again', await till(() => gone.count(), 10_000))
+    sh('svc wifi disable; svc data disable')
+    await wait(3000)
+    const row = page.locator('li', { has: gone }).last()
+    await row.scrollIntoViewIfNeeded()
+    await tap(row.locator('a, button:not(.sv-one)').first())
+    await wait(5000)
+    if (!/state=(3|PLAYING)/.test(sh('dumpsys media_session'))) await tap(page.locator('button[aria-label="Play"]:visible').first()).catch(() => {})
+    ok('it plays with no connection', await till(() => /PlaybackState \{state=(3|PLAYING)/.test(sh('dumpsys media_session')), 8000), await hash())
+    await shot('offline-play')
+    sh('svc wifi enable; svc data enable')
+    await wait(8000)
+    await go(AT, 4000)
+    await gone.scrollIntoViewIfNeeded()
+    await tap(gone)
+    await wait(1200)
+    await shot('ask')
+    await tap(page.getByRole('dialog').getByRole('button', { name: 'Cancel' }))
+    await wait(1200)
+    ok('Cancel keeps it', (await gone.count()) === 1)
+    await tap(gone)
+    await wait(1200)
+    await back()
+    ok('Back keeps it', (await gone.count()) === 1 && (await page.getByRole('dialog').count()) === 0)
+    await tap(gone)
+    await wait(1200)
+    await tap(page.getByRole('dialog').getByRole('button', { name: 'Remove' }))
+    ok('Remove removes it', await till(async () => !(await gone.count()) && (await kept()) === n0, 10_000), `${await kept()} kept`)
+    await shot('removed')
+    // A long one stopped half way leaves nothing behind.
+    const first = by('Download ').nth(1)
+    await first.scrollIntoViewIfNeeded()
+    await tap(first)
+    const stop = by('Stop downloading ')
+    ok('a long one starts', await till(() => stop.count(), 8000))
+    await wait(1500)
+    if (await stop.count()) await tap(stop.first())
+    ok('it stops', await till(async () => !(await stop.count()), 8000))
+    await wait(1500)
+    ok('and leaves nothing', (await kept()) <= n0 + 1, `${await kept()}`)
+    // All of them: started, paused, gone on with, stopped; then all removed from Settings.
+    const all = page.locator('section.sv button.sv-btn').first()
+    await all.scrollIntoViewIfNeeded()
+    await tap(all)
+    await wait(6000)
+    await shot('all')
+    const n1 = await kept()
+    await tap(page.locator('section.sv button.sv-btn').first())
+    await wait(6000)
+    const n2 = await kept()
+    await wait(6000)
+    ok('Pause holds it', (await kept()) === n2, `${n1}, ${n2}, ${await kept()}`)
+    await tap(page.locator('section.sv button.sv-btn').first())
+    ok('it goes on', await till(async () => (await kept()) > n2, 40_000), `${await kept()}`)
+    await tap(page.locator('section.sv button.sv-quiet').first())
+    await wait(3000)
+    await go('#/2/settings', 3000)
+    const wipe = page.locator('button.st-remove').first()
+    await wipe.scrollIntoViewIfNeeded()
+    await tap(wipe)
+    await wait(1200)
+    await shot('settings-ask')
+    await tap(page.getByRole('dialog').getByRole('button', { name: 'Remove' }))
+    ok('Settings removes them all', await till(async () => (await kept()) === n0, 15_000), `${await kept()} kept`)
+  },
+  async screens() {
+    await open()
+    await wait(5000)
+    await settle()
+    const screens = ['#/2', '#/2/library/makkah', '#/2/haramain/makkah', '#/2/mushaf/2', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50', '#/2/player', '#/2/me', '#/2/settings', '#/2/search', '#/2/salah', '#/2/surah/67']
+    for (const how of ['light', 'dark', 'large', 'arabic']) {
+      sh(`cmd uimode night ${how === 'dark' ? 'yes' : 'no'}; settings put system font_scale ${how === 'large' ? 1.3 : 1}`)
+      if (how === 'arabic') await page.evaluate(() => localStorage.setItem('mushaf:v2-lang', 'ar')).then(() => page.reload())
+      await wait(2500)
+      for (const h of screens) {
+        await go(h, 2200)
+        await shot(`${how}-${h.slice(4).replace(/\W+/g, '-') || 'home'}`)
+        const r = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, text: document.body.innerText.length }))
+        ok(`${how} ${h}`, r.over <= 1 && r.text > 20, JSON.stringify(r))
+      }
+    }
+  },
+  async sound() {
+    await open()
+    await wait(5000)
+    await settle()
+    await list()
+    await shot('list')
+    const playing = () => /state=PlaybackState \{state=(3|PLAYING)/.test(sh('dumpsys media_session'))
+    await tap(page.locator('.sh-list li button:not(.sv-one)').nth(3))
+    await wait(8000)
+    await shot('playing')
+    ok('a recitation plays', playing())
+    sh('input keyevent 3')
+    await wait(12_000)
+    ok('it goes on behind the home screen', playing())
+    sh('cmd statusbar expand-notifications')
+    await wait(1500)
+    await shot('controls')
+    sh('cmd statusbar collapse')
+    sh('input keyevent 85')
+    await wait(2000)
+    ok('the pause key pauses it', !playing())
+    sh(`am start -n ${PKG}/.LauncherActivity`)
+    await wait(3000)
+    await shot('returned')
+    ok('the app comes back', inFront())
+    // The reminder, from its own setting.
+    await go('#/2/settings', 3000)
+    const set = page.getByRole('button', { name: 'Set the reminder' })
+    await set.scrollIntoViewIfNeeded().catch(() => {})
+    await shot('reminder')
+    await tap(set).catch((e) => ok('the reminder can be set', false, String(e).split('\n')[0]))
+    await wait(3000)
+    await shot('reminder-set')
+    ok('the reminder reaches the phone', /\.Reminder|remind/.test(sh(`dumpsys alarm | grep -A3 ${PKG} || true`)))
+    // The app again with no server behind it.
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => 1))
+    await wait(20_000)
+    server.closeAllConnections()
+    adb('reverse', '--remove', 'tcp:4443')
+    await open()
+    await wait(6000)
+    await shot('offline')
+    ok('opens with no connection', (await page.evaluate(() => document.body.innerText.length)) > 20)
+  },
+  async upgrade() {
+    // The release of 6 November first, used; then this build in its place, as Play users will meet it.
+    await open()
+    await wait(12_000)
+    await shot('old')
+    // Two pages kept and Arabic chosen, stored as that release stores them.
+    await page.evaluate(async () => {
+      localStorage.setItem('mushaf:lang', 'ar')
+      const db = await new Promise((r, j) => Object.assign(indexedDB.open('mushaf'), { onsuccess: (e) => r(e.target.result), onerror: j }))
+      const tx = db.transaction('prefs', 'readwrite')
+      tx.objectStore('prefs').put([50, 255], 'pageBookmarks')
+      tx.objectStore('prefs').put('ar', 'lang')
+      await new Promise((r) => (tx.oncomplete = r))
+      db.close()
+    })
+    // Chrome writes these to the disk some seconds later; stopped before that, they were never kept at all.
+    await wait(12_000)
+    const stores = () =>
+      page.evaluate(async () => {
+        const out = {}
+        for (const { name } of await indexedDB.databases()) {
+          const db = await new Promise((r, j) => Object.assign(indexedDB.open(name), { onsuccess: (e) => r(e.target.result), onerror: j }))
+          for (const s of db.objectStoreNames) out[`${name}/${s}`] = await new Promise((r) => (db.transaction(s).objectStore(s).count().onsuccess = (e) => r(e.target.result)))
+          db.close()
+        }
+        return { ls: { ...localStorage }, out }
+      })
+    const before = await stores()
+    writeFileSync('phone/upgrade-before.json', JSON.stringify(before, null, 1))
+    root = 'dist'
+    for (let i = 1; i <= 3; i++) {
+      await open()
+      await wait(9000)
+      await shot(`new-${i}`)
+      console.log('APP opening', i, page.url(), await page.evaluate(() => document.querySelector('.v2') !== null))
+    }
+    const after = await stores()
+    writeFileSync('phone/upgrade-after.json', JSON.stringify(after, null, 1))
+    for (const [k, v] of Object.entries(before.ls)) ok(`kept ${k}`, after.ls[k] === v || /build|seen|last/.test(k), after.ls[k] === v ? '' : `${String(v).slice(0, 60)} -> ${String(after.ls[k]).slice(0, 60)}`)
+    for (const [k, n] of Object.entries(before.out)) ok(`kept ${k}`, (after.out[k] ?? -1) >= n, `${n} -> ${after.out[k]}`)
+    ok('it goes on in Arabic', await page.evaluate(() => document.documentElement.dir === 'rtl' && document.documentElement.dataset.v2Lang === 'ar'))
+    await go('#/2/mushaf/50', 4000)
+    await shot('bookmark')
+    const marks = await page.evaluate(() => JSON.parse(localStorage.getItem('mushaf:v2-bookmarks') ?? '[]').map((b) => b.page))
+    ok('the bookmarks came along', marks.join() === '50,255', marks.join())
+    ok('the new design opens', await page.evaluate(() => document.querySelector('.v2') !== null))
+  },
+}
+
+try {
+  await parts[PART]()
+} catch (e) {
+  ok(`${PART} ran to its end`, false, String(e).slice(0, 400))
+  try {
+    await shot('stopped')
+  } catch {
+    console.log('APP the emulator itself is gone')
+    process.exit(1)
+  }
+}
+for (const e of errs) ok('no error on the page', false, e)
+const crash = sh('logcat -d -b crash || true').split('\n').slice(0, 30).join('\n')
+ok('nothing crashed', !new RegExp(`${PKG}|com.android.chrome`).test(crash), crash)
+process.exit(bad)

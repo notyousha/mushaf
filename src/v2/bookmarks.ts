@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { getPref } from '../db/prefs'
 import { lsKey, lsPut } from '../storage/ns'
 
 /**
@@ -25,6 +26,18 @@ const write = (list: Bookmark[]) => {
   lsPut(KEY, JSON.stringify(list))
   listeners.forEach((f) => f())
 }
+
+/** The pages kept in the release of November, brought in once. They stay where they were as well. */
+const CARRIED = lsKey('v2-bookmarks-carried')
+export async function carryBookmarks() {
+  if (localStorage.getItem(CARRIED)) return
+  const old = await getPref<number[]>('pageBookmarks', [])
+  const have = read()
+  const more = old.filter((p) => p >= 1 && p <= 604 && !have.some((b) => b.page === p))
+  if (more.length) write([...have, ...more.map((page) => ({ page, note: '', at: 0 }))])
+  lsPut(CARRIED, '1')
+}
+if (typeof indexedDB !== 'undefined') void carryBookmarks().catch(() => {})
 
 export const bookmarks = read
 export const isBookmarked = (page: number) => read().some((b) => b.page === page)
