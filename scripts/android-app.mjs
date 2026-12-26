@@ -618,15 +618,23 @@ const parts = {
     ok('a long surah plays from the network', a.at >= 5 && a.of > 3600, JSON.stringify(a))
     sh('svc wifi disable; svc data disable')
     await wait(3000)
-    // What was already fetched would last for minutes: straight to the end of it.
-    await page.evaluate(() => {
-      const e = window.__els.find((x) => !x.paused)
-      e.currentTime = Math.max(e.currentTime, e.buffered.end(e.buffered.length - 1) - 8)
-    })
-    const from = await now()
-    await wait(45_000)
+    // What was already fetched lasts for minutes, and a little more still arrives: to the end of it, until the sound truly runs dry.
+    let from = await now()
+    for (let i = 0, still = 0; i < 150 && still < 5; i++) {
+      await page.evaluate(() => {
+        const e = window.__els.find((x) => x.currentTime > 0)
+        const end = e.buffered.length ? e.buffered.end(e.buffered.length - 1) : 0
+        if (end - e.currentTime > 12) e.currentTime = end - 6
+      })
+      await wait(1000)
+      const n = await now()
+      still = n.at === from.at || n.surah !== a.surah ? still + 1 : 0
+      from = n
+    }
+    ok('the sound runs dry', from.at >= from.held - 3 || /ended|error/.test(from.said), JSON.stringify(from))
+    await wait(40_000)
     const off = await now()
-    console.log('APP the network is away:', JSON.stringify(from), '->', JSON.stringify(off))
+    console.log('APP the network is away:', JSON.stringify(off), await page.evaluate(() => document.body.innerText.match(/.*(network|connection|offline|audio).*/i)?.[0] ?? 'nothing said'))
     ok('with no network it does not go to another surah', off.surah === a.surah, `${a.surah} -> ${off.surah}`)
     await shot('away')
     sh('svc wifi enable; svc data enable')
