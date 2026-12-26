@@ -19,12 +19,11 @@ jobs:
       matrix:
         # One to a machine: the model needs up to half an hour for a long surah.
         file:
-          # Makkah 1435: sound after the last timed word. The last row is known to be right.
-          - 114 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/114.mp3
+          # Makkah 1435: read slowly, or read twice? The last row is known to be right.
+          - 92 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/92.mp3
+          - 71 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/71.mp3
           - 77 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/77.mp3
-          - 37 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/37.mp3
-          - 44 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/44.mp3
-          - 114 https://mushaf-audio.mushaftarteel.workers.dev/haram/1437/114.mp3
+          - 92 https://mushaf-audio.mushaftarteel.workers.dev/haram/1437/92.mp3
     name: ${{ matrix.file }}
     steps:
       - uses: actions/checkout@v4
