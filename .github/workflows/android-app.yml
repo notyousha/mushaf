@@ -1,0 +1,94 @@
+name: Android app
+
+# The Play app on an emulator, opening this branch's own build at its real address (scripts/android-app.mjs):
+# the Back button, every kind of screen, sound and reminder, and the update from the release now on Play.
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-26dec]
+    paths: ['src/**', 'android/**', 'scripts/android-app.mjs', '.github/workflows/android-app.yml']
+
+concurrency:
+  group: android-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - { name: dist, ref: '' }
+          - { name: dist-old, ref: e05654038c1c41966a390dfd73d87ac8176cecff }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vite build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/
+          retention-days: 1
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - working-directory: android
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 1
+  app:
+    needs: [web, apk]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [back, screens, sound, upgrade]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - uses: actions/download-artifact@v4
+        with: { name: dist-old, path: dist-old }
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: out }
+      - run: npm i --no-save --no-package-lock --prefix /tmp/pw playwright@1.66.1 && ln -s /tmp/pw/node_modules node_modules
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          script: node scripts/android-app.mjs
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-${{ matrix.part }}
+          path: phone/
+          retention-days: 14
