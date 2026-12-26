@@ -43,6 +43,11 @@ it("tells the shell the reader's bar stands on the screen, so the tab bar can be
   // Not before its screen has come in.
   document.documentElement.dataset.nav = 'up'
   expect(islandOf(bar)).toBe('away')
+  // From another tab it is told at once: held back, the tab bar lay over the page until the slide was over.
+  document.documentElement.dataset.nav = 'right'
+  expect(islandOf(bar)).toMatchObject({ kind: 'bar', fixed: true, y: 800 })
+  expect(islandOf(other)).toBe('away')
+  document.documentElement.dataset.nav = 'up'
   // Until then the web draws it, where the shell can take its place at once; an older one goes on waiting.
   const slides = window as unknown as { MushafNative?: object }
   expect(islandOf(other)).toBe('away')

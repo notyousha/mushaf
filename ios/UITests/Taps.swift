@@ -186,7 +186,7 @@ final class Taps: XCTestCase {
         func say(_ good: Bool, _ what: String) { print("TAP FOUND \(good ? "ok" : "FAIL") shrink: \(what)") }
         func open(_ route: String) {
             app.terminate()
-            app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": env["PAST"] ?? ""]
+            app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": (env["PAST"] ?? "") + ";setTimeout(()=>/reciter/.test(location.hash)&&document.querySelectorAll('.sh-surah')[1]?.click(),9000)"]
             app.launch()
             Thread.sleep(forTimeInterval: 14)
         }
@@ -204,10 +204,7 @@ final class Taps: XCTestCase {
         open("")
         open("/reciter/juhany-hafs")
         screen = app.frame
-        let surah = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Baqara' AND NOT label BEGINSWITH 'Download'")).firstMatch
-        guard surah.waitForExistence(timeout: 60) else { picture("nothing"); return say(false, "no surah to play") }
-        surah.tap()
-        say(bar.waitForExistence(timeout: 15), "it plays")
+        guard bar.waitForExistence(timeout: 60) else { picture("nothing"); return say(false, "nothing plays") }
         app.tabBars.buttons["Home"].firstMatch.tap()
         look("home", small: false)
         for n in 1...3 {

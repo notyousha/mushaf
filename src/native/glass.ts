@@ -125,7 +125,10 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   // The screen is still sliding in; its glass would already stand where it is going.
   // On the way out to a screen with the tab bar the reader's own stay up until it is there: they grow in to it (Shell.tsx).
   const { dataset } = document.documentElement
-  if (!fixed && dataset.nav) {
+  // Into the reader from another tab its bars are told at once: they come out of the tab bar while the page slides in under them.
+  // Kept back until the slide was over, they left the tabs lying on the page for as long as a slow phone took (owner, 26 December).
+  const entering = /^(left|right)$/.test(dataset.nav ?? '') && !!el.closest('.rd')
+  if (!fixed && !entering && dataset.nav) {
     if (window.MushafNative?.slides && /^(up|push)$/.test(dataset.nav)) return lent.add(el), null
     away = true
   }
