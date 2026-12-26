@@ -108,11 +108,8 @@ final class IslandLayer {
             UIView.animate(springDuration: 0.4, bounce: 0, options: .allowUserInteraction) { g.transform = .identity }
         } else {
             g.effect = nil
-            g.contentView.alpha = 0
-            UIView.animate(withDuration: 0.25, delay: 0, options: .allowUserInteraction) {
-                g.effect = effect
-                g.contentView.alpha = 1
-            }
+            g.layoutIfNeeded()
+            UIView.animate(withDuration: 0.25, delay: 0, options: .allowUserInteraction) { g.effect = effect }
         }
     }
 
@@ -427,12 +424,10 @@ final class IslandLayer {
             UIView.animate(withDuration: 0.2) { v.alpha = 1 }
             return
         }
+        // The words are there at once and the glass forms round them: faded in after it, they left it empty on a busy phone.
         g.effect = nil
-        g.contentView.alpha = 0
-        UIView.animate(withDuration: 0.25) {
-            g.effect = effect
-            g.contentView.alpha = 1
-        }
+        g.layoutIfNeeded()
+        UIView.animate(withDuration: 0.25) { g.effect = effect }
     }
 
     /// Gives its place to the tab bar, which comes up beneath it.
