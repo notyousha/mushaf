@@ -765,3 +765,11 @@ Each has my recommendation first.
   - Ways out, each the owner's decision: our own copy of his 114 files with midad's permission; or one of the archive copies as the recording, with new timings. Passing links from a place that is let in to one that is not would go round midad's refusal: not done.
 - The plain page ran seven minutes on both Macs with no standstill (67 screens each). So the standstills need something of ours, or our load; not proven which.
 - Android: all 14 parts passed on the app code of c51f11a (51943853120, 51946091429, 51947689588).
+
+### 26 Dec, 13:20 UTC: c51f11a is on the preview
+
+- `rebuild` and the preview are at c51f11a; the served files hold the new 1435 timings. File 8 (`Al-Mauiza-NEW-26-Dec-8.ipa`) was sent again to go with it.
+- Passed on c51f11a: check, fit, recite, offline, testers, update, cut (both Macs), finger test, light and dark films, Android 14 of 14 (four of them on the same app code with a repaired test script). Repeats were needed for the light film (standstill), cut (a Mac dropped) and two finger parts (simulator).
+- Light film, 69 to 73 s: leaving the reader, Apple's own bar hung half-changed too. It is drawn outside the page, so that time the Mac itself stalled. It speaks for the Macs in the standstills, without proving it.
+- Dosari's Ya-Sin: its word timings (25 Dec) were made after the file was replaced (23 Dec) and fit it. Nothing to do.
+- Play update, conditions not met: Sheikh Burhaji in some countries; the standstill not explained.
