@@ -277,14 +277,14 @@ def shot_phone():
     camera(lambda t: ((0, .25, mix(11.0, 10.6, S(t, 22.4, 24.4))), (0, mix(.75, .2, S(t, 22.4, 24)), 0), 38, (0, 0, .3), 5.6, 0))
 # ---------------------------------------------------------------- edge, coin, zero
 def shot_coin():
-    world('#120a07', .35); wall('#080706', '#080706', z=-6); cool(1.25); hz = halo('#a8542c', 8, (0, 0, -5.5), .5); EACH.append(lambda t: hz.inputs[1].__setattr__('default_value', mix(.5, 1.35, S(t, 31.2, 32.4))*(1-S(t, 33.6, 34.2)))); GD = brass('coin', '#E2B45E', .22); E0 = PH/2+PW*.026; c = group('coin'); R0 = 2.35
+    world('#120a07', .35); wall('#080706', '#080706', z=-6); cool(1.25); hz = halo('#a8542c', 8, (0, 0, -5.5), .5); EACH.append(lambda t: hz.inputs[1].__setattr__('default_value', mix(.5, .8, S(t, 31.2, 32.4))*(1-S(t, 33.6, 34.2)))); GD = brass('coin', '#E2B45E', .22); E0 = PH/2+PW*.026; c = group('coin'); R0 = 2.35
     P = [((R0+(.03 if i % 2 else 0))*math.cos(math.pi*i/90), (R0+(.03 if i % 2 else 0))*math.sin(math.pi*i/90)) for i in range(180)]; solid(P, .32, .04, GD, c, res=3)
     for s in (1, -1):
         f = group('face', (0, 0, s*.165), (0, 0 if s > 0 else 180, 0), c); tube(ring(R0*.9, 128), .05, GD, f, cyclic=True); [ball_(.045, GD, f, (R0*.97*math.cos(k*math.pi/36), R0*.97*math.sin(k*math.pi/36), 0)) for k in range(72)]; o = sheet(rect(2.9, 2.9*1208/1655), glow('mk', img=A+'mark.png', alpha=True, k=.95), f, z=.06)
         for q in (0, 45): star = solid(rect(R0*1.22, R0*1.22), .03, .012, brass('st', '#D9A548', .5), f, z=.002+q*.0004); star.rotation_euler.z = math.radians(q)
     spin = lambda t: 90-90*S(t, 30.3, 31.0)-90*S(t, 31.45, 32.0)
     move(c, lambda t: dict(loc=(0, mix(-1.1, 0, S(t, 30.3, 31.0)), 0), rot=(0, spin(t), 0), s=mix(E0/R0, 1, S(t, 30.3, 30.9)))); EACH.append(lambda t: hide(c, t >= 32.0))
-    d = json.load(open(A+'letters.json'))['$0']; GL = glass('g0', '#ffe9b8', spread=.045, ior=1.42, milk=.03); sz = 4.6; f = lambda q, x0: [((x-x0)*sz, (y)*sz) for x, y in q]; Q = []
+    d = json.load(open(A+'letters.json'))['$0']; GL = glass('g0', '#fff6e4', spread=.06, ior=1.46); sz = 4.6; f = lambda q, x0: [((x-x0)*sz, (y)*sz) for x, y in q]; Q = []
     for p, *hs in d['s']: xs = [a[0] for a in p]; ys = [a[1] for a in p]; cx = (min(xs)+max(xs))/2; cy = (min(ys)+max(ys))/2; g = group('q'); solid([((x-cx)*sz, (y-cy)*sz) for x, y in p], .85, .3, GL, g, res=14, holes=[[((x-cx)*sz, (y-cy)*sz) for x, y in h] for h in hs]); Q.append((g, cx*sz, (max(xs)-min(xs))*sz))
     (dg, dx, dw), (zg, zx, zw) = Q; mid = (dx+zx)/2; fin = lambda t: S(t, 33.55, 34.25)
     move(zg, lambda t: dict(loc=(mix(0, zx-mid, S(t, 32.45, 33.0))*(1-fin(t)), 0, 0), rot=(0, 90-90*out(t, 32.0, 32.7)+4*math.sin(t*2)*(1-fin(t)), 0), s=(mix(1, .30, fin(t)), mix(1, .21, fin(t)), mix(1, .3, fin(t))))); EACH.append(lambda t: hide(zg, t < 32.0))
@@ -320,7 +320,7 @@ def draw(n):
         for _, f in CAM: f(t)
     sc.frame_set(n); rd.filepath = f'{H}/out/{n:04d}.png'; bpy.ops.render.render(write_still=True)
 if __name__ == '__main__':
-    os.makedirs('out', exist_ok=True); import time; only = os.environ.get('ONLY'); N = [n for n in range(0, round(SHOTS[-1][2]*FPS), STEP)]; mine = [n for i, n in enumerate(N) if i % PARTS == PART]
+    os.makedirs('out', exist_ok=True); import time; only = os.environ.get('ONLY'); N = [n for n in range(0, round(SHOTS[-1][2]*FPS), STEP)]; r0, r1 = map(int, (os.environ.get('RANGE') or '0-9999').split('-')); N = [n for n in N if r0 <= n <= r1]; mine = [n for i, n in enumerate(N) if i % PARTS == PART]
     if only: mine = [int(x) for x in only.split(',')]
     for name, a, b in SHOTS:
         F_ = [n for n in mine if a <= n/FPS+1e-6 < b]
