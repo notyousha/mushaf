@@ -21,11 +21,10 @@ try {
   await p.locator('.rd-recite').click(); await wait(1500); await p.locator('.rd-recite').click()
   await p.waitForFunction(() => document.querySelector('.rd-recite:not([disabled]):not(.busy)'), null, { timeout: 180000 })
   await p.locator('.rd-recite').click(); await p.locator('.pg-page .bubble:not(.gone)').first().waitFor({ state: 'attached', timeout: 60000 })
-  for (let i = 0; i < (big ? 14 : 6); i++) {
-    await wait(big ? 1200 : 3500)
+  for (let i = 0; i < (big ? 16 : 6); i++) {
+    await wait(big ? 300 : 3500)
     if (!big) { await shot('recite' + i); continue }
-    const box = await p.locator('.pg-page .bubble:not(.gone)').first().boundingBox().catch(() => null)
-    if (box) { await p.screenshot({ path: `shots/pill${i}.png`, clip: { x: box.x - 8, y: box.y - 8, width: box.width + 16, height: box.height + 16 }, timeout: 90000 }); console.log('pill', i, JSON.stringify(box)) }
+await p.screenshot({ path: `shots/full${String(i).padStart(2, '0')}.png`, timeout: 90000 }); console.log('full', i)
   }
 } catch (e) { console.log('recite', String(e).slice(0, 300)); await shot('recite-x') }
 await b.close()
