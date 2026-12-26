@@ -1,6 +1,6 @@
 // The Play app itself on an emulator, opening this branch's own build (.github/workflows/android-app.yml).
 // Chrome is told that notyousha.github.io is this machine, so the app, its address and its full screen are the real ones.
-// PART: back | hold | saves | fonts | screens | sound | upgrade.
+// PART: back | hold | saves | fonts | screens | theme | sound | upgrade.
 import { execFileSync, execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:https'

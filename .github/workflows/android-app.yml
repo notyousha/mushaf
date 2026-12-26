@@ -7,7 +7,7 @@ on:
     inputs:
       parts:
         description: The parts, as a JSON list
-        default: '["back", "hold", "saves", "fonts", "sound", "screens", "upgrade"]'
+        default: '["back", "hold", "saves", "fonts", "sound", "screens", "theme", "upgrade"]'
   push:
     branches: [android-26dec]
     paths: ['src/**', 'android/**', 'scripts/android-app.mjs', '.github/workflows/android-app.yml']
@@ -65,7 +65,7 @@ jobs:
       fail-fast: false
       matrix:
         # Android 16 brings Chrome 133: Back closing a panel needs 126. Its emulator only stays up with swangle.
-        part: ${{ fromJSON(inputs.parts || '["back", "hold", "saves", "fonts", "sound", "screens", "upgrade"]') }}
+        part: ${{ fromJSON(inputs.parts || '["back", "hold", "saves", "fonts", "sound", "screens", "theme", "upgrade"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
