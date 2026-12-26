@@ -219,7 +219,9 @@ export class PlayerEngine {
       setPlaybackState('paused')
       sync()
     })
-    this.el.addEventListener('ended', () => {
+    // First of all who listen for the end, as this element's first listener: nobody else hears of one that is not.
+    this.el.addEventListener('ended', (e) => {
+      if (this.pickUp()) return e.stopImmediatePropagation()
       // Only when this really is the end. Clearing the position state tells
       // the system the session is over, and saying that between two surahs
       // takes the lock screen down for the gap and can end the audio session
@@ -474,7 +476,7 @@ export class PlayerEngine {
    * and the same file is being asked for again from there. Only once at any one place, so a file whose length was
    * guessed too long at first still ends.
    */
-  pickUp(): boolean {
+  private pickUp(): boolean {
     const at = this.el.currentTime
     if (this.objectUrl || this.whole - at < 20 || Math.abs(at - this.pickedUp) < 2) return false
     this.pickedUp = at

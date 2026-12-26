@@ -15,10 +15,15 @@ function ended(length: number, at: number) {
     e.el.dispatchEvent(new Event('durationchange'))
     e.el.dispatchEvent(new Event('loadedmetadata'))
   })
+  /** Whether the app was told, and so went on to the next surah. */
+  const told = vi.fn()
+  e.el.addEventListener('ended', told)
   const end = () => {
+    told.mockClear()
     ;[duration, time] = [at, at]
     e.el.dispatchEvent(new Event('durationchange'))
-    return e.pickUp()
+    e.el.dispatchEvent(new Event('ended'))
+    return told.mock.calls.length > 0
   }
   e.el.dispatchEvent(new Event('durationchange'))
   return { e, end }
@@ -26,16 +31,16 @@ function ended(length: number, at: number) {
 
 it('goes on with the same surah when the stream broke off in the middle', () => {
   const { e, end } = ended(5900, 3269)
-  expect(end()).toBe(true)
+  expect(end()).toBe(false)
   expect(e.el.currentTime).toBe(3269)
   expect(e.el.play).toHaveBeenCalledOnce()
 })
 
 it('lets a surah that really ended end', () => {
-  expect(ended(5900, 5899).end()).toBe(false)
+  expect(ended(5900, 5899).end()).toBe(true)
 })
 
 it('asks once: a file that is over at the same place again is over', () => {
   const { end } = ended(5900, 3269)
-  expect([end(), end()]).toEqual([true, false])
+  expect([end(), end()]).toEqual([false, true])
 })
