@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           one() {
             last=$(jq -r --arg s "$1" '.surahs[$s] | last | .[1] | last / 1000' data/timings-haram-1435.json)
             long=$(curl -sf --retry 3 "https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/$1.mp3" | ffmpeg -v error -i - -ac 1 -ar 8000 -f s16le - | wc -c)
