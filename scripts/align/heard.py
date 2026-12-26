@@ -20,6 +20,7 @@ from difflib import SequenceMatcher
 
 from transformers import pipeline
 
+from build import whole
 from ctc import read_audio
 
 # Alif, hamza and the small letters are written differently in the Mushaf and in the model's spelling: left out of both.
@@ -34,11 +35,14 @@ def letters(s):
 def heard(url):
     with tempfile.NamedTemporaryFile(suffix='.mp3', delete=False) as f:
         f.write(urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'curl/8'}), timeout=300).read())
-    x = read_audio(f.name)
+    # Decoded by ffmpeg: read directly, a file stopped where its header said (57% of Makkah 1435's 92).
+    x = read_audio(whole(f.name))
     os.unlink(f.name)
     if not _asr:
         _asr.append(pipeline('automatic-speech-recognition', model='tarteel-ai/whisper-base-ar-quran', chunk_length_s=30, stride_length_s=5))
-    return letters(_asr[0]({'raw': x.numpy(), 'sampling_rate': 16000})['text']), len(x) / 16000
+    n = 15 * 16000
+    parts = [letters(t['text']) for t in _asr[0]([{'raw': x[i:i + n].numpy(), 'sampling_rate': 16000} for i in range(0, max(1, len(x) - 16000), n)])]
+    return letters(_asr[0]({'raw': x.numpy(), 'sampling_rate': 16000})['text']), len(x) / 16000, parts
 
 
 def match(said, ayahs):
@@ -63,7 +67,7 @@ if __name__ == '__main__':
     failed = 0
     for surah, url in zip(sys.argv[1::2], sys.argv[2::2]):
         try:
-            said, secs = heard(url)
+            said, secs, parts = heard(url)
         except Exception as e:  # one dead link must not hide the others' results
             print(f'HEARD {surah} FAILED {type(e).__name__}: {e} {url}', flush=True)
             failed = 1
@@ -77,6 +81,10 @@ if __name__ == '__main__':
             piece = said[extra.start():extra.end()]
             own = sum(n for _, _, n in SequenceMatcher(None, ''.join(ayahs), piece, autojunk=False).get_matching_blocks() if n >= 4) / len(piece)
             more = f'{len(piece)} letters at {extra.start() / len(said):.0%}, {own:.0%} of them this surah again'
+        # Fifteen seconds at a time, how much of what was heard is this surah, 0 to 9: where it falls to 0 the surah is over.
+        text = ''.join(ayahs)
+        own = [sum(n for _, _, n in SequenceMatcher(None, text, w, autojunk=False).get_matching_blocks() if n >= 5) / max(1, len(w)) for w in parts]
+        print(f'WHERE {surah} each 15 s: ' + ''.join(str(min(9, int(o * 10))) if len(w) > 5 else '.' for o, w in zip(own, parts)), url[-14:], flush=True)
         print(f'HEARD {surah} {share:.1%} of text, heard/text {len(said) / sum(map(len, ayahs)):.2f}, {secs:.0f}s, weakest {worst}, extra {more}, control {other:.1%} {url}', flush=True)
         print(f'  opens: {said[:70]}\n  closes: {said[-70:]}', flush=True)
     sys.exit(failed)
