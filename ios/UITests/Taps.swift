@@ -242,13 +242,17 @@ final class Taps: XCTestCase {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 74, dy: screen.maxY - 62)).tap()
         look("back", small: false)
         player("full, after the reader")
-        app.tabBars.buttons["Mushaf"].firstMatch.tap()
-        Thread.sleep(forTimeInterval: 4)
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 74, dy: screen.maxY - 62)).tap()
-        Thread.sleep(forTimeInterval: 2)
-        app.swipeUp(velocity: 700)
-        look("down-5", small: true)
-        player("small, after the reader")
+        for n in 6...8 {
+            app.tabBars.buttons["Mushaf"].firstMatch.tap()
+            Thread.sleep(forTimeInterval: 4)
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 74, dy: screen.maxY - 62)).tap()
+            Thread.sleep(forTimeInterval: 2)
+            // From the head: at the foot of Home there is too little left to scroll.
+            for _ in 0..<3 { app.swipeDown(velocity: 900) }
+            app.swipeUp(velocity: 700)
+            look("down-\(n)", small: true)
+            player("small, after the reader \(n)")
+        }
         look("last", small: false)
         print("TAP FOUND END shrink")
     }
