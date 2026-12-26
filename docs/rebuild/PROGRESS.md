@@ -731,3 +731,5 @@ Each has my recommendation first.
 - iPad Pro 13, mini and A16: 34 pictures each; the reader's buttons stay after a turn.
 - Timings of Makkah 1435 and 1432 being made again (51930884988, 51930889371); not in the app yet. Check 1432 surah 20 by hand first.
 - Timings, 11:35 UTC: 59 surahs put in (27 of 1435, 32 of 1432), each nearer to the other years' pace than before; 1435 surah 16 and 1432 surah 3 were not and keep the old ones. Still a little long at the end: 1435 surahs 9 (last ayah about 49 s), 16, 23, 31; 1432 surah 16 (ayahs 125 and 127). Two parts of 1435 are still running (71 29 25 24 3 and 66 41 27 18 6). When they are in, that commit is the final one for every test, Android too.
+- Timings, 11:55 UTC: the last ten of 1435 are in but surah 29, which was not better. Still a little long near the end in 1435: 9, 16, 23, 24, 29, 31.
+- Merged android-native 775aa0a (the Haramain Recordings links open over the app; on iPhone they already left for Safari). The merge is the commit every last test runs on.
