@@ -196,10 +196,17 @@ final class Taps: XCTestCase {
         /// The bar beside the one button (`small`), or above the whole row of tabs.
         func look(_ name: String, small: Bool) {
             Thread.sleep(forTimeInterval: 1.5)
+            // A slow Mac may still be scrolling: how long it took is said.
+            let from = Date()
+            var at = CGRect.null, right = false
+            repeat {
+                at = bar.exists ? bar.frame : .null
+                let foot = screen.maxY - at.midY
+                right = !at.isNull && (small ? foot < 70 && at.minX > 70 : foot > 90 && at.minX < 60)
+                if !right { Thread.sleep(forTimeInterval: 0.3) }
+            } while !right && Date().timeIntervalSince(from) < 6
             picture(name)
-            let at = bar.exists ? bar.frame : .null
-            let foot = screen.maxY - at.midY
-            say(!at.isNull && (small ? foot < 70 && at.minX > 70 : foot > 90 && at.minX < 60), "\(name) \(at), tabs \(app.tabBars.buttons.allElementsBoundByIndex.map { $0.frame })")
+            say(right, "\(name) after \(Int(Date().timeIntervalSince(from) * 1000 + 1500)) ms \(at), tabs \(app.tabBars.buttons.allElementsBoundByIndex.map { $0.frame })")
         }
         open("")
         open("/reciter/juhany-hafs")
