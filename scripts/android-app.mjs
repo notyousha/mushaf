@@ -473,6 +473,29 @@ const parts = {
     await look('full', ['#/2', '#/2/mushaf/2', '#/2/mushaf/300', '#/2/mushaf/604'])
     ok('offline, the printed page itself is shown', (await drawn()).print)
   },
+  /** The phone turns dark and light again with the app open, as it does by itself at sunset. */
+  async theme() {
+    await open()
+    await wait(5000)
+    await settle()
+    const now = () => page.evaluate(() => [matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', document.documentElement.dataset.v2Theme])
+    for (const h of ['#/2', '#/2/mushaf/50', '#/2/settings'])
+      for (const want of ['dark', 'light']) {
+        if ((await page.evaluate(() => location.hash)) !== h) await go(h, 3000)
+        sh(`cmd uimode night ${want === 'dark' ? 'yes' : 'no'}`)
+        const from = Date.now()
+        let told = 0
+        let done = 0
+        while (!done && Date.now() - from < 30_000) {
+          await wait(250)
+          const [phone, app] = await now()
+          if (phone === want) told ||= Date.now()
+          if (told && app === want) done = Date.now()
+        }
+        ok(`${h} turns ${want} while it is open`, !!done, `told after ${told - from} ms, turned ${done - told} ms later`)
+        await shot(`${want}-${h.slice(4).replace(/\W+/g, '-') || 'home'}`)
+      }
+  },
   async screens() {
     await open()
     await wait(5000)
