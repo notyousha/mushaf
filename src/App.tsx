@@ -1228,9 +1228,6 @@ export default function App() {
   useEffect(() => {
     const el = engine.current!.el
     const onEnded = () => {
-      // The connection broke off in the middle: the rest of this surah comes next, not another.
-      if (engine.current!.pickUp()) return
-
       // The last line of a surah ends exactly where the audio does, so
       // Talqeen takes the ending over to give that line its turn before
       // anything moves on.
