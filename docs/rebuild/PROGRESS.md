@@ -756,3 +756,12 @@ Each has my recommendation first.
 - hold: the first touch never reached the page, so nothing had been tested. The test now sends another.
 - widget: two presses of Previous stayed on the surah once and went back at the first try in the next run. The app goes back only within 3 s of the start; the slow emulator is the likely cause, not proven.
 - Package for Internal testing: branch `play-test-2`, 26122400, opens `/mushaf-preview/`, built from 6048794 (nothing under `android/` changed up to c51f11a), signed on the laptop, not uploaded. Never to be promoted; the real 2.0 is 26122401.
+
+### 26 Dec, 13:00 UTC: every reciter asked from GitHub's machines (`hosts.yml`)
+
+- 114 of 114 play for Dosari, Al-Bu'ayjan and Al-Qarafi. All 65 archive.org items are whole, the Ramadans among them. A tenth of the other hosts' files was asked: right, but for Sheikh Burhaji.
+- **OPEN, not from tonight's deploy (his route was not touched): Sheikh Burhaji (`/b`) answers 502 in some places.** midad.com refuses (403) GitHub's machine in the US; the Worker there plays only the surahs whose links it remembers. It plays from Toronto. His links are signed for seven days, so they cannot be kept as Dosari's are.
+  - The archive.org copies (MuhammadBurhaji, HaramainBurhaji, qurantvapp, quranify) are another, faster performance (An-Nisa ends 1091 s before ours): not a stand-in, the word timings are for ours.
+  - Ways out, each the owner's decision: our own copy of his 114 files with midad's permission; or one of the archive copies as the recording, with new timings. Passing links from a place that is let in to one that is not would go round midad's refusal: not done.
+- The plain page ran seven minutes on both Macs with no standstill (67 screens each). So the standstills need something of ours, or our load; not proven which.
+- Android: all 14 parts passed on the app code of c51f11a (51943853120, 51946091429, 51947689588).
