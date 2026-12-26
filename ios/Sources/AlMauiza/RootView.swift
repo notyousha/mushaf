@@ -291,7 +291,14 @@ private struct Tabs: UIViewControllerRepresentable {
         /// Where the bar's glass stands in the window: the bar itself is as wide as the screen.
         private func pill(_ bar: UITabBar) -> CGRect? {
             guard bar.window != nil else { return nil }
-            let glass = bar.subviews.filter { !$0.isHidden && $0.frame.height > 40 && $0.frame.width > 40 && $0.frame.width < bar.bounds.width - 8 }.max { $0.frame.width < $1.frame.width }
+            // While it draws in or out the full bar and the one button both stand here, each followed by a picture of itself: the one
+            // whose picture is going is going too. Waiting until it was gone, what is playing came down most of a second late.
+            let all = bar.subviews, isPicture = { (v: UIView) in "\(type(of: v))".contains("Reparenting") }
+            let glass = all.indices.filter { n in
+                let v = all[n], next = n + 1 < all.count ? all[n + 1] : nil
+                return !v.isHidden && !isPicture(v) && v.frame.height > 40 && v.frame.width > 40 && v.frame.width < bar.bounds.width - 8
+                    && !(next.map { isPicture($0) && $0.alpha < 0.5 } ?? false)
+            }.map { all[$0] }.max { $0.frame.width < $1.frame.width }
             let at = glass?.frame ?? CGRect(x: 21, y: 0, width: bar.bounds.width - 42, height: 62)
             return bar.convert(at, to: nil)
         }
