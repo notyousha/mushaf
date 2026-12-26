@@ -1,0 +1,17 @@
+name: Coloured glass screens
+on: { push: { branches: [ig-posts], paths: [shots.mjs] } }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { look: [rose-rose, black-rose, black-violet, rose-violet] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm i --no-save playwright@1.66.1 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+          command -v ffmpeg || sudo apt-get install -y -qq ffmpeg >/dev/null
+          for a in 1 2 3 4 5 6 7 8 9; do curl -sSfL --retry 5 "https://everyayah.com/data/Alafasy_128kbps/00300$a.mp3" -o "$a.mp3"; echo "file $a.mp3" >> l.txt; done
+          ffmpeg -loglevel error -f concat -i l.txt -ar 48000 -ac 1 voice.wav
+      - run: node shots.mjs ${{ matrix.look }}
+      - uses: actions/upload-artifact@v4
+        with: { name: 'shots-${{ matrix.look }}', path: shots, retention-days: 5 }
