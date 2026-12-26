@@ -1,5 +1,5 @@
 name: Glass logo film
-on: { push: { branches: [ig-posts], paths: [glass_logo.py, film.txt, a/name.png] } }
+on: { push: { branches: [ig-posts], paths: [glass_logo.py, film.txt, g/name.png] } }
 concurrency: { group: ig-film, cancel-in-progress: true }
 jobs:
   plan:

@@ -34,11 +34,15 @@ for g in getattr(ok,'geoms',[ok]):
     for h in g.interiors: dr.polygon(to(h),fill=0)
 wind=np.asarray(im)
 t=Image.fromarray(wind).resize((W//SS,H//SS),Image.LANCZOS);w,h=t.size
-# letters as white as the reference's, a shade cooler toward the foot
-g=np.linspace(0,1,h)[:,None,None];col=np.broadcast_to((1-g)*np.array([255,255,255])+g*np.array([226,228,238]),(h,w,3)).astype(np.uint8)
-txt=Image.merge('RGBA',(*Image.fromarray(col).split(),t))
 base=int((y1-0)*K*1000/F['head'].unitsPerEm);cap=int(F['OS/2'].sCapHeight*K*1000/F['head'].unitsPerEm) if F['OS/2'].sCapHeight else int(700*K)
+# the app's own opening gold (mushaf, scripts/make-mauiza-art.py): lit at the head, deep near the foot, a bright edge above and a dark one below
+GOLD=[(0,'#fbe3a4'),(.42,'#d9a94f'),(.78,'#a87527'),(1,'#dcb25f')];Y=np.clip((np.arange(h)-(base-cap))/cap,0,1);hx=lambda c:[int(c[q:q+2],16) for q in (1,3,5)]
+ramp=np.stack([np.interp(Y,[q for q,_ in GOLD],[hx(c)[q2] for _,c in GOLD]) for q2 in range(3)],-1);col=np.broadcast_to(ramp[:,None],(h,w,3)).astype(np.float32).copy();m=np.asarray(t).astype(np.float32)/255;e=max(2,round(cap*.018))
+from scipy.ndimage import gaussian_filter as gf
+for c,dy in (('#6b4513',-e),('#fff0c4',e)):   # where the letter stops just below, dark; just above, lit
+    q=np.clip(m-np.roll(m,dy,0),0,1);q=gf(q,e*.35)[...,None]*.9;col=col*(1-q)+np.array(hx(c))*q
+txt=Image.merge('RGBA',(*Image.fromarray(col.clip(0,255).astype(np.uint8)).split(),t))
 mk=Image.open('a/mark.png').convert('RGBA');mh=int(cap*1.12);mk=mk.resize((mk.width*mh//mk.height,mh),Image.LANCZOS);gap=int(cap*.30);cv=Image.new('RGBA',(w+gap+mk.width,h))
 cv.paste(txt,(0,0));cv.paste(mk,(w+gap,base-cap-int(cap*.03)));
 # centred on the line of letters, not on the marks above it
-mid=base-cap//2;pad=max(mid,h-mid);o=Image.new('RGBA',(cv.width,2*pad));o.paste(cv,(0,pad-mid));o.save('a/name.png');z=Image.new('RGB',o.size,'black');z.paste(o,mask=o.split()[3]);z.resize((o.width//3,o.height//3)).save('in/n.png');print(o.size)
+mid=base-cap//2;pad=max(mid,h-mid);o=Image.new('RGBA',(cv.width,2*pad));o.paste(cv,(0,pad-mid));o.save('g/name.png');z=Image.new('RGB',o.size,'black');z.paste(o,mask=o.split()[3]);z.resize((o.width//3,o.height//3)).save('in/n.png');print(o.size)

@@ -21,7 +21,7 @@ ghost = key((4, 18), (7, 40), (12, 26), (16, 62), (24, 116), (29, 150)); ghostk 
 
 def art(path):
     a = cv2.imread(path, cv2.IMREAD_UNCHANGED).astype(np.float32)/255; a = a[..., [2, 1, 0, 3]]; a[..., :3] = (a[..., :3]**2.2)*a[..., 3:]; return cv2.copyMakeBorder(a, 4, 4, 4, 4, cv2.BORDER_CONSTANT)
-HERE = os.path.dirname(os.path.abspath(__file__)); ICON, NAME = art(HERE+'/a/mark.png'), art(HERE+'/a/name.png')
+HERE = os.path.dirname(os.path.abspath(__file__)); ICON, NAME = art(HERE+'/a/mark.png'), art(HERE+'/g/name.png')
 Y, X = np.mgrid[0:RH, 0:W].astype(np.float32); X = (X-cx+.5)/S; Y = (Y-cy+.5)/S
 def look(im, x, y, w):
     """The picture w wide about the centre, read at x, y; a smaller copy first when it is shrunk, or it would shimmer."""
