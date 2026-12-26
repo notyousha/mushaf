@@ -13,17 +13,12 @@ await p.evaluate((NS) => { for (const [k, v] of [['v2-lang', 'en'], ['v2-welcome
 await p.reload(); await wait(2500)
 const part = async (n, f) => { try { await f() } catch (e) { console.log(n, String(e).slice(0, 300)); await shot('x-' + n) } }
 await part('years', async () => {
-  await go('#/2/listen', 6000)
+  await p.locator('.sh-dock a', { hasText: 'Listen' }).click(); await wait(3000); console.log('at', await p.evaluate(() => location.hash)); await p.getByText('Makkah', { exact: true }).first().click().catch(() => {}); await wait(5000); await shot('listen')
   const r = p.locator('.gr input[type=range], input[type=range]').first(), max = Number(await r.getAttribute('max'))
   for (let i = max; i >= 0; i--) {
     await r.evaluate((e, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })) }, String(i))
     await wait(i % 11 ? 900 : 2500); await shot('years' + String(max - i).padStart(2, '0'))
   }
 })
-await part('player', async () => {
-  await go('#/2/ramadan/makkah/1414', 5000); await shot('y1414')
-  await p.locator('.sh-item.sh-surah').nth(54).scrollIntoViewIfNeeded(); await wait(700); await shot('list55')
-  await p.locator('.sh-item.sh-surah').nth(54).click(); await wait(4000); await go('#/2/player', 1500)
-  for (let i = 0; i < 24; i++) { await wait(900); await shot('play' + String(i).padStart(2, '0')) }
-})
+await part('city', async () => { await p.getByText('Madinah', { exact: true }).first().click(); await wait(5000); await shot('listen-madinah') })
 await b.close()
