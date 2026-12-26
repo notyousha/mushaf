@@ -42,7 +42,20 @@ addEventListener('error', (e) => say('ERROR', e.message))
     await wait(2500)
   }
   await steady('#/2/library/makkah', '.fd-seg')
-  for (const i of [1, 2, 0]) (all('.fd-seg button')[i].click(), await wait(1600))
+  // A film cannot tell the app's own waits from frames its recorder left out: they are timed here, beside doing nothing.
+  const longest = async (act) => {
+    let last = performance.now(), most = 0, on = true
+    const tick = (t) => ((most = Math.max(most, t - last)), (last = t), on && requestAnimationFrame(tick))
+    requestAnimationFrame((t) => ((last = t), requestAnimationFrame(tick)))
+    await act()
+    on = false
+    return Math.round(most)
+  }
+  say('ok', 'longest wait doing nothing', await longest(() => wait(1600)), 'ms')
+  for (const i of [1, 2, 0, 2, 1, 0]) {
+    const ms = await longest(async () => (await wait(100), all('.fd-seg button')[i].click(), await wait(1500)))
+    say('ok', 'longest wait on Listen, to', ['Makkah', 'Madinah', 'Studio'][i], ms, 'ms')
+  }
   await go('#/2', 2000)
   await go('#/2/settings', 3000)
   say($('.sh-seg2') && !$('.sh-seg2[data-native]') ? 'ok' : 'FAIL', 'the theme switch is drawn once, not exchanged')

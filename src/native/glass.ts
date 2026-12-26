@@ -203,8 +203,15 @@ function look() {
 }
 
 /** The next screen's glass, once that screen has been drawn: sent at once, Home's switch lay over the page of the Mushaf. */
-export const glassWhenDrawn = () => {
+export const glassWhenDrawn = (reader = false) => {
   if (!isNativeShell() || !window.MushafNative?.glass) return
+  // The reader's title goes first: left until Home was drawn, it lay over Home's mark.
+  if (reader && sent) {
+    const left = (JSON.parse(sent) as Island[]).filter((i) => i.y > innerHeight / 2)
+    const now = JSON.stringify(left)
+    if (now !== sent) send('islands', left)
+    sent = now
+  }
   held = true
   const go = () => {
     if (!held) return
