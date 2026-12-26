@@ -1,9 +1,15 @@
 // @vitest-environment jsdom
-import { expect, it, vi } from 'vitest'
+import { afterAll, expect, it, vi } from 'vitest'
 import { glassNow, glassWhenDrawn, installNativeGlass, islandOf, pieceOf, titleOff } from '../src/native/glass'
 
 const log = vi.hoisted(() => [] as [string, unknown][])
 vi.mock('../src/native/shell', () => ({ isNativeShell: () => true, send: (k: string, v: unknown) => void log.push([k, v]) }))
+
+// The glass goes on looking for half a second after a change: closed before that, the file failed the whole run now and then.
+afterAll(async () => {
+  document.body.innerHTML = ''
+  await new Promise((r) => setTimeout(r, 800))
+})
 
 it("reads a control's words as the shell draws them", () => {
   document.body.innerHTML = '<button aria-label="Yaseen, page 440. Go to another surah" class="on"><span><b>Yaseen</b><small>Juz 22</small></span><i class="roll"><span data-n="4"></span><span data-n="4"></span><span data-n="0"></span></i></button><button disabled>Read</button>'
