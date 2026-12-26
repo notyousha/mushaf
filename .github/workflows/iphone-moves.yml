@@ -10,6 +10,9 @@ on:
       cut:
         description: Only a recitation whose connection breaks off
         type: boolean
+      still:
+        description: Only down Home and between the mosques, again and again, to catch a page that stops drawing
+        type: boolean
       listen:
         description: Only what the switch on Listen waits for
         type: boolean
@@ -105,7 +108,7 @@ jobs:
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
           bash scripts/iphone/boot.sh "$U"
           xcrun simctl install "$U" "$APP"
-          export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/?s=1#/2" SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/moves.js)}"
+          export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/?s=1#/2" SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/watch.js scripts/iphone/${{ inputs.still && 'still' || 'moves' }}.js)}"
           # One Mac films it light, the other dark.
           xcrun simctl ui "$U" appearance ${{ matrix.on == 'macos-26' && 'dark' || 'light' }}
           # The first opening only puts the welcome behind it.
@@ -113,7 +116,14 @@ jobs:
           xcrun simctl terminate "$U" com.almauiza.quran
           xcrun simctl io "$U" recordVideo --codec=h264 --force sim/moves.mp4 >/dev/null 2>&1 & R=$!
           xcrun simctl launch --stdout="$PWD/sim/moves.txt" "$U" com.almauiza.quran
+          # The page draws nothing: what is each process doing?
+          (n=0; while [ $n -lt 3 ]; do
+            if [ "$(grep -c 'STILL begin' sim/moves.txt 2>/dev/null || true)" -gt $n ]; then
+              n=$((n + 1)); ps -Ao pid,pcpu,state,etime,comm | sort -k2 -rn | head -25 > sim/still-$n-ps.txt
+              for q in $(pgrep -x AlMauiza) $(pgrep -f com.apple.WebKit | head -8); do sample $q 2 -file "sim/still-$n-$q.txt" >/dev/null 2>&1 & done; wait
+            fi; sleep 1; done) & W=$!
           for i in $(seq 1 190); do grep -q END sim/moves.txt 2>/dev/null && break; sleep 1; done
+          kill $W || true
           kill -INT $R; wait $R || true
           grep SAY sim/moves.txt
           grep -q END sim/moves.txt && ! grep FAIL sim/moves.txt
