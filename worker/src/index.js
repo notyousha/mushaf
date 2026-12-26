@@ -1,6 +1,7 @@
 import { answerFrom, rangeFrom } from './from.js'
 import { byPrayer, dateOk, latestDate, latestPosts, monthOf, monthOk, prayersOn } from './salah.js'
 import { RIWAYAT, servePages } from './pages.js'
+import { KEPT } from './links.js'
 import { STREAMS, fetchRecent, mergePrayers, recsToPrayers, recsToVideos, withLastGood, withPosts } from './haramain.js'
 /**
  * CORS proxy for two mushafs the browser cannot fetch directly.
@@ -846,6 +847,7 @@ async function resolveHaramain(site, surah, ctx) {
  * in the refresh job.
  */
 async function publishedSurahs(key, ctx, opts) {
+  if (KEPT[key]) return KEPT[key].map((_, i) => i + 1)
   if (HARAMAIN[key]) {
     return Object.keys(await haramainIndex(HARAMAIN[key], ctx, opts))
       .map(Number)
@@ -877,7 +879,8 @@ const ROUTES = {
   },
   d: {
     ttl: HARAMAIN_PAGE_TTL,
-    resolve: (surah, ctx) => resolveHaramain(HARAMAIN.d, surah, ctx),
+    resolve: (surah) => KEPT.d[surah - 1],
+    again: (surah, ctx) => resolveHaramain(HARAMAIN.d, surah, ctx),
     name: HARAMAIN.d.name,
   },
   j: {
@@ -901,12 +904,14 @@ const ROUTES = {
   },
   bu: {
     ttl: HARAMAIN_PAGE_TTL,
-    resolve: (surah, ctx) => resolveHaramain(HARAMAIN.bu, surah, ctx),
+    resolve: (surah) => KEPT.bu[surah - 1],
+    again: (surah, ctx) => resolveHaramain(HARAMAIN.bu, surah, ctx),
     name: HARAMAIN.bu.name,
   },
   qa: {
     ttl: HARAMAIN_PAGE_TTL,
-    resolve: (surah, ctx) => resolveHaramain(HARAMAIN.qa, surah, ctx),
+    resolve: (surah) => KEPT.qa[surah - 1],
+    again: (surah, ctx) => resolveHaramain(HARAMAIN.qa, surah, ctx),
     name: HARAMAIN.qa.name,
   },
   jq: {
@@ -1238,9 +1243,13 @@ export default {
       // 400 belongs here too: an R2 object asked for without a valid
       // signature answers 400, which is what an expired presigned URL is.
       if (upstream.status === 400 || upstream.status === 403 || upstream.status === 404) {
-        target = await route.resolve(surah, ctx)
-        await invalidate(cacheKey, target, route.ttl, ctx)
-        upstream = await fetch(target, { method: request.method, headers: upstreamHeaders })
+        // `again`: the kept link is dead too (links.js), so its site is asked where the file is now.
+        for (const find of [route.resolve, route.again]) {
+          if (!find || ![400, 403, 404].includes(upstream.status)) break
+          target = await find(surah, ctx)
+          await invalidate(cacheKey, target, route.ttl, ctx)
+          upstream = await fetch(target, { method: request.method, headers: upstreamHeaders })
+        }
       }
 
       const headers = new Headers(cors)
