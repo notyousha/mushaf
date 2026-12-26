@@ -498,7 +498,7 @@
 }
 
 /* A phone on its side: fifteen lines in 200 px cannot be read, so the page keeps a readable height and scrolls. */
-@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
+@media (pointer: coarse) and (min-aspect-ratio: 13/20) and (max-height: 720px) {
   .rd .qf {
     /* 500: an iPhone Duo's page, closed or open, is 508 high and must show whole; at 540 its last line lay under the bar. */
     --qf-h: max(100cqh, 500px);
@@ -514,7 +514,7 @@
   .rd-top, .rd-switch::after, .vs-ayah { transition: none; }
 }
 /* No tab bar in Recite and Hifz: no side rail kept for it either. */
-@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
+@media (pointer: coarse) and (min-aspect-ratio: 13/20) and (max-height: 720px) {
   .v2.shell.no-bar {
     --rail: env(safe-area-inset-left);
   }

@@ -673,10 +673,20 @@ const parts = {
             for (let p = e.parentElement; p; p = p.parentElement) if (p.scrollWidth > p.clientWidth + 1 && /auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)) return false
             return b.left < -1 || b.right > innerWidth + 1
           })
-          return { over: document.documentElement.scrollWidth - innerWidth, text: document.body.innerText.length, off: off.slice(0, 4).map((e) => e.getAttribute('aria-label') ?? e.textContent.slice(0, 30)) }
+          // A word that runs out of its own button, measured as drawn.
+          const cut = [...document.querySelectorAll('.v2 button')].filter((e) => {
+            const b = e.getBoundingClientRect()
+            if (!b.width || !e.innerText.trim() || getComputedStyle(e).textOverflow === 'ellipsis' || e.querySelector('*')?.scrollWidth > b.width) return false
+            const r = document.createRange()
+            r.selectNodeContents(e)
+            return [...e.childNodes].some((n) => n.nodeType === 3 && (r.selectNode(n), r.getBoundingClientRect().width > b.width - 2))
+          })
+          return { cut: cut.slice(0, 4).map((e) => e.innerText.slice(0, 30)), bar: ((q) => q && q.height > q.width ? 'side' : 'bottom')(document.querySelector('.v2 [role=tablist][aria-label="Sections"]')?.getBoundingClientRect()), over: document.documentElement.scrollWidth - innerWidth, text: document.body.innerText.length, off: off.slice(0, 4).map((e) => e.getAttribute('aria-label') ?? e.textContent.slice(0, 30)) }
         })
-        ok(`${name} ${at}`, r.over <= 1 && r.text > 20 && !r.off.length, JSON.stringify(r))
+        ok(`${name} ${at}`, r.over <= 1 && r.text > 20 && !r.off.length && !r.cut.length, JSON.stringify(r))
+        if (name === 'small' && at === '#/2/settings') ok('a small phone keeps its bar at the bottom', r.bar === 'bottom', r.bar)
       }
+      if (/side/.test(name)) ok(`${name}: the app fills the turned screen`, await page.evaluate(() => innerWidth > innerHeight), await page.evaluate(() => `${innerWidth} x ${innerHeight}`))
     }
     sh('wm size reset; wm density reset')
   },

@@ -1114,7 +1114,7 @@ a.rc-row {
 }
 
 /* A phone on its side: the bars stand at the two ends of one row, and leave the height to the page. */
-@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 480px) {
+@media (pointer: coarse) and (min-aspect-ratio: 13/20) and (max-height: 480px) {
   .rd-pill {
     height: 46px;
   }

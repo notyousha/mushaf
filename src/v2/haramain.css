@@ -1978,7 +1978,7 @@ html[dir='rtl'] .hs-latest img {
   }
 }
 /* A folding phone's small screen gives some of its width to the rail. */
-@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-width: 480px) {
+@media (pointer: coarse) and (min-aspect-ratio: 13/20) and (max-width: 480px) {
   .hs-toggle {
     max-width: 100%;
   }
@@ -2410,7 +2410,7 @@ body:has(.v2 .hr) {
   }
 }
 /* Short and wide (a phone on its side, a flip's cover): the bar stands at the side, so the words need no room below. */
-@media (pointer: coarse) and (min-aspect-ratio: 3/5) and (max-height: 720px) {
+@media (pointer: coarse) and (min-aspect-ratio: 13/20) and (max-height: 720px) {
   .hs-stage,
   .h-greet-plain + .hs .hs-stage {
     --stage: max(210px, 100svh - 150px);

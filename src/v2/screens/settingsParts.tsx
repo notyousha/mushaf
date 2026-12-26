@@ -24,11 +24,12 @@ export function Group({ title, children }: { title: string; children: ReactNode 
 export function Seg<T extends string | number | boolean>({ label, value, options, onPick }: { label: string; value: T; options: readonly (readonly [T, string])[]; onPick: (v: T) => void }) {
   // In the iPhone app one key slides, as Apple's does: the lens drawn for browsers flashed white there as it landed.
   const app = isNativeShell()
+  // Elsewhere a long word takes more of the row than a short one: "Automatic" ran out of an equal third on a small phone.
   const at = { '--at': Math.max(0, options.findIndex(([v]) => v === value)), '--of': options.length } as CSSProperties
   return (
     <div className="st-row">
       <span className="st-label">{label}</span>
-      <div className={`sh-seg2${app ? ' seg-app' : ''}`} data-glass-host={app ? undefined : ''} role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+      <div className={`sh-seg2${app ? ' seg-app' : ''}`} data-glass-host={app ? undefined : ''} role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(${app ? 0 : 'max-content'}, 1fr))` }}>
         {app ? <span className="seg-key" aria-hidden="true" style={at} /> : <Lens value={String(value)} />}
         {options.map(([v, text]) => (
           <button key={String(v)} className={`press${value === v ? ' on' : ''}`} aria-pressed={value === v} onClick={() => onPick(v)}>
