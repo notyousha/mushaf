@@ -280,7 +280,7 @@ def shot_coin():
     world('#120a07', .35); wall('#080706', '#080706', z=-6); cool(1.25); hz = halo('#a8542c', 8, (0, 0, -5.5), .5); EACH.append(lambda t: hz.inputs[1].__setattr__('default_value', mix(.5, 1.35, S(t, 31.2, 32.4))*(1-S(t, 33.6, 34.2)))); GD = brass('coin', '#E2B45E', .22); E0 = PH/2+PW*.026; c = group('coin'); R0 = 2.35
     P = [((R0+(.03 if i % 2 else 0))*math.cos(math.pi*i/90), (R0+(.03 if i % 2 else 0))*math.sin(math.pi*i/90)) for i in range(180)]; solid(P, .32, .04, GD, c, res=3)
     for s in (1, -1):
-        f = group('face', (0, 0, s*.165), (0, 0 if s > 0 else 180, 0), c); tube(ring(R0*.9, 128), .05, GD, f, cyclic=True); [ball_(.045, GD, f, (R0*.97*math.cos(k*math.pi/36), R0*.97*math.sin(k*math.pi/36), 0)) for k in range(72)]; o = sheet(rect(2.9, 2.9*1208/1655), glow('mk', img=A+'mark.png', alpha=True, k=.95), f, z=.03)
+        f = group('face', (0, 0, s*.165), (0, 0 if s > 0 else 180, 0), c); tube(ring(R0*.9, 128), .05, GD, f, cyclic=True); [ball_(.045, GD, f, (R0*.97*math.cos(k*math.pi/36), R0*.97*math.sin(k*math.pi/36), 0)) for k in range(72)]; o = sheet(rect(2.9, 2.9*1208/1655), glow('mk', img=A+'mark.png', alpha=True, k=.95), f, z=.06)
         for q in (0, 45): star = solid(rect(R0*1.22, R0*1.22), .03, .012, brass('st', '#D9A548', .5), f, z=.002+q*.0004); star.rotation_euler.z = math.radians(q)
     spin = lambda t: 90-90*S(t, 30.3, 31.0)-90*S(t, 31.45, 32.0)
     move(c, lambda t: dict(loc=(0, mix(-1.1, 0, S(t, 30.3, 31.0)), 0), rot=(0, spin(t), 0), s=mix(E0/R0, 1, S(t, 30.3, 30.9)))); EACH.append(lambda t: hide(c, t >= 32.0))
@@ -296,7 +296,7 @@ def hide(o, k):
     for c in o.children: hide(c, k)
 # ---------------------------------------------------------------- drawing
 sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'; cy.samples = SPP; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .02; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.max_bounces = 12; cy.transmission_bounces = 12; cy.glossy_bounces = 5; cy.diffuse_bounces = 3; cy.transparent_max_bounces = 12; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 4
-rd = sc.render; rd.resolution_x, rd.resolution_y = round(W*SCALE), round(HH*SCALE); rd.use_persistent_data = True; rd.use_motion_blur = SCALE > .4; rd.motion_blur_shutter = .5; rd.image_settings.file_format = 'PNG'; rd.image_settings.color_depth = '16' if SCALE > .4 else '8'; rd.fps = FPS; sc.view_settings.view_transform = 'Khronos PBR Neutral'
+rd = sc.render; rd.resolution_x, rd.resolution_y = round(W*SCALE), round(HH*SCALE); rd.use_persistent_data = False; rd.use_motion_blur = SCALE > .4; rd.motion_blur_shutter = .5; rd.image_settings.file_format = 'PNG'; rd.image_settings.color_depth = '16' if SCALE > .4 else '8'; rd.fps = FPS; sc.view_settings.view_transform = 'Khronos PBR Neutral'
 def clean():
     for c in (bpy.data.objects, bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.lights, bpy.data.cameras, bpy.data.worlds): [c.remove(x) for x in list(c)]
     MOVE.clear(); EACH.clear(); CAM.clear(); _M.clear()

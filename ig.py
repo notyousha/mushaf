@@ -312,11 +312,11 @@ def objects_c():
         tube([(1.62*math.cos(t), 1.75*math.sin(t)) for t in [math.radians(-6+192*i/60) for i in range(61)]], .2, b, s)
         for x in (-1, 1): solid(rr(.86, 1.9, .429, 40), 1.5, .4, b, s, res=16).location = (x*1.52, -.75, 0); solid(rr(.34, 1.35, .169, 30), 1.0, .14, gold(), s).location = (x*.98, -.75, 0)
         g = G('m3'); iphone('p-search.jpg', 4.2, (1.2, -3.95, 3.0), (-11, -16, 6), g, DARK)
-        s = group('lens', (-1.9, -1.55, 5.3), (-8, 18, 0), g); solid(rr(2.9, 2.9, 1.449, 60), .62, .3, glass('lensg', '#e9fff6', spread=.07), s, res=16); tube([(1.5*math.cos(t), 1.5*math.sin(t)) for t in [2*math.pi*i/96 for i in range(96)]], .17, gold(), s, cyclic=True)
+        s = group('lens', (-2.55, -1.75, 5.3), (-8, 18, 0), g); solid(rr(2.9, 2.9, 1.449, 60), .62, .3, glass('lensg', '#e9fff6', spread=.07), s, res=16); tube([(1.5*math.cos(t), 1.5*math.sin(t)) for t in [2*math.pi*i/96 for i in range(96)]], .17, gold(), s, cyclic=True)
         tube([(-1.08, -1.08), (-1.4, -1.4)], .16, gold(), s); tube([(-1.4, -1.4), (-2.35, -2.35)], .3, glass('handle', '#7fe0b8', spread=.05), s)
         ending('m4', '#dff7ec')
     if p == 'h':
-        g = G('h1'); iphone('p-exam.jpg', 4.2, (1.0, -3.95, 3.0), (-11, -16, 6), g, DARK); s = group('steps', (-.45, -3.45, 5.4), (-8, 14, 6), g)
+        g = G('h1'); iphone('p-exam.jpg', 4.2, (1.0, -3.95, 3.0), (-11, -16, 6), g, DARK); s = group('steps', (-.45, -3.68, 5.4), (-8, 14, 6), g); s.scale = (.92,)*3
         for i in range(5): solid(rr(1.32, .82, .409, 30), .7, .32, glass('st%d' % (i == 0), '#ffc65c' if i == 0 else '#d6f3e6', spread=.06), s, res=14).location.x = (i-2)*1.52
         g = G('h2'); iphone('p-mistakes.jpg', 4.2, (-1.1, -3.95, 3.0), (-11, 16, -6), g, SILVER); shape('tick', 1.22, glass('tick', '#8fe6bd', spread=.07), g, (2.2, -1.6, 5.4), (-8, -20, 4), .95, .4)
         g = G('h3'); iphone('p-me.jpg', 3.8, (1.15, -2.9, 2.8), (-9, -14, 5), g, DARK); s = shape('star', 1.32, glass('starg', '#ffe6b0', spread=.07), g, (-2.1, -2.0, 5.3), (-8, 20, 6), .9, .4); shape('star', .72, gold(), s, (0, 0, .55), (0, 0, 0), .34, .1)
@@ -378,7 +378,10 @@ def stage(k):
     cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = 12.5; cam.clip_end = 200; o = link(bpy.data.objects.new('c', cam)); o.location = o0+Vector((0, 0, 60)); sc.camera = o
 
 if tile == 'url':     # the address in its glass pill, on black, for the ends of the films
-    sheet([(-30, -30), (30, -30), (30, 30), (-30, 30)], glow('black0', '#000000', k=0)); p = group('pill', (0, 0, 1.2)); solid(rr(6.5, 1.36, .66, 40), .62, .3, glass('urlg', '#ffffff', spread=.07), p, res=16)
+    sheet([(-30, -30), (30, -30), (30, 30), (-30, 30)], glow('black0', '#000000', k=0)); p = group('pill', (0, 0, 1.2)); solid(rr(6.5, 1.36, .66, 40), .62, .3, glass('urlg', '#ffffff', spread=.05, milk=.05), p, res=16)
+    sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True; sc.world.node_tree.nodes['Background'].inputs[1].default_value = .5
+    Q = rr(6.3, 1.16, .56, 40); P = [(a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n) for a, b in zip(Q, Q[1:]+Q[:1]) for n in [max(1, int(math.dist(a, b)/.04))] for k in range(n)]
+    for i in range(len(P)): x, y = P[i]; e = min(1, .10+.9*max(0, -.16*x+.9*y)**1.6+.45*max(0, .16*x-.9*y)**1.6); tube([P[i], P[(i+1) % len(P)]], .011, RIM[int(e*47)], p, z=.31)
     words('www.almauiza.app', 'fig600.ttf', .56, glow('urlt', '#fff6e2'), p, (0, -.17, .36), track=1.0)
     for x, y, z, sx, sy, e, c in ((-5, 6, 6, 9, 1, 380, '#fff3da'), (5, 5, 5, 6, .8, 240, '#cfe0ff'), (0, -6, 5, 10, .8, 200, '#ffd9a0')):
         l = bpy.data.lights.new('l', 'AREA'); l.energy = e; l.color = lin(c)[:3]; l.shape = 'RECTANGLE'; l.size, l.size_y = sx, sy; o = link(bpy.data.objects.new('l', l)); o.location = (x, y, z); o.rotation_euler = (Vector((0, 0, 1))-o.location).to_track_quat('-Z', 'Y').to_euler()
