@@ -62,13 +62,15 @@ jobs:
       matrix:
         # 35 brings Chrome 124, 36 brings 133. Back closing a panel needs 126.
         include:
-          - { part: hold, api: 35, gpu: swiftshader_indirect }
-          - { part: saves, api: 35, gpu: swiftshader_indirect }
-          - { part: sound, api: 35, gpu: swiftshader_indirect }
-          - { part: screens, api: 35, gpu: swiftshader_indirect }
-          - { part: upgrade, api: 35, gpu: swiftshader_indirect }
           - { part: back, api: 36, gpu: swangle_indirect }
-          - { part: back, api: 36, gpu: swiftshader_indirect, build: '13823996' }
+          - { part: hold, api: 36, gpu: swangle_indirect }
+          - { part: saves, api: 36, gpu: swangle_indirect }
+          - { part: fonts, api: 36, gpu: swangle_indirect }
+          - { part: sound, api: 36, gpu: swangle_indirect }
+          - { part: screens, api: 36, gpu: swangle_indirect }
+          - { part: upgrade, api: 36, gpu: swangle_indirect }
+          - { part: hold, api: 35, gpu: swangle_indirect }
+          - { part: saves, api: 35, gpu: swangle_indirect }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -93,7 +95,6 @@ jobs:
           ram-size: 4096M
           cores: 4
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
-          emulator-build: ${{ matrix.build }}
           script: node scripts/android-app.mjs
         env:
           PART: ${{ matrix.part }}

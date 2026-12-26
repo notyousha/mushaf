@@ -1,6 +1,6 @@
 // The Play app itself on an emulator, opening this branch's own build (.github/workflows/android-app.yml).
 // Chrome is told that notyousha.github.io is this machine, so the app, its address and its full screen are the real ones.
-// PART: back | hold | saves | screens | sound | upgrade.
+// PART: back | hold | saves | fonts | screens | sound | upgrade.
 import { execFileSync, execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:https'
@@ -158,7 +158,7 @@ const inFront = () => new RegExp(`(topResumedActivity|mResumedActivity|ResumedAc
 const hash = () => page.evaluate(() => location.hash)
 const settle = async () => {
   await page.evaluate(() => ['v2-welcome', 'v2-hifz-beta-seen'].forEach((k) => localStorage.setItem('mushaf:' + k, '1')))
-  await page.reload()
+  await page.reload({ waitUntil: 'commit', timeout: 60_000 })
   await wait(4000)
 }
 
@@ -376,6 +376,74 @@ const parts = {
     await tap(page.getByRole('dialog').getByRole('button', { name: 'Remove' }))
     ok('Settings removes them all', await till(async () => (await kept()) === n0, 15_000), `${await kept()} kept`)
   },
+  async fonts() {
+    await open()
+    await wait(5000)
+    await settle()
+    const cut = () => {
+      sh('svc wifi disable; svc data disable')
+      adb('reverse', '--remove', 'tcp:4443')
+      server.closeAllConnections()
+    }
+    const mend = async () => {
+      sh('svc wifi enable; svc data enable')
+      adb('reverse', 'tcp:4443', 'tcp:4443')
+      await wait(8000)
+    }
+    /** What the page is drawn with: every word's own font has to be loaded, or the phone's letters stand in for it. */
+    const drawn = () =>
+      page.evaluate(async () => {
+        await document.fonts.ready
+        const now = document.querySelector('.rd-page .qf:not(.pg-side, .pg-held)')
+        const at = now ?? document.querySelector('.rd-page') ?? document.body
+        const names = new Set()
+        for (const el of [at, ...at.querySelectorAll('*')]) if ([...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) names.add(getComputedStyle(el).fontFamily.split(',')[0].replace(/["']/g, '').trim())
+        const known = [...document.fonts]
+        const of = (n) => known.filter((f) => f.family.replace(/["']/g, '') === n)
+        return {
+          print: !!now && !now.classList.contains('qf-loading'),
+          words: at.innerText.trim().length,
+          fonts: [...names],
+          missing: [...names].filter((n) => of(n).length && !of(n).some((f) => f.status === 'loaded')),
+          unknown: [...names].filter((n) => !of(n).length),
+        }
+      })
+    const look = async (when, pages) => {
+      for (const at of pages) {
+        await go(at, 5000)
+        const d = await drawn()
+        await shot(`${when}-${at.slice(4).replace(/\W+/g, '-') || 'home'}`)
+        ok(`${when} ${at}`, d.words > 20 && !d.missing.length, JSON.stringify(d))
+      }
+    }
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => 1))
+    await wait(15_000)
+    cut()
+    await open()
+    await wait(5000)
+    ok('the internet is really gone', await page.evaluate(() => fetch('https://verses.quran.foundation/fonts/quran/x?' + Date.now(), { mode: 'no-cors' }).then(() => false, () => true)))
+    await look('early', ['#/2', '#/2/mushaf/1', '#/2/mushaf/300', '#/2/surah/67'])
+    await mend()
+    await open()
+    let n = 0
+    for (const t = Date.now(); Date.now() - t < 540_000; await wait(10_000)) {
+      const s = await page.evaluate(async () => [(await (await caches.open('qf-fonts')).keys()).length, !!localStorage.getItem('mushaf:v2-print-words')])
+      if (s[0] >= 605 && s[1]) {
+        n = s[0]
+        console.log('APP every page font kept after', Math.round((Date.now() - t) / 1000), 's')
+        break
+      }
+      n = s[0]
+    }
+    ok('all 604 page fonts are kept by themselves', n >= 605, String(n))
+    sh('input keyevent 3')
+    await wait(6000)
+    cut()
+    await open()
+    await wait(5000)
+    await look('full', ['#/2', '#/2/mushaf/2', '#/2/mushaf/300', '#/2/mushaf/604'])
+    ok('offline, the printed page itself is shown', (await drawn()).print)
+  },
   async screens() {
     await open()
     await wait(5000)
@@ -383,7 +451,7 @@ const parts = {
     const screens = ['#/2', '#/2/library/makkah', '#/2/haramain/makkah', '#/2/mushaf/2', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50', '#/2/player', '#/2/me', '#/2/settings', '#/2/search', '#/2/salah', '#/2/surah/67']
     for (const how of ['light', 'dark', 'large', 'arabic']) {
       sh(`cmd uimode night ${how === 'dark' ? 'yes' : 'no'}; settings put system font_scale ${how === 'large' ? 1.3 : 1}`)
-      if (how === 'arabic') await page.evaluate(() => localStorage.setItem('mushaf:v2-lang', 'ar')).then(() => page.reload())
+      if (how === 'arabic') await page.evaluate(() => localStorage.setItem('mushaf:v2-lang', 'ar')).then(() => page.reload({ waitUntil: 'commit', timeout: 60_000 }))
       await wait(2500)
       for (const h of screens) {
         await go(h, 2200)
@@ -453,7 +521,9 @@ const parts = {
       db.close()
     })
     // Chrome writes these to the disk some seconds later; stopped before that, they were never kept at all.
-    await wait(12_000)
+    await wait(6000)
+    sh('input keyevent 3')
+    await wait(6000)
     const stores = () =>
       page.evaluate(async () => {
         const out = {}
