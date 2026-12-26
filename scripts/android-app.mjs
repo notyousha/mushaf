@@ -1,6 +1,6 @@
 // The Play app itself on an emulator, opening this branch's own build (.github/workflows/android-app.yml).
 // Chrome is told that notyousha.github.io is this machine, so the app, its address and its full screen are the real ones.
-// PART: back | screens | sound | upgrade.
+// PART: back | hold | saves | screens | sound | upgrade.
 import { execFileSync, execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:https'
@@ -67,6 +67,8 @@ async function take() {
     if (i > 40) throw new Error('the app never opened its page')
   }
   page.setDefaultTimeout(8000)
+  // The browser's own pop-up, which is headed by the site's address.
+  page.on('dialog', (d) => (ok('no browser pop-up', false, d.message()), void d.dismiss()))
   page.on('pageerror', (e) => errs.push(`${page.url().split('#')[1]}: ${String(e).split('\n')[0].slice(0, 200)}`))
   await page.waitForLoadState('domcontentloaded')
 }
@@ -137,6 +139,145 @@ const parts = {
     await back()
     console.log('APP after turning, Back goes to', inFront() ? await hash() : 'out of the app')
     shot('turned-back')
+  },
+  async hold() {
+    await open()
+    await wait(5000)
+    await settle()
+    // Where the page lies on the glass, in the phone's own pixels.
+    const dump = () => sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml')
+    const box = /class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/.exec(dump())
+    const [x0, y0] = box ? [Number(box[1]), Number(box[2])] : [0, 0]
+    const dpr = await page.evaluate(() => devicePixelRatio)
+    console.log('APP page at', x0, y0, 'ratio', dpr)
+    let held = 0
+    for (const at of ['#/2', '#/2/library/makkah', '#/2/haramain/makkah', '#/2/person/sudais', '#/2/me', '#/2/settings', '#/2/search', '#/2/player', '#/2/mushaf/50']) {
+      await go('#/2', 1200)
+      await go(at, 2500)
+      const spots = await page.evaluate(() => {
+        const kinds = new Set()
+        return [...document.querySelectorAll('a[href], img, button')].flatMap((el) => {
+          const r = el.getBoundingClientRect()
+          const [x, y] = [r.x + r.width / 2, r.y + r.height / 2]
+          const kind = el.tagName + String(el.className).split(' ')[0]
+          if (kinds.has(kind) || r.width < 8 || x < 4 || y < 40 || x > innerWidth - 4 || y > innerHeight - 30 || !el.contains(document.elementFromPoint(x, y))) return []
+          kinds.add(kind)
+          return [{ x, y, kind, link: el.tagName === 'A' }]
+        }).sort((a, b) => b.link - a.link).slice(0, 5)
+      })
+      for (const s of spots) {
+        const [x, y] = [Math.round(x0 + s.x * dpr), Math.round(y0 + s.y * dpr)]
+        sh(`input swipe ${x} ${y} ${x} ${y} 1100`)
+        await wait(500)
+        const seen = dump()
+        const menu = /Copy link|Open in|Download (image|link)|Share (image|link)|Preview page|text="[^"]*github\.io/i.exec(seen)
+        held++
+        if (menu) {
+          shot(`menu-${held}`)
+          sh('input keyevent 4')
+          await wait(700)
+        }
+        ok(`held ${at} ${s.kind}`, !menu, menu?.[0] ?? '')
+        if (!inFront()) await open(at), await wait(3000)
+        if ((await hash()) !== at) await go(at, 1500)
+      }
+    }
+    ok('enough was held', held > 20, String(held))
+  },
+  async saves() {
+    await open()
+    await wait(5000)
+    await settle()
+    const kept = () =>
+      page.evaluate(async () => {
+        const db = await new Promise((r, j) => Object.assign(indexedDB.open('mushaf'), { onsuccess: (e) => r(e.target.result), onerror: j }))
+        const n = await new Promise((r) => (db.transaction('audio').objectStore('audio').count().onsuccess = (e) => r(e.target.result)))
+        db.close()
+        return n
+      })
+    const by = (start) => page.locator(`button.sv-one[aria-label^="${start}"]`)
+    const till = async (f, ms) => {
+      for (const t = Date.now(); Date.now() - t < ms; await wait(500)) if (await f()) return true
+      return false
+    }
+    const AT = '#/2/person/sudais'
+    await go(AT, 5000)
+    shot('list')
+    const n0 = await kept()
+    const last = by('Download ').last()
+    const name = (await last.getAttribute('aria-label')).slice(9)
+    await last.scrollIntoViewIfNeeded()
+    await last.tap()
+    const gone = page.locator(`button.sv-one[aria-label="Remove ${name} from this device"]`)
+    ok(`${name} downloads`, await till(() => gone.count(), 90_000))
+    ok('it is kept on the phone', (await kept()) > n0, `${n0} -> ${await kept()}`)
+    shot('saved')
+    await open(AT)
+    await wait(6000)
+    ok('it is still there when the app opens again', await till(() => gone.count(), 10_000))
+    sh('svc wifi disable; svc data disable')
+    await wait(3000)
+    const row = page.locator('li', { has: gone }).last()
+    await row.scrollIntoViewIfNeeded()
+    await row.locator('a, button:not(.sv-one)').first().tap()
+    await wait(5000)
+    if (!/state=(3|PLAYING)/.test(sh('dumpsys media_session'))) await page.locator('button[aria-label="Play"]:visible').first().tap().catch(() => {})
+    ok('it plays with no connection', await till(() => /PlaybackState \{state=(3|PLAYING)/.test(sh('dumpsys media_session')), 8000), await hash())
+    shot('offline-play')
+    sh('svc wifi enable; svc data enable')
+    await wait(8000)
+    await go(AT, 4000)
+    await gone.scrollIntoViewIfNeeded()
+    await gone.tap()
+    await wait(1200)
+    shot('ask')
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).tap()
+    await wait(1200)
+    ok('Cancel keeps it', (await gone.count()) === 1)
+    await gone.tap()
+    await wait(1200)
+    await back()
+    ok('Back keeps it', (await gone.count()) === 1 && (await page.getByRole('dialog').count()) === 0)
+    await gone.tap()
+    await wait(1200)
+    await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).tap()
+    ok('Remove removes it', await till(async () => !(await gone.count()) && (await kept()) === n0, 10_000), `${await kept()} kept`)
+    shot('removed')
+    // A long one stopped half way leaves nothing behind.
+    const first = by('Download ').nth(1)
+    await first.scrollIntoViewIfNeeded()
+    await first.tap()
+    const stop = by('Stop downloading ')
+    ok('a long one starts', await till(() => stop.count(), 8000))
+    await wait(1500)
+    if (await stop.count()) await stop.first().tap()
+    ok('it stops', await till(async () => !(await stop.count()), 8000))
+    await wait(1500)
+    ok('and leaves nothing', (await kept()) <= n0 + 1, `${await kept()}`)
+    // All of them: started, paused, gone on with, stopped; then all removed from Settings.
+    const all = page.locator('section.sv button.sv-btn').first()
+    await all.scrollIntoViewIfNeeded()
+    await all.tap()
+    await wait(6000)
+    shot('all')
+    const n1 = await kept()
+    await page.locator('section.sv button.sv-btn').first().tap()
+    await wait(6000)
+    const n2 = await kept()
+    await wait(6000)
+    ok('Pause holds it', (await kept()) === n2, `${n1}, ${n2}, ${await kept()}`)
+    await page.locator('section.sv button.sv-btn').first().tap()
+    ok('it goes on', await till(async () => (await kept()) > n2, 40_000), `${await kept()}`)
+    await page.locator('section.sv button.sv-quiet').first().tap()
+    await wait(3000)
+    await go('#/2/settings', 3000)
+    const wipe = page.locator('button.st-remove').first()
+    await wipe.scrollIntoViewIfNeeded()
+    await wipe.tap()
+    await wait(1200)
+    shot('settings-ask')
+    await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).tap()
+    ok('Settings removes them all', await till(async () => (await kept()) === n0, 15_000), `${await kept()} kept`)
   },
   async screens() {
     await open()

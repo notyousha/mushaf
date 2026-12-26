@@ -16,6 +16,12 @@ if (start !== 'v2') document.getElementById('boot')?.remove()
 const App = lazy(() => import('./App'))
 const Lab = lazy(() => import('./v2/Lab'))
 const Shell = lazy(() => import('./v2/Shell'))
+// A finger held on a link, a button or a picture opens no browser menu, which would show the site's address.
+const held = 'a, button, img, svg, canvas, video, [role=button]'
+for (const what of ['contextmenu', 'dragstart'])
+  addEventListener(what, (e) => {
+    if ((what === 'dragstart' || (e as PointerEvent).pointerType === 'touch') && (e.target as Element | null)?.closest?.(held)) e.preventDefault()
+  })
 addEventListener('hashchange', () => {
   if (surface() !== start) location.reload()
 })
