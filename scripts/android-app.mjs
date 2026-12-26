@@ -1,6 +1,6 @@
 // The Play app itself on an emulator, opening this branch's own build (.github/workflows/android-app.yml).
 // Chrome is told that notyousha.github.io is this machine, so the app, its address and its full screen are the real ones.
-// PART: back | hold | saves | fonts | screens | theme | buzz | widget | sound | upgrade.
+// PART: back | hold | saves | fonts | screens | theme | buzz | widget | cut | sound | upgrade.
 import { execFileSync, execSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:https'
@@ -587,6 +587,68 @@ const parts = {
     await wait(3000)
     await press('Play or pause')
     ok('with nothing to play, it opens the app', await until(() => !/WidgetPeek|PlayerActivity/.test(front()), 15), front())
+  },
+  /** The network goes in the middle of a long surah and comes back: the same surah goes on from there, not the next. */
+  async cut() {
+    await open()
+    await page.addInitScript(() => {
+      const Was = window.Audio
+      window.__els = []
+      window.Audio = class extends Was {
+        constructor(...a) {
+          super(...a)
+          window.__els.push(this)
+          this.__said = []
+          for (const k of ['ended', 'error', 'stalled', 'waiting', 'playing', 'loadstart']) this.addEventListener(k, () => this.__said.push(`${k}@${Math.round(this.currentTime)}`))
+        }
+      }
+    })
+    await wait(5000)
+    await settle()
+    await list()
+    const now = () =>
+      page.evaluate(() => {
+        const e = window.__els.find((x) => !x.paused) ?? window.__els.find((x) => x.currentTime > 0) ?? window.__els[0]
+        const b = e?.buffered
+        return { surah: navigator.mediaSession.metadata?.title ?? '', at: Math.round(e?.currentTime ?? 0), of: Math.round(e?.duration || 0), held: b?.length ? Math.round(b.end(b.length - 1)) : 0, paused: e?.paused, said: e?.__said.slice(-14).join(' ') }
+      })
+    await tap(page.locator('.sh-list li button:not(.sv-one)').nth(1))
+    let a = await now()
+    for (let i = 0; i < 40 && a.at < 5; i++) await wait(1000), (a = await now())
+    ok('a long surah plays from the network', a.at >= 5 && a.of > 3600, JSON.stringify(a))
+    sh('svc wifi disable; svc data disable')
+    await wait(3000)
+    // What was already fetched lasts for minutes, and a little more still arrives: to the end of it, until the sound truly runs dry.
+    let from = await now()
+    for (let i = 0, still = 0; i < 150 && still < 5; i++) {
+      await page.evaluate(() => {
+        const e = window.__els.find((x) => x.currentTime > 0)
+        const end = e.buffered.length ? e.buffered.end(e.buffered.length - 1) : 0
+        if (end - e.currentTime > 12) e.currentTime = end - 6
+      })
+      await wait(1000)
+      const n = await now()
+      still = n.at === from.at || n.surah !== a.surah ? still + 1 : 0
+      from = n
+    }
+    ok('the sound runs dry', from.at >= from.held - 3 || /ended|error/.test(from.said), JSON.stringify(from))
+    await wait(40_000)
+    const off = await now()
+    console.log('APP the network is away:', JSON.stringify(off), await page.evaluate(() => document.body.innerText.match(/.*(network|connection|offline|audio).*/i)?.[0] ?? 'nothing said'))
+    ok('with no network it does not go to another surah', off.surah === a.surah, `${a.surah} -> ${off.surah}`)
+    await shot('away')
+    sh('svc wifi enable; svc data enable')
+    await wait(8000)
+    let on = await now()
+    // Chrome gives the stream up after some seconds, and the app says to tap play once connected.
+    if (on.paused) {
+      ok('it said what to do', /tap play/.test(await page.evaluate(() => document.body.innerText)))
+      await tap(page.locator('.sh-mini-btn[aria-label="Play"]'))
+    }
+    for (let i = 0; i < 90 && !(on.at > from.at + 5 && !on.paused); i++) await wait(1000), (on = await now())
+    await shot('back')
+    ok('the network back, the same surah goes on from there', on.surah === a.surah && !on.paused && on.at > from.at + 5 && on.at < from.at + 60, JSON.stringify(on))
+    ok('and the message is gone', !/You are offline/.test(await page.evaluate(() => document.body.innerText)))
   },
   async screens() {
     await open()
