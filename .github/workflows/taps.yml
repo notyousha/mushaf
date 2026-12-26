@@ -68,10 +68,10 @@ jobs:
     permissions: { actions: read, contents: read }
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: found-films, run-id: '${{ inputs.small }}', github-token: '${{ github.token }}' }
+        with: { pattern: '{found-films,moves-*}', run-id: '${{ inputs.small }}', github-token: '${{ github.token }}' }
       - run: |
           sudo apt-get install -y ffmpeg >/dev/null
-          for f in *.mp4; do ffmpeg -v error -i "$f" -vf "fps=30,scale=360:-2" -c:v libx264 -crf 30 -an "small-$f"; done; ls -la
+          find . -name '*.mp4' | while read -r f; do ffmpeg -nostdin -v error -i "$f" -vf "fps=30,scale=360:-2" -c:v libx264 -crf 30 -an "small-$(echo "${f#./}" | tr / - | sed 's/^found-films-//')"; done; ls -la
       - uses: actions/upload-artifact@v4
         with: { name: small, path: small-*.mp4, retention-days: 7 }
   web:
