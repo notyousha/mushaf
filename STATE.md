@@ -29,3 +29,5 @@ Test frames: gh run download <run> -n radio-<part>; look at all 18. If good: siz
 09:35: check clean. Joining s/j2/p1..p9 (2.5 s pieces 5..28), then list: j/a1, j2/p1-9, j/d, j/e. ok.txt lists finished ones.
 09:55: s/reel2.mp4 assembled+measured -> second review of changed parts, then deliver
 10:00: reviewer looking at reel2.mp4; s/phone.mp4 = small copy to send. If passed: deliver.
+10:10 REVIEW PASSED. Last touch: frame 760 redraw, run 51964008439 -> s/f, remake piece 750-795 into s/j2/750.mp4, concat s/j2/list.txt, small copy s/phone.mp4, DELIVER (folder 4), delete ROUGH PREVIEW, report, delete cron 3e773545.
+10:25 ALL DELIVERED. Left: send files, report, delete cron 3e773545.
