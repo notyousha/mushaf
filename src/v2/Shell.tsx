@@ -37,7 +37,7 @@ import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from '
 import { surahArtwork } from './nowPlayingArt'
 import { installFeel } from './feel'
 import { useTight } from './tight'
-import { glassNow, glassOff, glassWhenDrawn, installNativeGlass } from '../native/glass'
+import { glassNow, glassOff, glassWhenDrawn, installNativeGlass, titleOff } from '../native/glass'
 import { applyNativeInsets, isNativeShell, publishChrome, publishNowPlaying, publishTab, publishTight } from '../native/shell'
 import { Home } from './screens/Home'
 import { Library } from './screens/Library'
@@ -323,8 +323,9 @@ function ShellInner() {
         rd.style.gridTemplateRows = getComputedStyle(rd).gridTemplateRows
         // The iPhone's tab bar is asked back while the reader's own bar still stands, which grows in to it.
         glassNow()
+        titleOff()
         if (isNativeShell()) publishChrome(false)
-        glassWhenDrawn(true)
+        glassWhenDrawn()
         apply(true)
         fadeOut(rd, colour, height)
         return

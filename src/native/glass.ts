@@ -203,15 +203,8 @@ function look() {
 }
 
 /** The next screen's glass, once that screen has been drawn: sent at once, Home's switch lay over the page of the Mushaf. */
-export const glassWhenDrawn = (reader = false) => {
+export const glassWhenDrawn = () => {
   if (!isNativeShell() || !window.MushafNative?.glass) return
-  // The reader's title goes first: left until Home was drawn, it lay over Home's mark.
-  if (reader && sent) {
-    const left = (JSON.parse(sent) as Island[]).filter((i) => i.y > innerHeight / 2)
-    const now = JSON.stringify(left)
-    if (now !== sent) send('islands', left)
-    sent = now
-  }
   held = true
   const go = () => {
     if (!held) return
@@ -226,6 +219,18 @@ export const glassWhenDrawn = (reader = false) => {
 /** The glass as the page has it this moment, for a change of screen: the timer below may come late. */
 export const glassNow = () => {
   if (isNativeShell() && window.MushafNative?.glass) look()
+}
+
+/**
+ * The reader's title goes before Home comes: left until Home was drawn, it lay over Home's mark. Only BEFORE the tab bar is asked
+ * back (publishChrome): the shell puts the reader's bars away then, and named once more they came back over Home's.
+ */
+export const titleOff = () => {
+  if (!isNativeShell() || !window.MushafNative?.glass || !sent) return
+  const left = (JSON.parse(sent) as Island[]).filter((i) => i.y > innerHeight / 2)
+  const now = JSON.stringify(left)
+  if (now !== sent) send('islands', left)
+  sent = now
 }
 
 /** Takes down the glass that belongs to the page, before the page gives way: it jumped as the next screen's scroll began at 0. */
