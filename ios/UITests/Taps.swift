@@ -12,8 +12,15 @@ final class Taps: XCTestCase {
 
     /// What the owner found on 25 December: saved surahs that could not be removed, the privacy page under the settings' glass,
     /// words picked out by a held finger, the card of a held link, and two fingers that stretched the page and left it so.
+    /// Three tests, so that a picture the simulator does not give in time ends only its own.
     @MainActor
-    func testFound() throws {
+    func testFoundSaved() { found("saved") }
+    @MainActor
+    func testFoundHeld() { found("held") }
+    @MainActor
+    func testFoundPinch() { found("pinch") }
+    @MainActor
+    private func found(_ part: String) {
         continueAfterFailure = true
         let env = ProcessInfo.processInfo.environment
         let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
@@ -31,6 +38,7 @@ final class Taps: XCTestCase {
 
         // The first opening only puts the welcome behind it.
         open("")
+        if part == "saved" {
         // A surah really saved, then removed, twice: the second time it is not the first's leftovers that are seen.
         open("/reciter/juhany-hafs")
         for n in 1...2 {
@@ -69,6 +77,8 @@ final class Taps: XCTestCase {
         picture("found-answer")
         say(came && answer.label.contains("true"), "and Remove removes: \(came ? answer.label : "no answer")")
 
+        }
+        if part == "held" {
         open("/settings")
         let theme = app.webViews.staticTexts["Theme"].firstMatch
         for _ in 0..<6 where !theme.isHittable { app.swipeUp(velocity: 400) }
@@ -91,6 +101,8 @@ final class Taps: XCTestCase {
         Thread.sleep(forTimeInterval: 2)
         say(policy.exists, "and leads to the settings")
 
+        }
+        guard part == "pinch" else { return print("TAP FOUND END \(part)") }
         // Pinched in the middle of the page (FIELD): over the whole screen a finger began on the title's glass, not on the page.
         let watch = "(()=>{const add=(t,c)=>{const d=document.body.appendChild(document.createElement(t));d.style.cssText=c;return d};const f=add('div','position:fixed;top:24%;left:12%;width:76%;height:52%;z-index:99998;pointer-events:none');f.setAttribute('role','img');f.setAttribute('aria-label','FIELD');const d=add('p','position:fixed;top:14%;left:0;z-index:99999;font:9px monospace;pointer-events:none');let n={two:0,move:0,end:0,cancel:0,fly:0};addEventListener('touchstart',e=>{if(e.touches.length===2)n.two++},true);addEventListener('touchmove',e=>{if(e.touches.length===2)n.move++},true);for(const k of ['end','cancel'])addEventListener('touch'+k,()=>n[k]++,true);const a=Element.prototype.animate;Element.prototype.animate=function(f,o){if(o&&o.duration===560)n.fly++;return a.apply(this,arguments)};setInterval(()=>{const r=JSON.parse(localStorage.getItem('mushaf-preview:v2-reader')||'{}');const v=r.view||'page';d.textContent='PINCH '+(v==='page'?v:r.verseSize)+' fly '+n.fly+' two '+n.two+' move '+n.move+' end '+n.end+' cancel '+n.cancel+' picked '+String(getSelection()).length+' scale '+(visualViewport.scale)+' left ['+(document.querySelector('.pg-page')||{style:{}}).style.transform+']'},300)})()"
         for picked in [false, true] {
@@ -111,11 +123,10 @@ final class Taps: XCTestCase {
                 let end = by > 1 ? size == "48" : size == "page"
                 let good = now.contains("left []") && now.contains("scale 1 ") && (end || !still)
                 print("TAP FOUND \(good ? "ok" : picked ? "as before, FAILED" : "FAIL") pinch \(picked ? "picked" : "plain") \(n) by \(by): \(was) -> \(now)")
-                picture("found-pinch-\(picked ? "picked" : "plain")-\(n)")
                 was = now
             }
         }
-        print("TAP FOUND END")
+        print("TAP FOUND END pinch")
     }
 
     /// Out to another app and back, as a reader does all day: the page must still follow the tab bar.
