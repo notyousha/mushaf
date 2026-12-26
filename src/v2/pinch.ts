@@ -34,6 +34,8 @@ const SETTLE = 'cubic-bezier(0.32, 0.72, 0, 1)'
 /** How far, and how slowly, the words drift outwards while the printed page is built. */
 const DRIFT = 0.1
 const DRIFT_MS = 500
+/** Fingers that rest this long are given their size as if they had let go. */
+const LULL_MS = 400
 const middle = (r: DOMRect) => r.top + r.height / 2
 
 /** The size the letters come to rest at when let go at `want`. */
@@ -45,7 +47,7 @@ export function restAt(now: number, want: number) {
 /**
  * Two fingers on the page do what the Text Size bar does: apart for larger ayahs, together for smaller ones and at last the
  * printed page. While the fingers are down the page is only stretched, which costs no layout: setting it anew at each size on
- * the way held the fingers up. It is set once, on letting go, and every word flies from where it stood to its new place. The word
+ * the way held the fingers up. It is set on letting go, or when the fingers rest, and every word flies from where it stood to its new place. The word
  * between the fingers stays there. `begin`: whatever one finger had started is off.
  */
 export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void) {
@@ -65,11 +67,17 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
     /** Where the fingers came down: what the page is stretched from. */
     let hub = { x: 0, y: 0 }
     let landing = 0
+    let lull: ReturnType<typeof setTimeout> | undefined
+    /** The fingers' distance as last seen, and whether the page has come to rest under them. */
+    let gap = 0
+    let resting = false
     const calm = matchMedia('(prefers-reduced-motion: reduce)')
     // Set outright, never through a transition: begun anew at each move of the fingers, on an iPhone saving its battery every other
     // frame showed the size it had begun from, and the page shook.
     const stretch = () => {
       if (!calm.matches) el.style.transform = `scale(${want / sizeOf(readerNow())})`
+      clearTimeout(lull)
+      lull = setTimeout(rest, LULL_MS)
     }
     /** How far the page is stretched at this moment, on its way there. */
     const scaleNow = () => Number(/^matrix\(([\d.]+)/.exec(getComputedStyle(el).transform)?.[1] ?? 1)
@@ -196,24 +204,54 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
         glide.onfinish = still
       } else still()
     }
+    /** The page made ready to be stretched from between the fingers. */
+    const grip = () => {
+      const { x, y } = hub
+      // A page still running from the last flick stops here: it ran on under the zoom, and the printed page came up scrolled out of sight.
+      if (readerNow().view !== 'page') el.style.overflow = 'hidden'
+      const box = el.getBoundingClientRect()
+      if (!calm.matches) Object.assign(el.style, { willChange: 'transform', transition: 'none', transformOrigin: `${x - box.left}px ${y - box.top}px` })
+      // Made smaller, the long page shows where it is cut off: softly.
+      if (!calm.matches && readerNow().view !== 'page') el.style.maskImage = 'linear-gradient(transparent, #000 12%, #000 88%, transparent)'
+    }
+    /** The fingers rest, or iOS never said that they were lifted: the words fly to their places now, and the page is not left stretched. */
+    const rest = () => {
+      if (!from) return
+      word ??= find(hub.x, hub.y)
+      const size = restAt(sizeOf(readerNow()), want)
+      land(sizeOf(readerNow()), size, !calm.matches && 'animate' in el)
+      from = { gap, size }
+      want = size
+      resting = true
+    }
     const move = (e: Event) => {
       const t = (e as TouchEvent).touches
       if (!from || t.length !== 2) return
       if (e.cancelable) e.preventDefault()
+      gap = apart(t)
+      if (resting) {
+        // A finger is never quite still.
+        if (Math.abs(gap / from.gap - 1) < 0.04) return
+        from.gap = gap
+        resting = false
+        glide?.cancel()
+        grip()
+      }
       const was = restAt(sizeOf(readerNow()), want)
-      want = give((from.size * apart(t)) / from.gap)
+      want = give((from.size * gap) / from.gap)
       if (restAt(sizeOf(readerNow()), want) !== was) haptic('selection')
       stretch()
     }
     const drop = () => {
       from = null
+      clearTimeout(lull)
       for (const t of held) for (const k of ['touchmove', 'touchend', 'touchcancel']) t.removeEventListener(k, k === 'touchmove' ? move : end)
       held = []
     }
     const end = () => {
       if (!from) return
       drop()
-      settle()
+      if (!resting) settle()
     }
     const start = (e: TouchEvent) => {
       end()
@@ -226,16 +264,13 @@ export function usePinch(page: RefObject<HTMLElement | null>, begin: () => void)
       still()
       const [a, b] = [e.touches[0], e.touches[1]]
       const [x, y] = [(a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2]
-      from = { gap: apart(e.touches), size: sizeOf(readerNow()) * at }
+      gap = apart(e.touches)
+      resting = false
+      from = { gap, size: sizeOf(readerNow()) * at }
       want = from.size
       word = find(x, y)
       hub = { x, y }
-      // A page still running from the last flick stops here: it ran on under the zoom, and the printed page came up scrolled out of sight.
-      if (readerNow().view !== 'page') el.style.overflow = 'hidden'
-      const box = el.getBoundingClientRect()
-      if (!calm.matches) Object.assign(el.style, { willChange: 'transform', transition: 'none', transformOrigin: `${x - box.left}px ${y - box.top}px` })
-      // Made smaller, the long page shows where it is cut off: softly.
-      if (!calm.matches && readerNow().view !== 'page') el.style.maskImage = 'linear-gradient(transparent, #000 12%, #000 88%, transparent)'
+      grip()
       if (at !== 1) stretch()
       // On what was touched, not on the page: a word taken away by the new size still gets its finger's events.
       held = [...new Set([a.target, b.target])]
