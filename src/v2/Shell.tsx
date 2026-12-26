@@ -493,6 +493,8 @@ function ShellInner() {
         e.pause()
       }
     })
+    // The recording before is gone: until the next says how long it is, a drag on the old one's slider set a wrong place in the new one.
+    el.addEventListener('emptied', () => setPlayTime(0, 0))
     el.addEventListener('loadedmetadata', () => setPlayTime(el.currentTime, el.duration))
     // Follow on to the reciter's next released surah, as the current app does.
     el.addEventListener('ended', () => {
