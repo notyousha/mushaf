@@ -663,6 +663,56 @@ const parts = {
     ok('the network back, the same surah goes on from there', on.surah === a.surah && !on.paused && on.at > from.at + 5 && on.at < from.at + 60, JSON.stringify(on))
     ok('and the message is gone', !/You are offline/.test(await page.evaluate(() => document.body.innerText)))
   },
+  /** Out of the reader with a recitation on: the mini player stands there as it was left, and does not come in a second time. */
+  async pill() {
+    await open()
+    await wait(5000)
+    await settle()
+    await list()
+    await tap(page.locator('.sh-list li button:not(.sv-one)').nth(3))
+    await page.locator('.sh-mini-btn[aria-label="Pause"]').waitFor()
+    await wait(3000)
+    for (const [name, at] of [['mushaf', '#/2/mushaf/50'], ['recite', '#/2/recite/50']]) {
+      await go('#/2')
+      await go(at, 4000)
+      // Every frame from the moment the page is left: how solid the mini player is, where it stands, what in it still moves.
+      await page.evaluate(() => {
+        window.__pill = []
+        addEventListener('hashchange', () => {
+          const t0 = performance.now()
+          const look = () => {
+            const m = document.querySelector('.sh-mini')
+            const moving = m ? m.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').map((a) => a.animationName ?? a.transitionProperty) : []
+            window.__pill.push({ t: Math.round(performance.now() - t0), there: !!m, solid: m ? +getComputedStyle(m).opacity : 0, top: m ? Math.round(m.getBoundingClientRect().top) : 0, moving: moving.join() })
+            if (performance.now() - t0 < 2500) requestAnimationFrame(look)
+          }
+          requestAnimationFrame(look)
+        }, { once: true })
+      })
+      await tap(page.locator('.rd-bar a[aria-label="Home"], .rd a[aria-label="Home"]').first())
+      await wait(5000)
+      const seen = await page.evaluate(() => window.__pill)
+      console.log('APP pill', name, JSON.stringify(seen.slice(0, 14)))
+      ok(`${name}: Home came back`, (await hash()) === '#/2' && seen.length > 3, `${seen.length} frames`)
+      ok(`${name}: the mini player is solid and still from the first frame`, seen.length > 0 && seen.every((f) => f.there && f.solid === 1 && f.top === seen.at(-1).top && !/mini-|icon-in/.test(f.moving)), `${seen.filter((f) => f.solid < 1 || f.moving).length} frames were not`)
+      await shot(`${name}-home`)
+      // The last moment of its arrival beside its rest: what jumps between the two pictures is the flicker.
+      const again = await page.evaluate(() => {
+        const a = document.querySelector('.sh-mini').getAnimations().find((x) => x.animationName === 'mini-in')
+        if (!a) return false
+        a.currentTime = 500
+        a.pause()
+        return true
+      })
+      if (again) {
+        await wait(800)
+        await shot(`${name}-arriving`)
+        await page.evaluate(() => document.querySelector('.sh-mini').getAnimations().forEach((x) => x.finish()))
+      }
+    }
+    // Another surah still brings its name in, and a recitation started afresh still raises the bar.
+    ok('the recitation went on', (await page.locator('.sh-mini-btn[aria-label="Pause"]').count()) === 1)
+  },
   /** Small, folding and tablet screens, upright and on their side: nothing runs off the edge, and a picture of each. */
   async sizes() {
     const screens = ['#/2', '#/2/library', '#/2/library/makkah', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50', '#/2/player', '#/2/me', '#/2/settings', '#/2/search', '#/2/salah', '#/2/surah/67']

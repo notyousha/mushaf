@@ -733,6 +733,13 @@ function ShellInner() {
   // The mini player stays until it has sunk away: what it last showed, for that long.
   const [mini, setMini] = useState(now)
   if (now && docked && mini !== now) setMini(now)
+  // Back from a page or the player it stands as it was left. Coming in again was a flicker: Chrome drops the blur of glass
+  // that is fading, and it snapped back at the end.
+  const wasAway = useRef(false)
+  useLayoutEffect(() => {
+    if (docked && wasAway.current) document.querySelector('.sh-mini')?.getAnimations({ subtree: true }).forEach((a) => a.finish())
+    wasAway.current = !docked
+  }, [docked])
   // Voice following chosen in the welcome comes down behind the app, whichever screen is open.
   useEffect(() => (welcome ? undefined : fetchWantedVoice()), [welcome])
   // Nor does the bar stand over the opening.
