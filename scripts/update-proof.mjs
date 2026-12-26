@@ -89,6 +89,10 @@ try {
   await page.getByText('See all').first().click()
   await page.waitForTimeout(2500)
   await page.screenshot({ path: 'update-shots/2-november-list.png' })
+  // The reciter's face opens the list of surahs.
+  await page.getByRole('button', { name: /Dosari/ }).first().click()
+  await page.waitForTimeout(2500)
+  await page.screenshot({ path: 'update-shots/2-november-surahs.png' })
   const row = page.locator('li', { has: page.locator('button.mini') }).filter({ hasText: /Ikhl/i }).first()
   await row.scrollIntoViewIfNeeded()
   await row.locator('button.mini').click()
