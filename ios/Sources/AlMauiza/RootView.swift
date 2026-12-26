@@ -64,8 +64,7 @@ private struct Unreachable: View {
     }
 }
 
-/// Apple's own tab bar controller: its lens slides and can be dragged from tab to tab, and scrolled down the bar draws in to
-/// one button with the recitation beside it. Every tab shows the one web view, which goes to whichever is chosen.
+/// Apple's own tab bar controller: its lens slides and can be dragged from tab to tab. Every tab shows the one web view, which goes to whichever is chosen.
 private struct Tabs: UIViewControllerRepresentable {
     @ObservedObject var model: WebModel
 
@@ -90,6 +89,9 @@ private struct Tabs: UIViewControllerRepresentable {
         tabs.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak coordinator] (tabs: UITabBarController, _: UITraitCollection) in
             coordinator?.show(in: tabs)
         }
+        for holder in tabs.viewControllers ?? [] {
+            (holder as? WebHolder)?.laid = { [weak coordinator, weak tabs] in tabs.map { coordinator?.follow($0) } }
+        }
         // An iPhone Duo opened or closed: which ways it may be held is asked again (Turning).
         tabs.registerForTraitChanges([UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]) { (tabs: UITabBarController, _: UITraitCollection) in
             tabs.setNeedsUpdateOfSupportedInterfaceOrientations()
@@ -106,7 +108,6 @@ private struct Tabs: UIViewControllerRepresentable {
         }
         let n = AppTab.allCases.firstIndex(of: model.selection) ?? 0
         if tabs.selectedIndex != n { tabs.selectedIndex = n }
-        model.islands.nowWords = { [weak tabs, weak c = context.coordinator] in c?.words(dark: tabs?.traitCollection.userInterfaceStyle == .dark) }
         context.coordinator.show(in: tabs)
     }
 
@@ -115,9 +116,6 @@ private struct Tabs: UIViewControllerRepresentable {
         private let model: WebModel
         private var bar: UIHostingController<NowPlayingBar>?
 
-        /// The reader's play button is on its way back to being the bar, which waits for it.
-        private var landing = false
-
         init(_ model: WebModel) { self.model = model }
 
         func tabBarController(_ tabs: UITabBarController, shouldSelect holder: UIViewController) -> Bool {
@@ -125,10 +123,19 @@ private struct Tabs: UIViewControllerRepresentable {
             return true
         }
 
-        /// The bar's words again, for the glass that stands in for it (IslandLayer).
-        func words(dark: Bool) -> UIView? {
+        /// What is playing, as it stands on the bar (IslandLayer).
+        private func words(dark: Bool) -> UIView? {
             guard let now = model.now else { return nil }
-            return UIHostingConfiguration { NowPlayingBar(now: now, model: model, dark: dark) }.margins(.all, 0).makeContentView()
+            let shown = NowPlayingBar(now: now, model: model, dark: dark)
+            if let bar {
+                bar.rootView = shown
+            } else {
+                bar = UIHostingController(rootView: shown)
+                bar?.view.backgroundColor = .clear
+                // At the foot of the screen it would keep clear of the home line, inside its own bar.
+                bar?.safeAreaRegions = []
+            }
+            return bar?.view
         }
 
         /// Every tab is the same web view: a cross-fade between them would only dim it.
@@ -138,60 +145,16 @@ private struct Tabs: UIViewControllerRepresentable {
 
         func show(in tabs: UITabBarController) {
             let hidden = model.chromeHidden || model.covered
-            // The reader's play button grows out of the bar where it last stood (IslandLayer).
-            let leaving = hidden && !tabs.isTabBarHidden
-            if leaving, let v = bar?.view, v.window != nil { model.nowFrame = v.convert(v.bounds, to: nil) }
-            // Into the reader the bar becomes its play button. The player and the rest let it go as Apple does.
-            let becomes = leaving && model.chromeHidden && model.now != nil && tabs.bottomAccessory != nil && (model.selection == .mushaf || model.selection == .recite)
-            if becomes { model.islands.holdNow() }
-            if let now = model.now, !model.chromeHidden {
-                let shown = NowPlayingBar(now: now, model: model, dark: tabs.traitCollection.userInterfaceStyle == .dark)
-                if let bar {
-                    bar.rootView = shown
-                } else {
-                    bar = UIHostingController(rootView: shown)
-                    bar?.view.backgroundColor = .clear
-                }
-                if tabs.bottomAccessory == nil, !landing, let v = bar?.view {
-                    if model.islands.hasPlay, model.nowFrame != nil {
-                        landing = true
-                        let put: @MainActor @Sendable () -> Void = { [weak self, weak tabs] in
-                            guard let self, let tabs, self.landing else { return }
-                            self.landing = false
-                            guard self.model.now != nil, !self.model.chromeHidden, tabs.bottomAccessory == nil, let v = self.bar?.view else { return }
-                            tabs.setBottomAccessory(UITabAccessory(contentView: v), animated: false)
-                            tabs.view.layoutIfNeeded()
-                            // Its glass and the button's that covers it (IslandLayer.leave) were dark one on the other, and a fade between
-                            // them blurred the names: it is shown in the very frame that one goes.
-                            var box: UIView = v
-                            while let up = box.superview, up !== tabs.view, !tabs.tabBar.isDescendant(of: up) { box = up }
-                            box.alpha = 0
-                            self.model.islands.uncovered = { [weak box] in box?.alpha = 1 }
-                            // Nothing covered it after all.
-                            Task { [weak box] in
-                                try? await Task.sleep(for: .seconds(0.6))
-                                box?.alpha = 1
-                            }
-                            tabs.tabBarMinimizeBehavior = .onScrollDown
-                        }
-                        model.islands.landed = put
-                        // Should the button go some other way, the bar still comes.
-                        Task {
-                            try? await Task.sleep(for: .seconds(1))
-                            put()
-                        }
-                    } else {
-                        tabs.setBottomAccessory(UITabAccessory(contentView: v), animated: true)
-                    }
-                }
-            } else {
-                landing = false
-                if tabs.bottomAccessory != nil { tabs.setBottomAccessory(nil, animated: !becomes) }
+            let words = self.words(dark: tabs.traitCollection.userInterfaceStyle == .dark)
+            model.islands.nowWords = { words }
+            if hidden || words == nil {
+                // Into the reader the bar becomes its play button. The player and the rest let it go.
+                model.islands.hideNow(becomes: words != nil && model.chromeHidden && (model.selection == .mushaf || model.selection == .recite))
             }
-            // The bar draws in to one button only when there is a recitation to show beside it.
-            let draws: UITabBarController.MinimizeBehavior = tabs.bottomAccessory == nil ? .never : .onScrollDown
-            if tabs.tabBarMinimizeBehavior != draws { tabs.tabBarMinimizeBehavior = draws }
-            guard tabs.isTabBarHidden != hidden else { return }
+            guard tabs.isTabBarHidden != hidden else {
+                if !hidden, words != nil { stand(in: tabs, rising: false) }
+                return
+            }
             tabs.tabBar.layer.removeAllAnimations()
             tabs.tabBar.transform = .identity
             tabs.tabBar.alpha = 1
@@ -210,11 +173,17 @@ private struct Tabs: UIViewControllerRepresentable {
                 }
             } else {
                 model.islands.dropBar()
-                guard let from = model.islands.footAt else { return tabs.setTabBarHidden(false, animated: true) }
-                model.islands.giveWay()
+                guard let from = model.islands.footAt else {
+                    tabs.setTabBarHidden(false, animated: true)
+                    if words != nil { stand(in: tabs, rising: true) }
+                    return
+                }
                 // The bar itself grows out of the place of the reader's.
                 tabs.setTabBarHidden(false, animated: false)
                 tabs.view.layoutIfNeeded()
+                if let at = pill(tabs.tabBar) { model.nowFrame = above(at, in: tabs.view) }
+                model.islands.giveWay()
+                if words != nil { stand(in: tabs, rising: false) }
                 let bar = tabs.tabBar
                 guard let at = pill(bar) else { return }
                 let k = min(1, from.width / at.width)
@@ -224,6 +193,31 @@ private struct Tabs: UIViewControllerRepresentable {
                 UIView.animate(springDuration: 0.36, bounce: 0, options: .allowUserInteraction) { bar.transform = .identity }
                 UIView.animate(withDuration: 0.16, delay: 0.04, options: .allowUserInteraction) { bar.alpha = 1 }
             }
+        }
+
+        /// The now-playing bar, over the tabs.
+        private func stand(in tabs: UITabBarController, rising: Bool) {
+            follow(tabs)
+            model.islands.showNow(rising: rising)
+            #if DEBUG
+            if let at = pill(tabs.tabBar) { model.islands.tellNow(above: at) }
+            #endif
+        }
+
+        /// Turned, opened or folded, the phone has its tabs elsewhere.
+        func follow(_ tabs: UITabBarController) {
+            guard !tabs.isTabBarHidden, tabs.tabBar.transform.isIdentity, let at = pill(tabs.tabBar) else { return }
+            model.nowFrame = above(at, in: tabs.view)
+            model.islands.moveNow()
+        }
+
+        /// Its place: as wide as the tabs and just above them, where Apple puts its own. Where the tabs do not lie along the
+        /// foot it lies there alone.
+        private func above(_ at: CGRect, in view: UIView) -> CGRect {
+            let all = view.convert(view.bounds, to: nil)
+            let along = at.width > at.height && at.midY > all.midY && at.maxY <= all.maxY
+            let width = min(max(along ? at.width : 0, 340), all.width - 42)
+            return CGRect(x: (along ? at.midX : all.midX) - width / 2, y: (along ? at.minY : all.maxY - view.safeAreaInsets.bottom) - 56, width: width, height: 48)
         }
 
         /// Where the bar's glass stands in the window: the bar itself is as wide as the screen.
@@ -251,6 +245,7 @@ private final class AtOnce: NSObject, UIViewControllerAnimatedTransitioning {
 /// One tab. It takes the shared web view when it is shown.
 private final class WebHolder: UIViewController {
     let place: AppTab
+    var laid: () -> Void = {}
     private let web: WKWebView
 
     init(web: WKWebView, tab: AppTab) {
@@ -262,6 +257,11 @@ private final class WebHolder: UIViewController {
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        laid()
+    }
 
     /// Not in viewWillAppear, where this tab is not yet in the window and the web view would leave it for a moment.
     override func viewIsAppearing(_ animated: Bool) {
@@ -278,8 +278,6 @@ private struct NowPlayingBar: View {
     let model: WebModel
     /// The app's own look. Left to itself the writing goes white over a dark picture, on glass that stays pale.
     let dark: Bool
-    /// Beside the drawn-in tab bar there is room for one button only.
-    @State private var narrow = false
 
     var body: some View {
         HStack(spacing: 4) {
@@ -299,12 +297,10 @@ private struct NowPlayingBar: View {
                     .frame(width: 40, height: 44)
             }
             .accessibilityLabel(model.arabic ? (now.playing ? "إيقاف مؤقت" : "تشغيل") : now.playing ? "Pause" : "Play")
-            if !narrow {
-                Button { model.tell("next") } label: {
-                    Image(systemName: "forward.fill").frame(width: 40, height: 44)
-                }
-                .accessibilityLabel(model.arabic ? "السورة التالية" : "Next surah")
+            Button { model.tell("next") } label: {
+                Image(systemName: "forward.fill").frame(width: 40, height: 44)
             }
+            .accessibilityLabel(model.arabic ? "السورة التالية" : "Next surah")
         }
         .font(.system(size: 18))
         .buttonStyle(.plain)
@@ -312,7 +308,6 @@ private struct NowPlayingBar: View {
         .padding(.leading, 18)
         .padding(.trailing, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onGeometryChange(for: Bool.self) { $0.size.width < 280 } action: { narrow = $0 }
     }
 }
 

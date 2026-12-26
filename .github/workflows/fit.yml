@@ -74,6 +74,8 @@ jobs:
         run: npx vite build --minify false
       - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
       - run: node scripts/turned.mjs
+      - if: always()
+        run: node scripts/pinched.mjs
   # Does Home's switch stand still once the app is open? (scripts/stand.mjs)
   stand:
     runs-on: ubuntu-24.04

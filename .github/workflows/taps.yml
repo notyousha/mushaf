@@ -16,6 +16,9 @@ on:
       link:
         description: Only a link out to Safari and back
         type: boolean
+      found:
+        description: Only what the owner found by hand on 25 December
+        type: boolean
       live:
         description: Only out of the Live page, with what the app was doing if its page stands still
         type: boolean
@@ -24,7 +27,7 @@ on:
     paths: ['.github/workflows/taps.yml', 'ios/UITests/**']
 
 concurrency:
-  group: taps-${{ inputs.device || 'push' }}-${{ inputs.link }}-${{ inputs.pad }}-${{ inputs.live }}-${{ inputs.mac }}
+  group: taps-${{ inputs.device || 'push' }}-${{ inputs.link }}-${{ inputs.pad }}-${{ inputs.live }}-${{ inputs.found }}-${{ inputs.mac }}
   cancel-in-progress: false
 
 jobs:
@@ -78,6 +81,32 @@ jobs:
           xcrun simctl install "$U" Products/Debug-iphonesimulator/AlMauiza.app
           xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testLink 2>&1 | tee sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
           grep -qE "^TAP (ALIVE|FROZEN) link" sim/xcode.txt
+  # What the owner found by hand on 25 December (testFound)
+  found:
+    if: inputs.found
+    needs: [web, app]
+    runs-on: ${{ inputs.mac || 'macos-15' }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'taps-{web,app}', merge-multiple: true }
+      - name: By finger
+        env:
+          TEST_RUNNER_PAST: "for (const k of ['v2-welcome','v2-hifz-beta-seen']) localStorage.setItem('mushaf-preview:'+k,'1')"
+          TEST_RUNNER_OUT: ${{ github.workspace }}/sim
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          tar xf dist.tar && tar xf products.tar && mkdir -p site sim && mv dist site/mushaf-preview && touch sim/log.txt
+          python3 scripts/iphone/serve.py &
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" Products/Debug-iphonesimulator/AlMauiza.app
+          xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testFound 2>&1 | tee sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
+          grep -q "^TAP FOUND END" sim/xcode.txt && ! grep "^TAP FOUND FAIL" sim/xcode.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: found, path: sim/, retention-days: 7 }
   pad:
     if: inputs.pad
     needs: [web, app]
@@ -109,7 +138,7 @@ jobs:
         if: always()
         with: { name: 'pad-${{ strategy.job-index }}', path: sim/, retention-days: 7 }
   taps:
-    if: ${{ !inputs.link && !inputs.pad }}
+    if: ${{ !inputs.link && !inputs.pad && !inputs.found }}
     needs: [web, app]
     runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 80

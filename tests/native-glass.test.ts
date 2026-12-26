@@ -12,6 +12,13 @@ it("reads a control's words as the shell draws them", () => {
   expect(pieceOf(b)).toMatchObject({ title: 'Read', on: false, off: true, label: 'Read' })
 })
 
+it('leaves a switch among the settings to the web, so it is never exchanged on screen', () => {
+  document.body.innerHTML = '<div class="sh-seg2" data-glass-host=""><button>Light</button><button>Dark</button></div>'
+  const el = document.querySelector<HTMLElement>('.sh-seg2')!
+  el.getBoundingClientRect = () => ({ left: 20, top: 300, bottom: 348, right: 370, width: 350, height: 48, x: 20, y: 300 }) as DOMRect
+  expect(islandOf(el)).toBeNull()
+})
+
 it("keeps Home's bars away while the welcome is open", () => {
   document.body.innerHTML = '<div class="h-actions"><button>Search</button></div><div class="hi"></div>'
   expect(islandOf(document.querySelector<HTMLElement>('.h-actions')!)).toBe('away')

@@ -1,7 +1,7 @@
 import { lsPut } from '../../storage/ns'
 import { SizeRange } from '../GlassRange'
 import { useState } from 'react'
-import { haptic, hapticsOn, setHaptics } from '../../native/shell'
+import { haptic, hapticsOn, isNativeShell, setHaptics } from '../../native/shell'
 import type { Reciter } from '../../catalog/types'
 import { TRANSLATIONS } from '../../mushaf/translations'
 import { GLASSES, setGlassHue, useGlassHue } from '../accent'
@@ -139,7 +139,8 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
             ))}
           </div>
         </div>
-        <Seg label={t('Glass')} value={mode === 'auto' ? 'auto' : 'C'} options={[['auto', t('Automatic')], ['C', t('Solid')]] as const} onPick={(m) => setMode(m)} />
+        {/* In the iPhone app the glass is Apple's, and so is the choice: Settings, Accessibility, Reduce Transparency. */}
+        {!isNativeShell() && <Seg label={t('Glass')} value={mode === 'auto' ? 'auto' : 'C'} options={[['auto', t('Automatic')], ['C', t('Solid')]] as const} onPick={(m) => setMode(m)} />}
       </Group>
 
       <Group title={t('On Home')}>

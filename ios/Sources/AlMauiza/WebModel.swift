@@ -1,3 +1,4 @@
+import SafariServices
 import SwiftUI
 import WebKit
 
@@ -66,7 +67,7 @@ final class WebModel: NSObject, ObservableObject {
         let leave = """
         addEventListener('click', (e) => {
           const a = e.target.closest && e.target.closest('a[href]')
-          if (!a || (a.protocol !== 'mailto:' && (!/^https?:$/.test(a.protocol) || a.host === location.host))) return
+          if (!a || (a.protocol !== 'mailto:' && (!/^https?:$/.test(a.protocol) || (a.host === location.host && (!a.pathname.endsWith('.html') || a.pathname === location.pathname))))) return
           e.preventDefault()
           webkit.messageHandlers.mushaf.postMessage(JSON.stringify({ kind: 'leave', payload: a.href }))
         }, true)
@@ -101,9 +102,12 @@ final class WebModel: NSObject, ObservableObject {
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = false
+        // Held, a link showed a card with the web address.
+        webView.allowsLinkPreview = false
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         // The page stops at its ends: pulled past them it showed white behind.
         webView.scrollView.bounces = false
+        webView.scrollView.delegate = self
         webView.scrollView.showsVerticalScrollIndicator = false
         webView.isOpaque = false
         // An iPad turned on its side shows this until the page is drawn there, and it was white (shell.css, html).
@@ -182,7 +186,13 @@ extension WebModel: WKScriptMessageHandler {
         switch kind {
         case "leave":
             if let link = obj["payload"] as? String, let url = URL(string: link), ["https", "http", "mailto"].contains(url.scheme) {
-                UIApplication.shared.open(url)
+                // A page of our own beside the app, such as the privacy policy: opened in the app's place, it lay under the
+                // glass of the screen before, and had no way back.
+                if url.host != nil, url.host == webView.url?.host {
+                    front?.present(SFSafariViewController(url: url), animated: true)
+                } else {
+                    UIApplication.shared.open(url)
+                }
             }
         case "tab":
             if let name = obj["payload"] as? String, let tab = AppTab(rawValue: name) {
@@ -290,7 +300,36 @@ extension WebModel: WKNavigationDelegate {
     }
 }
 
+extension WebModel: UIScrollViewDelegate {
+    /// Two fingers set the size of the words, which the page does itself. The system's zoom took them now and then, and the
+    /// whole screen was enlarged with its words as they were.
+    func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) {
+        scrollView.pinchGestureRecognizer?.isEnabled = false
+    }
+
+    func scrollViewDidZoom(_ scrollView: UIScrollView) {
+        if scrollView.zoomScale != 1, scrollView.minimumZoomScale <= 1 { scrollView.setZoomScale(1, animated: false) }
+    }
+}
+
 extension WebModel: WKUIDelegate {
+    /// Whatever is on top, to put a question or a page over.
+    private var front: UIViewController? {
+        var top = webView.window?.rootViewController
+        while let next = top?.presentedViewController, !next.isBeingDismissed { top = next }
+        return top
+    }
+
+    /// The page's own questions. Without this WebKit answers no to each: nothing saved could be removed.
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor @Sendable (Bool) -> Void) {
+        guard let front else { return completionHandler(false) }
+        let ask = UIAlertController(title: message, message: nil, preferredStyle: .alert)
+        ask.addAction(UIAlertAction(title: arabic ? "إلغاء" : "Cancel", style: .cancel) { _ in completionHandler(false) })
+        // Every question the app asks is whether to remove something.
+        ask.addAction(UIAlertAction(title: arabic ? "إزالة" : "Remove", style: .destructive) { _ in completionHandler(true) })
+        front.present(ask, animated: true)
+    }
+
     /// Grant the microphone to Recite without a second system prompt beyond the
     /// one the OS shows once. Info.plist must carry NSMicrophoneUsageDescription.
     func webView(

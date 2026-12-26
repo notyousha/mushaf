@@ -68,37 +68,99 @@ final class IslandLayer {
     var nowFrame: () -> CGRect? = { nil }
     /// Whether the now-playing bar is on its way back, so a leaving play button may grow into it.
     var nowReturns: () -> Bool = { false }
-    /// The now-playing bar's own words, for the glass that stands in for it while it changes shape.
+    /// The now-playing bar's own words and buttons. There is one of them: it goes to whichever glass is the bar.
     var nowWords: () -> UIView? = { nil }
-    /// The play button has reached the bar's place: the bar itself may be put there, unseen beneath it.
-    var landed: @MainActor () -> Void = {}
-    /// The button that covered the bar goes in this frame: the bar is to be seen.
-    var uncovered: @MainActor () -> Void = {}
-    /// The bar, held where it was from the moment the tab bar goes until the reader's play button takes over from it.
+    /// The now-playing bar. It was Apple's accessory to the tab bar, taken off and put on again at each visit to the reader:
+    /// it came back grey, and beside a full tab bar it lay down across the tabs (owner, 25 December). Now the reader's play
+    /// button becomes it and it becomes the button, one piece of glass all the way.
+    private var nowBar: UIVisualEffectView?
+    /// The play button on its way back to being the bar.
+    private var growing: UIVisualEffectView?
+    /// The bar as it was when the tab bar went, until the reader's play button takes over from it.
     private var standIn: UIVisualEffectView?
-    var hasPlay: Bool { !still && drawn.values.contains { $0.island.play == true } }
+    private var hasPlay: Bool { !still && drawn.values.contains { $0.island.play == true } }
 
-    /// Without this the bar melted away grey, and an empty one came up in its place a moment later.
-    func holdNow() {
-        guard !still, standIn == nil, !hasPlay, let at = nowFrame() else { return }
-        let g = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+    /// The bar is to be there. `rising`: the tab bar is coming up from the foot, and it comes with it.
+    func showNow(rising: Bool, waited: Bool = false) {
+        guard let at = nowFrame() else { return }
+        guard nowBar == nil else { return moveNow() }
+        guard growing == nil else { return }
+        if hasPlay, !waited {
+            // The play button is about to become it. Should it go some other way, the bar still comes.
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, self.nowReturns() else { return }
+                self.showNow(rising: false, waited: true)
+            }
+            return
+        }
+        let effect = UIGlassEffect(style: .regular)
+        effect.isInteractive = true
+        let g = UIVisualEffectView(effect: effect)
         g.cornerConfiguration = .capsule()
         g.frame = at
-        g.isUserInteractionEnabled = false
-        addWords(to: g, size: at.size, alpha: 1)
+        nowBar = g
         overlay.addSubview(g)
+        addWords(to: g, size: at.size, alpha: 1)
+        guard !still else { return }
+        if rising, let h = overlay.window?.bounds.height {
+            g.transform = .init(translationX: 0, y: h - at.minY + 20)
+            UIView.animate(springDuration: 0.4, bounce: 0, options: .allowUserInteraction) { g.transform = .identity }
+        } else {
+            g.effect = nil
+            g.contentView.alpha = 0
+            UIView.animate(withDuration: 0.25, delay: 0, options: .allowUserInteraction) {
+                g.effect = effect
+                g.contentView.alpha = 1
+            }
+        }
+    }
+
+    /// To where the tab bar has moved.
+    func moveNow() {
+        guard let g = nowBar, let at = nowFrame(), g.bounds.size != at.size || g.center != CGPoint(x: at.midX, y: at.midY) else { return }
+        g.bounds.size = at.size
+        g.center = CGPoint(x: at.midX, y: at.midY)
+    }
+
+    /// The bar goes: in to the reader's play button (`becomes`), or down with the tab bar.
+    func hideNow(becomes: Bool) {
+        if let g = growing {
+            growing = nil
+            melt(g)
+        }
+        guard let g = nowBar else { return }
+        nowBar = nil
+        g.isUserInteractionEnabled = false
+        guard becomes, !still, !hasPlay else {
+            guard !still, let h = overlay.window?.bounds.height else { return g.removeFromSuperview() }
+            UIView.animate(springDuration: 0.3, bounce: 0) { g.transform = .init(translationX: 0, y: h - g.frame.minY + 20) } completion: { _ in g.removeFromSuperview() }
+            return
+        }
+        standIn?.removeFromSuperview()
         standIn = g
         // No play button came after all.
         Task { [weak self, weak g] in
             try? await Task.sleep(for: .seconds(2.5))
             guard let self, let g, self.standIn === g else { return }
             self.standIn = nil
-            UIView.animate(withDuration: 0.2) {
-                g.effect = nil
-                g.contentView.alpha = 0
-            } completion: { _ in g.removeFromSuperview() }
+            self.melt(g)
         }
     }
+
+    #if DEBUG
+    /// How far the now-playing bar stands above the tabs (scripts/iphone/moves.js).
+    func tellNow(above tabs: CGRect) {
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1.6))
+            guard let self, self.nowReturns(), self.nowFrame() != nil else { return }
+            let gap = self.nowBar.map { tabs.minY - $0.frame.maxY } ?? -999
+            let words = self.nowBar?.contentView.subviews.map { $0.layer.presentation()?.opacity ?? -1 } ?? []
+            print("SAY now", gap > 4 && gap < 20 && words == [1] ? "ok" : "FAIL", "the bar stands above the tabs by", gap, "its words", words)
+            fflush(stdout)
+        }
+    }
+    #endif
 
     /// The tab bar's own glass, held where it was until the reader's bar takes over from it.
     private var barStandIn: UIVisualEffectView?
@@ -210,10 +272,11 @@ final class IslandLayer {
     @discardableResult
     private func addWords(to g: UIVisualEffectView, size: CGSize, alpha: CGFloat) -> UIView? {
         guard let words = nowWords() else { return nil }
+        words.layer.removeAllAnimations()
         words.frame = CGRect(origin: .zero, size: size)
         words.backgroundColor = .clear
         words.alpha = alpha
-        words.isUserInteractionEnabled = false
+        words.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         g.contentView.clipsToBounds = true
         g.contentView.addSubview(words)
         return words
@@ -338,7 +401,10 @@ final class IslandLayer {
             for x in icons { x.alpha = 0 }
             let words = addWords(to: g, size: from.size, alpha: 1)
             UIView.animate(springDuration: 0.5, bounce: 0.12) { place(g, i) }
-            UIView.animate(withDuration: 0.16) { words?.alpha = 0 } completion: { _ in words?.removeFromSuperview() }
+            UIView.animate(withDuration: 0.16) { words?.alpha = 0 } completion: { [weak g] _ in
+                // They may be on the bar again by now.
+                if let g, words?.superview === g.contentView, self.growing !== g { words?.removeFromSuperview() }
+            }
             UIView.animate(withDuration: 0.2, delay: 0.2) { for x in icons { x.alpha = 1 } }
             return
         }
@@ -381,21 +447,26 @@ final class IslandLayer {
     private func leave(_ v: UIView, _ i: Island) {
         v.isUserInteractionEnabled = false
         if i.play == true, !still, nowReturns(), let to = nowFrame(), let g = v as? UIVisualEffectView {
-            let icons = g.contentView.subviews
-            let words = addWords(to: g, size: to.size, alpha: 0)
+            let icons = g.contentView.subviews.filter { $0 !== nowWords() }
+            growing = g
+            overlay.bringSubviewToFront(g)
+            let words = addWords(to: g, size: g.bounds.size, alpha: 0)
             UIView.animate(withDuration: 0.14) { for x in icons { x.alpha = 0 } }
             UIView.animate(withDuration: 0.2, delay: 0.16) { words?.alpha = 1 }
             UIView.animate(springDuration: 0.4, bounce: 0) {
+                // The app's own look from here on, whatever the paper's was.
+                g.overrideUserInterfaceStyle = .unspecified
+                g.contentView.alpha = 1
                 g.bounds.size = to.size
                 g.center = CGPoint(x: to.midX, y: to.midY)
             } completion: { [weak self] _ in
-                self?.landed()
-                // The bar's own glass comes up grey for a moment: this one has its place until it is clear.
-                Task { [weak self] in
-                    try? await Task.sleep(for: .seconds(0.35))
-                    self?.uncovered()
-                    g.removeFromSuperview()
-                }
+                guard let self, self.growing === g else { return }
+                self.growing = nil
+                for x in icons { x.removeFromSuperview() }
+                // A recitation that ended on the way leaves no bar.
+                guard self.nowReturns(), self.nowFrame() != nil else { return self.melt(g) }
+                self.nowBar = g
+                g.isUserInteractionEnabled = true
             }
             return
         }

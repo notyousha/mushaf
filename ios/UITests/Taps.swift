@@ -10,6 +10,74 @@ final class Taps: XCTestCase {
         var name: String { "\(label.isEmpty ? "(no name)" : label.prefix(60).replacingOccurrences(of: "\n", with: " ")) @\(x),\(y) \(w)x\(h)" }
     }
 
+    /// What the owner found on 25 December: saved surahs that could not be removed, the privacy page under the settings' glass,
+    /// words picked out by a held finger, the card of a held link, and two fingers that stretched the page and left it so.
+    @MainActor
+    func testFound() throws {
+        continueAfterFailure = true
+        let env = ProcessInfo.processInfo.environment
+        let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
+        let app = XCUIApplication()
+        func picture(_ name: String) {
+            try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.5)?.write(to: out.appendingPathComponent(name + ".jpg"))
+        }
+        func open(_ route: String, _ js: String = "") {
+            app.terminate()
+            app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": (env["PAST"] ?? "") + ";" + js]
+            app.launch()
+            Thread.sleep(forTimeInterval: 14)
+        }
+        func say(_ good: Bool, _ what: String) { print("TAP FOUND \(good ? "ok" : "FAIL") \(what)") }
+
+        // The first opening only puts the welcome behind it.
+        open("")
+        open("/settings", "setTimeout(()=>{const p=document.body.appendChild(document.createElement('p'));p.style.cssText='position:fixed;top:30%;z-index:9999';p.textContent='ANSWER '+confirm('Remove this surah?')},9000)")
+        let remove = app.alerts.buttons["Remove"]
+        say(remove.waitForExistence(timeout: 10), "the app asks before removing")
+        picture("found-remove")
+        if remove.exists { remove.tap() }
+        say(app.webViews.staticTexts["ANSWER true"].waitForExistence(timeout: 5), "and Remove removes")
+
+        open("/settings")
+        let theme = app.webViews.staticTexts["Theme"].firstMatch
+        for _ in 0..<6 where !theme.isHittable { app.swipeUp(velocity: 400) }
+        picture("found-settings")
+        if theme.exists { theme.press(forDuration: 1.6) }
+        picture("found-held")
+        say(!app.menuItems["Copy"].exists && !app.buttons["Copy"].exists, "a held word is not picked out")
+        let policy = app.webViews.links.matching(NSPredicate(format: "label CONTAINS[c] 'privacy'")).firstMatch
+        for _ in 0..<14 where !policy.isHittable { app.swipeUp(velocity: 900) }
+        policy.press(forDuration: 1.6)
+        Thread.sleep(forTimeInterval: 1)
+        picture("found-link-held")
+        let done = app.buttons["Done"].exists ? app.buttons["Done"] : app.buttons["Close"]
+        if !done.exists { policy.tap() }
+        Thread.sleep(forTimeInterval: 5)
+        picture("found-privacy")
+        let shut = app.buttons["Done"].exists ? app.buttons["Done"] : app.buttons["Close"]
+        say(shut.exists, "the privacy page has a way back")
+        if shut.exists { shut.tap() }
+        Thread.sleep(forTimeInterval: 2)
+        say(policy.exists, "and leads to the settings")
+
+        let watch = "(()=>{const d=document.body.appendChild(document.createElement('p'));d.style.cssText='position:fixed;top:12%;left:0;z-index:99999;font:9px monospace';let n={start:0,end:0,cancel:0,fly:0};for(const k of ['start','end','cancel'])addEventListener('touch'+k,()=>n[k]++,true);const a=Element.prototype.animate;Element.prototype.animate=function(f,o){if(o&&o.duration===560)n.fly++;return a.apply(this,arguments)};setInterval(()=>{const r=JSON.parse(localStorage.getItem('mushaf-preview:v2-reader')||'{}');d.textContent='PINCH '+(r.view||'page')+' '+(r.verseSize||0)+' fly '+n.fly+' start '+n.start+' end '+n.end+' cancel '+n.cancel+' left ['+(document.querySelector('.pg-page')||{style:{}}).style.transform+']'},300)})()"
+        open("/mushaf/50", watch)
+        let web = app.webViews.firstMatch
+        func state() -> String { app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'PINCH'")).firstMatch.label }
+        var was = state()
+        for (n, (by, speed, scrolled)) in [(1.6, 1.6, false), (1.5, 1.5, true), (0.6, -1.4, true), (1.7, 3.0, true), (0.3, -3.0, true), (1.4, 1.0, false), (0.4, -1.0, false)].enumerated() {
+            // From a page still running, as a thumb and a finger come down on it.
+            if scrolled { web.swipeUp(velocity: .fast) }
+            web.pinch(withScale: by, velocity: speed)
+            Thread.sleep(forTimeInterval: 2.5)
+            let now = state()
+            say(now.contains("left []") && now.components(separatedBy: " start ").first != was.components(separatedBy: " start ").first, "pinch \(n) by \(by): \(was) -> \(now)")
+            picture("found-pinch-\(n)")
+            was = now
+        }
+        print("TAP FOUND END")
+    }
+
     /// Out to another app and back, as a reader does all day: the page must still follow the tab bar.
     @MainActor
     func testAway() throws {
