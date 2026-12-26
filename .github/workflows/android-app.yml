@@ -60,13 +60,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [back, hold, saves, screens, sound, upgrade]
         # 35 brings Chrome 124, 36 brings 133. Back closing a panel needs 126.
-        api: [35, 36]
-        exclude:
-          - { part: back, api: 35 }
-          - { part: screens, api: 36 }
-          - { part: upgrade, api: 36 }
+        include:
+          - { part: hold, api: 35, gpu: swiftshader_indirect }
+          - { part: saves, api: 35, gpu: swiftshader_indirect }
+          - { part: sound, api: 35, gpu: swiftshader_indirect }
+          - { part: screens, api: 35, gpu: swiftshader_indirect }
+          - { part: upgrade, api: 35, gpu: swiftshader_indirect }
+          - { part: back, api: 36, gpu: swangle_indirect }
+          - { part: back, api: 36, gpu: swiftshader_indirect, build: '13823996' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -90,7 +92,8 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           cores: 4
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -feature -Vulkan
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
+          emulator-build: ${{ matrix.build }}
           script: node scripts/android-app.mjs
         env:
           PART: ${{ matrix.part }}
@@ -98,6 +101,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: app-${{ matrix.part }}-${{ matrix.api }}
+          name: app-${{ matrix.part }}-${{ matrix.api }}-${{ strategy.job-index }}
           path: phone/
           retention-days: 14

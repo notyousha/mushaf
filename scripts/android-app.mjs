@@ -104,15 +104,32 @@ async function take() {
   page.on('pageerror', (e) => errs.push(`${page.url().split('#')[1]}: ${String(e).split('\n')[0].slice(0, 200)}`))
   await page.waitForLoadState('domcontentloaded')
 }
-/** Where the page lies on the glass, in the phone's own pixels. */
-const dump = () => sh('uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml')
+/** Where the page lies on the glass, in the phone's own pixels: one touch, kept from the page, says where it landed. */
 let lie = null
 const lies = async () => {
   if (lie) return lie
-  const b = /class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/.exec(dump())
-  if (!b) throw new Error('the page is not on the screen')
-  return (lie = { x0: Number(b[1]), y0: Number(b[2]), dpr: await page.evaluate(() => devicePixelRatio) })
+  const landed = page.evaluate(
+    () =>
+      new Promise((r) => {
+        const kinds = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click']
+        const eat = (e) => {
+          e.stopImmediatePropagation()
+          if (e.cancelable) e.preventDefault()
+          if (e.type === 'pointerdown') r({ x: e.clientX, y: e.clientY, dpr: devicePixelRatio })
+        }
+        kinds.forEach((k) => addEventListener(k, eat, { capture: true, passive: false }))
+        setTimeout(() => (kinds.forEach((k) => removeEventListener(k, eat, true)), r(null)), 4000)
+      }),
+  )
+  await wait(300)
+  sh('input tap 540 1300')
+  const at = await landed
+  if (!at) throw new Error('a touch did not reach the page')
+  await wait(4000)
+  return (lie = { x0: Math.round(540 - at.x * at.dpr), y0: Math.round(1300 - at.y * at.dpr), dpr: at.dpr })
 }
+/** Every window on the phone: a menu or a pop-up of the browser's is one more. */
+const windows = () => sh('dumpsys window windows').split('\n').filter((l) => /^\s*Window #\d+/.test(l)).map((l) => l.replace(/^.*Window\{\w+ \w+ |\}.*$/g, ''))
 /** A finger on the glass, not an event sent to the page. */
 async function tap(at) {
   await at.waitFor()
@@ -125,7 +142,7 @@ async function tap(at) {
 /** The surahs of one studio recording: its address, found as a reader finds it. */
 const list = async () => {
   await go('#/2/person/sudais', 4000)
-  const to = await page.locator('a[href^="#/2/library/"]', { hasText: 'All 114' }).first().getAttribute('href')
+  const to = await page.locator('a[href^="#/2/reciter/"]', { hasText: 'All 114' }).first().getAttribute('href')
   await go(to, 4000)
   return to
 }
@@ -151,8 +168,9 @@ const parts = {
     await wait(6000)
     await shot('first')
     console.log('APP opens at', page.url())
-    const seen = dump()
-    ok('full screen, no address bar', !/text="[^"]*github\.io|url_bar|id\/toolbar"/.test(seen), /resource-id="[^"]*(url_bar|toolbar)[^"]*"/.exec(seen)?.[0] ?? '')
+    const { y0 } = await lies()
+    // The clock's row is about 130 of these; an address bar adds about 150.
+    ok('full screen, no address bar', y0 < 170, `the page begins at ${y0}`)
     await settle()
     const panels = [
       ['#/2/mushaf/50', 'Reading settings', '.rd-card2'],
@@ -213,6 +231,25 @@ const parts = {
     await settle()
     const { x0, y0, dpr } = await lies()
     console.log('APP page at', x0, y0, 'ratio', dpr)
+    const before = windows().length
+    const hold = async (x, y) => {
+      sh(`input swipe ${x} ${y} ${x} ${y} 1100`)
+      await wait(600)
+      const more = windows()
+      return more.length > before ? more.join(' | ') : ''
+    }
+    // A plain link the app does not guard has to open the menu, or this looks for nothing.
+    await page.evaluate(() => {
+      const a = Object.assign(document.createElement('a'), { id: 'control', href: '#/2/me', textContent: 'control' })
+      a.style.cssText = 'position:fixed;left:60px;top:300px;width:200px;height:90px;z-index:99999;background:#fff'
+      document.body.append(a)
+      addEventListener('contextmenu', (e) => e.target === a && e.stopImmediatePropagation(), true)
+    })
+    const menu0 = await hold(Math.round(x0 + 160 * dpr), Math.round(y0 + 345 * dpr))
+    ok('a link left alone does open the menu', !!menu0, menu0)
+    sh('input keyevent 4')
+    await wait(1000)
+    await page.evaluate(() => document.querySelector('#control').remove())
     let held = 0
     for (const at of ['#/2', '#/2/library/makkah', '#/2/haramain/makkah', '#/2/person/sudais', '#/2/me', '#/2/settings', '#/2/search', '#/2/player', '#/2/mushaf/50']) {
       await go('#/2', 1200)
@@ -230,17 +267,14 @@ const parts = {
       })
       for (const s of spots) {
         const [x, y] = [Math.round(x0 + s.x * dpr), Math.round(y0 + s.y * dpr)]
-        sh(`input swipe ${x} ${y} ${x} ${y} 1100`)
-        await wait(500)
-        const seen = dump()
-        const menu = /Copy link|Open in|Download (image|link)|Share (image|link)|Preview page|text="[^"]*github\.io/i.exec(seen)
+        const menu = await hold(x, y)
         held++
         if (menu) {
           await shot(`menu-${held}`)
           sh('input keyevent 4')
           await wait(700)
         }
-        ok(`held ${at} ${s.kind}`, !menu, menu?.[0] ?? '')
+        ok(`held ${at} ${s.kind}`, !menu, menu)
         if (!inFront()) await open(at), await wait(3000)
         if ((await hash()) !== at) await go(at, 1500)
       }
@@ -408,8 +442,18 @@ const parts = {
     await open()
     await wait(12_000)
     await shot('old')
-    const kept = { 'mushaf:theme': 'sepia', 'mushaf:bookmarks': '[50,255]' }
-    await page.evaluate((k) => Object.entries(k).forEach(([a, b]) => localStorage.setItem(a, b)), kept)
+    // Two pages kept and Arabic chosen, stored as that release stores them.
+    await page.evaluate(async () => {
+      localStorage.setItem('mushaf:lang', 'ar')
+      const db = await new Promise((r, j) => Object.assign(indexedDB.open('mushaf'), { onsuccess: (e) => r(e.target.result), onerror: j }))
+      const tx = db.transaction('prefs', 'readwrite')
+      tx.objectStore('prefs').put([50, 255], 'pageBookmarks')
+      tx.objectStore('prefs').put('ar', 'lang')
+      await new Promise((r) => (tx.oncomplete = r))
+      db.close()
+    })
+    // Chrome writes these to the disk some seconds later; stopped before that, they were never kept at all.
+    await wait(12_000)
     const stores = () =>
       page.evaluate(async () => {
         const out = {}
@@ -433,6 +477,11 @@ const parts = {
     writeFileSync('phone/upgrade-after.json', JSON.stringify(after, null, 1))
     for (const [k, v] of Object.entries(before.ls)) ok(`kept ${k}`, after.ls[k] === v || /build|seen|last/.test(k), after.ls[k] === v ? '' : `${String(v).slice(0, 60)} -> ${String(after.ls[k]).slice(0, 60)}`)
     for (const [k, n] of Object.entries(before.out)) ok(`kept ${k}`, (after.out[k] ?? -1) >= n, `${n} -> ${after.out[k]}`)
+    ok('it goes on in Arabic', await page.evaluate(() => document.documentElement.dir === 'rtl' && document.documentElement.dataset.v2Lang === 'ar'))
+    await go('#/2/mushaf/50', 4000)
+    await shot('bookmark')
+    const marks = await page.evaluate(() => JSON.parse(localStorage.getItem('mushaf:v2-bookmarks') ?? '[]').map((b) => b.page))
+    ok('the bookmarks came along', marks.join() === '50,255', marks.join())
     ok('the new design opens', await page.evaluate(() => document.querySelector('.v2') !== null))
   },
 }

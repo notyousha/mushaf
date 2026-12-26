@@ -16,7 +16,8 @@ export const LANGS2: { code: Lang2; label: string }[] = [
 ]
 const KEY = lsKey('v2-lang')
 const AT = { ar: 0, ur: 1, fr: 2, hi: 3 }
-let now: Lang2 = LANGS2.find((l) => l.code === (typeof localStorage === 'undefined' ? '' : localStorage.getItem(KEY)))?.code ?? 'en'
+// The release of November kept its language under `lang`: whoever read in Arabic there goes on in Arabic.
+let now: Lang2 = LANGS2.find((l) => l.code === (typeof localStorage === 'undefined' ? '' : (localStorage.getItem(KEY) ?? localStorage.getItem(lsKey('lang')))))?.code ?? 'en'
 const subs = new Set<() => void>()
 export function setLang(l: Lang2) {
   now = l
