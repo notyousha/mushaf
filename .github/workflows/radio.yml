@@ -1,0 +1,22 @@
+name: The radio reel
+on: { push: { branches: [ig-posts], paths: [radio/film.py, radio/size.txt] } }
+concurrency: { group: ig-radio, cancel-in-progress: true }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { step: '${{ steps.p.outputs.step }}', scale: '${{ steps.p.outputs.scale }}', spp: '${{ steps.p.outputs.spp }}', parts: '${{ steps.p.outputs.parts }}', n: '${{ steps.p.outputs.n }}' }
+    steps: [ { uses: actions/checkout@v4 }, { id: p, run: 'read N A B C < radio/size.txt; { echo "n=$N"; echo "step=$A"; echo "scale=$B"; echo "spp=$C"; echo "parts=$(seq 0 $((N-1)) | jq -cs .)"; } >> $GITHUB_OUTPUT' } ]
+  draw:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: { fail-fast: false, matrix: { part: '${{ fromJSON(needs.plan.outputs.parts) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q bpy==4.5.4 --extra-index-url https://download.blender.org/pypi/ && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libgl1 libegl1 libsm6 libxrender1 >/dev/null
+      - run: python radio/film.py ${{ matrix.part }} ${{ needs.plan.outputs.n }} ${{ needs.plan.outputs.step }} ${{ needs.plan.outputs.scale }} ${{ needs.plan.outputs.spp }} | grep -vE "^(Fra|Saved| Time)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'radio-${{ matrix.part }}', path: radio/out, retention-days: 5 }
