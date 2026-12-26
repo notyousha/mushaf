@@ -29,14 +29,12 @@ def look(im, x, y, w):
     while k > 2: im = cv2.pyrDown(im); k /= 2
     f = im.shape[1]/w; return cv2.remap(im, x*f+im.shape[1]/2-.5, y*f+im.shape[0]/2-.5, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT)
 def sdf(a, r):
-    r = r*a; qx, qy = np.abs(X)-a+r, np.abs(Y)-a+r; ox, oy = np.maximum(qx, 0), np.maximum(qy, 0); o = np.hypot(ox, oy)
-    d = o+np.minimum(np.maximum(qx, qy), 0)-r
-    # which way is out: at the corners along the arc, inside eased toward the middle so that no crease shows
-    e = np.exp(-np.abs(qx-qy)/(a*.10)); fx = np.where(qx > qy, 1, 0)*(1-e)+e*.5
-    nx = np.where(o > 1e-4, ox/np.maximum(o, 1e-4), fx); ny = np.where(o > 1e-4, oy/np.maximum(o, 1e-4), 1-fx)
-    n = np.hypot(nx, ny)+1e-6; return d, np.sign(X)*nx/n, np.sign(Y)*ny/n
-# nine colours of light, each bent by its own amount
-WL = np.linspace(-1, 1, 9); RGB = np.stack([np.exp(-((WL+.62)/.42)**2), np.exp(-(WL/.42)**2), np.exp(-((WL-.62)/.42)**2)], 1); RGB /= RGB.sum(0)
+    """One unbroken curve from ball (r = 1) to icon: |x|^p + |y|^p = a^p. Its slope never jumps, so neither does the glass."""
+    p = 2+(1-r)*5.6; x, y = np.abs(X)/a+1e-5, np.abs(Y)/a+1e-5; s = np.maximum(x, y); u, v = x/s, y/s
+    q = (u**p+v**p)**(1/p); rho = s*q; gx, gy = (u/q)**(p-1), (v/q)**(p-1); n = np.hypot(gx, gy)
+    return (rho-1)*a/n, np.sign(X)*gx/n, np.sign(Y)*gy/n
+# many colours of light, each bent by its own amount
+WL = np.linspace(-1, 1, 27); RGB = np.stack([np.exp(-((WL+.62)/.42)**2), np.exp(-(WL/.42)**2), np.exp(-((WL-.62)/.42)**2)], 1); RGB /= RGB.sum(0)
 line = lambda d, at, w: np.exp(-((d-at)/w)**2)
 def lens(im, w, a, r, A, k, bezel, spread, core=0, off=(0, 0)):
     d, nx, ny = sdf(a, r); t = np.clip(1+d/(bezel*a), 0, 1); g = 1-np.sqrt(np.maximum(1-t*t, 0)); g = .30*t**3+.70*g; out = np.zeros((RH, W, 3), np.float32)
@@ -69,7 +67,7 @@ def frame(t):
         g = line(d, 26, 2.2)*np.abs(nx)**8*body2(t)*.22; im += (g*(d > 0))[..., None]*np.array([.72, .86, 1], np.float32)
         if q: im += look(NAME, X, Y, w)[..., :3]*q
     # light spills a little, blue as it goes
-    small = cv2.resize(im, (W//8, RH//8), interpolation=cv2.INTER_AREA); b = sum(cv2.GaussianBlur(small, (0, 0), s*S/8)*k for s, k in ((10, .05), (34, .055), (90, .05)))
+    small = cv2.resize(im, (W//8, RH//8), interpolation=cv2.INTER_AREA); b = sum(cv2.GaussianBlur(small, (0, 0), s*S/8)*k for s, k in ((10, .05), (34, .055), (90, .03)))
     return im+cv2.resize(b, (W, RH), interpolation=cv2.INTER_CUBIC)*np.array([.72, .86, 1.15], np.float32)
 def picture(n):
     ts = [(n+o)/FPS*24 for o in ((0, .125, .25, .375) if n/FPS*24 < 60 else (0,))]; im = sum(frame(t) for t in ts)/len(ts)
