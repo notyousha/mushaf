@@ -1,0 +1,15 @@
+name: Panel look
+on:
+  push:
+    branches: [panel-look]
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save --no-package-lock --prefix /tmp/pw playwright@1.66.1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps webkit
+      - run: node samples/look.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pics, path: pics/, retention-days: 3 }

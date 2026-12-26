@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reading panel samples</title>
+<meta name="claude:search" content="Two working samples of a new reading settings panel for the Al Mau'iza Quran app, shown on a phone screen: a full panel with page pictures, fanned paper colours and a row of growing letters, and a small bar that opens one setting at a time. Tap to change the paper, text size and view, and the page behind changes at once. A design prototype and comparison.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#ece7db;--ink:#1d1a14;--sub:#5d5546;--line:#d3c9b3;--sel:#1d1a14;--selink:#fbf7ef;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0f11;--ink:#f3eee6;--sub:#b9b1a4;--line:#34332f;--sel:#f3eee6;--selink:#16171a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e0f11;--ink:#f3eee6;--sub:#b9b1a4;--line:#34332f;--sel:#f3eee6;--selink:#16171a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:940px;margin:0 auto;padding:26px 16px 44px;display:grid;gap:22px 48px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:820px){main{grid-template-columns:minmax(0,1fr) 390px;align-items:start}}
+h1{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.015em;margin:0 0 8px;text-wrap:balance}
+p{margin:0}.lead,.about{color:var(--sub);max-width:52ch}
+fieldset{border:0;padding:0;margin:18px 0 12px;min-width:0}legend{padding:0;margin-bottom:5px;font-size:14px;color:var(--sub)}
+.pick{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px}
+.pick label{position:relative;cursor:pointer}.pick input{position:absolute;inset:0;opacity:0;margin:0}
+.pick span{display:block;padding:9px 15px;border-radius:9px;font-weight:500;font-size:15px}
+.pick input:checked+span{background:var(--sel);color:var(--selink)}
+.pick input:focus-visible+span,button:focus-visible{outline:2px solid #b98a2e;outline-offset:2px}
+.about{margin-top:4px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* The phone */
+.phone{--p:#f7f5f0;--i:#1e1912;--s:1;--t:1;--gold:#8a640f;--soft:color-mix(in srgb,var(--i) 62%,var(--p));--hair:color-mix(in srgb,var(--i) 13%,var(--p));--up:color-mix(in srgb,#fff 55%,var(--p));--chip:color-mix(in srgb,var(--i) 6%,var(--p));
+ position:relative;width:100%;max-width:390px;height:760px;margin:0 auto;border-radius:38px;overflow:hidden;background:var(--p);color:var(--i);border:1px solid var(--line)}
+.phone.dim{--gold:#e6c069;--up:color-mix(in srgb,#fff 9%,var(--p));--chip:color-mix(in srgb,#fff 15%,var(--p));--hair:color-mix(in srgb,#fff 20%,var(--p));--soft:color-mix(in srgb,var(--i) 74%,var(--p))}
+.page{position:absolute;inset:0;padding:34px 26px;overflow:hidden}
+.page .ln{display:flex;flex-direction:row-reverse;gap:calc(7px*var(--s));height:calc(9px*var(--s));margin-bottom:calc(20px*var(--s))}
+.page .ln i{border-radius:9px;background:var(--i);opacity:.78}
+.page .tr{height:calc(5px*var(--t));border-radius:4px;background:var(--gold);opacity:.55;margin:calc(-8px*var(--s)) 0 calc(20px*var(--t));display:none}
+.phone[data-view="1"] .tr{display:block}
+.phone[data-view="2"] .ln i{height:calc(17px*var(--s));border-radius:6px;opacity:1;background:var(--chip);box-shadow:inset 0 0 0 1px var(--hair)}
+.phone[data-view="2"] .ln{height:calc(17px*var(--s))}
+.phone.mem .ln:nth-child(3n+1) i:nth-child(n+3){opacity:.14}
+.open{position:absolute;left:50%;bottom:22px;margin-left:-82px;width:164px;height:50px;border-radius:17px;background:var(--gold);color:var(--p);font-weight:600;transition:transform .32s cubic-bezier(.2,.9,.25,1),opacity .2s}
+.phone.up .open{transform:translateY(80px);opacity:0;pointer-events:none}
+/* A: the panel. Everything that moves here is a transform or an opacity. */
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:0 18px 22px;border-radius:28px 28px 0 0;background:var(--up);box-shadow:0 -1px 0 var(--hair),0 -18px 44px rgba(0,0,0,.16);transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.9,.25,1);will-change:transform;visibility:hidden}
+.phone.up[data-kind=a] .a,.phone.up[data-kind=b] .b{transform:none;visibility:visible}
+.phone:not(.up) .sheet{transition:transform .26s ease-in,visibility 0s .26s}
+.sheet.drag{transition:none!important}
+.grip{display:flex;align-items:center;justify-content:space-between;height:52px;touch-action:none;cursor:grab}
+.grip::before{content:"";position:absolute;left:50%;top:8px;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:var(--hair)}
+.grip b{font-weight:600;font-size:18px}
+.done{color:var(--gold);font-weight:600;height:44px;padding:0 4px 0 18px}
+.lab{font-size:14px;color:var(--soft);margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center}
+/* How the page is laid out, as three small pages */
+.views{position:relative;display:grid;grid-template-columns:repeat(3,1fr)}
+.views button{display:grid;justify-items:center;gap:7px;padding-bottom:11px;font-size:15px;font-weight:500;color:var(--soft);transition:color .2s}
+.views button[aria-pressed=true]{color:var(--i);font-weight:600}
+.mini{width:58px;height:66px;border-radius:9px;background:var(--p);box-shadow:inset 0 0 0 1px var(--hair);padding:10px 9px;display:grid;align-content:start;gap:5px;transition:transform .3s cubic-bezier(.2,.9,.25,1)}
+.views button[aria-pressed=true] .mini{transform:translateY(-3px) scale(1.06)}
+.mini i{height:3.5px;border-radius:2px;background:currentColor;opacity:.75}.mini u{height:2.5px;border-radius:2px;background:var(--gold);width:80%}
+.mini s{display:grid;grid-template-columns:1fr 1fr;gap:4px}.mini s i{height:8px;opacity:.28}
+.views::after{content:"";position:absolute;left:0;bottom:0;width:33.333%;height:3px;border-radius:3px;background:linear-gradient(var(--gold),var(--gold)) center/34px 100% no-repeat;transform:translateX(calc(100%*var(--v,0)));transition:transform .36s cubic-bezier(.2,.9,.25,1)}
+/* Nine papers, fanned like leaves of a book */
+.leaves{display:flex;padding-top:9px;height:74px;overflow:hidden}
+.leaves button{position:relative;flex:1;min-width:0;height:80px;border-radius:11px 11px 0 0;margin-right:-7px;box-shadow:0 0 0 1px var(--hair),-4px 0 10px rgba(0,0,0,.1);transition:transform .3s cubic-bezier(.2,.9,.25,1)}
+.leaves button:last-child{margin-right:0}
+.leaves button:not([aria-pressed=true]){transform:translateY(13px)}
+.leaves button::after{content:"";position:absolute;left:50%;top:11px;width:9px;height:9px;margin-left:-8px;border-radius:50%;background:currentColor;transform:scale(0);transition:transform .25s}
+.leaves button[aria-pressed=true]::after{transform:none}
+.auto{color:var(--gold);font-weight:600;height:32px;margin:-6px 0}
+/* Letters that grow */
+.steps{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:58px;border-radius:15px;background:var(--chip)}
+.steps button{position:relative;z-index:1;font:600 20px/1 Cairo,serif;transition:color .2s}
+.steps button[aria-pressed=true]{color:var(--p)}
+.steps::before{content:"";position:absolute;inset:5px auto 5px 0;width:calc(100%/var(--n));background:linear-gradient(var(--gold),var(--gold)) center/calc(100% - 10px) 100% no-repeat;border-radius:11px;clip-path:inset(0 5px round 11px);transform:translateX(calc(100%*var(--v,0)));transition:transform .34s cubic-bezier(.2,.9,.25,1)}
+.which button{height:32px;margin:-6px 0;padding:0 2px;margin-left:16px;font-weight:500;border-bottom:2px solid transparent}
+.which button[aria-pressed=true]{color:var(--i);font-weight:600;border-color:var(--gold)}
+/* What the page is for */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+.tiles button{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:center;min-height:58px;padding:8px 13px;border-radius:15px;background:var(--chip);text-align:left;font-weight:500;font-size:15px;line-height:1.2;transition:transform .16s}
+.tiles button:active,.dock button:active,.steps button:active{transform:scale(.96)}
+.tiles small{display:block;font-weight:400;font-size:13px;color:var(--soft);margin-top:2px}
+.tiles button[aria-pressed=true]{background:var(--gold);color:var(--p)}.tiles button[aria-pressed=true] small{color:inherit}
+svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* A second level slides over the first */
+.more{position:absolute;inset:0;padding:0 18px;border-radius:inherit;background:var(--up);transform:translateX(103%);visibility:hidden;transition:transform .34s cubic-bezier(.2,.9,.25,1),visibility 0s .34s}
+.more.in{transform:none;visibility:visible;transition-delay:0s}
+.more .grip{touch-action:auto;cursor:auto}.more .grip::before{display:none}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;border-bottom:1px solid var(--hair);text-align:left;gap:14px}
+.sw{flex:none;width:46px;height:28px;border-radius:9px;background:var(--hair);position:relative;transition:background-color .2s}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:6px;background:var(--p);transition:transform .26s cubic-bezier(.2,.9,.25,1)}
+[aria-checked=true] .sw{background:var(--gold)}[aria-checked=true] .sw::after{transform:translateX(18px)}
+/* B: the small bar */
+.b{left:14px;right:14px;bottom:18px;padding:12px 12px 8px;border-radius:24px;box-shadow:0 0 0 1px var(--hair),0 14px 40px rgba(0,0,0,.2);transform:translateY(125%)}
+.stage{position:relative;height:104px;overflow:hidden}
+.stage>div{position:absolute;inset:0;opacity:0;transform:translateX(26px);visibility:hidden;transition:transform .3s cubic-bezier(.2,.9,.25,1),opacity .16s,visibility 0s .3s}
+.stage>div.on{opacity:1;transform:none;visibility:visible;transition-delay:0s}
+.stage .leaves{height:104px;padding-top:14px}.stage .leaves button{height:110px}
+.stage .steps{height:52px}.stage .lab{margin:4px 2px 12px}.stage .tiles{margin-top:0;gap:8px}.stage .tiles button{min-height:48px}.stage .tiles small{display:none}
+.stage .views{padding-top:5px}.stage .mini{height:60px}
+.dock{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin-top:8px;border-top:1px solid var(--hair);padding-top:6px}
+.dock button{display:grid;justify-items:center;gap:2px;height:50px;align-content:center;font-size:12px;font-weight:500;color:var(--soft)}
+.dock button[aria-pressed=true]{color:var(--gold);font-weight:600}
+@media (prefers-reduced-motion:reduce){.phone *,.phone *::before,.phone *::after{transition-duration:.01s!important}}
+@media (max-width:400px){.tiles button{padding:8px 10px;gap:8px;font-size:14.5px}}
+</style>
+</head>
+<body>
+<main>
+<div>
+<h1>Reading panel samples</h1>
+<p class="lead">Try them on the phone: change the view, the paper and the size, and the page behind changes at once. The bars stand in for the lines of the Mushaf.</p>
+<fieldset><legend>Design</legend><div class="pick"><label><input type="radio" name="kind" value="a" id="k-a" checked><span>1. Open book</span></label><label><input type="radio" name="kind" value="b" id="k-b"><span>2. Small bar</span></label></div></fieldset>
+<p class="about" id="about"></p>
+</div>
+<div class="phone up" id="phone" data-kind="a" data-view="0">
+<div class="page" id="page" aria-hidden="true"></div>
+<button class="open" id="open">Page settings</button>
+<div class="sheet a" id="a" role="dialog" aria-label="Page settings">
+<div class="grip" data-grip><b>Page settings</b><button class="done" data-close>Done</button></div>
+<div data-put="views"></div>
+<div class="lab"><span>Paper</span><button class="auto" data-auto aria-pressed="false">Match day and night</button></div><div data-put="leaves"></div>
+<div class="lab which"><span>Text size</span><span><button data-size="q" aria-pressed="true">Quran</button><button data-size="t" aria-pressed="false">Translation</button></span></div><div data-put="steps"></div>
+<div data-put="tiles"></div>
+<div class="more" id="more"></div>
+</div>
+<div class="sheet b" id="b" role="dialog" aria-label="Page settings">
+<div class="stage"><div data-tab="view" class="on" data-put="views"></div><div data-tab="paper" data-put="leaves"></div><div data-tab="size"><div class="lab which"><span>Text size</span><span><button data-size="q" aria-pressed="true">Quran</button><button data-size="t" aria-pressed="false">Translation</button></span></div><div data-put="steps"></div></div><div data-tab="use" data-put="tiles"></div></div>
+<div class="dock" id="dock"></div>
+<div class="more" id="more-b" style="overflow:auto"></div>
+</div>
+</div>
+</main>
+<script>
+const PAPERS = [['White','#ffffff','#141210'],['Cream','#f7f5f0','#1e1912'],['Gold','#eedfbb','#2b2012'],['Green','#e4ecdf','#17201a'],['Rose','#f2e3e2','#2a1718'],['Blue','#e6edf5','#141c28'],['Grey','#2c2d31','#e8e4dc'],['Dark','#17181b','#ece6db'],['Black','#000000','#e3ded4']]
+const I = {
+  view: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.500 8h7M8.500 12h7M8.500 16h4"/></svg>',
+  paper: '<svg viewBox="0 0 24 24"><path d="M4 20V8l5-4v16zM9 20V6l6-3v17M15 20V7l5 2v11z"/></svg>',
+  size: '<svg viewBox="0 0 24 24"><path d="M3 19 7 9l4 10M4.500 16h5M12 19l4.500-13L21 19M13.500 15h6"/></svg>',
+  use: '<svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>',
+  mem: '<svg viewBox="0 0 24 24"><path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM4 4l16 16"/></svg>',
+  mis: '<svg viewBox="0 0 24 24"><path d="M4 18c3 0 3-3 5-3s2 3 5 3 3-3 6-3M7 10l3 3 7-8"/></svg>',
+  exam: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.800 9.700a2.300 2.300 0 1 1 3.300 2.100c-.8.4-1.100.9-1.100 1.700M12 16.500v.01"/></svg>',
+  more: '<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
+}
+const $ = (s, r = document) => [...r.querySelectorAll(s)]
+const phone = document.getElementById('phone')
+const st = { view: 0, paper: 1, q: 1, t: 1, size: 'q', mem: false, auto: false }
+const pages = ['<i></i><i></i><i></i><i></i><i></i>', '<i></i><u></u><i></i><u></u><i></i><u></u>', '<s><i></i><i></i></s><s><i></i><i></i></s><s><i></i><i></i></s>']
+const html = {
+  views: `<div class="views" role="group" aria-label="View">${['Page', 'Translation', 'Words'].map((n, i) => `<button data-view="${i}"><span class="mini">${pages[i]}</span>${n}</button>`).join('')}</div>`,
+  leaves: `<div class="leaves" role="group" aria-label="Paper">${PAPERS.map(([n, bg, ink], i) => `<button data-paper="${i}" aria-label="${n}" title="${n}" style="background:${bg};color:${ink}"></button>`).join('')}</div>`,
+  steps: '<div class="steps" role="group" aria-label="Text size"></div>',
+  tiles: `<div class="tiles"><button data-mem>${I.mem}<span>Memorise<small>Hides words to recall</small></span></button><button data-go="mis">${I.mis}<span>Mistakes<small>And tajweed, Beta</small></span></button><button data-go="exam">${I.exam}<span>Exam<small>Test this page</small></span></button><button data-go="more">${I.more}<span>More<small>Following and screen</small></span></button></div>`,
+}
+$('[data-put]').forEach((e) => (e.innerHTML = html[e.dataset.put]))
+document.getElementById('page').innerHTML = Array.from({ length: 24 }, (_, l) => `<div class="ln">${Array.from({ length: 6 }, (_, k) => `<i style="flex:${1 + ((l * 7 + k * 5) % 4)}"></i>`).join('')}</div><div class="tr" style="width:${62 + ((l * 13) % 34)}%"></div>`).join('')
+document.getElementById('dock').innerHTML = [['view', 'View'], ['paper', 'Paper'], ['size', 'Size'], ['use', 'Practise'], ['close', 'Done']].map(([k, n]) => `<button data-dock="${k}">${I[k]}${n}</button>`).join('')
+const SUBS = {
+  mis: ['Mistakes and tajweed', [['Tajweed colours', false], ['Colour my mistakes on the page', true]]],
+  exam: ['Exam', [], 'In the app this opens the exam for the page you are on.'],
+  more: ['More', [['Follow my recitation', true], ['Dim all but the line being read', true], ['Hide controls while reading', false], ['Keep screen on', true], ['Arabic page headings', false]]],
+}
+function draw() {
+  const [, bg, ink] = PAPERS[st.paper]
+  phone.style.setProperty('--p', bg)
+  phone.style.setProperty('--i', ink)
+  phone.style.setProperty('--s', [0.85, 1, 1.18, 1.38, 1.6, 1.85][st.q])
+  phone.style.setProperty('--t', [0.85, 1, 1.25, 1.5, 1.8][st.t])
+  phone.classList.toggle('dim', st.paper > 5)
+  phone.classList.toggle('mem', st.mem)
+  phone.dataset.view = st.view
+  const press = (sel, on) => $(sel).forEach((b) => b.setAttribute('aria-pressed', on(b)))
+  press('[data-view]:is(button)', (b) => +b.dataset.view === st.view)
+  press('[data-paper]', (b) => +b.dataset.paper === st.paper)
+  press('[data-size]', (b) => b.dataset.size === st.size)
+  press('[data-mem]', () => st.mem)
+  press('[data-auto]', () => st.auto)
+  $('[data-auto]').forEach((b) => (b.textContent = st.auto ? 'Matching day and night' : 'Match day and night'))
+  $('.views').forEach((v) => v.style.setProperty('--v', st.view))
+  const n = st.size === 'q' ? 6 : 5
+  $('.steps').forEach((s) => {
+    if (s.dataset.for !== st.size) {
+      s.dataset.for = st.size
+      s.style.setProperty('--n', n)
+      s.innerHTML = Array.from({ length: n }, (_, i) => `<button data-step="${i}" style="font-size:${15 + i * 3.4}px" aria-label="Size ${i + 1} of ${n}">${st.size === 'q' ? 'ع' : 'A'}</button>`).join('')
+    }
+    s.style.setProperty('--v', st[st.size])
+  })
+  press('[data-step]', (b) => +b.dataset.step === st[st.size])
+}
+function tab(k) {
+  $('[data-tab]').forEach((d) => d.classList.toggle('on', d.dataset.tab === k))
+  $('[data-dock]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.dock === k))
+}
+function sub(k) {
+  const box = document.getElementById(phone.dataset.kind === 'a' ? 'more' : 'more-b')
+  const [name, rows, say] = SUBS[k]
+  box.innerHTML = `<div class="grip"><b>${name}</b><button class="done" data-back>Back</button></div>${rows.map(([n, on], i) => `<button class="row" role="switch" aria-checked="${on}" data-row="${k}.${i}">${n}<span class="sw"></span></button>`).join('')}${say ? `<p style="color:var(--soft)">${say}</p>` : ''}`
+  box.classList.add('in')
+}
+const shut = () => (phone.classList.remove('up'), $('.more').forEach((m) => m.classList.remove('in')))
+phone.addEventListener('click', (e) => {
+  const b = e.target.closest('button')
+  if (!b) return
+  const d = b.dataset
+  if (b.id === 'open') phone.classList.add('up')
+  else if (d.view) st.view = +d.view
+  else if (d.paper) (st.paper = +d.paper), (st.auto = false)
+  else if (d.step) st[st.size] = +d.step
+  else if (d.size) st.size = d.size
+  else if ('mem' in d) st.mem = !st.mem
+  else if ('auto' in d) (st.auto = !st.auto), st.auto && (st.paper = matchMedia('(prefers-color-scheme:dark)').matches ? 7 : 1)
+  else if (d.go) sub(d.go)
+  else if ('back' in d) $('.more').forEach((m) => m.classList.remove('in'))
+  else if (d.row) { const [k, i] = d.row.split('.'); const r = SUBS[k][1][i]; r[1] = !r[1]; b.setAttribute('aria-checked', r[1]) }
+  else if (d.dock === 'close' || 'close' in d) shut()
+  else if (d.dock) tab(d.dock)
+  draw()
+})
+// The panel follows the finger down and goes, or springs back.
+const sheet = document.getElementById('a')
+const grip = sheet.querySelector('[data-grip]')
+let from = null
+grip.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button')) return
+  from = { y: e.clientY, t: e.timeStamp }
+  grip.setPointerCapture(e.pointerId)
+  sheet.classList.add('drag')
+})
+grip.addEventListener('pointermove', (e) => from && (sheet.style.transform = `translateY(${Math.max(0, e.clientY - from.y)}px)`))
+const drop = (e) => {
+  if (!from) return
+  const dy = e.clientY - from.y
+  const fast = dy / Math.max(1, e.timeStamp - from.t) > 0.5
+  from = null
+  sheet.classList.remove('drag')
+  sheet.style.transform = ''
+  if (e.type === 'pointerup' && dy > 20 && (dy > 130 || fast)) shut()
+}
+grip.addEventListener('pointerup', drop)
+grip.addEventListener('pointercancel', drop)
+const ABOUT = {
+  a: 'My pick. Three little pages show what each view looks like. All nine papers are there at once, fanned like the leaves of a book. Size is a row of growing letters: one tap instead of a slider. Drag the top down to close it.',
+  b: 'The cleanest. It covers only the foot of the page, so you see your change on the Mushaf as you make it. One setting shows at a time.',
+}
+const kind = (k) => { phone.dataset.kind = k; document.getElementById('about').textContent = ABOUT[k]; $('.more').forEach((m) => m.classList.remove('in')); phone.classList.add('up') }
+$('[name=kind]').forEach((r) => (r.onchange = () => kind(r.value)))
+if (document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme:dark)').matches)) st.paper = 7
+tab('view'); kind('a'); draw()
+</script>
+</body>
+</html>
