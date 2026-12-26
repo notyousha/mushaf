@@ -184,9 +184,15 @@ final class Taps: XCTestCase {
             try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.5)?.write(to: out.appendingPathComponent("shrink-" + name + ".jpg"))
         }
         func say(_ good: Bool, _ what: String) { print("TAP FOUND \(good ? "ok" : "FAIL") shrink: \(what)") }
+        // The last things the page heard, in small print for `shut`.
+        let heard = """
+        ;setTimeout(()=>{const l=[],p=document.body.appendChild(document.createElement('p'));p.style.cssText='position:fixed;top:12%;left:2px;z-index:9999;font-size:5px;opacity:.6;pointer-events:none';\
+        const n=k=>e=>{const t=e.target;l.push(Math.round(performance.now())+' '+k+' '+(t&&t.getAttribute?t.getAttribute('aria-label')||t.className?.baseVal||t.className||t.tagName:'')+' '+location.hash+' '+history.length);p.textContent='HEARD '+l.slice(-7).join(' | ')};\
+        for(const k of ['pointerdown','pointerup','pointercancel','click'])addEventListener(k,n(k),true);for(const k of ['popstate','hashchange'])addEventListener(k,n(k))},3000)
+        """
         func open(_ route: String) {
             app.terminate()
-            app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": (env["PAST"] ?? "") + ";setTimeout(()=>/reciter/.test(location.hash)&&document.querySelectorAll('.sh-surah')[1]?.click(),9000)"]
+            app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": (env["PAST"] ?? "") + ";setTimeout(()=>/reciter/.test(location.hash)&&document.querySelectorAll('.sh-surah')[1]?.click(),9000)" + heard]
             app.launch()
             Thread.sleep(forTimeInterval: 14)
         }
@@ -226,6 +232,15 @@ final class Taps: XCTestCase {
         look("down-4", small: true)
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 45, dy: screen.maxY - 45)).tap()
         look("button", small: false)
+        /// The arrow closes it. Once it did not: what the page heard of the tap is said (START_JS).
+        func shut(_ close: XCUIElement, _ when: String) {
+            close.tap()
+            let gone = close.waitForNonExistence(timeout: 5)
+            let heard = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'HEARD'")).firstMatch
+            say(gone, "the arrow, \(when), closes the player: \(gone ? "" : heard.exists ? heard.label : "nothing heard")")
+            if !gone { picture("arrow-" + when); close.tap(); print("TAP FOUND a second tap closes it: \(close.waitForNonExistence(timeout: 5))") }
+            Thread.sleep(forTimeInterval: 1)
+        }
         /// A tap on the bar opens the player, and closing it brings the tabs back.
         func player(_ when: String) {
             print("TAP FOUND bar \(when): hittable \(bar.isHittable) \(bar.frame)")
@@ -234,8 +249,7 @@ final class Taps: XCTestCase {
             picture("player-" + when)
             let close = app.webViews.buttons["Close player"].firstMatch
             say(!bar.exists && close.exists, "a tap on the bar, \(when), opens the player")
-            if close.exists { close.tap() }
-            Thread.sleep(forTimeInterval: 2)
+            if close.exists { shut(close, when) }
         }
         player("full, before the reader")
         app.swipeUp(velocity: 700)
@@ -261,6 +275,12 @@ final class Taps: XCTestCase {
             player("small, after the reader \(n)")
         }
         look("last", small: false)
+        for n in 1...8 where bar.waitForExistence(timeout: 10) {
+            bar.tap()
+            Thread.sleep(forTimeInterval: n.isMultiple(of: 2) ? 1 : 2.5)
+            let close = app.webViews.buttons["Close player"].firstMatch
+            if close.waitForExistence(timeout: 10) { shut(close, "time \(n)") }
+        }
         print("TAP FOUND END shrink")
     }
 
