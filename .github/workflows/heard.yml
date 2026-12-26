@@ -19,20 +19,12 @@ jobs:
       matrix:
         # One to a machine: the model needs up to half an hour for a long surah.
         file:
-          # Read slowly beside the other years, or over long before the file is? The last row is known to be right.
-          - 92 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/92.mp3
+          # Their last ayahs lie stretched in the timings: what is said there?
           - 71 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/71.mp3
+          - 92 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/92.mp3
           - 61 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/61.mp3
-          - 66 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/66.mp3
           - 14 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/14.mp3
-          - 10 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/10.mp3
-          - 1 https://mushaf-audio.mushaftarteel.workers.dev/haram/1435/1.mp3
-          - 1 https://mushaf-audio.mushaftarteel.workers.dev/haram/1417/1.mp3
-          - 49 https://mushaf-audio.mushaftarteel.workers.dev/haram/1434/49.mp3
-          - 54 https://mushaf-audio.mushaftarteel.workers.dev/haram/1434/54.mp3
-          - 1 https://mushaf-audio.mushaftarteel.workers.dev/nabawi/1441/1.mp3
-          - 110 https://mushaf-audio.mushaftarteel.workers.dev/nabawi/1445/110.mp3
-          - 92 https://mushaf-audio.mushaftarteel.workers.dev/haram/1437/92.mp3
+          - 50 https://mushaf-audio.mushaftarteel.workers.dev/haram/1432/50.mp3
     name: ${{ matrix.file }}
     steps:
       - uses: actions/checkout@v4

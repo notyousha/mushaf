@@ -85,6 +85,9 @@ if __name__ == '__main__':
         text = ''.join(ayahs)
         own = [sum(n for _, _, n in SequenceMatcher(None, text, w, autojunk=False).get_matching_blocks() if n >= 5) / max(1, len(w)) for w in parts]
         print(f'WHERE {surah} each 15 s: ' + ''.join(str(min(9, int(o * 10))) if len(w) > 5 else '.' for o, w in zip(own, parts)), url[-14:], flush=True)
+        # What the listener made of each stretch, to be read by a person; never a source of text.
+        for n, w in enumerate(parts):
+            print(f'SAID {surah} {n * 15}-{n * 15 + 15} s: {w[:220]}', flush=True)
         print(f'HEARD {surah} {share:.1%} of text, heard/text {len(said) / sum(map(len, ayahs)):.2f}, {secs:.0f}s, weakest {worst}, extra {more}, control {other:.1%} {url}', flush=True)
         print(f'  opens: {said[:70]}\n  closes: {said[-70:]}', flush=True)
     sys.exit(failed)
