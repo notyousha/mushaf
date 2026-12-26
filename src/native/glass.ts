@@ -213,7 +213,7 @@ export const glassWhenDrawn = () => {
   }
   requestAnimationFrame(() => requestAnimationFrame(go))
   // An app put away in that moment draws no frames.
-  setTimeout(go, 600)
+  setTimeout(go, 1500)
 }
 
 /** The glass as the page has it this moment, for a change of screen: the timer below may come late. */
