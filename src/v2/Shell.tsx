@@ -324,11 +324,12 @@ function ShellInner() {
         // The iPhone's tab bar is asked back while the reader's own bar still stands, which grows in to it.
         glassNow()
         if (isNativeShell()) publishChrome(false)
-        glassWhenDrawn()
+        glassWhenDrawn(true)
         apply(true)
         fadeOut(rd, colour, height)
         return
       }
+      if (tab) glassWhenDrawn()
       if (done || tab || dir === 'stay' || !doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
       // Two quick taps overlap: only the latest transition may clear the flag, or the second loses its motion and flashes.
       const mine = `${++turns}`

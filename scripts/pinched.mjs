@@ -64,6 +64,22 @@ await Promise.all(['quiet', 'playing', 'translation', 'hurried'].map(async (how)
     console.log('PINCH', good ? 'ok' : 'FAIL', how, n, `${a}>${b}`, was.size, '->', now.size, 'flown', now.flown - was.flown, 'words', now.words, 'high', now.high, now.left && `LEFT ${now.left}`)
     was = now
   }
+  // Fingers that rest on the glass, never lifted: the words glide to their size there, and go on from it.
+  const at = (gap) => [{ x: 196 - gap / 2, y: 420, id: 1 }, { x: 196 + gap / 2, y: 420, id: 2 }]
+  const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+  await send('touchStart', at(100))
+  let gap = 100
+  for (const to of [200, 100, 190]) {
+    const from = gap
+    for (let i = 1; i <= 12; i++) ((gap = from + ((to - from) * i) / 12), await send('touchMove', at(gap)), await wait(20))
+    await wait(1500)
+    const now = await look()
+    const good = !now.left && now.words > 0 && now.size !== was.size && now.flown > was.flown
+    if (!good) bad++
+    console.log('PINCH', good ? 'ok' : 'FAIL', how, 'resting', `${from}>${to}`, was.size, '->', now.size, 'flown', now.flown - was.flown, now.left && `LEFT ${now.left}`)
+    was = now
+  }
+  await send('touchEnd', [])
 }))
 await browser.close()
 try { process.kill(-server.pid) } catch {}

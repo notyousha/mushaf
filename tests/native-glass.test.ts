@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest'
-import { glassWhenDrawn, installNativeGlass, islandOf, pieceOf } from '../src/native/glass'
+import { glassNow, glassWhenDrawn, installNativeGlass, islandOf, pieceOf } from '../src/native/glass'
 
 const log = vi.hoisted(() => [] as [string, unknown][])
 vi.mock('../src/native/shell', () => ({ isNativeShell: () => true, send: (k: string, v: unknown) => void log.push([k, v]) }))
@@ -83,4 +83,18 @@ it("holds the next screen's glass until that screen has been drawn", async () =>
   glassWhenDrawn()
   expect(log.filter(([k]) => k === 'islands')).toHaveLength(0)
   await vi.waitFor(() => expect(log.filter(([k]) => k === 'islands')).toHaveLength(1))
+})
+
+it("lets the reader's title go before Home is drawn", async () => {
+  Object.assign(window, { MushafNative: { ready: true, glass: true } })
+  document.body.innerHTML = '<div class="rd" style="opacity:1"><div class="h-actions" id="top"><button>Al-Baqara</button></div><div class="h-actions" id="foot"><button>Home</button></div></div>'
+  for (const [id, top] of [['top', 60], ['foot', innerHeight - 60]] as const)
+    document.getElementById(id)!.getBoundingClientRect = () => ({ left: 20, top, bottom: top + 48, right: 370, width: 350, height: 48, x: 20, y: top }) as DOMRect
+  document.elementFromPoint = () => null
+  glassNow()
+  log.length = 0
+  glassWhenDrawn(true)
+  const told = log.filter(([k]) => k === 'islands')
+  expect(told).toHaveLength(1)
+  expect((told[0][1] as { y: number }[]).map((i) => i.y)).toEqual([innerHeight - 60])
 })

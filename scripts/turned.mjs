@@ -42,6 +42,10 @@ await Promise.all(['key', 'finger'].map(async (by) => {
     for (const e of [new PointerEvent('pointerdown', { bubbles: true }), new Event('input', { bubbles: true }), new PointerEvent('pointerup', { bubbles: true })]) bar.dispatchEvent(e)
   })
   await wait(5000)
+  const player = () => page.evaluate(() => { const b = document.querySelector('.v2 input[type=range]'); return `${b.value} of ${b.max}, ${document.querySelector('.pl-now, .pl-verse')?.textContent?.trim().slice(0, 40) ?? ''}, Read goes to ${document.querySelector('a[href^="#/2/mushaf/"].press').hash}` })
+  // Slow to be fetched, the recording has not been carried past its middle yet: that is the network's, not the page's.
+  for (let i = 0; i < 40 && (await page.evaluate(() => { const b = document.querySelector('.v2 input[type=range]'); return b.value < b.max / 2 })); i++) await wait(500)
+  console.log('TURNED', by, 'player at', await player())
   await page.evaluate(() => document.querySelector('a[href^="#/2/mushaf/"].press').click())
   await wait(6000)
   const from = Number((await page.evaluate(() => location.hash)).split('/').pop())
@@ -58,7 +62,7 @@ await Promise.all(['key', 'finger'].map(async (by) => {
   const r = await page.evaluate(() => ({ at: location.hash, pill: !!document.querySelector('.rd-toast'), playing: !!document.querySelector('[data-play]'), log: window.log }))
   const ok = r.at === `#/2/mushaf/${from + 1}`
   if (!ok || from < 3) bad++
-  console.log('TURNED', by, ok ? 'ok' : 'FAIL', 'from', from, 'to', r.at, 'pill', r.pill)
+  console.log('TURNED', by, ok && from > 2 ? 'ok' : 'FAIL', 'from', from, 'to', r.at, 'pill', r.pill)
   for (const l of r.log) console.log('TURNED', by, '|', l.join(' | ').slice(0, 700))
   await page.screenshot({ path: `turned-${by}.png` })
 }))
