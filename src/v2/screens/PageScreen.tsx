@@ -1420,7 +1420,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       )}
       {panel !== 'closed' && (
         <Card
-          word={layout?.pages[596].flatMap((l) => l.w).find((w) => w[1] === '96:1:1')?.[0] ?? ''}
+          word={layout?.pages[214].flatMap((l) => l.w).find((w) => w[1] === '10:57:5')?.[0] ?? ''}
           paper={paper}
           auto={auto}
           setPaper={(p) => {
