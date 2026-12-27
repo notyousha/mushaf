@@ -1003,7 +1003,7 @@ for (const [n, w, h, scheme] of [['reader', 393, 852, 'light'], ['reader-night',
     await row('Theme')
     await wait(400)
     await page.getByRole('radio', { name: 'Rose' }).first().click()
-    await row('Ink and cursor')
+    await row('Colours')
     await wait(400)
     await page.getByRole('radio', { name: 'Blue' }).last().click()
     await wait(600)

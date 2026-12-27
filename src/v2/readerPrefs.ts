@@ -34,7 +34,16 @@ export type ReaderPrefs = {
   gap: 'close' | 'normal' | 'wide'
   /** Word by word: each word's meaning under it. */
   gloss: boolean
+  /** The recording button's colours (glass.css). */
+  silk: SilkId
 }
+export const SILKS = [
+  { id: 'emerald', label: 'Emerald and gold', fill: 'linear-gradient(120deg, #0f8a66, #f0cb6e)' },
+  { id: 'gold', label: 'Gold', fill: 'linear-gradient(120deg, #a8721c, #f7dc97)' },
+  { id: 'rose', label: 'Rose', fill: 'linear-gradient(120deg, #c84f7c, #ffc58a)' },
+  { id: 'night', label: 'Night blue', fill: 'linear-gradient(120deg, #2457b8, #63d0cf)' },
+] as const
+export type SilkId = (typeof SILKS)[number]['id']
 export const VERSE_SIZES = [26, 30, 34, 40, 48]
 export const MEANING_SIZES = [17, 20, 24, 28, 34]
 /** The mushaf page's colour: read by PageScreen when it opens. */
@@ -62,7 +71,7 @@ export type InkId = (typeof INKS)[number]['id']
 export const inkOn = (paper: (typeof PAPERS)[number], ink: InkId) => INKS.find((x) => x.id === ink)![paper.dim ? 'dark' : 'light'] || paper.ink
 
 const KEY = lsKey('v2-reader')
-const DEFAULTS: ReaderPrefs = { view: 'page', focus: true, verseSize: 34, meaningSize: 17, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false, gap: 'normal', gloss: true }
+const DEFAULTS: ReaderPrefs = { view: 'page', focus: true, verseSize: 34, meaningSize: 17, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false, gap: 'normal', gloss: true, silk: 'emerald' }
 export const read = (): ReaderPrefs => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ReaderPrefs> & { v?: number }
@@ -83,6 +92,7 @@ export const read = (): ReaderPrefs => {
       arabic: v.arabic === true,
       gap: v.gap === 'close' || v.gap === 'wide' ? v.gap : 'normal',
       gloss: v.gloss !== false,
+      silk: SILKS.find((x) => x.id === v.silk)?.id ?? 'emerald',
     }
   } catch {
     return DEFAULTS
@@ -95,6 +105,7 @@ const paint = () => {
   const root = document.documentElement
   root.style.setProperty('--tr-k', String(now.meaningSize / 17))
   root.dataset.gap = now.gap
+  root.dataset.silk = now.silk
   root.toggleAttribute('data-no-gloss', !now.gloss)
 }
 paint()
