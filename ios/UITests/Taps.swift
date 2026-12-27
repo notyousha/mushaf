@@ -227,6 +227,13 @@ final class Taps: XCTestCase {
             app.swipeDown(velocity: 700)
             look("up-\(n)", small: false)
         }
+        // Down, up and down again before the tabs have come to rest (owner, 26 December).
+        for n in 1...3 {
+            app.swipeUp(velocity: .fast)
+            app.swipeDown(velocity: .slow)
+            app.swipeUp(velocity: .fast)
+            look("again-\(n)", small: true)
+        }
         // The one button brings the tabs out again.
         app.swipeUp(velocity: 700)
         look("down-4", small: true)
