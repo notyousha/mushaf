@@ -10,7 +10,7 @@ mkdirSync('pics', { recursive: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 let bad = 0
 const b = await chromium.launch()
-await Promise.all([['light', 'rose'], ['dark', 'rose'], ['light', 'black'], ['light', 'cream']].map(async ([theme, paper]) => {
+await Promise.all([['light', 'rose'], ['dark', 'rose'], ['light', 'black'], ['light', 'cream'], ['dark', 'black'], ['dark', 'cream']].map(async ([theme, paper]) => {
   const name = `${theme}-${paper}`
   try {
     const page = await (await b.newContext({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 1, hasTouch: true, serviceWorkers: 'block' })).newPage()
