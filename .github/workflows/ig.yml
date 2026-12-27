@@ -1,5 +1,5 @@
 name: Instagram posts
-on: { push: { branches: [ig-posts], paths: [ig.py, size.txt, 'a/**', .github/workflows/ig.yml] } }
+on: { push: { branches: [ig-posts], paths: [size.txt] } }
 concurrency: { group: "ig-${{ github.sha }}", cancel-in-progress: true }
 jobs:
   draw:

@@ -1,0 +1,25 @@
+name: The website's posts
+on: { push: { branches: [ig-posts], paths: [web/size.txt] } }
+concurrency: { group: "web-${{ github.sha }}", cancel-in-progress: true }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: '${{ steps.p.outputs.m }}' }
+    steps: [ { uses: actions/checkout@v4 }, { id: p, run: 'echo "m=$(grep -v "^#" web/size.txt | jq -Rnc "[inputs|select(length>0)]")" >> $GITHUB_OUTPUT' } ]
+  draw:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy: { fail-fast: false, matrix: { a: '${{ fromJSON(needs.plan.outputs.m) }}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          sudo apt-get install -y -qq libxi6 libxkbcommon0 libxxf86vm1 libxfixes3 libsm6 libgl1 libegl1 >/dev/null
+          pip install -q bpy==4.5.4 --extra-index-url https://download.blender.org/pypi/
+      - run: |
+          echo "${{ matrix.a }}" | tr ' ' '-' > /tmp/n; echo "N=$(cat /tmp/n)" >> $GITHUB_ENV
+          time python ig.py ${{ matrix.a }} | grep -vE '^(Fra|Saved| Time)' | tail -8; ls out
+      - uses: actions/upload-artifact@v4
+        with: { name: 'web-${{ env.N }}', path: out, retention-days: 7 }

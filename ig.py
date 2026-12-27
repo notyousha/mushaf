@@ -4,7 +4,7 @@ import bpy, json, math, os, sys
 from mathutils import Vector, Matrix
 tile, scale, spp = sys.argv[1], float(sys.argv[2]), int(sys.argv[3])
 HERE = os.path.dirname(os.path.abspath(__file__)); A = HERE + '/a/'
-SET = 'B' if tile[0] == 'b' else 'A' if tile[0].isdigit() else 'C'   # C: slides 1 to 4 of the swipe posts d, a, m and h, whose covers are tiles of A
+SET = 'W' if tile[0] in 'lcr' and len(tile) == 2 else 'B' if tile[0] == 'b' else 'A' if tile[0].isdigit() else 'C'   # C: slides 1 to 4 of the swipe posts d, a, m and h, whose covers are tiles of A
 PX, PY = (9.375 if SET != 'B' else 10), 12.5   # Instagram's grid shows the middle 1012 of 1080 across: that is the step between posts
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; col = sc.collection
@@ -170,6 +170,16 @@ if SET == 'C' and tile != 'url':
     cx, cy, n = COVER[tile[0]]; o = T(cx, cy); PATH_C = [(x-o.x, y-o.y, z, r, w) for x, y, z, r, w in PATH[max(0, n-9):n]]
     for i, (x, y) in enumerate(WAVE[tile[0]]+[(37.4, -2.6), (39.2, -1.5), (40.6, -1.0)]): PATH_C.append((x, y, [1.0, .8, 1.1, 1.3][i % 4], PATH_C[-1][3]+55, 1.5))
     PX = 10
+# ---------------------------------------------------------------- the website's row: three swipe posts above the nine, one gold ribbon through the three covers and on through every swipe
+WEB = {'l': (0, 3), 'c': (1, 4), 'r': (2, 2)}     # the cover's place in the row, and its last slide
+ROW = [(-9.6, -3.4), (-7.2, -3.0), (-4.8, -1.4), (-2.4, -.2), (0, -.6), (2.4, -2.2), (4.7, -3.0), (7.1, -2.2), (9.4, -.8), (11.8, -.5), (14.1, -1.8), (16.4, -3.0), (18.8, -2.0), (21.1, -.2), (23.4, .1), (25.8, -1.5), (28.2, -3.0), (30.6, -3.4)]
+if SET == 'W':
+    c0, last = WEB[tile[0]]; o = c0*9.375; deep = [1.0, .8, 1.1, 1.3]; end = last*10
+    P = [(x-o, y, deep[i % 4], 40+i*55, 1.5) for i, (x, y) in enumerate(ROW)]
+    if tile[1] != '0':       # shared with the cover until well past its edge, then its own way
+        P = [q for q in P if q[0] < 10.4]
+        for x, y in [q for q in ((12.6, -1.9), (15, -.4), (17.5, -.6), (20, -2.3), (22.5, -3.2), (25, -1.8), (27.5, -.1), (30, -.6), (32.5, -2.4), (35, -3.2)) if q[0] < end-3.4]+[(end-2.6, -2.6), (end-.8, -1.5), (end+.6, -1.0)]: P.append((x, y, deep[len(P) % 4], P[-1][3]+55, 1.5))
+    PATH_W = P; PX = 10
 def crom(P, n=26):
     out = []
     for i in range(len(P)-1):
@@ -178,13 +188,13 @@ def crom(P, n=26):
             t = k/n; out.append([.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3) for a, b, c, d in zip(p0, p1, p2, p3)])
     return out+[list(P[-1])]
 def ribbon():
-    C = crom({'A': PATH, 'B': globals().get('PATH_B'), 'C': globals().get('PATH_C')}[SET]); N = 40; V = []; F = []; at = []; prev = None; n = len(C)
+    C = crom({'A': PATH, 'B': globals().get('PATH_B'), 'C': globals().get('PATH_C'), 'W': globals().get('PATH_W')}[SET]); N = 40; V = []; F = []; at = []; prev = None; n = len(C)
     for i, c in enumerate(C):
         p = Vector(c[:3]); a = Vector(C[max(0, i-1)][:3]); b = Vector(C[min(n-1, i+1)][:3]); t = (b-a).normalized()
         s = t.cross(Vector((0, 0, 1))).normalized(); nn = s.cross(t).normalized()
         # it leans one way and the other and shows its face most of the time: never edge-on for long
         ang = .95*math.sin(math.radians(c[3])*1.0); sd = s*math.cos(ang)+nn*math.sin(ang); up = nn*math.cos(ang)-s*math.sin(ang)
-        k = i/(n-1) if SET != 'C' else .1+.1*min(1, max(0, (37.7-p.x)/2.3)); g = min(1, max(0, (k-.10)/.10)); w = c[4]/2; h = .05+.13*g
+        k = 0 if SET == 'W' else i/(n-1) if SET != 'C' else .1+.1*min(1, max(0, (37.7-p.x)/2.3)); g = min(1, max(0, (k-.10)/.10)); w = c[4]/2; h = .05+.13*g
         for j in range(N):
             q = 2*math.pi*j/N; cq, sq = math.cos(q), math.sin(q); e = .32
             V.append(p+sd*(w*math.copysign(abs(cq)**e, cq))+up*(h*math.copysign(abs(sq)**.7, sq))); at.append(k)
@@ -329,6 +339,37 @@ def objects_b():
     g = G('b2'); iphone('p-violetdark.jpg', 4.3, (1.35, -4.0, 3.4), (-10, -16, -6), g, DARK); iphone('p-violetcard.jpg', 3.7, (-2.35, -4.9, 2.2), (-10, 16, 8), g, DARK)
     g = G('b3'); macbook('d-page.jpg', 7.9, (0, -3.95, 2.8), (8, -10, 1.5), g, 100)
     ending('b4', '#ffe9ea')
+def globe(r, g):
+    """A hollow ball of glass with the land raised on it in gold. The start shows Makkah."""
+    m = glass('ball', '#ffe9e4', spread=.05); ball(r, m, g, (0, 0, 0)); o = ball(r*.93, m, g, (0, 0, 0)); o.data.flip_normals()
+    im = bpy.data.images.load(A+'w/land.png'); W, H = im.size; import numpy as np
+    px = np.empty(W*H*4, 'f'); im.pixels.foreach_get(px); px = px.reshape(H, W, 4)[..., 0]; land = (px+np.roll(px, -1, 1))/2 > .5     # row 0 is the South Pole
+    land[:3] = False; land[-3:] = False; j, i = np.nonzero(land); a = lambda j, i: j*W+(i % W); Q = np.stack([a(j, i), a(j, i+1), a(j+1, i+1), a(j+1, i)], 1); u, inv = np.unique(Q, return_inverse=True)
+    lat = np.radians((u//W)/H*180-90); lon = np.radians((u % W)/W*360-180-LON0); V = np.stack([np.cos(lat)*np.sin(lon), np.sin(lat), np.cos(lat)*np.cos(lon)], 1)*r*1.004
+    me = bpy.data.meshes.new('land'); me.from_pydata(V.tolist(), [], inv.reshape(-1, 4).tolist()); me.materials.append(gold()); o = link(bpy.data.objects.new('land', me)); o.parent = g
+    n = o.modifiers.new('s', 'SMOOTH'); n.factor = .5; n.iterations = 4; n = o.modifiers.new('t', 'SOLIDIFY'); n.thickness = r*.022; n.offset = 1; me.shade_smooth(); n = o.modifiers.new('e', 'EDGE_SPLIT'); n.split_angle = math.radians(50)
+    o.visible_shadow = False; return o     # its shadow would turn on the wall, and only the ball is drawn again for the film
+LON0 = 42
+def address(g, tint, k, y):
+    p = group('pill', (0, y, 1.0), (0, 0, 0), g); solid(rr(6.5, 1.36, .66, 40), .62, .3, glass('clear', tint, spread=.07), p, res=16); words('www.almauiza.app', 'fig600.ttf', .56, glow('url', INK[k][1]), p, (0, -.17, .36), track=1.0)
+def objects_w():
+    ribbon(); k = tile; g = G(k); ph = lambda img, f=DARK, x=0, t=1: iphone('w/'+img, 4.0, (x, -3.3, 3.0), (-7, 13*t, -4*t), g, f)
+    if k == 'c0':
+        s = group('globe', (0, -1.42, 4.4), (24, 0, -9), g); s['turn'] = 1; globe.land = globe(2.72, s); address(g, '#ffe9ea', k, -5.2)
+    if k == 'c1': macbook('w/c1.jpg', 8.3, (0, -4.1, 2.8), (8, -9, 1.5), g, 100)
+    if k == 'c2': macbook('w/c2m.jpg', 7.7, (-.75, -3.9, 2.6), (8, -9, 1.5), g, 100); iphone('w/c2p.jpg', 2.3, (3.05, -3.35, 5.6), (-6, -15, 4), g, DARK)
+    if k == 'c3': ph('c3.jpg')
+    if k == 'l0': ph('l0.jpg', SILVER)
+    if k == 'l1': macbook('w/l1.jpg', 8.3, (0, -4.1, 2.8), (8, 9, -1.5), g, 100)
+    if k == 'l2': ph('l2.jpg', SILVER, 0, -1)
+    if k == 'r0': macbook('w/r0.jpg', 8.3, (0, -4.1, 2.8), (8, -9, 1.5), g, 100)
+    if k == 'r1': ph('r1.jpg', DARK, 0, -1)
+    if int(k[1]) == WEB[k[0]][1]: ending(k, '#ffe9ea')
+IVORY, DEEP = ('#F8EFE2', '#4B0B1C', '#8A5E22'), '#FFF8ED'
+INK.update({'l0': ('#380816', DEEP, '#e9cb92'), 'l1': IVORY, 'l2': ('#741D36', DEEP, '#e9cb92'), 'l3': ('#500B20', DEEP, '#e9cb92'), 'c0': ('#500B20', DEEP, '#e9cb92'), 'c1': IVORY, 'c2': ('#260610', DEEP, '#e9cb92'), 'c3': ('#E5C58A', '#3A0A18', '#6d1f2f'), 'c4': ('#500B20', DEEP, '#e9cb92'), 'r0': ('#380816', DEEP, '#e9cb92'), 'r1': IVORY, 'r2': ('#500B20', DEEP, '#e9cb92')})
+TEXT.update({'l0': ('Don\u2019t just watch.\nTry it.', ''), 'l1': ('Tajweed,\nunder glass.', ''), 'l2': ('Can you\ncomplete it?', ''), 'l3': ('Your next ayah\nawaits.', ''),
+  'c0': ('One step closer.', ''), 'c1': ('A new home\nfor Al Mau\u2019iza.', ''), 'c2': ('On your desk.\nIn your hand.', ''), 'c3': ('Take a\nlook around.', ''), 'c4': ('Come and see.', ''),
+  'r0': ('Turn the dial.\nGo back in time.', ''), 'r1': ('The voices\nyou grew up with.', ''), 'r2': ('Which Ramadan\nwill you hear?', '')})
 INK.update({'b0': ('#4B0B1C', '#ffffff', '#eac3c8'), 'b1': ('#F3E1DF', '#4B0B1C', '#8c5560'), 'b2': ('#331238', '#ffffff', '#d5bfe6'), 'b3': ('#F8F5F2', '#4B0B1C', '#85616a'), 'b4': ('#5A0F22', '#ffffff', '#eac3c8')})
 TEXT.update({'b0': ('The word you\u2019re on,\nunder glass.', 'It moves as you recite. Beta'), 'b1': ('Make it rose.', 'Pages and glass, matched.'), 'b2': ('Make it violet.', 'Eight glass colours to choose from.'),
   'b3': ('Room for\nboth pages.', 'The printed mushaf, side by side on a Mac.'), 'b4': ('Free.\nFor everyone.', 'Built as Sadaqah Jariyah.')})
@@ -345,6 +386,7 @@ HALO = {'00': (-1, 0, 7, '#ffffff', .12), '10': (0, 0, 7.5, '#c23a52', .55), '20
   '02': (1, -2, 7, '#ffffff', .15), '12': (0, -2.4, 7, '#fff3d4', .4), '22': (0, -1, 8, '#ffffff', .2), 'b0': (-1, -1, 7.5, '#c23a52', .5), 'b1': (0, -2, 8, '#ffffff', .15), 'b2': (0, -1, 8, '#8a45c4', .5), 'b3': (0, -1, 8, '#ffffff', .1), 'b4': (0, -1.5, 7, '#d04a60', .6)}
 HALO.update({'d1': (0, -1, 8, '#ffffff', .15), 'd2': (0, -1, 8, '#c23a52', .5), 'd3': (0, -1, 8, '#a8641e', .4), 'd4': (0, -1.5, 7, '#d04a60', .6), 'a1': (0, -1, 8, '#4f8cff', .6), 'a2': (0, -1, 8, '#ffffff', .15), 'a3': (0, -1, 8, '#2f6fe0', .55), 'a4': (0, -1, 7, '#ffffff', .15),
   'm1': (0, -1, 8, '#ffffff', .15), 'm2': (0, -1, 8, '#12876b', .5), 'm3': (0, -1, 8, '#1d7a5f', .4), 'm4': (0, -1.5, 7, '#1fae86', .5), 'h1': (0, -1, 8, '#1fae86', .5), 'h2': (0, -1, 8, '#ffffff', .15), 'h3': (0, -1, 8, '#a8641e', .4), 'h4': (0, -1.5, 7, '#fff4dc', .2)})
+HALO.update({k: (0, -1, 8, '#ffffff', .12) if INK[k][0] == '#F8EFE2' else (0, -1, 8, '#fff3d4', .3) if k == 'c3' else (0, -1.2, 7.5, '#c23a52', .5) for k in INK if k[0] in 'lcr'})
 def wallmat(k, c):
     """The post's own colour, with a soft light on the wall behind its object for the glass to bend."""
     m = pbr('wall', c, .75); t = m.node_tree; p = t.nodes['Principled BSDF']; x, y, rad, hc, e = HALO[k]
@@ -359,11 +401,13 @@ def stage(k):
     top = -3.0 if low else 3.75
     if k == '11': top = -4.25
     head = [words(h, 'fig600.ttf', 1.12, I, g, (0, top, .03), maxw=7.9, track=.95)]
-    head.append(words(s, 'fig500.ttf', .39, S, g, (0, top-1.1*n-.72, .03), maxw=7.9, track=1.0))
-    if k == '22' or SET == 'C':  # the ribbon mirrored the headline as dark shards between the beads
+    if SET == 'W':     # one line of Arabic under the English, nothing else
+        f = A+f'w/ar-{k}.png'; a = bpy.data.images.load(f, check_existing=True).size; hh = 1.16; w = hh*a[0]/a[1]; o = sheet([(-w/2, -hh/2), (w/2, -hh/2), (w/2, hh/2), (-w/2, hh/2)], glow('ar', img=f, alpha=True), g); o.location = (0, top-1.1*n-.80, .03); o.visible_shadow = False; head.append(o)
+    else: head.append(words(s, 'fig500.ttf', .39, S, g, (0, top-1.1*n-.72, .03), maxw=7.9, track=1.0))
+    if k == '22' or SET in 'CW':  # the ribbon mirrored the headline as dark shards between the beads
         for o in head: o.visible_glossy = o.visible_transmission = False
     if k == '00': words('*After one 48 MB\ndownload. Beta.', 'fig500.ttf', .22, S, g, (-3.1, -5.68, .03), 'LEFT', track=1.0)
-    if k != '11' and not (SET != 'A' and k[1] == '4'):
+    if k != '11' and not (SET in 'BC' and k[1] == '4') and not (SET == 'W' and k[1] != '0' and int(k[1]) == WEB[k[0]][1]):
         y = 5.5 if not low else -5.72
         words('Al Mau\u2019iza', 'DMSerif.ttf', .40, I, g, (.3, y-.13, .03), track=1.0); mark(.52, g, (-1.0, y, .05))
     # light: a hard-edged sun for the shadow, long soft boxes for the glass and metal to catch
@@ -387,9 +431,21 @@ if tile == 'url':     # the address in its glass pill, on black, for the ends of
     for x, y, z, sx, sy, e, c in ((-5, 6, 6, 9, 1, 380, '#fff3da'), (5, 5, 5, 6, .8, 240, '#cfe0ff'), (0, -6, 5, 10, .8, 200, '#ffd9a0')):
         l = bpy.data.lights.new('l', 'AREA'); l.energy = e; l.color = lin(c)[:3]; l.shape = 'RECTANGLE'; l.size, l.size_y = sx, sy; o = link(bpy.data.objects.new('l', l)); o.location = (x, y, z); o.rotation_euler = (Vector((0, 0, 1))-o.location).to_track_quat('-Z', 'Y').to_euler()
     cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = 12.5; o = link(bpy.data.objects.new('c', cam)); o.location = (0, 0, 60); sc.camera = o
-else: {'A': objects, 'B': objects_b, 'C': objects_c}[SET](); stage(tile)
+else: {'A': objects, 'B': objects_b, 'C': objects_c, 'W': objects_w}[SET](); stage(tile)
 r = sc.render; r.engine = 'CYCLES'; cy = sc.cycles; cy.samples = spp; cy.adaptive_threshold = .015; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
 cy.max_bounces = 16; cy.transmission_bounces = 14; cy.transparent_max_bounces = 16; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6
 r.resolution_x, r.resolution_y = int(1080*scale), int(1350*scale); r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '16'
 sc.view_settings.view_transform = 'Khronos PBR Neutral'
-r.filepath = f'{HERE}/out/{tile}.png'; bpy.ops.render.render(write_still=True)
+os.makedirs(HERE+'/out', exist_ok=True)
+if SET == 'W':     # where each screen lies in the picture: three corners, for the film that is laid over it
+    bpy.context.view_layer.update(); at = lambda o, x, y: (lambda p: [round((p.x-T(int(tile[1]), 0).x+5)/10, 6), round((6.25-p.y)/12.5, 6)])(o.matrix_world @ Vector((x, y, 0)))
+    J = {}
+    for o in sc.objects:
+        if o.type == 'MESH' and o.data.materials and o.data.materials[0] and o.data.materials[0].name.startswith('scr'):
+            X = [v.co.x for v in o.data.vertices]; Y = [v.co.y for v in o.data.vertices]; J[o.data.materials[0].name[3:]] = [at(o, min(X), max(Y)), at(o, max(X), max(Y)), at(o, min(X), min(Y))]
+    json.dump(J, open(f'{HERE}/out/{tile}.json', 'w'))
+if len(sys.argv) > 6:     # python ig.py c0 SCALE SAMPLES PART PARTS FRAMES : the globe turning once, only the part of the picture it covers
+    part, parts, N = map(int, sys.argv[4:7]); r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = .16, .84, .12, .66
+    for f in range(part, N, parts):
+        globe.land.rotation_euler.y = 2*math.pi*f/N; r.filepath = f'{HERE}/out/g{f:04d}.png'; bpy.ops.render.render(write_still=True)
+else: r.filepath = f'{HERE}/out/{tile}.png'; bpy.ops.render.render(write_still=True)

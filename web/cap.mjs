@@ -1,0 +1,39 @@
+// node web/cap.mjs CLIP [every]   Films the website frame by frame on a clock of its own: 30 pictures for each second, however slow the laptop is. every=15 gives a quick look.
+import http from 'http';import fs from 'fs';import path from 'path';import os from 'os';import {spawn,spawnSync} from 'child_process'
+const [,,name,ev_='1']=process.argv,every=+ev_,dir='C:/Users/yoush/mauiza-site/site',HERE=path.dirname(process.argv[1]),sleep=t=>new Promise(r=>setTimeout(r,t))
+const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*x*(x*(6*x-15)+10)}
+const click=q=>`document.querySelector(${JSON.stringify(q)}).click()`,tour=(stops,hold,move)=>f=>{const k=hold+move,i=Math.min(stops.length-1,Math.floor(f/k)),a=stops[i],b=stops[Math.min(stops.length-1,i+1)];return[a,b,ease((f%k-hold)/move)]}
+const C={
+ c1:{mac:1,n:240,at:tour([0,1.62],110,110)},
+ c3:{n:390,at:tour([0,2.4,3.6,4.5,6.5,7.6,9.5],28,28)},
+ l0:{n:300,at:()=>[2.4],on:{12:click('#tabs [data-m=listen]'),40:`[...document.querySelectorAll('#tools button')].find(b=>/Play/.test(b.textContent)).click();__seek(+document.documentElement.dataset.first)`}},
+ l1:{mac:1,n:270,at:()=>[6.5],mouse:f=>{const t=f/270*2*Math.PI;return[720-400*Math.cos(t),f<135?330:500]}},
+ l2:{n:240,at:()=>[5.5],on:{45:click('#hifz .btns button, #hifz button.go'),120:`[...document.querySelectorAll('#hifz button')].find(b=>/Next/.test(b.textContent)).click()`,175:`[...document.querySelectorAll('#hifz button')].find(b=>/Reveal/.test(b.textContent)).click()`}},
+ r0:{mac:1,n:300,at:()=>[4.5],step:f=>f>=30&&f<30+33*5&&f%5===0?`document.querySelector('#knob').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))`:f===225?click('#tplay'):''},
+ r1:{n:270,at:()=>[8.5],on:{8:click('#names li:nth-child(1) button'),100:click('#names li:nth-child(3) button'),190:click('#names li:nth-child(6) button')}},
+}[name],W=C.mac?1440:440,H=C.mac?844:902
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.mp3':'audio/mpeg','.woff2':'font/woff2'}
+const srv=http.createServer((q,r)=>fs.readFile(path.join(dir,decodeURIComponent(q.url.split('?')[0])),(e,b)=>{r.writeHead(e?404:200,{'content-type':T[path.extname(q.url.split('?')[0])]||'application/octet-stream'});r.end(e?'':b)})).listen(0)
+const prof=fs.mkdtempSync(path.join(os.tmpdir(),'mz-')),ch=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new','--remote-debugging-port=0','--user-data-dir='+prof,'--no-first-run','--mute-audio','--hide-scrollbars','--autoplay-policy=no-user-gesture-required','--enable-gpu','--use-angle=d3d11','--ignore-gpu-blocklist','about:blank'])
+const end=c=>{spawnSync('taskkill',['/PID',''+ch.pid,'/T','/F'],{stdio:'ignore'});spawnSync('pwsh',['-NoProfile','-Command',`Get-CimInstance Win32_Process -Filter "name='chrome.exe'" | Where-Object { $_.CommandLine -match '${path.basename(prof)}' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`],{stdio:'ignore'});try{fs.rmSync(prof,{recursive:true,force:true})}catch{};process.exit(c)}
+setTimeout(()=>{console.log('OUT OF TIME');end(1)},+(process.env.MAX||560000)).unref()
+const base=await new Promise((r,j)=>{ch.stderr.on('data',d=>{const m=String(d).match(/ws:\/\/(127\.0\.0\.1:\d+)/);m&&r('http://'+m[1])});setTimeout(()=>j(Error('chrome')),20000)})
+const t=await(await fetch(base+'/json/new?about:blank',{method:'PUT'})).json(),ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r)
+let i=0;const p=new Map;ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){p.get(m.id)?.(m);p.delete(m.id)}else if(m.method==='Runtime.exceptionThrown')console.log('ERR',m.params.exceptionDetails.exception?.description?.slice(0,300))}
+const c=(method,params={})=>new Promise(r=>{p.set(++i,r);ws.send(JSON.stringify({id:i,method,params}))}),ev=async x=>{const r=(await c('Runtime.evaluate',{expression:x,returnByValue:true,awaitPromise:true})).result;if(r?.exceptionDetails)console.log('BAD',x.slice(0,90),r.exceptionDetails.exception?.description?.slice(0,200));return r?.result?.value}
+await c('Page.enable');await c('Runtime.enable');await c('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:C.mac?1:2,mobile:!C.mac})
+await c('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{const P=performance.now.bind(performance),R=requestAnimationFrame.bind(window),S=setTimeout.bind(window),X=clearTimeout.bind(window);let virt=false,t=0,q=new Map,id=1,to=[];
+const now=()=>virt?t:P();performance.now=now;window.requestAnimationFrame=f=>{q.set(++id,f);return id};window.cancelAnimationFrame=n=>q.delete(n);const pump=()=>{const o=q;q=new Map;for(const f of o.values())try{f(now())}catch(e){console.error(e)}};
+const real=()=>{if(virt)return;pump();R(real)};R(real);window.setTimeout=(f,d,...a)=>{if(!virt)return S(f,d,...a);to.push({id:++id+1e9,at:t+(d||0),f,a});return id+1e9};window.clearTimeout=n=>{X(n);to=to.filter(x=>x.id!==n)};
+const M=HTMLMediaElement.prototype,fire=(e,n)=>e.dispatchEvent(new Event(n)),live=new Set,dur=Object.getOwnPropertyDescriptor(M,'duration').get;
+M.play=function(){this.__on=true;this.__b??=0;this.__s=now();live.add(this);queueMicrotask(()=>{fire(this,'play');fire(this,'playing')});return Promise.resolve()};M.pause=function(){if(this.__on){this.__b=this.currentTime;this.__on=false;live.delete(this);queueMicrotask(()=>fire(this,'pause'))}};M.load=function(){this.__b=0;this.__s=now()};
+Object.defineProperty(M,'currentTime',{get(){return(this.__b||0)+(this.__on?(now()-this.__s)/1000:0)},set(v){this.__b=v;this.__s=now()}});Object.defineProperty(M,'paused',{get(){return!this.__on}});Object.defineProperty(M,'duration',{get(){return dur.call(this)||45}});
+const src=Object.getOwnPropertyDescriptor(M,'src');Object.defineProperty(M,'src',{get(){return src.get.call(this)},set(v){this.__b=0;this.__s=now();src.set.call(this,v)}});
+window.setInterval=(f,d)=>{const k=()=>{f();setTimeout(k,d)};setTimeout(k,d);return 0};let sd=${+process.env.SEED||C.seed||11};Math.random=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};window.__seek=v=>live.forEach(e=>e.currentTime=v);window.__go=()=>{t=P();virt=true};window.__step=d=>{t+=d;const due=to.filter(x=>x.at<=t);to=to.filter(x=>x.at>t);due.forEach(x=>x.f(...x.a));live.forEach(e=>fire(e,'timeupdate'));pump();for(const a of document.getAnimations()){if(a.playState==='finished')continue;if(a.playState!=='paused')a.pause();const e=a.effect.getComputedTiming().endTime,n=(+a.currentTime||0)+d;if(n>=e){a.finish()}else a.currentTime=n}}})()`})
+await c('Page.navigate',{url:`http://127.0.0.1:${srv.address().port}/index.html`});await sleep(6000)
+const pos=s=>`(()=>{const n=Math.floor(${s}),e=document.querySelectorAll('main > .s')[n],r=e.getBoundingClientRect();return scrollY+r.top+(r.height-innerHeight)*(${s}-n)})()`,go=async f=>{const[a,b,k]=C.at(f);await ev(b===undefined||!k?`scrollTo({top:${pos(a)},behavior:'instant'})`:`{const a=${pos(a)},b=${pos(b)};scrollTo({top:a+(b-a)*${k},behavior:'instant'})}`)}
+await go(0);await sleep(2600);await ev('document.documentElement.dataset.first=(()=>{for(const k in window){const v=window[k];if(v&&v.qadr&&v.qadr[0]?.t)return v.qadr[0].t[0]/1000-.25}return 0})()');await ev('__go()')
+const out=path.join(HERE,'..','s','web',name);fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true})
+for(let f=0;f<C.n;f++){await go(f);if(C.on?.[f])await ev(C.on[f]);const s=C.step?.(f);if(s)await ev(s);if(C.mouse){const[x,y]=C.mouse(f);await c('Input.dispatchMouseEvent',{type:'mouseMoved',x,y})}await ev('__step(1000/30)')
+ if(f%every===0){const r=await c('Page.captureScreenshot',{format:'jpeg',quality:93,optimizeForSpeed:true});fs.writeFileSync(`${out}/${String(f).padStart(4,'0')}.jpg`,Buffer.from(r.result.data,'base64'))}}
+console.log(name,'done',fs.readdirSync(out).length);end(0)
