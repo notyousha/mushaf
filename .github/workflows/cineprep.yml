@@ -1,0 +1,25 @@
+name: Screens and verses for the cine reel
+on: { push: { branches: [ig-posts], paths: [cine/prep.mjs, cine/hear.py, .github/workflows/cineprep.yml] } }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { w: [player, recite] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright@1.66.1 >/dev/null
+      - run: |
+          curl -sL -A Mozilla/5.0 -r 0-3000000 -o v.mp3 https://mushaf-audio.mushaftarteel.workers.dev/aj/3.mp3; sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1; ffmpeg -v error -y -i v.mp3 -t 60 -ac 1 -ar 48000 voice.wav || true
+          node cine/prep.mjs ${{ matrix.w }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'cine-${{ matrix.w }}', path: shots, retention-days: 7 }
+  hear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { include: [ { n: jaber, u: 'https://mushaf-audio.mushaftarteel.workers.dev/aj/3.mp3', s: 0.475 }, { n: hudhaify, u: 'https://download.quranicaudio.com/quran/huthayfi/033.mp3', s: 0.79 } ] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1; pip install -q faster-whisper; mkdir out; python cine/hear.py ${{ matrix.n }} ${{ matrix.u }} ${{ matrix.s }}
+      - uses: actions/upload-artifact@v4
+        with: { name: 'hear-${{ matrix.n }}', path: out, retention-days: 7 }
