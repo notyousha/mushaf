@@ -173,6 +173,48 @@ final class Taps: XCTestCase {
         print("TAP FOUND END often")
     }
 
+    /// A page is never left part of the way through a turn (owner, 26 and 27 December): swiped fast, dragged and let go,
+    /// and with the page under the finger taken away in the middle of it (four arrow keys, every other touch).
+    @MainActor
+    func testTurns() {
+        continueAfterFailure = true
+        let env = ProcessInfo.processInfo.environment
+        let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
+        let app = XCUIApplication()
+        let watch = """
+        ;(()=>{let n=0,p;addEventListener('touchstart',()=>{if(!window.__swap||++n%2)return;setTimeout(()=>{for(let i=0;i<4;i++)dispatchEvent(new KeyboardEvent('keydown',{key:n%4?'ArrowLeft':'ArrowRight',bubbles:true}))},260)},true);
+        setInterval(()=>{const r=document.querySelector('.pg-page'),q=r&&r.querySelector(':scope > .qf:not(.pg-side):not(.pg-held)');if(!q)return;window.__swap=true;
+        if(!p){p=document.body.appendChild(document.createElement('p'));p.style.cssText='position:fixed;top:12%;left:0;z-index:9999;font:11px sans-serif;color:red;pointer-events:none'}
+        const b=q.getBoundingClientRect(),a=r.getBoundingClientRect();p.textContent='TURN page '+q.dataset.n+' off '+Math.round((b.left+b.right-a.left-a.right)/2)+(r.hasAttribute('data-turning')?' turning':' rest')},100)})()
+        """
+        app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2/mushaf/302", "START_JS": (env["PAST"] ?? "") + watch]
+        app.launch()
+        let said = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'TURN'")).firstMatch
+        guard said.waitForExistence(timeout: 60) else { print("TAP FOUND FAIL turns: no page"); return }
+        Thread.sleep(forTimeInterval: 5)
+        func at(_ x: Double, _ y: Double = 0.5) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+        let ways: [(String, Double, Double, Double, CGFloat, Double)] = [
+            ("flick on", 0.3, 0.8, 0, 2200, 0), ("flick back", 0.8, 0.3, 0, 2200, 0), ("short, let go", 0.4, 0.55, 0, 250, 0),
+            ("held part of the way", 0.4, 0.55, 0, 250, 0.7), ("slow on", 0.25, 0.85, 0, 350, 0.4), ("from the edge", 0.01, 0.3, 0, 500, 0.3),
+            ("pressed first", 0.6, 0.45, 0.3, 300, 0.5), ("slow back", 0.85, 0.25, 0, 350, 0.4),
+        ]
+        var bad = 0
+        for round in 1...5 {
+            for (name, from, to, press, speed, hold) in ways {
+                at(from).press(forDuration: press, thenDragTo: at(to), withVelocity: XCUIGestureVelocity(speed), thenHoldForDuration: hold)
+                Thread.sleep(forTimeInterval: 1.6)
+                let now = said.exists ? said.label : "gone"
+                let rests = now.contains(" off 0 rest")
+                if !rests {
+                    bad += 1
+                    try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.5)?.write(to: out.appendingPathComponent("turns-\(round)-\(bad).jpg"))
+                }
+                print("TAP FOUND", rests ? "ok" : "FAIL", "turns \(round) \(name):", now)
+            }
+        }
+        print("TAP FOUND END turns, \(bad) of \(5 * ways.count) not at rest")
+    }
+
     /// Scrolled down under a recitation, the tabs draw in to one button with the recitation beside it, and come out again.
     @MainActor
     func testFoundShrink() {
