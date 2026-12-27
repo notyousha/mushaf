@@ -19,12 +19,12 @@ export type JudgeEvent =
   | { type: 'said'; key: string; frame: number }
   /** Where the reader is now, new word or an old one read again. */
   | { type: 'at'; key: string; frame: number }
-  | { type: 'skipped'; key: string; frame: number }
-  /** Another word was said in its place. */
-  | { type: 'wrong'; key: string; frame: number }
+  | { type: 'skipped'; key: string; frame: number; from: number }
+  /** Another word was said in its place, from frame `from` on. */
+  | { type: 'wrong'; key: string; frame: number; from: number }
   /** A word reported skipped, or slipped on, that was gone back to and read well. */
   | { type: 'read'; key: string; frame: number }
-  | { type: 'vowel'; key: string; frame: number; expected: string; observed: string; sure: number }
+  | { type: 'vowel'; key: string; frame: number; from: number; expected: string; observed: string; sure: number }
 
 export const JUDGE = {
   skip: 9,
@@ -392,6 +392,13 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
     return o.stray(bad, size, Math.min(...due.map((f) => begun(f, early)))) > 0
   }
 
+  /** A word called wrong, and the stretch it was said in. */
+  function wrong(w: number, from: number, to: number) {
+    slipped.add(w)
+    emit({ type: 'wrong', key: words[w].key, frame: Math.min(t - 1, to), from: Math.max(base, from) })
+  }
+  const between = (p: Piece, before?: Piece, after?: Piece): [number, number] => [before ? before.b + 1 : p.a - 1, after ? after.a - 1 : p.b + 2]
+
   function vowels(p: Piece, before: Piece | undefined, after: Piece | undefined) {
     const w = words[p.w]
     // A little of the silence either side, never a neighbour's sound.
@@ -433,7 +440,7 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
       }
     if (sure > 0) {
       slipped.add(p.w)
-      emit({ type: 'vowel', key: w.key, frame: p.b, expected: form, observed: seen, sure })
+      emit({ type: 'vowel', key: w.key, frame: p.b, from: p.a, expected: form, observed: seen, sure })
     } else if (slipped.delete(p.w)) emit({ type: 'read', key: w.key, frame: p.b })
   }
 
@@ -492,8 +499,7 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
         // Only what is plain is said this soon.
         if (i && placed && !closing && prev!.w === p.w - 1 && !judged.has(p.a) && another(p, ps[i - 1], undefined) > o.hasty) {
           judged.add(p.a)
-          slipped.add(p.w)
-          emit({ type: 'wrong', key: words[p.w].key, frame: p.b })
+          wrong(p.w, ...between(p, ps[i - 1]))
         }
         break
       }
@@ -518,7 +524,7 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
         for (let m = from; m < p.w; m++)
           if (!heard.has(m) && !missed.has(m)) {
             missed.add(m)
-            emit({ type: 'skipped', key: words[m].key, frame: p.b })
+            emit({ type: 'skipped', key: words[m].key, frame: p.b, from: prev ? prev.a : p.a })
           }
       if (missed.delete(p.w)) emit({ type: 'read', key: words[p.w].key, frame: p.b })
       // The same saying is settled again as its last sound is held: one that began before the last ended is not new.
@@ -537,10 +543,8 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
       const cut = final && !paused && i === ps.length - 1
       if (beside && !judged.has(p.a) && i && !cut) {
         judged.add(p.a)
-        if (another(p, ps[i - 1], ps[i + 1]) > 0) {
-          slipped.add(p.w)
-          emit({ type: 'wrong', key: words[p.w].key, frame: p.b })
-        } else vowels(p, ps[i - 1], ps[i + 1])
+        if (another(p, ps[i - 1], ps[i + 1]) > 0) wrong(p.w, ...between(p, ps[i - 1], ps[i + 1]))
+        else vowels(p, ps[i - 1], ps[i + 1])
       }
       kept = i
       now = p
@@ -548,8 +552,7 @@ export function createJudge(words: JudgeWord[], tokens: string, emit: (e: JudgeE
     // Two words in a row first: after one alone the reader may still be saying something else, the Isti'adha or talk.
     if (paused && placed && now && now === ps[ps.length - 1] && ps[ps.length - 2]?.w === now.w - 1 && now.b !== strayed && !heard.has(now.w + 1) && astray(now)) {
       strayed = now.b
-      slipped.add(now.w + 1)
-      emit({ type: 'wrong', key: words[now.w + 1].key, frame: t - 1 })
+      wrong(now.w + 1, now.b + 1, t - 1)
     }
     if (!placed && !final) {
       const w = spot(ps)

@@ -3208,5 +3208,7 @@
  "Emerald and gold": ["زمردي وذهبي", "زمردی اور سنہری", "Émeraude et or", "पन्ना और सुनहरा"],
  "Night blue": ["أزرق ليلي", "گہرا نیلا", "Bleu nuit", "गहरा नीला"],
  "Black and gold": ["أسود وذهبي", "سیاہ اور سنہری", "Noir et or", "काला और सुनहरा"],
- "No highlighting for this recording": ["لا يتوفر تتبع لهذه التلاوة", "اس تلاوت کے لیے نشاندہی دستیاب نہیں", "Pas de suivi pour cet enregistrement", "इस तिलावत के लिए हाइलाइट उपलब्ध नहीं"]
+ "No highlighting for this recording": ["لا يتوفر تتبع لهذه التلاوة", "اس تلاوت کے لیے نشاندہی دستیاب نہیں", "Pas de suivi pour cet enregistrement", "इस तिलावत के लिए हाइलाइट उपलब्ध नहीं"],
+ "Your recitation": ["تلاوتك", "آپ کی تلاوت", "Votre récitation", "आपकी तिलावत"],
+ "Reciter": ["القارئ", "قاری", "Récitateur", "क़ारी"]
 }

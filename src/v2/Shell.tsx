@@ -415,6 +415,8 @@ function ShellInner() {
   }, [hash, reciters])
 
   const byId = useMemo(() => new Map(reciters.map((r) => [r.id, r])), [reciters])
+  // Heard for a few words at a time (a mistake's card), clearest first.
+  const byWord = useMemo(() => ['qdc-husary', 'qdc-minshawi', 'qdc-afasy', 'qdc-sudais'].flatMap((id) => byId.get(id) ?? []), [byId])
   useEffect(() => {
     if (byId.size) restoreDownloads(byId)
   }, [byId])
@@ -800,7 +802,7 @@ function ShellInner() {
         {route.name === 'muadhin' && <MuadhinPage key={route.id} id={route.id} />}
         {route.name === 'live' && <LivePage city={route.city} />}
         {route.name === 'player' && <PlayerScreen player={player} reciters={reciters} pageOf={(s) => firstPage.get(s) ?? null} />}
-        {route.name === 'page' && <PageScreen mode={route.mode} page={route.page} player={player} model={byId.get('budair')} />}
+        {route.name === 'page' && <PageScreen mode={route.mode} page={route.page} player={player} model={byId.get('budair')} byWord={byWord} />}
         {route.name === 'challenge' && <Exam surah={lastSurah} />}
         {route.name === 'settings' && <SettingsPage byId={byId} />}
         {route.name === 'me' && <MePage />}

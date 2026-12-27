@@ -15,6 +15,16 @@ export type VoiceMistake = Extract<ReciteEvent, { type: 'mistake' }>
 export type Passage = { surah: number; fromAyah: number; toAyah: number }
 type Phase = 'idle' | 'loading' | 'ready' | 'listening' | 'error'
 
+/** Slips whose sound is kept: a clip is up to 288 KB, and a long sitting may have a hundred. */
+const CLIPS = 20
+/** The slips with this one added as the newest; past CLIPS the oldest keep their mark and lose their sound. */
+export function withSlip(m: Record<string, VoiceMistake>, e: VoiceMistake): Record<string, VoiceMistake> {
+  const { [e.id]: was, ...next } = m
+  next[e.id] = e.clip || !was?.clip ? e : { ...e, clip: was.clip }
+  for (const x of Object.values(next).filter((x) => x.clip).slice(0, -CLIPS)) next[x.id] = { ...x, clip: undefined }
+  return next
+}
+
 /** Whether a reader is being listened to now: a new build waits for them. */
 export const mic = { on: false, stop: () => {} }
 
@@ -111,9 +121,9 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       else if (e.status === 'resolved') readings.mended(e.id)
       else if (e.status === 'uncertain') readings.withdrawn(e.id)
       setMistakes((m) => {
+        if (e.status !== 'resolved' && e.status !== 'uncertain') return withSlip(m, e)
         const next = { ...m }
-        if (e.status === 'resolved' || e.status === 'uncertain') delete next[e.id]
-        else next[e.id] = e
+        delete next[e.id]
         return next
       })
     } else if (e.type === 'level') {

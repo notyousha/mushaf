@@ -19,28 +19,48 @@ const RECITE_MODEL = {
   sha256: '532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a',
   path: 'recite/v3/models/tilawa-v3-lite-c16-l256-int8/1/model.onnx',
 }
+async function reciteFiles(): Promise<[string, Uint8Array][]> {
+  const cache = 'node_modules/.cache/recite/model.onnx'
+  let model = existsSync(cache) ? readFileSync(cache) : null
+  if (!model || createHash('sha256').update(model).digest('hex') !== RECITE_MODEL.sha256) {
+    const r = await fetch(RECITE_MODEL.url)
+    if (!r.ok) throw new Error(`recite model: HTTP ${r.status}`)
+    model = Buffer.from(await r.arrayBuffer())
+    if (createHash('sha256').update(model).digest('hex') !== RECITE_MODEL.sha256) throw new Error('recite model: sha256 mismatch')
+    mkdirSync('node_modules/.cache/recite', { recursive: true })
+    writeFileSync(cache, model)
+  }
+  const files: [string, string][] = [
+    ['recite/v3/reference/ref-v3.json', 'node_modules/@tilawa/core/assets/ref-v3.json'],
+    ['recite/v3/runtime/ort-wasm-simd-threaded.wasm', 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm'],
+    ['recite/v3/runtime/ort-wasm-simd-threaded.mjs', 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs'],
+  ]
+  return [[RECITE_MODEL.path, model], ...files.map(([name, from]): [string, Uint8Array] => [name, readFileSync(from)])]
+}
+type Req = { url?: string }
+type Res = { setHeader: (k: string, v: string) => void; end: (b: Uint8Array) => void }
 function reciteAssets() {
+  let served: Promise<Map<string, Uint8Array>> | null = null
   return {
     name: 'recite-assets',
-    apply: 'build' as const,
+    // The dev server hands out the same files, so Recite and Hifz can be tried without a build.
+    configureServer(server: { middlewares: { use: (f: (q: Req, r: Res, next: (e?: unknown) => void) => void) => void } }) {
+      server.middlewares.use((q, r, next) => {
+        const name = /\/(recite\/v3\/[^?]+)/.exec(q.url ?? '')?.[1]
+        if (!name) return next()
+        ;(served ??= reciteFiles().then((f) => new Map(f))).then(
+          (m) => {
+            const b = m.get(name)
+            if (!b) return next()
+            r.setHeader('Content-Type', name.endsWith('.mjs') ? 'text/javascript' : name.endsWith('.wasm') ? 'application/wasm' : name.endsWith('.json') ? 'application/json' : 'application/octet-stream')
+            r.end(b)
+          },
+          (e) => ((served = null), next(e)),
+        )
+      })
+    },
     async generateBundle(this: { emitFile: (f: { type: 'asset'; fileName: string; source: Uint8Array }) => void }) {
-      const cache = 'node_modules/.cache/recite/model.onnx'
-      let model = existsSync(cache) ? readFileSync(cache) : null
-      if (!model || createHash('sha256').update(model).digest('hex') !== RECITE_MODEL.sha256) {
-        const r = await fetch(RECITE_MODEL.url)
-        if (!r.ok) throw new Error(`recite model: HTTP ${r.status}`)
-        model = Buffer.from(await r.arrayBuffer())
-        if (createHash('sha256').update(model).digest('hex') !== RECITE_MODEL.sha256) throw new Error('recite model: sha256 mismatch')
-        mkdirSync('node_modules/.cache/recite', { recursive: true })
-        writeFileSync(cache, model)
-      }
-      const files: [string, string][] = [
-        ['recite/v3/reference/ref-v3.json', 'node_modules/@tilawa/core/assets/ref-v3.json'],
-        ['recite/v3/runtime/ort-wasm-simd-threaded.wasm', 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm'],
-        ['recite/v3/runtime/ort-wasm-simd-threaded.mjs', 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs'],
-      ]
-      this.emitFile({ type: 'asset', fileName: RECITE_MODEL.path, source: model })
-      for (const [fileName, from] of files) this.emitFile({ type: 'asset', fileName, source: readFileSync(from) })
+      for (const [fileName, source] of await reciteFiles()) this.emitFile({ type: 'asset', fileName, source })
     },
   }
 }
@@ -64,14 +84,48 @@ const BUILD = JSON.stringify(
   `${new Date().toISOString().slice(0, 16).replace('T', ' ')} ${(process.env.GITHUB_SHA ?? 'local').slice(0, 7)}`,
 )
 
+/**
+ * The dev server only; builds and tests never see it. src/v2/jsx.ts reaches React's runtime by its file, which the dev
+ * server hands over as CommonJS and the browser refuses. Here it gets the converted one, and the app's own files get
+ * the same step as in a build (the menus' languages), since JSX in dev goes through jsx-dev-runtime instead.
+ */
+function devJsx() {
+  const RUNTIME = '\0dev-jsx-runtime'
+  const SAID = '\0dev-jsx-said'
+  return {
+    name: 'dev-jsx',
+    enforce: 'pre' as const,
+    apply: (_: unknown, env: { command: string }) => env.command === 'serve' && !process.env.VITEST,
+    resolveId(id: string, importer?: string) {
+      if (id.endsWith('node_modules/react/jsx-runtime.js') && importer?.includes('/src/v2/jsx.ts')) return RUNTIME
+      if (id === 'react/jsx-dev-runtime' && importer?.includes('/src/')) return SAID
+    },
+    load(id: string) {
+      if (id === RUNTIME)
+        return `import { Fragment, jsxDEV } from 'react/jsx-dev-runtime'
+export { Fragment }
+export const jsx = (t, p, k) => jsxDEV(t, p, k, false)
+export const jsxs = (t, p, k) => jsxDEV(t, p, k, true)`
+      if (id === SAID)
+        return `import { Fragment, jsxDEV as make } from 'react/jsx-dev-runtime'
+import { told } from '/src/v2/jsx.ts'
+export { Fragment }
+export const jsxDEV = (t, p, ...rest) => make(t, told(t, p), ...rest)`
+    },
+  }
+}
+
 export default defineConfig({
   base,
   define: { __BUILD__: BUILD },
   worker: { format: 'es' },
+  // Only the app itself: the other pages in the repo (scripts/panels) ask for packages that are not installed, which stops the dev server's scan.
+  optimizeDeps: { entries: ['index.html'], include: ['onnxruntime-web/wasm', '@tilawa/core'] },
   plugins: [
     react(),
     // The menus in Arabic and the other languages: src/v2/jsx.ts.
     { name: 'said', config: () => ({ resolve: { alias: [{ find: /^react\/jsx-runtime$/, replacement: fileURLToPath(new URL('./src/v2/jsx.ts', import.meta.url)) }] } }) },
+    devJsx(),
     reciteAssets(),
     VitePWA({
       /*

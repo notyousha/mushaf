@@ -17,6 +17,8 @@ const BEHIND = 26
 const KEPT = 26
 /** Words heard at a place found by listening before anything there is called a slip. */
 const SURE = 3
+/** Seconds to a frame of the model. */
+const FRAME = 0.04
 /** Words heard in the passage after which a like verse from somewhere else is a slip, not where the reader is. */
 export const SETTLED = 8
 /** Words from the reader's place that are still near it: an ayah read again, or passed over. */
@@ -55,7 +57,14 @@ export function createEars(real: InferenceBackend, reference: unknown) {
   /** The reader is somewhere the judge is not looking. */
   let elsewhere: ((f: Found) => void) | null = null
   type Heard = Parameters<Judge['push']>
-  let kept: { at: number; heard: Heard }[] = []
+  let kept: { at: number; from: number; heard: Heard }[] = []
+  /** When in the listening run this session's sound began, its frames so far, and when each of the judge's frames was. */
+  let base = 0
+  let ran = 0
+  let when: number[] = []
+  const note = (from: number, h: Heard) => {
+    for (let f = 0; f < Math.floor(h[0].length / V); f++) when.push(from + f * FRAME)
+  }
   /** Frames heard in this listening run, and when the judge last knew where the reader was. */
   let clock = 0
   let known = 0
@@ -111,7 +120,10 @@ export function createEars(real: InferenceBackend, reference: unknown) {
         const deep = out[LAYER]?.data
         const state = out.speech_state?.data
         const heard: Heard = [last, early, state instanceof Float32Array ? (f) => state[f * 6] > state[f * 6 + 1] : undefined, deep instanceof Float32Array ? deep : undefined]
-        kept.push({ at: clock, heard })
+        const from = base + ran * FRAME
+        ran += Math.floor(last.length / V)
+        kept.push({ at: clock, from, heard })
+        note(from, heard)
         if (kept.length > KEPT) kept.shift()
         judge?.push(...heard)
         search(last)
@@ -126,9 +138,12 @@ export function createEars(real: InferenceBackend, reference: unknown) {
     backend: { name: real.name, run, release: () => real.release() } satisfies InferenceBackend,
     /**
      * Follow a passage from here on; `moved` is told each word the reader reaches, `away` where in the Quran they are when
-     * it is not where the judge looks. `guessed`: the place was found by listening. `session` keeps its findings' ids apart from another session's.
+     * it is not where the judge looks. `guessed`: the place was found by listening. `began`: seconds of the run before this session's sound. `session` keeps its findings' ids apart from another session's.
      */
-    open(p: Passage, session: number, post: (e: ReciteEvent) => void, moved: (key: string) => void, away?: (f: Found) => void, guessed = false): Place {
+    open(p: Passage, session: number, post: (e: ReciteEvent) => void, moved: (key: string) => void, away?: (f: Found) => void, guessed = false, began = 0): Place {
+      base = began
+      ran = 0
+      when = []
       const words: JudgeWord[] = []
       const ofAyah = new Map<string, number>()
       for (let a = p.fromAyah; a <= p.toAyah; a++) {
@@ -147,12 +162,15 @@ export function createEars(real: InferenceBackend, reference: unknown) {
       // Nothing is held against the reader at a place found by listening until SURE words were heard there.
       let held = guessed
       const early: { key: string; f: () => void }[] = []
-      const say = (kind: 'omitted' | 'harakat' | 'wrong', status: 'confirmed' | 'resolved' | 'uncertain', key: string, frame: number, expected?: string, observed?: string) =>
-        tell(key, () => post({ type: 'mistake', id: `${session}-${kind}-${key}`, status, kind, key, confidence: 1, timeMs: frame * 40, expected, observed }))
+      const say = (kind: 'omitted' | 'harakat' | 'wrong', status: 'confirmed' | 'resolved' | 'uncertain', key: string, frame: number, from?: number, more?: { expected?: string; observed?: string }) => {
+        // Worked out now: by the time it is told the frames may be another session's.
+        const span = from === undefined ? undefined : ([when[Math.max(0, from)] ?? base, (when[Math.min(frame, when.length - 1)] ?? base) + FRAME] as [number, number])
+        tell(key, () => post({ type: 'mistake', id: `${session}-${kind}-${key}`, status, kind, key, confidence: 1, timeMs: frame * 40, ...more, span }))
+      }
       let off = ''
       slip = () => {
         const { key } = words[mine.last + 1]
-        if (off !== key) say('wrong', 'confirmed', (off = key), clock)
+        if (off !== key) say('wrong', 'confirmed', (off = key), when.length - 1, when.length - 100)
         return key
       }
       const tell = (key: string, f: () => void) => (held ? void early.push({ key, f }) : f())
@@ -179,9 +197,9 @@ export function createEars(real: InferenceBackend, reference: unknown) {
           }
           post({ type: 'heard', key: e.key })
         } else if (e.type === 'said') post({ type: 'said', key: e.key, of: ofAyah.get(e.key.slice(0, e.key.lastIndexOf(':'))) ?? 0 })
-        else if (e.type === 'skipped') say('omitted', 'confirmed', e.key, e.frame)
-        else if (e.type === 'wrong') say('wrong', 'confirmed', e.key, e.frame)
-        else if (e.type === 'vowel') say('harakat', 'confirmed', e.key, e.frame, e.expected, e.observed)
+        else if (e.type === 'skipped') say('omitted', 'confirmed', e.key, e.frame, e.from)
+        else if (e.type === 'wrong') say('wrong', 'confirmed', e.key, e.frame, e.from)
+        else if (e.type === 'vowel') say('harakat', 'confirmed', e.key, e.frame, e.from, { expected: e.expected, observed: e.observed })
         else {
           say('omitted', 'resolved', e.key, e.frame)
           say('harakat', 'resolved', e.key, e.frame)
@@ -199,7 +217,11 @@ export function createEars(real: InferenceBackend, reference: unknown) {
     /** Gives the judge just opened the words that told where the reader had gone. */
     replay() {
       const j = judge
-      if (j) for (const x of kept) j.push(...x.heard)
+      if (j)
+        for (const x of kept) {
+          note(x.from, x.heard)
+          j.push(...x.heard)
+        }
     },
     /** A new listening run: nothing heard before belongs to it. */
     fresh() {

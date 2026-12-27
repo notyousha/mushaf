@@ -4,6 +4,7 @@ import { toKey } from './keys'
 import type { ReciteEvent } from './events'
 import { NEARBY, SETTLED, type Ears, type Place } from './ears'
 import type { Found } from './locate'
+import { createVoice } from './voice'
 
 export type Passage = { surah: number; fromAyah: number; toAyah: number }
 
@@ -39,7 +40,13 @@ const QUIET = 600
  * mistake, which takes a moment) is held and pushed into the new session first, so the next surah's opening
  * words are heard. Commands run one after another, so a stop or a new start during a switch is never undone by it.
  */
-export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, holdMaxS = HOLD_MAX_S, ears?: Ears) {
+export function createFollower(engine: Engine, tell: (e: ReciteEvent) => void, holdMaxS = HOLD_MAX_S, ears?: Ears) {
+  /** A slip goes out with the reader's own voice round it. */
+  const post = (e: ReciteEvent) => {
+    if (e.type !== 'mistake' || !e.span) return tell(e)
+    const { span, ...rest } = e
+    tell(e.status === 'confirmed' ? { ...rest, clip: voice.cut(...span) } : rest)
+  }
   let session: TilawaSession | null = null
   /** Bumped by every start and stop: a switch that began in an earlier run must not open a session in this one. */
   let run = 0
@@ -59,6 +66,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
   }
   /** One microphone's sound, in one piece, whatever session hears it. */
   let heardAt = 0
+  const voice = createVoice()
   let to16k = createResampler(16000)
   let audioMs = 0
   let computeMs = 0
@@ -75,7 +83,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
     return stray.size >= (i >= 0 ? STRAY_INSIDE : STRAY)
   }
 
-  function relay(e: EngineEvent, g: number, place: Place | undefined, stray: Set<string>) {
+  function relay(e: EngineEvent, g: number, place: Place | undefined, stray: Set<string>, began: number) {
     if (e.type === 'position') {
       const top = e.observed[e.observed.length - 1]
       if (!trusted(toKey(top?.word), place, stray)) return
@@ -99,7 +107,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
         const i = place.at(toKey(e.location)!)
         if (place.last < 0 || i < place.last - NEAR[0] || i > place.last + NEAR[1]) return
       }
-      post({ type: 'mistake', id: `${g}-${e.id}`, status: e.state === 'suspected' ? 'due' : (e.state as 'confirmed' | 'resolved' | 'uncertain'), kind, key: toKey(e.location)!, confidence: e.confidence, timeMs: e.timeMs, expected: e.expected, observed: e.observed })
+      post({ type: 'mistake', id: `${g}-${e.id}`, status: e.state === 'suspected' ? 'due' : (e.state as 'confirmed' | 'resolved' | 'uncertain'), kind, key: toKey(e.location)!, confidence: e.confidence, timeMs: e.timeMs, expected: e.expected, observed: e.observed, span: [began + e.timeMs / 1000 - 6, began + e.timeMs / 1000] })
     }
   }
 
@@ -115,6 +123,9 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
 
   function open(p: Passage, replay = false) {
     const s = engine.startMemorization({ surah: p.surah, fromAyah: p.fromAyah, toAyah: p.toAyah })
+    // What is held is this session's too, and it hears that first.
+    const began = voice.now() - heldS
+    heldS = 0
     const g = ++gen
     // A session being closed may still settle mistakes, which are worth keeping; its positions would pull the bubble back.
     const stray = new Set<string>()
@@ -128,7 +139,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
         shown = place.last
         post({ type: 'position', key, expectedKey: null, state: 'locked', confidence: 1, timeMs: 0, withdrawn: [] })
       }
-    }, (f) => session === s && goTo(f), replay)
+    }, (f) => session === s && goTo(f), replay, began)
     s.subscribe((e) => {
       if (e.type === 'position' && session !== s) return
       const key = e.type === 'position' ? toKey(e.observed[e.observed.length - 1]?.word) : null
@@ -136,7 +147,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
         shown = place.at(key)
         spoke = performance.now()
       }
-      relay(e, g, place, stray)
+      relay(e, g, place, stray, began)
     })
     session = s
     if (replay) ears?.replay()
@@ -203,8 +214,12 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
       const pcm = to16k(raw)
       const rate = Number.isInteger(from) ? 16000 : from
       if (!pcm.length) return
-      if (session) return feed(session, pcm, rate)
+      if (session) {
+        if (rate === 16000) voice.push(pcm)
+        return feed(session, pcm, rate)
+      }
       if (held && heldS < holdMaxS) {
+        if (rate === 16000) voice.push(pcm)
         held.push({ pcm, rate })
         heldS += pcm.length / rate
       }
@@ -218,6 +233,7 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
       heldS = 0
       target = p
       audioMs = computeMs = 0
+      voice.clear()
       heardAt = 0
       return serial(async () => {
         if (old) await close(old)
@@ -229,12 +245,14 @@ export function createFollower(engine: Engine, post: (e: ReciteEvent) => void, h
     retarget: (p: Passage) => retarget(p),
 
     stop() {
-      run++
+      const r = ++run
       const s = session
       session = null
       held = null
       return serial(async () => {
         if (s) await close(s)
+        // Unless another run has begun: what is in hand is that one's.
+        if (r === run) voice.clear()
         post({ type: 'ended' })
       })
     },

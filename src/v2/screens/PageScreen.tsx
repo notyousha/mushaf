@@ -8,6 +8,7 @@ import { Card } from '../reader/Card'
 import { Picker } from '../reader/Picker'
 import { SuraHead } from '../SuraHead'
 import { WordsPage } from '../WordsPage'
+import { OwnVoice } from '../OwnVoice'
 import { useStay } from '../stay'
 import { loadThumbs } from '../thumbs'
 import { cloneElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
@@ -15,7 +16,7 @@ import { lsKey, lsPut } from '../../storage/ns'
 import { tintEdge, useTheme } from '../theme'
 import { useAwake } from '../awake'
 import type { Reciter } from '../../catalog/types'
-import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
+import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timedReader, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
 import { OwnPage } from '../OwnPage'
 import { QfPage } from '../QfPage'
@@ -111,7 +112,7 @@ function useBoundaryClock(bounds: number[], player: Player): number {
  * One printed page, three ways: reading (the bubble follows a word-timed
  * recitation), reciting with the text visible, and hidden for hifz.
  */
-export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; page: number; player: Player; model?: Reciter }) {
+export function PageScreen({ mode, page: opened, player, model, byWord = [] }: { mode: Mode; page: number; player: Player; model?: Reciter; byWord?: Reciter[] }) {
   // The translation view is one long scroll: the page it has reached is kept here, and put in the address without a
   // screen change, so Back, a refresh and the bookmark all know it. Any real navigation wins over it.
   const [scrolled, setScrolled] = useState<number | null>(null)
@@ -350,19 +351,24 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       setRepeat(null)
     }
   }, [ms, repeat, player, surah])
-  // Mistake replay: the ayah slipped on, in the playing reciter's voice where it is timed, else Budair's.
-  const hear = async (ref: string) => {
+  // Mistake replay: the ayah slipped on, in the playing reciter's voice where it is timed, else Budair's, else another's.
+  // With `words` (first and last), only those, from the word before them, by the first reciter whose words are timed there.
+  const hear = async (ref: string, words?: [number, number]) => {
     const [s, a] = ref.split(':').map(Number)
-    const own = player.now && (await loadSurahTimings(player.now.reciter.id, s).catch(() => null))?.surahs[String(s)]
-    const r = own ? player.now!.reciter : model
-    if (!r) return
-    const verses = (await loadSurahTimings(r.id, s).catch(() => null))?.surahs[String(s)]
-    const i = verses?.findIndex(([n]) => n === a) ?? -1
-    if (!verses || i < 0) return
-    const from = verses[i][1][0]
+    const who = [...(player.now ? [player.now.reciter] : []), ...(model ? [model] : []), ...byWord]
+    const found = await timedReader(who.map((x) => x.id), s, a, words?.[1])
+    const r = found && who.find((x) => x.id === found.id)
+    if (!found || !r) return false
+    const verses = found.rows
+    const i = verses.findIndex(([n]) => n === a)
+    const starts = verses[i][1]
+    // An ayah timed only as a whole is played whole.
+    if (words && starts.length < words[1]) words = undefined
+    const from = (words && starts[Math.max(0, words[0] - 2)]) ?? starts[0]
     await player.play(r, s, from / 1000)
     // The last ayah ends a moment before the file does, or the next surah would begin.
-    setRepeat({ ayah: ref, from, to: verses[i + 1]?.[1][0] ?? playTime().d * 1000 - 250, left: 1, stop: true })
+    setRepeat({ ayah: ref, from, to: (words && starts[words[1]]) ?? verses[i + 1]?.[1][0] ?? playTime().d * 1000 - 250, left: 1, stop: true })
+    return true
   }
   // Reciting and hifz: the voice moves the bubble, inside the passage declared from this page.
   const voice = useRecitation(mode !== 'read', (s, k) => movedTo.current(s, k), (ref, words, vowels) => noted.current(ref, words, vowels))
@@ -882,6 +888,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   // When the microphone stops after some recitation: a short summary of the session.
   const [summary, setSummary] = useState(false)
   const lastPhase = useRef(voice.phase)
+  const owed = useRef(false)
   // Time spent listening this session: summed over each stretch the microphone was on.
   const listened = useRef({ ms: 0, since: 0 })
   useEffect(() => {
@@ -891,9 +898,17 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
       l.ms += Date.now() - l.since
       l.since = 0
     }
-    if (lastPhase.current === 'listening' && voice.phase === 'ready') totalWords > 0 ? setSummary(true) : leave()
+    if (lastPhase.current === 'listening' && voice.phase === 'ready') {
+      // Stopped from a mistake's card, to hear it: the summary waits until the card is closed.
+      if (why && totalWords > 0) owed.current = true
+      else totalWords > 0 ? setSummary(true) : leave()
+    }
     lastPhase.current = voice.phase
-  }, [voice.phase, totalWords])
+    if (voice.phase === 'listening') owed.current = false
+    if (why || !owed.current) return
+    owed.current = false
+    setSummary(true)
+  }, [voice.phase, totalWords, why])
   /** Recite was pressed while reading: when it is over, the page goes back to being read. */
   const came = useRef(false)
   /** Recite was pressed with nothing downloaded yet: what it needs is said, for a while. */
@@ -965,9 +980,11 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   // What went wrong with a marked word: the engine's own finding, or what the page worked out from what it heard.
   const whyOf = (k: string) => {
     const all = Object.values(voice.mistakes)
-    const e = all.find((x) => x.key === k)
-    if (e?.kind === 'harakat') return { kind: e.kind, heard: '', vowel: vowelSlip(e.expected, e.observed) }
-    if (e) return { kind: e.kind, heard: e.observed && /^[\u0600-\u06ff\s]+$/.test(e.observed) ? e.observed : '' }
+    // Two listeners may have called the same word: the one that knows more of it speaks.
+    const e = all.filter((x) => x.key === k).sort((a, b) => Number(b.id.includes('-wrong-')) - Number(a.id.includes('-wrong-')))[0]
+    const clip = e?.clip ?? all.find((x) => x.key === k && x.clip)?.clip
+    if (e?.kind === 'harakat') return { kind: e.kind, heard: '', vowel: vowelSlip(e.expected, e.observed), clip }
+    if (e) return { kind: e.kind, heard: e.observed && /^[\u0600-\u06ff\s]+$/.test(e.observed) ? e.observed : '', clip }
     const i = keys.indexOf(k)
     if (all.some((x) => x.kind === 'skipped' && keys.indexOf(x.key) >= 0 && keys.indexOf(x.key) < i)) return { kind: 'skipped' as const, heard: '' }
     return { kind: away ? ('away' as const) : ('missed' as const), heard: '' }
@@ -1270,6 +1287,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           const w = old ? { kind: 'saved' as const, heard: '' } : whyOf(why)
           const run = runOf(why)
           const title = WHY[w.kind][run.length > 1 ? 1 : 0]
+          const clip = 'clip' in w ? w.clip : undefined
+          const place = (k: string) => Number(k.split(':')[2])
           const [sa, aa] = why.split(':')
           // The ayah around the mistake, a few words either side, as the reader recited it.
           const ayah = keys.filter((k) => k.startsWith(`${sa}:${aa}:`))
@@ -1313,6 +1332,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
                 <p className="pg-why-heard">
                   Heard: <span dir="rtl" lang="ar">{w.heard}</span>
                 </p>
+              )}
+              {w.kind !== 'away' && (
+                <OwnVoice key={why} clip={clip} playing={player.playing && !!repeat?.stop} onHear={() => hear(`${sa}:${aa}`, [place(run[0]), place(run[run.length - 1])])} onStop={() => player.toggle()} />
               )}
             </div>
           )
