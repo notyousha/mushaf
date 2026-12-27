@@ -50,7 +50,7 @@ await Promise.all(RUNS.map(async ([name, width, height, paper, lang, kind]) => {
   await step('words', async () => { await tab(2); await wait(2500); await shot('c-words'); await page.locator('.rc-pane').nth(2).locator('.rd-switch input').first().click({ force: true }); await shot('d-no-meaning') })
   await step('close', async () => { await page.locator('.rc-top .rc-x').click(); await wait(900); if (await page.locator('.rd-card2').count()) throw new Error('still open'); await page.screenshot({ path: `pics/${name}-e-closed.png` }) })
   await step('pill', async () => {
-    await page.goto('http://localhost:4173' + BASE + '#/2/lab'); await page.reload(); await wait(3500)
+    await page.goto('http://localhost:4173' + BASE + '#/lab'); await page.reload(); await wait(3500)
     const pill = page.locator('.lab-pill-stage'); await pill.scrollIntoViewIfNeeded({ timeout: 6000 })
     for (const h of ['emerald', 'gold', 'rose', 'night']) { await page.evaluate((h) => { document.documentElement.dataset.silk = h; document.querySelector('.listen-pill').classList.remove('off'); document.querySelector('.listen-pill .flow').style.setProperty('--lvl', '0.8') }, h); await wait(500); await pill.screenshot({ path: `pics/pill-${name}-${h}.png` }) }
   })
