@@ -13,8 +13,8 @@ jobs:
       - run: npm ci
       - env: { BASE_PATH: /mushaf-preview/, VITE_STORAGE_NS: mushaf-preview }
         run: npx vite build
-      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps webkit chromium
-      - run: node scripts/settings-look.mjs
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
+      - run: node scripts/dark-look.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: pics, path: pics/, retention-days: 3 }
