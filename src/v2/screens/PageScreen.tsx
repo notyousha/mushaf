@@ -31,6 +31,7 @@ import { mic, useRecitation } from '../useRecitation'
 import { awayFrom, passedOver, vowelSlip, voiceMarks } from '../voiceMarks'
 import { replaceHash, replaceQuietly, slid } from '../nav'
 import { usePageTurn } from '../pageTurn'
+import { useReplay } from '../replay'
 import { Beta, PauseIcon, PlayIcon, meta, plainAr, type Player } from './common'
 import { usePinch } from '../pinch'
 import { PAPERS, PAPER_KEY, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
@@ -43,7 +44,7 @@ import { juzOfPage, surahOfPage } from '../../mushaf/divisions'
 import '../reader.css'
 import '../reader/bars.css'
 import { t, useLang } from '../words'
-import { playTime, usePlayTime } from '../playTime'
+import { quiet, usePlayTime } from '../playTime'
 import { wrongSound } from '../sounds'
 import { haptic } from '../../native/shell'
 
@@ -341,17 +342,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     if (ayahIdx >= 0) ayahNow = `${surah}:${ayahStarts[ayahIdx].a}`
   }
   // Repeat an ayah: back to its start each time the next one begins, so many times, then on as normal.
-  const [repeat, setRepeat] = useState<{ ayah: string; from: number; to: number; left: number; stop?: boolean } | null>(null)
-  useEffect(() => {
-    if (!repeat || ms < repeat.to || surah !== Number(repeat.ayah.split(':')[0])) return
-    if (repeat.left > 1) {
-      player.seek(repeat.from / 1000)
-      setRepeat({ ...repeat, left: repeat.left - 1 })
-    } else {
-      if (repeat.stop && player.playing) player.toggle()
-      setRepeat(null)
-    }
-  }, [ms, repeat, player, surah])
+  const [repeat, setRepeat] = useReplay(ms, surah, player.seek, () => quiet.now(), playT.d * 1000)
   // Mistake replay: the ayah slipped on, in the playing reciter's voice where it is timed, else Budair's, else another's.
   // With `words` (first and last), only those, from the word before them, by the first reciter whose words are timed there.
   const hear = async (ref: string, words?: [number, number]) => {
@@ -367,8 +358,9 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     if (words && starts.length < words[1]) words = undefined
     const from = (words && starts[Math.max(0, words[0] - 2)]) ?? starts[0]
     await player.play(r, s, from / 1000)
-    // The last ayah ends a moment before the file does, or the next surah would begin.
-    setRepeat({ ayah: ref, from, to: (words && starts[words[1]]) ?? verses[i + 1]?.[1][0] ?? playTime().d * 1000 - 250, left: 1, stop: true })
+    // The page was left while it loaded.
+    if (!pageEl.current) quiet.now()
+    else setRepeat({ ayah: ref, from, to: (words && starts[words[1]]) ?? verses[i + 1]?.[1][0], left: 1, stop: true })
     return true
   }
   // Reciting and hifz: the voice moves the bubble, inside the passage declared from this page.

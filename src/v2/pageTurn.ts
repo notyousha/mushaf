@@ -126,6 +126,22 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
     return () => ro.disconnect()
   }, [])
 
+  // A page part of the way with no finger on it: the only finger now down is a new one, or the app was put away.
+  useEffect(() => {
+    const lost = (e: Event) => {
+      const s = drag.current
+      if (!s?.on || (e.type === 'touchstart' ? (e as TouchEvent).touches.length > 1 : !document.hidden)) return
+      drag.current = null
+      glide(ahead.current * wide() + s.dx, ahead.current * wide(), 0, landed)
+    }
+    addEventListener('touchstart', lost, { capture: true, passive: true })
+    document.addEventListener('visibilitychange', lost)
+    return () => {
+      removeEventListener('touchstart', lost, { capture: true })
+      document.removeEventListener('visibilitychange', lost)
+    }
+  }, [])
+
   const glide = (from: number, to: number, speed: number, then: () => void) => {
     const all = pages().filter((p) => p.hasAttribute('data-by'))
     if (!all.length || !all[0].animate || calm()) return then()
@@ -183,8 +199,9 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
       // finger has gone: this one stood still part of the way (owner, 26 December). So it is asked too, as in pinch.ts.
       const on = e.pointerType === 'mouse' ? null : (e.target as Element | null)
       const gone = (t: Event) => {
-        const { touches, changedTouches } = t as TouchEvent
-        if (touches.length) return
+        const { touches, targetTouches, changedTouches } = t as TouchEvent
+        // Its own fingers only: with another still down elsewhere (a thumb on the edge) this one's end was passed over, and is told once.
+        if ((targetTouches ?? touches).length) return
         for (const k of ['touchend', 'touchcancel']) on?.removeEventListener(k, gone)
         // After the pointer's own end, which knows best.
         setTimeout(() => {

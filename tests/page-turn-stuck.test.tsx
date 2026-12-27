@@ -89,6 +89,23 @@ describe('a page never stays part of the way through a turn', () => {
     expect(page()).toBe('30px 0')
     vi.useRealTimers()
   })
+  it('when its end is told only to the page taken away, with another finger still down elsewhere', () => {
+    vi.useFakeTimers()
+    paging.up(at(1, 160, 700))
+    const under = document.createElement('i')
+    paging.down({ ...(at(1, 100, 900) as object), target: under } as never)
+    paging.move(at(1, 120, 1100))
+    paging.move(at(1, 141, 1300))
+    under.dispatchEvent(Object.assign(new Event('touchend'), { touches: [{}], targetTouches: [], changedTouches: [{ clientX: 141 }] }))
+    vi.runAllTimers()
+    expect(page()).toBe('')
+    vi.useRealTimers()
+  })
+  it('when nobody was told, and the next finger is not called the first', () => {
+    paging.down(at(2, 200, 900))
+    window.dispatchEvent(Object.assign(new Event('touchstart'), { touches: [{}] }))
+    expect(page()).toBe('')
+  })
   it('when the end of the last touch was never told', () => {
     paging.down(at(1, 200, 900))
     paging.up(at(1, 200, 950))
