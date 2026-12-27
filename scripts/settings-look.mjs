@@ -41,7 +41,7 @@ await Promise.all(RUNS.map(async ([name, width, height, paper, lang, kind]) => {
   const back = async () => { await page.locator('.rc-head .rc-x').first().click({ timeout: 5000 }); await wait(400) }
   await step('open', open)
   await step('reading', () => shot('1reading'))
-  await step('theme', async () => { await row(0, 0); await shot('2theme'); await page.locator('.rc-tiles button').nth(3).click(); await shot('3theme-picked'); await page.locator('.rc-list button.rc-row').last().click(); await shot('4ink'); await page.locator('.rc-dots').last().locator('button').nth(2).click(); await shot('4silk'); await back(); await back() })
+  await step('theme', async () => { await row(0, 0); await shot('2theme'); await page.locator('.rc-tiles button').nth(3).click(); await shot('3theme-picked'); await page.locator('.rc-list button.rc-row').last().click(); await shot('4ink'); await page.locator('.rc-dots').last().locator('button').nth(3).click(); await shot('4silk'); await back(); await back() })
   await step('font', async () => { await row(0, 1); await shot('5font'); await back() })
   await step('marks', async () => { await row(0, 3); await shot('6marks'); await back() })
   await step('screen', async () => { await row(0, 6); await shot('7screen'); await back() })
@@ -52,7 +52,7 @@ await Promise.all(RUNS.map(async ([name, width, height, paper, lang, kind]) => {
   await step('pill', async () => {
     await page.goto('http://localhost:4173' + BASE + '#/lab'); await page.reload(); await wait(3500)
     const pill = page.locator('.lab-pill-stage'); await pill.scrollIntoViewIfNeeded({ timeout: 6000 })
-    for (const h of ['emerald', 'gold', 'rose', 'night']) { await page.evaluate((h) => { document.documentElement.dataset.silk = h; document.querySelector('.listen-pill').classList.remove('off'); document.querySelector('.listen-pill .flow').style.setProperty('--lvl', '0.8') }, h); await wait(500); await pill.screenshot({ path: `pics/pill-${name}-${h}.png` }) }
+    for (const h of ['mauiza', 'emerald', 'gold', 'rose', 'night']) { await page.evaluate((h) => { document.documentElement.dataset.silk = h; document.querySelector('.listen-pill').classList.remove('off'); document.querySelector('.listen-pill .flow').style.setProperty('--lvl', '0.8') }, h); await wait(500); await pill.screenshot({ path: `pics/pill-${name}-${h}.png` }) }
   })
   if (errs.length) { bad++; console.log('ERRORS', name, errs.slice(0, 3).join(' | ')) }
   await b.close()
