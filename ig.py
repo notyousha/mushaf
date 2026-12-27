@@ -352,13 +352,19 @@ def globe(r, g):
 LON0 = 42; CREAM = '#F3EADB'
 def address(g, tint, k, y):
     p = group('pill', (0, y, 1.0), (0, 0, 0), g); solid(rr(6.5, 1.36, .66, 40), .62, .3, glass('clear', tint, spread=.07), p, res=16); words('www.almauiza.app', 'fig600.ttf', .56, glow('url', '#4B0B1C' if k == 'c0' else INK[k][1]), p, (0, -.17, .36), track=1.0)
+def creamy():
+    """Cream paper that takes the light and shadow higher up, and at the foot is the exact flat colour of the post below."""
+    m = pbr('cream', CREAM, .75); t = m.node_tree; p = t.nodes['Principled BSDF']; o = [n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'][0]
+    e = t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = lin('#F2EADA'); c = t.nodes.new('ShaderNodeTexCoord'); x = t.nodes.new('ShaderNodeSeparateXYZ'); r = t.nodes.new('ShaderNodeMapRange'); r.interpolation_type = 'SMOOTHSTEP'
+    for i, v in enumerate((-4.1, -5.95, .3, 1), 1): r.inputs[i].default_value = v
+    k = t.nodes.new('ShaderNodeMixShader'); t.links.new(c.outputs['Object'], x.inputs[0]); t.links.new(x.outputs[1], r.inputs[0]); t.links.new(r.outputs[0], k.inputs[0]); t.links.new(p.outputs[0], k.inputs[1]); t.links.new(e.outputs[0], k.inputs[2]); t.links.new(k.outputs[0], o.inputs[0]); return m
 def objects_w():
     ribbon(); k = tile; g = G(k); ph = lambda img, f=DARK, x=0, t=1: iphone('w/'+img, 4.0, (x, -3.3, 3.0), (-7, 13*t, -4*t), g, f)
     if k == 'c0':
         s = group('globe', (0, -1.42, 4.4), (24, 0, -9), g); s['turn'] = 1; globe.land = globe(2.72, s); address(g, '#fff6ea', k, -5.2)
         # the cream of the post below ("From the page. To the heart.") rises into this one, with a gold lip
         E = crom([(-6.4, -9.5), (-5.3, -7.2), (-4.45, -5.6), (-3.2, -4.62), (-1.2, -4.3), (1.4, -4.25), (3.4, -3.75), (5.6, -2.7), (8, -1.6)], 24)
-        solid([(x, y) for x, y in E]+[(8, -9.5)], .24, .06, pbr('cream', CREAM, .75), g, z=.13); tube([(x, y, .26) for x, y in E], .035, gold(), g)
+        solid([(x, y) for x, y in E]+[(8, -9.5)], .24, .06, creamy(), g, z=.13); tube([(x, y, .26) for x, y in E], .035, gold(), g)
     if k == 'c1': macbook('w/c1.jpg', 8.3, (0, -4.1, 2.8), (8, -9, 1.5), g, 100)
     if k == 'c2': macbook('w/c2m.jpg', 7.7, (-.75, -3.9, 2.6), (8, -9, 1.5), g, 100); iphone('w/c2p.jpg', 2.3, (3.05, -3.15, 9.5), (-6, -15, 4), g, DARK)
     if k == 'c3': ph('c3.jpg')
