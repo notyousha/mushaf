@@ -162,15 +162,27 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
   }, [])
   const rid = player.now?.reciter.id
   const playingSurah = player.now?.view.surah ?? null
+  /** The recitation has no timings at all, so the page cannot follow it: said for a moment, or it looks like a fault. */
+  const [untimed, setUntimed] = useState(false)
+  useEffect(() => {
+    if (!untimed) return
+    const id = setTimeout(() => setUntimed(false), 8000)
+    return () => clearTimeout(id)
+  }, [untimed])
   useEffect(() => {
     setTimings(null)
+    setUntimed(false)
     if (!rid) return
     let id = 0
     let live = true
     // A request lost must not leave the whole surah unfollowed: it is asked for again.
     const load = (wait: number) =>
       void loadSurahTimings(rid, playingSurah).then(
-        (x) => live && setTimings(x),
+        (x) => {
+          if (!live) return
+          setTimings(x)
+          setUntimed(!timingGranularity(rid, playingSurah))
+        },
         () => live && (id = window.setTimeout(() => load(Math.min(wait * 2, 30000)), wait)),
       )
     load(1000)
@@ -1073,7 +1085,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           ? t('Recite on from {ref}', { ref: testFrom })
           : mode === 'hifz' && (recited > 0 || totalMistakes > 0)
             ? `${totalMistakes === 1 ? t('{n} mistake', { n: 1 }) : t('{n} mistakes', { n: totalMistakes })} · ${unheard ? t('{n} words not heard', { n: unheard }) : `${accuracy}%`}${done && !slipped.length && !unheard && streak.now > 1 ? ` · ${t('{n} pages in a row', { n: streak.now })}` : ''}`
-            : null
+            : mode === 'read' && untimed && player.playing
+              ? t('No highlighting for this recording')
+              : null
   /** What the bar says of a page (of two, their first). By the page itself, not its ayahs, which are still on their way when it
       is turned to: every surah of the King Fahd print begins on the page ours does. IndoPak's pages are its own: there the ayahs say. */
   const where = (first: number) => {
