@@ -1,0 +1,2 @@
+# bash cine/pull.sh OUTDIR : the newest run's pictures, when it is done
+cd ~/mauiza-ig; R=$(gh run list -R notyousha/mushaf -b ig-posts -w "The cine reel" -L 1 --json databaseId --jq '.[0].databaseId'); mkdir -p $1; gh run view $R -R notyousha/mushaf --json status,jobs --jq '"\(.status) " + ([.jobs[]|.conclusion]|group_by(.)|map("\(.[0]):\(length)")|join(" "))'; rm -rf $1/dl; gh run download $R -R notyousha/mushaf -D $1/dl && find $1/dl -type f -exec mv {} $1/ \; ; rm -rf $1/dl; ls $1 | wc -l

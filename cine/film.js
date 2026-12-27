@@ -128,9 +128,9 @@ const copy = pass('uniform sampler2D s;void main(){gl_FragColor=texture2D(s,u);}
 const last = pass(`uniform sampler2D s,b1,b2;uniform float g,f,tm;float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23))+tm)*43758.5);}void main(){vec3 c=texture2D(s,u).rgb,b=texture2D(b1,u).rgb*.55+texture2D(b2,u).rgb*.6;c=1.-(1.-c)*(1.-min(b*g,vec3(1.)));vec2 q=u-.5;c*=1.-.32*smoothstep(.35,.85,length(q*vec2(.8,1.)));c*=f;c+=(h(gl_FragCoord.xy)-.5)/200.;gl_FragColor=vec4(c,1.);}`, { s: { value: rtB.texture }, b1: { value: bl[1].texture }, b2: { value: bl[3].texture }, g: { value: .5 }, f: { value: 1 }, tm: { value: 0 } })
 const run = (m, to) => { quad.material = m; R.setRenderTarget(to); R.render(Q, oc) }
 // ================================================================== THE FILM
-export const LEN = 65
+export const LEN = 66.4
 // look at x, y, log distance, yaw, pitch (degrees), z
-const L = Math.log, CAM = track([[0, 0, 1.77, L(5.5), 0, 0, 0], [7.7, 0, 1.77, L(5.4), 0, 0, 0], [8.6, 0, 1.75, L(8.5), 5, 1.5, 0], [10.4, 0, 1.55, L(29.5), 15, 3, 0], [12.3, 0, 1.35, L(28), -6, 1, 0], [13.6, 0, .55, L(14.5), -9, 0, 0], [14.3, 0, .8, L(13), -3, 0, 0], [15.7, 0, 1.77, L(5.5), 0, 0, 0], [21.2, 0, 1.77, L(5.4), 0, 0, 0], [22.2, 0, 1.7, L(9), -13, -4, 0], [23.9, 0, 1.45, L(29.5), -24, -3, 0], [25.7, 0, 1.3, L(28), 4, 2, 0], [27.0, .3, -1.7, L(9.5), 8, 4, 0], [28.2, 5.6, -.9, L(14), -24, 7, .4], [31.6, 33, -.8, L(15), -31, 8, .4], [33.2, X2, 1.2, L(28), -7, 2, 0], [34.7, X2, 1.35, L(29.5), 5, 1, 0], [36.6, X2, 1.3, L(28.5), -4, 1, 0], [38.3, X2, 1.45, L(24), 5, 1, 0], [39.8, X2, 1.35, L(25), 3, 0, 0], [41.2, X2, -.35, L(17), -5, 0, 0], [46.6, X2, -.3, L(16.5), 5, 0, 0], [47.6, X2, 1.35, L(26), 3, 1, 0], [48.7, X2, 1.35, L(27), -4, 1, 0], [51.6, X2, 1.3, L(27), 5, 1, 0], [53.4, X2, 1.0, L(35), 0, 2, 0], [55.6, X2, 1.0, L(34), 0, 0, 0], [56.6, X2, 1.3, L(29.9), 0, 0, 0], [70, X2, 1.3, L(29.9), 0, 0, 0]])
+const L = Math.log, CAM = track([[0, 0, 1.77, L(5.5), 0, 0, 0], [7.7, 0, 1.77, L(5.4), 0, 0, 0], [8.6, 0, 1.75, L(8.5), 5, 1.5, 0], [10.4, 0, 1.55, L(29.5), 15, 3, 0], [12.3, 0, 1.35, L(28), -6, 1, 0], [13.6, 0, .55, L(14.5), -9, 0, 0], [14.3, 0, .8, L(13), -3, 0, 0], [15.7, 0, 1.77, L(5.5), 0, 0, 0], [21.2, 0, 1.77, L(5.4), 0, 0, 0], [22.2, 0, 1.7, L(9), -13, -4, 0], [23.9, 0, 1.45, L(29.5), -24, -3, 0], [25.7, 0, 1.3, L(28), 4, 2, 0], [27.0, .3, -1.7, L(9.5), 8, 4, 0], [28.2, 5.6, -.9, L(14), -24, 7, .4], [31.6, 33, -.8, L(15), -31, 8, .4], [33.2, X2, 1.2, L(28), -7, 2, 0], [34.7, X2, 1.35, L(29.5), 5, 1, 0], [36.6, X2, 1.3, L(28.5), -4, 1, 0], [38.3, X2, 1.45, L(24), 5, 1, 0], [39.8, X2, 1.35, L(25), 3, 0, 0], [41.2, X2, -.35, L(17), -5, 0, 0], [48, X2, -.3, L(16.5), 5, 0, 0], [49, X2, 1.35, L(26), 3, 1, 0], [50.1, X2, 1.35, L(27), -4, 1, 0], [53, X2, 1.3, L(27), 5, 1, 0], [54.8, X2, 1.0, L(35), 0, 2, 0], [57, X2, 1.0, L(34), 0, 0, 0], [58, X2, 1.3, L(29.9), 0, 0, 0], [70, X2, 1.3, L(29.9), 0, 0, 0]])
 // inside the artwork: the eye, what it looks at, how wide, how high it sits; how far it is from the app's own camera
 const MK = track([[0, .62, 1.72, 1.5, .1, 1.62, 0, 1.05, .05], [2.4, .95, 1.75, 2.6, .05, 1.5, 0, 1.0, .05], [4.6, 2.5, 1.95, 5.6, 0, 1.15, 0, .95, .04], [7.6, 3.0, 3.3, 8.6, 0, .95, 0, .92, .05]])
 const MD = track([[15.2, -3.6, .7, 3.2, .3, 2.5, -3.6, .8, 0], [17.2, -1.9, 1.0, 1.4, .2, 2.75, -3.7, .82, .02], [19.4, 2.3, 1.7, 3.6, .6, 2.5, -3.5, .8, .03], [21.4, 1.7, 2.7, 6.2, .5, 2.2, -3.2, .78, .06]])
@@ -148,14 +148,14 @@ const TXT = [ // from, to, top (share of the height), class, words
   [27.6, 34.9, .79, '', `<div class="q" style="font-size:calc(54*var(--u))">${cut(verses.b, 7, 99)}</div><div class="m">O ye who believe! Ask blessings on him and salute him with a worthy salutation.</div>`],
   [34.95, 37.0, .165, 'b', chip('You’ve listened to them.<br>Now it’s your turn.', 'استمعت إليهم، والآن دورك')],
   [37.35, 39.75, .165, 'b', chip('It follows every word you recite.', 'يتابع تلاوتك كلمةً كلمة')],
-  [40.1, 41.75, .165, '', chip('It marks your mistake.', 'يحدّد لك موضع الخطأ')], [41.85, 43.35, .165, '', chip('Hear yourself.', 'اسمع تلاوتك أنت')], [43.45, 47.0, .165, '', chip('Then hear the reciter.', 'ثم اسمعها من القارئ')],
-  [40.1, 47.0, .895, 'sm', 'Beta: still being tested, and can be wrong · نسخة تجريبية وقد تخطئ'],
-  [47.2, 48.75, .165, '', chip('Hifz mode: the page hides, you recite.', 'وضع الحفظ: تختفي الصفحة وتقرأ أنت')],
-  [49.2, 51.75, .165, 'b', chip('Even without internet.', 'حتى دون إنترنت')], [49.4, 51.75, .895, 'sm', 'After a one-time 48 MB download · بعد تنزيل لمرة واحدة'],
-  [52.5, 55.6, .165, '', chip('Opens like a mushaf on iPhone Duo.', 'يُفتح كالمصحف على iPhone Duo')],
-  [10.2, 56.2, .088, 'tag', '<b>Al Mau’iza</b>&ensp;<i>الموعظة</i><s></s>Early 2027&ensp;<i>أوائل ٢٠٢٧</i>'],
-  [60.4, 99, .335, 'nm', 'Al Mau’iza'], [60.8, 99, .575, 'dt', chip('Coming early 2027, In Sha Allah', 'قريبًا أوائل ٢٠٢٧ بإذن الله')], [61.2, 99, .682, 'sm', '<span style="font-size:1.25em">Completely free · <span style="font-family:Cai">مجاني بالكامل</span></span>'],
-  [61.5, 99, .742, 'url', '<img src="a/url.png" style="width:62%;mix-blend-mode:lighten">'],
+  [40.1, 41.75, .165, '', chip('It marks your mistake.', 'يحدّد لك موضع الخطأ')], [41.85, 43.35, .165, '', chip('Hear yourself.', 'اسمع تلاوتك أنت')], [43.45, 48.4, .165, '', chip('Then hear the reciter.', 'ثم اسمعها من القارئ')],
+  [40.1, 48.4, .895, 'sm', 'Beta: still being tested, and can be wrong · نسخة تجريبية وقد تخطئ'],
+  [48.6, 50.15, .165, '', chip('Hifz mode: the page hides, you recite.', 'وضع الحفظ: تختفي الصفحة وتقرأ أنت')],
+  [50.6, 53.15, .165, 'b', chip('Even without internet.', 'حتى دون إنترنت')], [50.8, 53.15, .895, 'sm', 'After a one-time 48 MB download · بعد تنزيل لمرة واحدة'],
+  [53.9, 57, .165, '', chip('Opens like a mushaf on iPhone Duo.', 'يُفتح كالمصحف على iPhone Duo')],
+  [10.2, 57.6, .088, 'tag', '<b>Al Mau’iza</b>&ensp;<i>الموعظة</i><s></s>Early 2027&ensp;<i>أوائل ٢٠٢٧</i>'],
+  [61.8, 99, .335, 'nm', 'Al Mau’iza'], [62.2, 99, .575, 'dt', chip('Coming early 2027, In Sha Allah', 'قريبًا أوائل ٢٠٢٧ بإذن الله')], [62.6, 99, .682, 'sm', '<span style="font-size:1.25em">Completely free · <span style="font-family:Cai">مجاني بالكامل</span></span>'],
+  [62.9, 99, .742, 'url', '<img src="a/url.png" style="width:62%;mix-blend-mode:lighten">'],
 ]
 const box = document.getElementById('t'), TE = TXT.map(([a, b, y, c, h]) => { const d = document.createElement('div'); d.className = c; d.style.top = y * 100 + '%'; d.innerHTML = h; box.append(d); return d })
 await Promise.all([...document.images].map((i) => i.decode()))
@@ -165,16 +165,16 @@ function screenAt(t) { // the two pictures on the phone, and how far from one to
   if (t < 36.3) { const i = cl((t - 31.2) / 2.0) * 11; return ['y' + (22 + Math.floor(i)), 'y' + Math.min(33, 23 + Math.floor(i)), cl((i % 1) * 3 - 1)] }
   const rec = (u) => { const i = cl(u, 0, 27.99); return ['r' + (11 + Math.floor(i)), 'r' + (12 + Math.floor(i)), cl((i % 1) * 2.4 - 1.4)] }
   if (t < 36.75) return ['y33', 'r11', on(t, 36.3, 36.7)]; if (t < 39.7) return rec((t - 36.75) * 5.4); if (t < 40.1) return ['r27', 'm1', on(t, 39.7, 40.05)]
-  if (t < 41.7) return ['m1', 'm1', 0]; if (t < 43.3) return ['m1', 'm2', on(t, 41.75, 41.95)]; if (t < 46.9) return ['m2', 'm3', on(t, 43.35, 43.55)]; if (t < 48.7) return ['m3', 'hifz', on(t, 46.9, 47.25)]
-  if (t < 49.1) return ['hifz', 'r17', on(t, 48.7, 49.05)]; return rec(6 + (t - 49.1) * 5.4)
+  if (t < 41.7) return ['m1', 'm1', 0]; if (t < 43.3) return ['m1', 'm2', on(t, 41.75, 41.95)]; if (t < 48.3) return ['m2', 'm3', on(t, 43.35, 43.55)]; if (t < 50.1) return ['m3', 'hifz', on(t, 48.3, 48.65)]
+  if (t < 50.5) return ['hifz', 'r17', on(t, 50.1, 50.45)]; return rec(6 + (t - 50.5) * 5.4)
 }
 const v3 = new T.Vector3()
 function seek(t) {
   const S = sndAt(t), c = CAM(t), d = Math.exp(c[2]), yw = c[3] * Math.PI / 180, pi = c[4] * Math.PI / 180
   cam.position.set(c[0] + Math.sin(yw) * Math.cos(pi) * d, c[1] + Math.sin(pi) * d, c[5] + Math.cos(yw) * Math.cos(pi) * d); cam.lookAt(c[0], c[1], c[5]); cam.updateMatrixWorld()
   // the phone: at the start of the road until it is out of sight, then at its end
-  const far = t > 28.6; phone.position.set(far ? X2 : 0, .05 * Math.sin(t * .9), 0); phone.rotation.set(0, 0, 0); phone.visible = t < 53.0
-  const turnK = on(t, 51.7, 52.9); phone.rotation.y = -turnK * Math.PI / 2; phone.scale.setScalar(1 - .12 * turnK)
+  const far = t > 28.6; phone.position.set(far ? X2 : 0, .05 * Math.sin(t * .9), 0); phone.rotation.set(0, 0, 0); phone.visible = t < 54.4
+  const turnK = on(t, 53.1, 54.3); phone.rotation.y = -turnK * Math.PI / 2; phone.scale.setScalar(1 - .12 * turnK)
   const [a, b, k] = screenAt(t); scr[0].material.map = TX[a]; scr[1].material.map = TX[b]; show(scr[1], k); sheen.material.uniforms.s.value = .9 + 1.0 * Math.sin(yw * 2 + .4)
   // the artwork
   const md = t > 15.75, cardOn = t < 28.6; card.visible = cardOn
@@ -185,7 +185,7 @@ function seek(t) {
     show(dark, Math.max(1 - on(t, 7.9, 9.6), .8 * win(t, 14.3, 15.6, 21.3, 23))); lett.material.map = md ? LT.md : LT.mk; show(lett, Math.max(win(t, 8.5, 9.6, 14.0, 14.7), on(t, 22.0, 23.2)))
   }
   for (const s of stage) show(s.m, win(t, s.t0, s.t0 + .35, s.t1 - .3, s.t1)); 
-  const warm = t < 14.4 ? [1, .8, .48] : t < 30 ? [.25, .85, .58] : t < 35.6 ? [.95, .78, .5] : [.3, .52, 1], hk = Math.max(win(t, 8.6, 10.4, 26.4, 27.6), win(t, 32, 33.6, 55.6, 57))
+  const warm = t < 14.4 ? [1, .8, .48] : t < 30 ? [.25, .85, .58] : t < 35.6 ? [.95, .78, .5] : [.3, .52, 1], hk = Math.max(win(t, 8.6, 10.4, 26.4, 27.6), win(t, 32, 33.6, 57, 58.4))
   halo.position.set(c[0], 1.2, -3.5); halo.material.color.setRGB(...warm); show(halo, hk * (.10 + .12 * S.voice * S.on)); metal.uniforms.uK.value.setRGB(...warm)
   // the choice of city: it comes off the glass towards the eye, and the eye goes through it
   const so = win(t, 12.3, 13.0, 14.75, 15.05); sel.visible = so > .003
@@ -201,19 +201,19 @@ function seek(t) {
   gem.visible = t > 34.6 && t < 37; if (gem.visible) { gem.position.copy(M.off.value); gem.position.y += 1.1 * M.z.value; gem.scale.setScalar(M.z.value); gem.rotation.y = M.spin.value; gem.material.uniforms.a.value = win(t, 34.6, 35.4, 36.6, 36.95) }
   const dimP = win(t, 33.8, 34.8, 36.0, 36.8); for (const s of scr) s.material.color.setScalar(1 - .72 * dimP)
   // the recording button becomes the switch
-  const ao = win(t, 48.75, 49.0, 51.35, 51.8), g = on(t, 48.8, 49.8), bk = on(t, 51.2, 51.8); air.visible = ao > .003
-  if (air.visible) { const e = g * (1 - .0 * bk), w = mix(1.46, 4.2, e), h = mix(.48, 1.8, e), f = on(t, 50.0, 50.6); air.position.set(X2, mix(-4.14, -.4, e), mix(.08, 3.4, e)); size(airP, w, h); airP.material.uniforms.uT.value.set(mix(.5, .08, f), mix(.55, .36, f), mix(.62, 1, f), mix(.22, .62, f)); airP.material.uniforms.uA.value = ao; const kd = h * .8; airK.scale.set(kd * (1 + .16 * Math.sin(Math.PI * f)), kd, 1); airK.position.set(mix(-1, 1, f) * (w / 2 - h / 2), 0, .08); show(airK, ao * on(t, 49.0, 49.5)) }
+  const ao = win(t, 50.15, 50.4, 52.75, 53.2), g = on(t, 50.2, 51.2), bk = on(t, 52.6, 53.2); air.visible = ao > .003
+  if (air.visible) { const e = g * (1 - .0 * bk), w = mix(1.46, 4.2, e), h = mix(.48, 1.8, e), f = on(t, 51.4, 52); air.position.set(X2, mix(-4.14, -.4, e), mix(.08, 3.4, e)); size(airP, w, h); airP.material.uniforms.uT.value.set(mix(.5, .08, f), mix(.55, .36, f), mix(.62, 1, f), mix(.22, .62, f)); airP.material.uniforms.uA.value = ao; const kd = h * .8; airK.scale.set(kd * (1 + .16 * Math.sin(Math.PI * f)), kd, 1); airK.position.set(mix(-1, 1, f) * (w / 2 - h / 2), 0, .08); show(airK, ao * on(t, 50.4, 50.9)) }
   // iPhone Duo: it comes round shut, as the phone goes, and opens like a book
-  duo.visible = t > 52.0 && t < 57; if (duo.visible) { const i = on(t, 52.0, 53.1), o = on(t, 52.9, 54.6), out = on(t, 55.7, 56.7); duo.position.set(X2 + mix(-DW / 2, 0, o), .2 - out * 1.5, -out * 14); duo.scale.setScalar(.98); duo.rotation.y = mix(Math.PI * .5, 0, i) + .1 * Math.sin((t - 53) * .9) * o; dl.rotation.y = Math.PI * (1 - o) * .999; dl.position.z = .02 * (1 - o); dl.position.x = 0; const q = (1 - out); for (const m of [dl.m, dr.m, outer]) m.material.color.setScalar(q); metal.uniforms.uA.value = 1; duo.visible = i > .02 && out < .98 }
+  duo.visible = t > 53.4 && t < 58.4; if (duo.visible) { const i = on(t, 53.4, 54.5), o = on(t, 54.3, 56), out = on(t, 57.1, 58.1); duo.position.set(X2 + mix(-DW / 2, 0, o), .2 - out * 1.5, -out * 14); duo.scale.setScalar(.98); duo.rotation.y = mix(Math.PI * .5, 0, i) + .1 * Math.sin((t - 54.4) * .9) * o; dl.rotation.y = Math.PI * (1 - o) * .999; dl.position.z = .02 * (1 - o); dl.position.x = 0; const q = (1 - out); for (const m of [dl.m, dr.m, outer]) m.material.color.setScalar(q); metal.uniforms.uA.value = 1; duo.visible = i > .02 && out < .98 }
   // gold and emerald come round one another, become the mark, then the drop of glass that opens the outro
-  const E = end.material.uniforms; end.visible = t > 55.5 && t < 59.4 || t > 64.1
-  if (end.visible) { if (t < 60) { E.k.value = cl((t - 55.5) / 2.2); E.sp.value = 5.2; E.sw.value = .8; E.im.value = on(t, 58.0, 58.75); E.orb.value = 1.35; E.a.value = 1 - on(t, 58.62, 58.9) } E.tm.value = t; E.s.value = .1; E.off.value.set(X2, 1.3, 0); if (t > 60) end.visible = false }
+  const E = end.material.uniforms; end.visible = t > 56.9 && t < 60.8 || t > 65.5
+  if (end.visible) { if (t < 61.4) { E.k.value = cl((t - 56.9) / 2.2); E.sp.value = 5.2; E.sw.value = .8; E.im.value = on(t, 59.4, 60.15); E.orb.value = 1.35; E.a.value = 1 - on(t, 60.02, 60.3) } E.tm.value = t; E.s.value = .1; E.off.value.set(X2, 1.3, 0); if (t > 61.4) end.visible = false }
   // draw: the world, then the glass over it, then the glow
   R.setRenderTarget(rtA); R.setClearColor(0, 1); R.clear(); R.render(A, cam); copy.uniforms.s.value = rtA.texture; R.setRenderTarget(rtB); R.clear(); run(copy, rtB); R.clearDepth()
   G.updateMatrixWorld(); for (const p of panes) if (p.visible) p.material.uniforms.uM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(p.matrixWorld); R.render(G, cam)
   const B = (s, to, x, y, th) => { blur.uniforms.s.value = s; blur.uniforms.d.value.set(x, y); blur.uniforms.th.value = th; run(blur, to) }
   B(rtB.texture, bl[0], 1.5 / (X >> 2), 0, 1); B(bl[0].texture, bl[1], 0, 1.5 / (Y >> 2), 0); B(bl[1].texture, bl[2], 2 / (X >> 3), 0, 0); B(bl[2].texture, bl[3], 0, 2 / (Y >> 3), 0)
-  last.uniforms.tm.value = t % 7; last.uniforms.g.value = t > 37 && t < 49 ? .22 : .5; run(last, null)
+  last.uniforms.tm.value = t % 7; last.uniforms.g.value = t > 37 && t < 50.4 ? .22 : .5; run(last, null)
   TE.forEach((e, i) => { const [a, b, , cn] = TXT[i], x = on(t, a, a + .55), y = on(t, b - .35, b), o = x * (1 - y); e.style.opacity = o; e.style.display = o > .003 ? '' : 'none'; e.style.transform = `translateY(${(1 - x) * 1.1 - y * .7}vh)`; e.style.filter = o < .995 ? `blur(${(1 - o) * .9}vw)` : '' })
 }
 Object.assign(window, { seek, LEN }); seek(0); document.documentElement.dataset.ready = '1'

@@ -15,7 +15,7 @@ jobs:
         with: { sparse-checkout: cine }
       - run: npm i --no-save playwright@1.66.1 >/dev/null; case "${{ matrix.a }}" in part*) sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1;; esac
       - run: |
-          set -- ${{ matrix.a }}; echo "N=$1-$(echo "$5$6" | tr -d ',.' | cut -c1-18)" >> $GITHUB_ENV
+          set -- ${{ matrix.a }}; echo "N=$1-${{ strategy.job-index }}" >> $GITHUB_ENV
           node cine/render.mjs "$@"
           if [ "$1" = part ]; then ffmpeg -v error -framerate $4 -start_number $5 -i out/%05d.png -c:v libx264 -preset fast -crf 7 -pix_fmt yuv444p -color_primaries bt709 -color_trc bt709 -colorspace bt709 -vf scale=out_color_matrix=bt709 out/$(printf %05d $5).mp4; rm out/*.png; fi; ls out | wc -l
       - uses: actions/upload-artifact@v4
