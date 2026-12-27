@@ -1,3 +1,4 @@
+import { loadFace, paletteCrash, paletteNumber } from './qfWindows'
 import { useSyncExternalStore } from 'react'
 import { lsKey, lsPut } from '../storage/ns'
 
@@ -74,7 +75,7 @@ export function rowsOf(lines: Map<number, QfWord[]>, count: number, start = 1): 
 }
 
 const pageUrl = (ed: Edition, n: number, at: number) => `${API}/verses/by_page/${n}?words=true&word_fields=${FIELD[ed]},line_number,text_uthmani&per_page=50&page=${at}&mushaf=${MUSHAF[ed]}`
-const fontUrl = (n: number) => `${FONTS}/hafs/v4/colrv1/woff2/p${n}.woff2`
+const fontUrl = (n: number) => (paletteCrash ? `${FONTS}/hafs/v4/colrv1/ttf/p${n}.ttf` : `${FONTS}/hafs/v4/colrv1/woff2/p${n}.woff2`)
 const NAMES_URL = `${FONTS}/surah-names/v1/sura_names.woff2`
 /** What the King Fahd pages are drawn from, for keeping on the phone (keepPrint.ts): each page's font, and its words. */
 export const printFonts = () => [NAMES_URL, ...Array.from({ length: PAGES.v4 }, (_, i) => fontUrl(i + 1))]
@@ -129,13 +130,14 @@ export async function readyQf(ed: Edition, n: number): Promise<Drawn> {
   if (n < 1 || n > PAGES[ed]) throw new Error(`no page ${n}`)
   const have = drawnQf(ed, n)
   if (have) return have
+  const page4 = (k: number) => (ed === 'v4' && paletteCrash ? loadFace(familyOf(ed, k), fontUrl(k)) : face(familyOf(ed, k)))
   const face = (family: string, text = 'x') =>
     document.fonts.load(`40px '${family}'`, text).then((f) => {
       if (!f.length) throw new Error('font did not load')
     })
-  const [page] = await Promise.all([loadQf(ed, n), face(familyOf(ed, n))])
+  const [page] = await Promise.all([loadQf(ed, n), page4(n)])
   const needs = page.rows.some((r) => r.kind === 'bismillah')
-  const [bism] = await Promise.all([needs ? bismillahOf(ed) : [], needs && face(familyOf(ed, 1)), page.rows.some((r) => r.kind === 'name') && face(namesFont(), 'surah001')])
+  const [bism] = await Promise.all([needs ? bismillahOf(ed) : [], needs && page4(1), page.rows.some((r) => r.kind === 'name') && face(namesFont(), 'surah001')])
   const d = { page, bism }
   drawn.set(`${ed}/${n}`, d)
   return d
@@ -143,7 +145,8 @@ export async function readyQf(ed: Edition, n: number): Promise<Drawn> {
 
 /** The words of 1:1, to draw every bismillah in the page's own hand. */
 export async function bismillahOf(ed: Edition): Promise<QfWord[]> {
-  const p = await loadQf(ed, 1)
+  // On Windows no rule stands in for a font on its way: its codes would be drawn as other letters.
+  const [p] = await Promise.all([loadQf(ed, 1), ed === 'v4' && paletteCrash && loadFace(familyOf(ed, 1), fontUrl(1))])
   for (const r of p.rows) if (r.kind === 'words' && r.words.some((w) => w.k?.startsWith('1:1:'))) return r.words.filter((w) => w.k?.startsWith('1:1:'))
   return []
 }
@@ -159,6 +162,7 @@ export function loadWords(n: number, lang: string): Promise<GlossWord[]> {
   if (!p) {
     p = (async () => {
       const out: GlossWord[] = []
+      if (paletteCrash) await loadFace(familyOf('v4', n), fontUrl(n))
       for (let at = 1; at; ) {
         const r = await fetch(`${API}/verses/by_page/${n}?words=true&word_fields=code_v2,text_uthmani&word_translation_language=${l}&per_page=50&page=${at}&mushaf=${MUSHAF.v4}`, SOON())
         if (!r.ok) throw new Error(`words ${n}: ${r.status}`)
@@ -197,6 +201,10 @@ export function familyOf(ed: Edition, n: number) {
     css('qf-indopak', `@font-face{font-family:'qf-indopak';src:url('${FONTS}/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2') format('woff2');font-display:block}`)
     return 'qf-indopak'
   }
+  if (paletteCrash) {
+    void loadFace(`qf4-${n}`, fontUrl(n)).catch(() => {})
+    return `qf4-${n}`
+  }
   // All 604 at once, each still loading only when used: a sheet added for every page turned made Safari drop the
   // loaded ones for a moment, and the page in front of the reader flickered.
   css('qf4', every((k) => `@font-face{font-family:'qf4-${k}';src:url('${fontUrl(k)}') format('woff2');font-display:block}`))
@@ -221,6 +229,12 @@ const CALM = { light: ['#5b1fa6', '#a35ad6', '#7d35d8'], dark: ['#b48cff', '#dcc
 export function paletteOf(n: number, tajweed: boolean, tone: 'light' | 'dark' | 'sepia', ink: string, bg: string, calm = false) {
   const base = (tajweed ? 0 : 3) + (tone === 'dark' ? 1 : tone === 'sepia' ? 2 : 0)
   const letters = tajweed ? [0, 13] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 15]
+  if (paletteCrash) {
+    const colours: [number, string][] = [...letters.map((i): [number, string] => [i, ink]), [14, ''], ...(tajweed && calm ? [3, 4, 9].map((i, k): [number, string] => [i, CALM[tone === 'dark' ? 'dark' : 'light'][k]]) : []), ...(tajweed ? [] : ([[10, ink], [11, ink], [12, bg]] as [number, string][]))]
+    const p = paletteNumber(`qf4-${n}`, 6, { base, colours })
+    css(`--qf4-1-own${p}`, every((k) => `@font-palette-values --qf4-${k}-own${p}{font-family:'qf4-${k}';base-palette:${p}}`))
+    return `--qf4-${n}-own${p}`
+  }
   const over = [...letters.map((i) => `${i} ${ink}`), '14 rgba(0,0,0,0)', ...(tajweed && calm ? [3, 4, 9].map((i, k) => `${i} ${CALM[tone === 'dark' ? 'dark' : 'light'][k]}`) : []), ...(tajweed ? [] : [`10 ${ink}`, `11 ${ink}`, `12 ${bg}`])].join(',')
   const name = (k: number) => `--qf4-${k}-${base}-${ink.slice(1)}-${bg.slice(1)}${calm ? '-calm' : ''}`
   css(name(0), every((k) => `@font-palette-values ${name(k)}{font-family:'qf4-${k}';base-palette:${base};override-colors:${over}}`))
