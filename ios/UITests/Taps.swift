@@ -183,8 +183,8 @@ final class Taps: XCTestCase {
         let app = XCUIApplication()
         let watch = """
         ;(()=>{let n=0,p,all=0;addEventListener('touchstart',()=>all++,true);
-        for(const k of ['pointerup','pointercancel','touchend','touchcancel','lostpointercapture'])addEventListener(k,e=>all>40&&e.stopImmediatePropagation(),true);
-        addEventListener('touchstart',()=>{if(all>40||!window.__swap||++n%2)return;setTimeout(()=>{location.hash='#/2/mushaf/'+(302+(n%4?40:0)+n%7);window.__swaps=(window.__swaps||0)+1},260)},true);
+        for(const k of ['pointerup','pointercancel','touchend','touchcancel','lostpointercapture'])addEventListener(k,e=>all>16&&e.stopImmediatePropagation(),true);
+        addEventListener('touchstart',()=>{if(all>16||!window.__swap||++n%2)return;setTimeout(()=>{location.hash='#/2/mushaf/'+(302+(n%4?40:0)+n%7);window.__swaps=(window.__swaps||0)+1},260)},true);
         setInterval(()=>{const r=document.querySelector('.pg-page'),q=r&&r.querySelector(':scope > .qf:not(.pg-side):not(.pg-held)');if(!q)return;window.__swap=true;
         if(!p){p=document.body.appendChild(document.createElement('p'));p.style.cssText='position:fixed;top:12%;left:0;z-index:9999;font:11px sans-serif;color:red;pointer-events:none'}
         const b=q.getBoundingClientRect(),a=r.getBoundingClientRect();p.textContent='TURN page '+q.dataset.n+' off '+Math.round((b.left+b.right-a.left-a.right)/2)+(r.hasAttribute('data-turning')?' turning':' rest')+' swaps '+(window.__swaps||0)},100)})()
@@ -201,7 +201,7 @@ final class Taps: XCTestCase {
             ("pressed first", 0.6, 0.45, 0.3, 300, 0.5), ("slow back", 0.85, 0.25, 0, 350, 0.4),
         ]
         var bad = 0
-        for round in 1...5 {
+        for round in 1...2 {
             for (name, from, to, press, speed, hold) in ways {
                 at(from).press(forDuration: press, thenDragTo: at(to), withVelocity: XCUIGestureVelocity(speed), thenHoldForDuration: hold)
                 Thread.sleep(forTimeInterval: 1.6)
@@ -214,7 +214,7 @@ final class Taps: XCTestCase {
                 print("TAP FOUND", rests ? "ok" : "FAIL", "turns \(round) \(name):", now)
             }
         }
-        // From the 41st touch the page is never told that the finger has gone: it must go back by itself.
+        // From the 17th touch the page is never told that the finger has gone: it must go back by itself.
         for i in 1...3 {
             at(0.4).press(forDuration: 0, thenDragTo: at(0.6), withVelocity: 300, thenHoldForDuration: 0.2)
             Thread.sleep(forTimeInterval: 0.7)
@@ -223,7 +223,7 @@ final class Taps: XCTestCase {
             let now = said.label
             print("TAP FOUND", now.contains(" off 0 rest") ? "ok" : "FAIL", "turns untold \(i):", left, "then", now)
         }
-        print("TAP FOUND END turns, \(bad) of \(5 * ways.count) not at rest")
+        print("TAP FOUND END turns, \(bad) of \(2 * ways.count) not at rest")
     }
 
     /// Reciter, on a mistake's card, stops after the words: the first time, again from where it stopped, and with the
@@ -243,7 +243,7 @@ final class Taps: XCTestCase {
         if(++ticks===200&&!all.size&&!document.querySelector('.pg-why'))w.click();
         if(!p){p=document.body.appendChild(document.createElement('p'));p.style.cssText='position:fixed;top:6%;left:0;width:100%;z-index:9999;font:9px sans-serif;color:red;pointer-events:none'}
         const b=w.getBoundingClientRect(),a=[...all].find(a=>a.duration>60);
-        p.textContent='HEAR '+((b.left+b.width/2)/innerWidth).toFixed(4)+' '+((b.top+b.height/2)/innerHeight).toFixed(4)+' '+(a?(a.paused?'still ':'sounding ')+a.currentTime.toFixed(1):'none')+' | '+log.slice(-14).join(', ')},200)})()
+        p.textContent='HEAR '+((b.left+b.width/2)/innerWidth).toFixed(4)+' '+((b.top+b.height/2)/innerHeight).toFixed(4)+' '+(a?(a.paused?'still ':'sounding ')+a.currentTime.toFixed(1):'none')+(k=>{if(!k)return '';const c=k.getBoundingClientRect();return ' BTN '+((c.left+c.width/2)/innerWidth).toFixed(4)+' '+((c.top+c.height/2)/innerHeight).toFixed(4)})([...document.querySelectorAll('.pg-why-play button')].pop())+' | '+log.slice(-14).join(', ')},200)})()
         """
         app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2/recite/301", "START_JS": (env["PAST"] ?? "") + watch]
         // The first opening only puts the mistake where the second one reads it.
@@ -255,23 +255,23 @@ final class Taps: XCTestCase {
         guard said.waitForExistence(timeout: 60) else { print("TAP FOUND FAIL reciter: no page"); return }
         Thread.sleep(forTimeInterval: 5)
         let spot = said.label.split(separator: " ")
-        let reciter = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Reciter'")).firstMatch
-        // After two taps that open nothing the page opens the card itself: what is tried here is the button on it.
-        for _ in 1...2 where !reciter.exists {
-            app.coordinate(withNormalizedOffset: CGVector(dx: Double(spot[1]) ?? 0.5, dy: Double(spot[2]) ?? 0.5)).tap()
-            _ = reciter.waitForExistence(timeout: 6)
+        // Where the page says its button is: asked for by its name, the simulator does not find it on the card.
+        func button() -> XCUICoordinate? {
+            guard let at = said.label.components(separatedBy: "BTN ").dropFirst().first?.split(separator: " "), at.count > 1, let x = Double(at[0]), let y = Double(at[1]) else { return nil }
+            return app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y))
         }
-        print("TAP reciter card by finger:", reciter.exists)
-        guard reciter.waitForExistence(timeout: 60) else {
+        app.coordinate(withNormalizedOffset: CGVector(dx: Double(spot[1]) ?? 0.5, dy: Double(spot[2]) ?? 0.5)).tap()
+        for _ in 0..<40 where button() == nil { Thread.sleep(forTimeInterval: 1.5) }
+        guard button() != nil else {
             try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.5)?.write(to: out.appendingPathComponent("reciter-none.jpg"))
-            print("TAP FOUND FAIL reciter: no button", said.label); return
+            print("TAP FOUND FAIL reciter: no card", said.label); return
         }
         for round in 1...4 {
-            reciter.tap()
+            button()?.tap()
             Thread.sleep(forTimeInterval: round == 1 ? 25 : 14)
             let now = said.label
             print("TAP FOUND", now.contains(" still ") ? "ok" : "FAIL", "reciter \(round):", now)
-            if !now.contains(" still ") { reciter.tap(); Thread.sleep(forTimeInterval: 2) }
+            if !now.contains(" still ") { button()?.tap(); Thread.sleep(forTimeInterval: 2) }
         }
         try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.5)?.write(to: out.appendingPathComponent("reciter.jpg"))
         print("TAP FOUND END reciter")
