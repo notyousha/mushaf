@@ -234,6 +234,11 @@ final class Taps: XCTestCase {
             app.swipeUp(velocity: .fast)
             look("again-\(n)", small: true)
         }
+        // Up again a little, not to the head of the page: the one button stays, and the bar beside it.
+        app.swipeUp(velocity: .fast)
+        app.swipeUp(velocity: .fast)
+        app.swipeDown(velocity: .slow)
+        look("part-up", small: true)
         // The one button brings the tabs out again.
         app.swipeUp(velocity: 700)
         look("down-4", small: true)
