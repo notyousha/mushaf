@@ -369,7 +369,7 @@ def objects_w():
 IVORY, DEEP = ('#F8EFE2', '#4B0B1C', '#8A5E22'), '#FFF8ED'
 INK.update({'l0': ('#380816', DEEP, '#e9cb92'), 'l1': IVORY, 'l2': ('#741D36', DEEP, '#e9cb92'), 'l3': ('#500B20', DEEP, '#e9cb92'), 'c0': ('#500B20', DEEP, '#e9cb92'), 'c1': IVORY, 'c2': ('#260610', DEEP, '#e9cb92'), 'c3': ('#E5C58A', '#3A0A18', '#6d1f2f'), 'c4': ('#500B20', DEEP, '#e9cb92'), 'r0': ('#380816', DEEP, '#e9cb92'), 'r1': IVORY, 'r2': ('#500B20', DEEP, '#e9cb92')})
 TEXT.update({'l0': ('Don\u2019t just watch.\nTry it.', ''), 'l1': ('Tajweed,\nunder glass.', ''), 'l2': ('Can you\ncomplete it?', ''), 'l3': ('Your next ayah\nawaits.', ''),
-  'c0': ('One step closer.', ''), 'c1': ('A new home\nfor Al Mau\u2019iza.', ''), 'c2': ('On your desk.\nIn your hand.', ''), 'c3': ('Take a\nlook around.', ''), 'c4': ('Come and see.', ''),
+  'c0': ('We\u2019re live.', ''), 'c1': ('A new home\nfor Al Mau\u2019iza.', ''), 'c2': ('On your desk.\nIn your hand.', ''), 'c3': ('Take a\nlook around.', ''), 'c4': ('One step closer.', ''),
   'r0': ('Turn the dial.\nGo back in time.', ''), 'r1': ('The voices\nyou grew up with.', ''), 'r2': ('Which Ramadan\nwill you hear?', '')})
 INK.update({'b0': ('#4B0B1C', '#ffffff', '#eac3c8'), 'b1': ('#F3E1DF', '#4B0B1C', '#8c5560'), 'b2': ('#331238', '#ffffff', '#d5bfe6'), 'b3': ('#F8F5F2', '#4B0B1C', '#85616a'), 'b4': ('#5A0F22', '#ffffff', '#eac3c8')})
 TEXT.update({'b0': ('The word you\u2019re on,\nunder glass.', 'It moves as you recite. Beta'), 'b1': ('Make it rose.', 'Pages and glass, matched.'), 'b2': ('Make it violet.', 'Eight glass colours to choose from.'),

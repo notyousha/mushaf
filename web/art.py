@@ -1,7 +1,7 @@
 # python web/art.py LAND.geojson : the Arabic lines (Cairo, shaped by HarfBuzz), Safari's bar, the phone's status bar and the land of the globe, into a/w/
 import json,os,sys,math,skia,uharfbuzz as hb
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace('\\','/');A=R+'/a/';O=A+'w/';os.makedirs(O,exist_ok=True)
-AR={'c0':'خطوة أقرب إلى القرآن','c1':'موقعنا الرسمي','c2':'على مكتبك وفي يدك','c3':'خذ جولة في الموقع','c4':'تفضّل بزيارتنا',
+AR={'c0':'موقعنا متاح الآن','c1':'موقعنا الرسمي','c2':'على مكتبك وفي يدك','c3':'خذ جولة في الموقع','c4':'خطوة أقرب إلى القرآن',
  'l0':'لا تكتفِ بالمشاهدة. جرّب.','l1':'لكل حرف حقه','l2':'هل تستطيع أن تكملها؟','l3':'آيتك التالية بانتظارك',
  'r0':'ماذا لو عدت بالزمن؟','r1':'أصوات نشأت عليها','r2':'أي رمضان تختار؟'}
 INK={'c1':'#8A5E22','l1':'#8A5E22','r1':'#8A5E22','c3':'#6D1F2F'}   # champagne gold on every other wall

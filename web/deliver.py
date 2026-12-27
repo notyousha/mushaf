@@ -1,8 +1,8 @@
 # python -I web/deliver.py : the finished posts, in order, into Downloads
 import os,shutil
 from PIL import Image
-R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));D=os.path.expanduser('~/Downloads/Al-Mauiza Instagram/5 - Website launch (3 swipe posts)');os.makedirs(D,exist_ok=True)
-for f,L in (('1 - RIGHT - post this first',('r0','r1','r2')),('2 - MIDDLE - post this second',('c0','c1','c2','c3','c4')),('3 - LEFT - post this last',('l0','l1','l2','l3'))):
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));D=os.path.expanduser('~/Downloads/Al-Mauiza Instagram/5 - Website launch');os.makedirs(D,exist_ok=True)
+for f,L in (('1 - LAUNCH POST - post this',('c0','c1','c2','c3','c4')),('2 - Turn the dial (later)',('r0','r1','r2')),('3 - Try it (later, last)',('l0','l1','l2','l3'))):
     os.makedirs(f'{D}/{f}',exist_ok=True)
     for i,k in enumerate(L,1):
         v=f'{R}/s/web/mp4/{k}.mp4'
