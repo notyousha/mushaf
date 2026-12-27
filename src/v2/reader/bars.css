@@ -696,15 +696,15 @@ html:has(.sh-main .rd-page.rd-print) body {
   min-width: 0;
   visibility: hidden;
   opacity: 0;
-  transform: translateY(6px);
+  /* One tab's rows go as the next one's come, one through the other. */
+  transition:
+    opacity 200ms ease,
+    visibility 0s 200ms;
 }
 .rc-pane[data-on] {
   visibility: visible;
   opacity: 1;
-  transform: none;
-  transition:
-    opacity 180ms ease,
-    transform 260ms var(--ease, ease);
+  transition: opacity 240ms ease;
 }
 .rc-list.icons .rc-row > span.rc-now:not(.rd-switch) {
   flex: 0 1 auto;

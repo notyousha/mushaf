@@ -10,6 +10,7 @@ import { haptic } from '../../native/shell'
 import { Beta } from '../screens/common'
 import { GlassRange } from '../GlassRange'
 import { ListenPill } from '../ListenPill'
+import { fadeIn, fadeOut } from '../viewFade'
 import { Lens, LensOn } from '../Lens'
 import { Icon, RdGlass } from './Bars'
 
@@ -167,8 +168,10 @@ export function Card({
       due.current = null
       setReader({ view: next })
       setNext(null)
+      fadeIn()
     }
     due.current = go
+    fadeOut(GLIDE - 60)
     const id = setTimeout(go, GLIDE)
     return () => clearTimeout(id)
   }, [next])
@@ -176,6 +179,8 @@ export function Card({
   useEffect(() => () => due.current?.(), [])
   const chosen = next ?? reader.view
   const view = chosen === 'verses' ? 'page' : chosen
+  // The glass on the sliders changes tabs once the pill has landed: made on the tap itself, it held the pill back.
+  const landed = reader.view === 'verses' ? 'page' : reader.view
   // On the printed page the first step is the print itself, sized to the screen; past it the ayahs are set large.
   const steps = view === 'page' ? [0, ...VERSE_SIZES] : VERSE_SIZES
   const at = chosen === 'page' ? 0 : Math.max(0, steps.indexOf(reader.verseSize))
@@ -183,6 +188,7 @@ export function Card({
     if (view !== 'page') return setReader({ verseSize: steps[n] })
     due.current = null
     setNext(null)
+    fadeIn()
     setReader(n ? { view: 'verses', verseSize: steps[n] } : { view: 'page' })
   }
   const shut = (
@@ -192,8 +198,8 @@ export function Card({
       </button>
     </RdGlass>
   )
-  const textSize = (v: typeof view) => <Size live={view === v} label={t('Text Size')} text={view === 'page' && !at ? t('Printed page') : undefined} at={at} of={steps.length} set={size} />
-  const meaningSize = (v: typeof view, label: string) => <Size live={view === v} label={label} at={Math.max(0, MEANING_SIZES.indexOf(reader.meaningSize))} of={MEANING_SIZES.length} set={(n) => setReader({ meaningSize: MEANING_SIZES[n] })} />
+  const textSize = (v: typeof view) => <Size live={landed === v} label={t('Text Size')} text={view === 'page' && !at ? t('Printed page') : undefined} at={at} of={steps.length} set={size} />
+  const meaningSize = (v: typeof view, label: string) => <Size live={landed === v} label={label} at={Math.max(0, MEANING_SIZES.indexOf(reader.meaningSize))} of={MEANING_SIZES.length} set={(n) => setReader({ meaningSize: MEANING_SIZES[n] })} />
   // Seven rows under three headings, as on the first tab: the three are one height, with nothing left empty.
   const onScreen = (k: string) => (
     <>

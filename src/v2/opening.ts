@@ -4,7 +4,7 @@ import { currentTheme, veilEdge } from './theme'
 /**
  * The opening, once per launch: the logo's book swings open on its spine and gold light runs round the ribbon. The
  * Arabic name rises beneath; on a wide screen the book first settles into the English one as its M. Under three
- * seconds, over the loading app; a tap ends it; Reduce Motion gets the finished name and a short fade. The beats are in
+ * seconds, over the loading app; a tap does nothing to it (owner, 26 December), nor to what lies under it; Reduce Motion gets the finished name and a short fade. The beats are in
  * opening.css and scripts/make-opening-sound.py.
  *
  * Plain elements, outside the app's tree: inside it, each time the app drew itself again while loading the opening's
@@ -54,16 +54,6 @@ export function playOpening() {
   veil.addEventListener('animationend', (e) => {
     if (e.target === veil) close()
   })
-  veil.addEventListener(
-    'click',
-    () => {
-      veil.classList.add('out')
-      lift()
-      clearTimeout(last)
-      last = window.setTimeout(close, 260)
-    },
-    { once: true },
-  )
 
   const [mark, word, arabic] = ['mauiza-mark.webp', `mauiza-word${day}.webp`, `mauiza-arabic${day}.webp`].map((n) => Object.assign(new Image(), { src: file(n), alt: '' }))
   arabic.className = 'op-ar'
