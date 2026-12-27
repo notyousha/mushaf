@@ -171,7 +171,7 @@ if SET == 'C' and tile != 'url':
     for i, (x, y) in enumerate(WAVE[tile[0]]+[(37.4, -2.6), (39.2, -1.5), (40.6, -1.0)]): PATH_C.append((x, y, [1.0, .8, 1.1, 1.3][i % 4], PATH_C[-1][3]+55, 1.5))
     PX = 10
 # ---------------------------------------------------------------- the website's row: three swipe posts above the nine, one gold ribbon through the three covers and on through every swipe
-WEB = {'l': (0, 3), 'c': (1, 4), 'r': (2, 2)}     # the cover's place in the row, and its last slide
+WEB = {'l': (0, 3), 'c': (2, 4), 'r': (1, 2)}     # the cover's place in the row, and its last slide
 ROW = [(-9.6, -3.4), (-7.2, -3.0), (-4.8, -1.4), (-2.4, -.2), (0, -.6), (2.4, -2.2), (4.7, -3.0), (7.1, -2.2), (9.4, -.8), (11.8, -.5), (14.1, -1.8), (16.4, -3.0), (18.8, -2.0), (21.1, -.2), (23.4, .1), (25.8, -1.5), (28.2, -3.0), (30.6, -3.4)]
 if SET == 'W':
     c0, last = WEB[tile[0]]; o = c0*9.375; deep = [1.0, .8, 1.1, 1.3]; end = last*10
