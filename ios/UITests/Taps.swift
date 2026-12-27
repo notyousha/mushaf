@@ -228,7 +228,8 @@ final class Taps: XCTestCase {
         (()=>{const all=new Set(),log=[],P=HTMLMediaElement.prototype,play=P.play;let p,n=0;window.__all=all;
         P.play=function(){if(!all.has(this)){all.add(this);for(const k of ['seeking','seeked','playing','pause','emptied','loadedmetadata'])this.addEventListener(k,()=>this.duration>60&&log.push(k+' '+this.currentTime.toFixed(1)))}log.push('play()');const r=play.call(this);r.then(()=>log.push('began '+this.currentTime.toFixed(1)),()=>log.push('refused'));return r};
         addEventListener('touchend',()=>{if(document.querySelector('.pg-why-play')&&++n===3)for(const a of all)if(a.duration>60&&a.paused)a.currentTime=Math.min(a.duration-60,a.currentTime+300)},true);
-        setInterval(()=>{const w=document.querySelector('.qf:not(.pg-side) [data-k="18:70:3"]');if(!w)return;
+        let ticks=0;setInterval(()=>{const w=document.querySelector('.qf:not(.pg-side) [data-k="18:70:3"]');if(!w)return;
+        if(++ticks===200&&!all.size&&!document.querySelector('.pg-why'))w.click();
         if(!p){p=document.body.appendChild(document.createElement('p'));p.style.cssText='position:fixed;top:6%;left:0;width:100%;z-index:9999;font:9px sans-serif;color:red;pointer-events:none'}
         const b=w.getBoundingClientRect(),a=[...all].find(a=>a.duration>60);
         p.textContent='HEAR '+((b.left+b.width/2)/innerWidth).toFixed(4)+' '+((b.top+b.height/2)/innerHeight).toFixed(4)+' '+(a?(a.paused?'still ':'sounding ')+a.currentTime.toFixed(1):'none')+' | '+log.slice(-14).join(', ')},200)})()
@@ -243,9 +244,14 @@ final class Taps: XCTestCase {
         guard said.waitForExistence(timeout: 60) else { print("TAP FOUND FAIL reciter: no page"); return }
         Thread.sleep(forTimeInterval: 5)
         let spot = said.label.split(separator: " ")
-        app.webViews.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: Double(spot[1]) ?? 0.5, dy: Double(spot[2]) ?? 0.5)).tap()
         let reciter = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Reciter'")).firstMatch
-        guard reciter.waitForExistence(timeout: 10) else {
+        // After two taps that open nothing the page opens the card itself: what is tried here is the button on it.
+        for _ in 1...2 where !reciter.exists {
+            app.coordinate(withNormalizedOffset: CGVector(dx: Double(spot[1]) ?? 0.5, dy: Double(spot[2]) ?? 0.5)).tap()
+            _ = reciter.waitForExistence(timeout: 6)
+        }
+        print("TAP reciter card by finger:", reciter.exists)
+        guard reciter.waitForExistence(timeout: 60) else {
             try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.5)?.write(to: out.appendingPathComponent("reciter-none.jpg"))
             print("TAP FOUND FAIL reciter: no button", said.label); return
         }
