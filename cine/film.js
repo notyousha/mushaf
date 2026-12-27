@@ -180,7 +180,7 @@ function seek(t) {
   const [a, b, k] = screenAt(t); scr[0].material.map = TX[a]; scr[1].material.map = TX[b]; show(scr[1], k); sheen.material.uniforms.s.value = .9 + 1.0 * Math.sin(yw * 2 + .4)
   const po = win(t, 40.2, 40.5, 48.0, 48.3), pk = win(t, 40.3, 41.1, 47.6, 48.25); popG.visible = po > .003 && k + 0 >= 0 && t > 40.1 && t < 48.3
   if (popG.visible) { pop.material.map = TX[t < 43.3 ? 'm1' : 'm2']; pop2.material.map = TX[t < 43.3 ? 'm2' : 'm3']; const q = t < 43.3 ? on(t, 41.75, 41.95) : on(t, 43.35, 43.55); pop.material.opacity = 1; show(pop2, q); const beat = .012 * (S.voice * S.on) * (t > 43.4 ? 1 : 0); popG.position.set(0, mix(CY, -1.55, pk), mix(.05, 2.2, pk)); popG.scale.setScalar(mix(1, 1.42, pk) + beat) }
-  show(veil, win(t, 49.75, 50.2, 52.7, 53.1)) // no glass over an ayah: the page rests while the switch is out
+  show(veil, win(t, 49.75, 50.2, 53.15, 53.5)) // no glass over an ayah: the page rests while the switch is out
   // the artwork
   const md = t > 15.75, cardOn = t < 28.6; card.visible = cardOn
   if (cardOn) {
