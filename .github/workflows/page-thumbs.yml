@@ -3,14 +3,33 @@ name: Page thumbs
 # Small pictures of the 604 pages (scripts/page-thumbs.mjs), for public/page-thumbs.bin. Committed by hand once looked at.
 on:
   workflow_dispatch:
+    inputs:
+      see:
+        description: Only look at the live link
+        type: boolean
   push:
     branches: [settings]
-    paths: ['.github/workflows/page-thumbs.yml', 'scripts/page-thumbs.*']
+    paths: ['.github/workflows/page-thumbs.yml', 'scripts/page-thumbs.mjs']
 
 permissions: { contents: read }
 
 jobs:
+  see:
+    if: inputs.see
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix: { browser: [chromium, webkit] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps ${{ matrix.browser }} >/dev/null
+      - run: ln -s /tmp/pw/node_modules node_modules && node scripts/page-thumbs-see.mjs ${{ matrix.browser }} | tee see.txt && ! grep FAIL see.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'see-${{ matrix.browser }}', path: see, retention-days: 3 }
   draw:
+    if: ${{ !inputs.see }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     strategy:
