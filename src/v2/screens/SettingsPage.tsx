@@ -3,7 +3,7 @@ import { SizeRange } from '../GlassRange'
 import { useState } from 'react'
 import { haptic, hapticsOn, isNativeShell, setHaptics } from '../../native/shell'
 import type { Reciter } from '../../catalog/types'
-import { TRANSLATIONS } from '../../mushaf/translations'
+import { offered } from '../../mushaf/translations'
 import { GLASSES, setGlassHue, useGlassHue } from '../accent'
 import { ReportProblem } from '../Notes'
 import { setWelcome } from '../welcome'
@@ -98,7 +98,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
           </span>
           <select className="st-select" value={reader.meaning} onChange={(e) => setReader({ meaning: e.target.value })}>
             <option value="">{t('Off')}</option>
-            {TRANSLATIONS.map((x) => (
+            {offered(reader.meaning).map((x) => (
               <option key={x.id} value={x.id}>
                 {x.name}
               </option>

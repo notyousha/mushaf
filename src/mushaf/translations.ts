@@ -42,6 +42,8 @@ export type Translation = {
 
 export const TRANSLATIONS = manifest as Translation[]
 
+/** Offered to choose from: English and Arabic for now (owner, 26 December), and one chosen before that for whoever uses it. */
+export const offered = (now: string) => TRANSLATIONS.filter((x) => x.lang === 'en' || x.lang === 'ar' || x.id === now)
 export const translationById = (id: string): Translation | undefined =>
   TRANSLATIONS.find((t) => t.id === id)
 
