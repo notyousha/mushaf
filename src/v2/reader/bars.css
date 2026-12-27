@@ -677,7 +677,7 @@ html:has(.sh-main .rd-page.rd-print) body {
 /* The slider's line is the card's blue: the glass reads its colour from the filled part. */
 .rc-slide {
   flex: none;
-  width: 46%;
+  width: 40%;
 }
 .rc-slide .gr-track i {
   background: var(--on);
@@ -706,7 +706,7 @@ html:has(.sh-main .rd-page.rd-print) body {
     opacity 180ms ease,
     transform 260ms var(--ease, ease);
 }
-.rc-list.icons .rc-row > .rc-now {
+.rc-list.icons .rc-row > span.rc-now:not(.rd-switch) {
   flex: 0 1 auto;
   text-align: end;
 }
