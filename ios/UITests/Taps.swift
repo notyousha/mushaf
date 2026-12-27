@@ -234,6 +234,10 @@ final class Taps: XCTestCase {
         p.textContent='HEAR '+((b.left+b.width/2)/innerWidth).toFixed(4)+' '+((b.top+b.height/2)/innerHeight).toFixed(4)+' '+(a?(a.paused?'still ':'sounding ')+a.currentTime.toFixed(1):'none')+' | '+log.slice(-14).join(', ')},200)})()
         """
         app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2/recite/301", "START_JS": (env["PAST"] ?? "") + watch]
+        // The first opening only puts the mistake where the second one reads it.
+        app.launch()
+        Thread.sleep(forTimeInterval: 15)
+        app.terminate()
         app.launch()
         let said = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'HEAR'")).firstMatch
         guard said.waitForExistence(timeout: 60) else { print("TAP FOUND FAIL reciter: no page"); return }
