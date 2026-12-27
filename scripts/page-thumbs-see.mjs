@@ -45,6 +45,7 @@ const seen = await page.evaluate(async () => {
   }
   return out
 })
+console.log('SEE', name, 'every frame:', seen.filter((x) => x[0] < 1000).map((x) => x.join(':')).join(' '))
 const low = Math.min(...seen.map((x) => x[1]))
 console.log('SEE', name, low < 0.1 && seen.at(-1)[1] === 1 && seen.some((x) => x[1] > 0.2 && x[1] < 0.8) ? 'ok' : 'FAIL', 'the page fades out and in:', seen.filter((_, i) => i % 6 === 0).map((x) => x.join(':')).join(' '))
 await page.screenshot({ path: `see/${name}-view.png` })
