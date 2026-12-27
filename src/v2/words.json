@@ -3201,7 +3201,10 @@
  "Word by word": ["كلمة بكلمة", "لفظ بہ لفظ", "Mot à mot", "शब्द दर शब्द"],
  "Show meaning": ["إظهار المعنى", "معنی دکھائیں", "Afficher le sens", "अर्थ दिखाएँ"],
  "Meaning size": ["حجم المعنى", "معنی کا سائز", "Taille du sens", "अर्थ का आकार"],
- "Ink and cursor": ["الحبر والمؤشر", "سیاہی اور کرسر", "Encre et curseur", "स्याही और कर्सर"],
  "Show mistakes": ["إظهار الأخطاء", "غلطیاں دکھائیں", "Afficher les erreurs", "ग़लतियाँ दिखाएँ"],
- "Match system": ["مطابقة النظام", "سسٹم کے مطابق", "Suivre le système", "सिस्टम के अनुसार"]
+ "Match system": ["مطابقة النظام", "سسٹم کے مطابق", "Suivre le système", "सिस्टम के अनुसार"],
+ "Translation size": ["حجم الترجمة", "ترجمے کا سائز", "Taille de la traduction", "अनुवाद का आकार"],
+ "Recording button colour": ["لون زر التسجيل", "ریکارڈنگ بٹن کا رنگ", "Couleur du bouton d’enregistrement", "रिकॉर्डिंग बटन का रंग"],
+ "Emerald and gold": ["زمردي وذهبي", "زمردی اور سنہری", "Émeraude et or", "पन्ना और सुनहरा"],
+ "Night blue": ["أزرق ليلي", "گہرا نیلا", "Bleu nuit", "गहरा नीला"]
 }

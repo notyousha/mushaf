@@ -4,11 +4,13 @@ import { TRANSLATIONS } from '../../mushaf/translations'
 import { Switch } from '../Switch'
 import { SCRIPTS, setScript, useScript } from '../qf'
 import { GLASSES, setGlassHue, useGlassHue } from '../accent'
-import { EDGED, INKS, MEANING_SIZES, PAPERS, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
+import { EDGED, INKS, MEANING_SIZES, PAPERS, SILKS, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
 import { t } from '../words'
 import { haptic } from '../../native/shell'
 import { Beta } from '../screens/common'
-import { Icon } from './Bars'
+import { GlassRange } from '../GlassRange'
+import { Lens, LensOn } from '../Lens'
+import { Icon, RdGlass } from './Bars'
 
 type Sub = 'theme' | 'marks' | 'screen' | 'script' | 'meaning' | 'gap' | 'ink'
 const GAPS = [
@@ -17,13 +19,14 @@ const GAPS = [
   { id: 'wide', label: 'Wide' },
 ] as const
 
-/** Tabs whose pill moves by a transform alone: nothing here is drawn by script, so it keeps up in Low Power Mode. */
-function Seg<T extends string>({ label, all, value, set, className = '' }: { label: string; all: readonly { id: T; label: string }[]; value: T; set: (id: T) => void; className?: string }) {
+/** The app's glass switch: the lens slides under the finger and ticks as it passes a name. `live` is off on a page of the card that is not in view. */
+function Seg<T extends string>({ label, all, value, set, className = '', live = true }: { label: string; all: readonly { id: T; label: string }[]; value: T; set: (id: T) => void; className?: string; live?: boolean }) {
   return (
-    <div className={`rc-seg ${className}`} role="tablist" aria-label={label} style={{ ['--n' as string]: all.length, ['--i' as string]: all.findIndex((x) => x.id === value) }}>
-      <i aria-hidden="true" />
+    <div className={`rc-seg ${className}`} data-glass-host="" role="tablist" aria-label={label}>
+      {live && <Lens value={value} />}
       {all.map((x) => (
         <button key={x.id} role="tab" aria-selected={x.id === value} className={x.id === value ? 'on' : ''} onClick={() => set(x.id)}>
+          {x.id === value && <LensOn />}
           {t(x.label)}
         </button>
       ))}
@@ -31,24 +34,17 @@ function Seg<T extends string>({ label, all, value, set, className = '' }: { lab
   )
 }
 
-/** A size to slide, a dot for each step. The knob and the line move by transforms alone. */
-function Size({ label, text, at, of, set }: { label: string; text?: string; at: number; of: number; set: (n: number) => void }) {
+/** A size to slide on the app's glass slider, with a tick for each step. */
+function Size({ label, text, at, of, set, live }: { label: string; text?: string; at: number; of: number; set: (n: number) => void; live: boolean }) {
   return (
     <div className="rc-row">
       <span className="rc-aa" aria-hidden="true">
         A<b>A</b>
       </span>
       <span>{label}</span>
-      <label className="rc-slide" style={{ ['--p' as string]: at / (of - 1) }}>
-        <i aria-hidden="true" />
-        <u aria-hidden="true">
-          {Array.from({ length: of }, (_, n) => (
-            <s key={n} />
-          ))}
-        </u>
-        <b aria-hidden="true" />
-        <input type="range" min={0} max={of - 1} step={1} value={at} onChange={(e) => (haptic('selection'), set(Number(e.target.value)))} aria-label={label} aria-valuetext={text ?? t('{n} of {of}', { n: at + 1, of })} />
-      </label>
+      <div className="rc-slide">
+        <GlassRange label={label} text={text ?? t('{n} of {of}', { n: at + 1, of })} value={at} max={of - 1} onChange={(n) => (haptic('selection'), set(n))} live={live} />
+      </div>
     </div>
   )
 }
@@ -189,12 +185,14 @@ export function Card({
     setReader(n ? { view: 'verses', verseSize: steps[n] } : { view: 'page' })
   }
   const shut = (
-    <button className="rc-x press" onClick={onClose} aria-label={t('Close')}>
-      {Icon.close}
-    </button>
+    <RdGlass round className="rc-x">
+      <button onClick={onClose} aria-label={t('Close')}>
+        {Icon.close}
+      </button>
+    </RdGlass>
   )
-  const textSize = <Size label={t('Text Size')} text={view === 'page' && !at ? t('Printed page') : undefined} at={at} of={steps.length} set={size} />
-  const meaningSize = (label: string) => <Size label={label} at={Math.max(0, MEANING_SIZES.indexOf(reader.meaningSize))} of={MEANING_SIZES.length} set={(n) => setReader({ meaningSize: MEANING_SIZES[n] })} />
+  const textSize = (v: typeof view) => <Size live={view === v} label={t('Text Size')} text={view === 'page' && !at ? t('Printed page') : undefined} at={at} of={steps.length} set={size} />
+  const meaningSize = (v: typeof view, label: string) => <Size live={view === v} label={label} at={Math.max(0, MEANING_SIZES.indexOf(reader.meaningSize))} of={MEANING_SIZES.length} set={(n) => setReader({ meaningSize: MEANING_SIZES[n] })} />
   // All three are laid one over the other, so the card keeps its height and the tabs never move from under the finger.
   const pane = (v: typeof view, body: ReactNode) => (
     <div className="rc-pane" data-on={view === v || undefined}>
@@ -203,9 +201,11 @@ export function Card({
   )
   const head = (title: string, back: Sub | null = null) => (
     <div className="rc-head">
-      <button className="rc-x press" onClick={() => setSub(back)} aria-label={t('Back')}>
-        {Icon.back}
-      </button>
+      <RdGlass round className="rc-x">
+        <button onClick={() => setSub(back)} aria-label={t('Back')}>
+          {Icon.back}
+        </button>
+      </RdGlass>
       <b>{title}</b>
       {shut}
     </div>
@@ -235,7 +235,7 @@ export function Card({
                 <div className="rc-list icons">
                   <Go icon={Icon.palette} label={t('Theme')} now={t(sheet.label)} dot={sheet.bg} onClick={() => setSub('theme')} />
                   <Go icon={Icon.ain} label={t('Arabic font')} now={t(SCRIPTS.find((x) => x.id === script)!.label)} onClick={() => setSub('script')} />
-                  {textSize}
+                  {textSize('page')}
                 </div>
                 <h3>{t('Recitation')}</h3>
                 <div className="rc-list icons">
@@ -271,8 +271,8 @@ export function Card({
                 </div>
                 <h3>{t('Layout')}</h3>
                 <div className="rc-list icons">
-                  {textSize}
-                  {meaningSize(t('Translation and Tafsir Size'))}
+                  {textSize('translation')}
+                  {meaningSize('translation', t('Translation size'))}
                   <Go icon={Icon.gap} label={t('Line spacing')} now={t(GAPS.find((x) => x.id === reader.gap)!.label)} onClick={() => setSub('gap')} />
                 </div>
               </>,
@@ -283,8 +283,8 @@ export function Card({
                 <h3>{t('Word by word')}</h3>
                 <div className="rc-list icons">
                   <Row id="rc-gloss" icon={Icon.page} label={t('Show meaning')} on={reader.gloss} set={(gloss) => setReader({ gloss })} />
-                  {textSize}
-                  {meaningSize(t('Meaning size'))}
+                  {textSize('words')}
+                  {meaningSize('words', t('Meaning size'))}
                 </div>
                 <h3>{t('While you recite')}</h3>
                 <div className="rc-list icons">
@@ -315,13 +315,13 @@ export function Card({
           </div>
           <div className="rc-list">
             <Row id="rc-auto" label={t('Match system')} on={auto} set={(on) => setPaper(on ? 'auto' : paper)} />
-            <Go label={t('Ink and cursor')} onClick={() => setSub('ink')} />
+            <Go label={t('Colours')} onClick={() => setSub('ink')} />
           </div>
         </div>
       )}
       {sub === 'ink' && (
         <div className="rc-page in" key="ink">
-          {head(t('Ink and cursor'), 'theme')}
+          {head(t('Colours'), 'theme')}
           <div className="rc-look" aria-hidden="true">
             <span dir="rtl" lang="ar">
               {word}
@@ -329,6 +329,7 @@ export function Card({
           </div>
           <Dots label={t('Ink')} all={INKS.map((x) => ({ id: x.id, label: x.label, fill: inkOn(sheet, x.id) }))} value={reader.ink} set={(ink) => setReader({ ink })} />
           <Dots label={t('Reading cursor colour')} all={GLASSES.map((x) => ({ id: x.id, label: x.label, fill: x.dot || 'linear-gradient(135deg, #fff, #c9ccd4)' }))} value={glass} set={setGlassHue} />
+          <Dots label={t('Recording button colour')} all={SILKS} value={reader.silk} set={(silk) => setReader({ silk })} />
           <div className="rc-list">
             <label className={`rc-row${EDGED.includes(paper) ? '' : ' off'}`}>
               {t('Page edges')}

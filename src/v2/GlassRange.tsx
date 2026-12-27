@@ -5,7 +5,7 @@ import { ScrubLens } from './Lens'
 const INSET = 18
 
 /** A slider as iOS draws it: a white capsule on a line with a dot for each step, clear glass while it is held. */
-export function GlassRange({ label, text, value, max, onChange, before, after }: { label: string; text: string; value: number; max: number; onChange: (v: number) => void; before?: ReactNode; after?: ReactNode }) {
+export function GlassRange({ label, text, value, max, onChange, before, after, live = true }: { live?: boolean; label: string; text: string; value: number; max: number; onChange: (v: number) => void; before?: ReactNode; after?: ReactNode }) {
   return (
     <div className="gr-row">
       {before}
@@ -20,7 +20,7 @@ export function GlassRange({ label, text, value, max, onChange, before, after }:
         </span>
         <b className="gr-knob" data-knob="" aria-hidden="true" />
         <input type="range" min={0} max={max} step={1} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} aria-valuetext={text} />
-        <ScrubLens />
+        {live && <ScrubLens />}
       </label>
       {after}
     </div>
