@@ -88,19 +88,19 @@ const X2 = 38, road = new T.Group(); A.add(road)
 const bar = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { a: { value: 0 }, k: { value: 0 } }, vertexShader: 'varying vec2 u;varying float x;void main(){u=uv;vec4 w=modelMatrix*vec4(position,1.);x=w.x;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `varying vec2 u;varying float x;uniform float a,k;void main(){float d=abs(u.y-.5)*2.;vec3 c=mix(vec3(.25,.9,.63),vec3(.96,.82,.54),smoothstep(4.,34.,x));gl_FragColor=vec4(c*(smoothstep(.2,.12,d)*.95+exp(-d*d*9.)*.33)+vec3(1.)*exp(-pow((x-k)*.9,2.))*smoothstep(.25,.1,d),1.)*a;}` })); road.add(bar)
 const knob = new T.Mesh(flat(.3, .2, .1), basic({ color: 0xffffff })); road.add(knob)
 { const n = 34 * 9, p = new Float32Array(n * 3), c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const x = 3 + i * (X2 - 5) / n; p.set([x, -2.36, .8], i * 3); const q = cl((x - 4) / 30); c.set([mix(.3, .96, q), mix(.9, .82, q), mix(.63, .54, q)], i * 3) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); road.dots = new T.Points(g, new T.PointsMaterial({ size: .06, vertexColors: true, transparent: true, map: soft, depthWrite: false, blending: T.AdditiveBlending })); road.add(road.dots) }
-const YE = [1447, 1444, 1440, 1435, 1430, 1425, 1420, 1417, 1414], arN = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
-const plates = YE.map((y, i) => { const q = i / (YE.length - 1), g = new T.Group(), hue = [mix(.42, .93, q), mix(.86, .78, q), mix(.65, .55, q)], gl = glass(3.5, 2.3, { r: .55, b: .34, p: .7, t: [.05, .06, .06, .3], g: hue }), w = word([[String(y), '600 $ Fig', 1.12, .4, `rgb(${hue.map((v) => Math.round(v * 255))})`], [arN(y) + ' هـ', '$ Cai', .5, .79, '#fff6e2']], 3.3, 2.1, 200); w.position.z = .05; w.renderOrder = 2; gl.renderOrder = 1; g.add(gl, w); g.position.set(4.6 + i * 3.55, -.55 + (i % 2) * .22, .8 - (i % 2) * .5); G.add(g); return { g, gl, w } })
+const YE = [1447, 1440, 1435, 1430, 1425, 1420, 1414], arN = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d])
+const plates = YE.map((y, i) => { const q = i / (YE.length - 1), g = new T.Group(), hue = [mix(.42, .93, q), mix(.86, .78, q), mix(.65, .55, q)], gl = glass(3.5, 2.3, { r: .55, b: .34, p: .7, t: [.05, .06, .06, .3], g: hue }), w = word([[String(y), '600 $ Fig', 1.12, .4, `rgb(${hue.map((v) => Math.round(v * 255))})`], [arN(y) + ' هـ', '$ Cai', .5, .79, '#fff6e2']], 3.3, 2.1, 200); w.position.z = .05; w.renderOrder = 2; gl.renderOrder = 1; g.add(gl, w); g.position.set(4.6 + i * 4.85, -.75 + (i % 2) * .22, .8 - (i % 2) * .5); G.add(g); return { g, gl, w } })
 // ------------------------------------------------------------------ grains that fly: from the archive's rings to a microphone; and at the end into the logo
 let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
 const soar = (n, from, to, col0, col1) => { const g = new T.BufferGeometry(), f = (k, fn) => { const a = new Float32Array(n * k); for (let i = 0; i < n; i++) a.set(fn(i), i * k); return new T.BufferAttribute(a, k) }
   g.setAttribute('position', f(3, from)); g.setAttribute('b', f(3, to)); g.setAttribute('c0', f(3, col0)); g.setAttribute('c1', f(3, col1)); g.setAttribute('r', f(4, () => [rnd(), rnd(), rnd(), rnd()]))
-  const m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: T.CustomBlending, blendSrc: T.OneMinusDstColorFactor, blendDst: T.OneFactor, uniforms: { k: { value: 0 }, s: { value: 0 }, a: { value: 1 }, z: { value: 1 }, sw: { value: 1 }, sp: { value: 0 }, bn: { value: new Float32Array(16) }, px: { value: PH }, im: { value: 0 }, tm: { value: 0 }, spin: { value: 0 }, off: { value: new T.Vector3() }, orb: { value: 1 } },
-    vertexShader: `attribute vec3 b,c0,c1;attribute vec4 r;uniform float k,s,z,sw,px,im,tm,spin,sp,orb;uniform float bn[16];uniform vec3 off;varying vec3 c;varying float o;
+  const m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: T.CustomBlending, blendSrc: T.OneMinusDstColorFactor, blendDst: T.OneFactor, uniforms: { k: { value: 0 }, s: { value: 0 }, a: { value: 1 }, z: { value: 1 }, sw: { value: 1 }, sp: { value: 0 }, bn: { value: new Float32Array(16) }, px: { value: PH }, im: { value: 0 }, tm: { value: 0 }, spin: { value: 0 }, off: { value: new T.Vector3() }, orb: { value: 1 }, lo: { value: .4 }, big: { value: 1 } },
+    vertexShader: `attribute vec3 b,c0,c1;attribute vec4 r;uniform float k,s,z,sw,px,im,tm,spin,sp,orb,lo,big;uniform float bn[16];uniform vec3 off;varying vec3 c;varying float o;
 void main(){float e=clamp(k*1.7-r.x*.7,0.,1.);e=e*e*e*(e*(6.*e-15.)+10.);vec3 t=b;float w=bn[int(r.y*15.9)];t+=normalize(b+.001)*w*s*(.05+.22*r.z*r.z);t+=.03*vec3(sin(tm*1.3+r.x*40.),cos(tm*1.1+r.y*40.),sin(tm+r.z*40.))*s;
 float cs=cos(spin),sn=sin(spin);t=vec3(cs*t.x+sn*t.z,t.y,-sn*t.x+cs*t.z)*z;t=mix(t,normalize(vec3(r.x-.5,r.y-.5,r.z-.5)+.0001)*pow(r.w,.33)*orb,im);t+=off;
 vec3 q=mix(position,t,e);float h=e*(1.-e)*4.,a=6.283*r.y+tm*1.2;q+=vec3(cos(a),sin(a)*.8,.6+sin(a*1.7))*h*sw*(.35+r.z);
 if(sp>0.){vec2 d=q.xy-off.xy;float g=(1.-e)*sp;q.xy=off.xy+mat2(cos(g),sin(g),-sin(g),cos(g))*d;}
-vec4 v=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp((.022+.03*r.w)*(1.+w*s)*px*1.87/-v.z,1.3,px*.012);c=mix(c0,c1,smoothstep(.2,.8,e))*(1.+.9*w*s+.5*h);o=(.45+.55*r.z)*smoothstep(0.,.05,k);}`,
+vec4 v=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp((.022+.03*r.w)*(1.+w*s)*big*mix(1.,1.,e)*px*1.87/-v.z,1.3,px*.012);c=mix(c0,c1,smoothstep(.45,.95,e))*(1.+.9*w*s+.5*h);o=(.45+.55*r.z)*smoothstep(0.,.05,k)*mix(lo,1.,e);}`,
     fragmentShader: 'varying vec3 c;varying float o;uniform float a;void main(){vec2 q=gl_PointCoord-.5;float d=dot(q,q),f=(.85*smoothstep(.12,.04,d)+.3*max(0.,exp(-d*11.)-.064))*o*a;if(f<.004)discard;gl_FragColor=vec4(min(c,vec3(1.))*f,f);}' })); m.frustumCulled = false; G.add(m); return m }
 // the microphone: a caged head, its band, a cradle, a stem and a foot
 const micP = (i) => { const q = rnd(), a = rnd() * TAU; const J = () => (rnd() - .5) * .02
@@ -128,36 +128,36 @@ const copy = pass('uniform sampler2D s;void main(){gl_FragColor=texture2D(s,u);}
 const last = pass(`uniform sampler2D s,b1,b2;uniform float g,f,tm;float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23))+tm)*43758.5);}void main(){vec3 c=texture2D(s,u).rgb,b=texture2D(b1,u).rgb*.55+texture2D(b2,u).rgb*.6;c=1.-(1.-c)*(1.-min(b*g,vec3(1.)));vec2 q=u-.5;c*=1.-.32*smoothstep(.35,.85,length(q*vec2(.8,1.)));c*=f;c+=(h(gl_FragCoord.xy)-.5)/200.;gl_FragColor=vec4(c,1.);}`, { s: { value: rtB.texture }, b1: { value: bl[1].texture }, b2: { value: bl[3].texture }, g: { value: .5 }, f: { value: 1 }, tm: { value: 0 } })
 const run = (m, to) => { quad.material = m; R.setRenderTarget(to); R.render(Q, oc) }
 // ================================================================== THE FILM
-export const LEN = 66.4
+const CY = 4.78 - 7.365; export const LEN = 67.4
 // look at x, y, log distance, yaw, pitch (degrees), z
-const L = Math.log, CAM = track([[0, 0, 1.77, L(5.5), 0, 0, 0], [7.7, 0, 1.77, L(5.4), 0, 0, 0], [8.6, 0, 1.75, L(8.5), 5, 1.5, 0], [10.4, 0, 1.55, L(29.5), 15, 3, 0], [12.3, 0, 1.35, L(28), -6, 1, 0], [13.6, 0, .55, L(14.5), -9, 0, 0], [14.3, 0, .8, L(13), -3, 0, 0], [15.7, 0, 1.77, L(5.5), 0, 0, 0], [21.2, 0, 1.77, L(5.4), 0, 0, 0], [22.2, 0, 1.7, L(9), -13, -4, 0], [23.9, 0, 1.45, L(29.5), -24, -3, 0], [25.7, 0, 1.3, L(28), 4, 2, 0], [27.0, .3, -1.7, L(9.5), 8, 4, 0], [28.2, 5.6, -.9, L(14), -24, 7, .4], [31.6, 33, -.8, L(15), -31, 8, .4], [33.2, X2, 1.2, L(28), -7, 2, 0], [34.7, X2, 1.35, L(29.5), 5, 1, 0], [36.6, X2, 1.3, L(28.5), -4, 1, 0], [38.3, X2, 1.45, L(24), 5, 1, 0], [39.8, X2, 1.35, L(25), 3, 0, 0], [41.2, X2, -.35, L(17), -5, 0, 0], [48, X2, -.3, L(16.5), 5, 0, 0], [49, X2, 1.35, L(26), 3, 1, 0], [50.1, X2, 1.35, L(27), -4, 1, 0], [53, X2, 1.3, L(27), 5, 1, 0], [54.8, X2, 1.0, L(35), 0, 2, 0], [57, X2, 1.0, L(34), 0, 0, 0], [58, X2, 1.3, L(29.9), 0, 0, 0], [70, X2, 1.3, L(29.9), 0, 0, 0]])
+const L = Math.log, CAM = track([[0, 0, 1.77, L(5.5), 0, 0, 0], [7.7, 0, 1.77, L(5.4), 0, 0, 0], [8.6, 0, 1.75, L(8.5), 5, 1.5, 0], [10.4, 0, 1.55, L(29.5), 15, 3, 0], [12.3, 0, 1.35, L(28), -6, 1, 0], [13.4, 0, .75, L(18.5), -5, 0, 0], [14.2, 0, .9, L(15.5), 0, 0, 0], [15.7, 0, 1.77, L(5.5), 0, 0, 0], [21.2, 0, 1.77, L(5.4), 0, 0, 0], [22.2, 0, 1.7, L(9), -13, -4, 0], [23.9, 0, 1.45, L(29.5), -24, -3, 0], [25.7, 0, 1.3, L(28), 4, 2, 0], [27.0, .3, -1.7, L(9.5), 8, 4, 0], [28.2, 5.6, -.9, L(14), -24, 7, .4], [31.6, 33, -.8, L(15), -31, 8, .4], [33.2, X2, 1.2, L(28), -7, 2, 0], [34.7, X2, 1.35, L(29.5), 5, 1, 0], [36.6, X2, 1.4, L(28.5), -4, 1, 0], [38.3, X2, 1.6, L(26.5), 5, 1, 0], [39.8, X2, 1.5, L(27.5), 3, 0, 0], [41.6, X2, 1.6, L(27), -4, 0, 0], [48, X2, 1.6, L(26.6), 5, 0, 0], [49, X2, 1.5, L(27.5), 3, 1, 0], [50.1, X2, 1.5, L(28), -4, 1, 0], [53, X2, 1.5, L(28), 3, 1, 0], [54.8, X2, 1.0, L(34), 0, 2, 0], [58, X2, 1.0, L(34), 0, 0, 0], [59, X2, 1.3, L(29.9), 0, 0, 0], [70, X2, 1.3, L(29.9), 0, 0, 0]])
 // inside the artwork: the eye, what it looks at, how wide, how high it sits; how far it is from the app's own camera
-const MK = track([[0, .62, 1.72, 1.5, .1, 1.62, 0, 1.05, .05], [2.4, .95, 1.75, 2.6, .05, 1.5, 0, 1.0, .05], [4.6, 2.5, 1.95, 5.6, 0, 1.15, 0, .95, .04], [7.6, 3.0, 3.3, 8.6, 0, .95, 0, .92, .05]])
-const MD = track([[15.2, -3.6, .7, 3.2, .3, 2.5, -3.6, .8, 0], [17.2, -1.9, 1.0, 1.4, .2, 2.75, -3.7, .82, .02], [19.4, 2.3, 1.7, 3.6, .6, 2.5, -3.5, .8, .03], [21.4, 1.7, 2.7, 6.2, .5, 2.2, -3.2, .78, .06]])
+const MK = track([[0, .62, 1.72, 1.5, .1, 1.62, 0, 1.05, .05], [2.3, .95, 1.75, 2.7, .05, 1.5, 0, 1.0, .05], [4.5, 2.7, 2.7, 8.0, 0, 1.0, 0, .92, .09], [7.6, 3.0, 3.7, 9.3, 0, .95, 0, .92, .09]])
+const MD = track([[15.2, -4.2, .8, 4.6, .3, 2.3, -3.6, .8, .02], [17.2, -2.6, 1.1, 4.4, .2, 2.4, -3.7, .8, .06], [19.4, 2.2, 1.9, 5.4, .55, 2.35, -3.5, .8, .07], [21.4, 1.8, 2.9, 7.2, .5, 2.2, -3.2, .78, .08]])
 const chip = (e, a) => `${e}<div class="ar">${a}</div>`
 const TXT = [ // from, to, top (share of the height), class, words
-  [.35, 3.7, .135, 'big', chip('What if you could see<br>the sound of the Haramain?', 'ماذا لو استطعت أن ترى<br>صدى تلاوات الحرمين؟')],
+  [-.6, 3.5, .135, 'big', chip('What if you could see<br>the sound of the Haramain?', 'ماذا لو استطعت أن ترى<br>صدى تلاوات الحرمين؟')],
   [4.2, 7.7, .135, 'big', chip('Sheikh Ali Jaber', 'الشيخ علي جابر رحمه الله')],
-  [.75, 5.4, .745, '', `<div class="q">${cut(verses.a, 0, 5)}</div><div class="m">Lo! the first Sanctuary appointed for mankind</div>`], [5.52, 8.3, .745, '', `<div class="q">${cut(verses.a, 5, 99)}</div><div class="m">was that at Becca, a blessed place, a guidance to the peoples · 3:96</div>`],
+  [.5, 5.4, .775, '', `<div class="q">${cut(verses.a, 0, 5)}</div><div class="m">Lo! the first Sanctuary appointed for mankind</div>`], [5.52, 8.1, .775, '', `<div class="q">${cut(verses.a, 5, 99)}</div><div class="m">was that at Becca, a blessed place, a guidance to the peoples · 3:96</div>`],
   [9.7, 12.7, .165, 'big', chip('This is Al Mau’iza.', 'هذا هو تطبيق الموعظة')],
-  [10.1, 12.7, .895, 'sm', 'Opening: a cinematic view of the player’s artwork · مشهد سينمائي'],
+  [10.1, 12.7, .9, 'sm', '<span>Opening: a cinematic view of the player’s artwork · مشهد سينمائي</span>'],
   [16.4, 21.0, .135, 'big g', chip('Sheikh Ali Al-Hudhaify', 'الشيخ علي الحذيفي حفظه الله')],
-  [15.35, 21.6, .745, 'g', `<div class="q">${cut(verses.b, 0, 6)}</div><div class="m">Lo! Allah and His angels shower blessings on the Prophet · 33:56</div>`],
+  [15.35, 21.6, .775, 'g', `<div class="q">${cut(verses.b, 0, 6)}</div><div class="m">Lo! Allah and His angels shower blessings on the Prophet · 33:56</div>`],
   [23.0, 26.3, .165, 'g', chip('Two sacred cities. One experience.', 'الحرمان الشريفان في تطبيق واحد')],
-  [27.6, 33.6, .165, '', chip('Decades of Ramadan.<br>At your fingertips.', 'عقود من تراويح الحرمين بين يديك')],
-  [27.6, 34.9, .79, '', `<div class="q" style="font-size:calc(54*var(--u))">${cut(verses.b, 7, 99)}</div><div class="m">O ye who believe! Ask blessings on him and salute him with a worthy salutation.</div>`],
+  [27.6, 32.1, .165, '', chip('Decades of Ramadan.<br>At your fingertips.', 'عقود من تراويح الحرمين بين يديك')],
+  [27.6, 34.9, .775, '', `<div class="q" style="font-size:calc(54*var(--u))">${cut(verses.b, 7, 99)}</div><div class="m">O ye who believe! Ask blessings on him and salute him with a worthy salutation.</div>`],
   [34.95, 37.0, .165, 'b', chip('You’ve listened to them.<br>Now it’s your turn.', 'استمعت إليهم، والآن دورك')],
   [37.35, 39.75, .165, 'b', chip('It follows every word you recite.', 'يتابع تلاوتك كلمةً كلمة')],
   [40.1, 41.75, .165, '', chip('It marks your mistake.', 'يحدّد لك موضع الخطأ')], [41.85, 43.35, .165, '', chip('Hear yourself.', 'اسمع تلاوتك أنت')], [43.45, 48.4, .165, '', chip('Then hear the reciter.', 'ثم اسمعها من القارئ')],
-  [40.1, 48.4, .895, 'sm', 'Beta: still being tested, and can be wrong · نسخة تجريبية وقد تخطئ'],
-  [48.6, 50.15, .165, '', chip('Hifz mode: the page hides, you recite.', 'وضع الحفظ: تختفي الصفحة وتقرأ أنت')],
-  [50.6, 53.15, .165, 'b', chip('Even without internet.', 'حتى دون إنترنت')], [50.8, 53.15, .895, 'sm', 'After a one-time 48 MB download · بعد تنزيل لمرة واحدة'],
-  [53.9, 57, .165, '', chip('Opens like a mushaf on iPhone Duo.', 'يُفتح كالمصحف على iPhone Duo')],
-  [10.2, 57.6, .088, 'tag', '<b>Al Mau’iza</b>&ensp;<i>الموعظة</i><s></s>Early 2027&ensp;<i>أوائل ٢٠٢٧</i>'],
-  [61.8, 99, .335, 'nm', 'Al Mau’iza'], [62.2, 99, .575, 'dt', chip('Coming early 2027, In Sha Allah', 'قريبًا أوائل ٢٠٢٧ بإذن الله')], [62.6, 99, .682, 'sm', '<span style="font-size:1.25em">Completely free · <span style="font-family:Cai">مجاني بالكامل</span></span>'],
-  [62.9, 99, .742, 'url', '<img src="a/url.png" style="width:62%;mix-blend-mode:lighten">'],
+  [40.1, 48.4, .9, 'sm', '<span>Beta: still being tested, and can be wrong · نسخة تجريبية وقد تخطئ</span>'],
+  [48.6, 50.15, .165, '', chip('Hifz mode hides the page.', 'وضع الحفظ يُخفي الصفحة')],
+  [50.6, 53.15, .165, 'b', chip('Even without internet.', 'حتى دون إنترنت')], [50.8, 53.15, .9, 'sm', '<span>After a one-time 48 MB download · بعد تنزيل لمرة واحدة</span>'],
+  [53.9, 58, .165, '', chip('Opens like a mushaf on iPhone Duo.', 'يُفتح كالمصحف على iPhone Duo')],
+  [10.2, 58.6, .088, 'tag', '<span><b>Al Mau’iza</b>&ensp;<i>الموعظة</i><s></s>Early 2027&ensp;<i>أوائل ٢٠٢٧</i></span>'],
+  [62.8, 99, .335, 'nm', 'Al Mau’iza'], [63.2, 99, .575, 'dt', chip('Coming early 2027, In Sha Allah', 'قريبًا أوائل ٢٠٢٧ بإذن الله')], [63.6, 99, .682, 'sm', '<span style="font-size:1.25em">Completely free · <span style="font-family:Cai">مجاني بالكامل</span></span>'],
+  [63.9, 99, .742, 'url', '<img src="a/url.png" style="width:62%;mix-blend-mode:lighten">'],
 ]
-const box = document.getElementById('t'), TE = TXT.map(([a, b, y, c, h]) => { const d = document.createElement('div'); d.className = c; d.style.top = y * 100 + '%'; d.innerHTML = h; box.append(d); return d })
+const shade = document.getElementById('sh'), box = document.getElementById('t'), TE = TXT.map(([a, b, y, c, h]) => { const d = document.createElement('div'); d.className = c; d.style.top = y * 100 + '%'; d.innerHTML = h; box.append(d); return d })
 await Promise.all([...document.images].map((i) => i.decode()))
 const show = (m, a) => { m.visible = a > .003; m.material.opacity = a }
 function screenAt(t) { // the two pictures on the phone, and how far from one to the next
@@ -168,28 +168,31 @@ function screenAt(t) { // the two pictures on the phone, and how far from one to
   if (t < 41.7) return ['m1', 'm1', 0]; if (t < 43.3) return ['m1', 'm2', on(t, 41.75, 41.95)]; if (t < 48.3) return ['m2', 'm3', on(t, 43.35, 43.55)]; if (t < 50.1) return ['m3', 'hifz', on(t, 48.3, 48.65)]
   if (t < 50.5) return ['hifz', 'r17', on(t, 50.1, 50.45)]; return rec(6 + (t - 50.5) * 5.4)
 }
-const v3 = new T.Vector3()
+const pop = new T.Mesh(flat(4.24, 2.31, .3), basic({ map: TX.m1 })), pop2 = new T.Mesh(pop.geometry, basic({ map: TX.m2 })), popG = new T.Group(); popG.add(pop, pop2); pop2.position.z = .01; pop.renderOrder = 11; pop2.renderOrder = 12; popG.position.z = .05; phone.add(popG)
+{ const g = pop.geometry, p = g.attributes.position; for (let i = 0; i < p.count; i++) g.attributes.uv.setXY(i, (p.getX(i) + 2.2) / 4.4, (p.getY(i) + CY + 4.78) / 9.56) }
 function seek(t) {
   const S = sndAt(t), c = CAM(t), d = Math.exp(c[2]), yw = c[3] * Math.PI / 180, pi = c[4] * Math.PI / 180
   cam.position.set(c[0] + Math.sin(yw) * Math.cos(pi) * d, c[1] + Math.sin(pi) * d, c[5] + Math.cos(yw) * Math.cos(pi) * d); cam.lookAt(c[0], c[1], c[5]); cam.updateMatrixWorld()
   // the phone: at the start of the road until it is out of sight, then at its end
-  const far = t > 28.6; phone.position.set(far ? X2 : 0, .05 * Math.sin(t * .9), 0); phone.rotation.set(0, 0, 0); phone.visible = t < 54.4
-  const turnK = on(t, 53.1, 54.3); phone.rotation.y = -turnK * Math.PI / 2; phone.scale.setScalar(1 - .12 * turnK)
+  const far = t > 28.6; phone.position.set(far ? X2 : 0, .05 * Math.sin(t * .9), 0); phone.rotation.set(0, 0, 0); phone.visible = t < 53.85
+  const turnK = cl((t - 53.05) / .8) ** 2; phone.rotation.y = -turnK * Math.PI / 2; phone.scale.setScalar(1 - .12 * turnK)
   const [a, b, k] = screenAt(t); scr[0].material.map = TX[a]; scr[1].material.map = TX[b]; show(scr[1], k); sheen.material.uniforms.s.value = .9 + 1.0 * Math.sin(yw * 2 + .4)
+  const po = win(t, 40.2, 40.5, 48.0, 48.3), pk = win(t, 40.3, 41.1, 47.6, 48.25); popG.visible = po > .003 && k + 0 >= 0 && t > 40.1 && t < 48.3
+  if (popG.visible) { pop.material.map = TX[t < 43.3 ? 'm1' : 'm2']; pop2.material.map = TX[t < 43.3 ? 'm2' : 'm3']; const q = t < 43.3 ? on(t, 41.75, 41.95) : on(t, 43.35, 43.55); pop.material.opacity = 1; show(pop2, q); const beat = .012 * (S.voice * S.on) * (t > 43.4 ? 1 : 0); popG.position.set(0, mix(CY, -2.35, pk), mix(.05, 2.2, pk)); popG.scale.setScalar(mix(1, 1.42, pk) + beat) }
   // the artwork
   const md = t > 15.75, cardOn = t < 28.6; card.visible = cardOn
   if (cardOn) {
     const free = Math.max(1 - on(t, 7.4, 10.0), win(t, 14.0, 15.9, 21.1, 23.6)), F = t < 14.5 ? MK(t) : MD(t), morph = cl((t - 13.7) / 2.1), px = Math.round(cl(3.1 / (2 * Math.tan(Math.PI / 12) * d) * PH * 1.12, 260, CS - 4))
-    film.draw({ px, from: morph >= 1 ? 'md' : 'mk', to: morph > 0 ? 'md' : 'mk', morph: morph >= 1 || morph <= 0 ? 1 : morph, intro: t < 6 ? mix(.52, 1, on(t, -.4, 4.4)) : 1, time: 3 + t, snd: S, open: on(t, 16, 19.5), x: .35 + .65 * free, fade: 1 - free, fine: mix(1, .62, free), free, dim: on(t, 0, .7), cam: { eye: F.slice(0, 3), at: F.slice(3, 6), zoom: F[6], sy: F[7] } })
+    film.draw({ px, from: morph >= 1 ? 'md' : 'mk', to: morph > 0 ? 'md' : 'mk', morph: morph >= 1 || morph <= 0 ? 1 : morph, intro: t < 6 ? mix(.6, 1, on(t, -.6, 3.6)) : 1, time: 3 + t, snd: S, open: on(t, 16, 19.5), x: .35 + .65 * free, fade: 1 - free, fine: mix(1, t < 5 ? mix(.44, .6, on(t, 1, 4.6)) : .6, free), free, dim: mix(.45, 1, on(t, -.1, .6)), cam: { eye: F.slice(0, 3), at: F.slice(3, 6), zoom: F[6], sy: F[7] } })
     st.needsUpdate = true; const g = live.geometry.attributes.uv, p = live.geometry.attributes.position, q = px / CS; for (let i = 0; i < p.count; i++) g.setXY(i, (p.getX(i) / 3.1 + .5) * q, (p.getY(i) / 3.1 + .5) * q); g.needsUpdate = true
     show(dark, Math.max(1 - on(t, 7.9, 9.6), .8 * win(t, 14.3, 15.6, 21.3, 23))); lett.material.map = md ? LT.md : LT.mk; show(lett, Math.max(win(t, 8.5, 9.6, 14.0, 14.7), on(t, 22.0, 23.2)))
   }
   for (const s of stage) show(s.m, win(t, s.t0, s.t0 + .35, s.t1 - .3, s.t1)); 
-  const warm = t < 14.4 ? [1, .8, .48] : t < 30 ? [.25, .85, .58] : t < 35.6 ? [.95, .78, .5] : [.3, .52, 1], hk = Math.max(win(t, 8.6, 10.4, 26.4, 27.6), win(t, 32, 33.6, 57, 58.4))
+  const warm = t < 14.4 ? [1, .8, .48] : t < 30 ? [.25, .85, .58] : t < 35.6 ? [.95, .78, .5] : [.3, .52, 1], hk = Math.max(win(t, 8.6, 10.4, 26.4, 27.6), win(t, 32, 33.6, 58, 59.4))
   halo.position.set(c[0], 1.2, -3.5); halo.material.color.setRGB(...warm); show(halo, hk * (.10 + .12 * S.voice * S.on)); metal.uniforms.uK.value.setRGB(...warm)
   // the choice of city: it comes off the glass towards the eye, and the eye goes through it
   const so = win(t, 12.3, 13.0, 14.75, 15.05); sel.visible = so > .003
-  if (sel.visible) { const go = on(t, 14.15, 15.05), q = on(t, 13.35, 14.15), st_ = Math.sin(Math.PI * q); sel.position.set(0, mix(mix(-1.6, -.85, on(t, 12.3, 13.1)), 1.0, go), mix(mix(.2, 1.3, on(t, 12.3, 13.2)), 9.2, go * go)); sel.scale.setScalar(mix(.7, 1, on(t, 12.3, 13.1))); selK.position.x = mix(-1.14, 1.14, q); size(selK, 2.2 + 1.25 * st_, .82 - .13 * st_)
+  if (sel.visible) { const go = on(t, 14.15, 15.05), q = on(t, 13.35, 14.15), st_ = Math.sin(Math.PI * q); sel.position.set(0, mix(mix(-1.6, -.85, on(t, 12.3, 13.1)), 1.0, go), mix(mix(.2, 1.3, on(t, 12.3, 13.2)), 9.2, go * go)); sel.scale.setScalar(mix(.6, .92, on(t, 12.3, 13.1))); selK.position.x = mix(-1.14, 1.14, q); size(selK, 2.2 + 1.25 * st_, .82 - .13 * st_)
     selK.material.uniforms.uT.value.set(mix(.96, .2, q), mix(.78, .82, q), mix(.46, .55, q), .34); selK.material.uniforms.uG.value.setRGB(mix(1, .25, q), mix(.8, .9, q), mix(.5, .63, q)); for (const m of [selP, selK]) m.material.uniforms.uA.value = so; for (const m of sw) show(m, so) }
   // the road of years
   const ro = win(t, 26.3, 26.8, 33.0, 33.9); road.visible = ro > .003
@@ -204,16 +207,16 @@ function seek(t) {
   const ao = win(t, 50.15, 50.4, 52.75, 53.2), g = on(t, 50.2, 51.2), bk = on(t, 52.6, 53.2); air.visible = ao > .003
   if (air.visible) { const e = g * (1 - .0 * bk), w = mix(1.46, 4.2, e), h = mix(.48, 1.8, e), f = on(t, 51.4, 52); air.position.set(X2, mix(-4.14, -.4, e), mix(.08, 3.4, e)); size(airP, w, h); airP.material.uniforms.uT.value.set(mix(.5, .08, f), mix(.55, .36, f), mix(.62, 1, f), mix(.22, .62, f)); airP.material.uniforms.uA.value = ao; const kd = h * .8; airK.scale.set(kd * (1 + .16 * Math.sin(Math.PI * f)), kd, 1); airK.position.set(mix(-1, 1, f) * (w / 2 - h / 2), 0, .08); show(airK, ao * on(t, 50.4, 50.9)) }
   // iPhone Duo: it comes round shut, as the phone goes, and opens like a book
-  duo.visible = t > 53.4 && t < 58.4; if (duo.visible) { const i = on(t, 53.4, 54.5), o = on(t, 54.3, 56), out = on(t, 57.1, 58.1); duo.position.set(X2 + mix(-DW / 2, 0, o), .2 - out * 1.5, -out * 14); duo.scale.setScalar(.98); duo.rotation.y = mix(Math.PI * .5, 0, i) + .1 * Math.sin((t - 54.4) * .9) * o; dl.rotation.y = Math.PI * (1 - o) * .999; dl.position.z = .02 * (1 - o); dl.position.x = 0; const q = (1 - out); for (const m of [dl.m, dr.m, outer]) m.material.color.setScalar(q); metal.uniforms.uA.value = 1; duo.visible = i > .02 && out < .98 }
+  duo.visible = t >= 53.85 && t < 59.4; if (duo.visible) { const i = 1 - (1 - cl((t - 53.85) / .8)) ** 2, o = on(t, 54.45, 56.1), out = on(t, 58.1, 59.1); duo.position.set(X2 + mix(-DW / 2, 0, o), .2 - out * 1.5, -out * 14); duo.scale.setScalar(.98); duo.rotation.y = mix(Math.PI * .5, 0, i) + .1 * Math.sin((t - 54.4) * .9) * o; dl.rotation.y = Math.PI * (1 - o) * .999; dl.position.z = .02 * (1 - o); dl.position.x = 0; const q = (1 - out); for (const m of [dl.m, dr.m, outer]) m.material.color.setScalar(q); metal.uniforms.uA.value = 1; duo.visible = out < .98 }
   // gold and emerald come round one another, become the mark, then the drop of glass that opens the outro
-  const E = end.material.uniforms; end.visible = t > 56.9 && t < 60.8 || t > 65.5
-  if (end.visible) { if (t < 61.4) { E.k.value = cl((t - 56.9) / 2.2); E.sp.value = 5.2; E.sw.value = .8; E.im.value = on(t, 59.4, 60.15); E.orb.value = 1.35; E.a.value = 1 - on(t, 60.02, 60.3) } E.tm.value = t; E.s.value = .1; E.off.value.set(X2, 1.3, 0); if (t > 61.4) end.visible = false }
+  const E = end.material.uniforms; end.visible = t > 57.9 && t < 61.8 || t > 66.5
+  if (end.visible) { if (t < 62.4) { E.k.value = cl((t - 57.9) / 2.2); E.sp.value = 5.2; E.sw.value = .8; E.lo.value = 1; E.big.value = mix(2.4, 1, on(t, 57.6, 59)); E.im.value = on(t, 60.4, 61.15); E.orb.value = 1.35; E.a.value = 1 - on(t, 61.02, 61.3) } E.tm.value = t; E.s.value = .1; E.off.value.set(X2, 1.3, 0); if (t > 62.4) end.visible = false }
   // draw: the world, then the glass over it, then the glow
   R.setRenderTarget(rtA); R.setClearColor(0, 1); R.clear(); R.render(A, cam); copy.uniforms.s.value = rtA.texture; R.setRenderTarget(rtB); R.clear(); run(copy, rtB); R.clearDepth()
   G.updateMatrixWorld(); for (const p of panes) if (p.visible) p.material.uniforms.uM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(p.matrixWorld); R.render(G, cam)
   const B = (s, to, x, y, th) => { blur.uniforms.s.value = s; blur.uniforms.d.value.set(x, y); blur.uniforms.th.value = th; run(blur, to) }
   B(rtB.texture, bl[0], 1.5 / (X >> 2), 0, 1); B(bl[0].texture, bl[1], 0, 1.5 / (Y >> 2), 0); B(bl[1].texture, bl[2], 2 / (X >> 3), 0, 0); B(bl[2].texture, bl[3], 0, 2 / (Y >> 3), 0)
   last.uniforms.tm.value = t % 7; last.uniforms.g.value = t > 37 && t < 50.4 ? .22 : .5; run(last, null)
-  TE.forEach((e, i) => { const [a, b, , cn] = TXT[i], x = on(t, a, a + .55), y = on(t, b - .35, b), o = x * (1 - y); e.style.opacity = o; e.style.display = o > .003 ? '' : 'none'; e.style.transform = `translateY(${(1 - x) * 1.1 - y * .7}vh)`; e.style.filter = o < .995 ? `blur(${(1 - o) * .9}vw)` : '' })
+  const sq = Math.max(...TXT.map(([a, b, y]) => y === .775 ? on(t, a, a + .4) * (1 - on(t, b - .35, b + .1)) : 0)); shade.style.opacity = sq; TE.forEach((e, i) => { const [a, b, , cn] = TXT[i], x = on(t, a, a + .55), y = on(t, b - .35, b), o = x * (1 - y); e.style.opacity = o; e.style.display = o > .003 ? '' : 'none'; e.style.transform = `translateY(${(1 - x) * 1.1 - y * .7}vh)`; e.style.filter = o < .995 ? `blur(${(1 - o) * .9}vw)` : '' })
 }
 Object.assign(window, { seek, LEN }); seek(0); document.documentElement.dataset.ready = '1'

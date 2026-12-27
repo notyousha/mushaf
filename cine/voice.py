@@ -9,7 +9,7 @@ if __name__ == '__main__' and sys.argv[1:] == ['look']:
         for i in range(0, len(e), 20): print(round(a+i/10, 1), ' '.join(f'{v:.0f}' for v in e[i:i+20]))
 def lufs(x):
     wavfile.write('s/cine/t.wav', SR, x.astype(np.float32)); t = P.run([FF, '-i', 's/cine/t.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, errors='ignore').stderr; return float(t.split('I:')[-1].split('LUFS')[0])
-CUT = [('jaber', 220.56, 233.24, .5), ('hudhaify', 284.13, 303.95, 15.2), ('113', 13.74, 18.98, 43.5)]; LEN = 66.4
+CUT = [('jaber', 220.56, 233.24, .5), ('hudhaify', 284.13, 303.95, 15.2), ('113', 13.74, 18.98, 43.5)]; LEN = 67.4
 def measure(x, fps=30, rate=16000, N=1024):
     """listen.ts measure(): loudness and 16 pitch bands, each against its own loud moments"""
     ed = [round(110*(4200/110)**(i/16)*N/rate) for i in range(17)]; w = .5-.5*np.cos(2*np.pi*np.arange(N)/N); F = int(len(x)/rate*fps); o = np.zeros((F, 17)); y = np.pad(x, (N, N)); db = lambda v: 20*np.log10(v+1e-6)
