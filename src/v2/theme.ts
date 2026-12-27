@@ -30,7 +30,11 @@ let paper: string | null = null
 let veiled = false
 const paint = () => {
   shown = currentTheme()
-  if (has) document.documentElement.dataset.v2Theme = shown
+  if (has) {
+    document.documentElement.dataset.v2Theme = shown
+    // "only": some Android browsers darken a page that merely says light, and leave the Quran's own letters dark on it.
+    document.documentElement.style.colorScheme = shown === 'dark' ? 'dark' : 'only light'
+  }
   tint()
 }
 /** What the phone draws behind its clock: the screen's own ground, or the paper while a page is open. */
