@@ -36,8 +36,8 @@ const flat = (w, h, r, u0 = 0, u1 = 1) => { const g = new T.ShapeGeometry(rr(w, 
 const basic = (o) => new T.MeshBasicMaterial({ transparent: true, toneMapped: false, ...o })
 const pre = { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor }
 /** Dark titanium under studio strips of light, worked out from the face's own direction. uK: the colour of the picture nearby. */
-const metal = new T.ShaderMaterial({ uniforms: { uK: { value: new T.Color(1, .8, .5) }, uA: { value: 1 } }, transparent: true, vertexShader: 'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(p.xyz);gl_Position=projectionMatrix*p;}',
-  fragmentShader: 'varying vec3 n,v;uniform vec3 uK;uniform float uA;void main(){vec3 N=normalize(n),r=reflect(normalize(v),N);float a=smoothstep(.1,.0,abs(r.x-.55))*smoothstep(-.6,.2,r.y),b=smoothstep(.09,.0,abs(r.x+.62)),c=smoothstep(.25,.9,r.y);vec3 k=vec3(.075,.073,.07)+vec3(.95,.92,.86)*(a*.75+b*.5)+vec3(.6,.56,.5)*c*.45+uK*.16*pow(1.-abs(N.z),2.);gl_FragColor=vec4(k,uA);}' })
+const metal = new T.ShaderMaterial({ uniforms: { uK: { value: new T.Color(1, .8, .5) }, uA: { value: 1 }, uF: { value: 1 } }, transparent: true, vertexShader: 'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(p.xyz);gl_Position=projectionMatrix*p;}',
+  fragmentShader: 'varying vec3 n,v;uniform vec3 uK;uniform float uA,uF;void main(){vec3 N=normalize(n),r=reflect(normalize(v),N);float a=smoothstep(.1,.0,abs(r.x-.55))*smoothstep(-.6,.2,r.y),b=smoothstep(.09,.0,abs(r.x+.62)),c=smoothstep(.25,.9,r.y);vec3 k=vec3(.075,.073,.07)+vec3(.95,.92,.86)*(a*.75+b*.5)*uF+vec3(.6,.56,.5)*c*.45+uK*.16*pow(1.-abs(N.z),2.);gl_FragColor=vec4(k,uA);}' })
 const body = (w, h, r, d) => { const g = new T.ExtrudeGeometry(rr(w - .1, h - .1, r - .05), { depth: d - .1, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 6, curveSegments: 28 }); g.translate(0, 0, -d + .05); return g }
 // ------------------------------------------------------------------ the phone
 const phone = new T.Group(); A.add(phone)
@@ -65,7 +65,7 @@ const word = (lines, w, h, res = 260) => { const c = document.createElement('can
 const cut = (v, a, b) => v.split(' ').slice(a, b).join(' ')
 // the ayah as the app's player shows it, under the artwork; times are the film's: a phrase comes with its first word
 const AY = [[.5, 3.6, 'a', 0, 5], [3.6, 7.6, 'a', 0, 5], [5.54, 13.4, 'a', 5, 99], [15.2, 24.9, 'b', 0, 6], [25.55, 35.2, 'b', 7, 99]]
-const stage = [['a', 5, 99, 10, 13.25], ['b', 0, 6, 22.6, 25.45], ['b', 7, 99, 25.5, 27.4]].map(([v, a, b, t0, t1]) => { const m = word([[cut(verses[v], a, b), '$ Amq', .3, .5, '#f3eee6']], 3.9, .9); m.position.set(0, -.55, .03); m.renderOrder = 8; phone.add(m); return { m, t0, t1 } })
+const stage = [['a', 5, 99, 10, 13.25], ['b', 0, 6, 22.6, 25.45], ['b', 7, 99, 25.5, 26.6], ['c', 0, 99, 40.95, 48.15]].map(([v, a, b, t0, t1]) => { const m = word([[cut(verses[v], a, b), '$ Amq', .3, .5, '#f3eee6']], 3.9, .9); m.position.set(0, v === 'c' ? 1.7 : -.55, .03); m.renderOrder = v === 'c' ? 10 : 8; phone.add(m); return { m, t0, t1 } })
 // ------------------------------------------------------------------ glass: a lens over what is behind it
 const glassV = 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}'
 const glassF = `varying vec2 p;uniform sampler2D uS;uniform mat4 uM;uniform vec2 uH;uniform float uR,uA,uB,uPw,uF;uniform vec4 uT;uniform vec3 uG;
@@ -114,7 +114,7 @@ const gem = new T.Mesh(new T.CapsuleGeometry(.9, 1.5, 24, 48), new T.ShaderMater
 // the logo, from the mark itself
 const mk = await (async () => { const im = new Image(); im.src = 'a/mark.png'; await im.decode(); const c = document.createElement('canvas'); c.width = 414; c.height = 302; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 414, 302); const d = x.getImageData(0, 0, 414, 302).data, P = []; for (let y = 0; y < 302; y++) for (let q = 0; q < 414; q++) { const i = (y * 414 + q) * 4; if (d[i + 3] > 120) P.push([(q / 414 - .5) * 5.2, (.5 - y / 302) * 3.79, d[i] / 255, d[i + 1] / 255, d[i + 2] / 255]) } return P })()
 const N2 = 26000, pick = Array.from({ length: N2 }, () => mk[Math.floor(rnd() * mk.length)]), left = (i) => i % 2
-const end = soar(N2, (i) => { const s = left(i) ? 1 : -1; return [X2 + s * (6.5 + rnd() * 7), 1.3 + (rnd() - .5) * 17, (rnd() - .3) * 6] }, (i) => [pick[i][0], pick[i][1], (rnd() - .5) * .1], (i) => left(i) ? [.25, .9, .63] : [.96, .82, .54], (i) => pick[i].slice(2).map((v) => .15 + .85 * v))
+const end = soar(N2, (i) => { const s = left(i) ? 1 : -1; return [X2 + s * (4 + 9.5 * Math.sqrt(rnd())), 1.3 + (rnd() - .5) * 17, (rnd() - .3) * 6] }, (i) => [pick[i][0], pick[i][1], (rnd() - .5) * .1], (i) => left(i) ? [.25, .9, .63] : [.96, .82, .54], (i) => pick[i].slice(2).map((v) => .15 + .85 * v))
 // ------------------------------------------------------------------ Airplane Mode
 const air = new T.Group(); G.add(air); const airP = glass(4.4, 1.9, { p: .9, b: .5, t: [.15, .45, 1, .2], g: [.38, .62, 1] })
 const airK = (() => { const s = 512, c = document.createElement('canvas'); c.width = c.height = s; const x = c.getContext('2d'); const g = x.createRadialGradient(s * .4, s * .34, 10, s / 2, s / 2, s * .48); g.addColorStop(0, '#fff'); g.addColorStop(.8, '#eef3fb'); g.addColorStop(1, '#c9d6ea'); x.fillStyle = g; x.beginPath(); x.arc(s / 2, s / 2, s * .47, 0, TAU); x.fill(); x.translate(s / 2, s / 2); x.rotate(TAU / 4); x.scale(13.5, 13.5); x.translate(-12, -12); x.fillStyle = '#1762e8'; x.fill(new Path2D('M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z')); const t = new T.CanvasTexture(c); t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; return new T.Mesh(new T.PlaneGeometry(1, 1), basic({ map: t, depthWrite: false })) })(); airP.renderOrder = 20; airK.renderOrder = 21; air.add(airP, airK)
@@ -140,17 +140,17 @@ const TXT = [ // from, to, top (share of the height), class, words
   [4.2, 7.7, .135, 'big', chip('Sheikh Ali Jaber', 'الشيخ علي جابر رحمه الله')],
   [.5, 5.4, .775, '', `<div class="q">${cut(verses.a, 0, 5)}</div><div class="m">Lo! the first Sanctuary appointed for mankind</div>`], [5.52, 8.1, .775, '', `<div class="q">${cut(verses.a, 5, 99)}</div><div class="m">was that at Becca, a blessed place, a guidance to the peoples</div><div class="m rf">3:96</div>`],
   [9.7, 12.7, .165, 'big', chip('This is Al Mau’iza.', 'هذا هو تطبيق الموعظة')],
-  [10.1, 12.7, .9, 'sm', '<span>Opening: a cinematic view of the player’s artwork<br>مشهد سينمائي</span>'],
+  [10.1, 12.7, .9, 'sm', '<span>Opening: a cinematic view of the player’s artwork<br>البداية: مشهد سينمائي لغلاف المشغّل</span>'],
   [16.4, 21.0, .135, 'big g', chip('Sheikh Ali Al-Hudhaify', 'الشيخ علي الحذيفي حفظه الله')],
   [15.35, 21.6, .775, 'g', `<div class="q">${cut(verses.b, 0, 6)}</div><div class="m">Lo! Allah and His angels shower blessings on the Prophet</div><div class="m rf">33:56</div>`],
-  [23.0, 26.3, .165, 'g', chip('Two sacred cities. One experience.', 'الحرمان الشريفان في تطبيق واحد')],
+  [23.0, 25.95, .165, 'g', chip('Two sacred cities. One experience.', 'الحرمان الشريفان في تطبيق واحد')],
   [27.6, 32.1, .165, '', chip('Decades of Ramadan.<br>At your fingertips.', 'عقود من تراويح الحرمين بين يديك')],
-  [27.6, 34.9, .775, '', `<div class="q" style="font-size:calc(54*var(--u))">${cut(verses.b, 7, 99)}</div><div class="m">O ye who believe! Ask blessings on him and salute him with a worthy salutation.</div>`],
+  [26.35, 34.9, .775, '', `<div class="q" style="font-size:calc(54*var(--u))">${cut(verses.b, 7, 99)}</div><div class="m">O ye who believe! Ask blessings on him and salute him with a worthy salutation.</div>`],
   [34.95, 37.0, .165, 'b', chip('You’ve listened to them.<br>Now it’s your turn.', 'استمعت إليهم، والآن دورك')],
   [37.35, 39.75, .165, 'b', chip('It follows every word you recite.', 'يتابع تلاوتك كلمةً كلمة')],
-  [40.1, 41.75, .165, '', chip('It marks your mistake.', 'يحدّد لك موضع الخطأ')], [41.85, 43.35, .165, '', chip('Hear yourself.', 'اسمع تلاوتك أنت')], [43.45, 48.4, .165, '', chip('Then hear the reciter.', 'ثم اسمعها من القارئ')],
+  [39.95, 41.8, .165, '', chip('It marks your mistake.', 'يحدّد لك موضع الخطأ')], [41.8, 43.45, .165, '', chip('Hear yourself.', 'اسمع تلاوتك أنت')], [43.45, 48.4, .165, '', chip('Then hear the reciter.', 'ثم اسمعها من القارئ')],
   [40.1, 48.4, .9165, 'sm', '<span>Beta, can be wrong · نسخة تجريبية قد تخطئ</span>'],
-  [48.6, 50.15, .165, '', chip('Hifz mode hides the page.', 'وضع الحفظ يُخفي الصفحة')],
+  [48.35, 50.45, .165, '', chip('Hifz mode: recite from memory.', 'وضع الحفظ: اقرأ من حفظك')],
   [50.6, 53.15, .165, 'b', chip('Even without internet.', 'حتى دون إنترنت')], [50.8, 53.15, .9, 'sm', '<span>After a one-time 48 MB download · بعد تنزيل لمرة واحدة</span>'],
   [53.9, 58, .165, '', chip('Opens like a mushaf on iPhone Duo.', 'يُفتح كالمصحف على iPhone Duo')],
   [10.2, 58.6, .088, 'tag', '<span><b>Al Mau’iza</b>&ensp;<i>الموعظة</i><s></s>Early 2027&ensp;<i>أوائل ٢٠٢٧</i></span>'],
@@ -176,11 +176,11 @@ function seek(t) {
   cam.position.set(c[0] + Math.sin(yw) * Math.cos(pi) * d, c[1] + Math.sin(pi) * d, c[5] + Math.cos(yw) * Math.cos(pi) * d); cam.lookAt(c[0], c[1], c[5]); cam.updateMatrixWorld()
   // the phone: at the start of the road until it is out of sight, then at its end
   const far = t > 28.6; phone.position.set(far ? X2 : 0, .05 * Math.sin(t * .9), 0); phone.rotation.set(0, 0, 0); phone.visible = t < 53.85
-  const turnK = cl((t - 53.05) / .8) ** 2; phone.rotation.y = -turnK * Math.PI / 2; phone.scale.setScalar(1 - .12 * turnK)
+  metal.uniforms.uF.value = 1 - win(t, 53.3, 53.6, 53.85, 54.1); const turnK = cl((t - 53.05) / .8) ** 2; phone.rotation.y = -turnK * Math.PI / 2; phone.scale.setScalar(1 - .12 * turnK)
   const [a, b, k] = screenAt(t); scr[0].material.map = TX[a]; scr[1].material.map = TX[b]; show(scr[1], k); sheen.material.uniforms.s.value = .9 + 1.0 * Math.sin(yw * 2 + .4)
   const po = win(t, 40.2, 40.5, 48.0, 48.3), pk = win(t, 40.3, 41.1, 47.6, 48.25); popG.visible = po > .003 && k + 0 >= 0 && t > 40.1 && t < 48.3
   if (popG.visible) { pop.material.map = TX[t < 43.3 ? 'm1' : 'm2']; pop2.material.map = TX[t < 43.3 ? 'm2' : 'm3']; const q = t < 43.3 ? on(t, 41.75, 41.95) : on(t, 43.35, 43.55); pop.material.opacity = 1; show(pop2, q); const beat = .012 * (S.voice * S.on) * (t > 43.4 ? 1 : 0); popG.position.set(0, mix(CY, -1.55, pk), mix(.05, 2.2, pk)); popG.scale.setScalar(mix(1, 1.42, pk) + beat) }
-  show(veil, win(t, 49.75, 50.2, 53.15, 53.5)) // no glass over an ayah: the page rests while the switch is out
+  show(veil, Math.max(win(t, 40.55, 41.0, 47.8, 48.2), win(t, 49.75, 50.2, 53.15, 53.5))) // no glass over an ayah: the page rests while the switch is out
   // the artwork
   const md = t > 15.75, cardOn = t < 28.6; card.visible = cardOn
   if (cardOn) {
@@ -193,12 +193,12 @@ function seek(t) {
   const warm = t < 14.4 ? [1, .8, .48] : t < 30 ? [.25, .85, .58] : t < 35.6 ? [.95, .78, .5] : [.3, .52, 1], hk = Math.max(win(t, 8.6, 10.4, 26.4, 27.6), win(t, 32, 33.6, 58, 59.4))
   halo.position.set(c[0], 1.2, -3.5); halo.material.color.setRGB(...warm); show(halo, hk * (.10 + .12 * S.voice * S.on)); metal.uniforms.uK.value.setRGB(...warm)
   // the choice of city: it comes off the glass towards the eye, and the eye goes through it
-  const so = win(t, 13.0, 13.45, 14.75, 15.05); sel.visible = so > .003
+  const so = win(t, 13.0, 13.45, 14.62, 14.87); sel.visible = so > .003
   if (sel.visible) { const go = on(t, 14.15, 15.05), q = on(t, 13.6, 14.3), st_ = Math.sin(Math.PI * q); sel.position.set(0, mix(mix(-1.6, -.85, on(t, 12.95, 13.5)), 1.0, go), mix(mix(.2, 1.3, on(t, 12.95, 13.55)), 9.2, go * go)); sel.scale.setScalar(mix(.6, .92, on(t, 12.95, 13.5))); selK.position.x = mix(-1.14, 1.14, q); size(selK, 2.2 + 1.25 * st_, .82 - .13 * st_)
     selK.material.uniforms.uT.value.set(mix(.96, .2, q), mix(.78, .82, q), mix(.46, .55, q), .34); selK.material.uniforms.uG.value.setRGB(mix(1, .25, q), mix(.8, .9, q), mix(.5, .63, q)); for (const m of [selP, selK]) m.material.uniforms.uA.value = so; for (const m of sw) show(m, so) }
   // the road of years
   const ro = win(t, 26.3, 26.8, 33.0, 33.9); road.visible = ro > .003
-  if (road.visible) { const lift = on(t, 26.5, 27.4), x1 = mix(1.92, X2 + 2, on(t, 26.9, 28.6)), y = -2.13 + .0 * lift, z = .05 + .75 * lift; bar.scale.set(x1 + 1.92, .5, 1); bar.position.set((x1 - 1.92) / 2, y, z); bar.material.uniforms.a.value = ro; const kx = mix(-1.85, c[0], on(t, 26.8, 28.2)); bar.material.uniforms.k.value = kx; knob.position.set(kx, y, z + .01); show(knob, ro); knob.scale.setScalar(1.25); road.dots.material.opacity = ro * on(t, 27.4, 28.4) }
+  if (road.visible) { const lift = on(t, 26.5, 27.4), x1 = mix(1.92, X2 + 2, on(t, 26.9, 28.6)), y = -2.13 + .0 * lift, z = .05 + .75 * lift; bar.scale.set(x1 + 1.92, .5, 1); bar.position.set((x1 - 1.92) / 2, y, z); bar.material.uniforms.a.value = ro; const kx = mix(-1.85, c[0], on(t, 26.8, 28.2)); bar.material.uniforms.k.value = kx; knob.position.set(kx, y, z + .01); show(knob, ro * (1 - on(t, 31.45, 31.8))); knob.scale.setScalar(1.25); road.dots.material.opacity = ro * on(t, 27.4, 28.4) }
   for (const p of plates) { const e = win(t, 27.2, 27.9, 32.7, 33.3) * cl(1 - Math.abs(p.g.position.x - c[0]) / 26); p.g.visible = e > .01; p.g.rotation.y = yw * .72; p.gl.material.uniforms.uA.value = e; show(p.w, e) }
   // rings to microphone, microphone to the recording button
   const mk_ = cl((t - 33.4) / 1.9), set = on(t, 35.9, 36.9), M = mic.material.uniforms; mic.visible = t > 33.4 && t < 37.1
