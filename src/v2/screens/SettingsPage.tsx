@@ -9,6 +9,7 @@ import { ReportProblem } from '../Notes'
 import { setWelcome } from '../welcome'
 import { PANELS, showPanel, useHiddenPanels } from '../homePanels'
 import { useGlass } from '../glass'
+import { dropAllVoice, keepsVoice, setKeepsVoice } from '../myVoice'
 import { setDailyGoal, usePractice } from '../practice'
 import { SCRIPTS, setScript, useScript } from '../qf'
 import { MEANING_SIZES, PAPERS, PAPER_KEY, VERSE_SIZES, setReader, useReader } from '../readerPrefs'
@@ -66,6 +67,8 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
   const hidden = useHiddenPanels()
   const glass = useGlassHue()
   const [sounds, setSoundsShown] = useState(soundsOn)
+  const [voices, setVoices] = useState(keepsVoice)
+  const [emptied, setEmptied] = useState<boolean | null>(null)
   const [feel, setFeel] = useState(hapticsOn)
   const [paper, setPaper] = useState(() => localStorage.getItem(PAPER_KEY) ?? 'auto')
   const pickPaper = (id: string) => {
@@ -165,6 +168,20 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
 
       <Group title={t('Practice')}>
         <Seg label={t('Daily goal, pages recited')} value={goal} options={[[0, t('Off')], [1, '1'], [2, '2'], [5, '5']] as const} onPick={setDailyGoal} />
+        <Switch
+          label={t('Keep recordings of my mistakes')}
+          on={voices}
+          onChange={(on) => {
+            setKeepsVoice(on)
+            setVoices(on)
+          }}
+        />
+        <button className="st-row st-line st-go" onClick={() => void dropAllVoice().then(setEmptied)}>
+          <span className="st-label">{t('Delete my recordings')}</span>
+        </button>
+        <p className="h-sub" role="status">
+          {emptied === null ? t('They stay on this device, so that you can hear a mistake again.') : emptied ? t('Your recordings are deleted.') : t('They could not be deleted. Try again.')}
+        </p>
       </Group>
 
       {inAndroidApp && <Reminder />}

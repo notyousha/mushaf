@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRecognizer, type Recognizer } from '../recite/client'
 import type { ReciteEvent } from '../recite/events'
 import { NS, lsKey, lsPut } from '../storage/ns'
+import { wavOf } from '../recite/voice'
+import { dropVoice, keepVoice } from './myVoice'
 import { quiet } from './playTime'
 import { createReadings, type ReadDone } from './readings'
 import { pressSound } from './sounds'
@@ -67,6 +69,8 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
 
   /** Slips from before the microphone was last started. */
   const carried = useRef(new Set<string>())
+  /** Slips whose sound was put on the device: one withdrawn takes its own away, never an older one's. */
+  const voiced = useRef(new Set<string>())
   const opening = useRef(false)
   /** Sound has come in since the microphone was last started. */
   const alive = useRef(false)
@@ -117,6 +121,10 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
     } else if (e.type === 'said') readings.said(e.key, e.of)
     else if (e.type === 'ended') readings.end()
     else if (e.type === 'mistake') {
+      if (e.status === 'confirmed' && e.clip) {
+        voiced.current.add(e.id)
+        void keepVoice(e.key, wavOf(e.clip))
+      } else if (e.status === 'uncertain' && voiced.current.delete(e.id)) void dropVoice([e.key])
       if (e.status === 'confirmed') readings.slip(e.id, e.key, e.kind === 'harakat')
       else if (e.status === 'resolved') readings.mended(e.id)
       else if (e.status === 'uncertain') readings.withdrawn(e.id)

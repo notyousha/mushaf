@@ -3,6 +3,21 @@
 Owner's wish, 27 December 2026: keep recordings to train the mistake detection, as Tarteel does, but ask first.
 Nothing here is live until every line under "Before it is switched on" is done.
 
+## The owner's answers, 27 December
+
+- Readers listen to their own recordings in the app: at once, by tapping the mistake, and later.
+- The recordings may also train the model.
+- Sign-in: Google on Android, Apple on iPhone.
+- There is no lawyer.
+
+So it is built in three parts, each useful without the next:
+
+1. **On the phone (built, this branch).** Each mistake's sound is saved on the device, newest 100 words, and plays from the
+   mistake's card, My mistakes and its history. A switch and a delete button are in Settings. No account, nothing sent.
+2. **Training, with permission.** The rest of this page. It needs no account.
+3. **Sign-in,** so that recordings and mistakes follow a reader to another phone. A design of its own: accounts, deleting an
+   account inside the app (both stores ask for it), and new privacy answers.
+
 ## What the reader sees
 
 - The first time Recite or Hifz is tapped, a card: "Help improve Al Mau'iza? May we keep short recordings of your
@@ -48,8 +63,9 @@ page says so.
 
 ## Before it is switched on
 
-1. A privacy lawyer has read the card and the policy: Canada, the EU and UK, US children's law, religious belief.
-2. The owner has named who may listen, and an address for privacy requests.
+1. Someone qualified in privacy law has read the card and the policy: Canada, the EU and UK, US children's law, religious
+   belief. The owner has no lawyer; a free clinic or the privacy commissioner's advice for businesses may do.
+2. The owner has named who, besides the reader, may listen in order to label clips, and an address for privacy requests.
 3. In one release: `privacy.html`, the policy's list of hosts in `index.html`, Recite's download note,
    `PrivacyInfo.xcprivacy`, and the App Store and Google Play answers.
 4. The Cloudflare bucket, its 12-month rule and the Worker are made in the owner's account.

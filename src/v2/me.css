@@ -247,6 +247,30 @@ html:not([data-v2-theme='light']) .mk-ayah {
   gap: 8px;
   margin-top: 10px;
 }
+/* The reader's own voice, a button for each word slipped on. */
+.mk-hears {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mk-hears:empty {
+  display: none;
+}
+.mk-hear {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(var(--fg-rgb), 0.08);
+  color: var(--ink);
+}
+.mk-hear span {
+  font: 400 20px/2 var(--font-quran);
+}
 .mk-past a {
   display: block;
   padding: 12px 0;

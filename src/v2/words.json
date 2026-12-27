@@ -3210,5 +3210,10 @@
  "Black and gold": ["أسود وذهبي", "سیاہ اور سنہری", "Noir et or", "काला और सुनहरा"],
  "No highlighting for this recording": ["لا يتوفر تتبع لهذه التلاوة", "اس تلاوت کے لیے نشاندہی دستیاب نہیں", "Pas de suivi pour cet enregistrement", "इस तिलावत के लिए हाइलाइट उपलब्ध नहीं"],
  "Your recitation": ["تلاوتك", "آپ کی تلاوت", "Votre récitation", "आपकी तिलावत"],
- "Reciter": ["القارئ", "قاری", "Récitateur", "क़ारी"]
+ "Reciter": ["القارئ", "قاری", "Récitateur", "क़ारी"],
+ "Keep recordings of my mistakes": ["الاحتفاظ بتسجيلات أخطائي", "میری غلطیوں کی ریکارڈنگ محفوظ رکھیں", "Garder les enregistrements de mes erreurs", "मेरी ग़लतियों की रिकॉर्डिंग रखें"],
+ "Delete my recordings": ["حذف تسجيلاتي", "میری ریکارڈنگ حذف کریں", "Supprimer mes enregistrements", "मेरी रिकॉर्डिंग हटाएँ"],
+ "They stay on this device, so that you can hear a mistake again.": ["تبقى على هذا الجهاز لتسمع الخطأ مرة أخرى.", "یہ اسی آلے پر رہتی ہیں تاکہ آپ غلطی دوبارہ سن سکیں۔", "Ils restent sur cet appareil, pour réécouter une erreur.", "ये इसी डिवाइस पर रहती हैं, ताकि आप ग़लती दोबारा सुन सकें।"],
+ "Your recordings are deleted.": ["حُذفت تسجيلاتك.", "آپ کی ریکارڈنگ حذف ہو گئی۔", "Vos enregistrements sont supprimés.", "आपकी रिकॉर्डिंग हटा दी गई।"],
+ "They could not be deleted. Try again.": ["تعذّر حذفها. حاول مرة أخرى.", "حذف نہیں ہو سکی۔ دوبارہ کوشش کریں۔", "Suppression impossible. Réessayez.", "हटाई नहीं जा सकी। फिर कोशिश करें।"]
 }

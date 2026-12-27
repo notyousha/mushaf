@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { loadLayout, type Layout } from '../../mushaf/data'
+import { dropVoice } from '../myVoice'
+import { HearWord } from '../OwnVoice'
 import { corrected, mistakes, takeBack, TIMES, toMend, usePractice, type Slip } from '../practice'
 import { t } from '../words'
 import { Back, Beta, meta } from './common'
@@ -9,14 +11,29 @@ const locale = () => (document.documentElement.dataset.v2Lang === 'ar' ? 'ar-u-n
 const day = (at: number) => new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
 const when = (x: Slip) => new Date(x.at).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })
 
-/** The ayah with the words slipped on in colour, its text from the app's own layout. A long one shows what stands round them. */
-function Words({ layout, of, page, marked }: { layout: Layout; of: string; page: number; marked: Map<number, 'word' | 'vowel'> }) {
-  const words = layout.pages
+/** The words of an ayah, from the app's own layout. */
+const wordsOf = (layout: Layout, of: string, page: number) =>
+  layout.pages
     .slice(Math.max(0, page - 2), page + 1)
     .flat()
     .flatMap((l) => l.w)
     .filter(([, k]) => k?.startsWith(`${of}:`))
     .map(([text]) => text)
+/** The reader's own voice at these words, where it was kept. */
+const Hear = ({ layout, of, page, words }: { layout: Layout; of: string; page: number; words: number[] }) => {
+  const text = wordsOf(layout, of, page)
+  return (
+    <div className="mk-hears">
+      {words.map((w) => (
+        <HearWord key={w} k={`${of}:${w}`} word={text[w - 1] ?? ''} />
+      ))}
+    </div>
+  )
+}
+
+/** The ayah with the words slipped on in colour, its text from the app's own layout. A long one shows what stands round them. */
+function Words({ layout, of, page, marked }: { layout: Layout; of: string; page: number; marked: Map<number, 'word' | 'vowel'> }) {
+  const words = wordsOf(layout, of, page)
   const at = [...marked.keys()]
   const from = words.length > 16 && at.length ? Math.max(0, Math.min(...at) - 5) : 0
   const to = words.length > 16 ? Math.min(words.length, (at.length ? Math.max(...at) : 12) + 4) : words.length
@@ -75,6 +92,7 @@ export function Mistakes() {
                 <li key={m.ref} className="me-card">
                   <b>{name}</b>
                   {layout && <Words layout={layout} of={m.ref} page={m.page} marked={toMend(m)} />}
+                  {layout && <Hear layout={layout} of={m.ref} page={m.page} words={[...toMend(m).keys()].sort((a, b) => a - b)} />}
                   <span className="mk-count">
                     <i aria-hidden="true">
                       {Array.from({ length: TIMES }, (_, i) => (
@@ -90,7 +108,7 @@ export function Mistakes() {
                     <a className="press" href={`#/2/hifz/${m.page}`}>
                       {t('From memory')}
                     </a>
-                    <button className="press" onClick={() => takeBack(m.ref)} aria-label={`${t('Not a mistake')}: ${name}`}>
+                    <button className="press" onClick={() => (void dropVoice([...toMend(m).keys()].map((w) => `${m.ref}:${w}`)), takeBack(m.ref))} aria-label={`${t('Not a mistake')}: ${name}`}>
                       {t('Not a mistake')}
                     </button>
                   </div>
@@ -115,6 +133,8 @@ export function Mistakes() {
                     </span>
                     {slip && layout && <Words layout={layout} of={m.ref} page={m.page} marked={new Map([...slip.v.map((w) => [w, 'vowel'] as const), ...slip.w.map((w) => [w, 'word'] as const)])} />}
                   </a>
+                  {/* Only the latest saying of a word is kept, so it stands by its latest slip. */}
+                  {slip && layout && <Hear layout={layout} of={m.ref} page={m.page} words={[...slip.w, ...slip.v].filter((w) => !m.slips.some((x) => x.at > slip.at && (x.w.includes(w) || x.v.includes(w))))} />}
                 </li>
               )
             })}

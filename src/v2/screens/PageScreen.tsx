@@ -9,6 +9,7 @@ import { Picker } from '../reader/Picker'
 import { SuraHead } from '../SuraHead'
 import { WordsPage } from '../WordsPage'
 import { OwnVoice } from '../OwnVoice'
+import { dropVoice } from '../myVoice'
 import { useStay } from '../stay'
 import { loadThumbs } from '../thumbs'
 import { cloneElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
@@ -1013,6 +1014,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const undo = (run: string[]) => {
     // A mark made just now takes back only what was made just now, not a slip of another day on the same word.
     voice.excuse(run)
+    void dropVoice(run)
     takeBack(run[0].slice(0, run[0].lastIndexOf(':')), run.map((k) => Number(k.split(':')[2])), pageMarks[run[0]] === 'saved' ? 0 : openedAt.current)
     setUndone((u) => new Set([...u, ...run]))
     // In hifz the words stay in view: they were recited, or the reader has now seen them.
@@ -1334,7 +1336,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
                 </p>
               )}
               {w.kind !== 'away' && (
-                <OwnVoice key={why} clip={clip} playing={player.playing && !!repeat?.stop} onHear={() => hear(`${sa}:${aa}`, [place(run[0]), place(run[run.length - 1])])} onStop={() => player.toggle()} />
+                <OwnVoice key={why} clip={clip} kept={old ? why : undefined} playing={player.playing && !!repeat?.stop} onHear={() => hear(`${sa}:${aa}`, [place(run[0]), place(run[run.length - 1])])} onStop={() => player.toggle()} />
               )}
             </div>
           )
