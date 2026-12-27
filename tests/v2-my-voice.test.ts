@@ -1,3 +1,4 @@
+import { Blob as NodeBlob } from 'node:buffer'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { dropAllVoice, dropVoice, keepVoice, setKeepsVoice, voiceOf } from '../src/v2/myVoice'
 
@@ -16,7 +17,8 @@ beforeEach(() => {
     delete: async () => (held.clear(), true),
   })
 })
-const sound = (s: string) => new Blob([s])
+// Node's own: its Response does not take jsdom's Blob.
+const sound = (s: string) => new NodeBlob([s]) as unknown as Blob
 
 it('gives back the latest saying of a word', async () => {
   await keepVoice('2:1:3', sound('a'))
