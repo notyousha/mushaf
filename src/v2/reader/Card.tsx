@@ -414,10 +414,11 @@ export function Card({
           <Choices label={t('Line spacing')} all={GAPS.map((x) => ({ id: x.id, label: t(x.label) }))} value={reader.gap} set={(gap) => setReader({ gap })} />
         </div>
       )}
+      {/* English and Arabic for now (owner, 26 December); one chosen before that stays in the list of whoever uses it. */}
       {sub === 'meaning' && (
         <div className="rc-page in" key="meaning">
           {head(t('Translation'))}
-          <Choices label={t('Translation')} all={TRANSLATIONS.map((x) => ({ id: x.id, label: x.name }))} value={meaning} set={(id) => setReader({ meaning: id, view: 'translation' })} />
+          <Choices label={t('Translation')} all={TRANSLATIONS.filter((x) => x.lang === 'en' || x.lang === 'ar' || x.id === meaning).map((x) => ({ id: x.id, label: x.name }))} value={meaning} set={(id) => setReader({ meaning: id, view: 'translation' })} />
         </div>
       )}
     </div>
