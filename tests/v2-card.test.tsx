@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest'
 import { Card } from '../src/v2/reader/Card'
 import { scriptNow } from '../src/v2/qf'
 
-it('a script or a translation chosen in the reading card is kept, and its view shows', async () => {
+it('a script or a translation chosen in the reading card is kept', async () => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   const box = document.body.appendChild(document.createElement('div'))
   const no = vi.fn()
@@ -17,13 +17,9 @@ it('a script or a translation chosen in the reading card is kept, and its view s
   const kept = () => Object.values(localStorage).join(' ')
   const tap = (text: string) =>
     act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent!.includes(text) || b.getAttribute('aria-label') === text)!.click())
-  // The row in the second tab, not the tab.
-  await act(async () => [...box.querySelectorAll<HTMLElement>('.rc-pane .rc-row')].find((b) => b.textContent!.startsWith('Translation'))!.click())
   expect(box.textContent).not.toContain('Le Noble Coran')
   await tap('التفسير الميسر')
-  expect(kept()).toContain('"view":"translation"')
   expect(kept()).toContain('"meaning":"ar-muyassar"')
-  await tap('Back')
   await tap('Arabic font')
   await tap('IndoPak')
   expect(scriptNow()).toBe('indopak')

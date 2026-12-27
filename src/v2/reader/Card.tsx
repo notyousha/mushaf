@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useDialogFocus } from '../dialogFocus'
-import { TRANSLATIONS, offered } from '../../mushaf/translations'
+import { offered } from '../../mushaf/translations'
 import { Switch } from '../Switch'
 import { SCRIPTS, setScript, useScript } from '../qf'
 import { GLASSES, setGlassHue, useGlassHue } from '../accent'
-import { EDGED, INKS, MEANING_SIZES, PAPERS, SILKS, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
+import { INKS, MEANING_SIZES, PAPERS, SILKS, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
 import { t } from '../words'
 import { haptic } from '../../native/shell'
 import { Beta } from '../screens/common'
 import { GlassRange } from '../GlassRange'
+import { ListenPill } from '../ListenPill'
 import { Lens, LensOn } from '../Lens'
 import { Icon, RdGlass } from './Bars'
 
-type Sub = 'theme' | 'marks' | 'screen' | 'script' | 'meaning' | 'gap' | 'ink'
+type Sub = 'theme' | 'marks' | 'screen' | 'script' | 'gap' | 'ink'
 const GAPS = [
   { id: 'close', label: 'Close together' },
   { id: 'normal', label: 'Normal' },
@@ -193,6 +194,16 @@ export function Card({
   )
   const textSize = (v: typeof view) => <Size live={view === v} label={t('Text Size')} text={view === 'page' && !at ? t('Printed page') : undefined} at={at} of={steps.length} set={size} />
   const meaningSize = (v: typeof view, label: string) => <Size live={view === v} label={label} at={Math.max(0, MEANING_SIZES.indexOf(reader.meaningSize))} of={MEANING_SIZES.length} set={(n) => setReader({ meaningSize: MEANING_SIZES[n] })} />
+  // Seven rows under three headings, as on the first tab: the three are one height, with nothing left empty.
+  const onScreen = (k: string) => (
+    <>
+      <h3>{t('Screen')}</h3>
+      <div className="rc-list icons">
+        <Row id={`rc-awake-${k}`} icon={Icon.phone} label={t('Keep screen on')} on={reader.awake} set={(awake) => setReader({ awake })} />
+        <Row id={`rc-hide-${k}`} icon={Icon.sliders} label={t('Hide controls while reading')} on={reader.hide} set={(hide) => setReader({ hide })} />
+      </div>
+    </>
+  )
   // All three are laid one over the other, so the card keeps its height and the tabs never move from under the finger.
   const pane = (v: typeof view, body: ReactNode) => (
     <div className="rc-pane" data-on={view === v || undefined}>
@@ -249,11 +260,6 @@ export function Card({
                     onClick={() => setSub('marks')}
                   />
                   <Row id="rc-hifz" icon={Icon.mind} label={t('Memorisation Mode')} on={hifz} set={setHifz} />
-                  {hifz && (
-                    <a className="rc-row press" href="#/2/challenge">
-                      {Icon.score} <span>{t('Exam')}</span> {Icon.on}
-                    </a>
-                  )}
                 </div>
                 <h3>{t('Screen')}</h3>
                 <div className="rc-list icons">
@@ -266,15 +272,14 @@ export function Card({
               'translation',
               <>
                 <h3>{t('Translation source')}</h3>
-                <div className="rc-list icons">
-                  <Go icon={Icon.globe} label={t('Translation')} now={TRANSLATIONS.find((x) => x.id === meaning)?.name} onClick={() => setSub('meaning')} />
-                </div>
+                <Choices label={t('Translation')} all={offered(meaning).map((x) => ({ id: x.id, label: x.name }))} value={meaning} set={(id) => setReader({ meaning: id })} />
                 <h3>{t('Layout')}</h3>
                 <div className="rc-list icons">
                   {textSize('translation')}
                   {meaningSize('translation', t('Translation size'))}
                   <Go icon={Icon.gap} label={t('Line spacing')} now={t(GAPS.find((x) => x.id === reader.gap)!.label)} onClick={() => setSub('gap')} />
                 </div>
+                {onScreen('t')}
               </>,
             )}
             {pane(
@@ -288,8 +293,10 @@ export function Card({
                 </div>
                 <h3>{t('While you recite')}</h3>
                 <div className="rc-list icons">
+                  <Row id="rc-follow-w" icon={Icon.mic} label={t('Follow my recitation')} on={reader.follow} set={(follow) => setReader({ follow })} />
                   <Row id="rc-focus-w" icon={Icon.eye} label={t('Dim all but the line being read')} on={reader.focus} set={(focus) => setReader({ focus })} />
                 </div>
+                {onScreen('w')}
               </>,
             )}
           </div>
@@ -330,14 +337,9 @@ export function Card({
           <Dots label={t('Ink')} all={INKS.map((x) => ({ id: x.id, label: x.label, fill: inkOn(sheet, x.id) }))} value={reader.ink} set={(ink) => setReader({ ink })} />
           <Dots label={t('Reading cursor colour')} all={GLASSES.map((x) => ({ id: x.id, label: x.label, fill: x.dot || 'linear-gradient(135deg, #fff, #c9ccd4)' }))} value={glass} set={setGlassHue} />
           <Dots label={t('Recording button colour')} all={SILKS} value={reader.silk} set={(silk) => setReader({ silk })} />
-          <div className="rc-list">
-            <label className={`rc-row${EDGED.includes(paper) ? '' : ' off'}`}>
-              {t('Page edges')}
-              <select value={reader.edges} disabled={!EDGED.includes(paper)} onChange={(e) => setReader({ edges: e.target.value as typeof reader.edges })}>
-                <option value="tint">{t('Tinted')}</option>
-                <option value="plain">{t('Plain')}</option>
-              </select>
-            </label>
+          {/* The button as it will look, at the height of a speaking voice; only to be seen, so it opens no microphone. */}
+          <div className="rc-try" aria-hidden="true" {...{ inert: '' }}>
+            <ListenPill on onToggle={() => {}} flowRef={(el) => el?.style.setProperty('--lvl', '0.7')} />
           </div>
         </div>
       )}
@@ -412,12 +414,6 @@ export function Card({
         <div className="rc-page in" key="gap">
           {head(t('Line spacing'))}
           <Choices label={t('Line spacing')} all={GAPS.map((x) => ({ id: x.id, label: t(x.label) }))} value={reader.gap} set={(gap) => setReader({ gap })} />
-        </div>
-      )}
-      {sub === 'meaning' && (
-        <div className="rc-page in" key="meaning">
-          {head(t('Translation'))}
-          <Choices label={t('Translation')} all={offered(meaning).map((x) => ({ id: x.id, label: x.name }))} value={meaning} set={(id) => setReader({ meaning: id, view: 'translation' })} />
         </div>
       )}
     </div>

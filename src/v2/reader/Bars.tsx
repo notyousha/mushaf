@@ -27,12 +27,6 @@ export const Icon = {
       <path d="M11 18h2" />
     </svg>
   ),
-  globe: (
-    <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
-      <circle cx="12" cy="12" r="8.500" />
-      <path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17" />
-    </svg>
-  ),
   gap: (
     <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
       <path d="M12 4v16M8.500 7.500 12 4l3.500 3.500M8.500 16.500 12 20l3.500-3.500" />
