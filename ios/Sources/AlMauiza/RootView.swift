@@ -121,6 +121,12 @@ private struct Tabs: UIViewControllerRepresentable {
         private var link: CADisplayLink?
         private var until: CFTimeInterval = 0
         private weak var tabs: UITabBarController?
+        /// Whether the tabs last stood as one button, and whether they are between that and the full bar now.
+        private var wasSmall = false, turning = false
+        /// Which of the two they are on their way to.
+        private var toSmall = false
+        /// Where the page stood last, and where it last changed its way.
+        private var pageAt: CGFloat = 0, pageFrom: CGFloat = 0
 
         init(_ model: WebModel) {
             self.model = model
@@ -134,11 +140,23 @@ private struct Tabs: UIViewControllerRepresentable {
         #endif
 
         private func watch() {
+            heed()
             guard model.now != nil, !model.chromeHidden, !model.covered else { return }
             until = CACurrentMediaTime() + 0.8
             guard link == nil else { return }
             link = CADisplayLink(target: self, selector: #selector(look))
             link?.add(to: .main, forMode: .common)
+        }
+
+        /// Turned back before the tabs had come to rest, they never stand still between: only the finger's way tells where they are
+        /// going then. The second time down the bar waited for them again (owner, 26 December).
+        private func heed() {
+            let page = model.webView.scrollView
+            // The spring at either end of the page is no way.
+            let at = max(0, min(page.contentOffset.y, page.contentSize.height - page.bounds.height))
+            if (at - pageAt) * (pageAt - pageFrom) < 0 { pageFrom = pageAt }
+            pageAt = at
+            if turning, abs(at - pageFrom) > 12 { toSmall = at > pageFrom }
         }
 
         @objc private func look() {
@@ -166,7 +184,7 @@ private struct Tabs: UIViewControllerRepresentable {
                     self?.show(in: tabs)
                 }
             }
-            guard !small, CACurrentMediaTime() > until else { return }
+            guard !small, !turning, CACurrentMediaTime() > until else { return }
             link?.invalidate()
             link = nil
         }
@@ -292,15 +310,18 @@ private struct Tabs: UIViewControllerRepresentable {
         /// Where the bar's glass stands in the window: the bar itself is as wide as the screen.
         private func pill(_ bar: UITabBar) -> CGRect? {
             guard bar.window != nil else { return nil }
-            // While it draws in or out the full bar and the one button both stand here, each followed by a picture of itself: the one
-            // whose picture is going is going too. Waiting until it was gone, what is playing came down most of a second late.
-            let all = bar.subviews, isPicture = { (v: UIView) in "\(type(of: v))".contains("Reparenting") }
-            let glass = all.indices.filter { n in
-                let v = all[n], next = n + 1 < all.count ? all[n + 1] : nil
-                return !v.isHidden && !isPicture(v) && v.frame.height > 40 && v.frame.width > 40 && v.frame.width < bar.bounds.width - 8
-                    && !(next.map { isPicture($0) && $0.alpha < 0.5 } ?? false)
-            }.map { all[$0] }.max { $0.frame.width < $1.frame.width }
-            let at = glass?.frame ?? CGRect(x: 21, y: 0, width: bar.bounds.width - 42, height: 62)
+            // While it draws in or out the full bar and the one button both stand here, most of a second. It is on its way to the one
+            // it was not at last, or where the finger has since turned it (heed), and what is playing goes there from the first frame.
+            let glass = bar.subviews.filter {
+                !$0.isHidden && !"\(type(of: $0))".contains("Reparenting") && $0.frame.height > 40 && $0.frame.width > 40 && $0.frame.width < bar.bounds.width - 8
+            }
+            let one = glass.first { $0.frame.width < 120 }, full = glass.first { $0.frame.width >= 120 }
+            let both = one != nil && full != nil
+            if both, !turning { toSmall = !wasSmall }
+            turning = both
+            if !both, !glass.isEmpty { wasSmall = one != nil }
+            let shown = both ? (toSmall ? one : full) : full ?? one
+            let at = shown?.frame ?? CGRect(x: 21, y: 0, width: bar.bounds.width - 42, height: 62)
             return bar.convert(at, to: nil)
         }
     }

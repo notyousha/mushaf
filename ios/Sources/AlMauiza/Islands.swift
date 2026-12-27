@@ -121,7 +121,7 @@ final class IslandLayer {
             g.center = CGPoint(x: at.midX, y: at.midY)
         }
         guard gliding, !still else { return move() }
-        UIView.animate(springDuration: 0.35, bounce: 0, options: .allowUserInteraction) {
+        UIView.animate(springDuration: 0.25, bounce: 0, options: .allowUserInteraction) {
             move()
             g.layoutIfNeeded()
         }
