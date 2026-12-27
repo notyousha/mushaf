@@ -5,6 +5,9 @@
 
 ## 25 Dec, night: the iPhone Duo, on its own simulator
 
+- **27 Dec, two reports from the owner's iPhone (branch `reader-fixes`):**
+  - A page stuck part of the way (again): the trigger is still not found; 40 of 40 swipes rest right in the old app too, also with the page swapped under the finger. With the finger's end hidden from the page (`testTurns`, last three) the old app stays 69 to 84 px off for good; now a page with no finger moving it for 3 s goes back by itself (filmed). Also: only the touched page's own fingers count, and a new first finger settles an old swipe.
+  - Reciter on a mistake's card read on: `src/v2/replay.ts` waits until the recording is at the words before its end can count, and stops when the page is left. Not reproduced: the old app stops rightly in Chrome. Finger test `taps.yml -f hear=true` (add `-f site=<full sha>` for older pages).
 - **Open and on its side it shows two pages**, the spine on the fold; open and upright, or closed, one page. Seen in pictures (runs 51852427145 and 51860699758), closed and opened and closed again. Not on a real Duo.
 - **Turning:** `App.swift` (`Turning`) lets only an iPad and the Duo's inner display turn; every other iPhone stays upright (iPhone 18 Pro seen). `Info.plist` still says upright alone.
 - **iOS 27 SDK:** `ios.yml` builds with Xcode 27 on the `xcode-27` runner; install `AlMauiza-ipa-xcode-27`. With that SDK the app fills the Duo's screens and Apple's tab bar goes to the side, so the web page now keeps off the clock and the bar (`env(safe-area-inset-right)`, 84 px). The Xcode 26 builds are spares.
