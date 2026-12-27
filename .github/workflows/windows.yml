@@ -1,0 +1,31 @@
+name: Windows crash
+# The mushaf's colour fonts ended the page in Chrome on Windows (src/v2/qfWindows.ts). Thirty pages, on this build and,
+# until it carries the fix, on the published preview, which shows that the check can still see the fault.
+on:
+  workflow_dispatch:
+  push:
+    branches: [rebuild, tester-fixes]
+    paths: ['src/v2/qf.ts', 'src/v2/qfWindows.ts', 'scripts/windows-crash.mjs', '.github/workflows/windows.yml']
+permissions: { contents: read }
+jobs:
+  pages:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { which: [this build, preview] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - if: matrix.which == 'this build'
+        shell: bash
+        env: { BASE_PATH: /mushaf-preview/, VITE_STORAGE_NS: mushaf-preview, MSYS_NO_PATHCONV: '1' }
+        run: |
+          npm ci --silent && npx vite build --logLevel error
+          mkdir site && cp -R dist site/mushaf-preview
+          (cd site && python -m http.server 4173 >/dev/null 2>&1 &) ; sleep 3
+          node scripts/windows-crash.mjs http://localhost:4173/mushaf-preview/ 9341 alive
+      - if: matrix.which == 'preview'
+        continue-on-error: true
+        run: node scripts/windows-crash.mjs https://notyousha.github.io/mushaf-preview/ 9341 crash
