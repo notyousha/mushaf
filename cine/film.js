@@ -65,7 +65,7 @@ const word = (lines, w, h, res = 260) => { const c = document.createElement('can
 const cut = (v, a, b) => v.split(' ').slice(a, b).join(' ')
 // the ayah as the app's player shows it, under the artwork; times are the film's: a phrase comes with its first word
 const AY = [[.5, 3.6, 'a', 0, 5], [3.6, 7.6, 'a', 0, 5], [5.54, 13.4, 'a', 5, 99], [15.2, 24.9, 'b', 0, 6], [25.55, 35.2, 'b', 7, 99]]
-const stage = [['a', 5, 99, 10, 13.25], ['b', 0, 6, 22.6, 25.45], ['b', 7, 99, 25.5, 26.6], ['c', 0, 99, 40.95, 48.15]].map(([v, a, b, t0, t1]) => { const m = word([[cut(verses[v], a, b), '$ Amq', .3, .5, '#f3eee6']], 3.9, .9); m.position.set(0, v === 'c' ? 1.7 : -.55, .03); m.renderOrder = v === 'c' ? 10 : 8; phone.add(m); return { m, t0, t1 } })
+const stage = [['a', 5, 99, 10, 13.25], ['b', 0, 6, 22.6, 25.45], ['b', 7, 99, 25.5, 26.6], ['c', 0, 99, 40.95, 48.15]].map(([v, a, b, t0, t1]) => { const m = word([[cut(verses[v], a, b), '$ Amq', .3, .5, '#f3eee6']], 3.9, .9); m.position.set(0, v === 'c' ? 1.7 : -.55, .03); m.renderOrder = v === 'c' ? 10 : 8; if (v === 'c') m.scale.setScalar(1.75); phone.add(m); return { m, t0, t1 } })
 // ------------------------------------------------------------------ glass: a lens over what is behind it
 const glassV = 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}'
 const glassF = `varying vec2 p;uniform sampler2D uS;uniform mat4 uM;uniform vec2 uH;uniform float uR,uA,uB,uPw,uF;uniform vec4 uT;uniform vec3 uG;
@@ -168,8 +168,8 @@ function screenAt(t) { // the two pictures on the phone, and how far from one to
   if (t < 41.7) return ['m1', 'm1', 0]; if (t < 43.3) return ['m1', 'm2', on(t, 41.75, 41.95)]; if (t < 48.3) return ['m2', 'm3', on(t, 43.35, 43.55)]; if (t < 50.1) return ['m3', 'hifz', on(t, 48.3, 48.65)]
   if (t < 50.5) return ['hifz', 'r17', on(t, 50.1, 50.45)]; return rec(6 + (t - 50.5) * 5.4)
 }
-const veil = new T.Mesh(flat(4.38, 7.1, .05), basic({ color: 0x000000 })); veil.position.set(0, -.18, .022); veil.renderOrder = 9; phone.add(veil)
-const pop = new T.Mesh(flat(4.1, 2.31, .3), basic({ map: TX.m1 })), pop2 = new T.Mesh(pop.geometry, basic({ map: TX.m2 })), popG = new T.Group(); popG.add(pop, pop2); pop2.position.z = .01; pop.renderOrder = 11; pop2.renderOrder = 12; popG.position.z = .05; phone.add(popG)
+const veil = new T.Mesh(flat(4.38, 7.24, .05), basic({ color: 0x000000 })); veil.position.set(0, -.11, .022); veil.renderOrder = 9; phone.add(veil)
+const pop = new T.Mesh(flat(4.1, 2.2, .3).translate(0, -.055, 0), basic({ map: TX.m1 })), pop2 = new T.Mesh(pop.geometry, basic({ map: TX.m2 })), popG = new T.Group(); popG.add(pop, pop2); pop2.position.z = .01; pop.renderOrder = 11; pop2.renderOrder = 12; popG.position.z = .05; phone.add(popG)
 { const g = pop.geometry, p = g.attributes.position; for (let i = 0; i < p.count; i++) g.attributes.uv.setXY(i, (p.getX(i) + 2.2) / 4.4, (p.getY(i) + CY + 4.78) / 9.56) }
 function seek(t) {
   const S = sndAt(t), c = CAM(t), d = Math.exp(c[2]), yw = c[3] * Math.PI / 180, pi = c[4] * Math.PI / 180
