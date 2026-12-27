@@ -238,7 +238,7 @@ final class Taps: XCTestCase {
         ;localStorage.setItem('mushaf-preview:v2-mistakes','{"18:70":{"page":301,"slips":[{"at":1766800000000,"w":[3],"v":[]}],"right":[],"fixed":[]}}');
         (()=>{const all=new Set(),log=[],P=HTMLMediaElement.prototype,play=P.play;let p,n=0;window.__all=all;
         P.play=function(){if(!all.has(this)){all.add(this);for(const k of ['seeking','seeked','playing','pause','emptied','loadedmetadata'])this.addEventListener(k,()=>this.duration>60&&log.push(k+' '+this.currentTime.toFixed(1)))}log.push('play()');const r=play.call(this);r.then(()=>log.push('began '+this.currentTime.toFixed(1)),()=>log.push('refused'));return r};
-        addEventListener('touchend',()=>{if(document.querySelector('.pg-why-play')&&++n===3)for(const a of all)if(a.duration>60&&a.paused)a.currentTime=Math.min(a.duration-60,a.currentTime+300)},true);
+        addEventListener('touchstart',()=>{if(document.querySelector('.pg-why-play')&&++n===3)for(const a of all)if(a.duration>60&&a.paused)a.currentTime=Math.min(a.duration-60,a.currentTime+300)},true);
         let ticks=0;setInterval(()=>{const w=document.querySelector('.qf:not(.pg-side) [data-k="18:70:3"]');if(!w)return;
         if(++ticks===200&&!all.size&&!document.querySelector('.pg-why'))w.click();
         if(!p){p=document.body.appendChild(document.createElement('p'));p.style.cssText='position:fixed;top:6%;left:0;width:100%;z-index:9999;font:9px sans-serif;color:red;pointer-events:none'}
