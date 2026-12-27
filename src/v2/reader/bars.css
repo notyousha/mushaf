@@ -535,6 +535,15 @@ html:has(.sh-main .rd-page.rd-print) body {
   scale: 1.03;
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--paper-ink) 34%, transparent), 0 10px 26px rgba(0, 0, 0, 0.16);
 }
+/* The picture is of the whole leaf, its margins too. */
+.rd-thumb {
+  display: block;
+  width: 94px;
+  height: 142px;
+  margin: -8px -6px;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
 .rd .rd-leaf .qf {
   --qf-h: 126px;
   pointer-events: none;
@@ -1147,6 +1156,11 @@ a.rc-row {
   }
   .rd .rd-leaf .qf {
     --qf-h: 64px;
+  }
+  .rd-thumb {
+    width: 52px;
+    height: 78px;
+    margin: -8px auto;
   }
   .rd-row-pages {
     flex: none;

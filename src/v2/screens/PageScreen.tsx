@@ -8,6 +8,7 @@ import { Card } from '../reader/Card'
 import { Picker } from '../reader/Picker'
 import { SuraHead } from '../SuraHead'
 import { WordsPage } from '../WordsPage'
+import { loadThumbs } from '../thumbs'
 import { cloneElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey, lsPut } from '../../storage/ns'
 import { tintEdge, useTheme } from '../theme'
@@ -571,6 +572,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     turning.current = ''
     setBring((n) => n + 1)
   }
+  // The row of pages is ready before it is opened.
+  useEffect(() => void loadThumbs(), [])
   // Another view opens at the recitation, wherever the reader had browsed to in the last one.
   const viewed = useRef(reader.view)
   useEffect(() => {

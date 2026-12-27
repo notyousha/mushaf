@@ -1,0 +1,26 @@
+name: Page thumbs
+
+# Small pictures of the 604 pages (scripts/page-thumbs.mjs), for public/page-thumbs.bin. Committed by hand once looked at.
+on:
+  workflow_dispatch:
+  push:
+    branches: [settings]
+    paths: ['.github/workflows/page-thumbs.yml', 'scripts/page-thumbs.*']
+
+permissions: { contents: read }
+
+jobs:
+  draw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - run: pip install --break-system-packages pillow
+      - run: ln -s /tmp/pw/node_modules node_modules && node scripts/page-thumbs.mjs
+      - run: python3 scripts/page-thumbs.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: page-thumbs, path: "public/page-thumbs.bin\nthumbs/sheet.png\nthumbs/look.json" }

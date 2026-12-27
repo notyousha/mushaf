@@ -1,0 +1,56 @@
+/**
+ * Small pictures of the 604 pages for the row of pages (src/v2/thumbs.ts): the app's own drawing of each, photographed in
+ * that very row on the live preview. scripts/page-thumbs.py packs them in public/page-thumbs.bin.
+ */
+import { chromium } from 'playwright'
+import { mkdirSync, writeFileSync } from 'node:fs'
+
+const HANDS = 6
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+mkdirSync('thumbs', { recursive: true })
+const browser = await chromium.launch()
+const missed = []
+let look = null
+async function hand(from, to) {
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light', serviceWorkers: 'block' })
+  const page = await ctx.newPage()
+  await page.goto('https://notyousha.github.io/mushaf-preview/#/2')
+  await page.evaluate(() => ['v2-welcome', 'v2-hifz-beta-seen'].forEach((k) => localStorage.setItem('mushaf-preview:' + k, '1')))
+  await page.goto('https://notyousha.github.io/mushaf-preview/#/2/mushaf/50')
+  await page.reload()
+  await page.locator('.rd-where').click({ timeout: 40000 })
+  await page.locator('.rd-by button').nth(2).click()
+  await page.addStyleTag({ content: '.rd-leaf{scale:1!important;box-shadow:none!important;border-radius:0!important;background:#fff!important}.rd-row-pages button{opacity:1!important;transition:none!important}.rd-row-pages{scroll-snap-type:none!important;scroll-behavior:auto!important;mask:none!important;-webkit-mask:none!important}' })
+  await wait(1000)
+  for (let n = from; n <= to; n += 7) {
+    const mid = Math.min(604, n + 3)
+    await page.locator('.rd-row-pages').evaluate((el, i) => (el.scrollLeft = -i * 106), mid - 1)
+    const all = Array.from({ length: 7 }, (_, i) => n + i).filter((x) => x <= to)
+    // Drawn: its words in it, sized, and every letter of its font there.
+    const there = await page
+      .waitForFunction((ns) => ns.every((x) => document.querySelectorAll('.rd-row-pages > button')[x - 1]?.querySelector('.qf[data-n]:not(.qf-loading):not(.qf-measure)')) && document.fonts.status === 'loaded', all, { timeout: 45000 })
+      .then(() => true, () => false)
+    await wait(350)
+    for (const x of all) {
+      const at = await page.locator('.rd-row-pages > button').nth(x - 1).evaluate((b) => {
+        const leaf = b.querySelector('.rd-leaf')
+        const r = leaf.getBoundingClientRect()
+        const qf = leaf.querySelector('.qf')
+        return { x: r.x, y: r.y, width: r.width, height: r.height, n: Number(qf?.dataset.n), ink: qf && getComputedStyle(qf).color }
+      })
+      if (!there || at.n !== x) {
+        missed.push(x)
+        continue
+      }
+      look ??= at
+      await page.screenshot({ path: `thumbs/${x}.png`, clip: { x: Math.round(at.x), y: Math.round(at.y), width: 94, height: 142 } })
+    }
+  }
+  await ctx.close()
+}
+const each = Math.ceil(604 / HANDS / 7) * 7
+await Promise.all(Array.from({ length: HANDS }, (_, i) => hand(1 + i * each, Math.min(604, (i + 1) * each))))
+await browser.close()
+writeFileSync('thumbs/look.json', JSON.stringify(look))
+console.log('THUMBS', 604 - missed.length, 'of 604', look, 'missed', missed.join())
+process.exit(missed.length ? 1 : 0)

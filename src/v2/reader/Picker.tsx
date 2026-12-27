@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { haptic } from '../../native/shell'
 import { juz, juzOfPage, surahOfPage, surahPage } from '../../mushaf/divisions'
 import { Lens, LensOn } from '../Lens'
+import { thumbOf, useThumbs } from '../thumbs'
 import { QfPage } from '../QfPage'
 import { meta } from '../screens/common'
 import { t } from '../words'
@@ -31,6 +32,7 @@ export function Picker({ page, ink, bg, dim, marked, closing, onMark, onList, on
   const [rest, setRest] = useState(here)
   const resting = useRef(0)
   const row = useRef<HTMLDivElement>(null)
+  const thumbs = useThumbs()
   const frame = useRef(0)
   /** The one last felt under the thumb. */
   const seen = useRef(here)
@@ -100,7 +102,7 @@ export function Picker({ page, ink, bg, dim, marked, closing, onMark, onList, on
         }}
       >
         {stops.map((x, i) => (
-          <Leap key={`${by}-${i}`} x={x} on={i === at} here={i === here} drawn={Math.abs(i - rest) <= 3} go={go} ink={ink} bg={bg} dim={dim} />
+          <Leap key={`${by}-${i}`} x={x} on={i === at} here={i === here} drawn={thumbs ? Math.abs(i - at) <= 14 : Math.abs(i - rest) <= 3} thumbs={thumbs} go={go} ink={ink} bg={bg} dim={dim} />
         ))}
       </div>
       <RdGlass className="rd-by">
@@ -121,11 +123,16 @@ export function Picker({ page, ink, bg, dim, marked, closing, onMark, onList, on
 const STEP = 106
 
 /** One place in the row. Sliding past it changes only the two whose turn it is, not all hundred and fourteen. */
-const Leap = memo(function Leap({ x, on, here, drawn, go, ink, bg, dim }: { x: Stop; on: boolean; here: boolean; drawn: boolean; go: (page: number) => void; ink: string; bg: string; dim: boolean }) {
+const Leap = memo(function Leap({ x, on, here, drawn, thumbs, go, ink, bg, dim }: { x: Stop; on: boolean; here: boolean; drawn: boolean; thumbs: boolean; go: (page: number) => void; ink: string; bg: string; dim: boolean }) {
   return (
     <button className={on ? 'on' : ''} onClick={() => go(x.page)} aria-label={`${x.label}, ${t('Page {n}', { n: x.page })}`} aria-current={here ? 'page' : undefined}>
       <span className="rd-leaf" aria-hidden="true">
-        {drawn && <Leaf n={x.page} wait={on ? 60 : 260} ink={ink} bg={bg} dim={dim} />}
+        {drawn &&
+          (thumbs ? (
+            <i className="rd-thumb" style={{ backgroundColor: ink, WebkitMaskImage: `url(${thumbOf(x.page)})`, maskImage: `url(${thumbOf(x.page)})` }} />
+          ) : (
+            <Leaf n={x.page} wait={on ? 60 : 260} ink={ink} bg={bg} dim={dim} />
+          ))}
       </span>
       <b dir="auto">{x.label}</b>
       <small dir="auto">{x.note}</small>
@@ -133,7 +140,7 @@ const Leap = memo(function Leap({ x, on, here, drawn, go, ink, bg, dim }: { x: S
   )
 })
 
-/** A page drawn small, once the row has rested on it a moment: a flick through sixty does not fetch sixty. */
+/** Until the pictures are there: a page drawn small, once the row has rested on it a moment: a flick through sixty does not fetch sixty. */
 function Leaf({ n, wait, ink, bg, dim }: { n: number; wait: number; ink: string; bg: string; dim: boolean }) {
   const [ready, setReady] = useState(false)
   useEffect(() => {
