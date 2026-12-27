@@ -14,14 +14,14 @@ def hit(d, parts, seed=0, nl=0, lo=800, hi=5000):
 def swell(d, lo, hi, peak=.5, seed=0): t = np.linspace(0, 1, int(d*SR)); return noise(d, lo, hi, seed)*np.where(t < peak, (t/peak)**1.8, ((1-t)/(1-peak))**1.6)
 glass = lambda f, d=1.6: hit(d, [(f, 1, d*.28), (f*2.76, .32, d*.14), (f*5.4, .10, d*.07)])
 tap = lambda s: hit(.14, [(1500, .5, .014), (2700, .25, .009), (380, .7, .024)], s, .7)
+# No bells anywhere near the Quran or the reciting button: only air and soft taps (owner, 27 Dec).
 # Makkah to Madinah, in the breath between the two sheikhs
-put(13.42, swell(1.0, 350, 2600, .55, 1), -25); put(14.02, glass(1318.5, 1.1), -24, .25)
+put(13.42, swell(1.0, 350, 2600, .55, 1), -25)
 # the microphone settles into the button
-put(35.15, swell(1.5, 500, 4200, .6, 3), -24); put(35.35, glass(880, 1.4), -25, -.1); put(36.88, tap(4), -15); put(36.9, glass(1174.7, 1.3), -20)
-for i, a in enumerate(np.linspace(37.3, 39.5, 11)): put(a, glass((1567.98, 1760, 1975.5)[i % 3], .35), -33, (-1)**i*.25)
-put(39.7, swell(.6, 300, 2200, .5, 5), -27); put(40.25, hit(.7, [(392, 1, .16), (466.2, .6, .13)], 6), -20); put(41.75, tap(7), -17); put(42.0, swell(1.3, 160, 900, .45, 8), -33); put(43.33, tap(9), -18)
-put(48.85, swell(.6, 500, 3000, .4, 10), -25); put(50.1, swell(1.0, 250, 2400, .6, 11), -22); put(51.42, tap(12), -12); put(51.46, glass(1046.5, 1.6), -17); put(51.6, glass(1568, 1.4), -22, .2)
-put(53.0, swell(1.2, 220, 1800, .6, 13), -21); put(54.7, swell(1.1, 180, 1200, .7, 14), -24); put(55.75, hit(.4, [(210, 1, .07), (480, .5, .04), (1250, .25, .02)], 15, .5, 300, 2500), -13); put(55.8, glass(784, 1.6), -22)
+put(35.15, swell(1.5, 500, 4200, .6, 3), -24); put(36.88, tap(4), -15)
+put(39.7, swell(.6, 300, 2200, .5, 5), -27); put(41.75, tap(7), -17); put(42.0, swell(1.3, 160, 900, .45, 8), -33); put(43.33, tap(9), -18)
+put(48.85, swell(.6, 500, 3000, .4, 10), -25); put(50.1, swell(1.0, 250, 2400, .6, 11), -22); put(51.42, tap(12), -12)
+put(53.0, swell(1.2, 220, 1800, .6, 13), -21); put(54.7, swell(1.1, 180, 1200, .7, 14), -24); put(55.75, hit(.4, [(210, 1, .07), (480, .5, .04), (1250, .25, .02)], 15, .5, 300, 2500), -13)
 # gold and emerald come together, then the glass logo's own sound
 put(57.9, swell(3.1, 180, 3800, .88, 16), -17); [put(58.3+i*.28, glass(f, 1.3), -27+i*.6, (-1)**i*.5) for i, f in enumerate((523.25, 659.26, 783.99, 1046.5, 1318.5, 1568, 1975.5, 2093))]
 _, g = wavfile.read('out/glass-end.wav'); g = g.astype(np.float64)/32768 if g.dtype == np.int16 else g.astype(np.float64); g = g if g.ndim == 2 else np.stack([g, g], 1); i = int(F0*SR); j = min(N, i+len(g)); fx[i:j] += g[:j-i]*db(-3)

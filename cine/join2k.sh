@@ -1,5 +1,5 @@
 # bash cine/join4k.sh tail N | film : lays the glass logo's film into part N (lighter of the two wins), or joins the parts without re-encoding and adds the sound
-cd ~/mauiza-ig; FF="C:/Users/yoush/AppData/Local/Programs/Python/Python312/Lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v7.1.exe"; D=s/cine/f2; F0=3654
+cd ~/mauiza-ig; FF="C:/Users/yoush/AppData/Local/Programs/Python/Python312/Lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v7.1.exe"; D=s/cine/f3; F0=3654
 if [ "$1" = tail ]; then K=$2; P=$(printf %05d $K)
   if [ $K -lt $F0 ]; then IN="-framerate 60 -start_number 0 -i s/film/%04d.png"; PAD="tpad=start=$((F0-K)):start_mode=add:color=black:stop_mode=clone:stop=400"; else S=$((K-F0)); [ $S -gt 246 ] && S=246; IN="-framerate 60 -start_number $S -i s/film/%04d.png"; PAD="tpad=stop_mode=clone:stop=400"; fi
   "$FF" -v error -y -threads 2 -i $D/$P.mp4 $IN -filter_complex "[0]scale=in_color_matrix=bt709:in_range=tv,format=gbrp[a];[1]scale=1440:2560:flags=lanczos,format=gbrp,$PAD[b];[a][b]blend=all_mode=lighten:shortest=1,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -frames:v 180 -r 60 -c:v libx264 -preset medium -threads 3 -crf 11 -profile:v high -g 60 -bf 2 -color_primaries bt709 -color_trc bt709 -colorspace bt709 $D/$P-g.mp4 && ls -la $D/$P-g.mp4
