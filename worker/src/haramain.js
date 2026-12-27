@@ -60,10 +60,11 @@ export function clean(body) {
   for (const v of Array.isArray(body?.videos) ? body.videos : []) video(v)
   const PR = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
   // Since late December 2026 the site calls it `plan`, and keeps Friday's imam in an entry of its own (k: 'friday').
+  // Since 26 December it names the day's muadhins there too (k: 'muadhins'): anything not said to be imams is left out.
   const plan = [body?.weeks, body?.plan].find((x) => Array.isArray(x) && x.length) ?? []
   const fridays = plan.filter((w) => w?.k === 'friday')
   const weeks = plan
-    .filter((w) => w && w.k !== 'friday' && CITY[w.c] && DATE.test(w.from ?? '') && DATE.test(w.to ?? ''))
+    .filter((w) => w && (w.k ?? 'imams') === 'imams' && CITY[w.c] && DATE.test(w.from ?? '') && DATE.test(w.to ?? ''))
     .map((w) => ({ c: w.c, from: w.from, to: w.to, at: String(w.at ?? ''), ...Object.fromEntries(PR.map((p) => [p, slugs(w[p]).slice(0, 2)])) }))
   for (const w of weeks) {
     const f = fridays.find((x) => x.c === w.c && w.from <= x.from && x.from <= w.to)

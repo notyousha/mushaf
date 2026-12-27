@@ -16,6 +16,13 @@ describe('the imams of the week', () => {
     expect(weeks).toHaveLength(1)
     expect(weeks[0].jumuah).toEqual(['khayyat-usama'])
   })
+  // Since 26 December 2026 the plan also names the muadhins, a day at a time and published later than the week.
+  it('are not taken for the muadhins of the day', () => {
+    const calls = { k: 'muadhins', c: 'mk', from: '2026-12-24', to: '2026-12-24', at: '2026-12-26T21:24:35.626Z', fajr: ['imad-baqri'], dhuhr: [], asr: ['ahmad-nahhas'], maghrib: ['muhammad-al-amri'], isha: ['ahmad-nahhas'] }
+    const both = clean({ recs: [], plan: [calls, ...plan] }).weeks as unknown as Week[]
+    expect(both).toEqual(weeks)
+    expect(scheduled(weekFor(both, 'mk', '2026-12-24'), 'fajr')).toBe('juhany')
+  })
   it('are still read from the older shape', () => {
     expect(clean({ recs: [], weeks: [plan[1]] }).weeks).toHaveLength(1)
   })
