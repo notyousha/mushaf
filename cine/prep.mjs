@@ -4,9 +4,9 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 mkdirSync('shots', { recursive: true })
 const which = process.argv[2], NS = 'mushaf-preview:', wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', ...(which === 'recite' ? [`--use-file-for-fake-audio-capture=${process.cwd()}/voice.wav`] : [])] })
-const c = await b.newContext({ viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', permissions: ['microphone'] })
+const c = await b.newContext({ viewport: which === 'duo' ? { width: 951, height: 669 } : { width: 440, height: 956 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', permissions: ['microphone'] })
 const p = await c.newPage(), shot = (n, o = {}) => p.screenshot({ path: `shots/${n}.png`, timeout: 90000, ...o }).then(() => console.log('ok', n)).catch((e) => console.log(n, String(e).slice(0, 200)))
-await (await c.newCDPSession(p)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, topMax: 62, bottom: 34, bottomMax: 34 } }).catch(() => console.log('no insets'))
+await (await c.newCDPSession(p)).send('Emulation.setSafeAreaInsetsOverride', { insets: which === 'duo' ? { top: 20, topMax: 20, bottom: 20, bottomMax: 20 } : { top: 62, topMax: 62, bottom: 34, bottomMax: 34 } }).catch(() => console.log('no insets'))
 const go = async (h, ms) => { await p.evaluate((x) => (location.hash = x), h); await wait(ms) }
 await p.goto('https://notyousha.github.io/mushaf-preview/')
 await p.evaluate((NS) => { for (const [k, v] of [['v2-lang', 'en'], ['v2-welcome', '1'], ['v2-hifz-beta-seen', '1'], ['v2-paper', 'black'], ['v2-glass-hue', 'blue'], ['v2-reader', JSON.stringify({ match: true })]]) localStorage.setItem(NS + k, v) }, NS)
@@ -32,5 +32,24 @@ if (which === 'recite') {
   await shot('r-before'); await p.locator('.rd-recite').click(); const t0 = Date.now()
   await p.locator('.pg-page .bubble:not(.gone)').first().waitFor({ state: 'attached', timeout: 90000 }).catch((e) => console.log(String(e).slice(0, 200)))
   for (let i = 0; i < 40; i++) { await shot('r' + String(i).padStart(2, '0')); console.log(Date.now() - t0); await wait(150) }
+}
+// The iPhone Duo, open on its side: two pages; then closed, one page on the outer display.
+if (which === 'duo') {
+  for (const n of [2, 50, 604]) { await go(`#/2/mushaf/${n}`, 9000); await shot('duo-open-' + n) }
+  await p.setViewportSize({ width: 466, height: 678 }); await wait(1500); await go('#/2/mushaf/50', 6000); await shot('duo-shut-50'); await go('#/2', 6000); await shot('duo-shut-home')
+}
+// A mistake's card with both sounds: the reader's own, kept on the device (here a stand-in tone), and a reciter's.
+if (which === 'mistake') {
+  const now = Date.now()
+  await p.evaluate(async ([NS, k, now]) => {
+    localStorage.setItem(NS + 'v2-mistakes', k)
+    const n = 16000 * 6, b = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)))
+    w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 16000, true); b.setUint32(28, 32000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true)
+    for (const c of ['mushaf-preview', 'mushaf-preview:', NS]) for (const s of ['-my-voice']) await (await caches.open(c + s)).put('https://my-voice.invalid/113:3:5', new Response(new Blob([b.buffer], { type: 'audio/wav' })))
+  }, [NS, JSON.stringify({ '113:3': { page: 604, slips: [{ at: now - 1728e5, w: [5], v: [] }], right: [now - 864e5], fixed: [] } }), now])
+  await p.reload(); await wait(2500); await go('#/2/recite/604', 8000); await shot('m0')
+  await p.locator('.rp-saved').first().click(); await wait(1200); await shot('m1'); console.log(await p.locator('.pg-why').innerText())
+  const own = p.locator('.pg-why-play button', { hasText: 'Your recitation' }); if (await own.count()) { await own.click(); await wait(500); await shot('m2') } else console.log('no own voice', await p.evaluate(async () => (await caches.keys()).join()))
+  await p.locator('.pg-why-play button', { hasText: 'Reciter' }).click(); for (let i = 0; i < 6; i++) { await wait(500); await shot('m3' + i) }
 }
 await b.close()
