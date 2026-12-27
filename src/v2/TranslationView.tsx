@@ -3,6 +3,7 @@ import { hizbOfPage, juzOfPage } from '../mushaf/divisions'
 import type { Layout } from '../mushaf/data'
 import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
 import { bringTo, heardBy, movedAt } from './Cursor'
+import { stay } from './stay'
 import { Verses, versesOf } from './Verses'
 import { t } from './words'
 
@@ -106,6 +107,8 @@ export const TranslationView = memo(function TranslationView({
     const o = new ResizeObserver(() => {
       if (hand.current || !mine.current) return
       const b = box()
+      // Come from another view: at the ayah the reader was on there (stay.ts).
+      if (stay(b)) return
       const word = following.current && root.current?.querySelector<HTMLElement>(`[data-k="${following.current}"]`)
       if (word) {
         const [r, o] = [word.getBoundingClientRect(), b.getBoundingClientRect()]

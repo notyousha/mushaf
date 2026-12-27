@@ -127,7 +127,7 @@ export const Verses = memo(function Verses({
     >
       <Cursor at={box} />
       {ayahs.map((x, i) => (
-        <section key={`${x.s}:${x.a}`} className={`vs-ayah${(current ? cs === x.s && ca === x.a : ayahNow === `${x.s}:${x.a}`) ? ' on' : ''}`}>
+        <section key={`${x.s}:${x.a}`} data-ayah={`${x.s}:${x.a}`} className={`vs-ayah${(current ? cs === x.s && ca === x.a : ayahNow === `${x.s}:${x.a}`) ? ' on' : ''}`}>
           {heading && x.a === 1 && (i === 0 || ayahs[i - 1].s !== x.s) && <h2 className="vs-surah">{heading(x.s)}</h2>}
           {onMenu && !(by && text?.[x.s]?.[x.a - 1]) && (
             <div className="vs-head">

@@ -8,6 +8,7 @@ import { Card } from '../reader/Card'
 import { Picker } from '../reader/Picker'
 import { SuraHead } from '../SuraHead'
 import { WordsPage } from '../WordsPage'
+import { useStay } from '../stay'
 import { loadThumbs } from '../thumbs'
 import { cloneElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey, lsPut } from '../../storage/ns'
@@ -581,6 +582,8 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     viewed.current = reader.view
     rejoin.current()
   }, [reader.view])
+  // With nothing being recited, it opens at the ayah they were on.
+  useStay(pageEl, reader.view, page, jump, !listening && !(player.playing && followKey))
   // In the long scroll the reader may look about; once the finger has rested, the page goes back to the recitation.
   const readAlong = tv && player.playing && !!followKey
   useEffect(() => {

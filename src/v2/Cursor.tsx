@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState, type RefObject } from 'react'
+import { staying } from './stay'
 
 export type Box = { x: number; y: number; w: number; h: number }
 export const sameBox = (a: Box | null, b: Box | null) => a === b || (!!a && !!b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h)
@@ -74,6 +75,7 @@ export const movedAt = new WeakMap<Element, number>()
 export const LOOK_AROUND = 1500
 /** Brings the page to the word being recited: a line or two glides, anything further is there at once. */
 export function bringTo(box: HTMLElement, by: number) {
+  if (staying(box)) return
   if (performance.now() - (movedAt.get(box) ?? -Infinity) < LOOK_AROUND) return
   box.scrollBy({ top: by, behavior: Math.abs(by) > box.clientHeight * 1.2 || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 }

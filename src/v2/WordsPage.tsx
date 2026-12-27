@@ -99,7 +99,7 @@ export const WordsPage = memo(function WordsPage({
       {ayahs.map((ws) => {
         const { s, a } = ws[0]
         return (
-          <section key={`${s}:${a}`} aria-label={`${meta(s).nameEn} ${a}`}>
+          <section key={`${s}:${a}`} data-ayah={`${s}:${a}`} aria-label={`${meta(s).nameEn} ${a}`}>
             {a === 1 && ws[0].k?.endsWith(':1') && <h2 className="vs-surah"><SuraHead n={s} ink={ink} bg={bg} dim={dim} /></h2>}
             <p className="wv-ref">
               <span>
