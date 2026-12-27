@@ -35,7 +35,7 @@ import { trouble } from './trouble'
 import { mic } from './useRecitation'
 import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from './playTime'
 import { surahArtwork } from './nowPlayingArt'
-import { installFeel } from './feel'
+import { installFeel, installTaps } from './feel'
 import { useTight } from './tight'
 import { glassNow, glassOff, glassWhenDrawn, installNativeGlass, titleOff } from '../native/glass'
 import { applyNativeInsets, isNativeShell, publishChrome, publishNowPlaying, publishTab, publishTight } from '../native/shell'
@@ -773,6 +773,7 @@ function ShellInner() {
   // The page's own first-frame ground (index.html #boot) steps aside once the app is drawn; the opening lies over both.
   useLayoutEffect(() => document.getElementById('boot')?.remove(), [])
   useEffect(installFeel, [])
+  useEffect(installTaps, [])
 
   return (
     <div className={`v2 shell${docked ? ' docked' : ''}${onPage ? ' on-page' : ''}${barred ? '' : ' no-bar'}${now && docked ? ' has-mini' : ''}${tight ? ' tight' : ''}`}>

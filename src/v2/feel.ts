@@ -27,3 +27,56 @@ export function installFeel() {
     document.removeEventListener('input', slide, true)
   }
 }
+
+/**
+ * A short tap on a button that never became a click: about one in twenty on the player's arrow, the finger down and up and nothing
+ * after it (finger tests, 27 December). WebKit keeps the click back when the page changes under the finger, as the ayah being read
+ * does. The button is clicked for it, and a click that comes late after all is not a second one.
+ */
+export function installTaps() {
+  if (!isNativeShell()) return () => {}
+  let down: { el: HTMLElement; x: number; y: number; t: number } | null = null
+  let timer = 0
+  // A finger that only stops a running page is no tap, and gets no click by right.
+  let ran = -1e9
+  const run = () => (ran = performance.now())
+  let given: { el: HTMLElement; t: number } | null = null
+  const press = (e: PointerEvent) => {
+    clearTimeout(timer)
+    const el = e.isPrimary && e.pointerType === 'touch' && performance.now() - ran > 200 ? (e.target as Element | null)?.closest?.<HTMLElement>('button, a[href]') : null
+    down = el ? { el, x: e.clientX, y: e.clientY, t: e.timeStamp } : null
+  }
+  const lift = (e: PointerEvent) => {
+    const d = down
+    down = null
+    if (!d || !e.isPrimary || !d.el.contains(e.target as Node) || e.timeStamp - d.t > 400 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return
+    timer = window.setTimeout(() => {
+      if (!d.el.isConnected || d.el.matches(':disabled')) return
+      given = { el: d.el, t: performance.now() }
+      d.el.click()
+    }, 350)
+  }
+  const click = (e: MouseEvent) => {
+    if (!e.isTrusted) return
+    clearTimeout(timer)
+    if (given && given.el.contains(e.target as Node) && performance.now() - given.t < 700) {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+    given = null
+  }
+  const drop = () => (down = null)
+  addEventListener('scroll', run, true)
+  addEventListener('pointerdown', press, true)
+  addEventListener('pointerup', lift, true)
+  addEventListener('pointercancel', drop, true)
+  addEventListener('click', click, true)
+  return () => {
+    clearTimeout(timer)
+    removeEventListener('scroll', run, true)
+    removeEventListener('pointerdown', press, true)
+    removeEventListener('pointerup', lift, true)
+    removeEventListener('pointercancel', drop, true)
+    removeEventListener('click', click, true)
+  }
+}

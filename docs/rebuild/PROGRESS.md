@@ -773,3 +773,12 @@ Each has my recommendation first.
 - Light film, 69 to 73 s: leaving the reader, Apple's own bar hung half-changed too. It is drawn outside the page, so that time the Mac itself stalled. It speaks for the Macs in the standstills, without proving it.
 - Dosari's Ya-Sin: its word timings (25 Dec) were made after the file was replaced (23 Dec) and fit it. Nothing to do.
 - Play update, conditions not met: Sheikh Burhaji in some countries; the standstill not explained.
+
+### 26 Dec, evening: file 9 (c38992d, preview and `rebuild`)
+
+- **In it:** no old glow behind Read in the player; the tabs draw in to one button on scrolling, the now-playing bar beside it at the same moment; the reader's bars come out of the tab bar as the page changes (Read often and the Mushaf tab), the paper laid before the slide; a swipe whose end never comes settles; Android's mini player still on return.
+- **Runs:** web side (same `src` as 5adc885): check, fit, recite, offline, testers, update passed. On c38992d: both films passed and watched; bar (macos-26) and cut (macos-15) passed. Full finger test: 67 and 66 steps right, not clean. What failed: the player's arrow missed a tap in each (finger down and up, no click; a second tap closes it), and one swipe never reached the page on a stalled Mac.
+- **OPEN: a tap whose click WebKit keeps back.** eab67f0 (`installTaps`, feel.ts) gives the button its click; check passed, finger tests 52031110274 and 52031123940 running. Web only, so a preview publish brings it.
+- **OPEN: a page stuck part of the way through a swipe (owner, 12:31):** the likely cause is mended, never reproduced. The owner's phone is the proof.
+- **Next, branch `settings` (Android session):** Silk recording pill, black and gold by default, on iPhone in Apple's glass; the reading card with Apple's own controls; slow swipes taken for a long press; translations in English and Arabic. Not final, not merged.
+- **Play update: conditions not met:** Burhaji in some countries, the standstills on GitHub's Macs unexplained, the lost taps.
