@@ -178,7 +178,7 @@ if SET == 'W':
     P = [(x-o, y, deep[i % 4], 40+i*55, 1.5) for i, (x, y) in enumerate(ROW)]
     if tile[1] != '0':       # shared with the cover until well past its edge, then its own way
         P = [q for q in P if q[0] < 10.4]
-        for x, y in [q for q in ((12.6, -1.9), (15, -.4), (17.5, -.6), (20, -2.3), (22.5, -3.2), (25, -1.8), (27.5, -.1), (30, -.6), (32.5, -2.4), (35, -3.2)) if q[0] < end-3.4]+[(end-2.6, -2.6), (end-.8, -1.5), (end+.6, -1.0)]: P.append((x, y, deep[len(P) % 4], P[-1][3]+55, 1.5))
+        for x, y in [q for q in ((12.6, -1.9), (15, -.4), (17.5, -.6), (20, -2.3), (22.5, -3.2), (25, -1.8), (27.5, -.1), (30, -.6), (32.5, -2.4), (35, -3.2)) if q[0] < end-3.4]+[(end-2.6, -3.0), (end-.8, -2.0), (end+.6, -1.5)]: P.append((x, y, deep[len(P) % 4], P[-1][3]+55, 1.5))
     PATH_W = P; PX = 10
 def crom(P, n=26):
     out = []
@@ -346,7 +346,7 @@ def globe(r, g):
     px = np.empty(W*H*4, 'f'); im.pixels.foreach_get(px); px = px.reshape(H, W, 4)[..., 0]; land = (px+np.roll(px, -1, 1))/2 > .5     # row 0 is the South Pole
     land[:3] = False; land[-3:] = False; j, i = np.nonzero(land); a = lambda j, i: j*W+(i % W); Q = np.stack([a(j, i), a(j, i+1), a(j+1, i+1), a(j+1, i)], 1); u, inv = np.unique(Q, return_inverse=True)
     lat = np.radians((u//W)/H*180-90); lon = np.radians((u % W)/W*360-180-LON0); V = np.stack([np.cos(lat)*np.sin(lon), np.sin(lat), np.cos(lat)*np.cos(lon)], 1)*r*1.004
-    me = bpy.data.meshes.new('land'); me.from_pydata(V.tolist(), [], inv.reshape(-1, 4).tolist()); me.materials.append(gold()); o = link(bpy.data.objects.new('land', me)); o.parent = g
+    me = bpy.data.meshes.new('land'); me.from_pydata(V.tolist(), [], inv.reshape(-1, 4).tolist()); me.materials.append(pbr('landgold', '#F6D596', .3, 1)); o = link(bpy.data.objects.new('land', me)); o.parent = g
     n = o.modifiers.new('s', 'SMOOTH'); n.factor = .5; n.iterations = 4; n = o.modifiers.new('t', 'SOLIDIFY'); n.thickness = r*.022; n.offset = 1; me.shade_smooth(); n = o.modifiers.new('e', 'EDGE_SPLIT'); n.split_angle = math.radians(50)
     o.visible_shadow = False; return o     # its shadow would turn on the wall, and only the ball is drawn again for the film
 LON0 = 42
@@ -357,14 +357,15 @@ def objects_w():
     if k == 'c0':
         s = group('globe', (0, -1.42, 4.4), (24, 0, -9), g); s['turn'] = 1; globe.land = globe(2.72, s); address(g, '#ffe9ea', k, -5.2)
     if k == 'c1': macbook('w/c1.jpg', 8.3, (0, -4.1, 2.8), (8, -9, 1.5), g, 100)
-    if k == 'c2': macbook('w/c2m.jpg', 7.7, (-.75, -3.9, 2.6), (8, -9, 1.5), g, 100); iphone('w/c2p.jpg', 2.3, (3.05, -3.35, 5.6), (-6, -15, 4), g, DARK)
+    if k == 'c2': macbook('w/c2m.jpg', 7.7, (-.75, -3.9, 2.6), (8, -9, 1.5), g, 100); iphone('w/c2p.jpg', 2.3, (3.05, -3.15, 9.5), (-6, -15, 4), g, DARK)
     if k == 'c3': ph('c3.jpg')
     if k == 'l0': ph('l0.jpg', SILVER)
     if k == 'l1': macbook('w/l1.jpg', 8.3, (0, -4.1, 2.8), (8, 9, -1.5), g, 100)
     if k == 'l2': ph('l2.jpg', SILVER, 0, -1)
-    if k == 'r0': macbook('w/r0.jpg', 8.3, (0, -4.1, 2.8), (8, -9, 1.5), g, 100)
+    if k == 'r0': macbook('w/r0.jpg', 7.7, (.12, -3.95, 2.8), (8, -9, 1.5), g, 100)
     if k == 'r1': ph('r1.jpg', DARK, 0, -1)
-    if int(k[1]) == WEB[k[0]][1]: ending(k, '#ffe9ea')
+    if int(k[1]) == WEB[k[0]][1]:      # a little lower and smaller than the nine's, to leave the Arabic line its air
+        m = glass('clear', '#ffe9ea', spread=.07); solid(rr(5.2, 4.65, 1.3, 40), 1.0, .44, m, g, z=1.75, res=16).location.y = -1.55; mark(3.8, g, (0, -1.55, 3.0)); address(g, '#ffe9ea', k, -5.1)
 IVORY, DEEP = ('#F8EFE2', '#4B0B1C', '#8A5E22'), '#FFF8ED'
 INK.update({'l0': ('#380816', DEEP, '#e9cb92'), 'l1': IVORY, 'l2': ('#741D36', DEEP, '#e9cb92'), 'l3': ('#500B20', DEEP, '#e9cb92'), 'c0': ('#500B20', DEEP, '#e9cb92'), 'c1': IVORY, 'c2': ('#260610', DEEP, '#e9cb92'), 'c3': ('#E5C58A', '#3A0A18', '#6d1f2f'), 'c4': ('#500B20', DEEP, '#e9cb92'), 'r0': ('#380816', DEEP, '#e9cb92'), 'r1': IVORY, 'r2': ('#500B20', DEEP, '#e9cb92')})
 TEXT.update({'l0': ('Don\u2019t just watch.\nTry it.', ''), 'l1': ('Tajweed,\nunder glass.', ''), 'l2': ('Can you\ncomplete it?', ''), 'l3': ('Your next ayah\nawaits.', ''),
