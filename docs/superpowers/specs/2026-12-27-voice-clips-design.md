@@ -9,6 +9,10 @@ Nothing here is live until every line under "Before it is switched on" is done.
 - The recordings may also train the model.
 - Sign-in: Google on Android, Apple on iPhone.
 - There is no lawyer.
+- AI marks the clips; nobody is hired to. The reader's own answers check it: "Not a mistake" says the AI was wrong, and a
+  word then read rightly says it was likely right. Each clip is sent with that answer. A small set checked by someone who
+  knows tajweed is still needed, to tell whether a new model is better than the old one before it is released.
+- Signing in comes with the recordings, so readers see and delete their own. The privacy page keeps the contact address it has.
 
 So it is built in three parts, each useful without the next:
 
@@ -65,8 +69,8 @@ page says so.
 
 1. Someone qualified in privacy law has read the card and the policy: Canada, the EU and UK, US children's law, religious
    belief. The owner has no lawyer; a free clinic or the privacy commissioner's advice for businesses may do.
-2. The owner has named who, besides the reader, may listen in order to label clips, and an address for privacy requests.
+2. The owner has named who checks the small test set.
 3. In one release: `privacy.html`, the policy's list of hosts in `index.html`, Recite's download note,
    `PrivacyInfo.xcprivacy`, and the App Store and Google Play answers.
 4. The Cloudflare bucket, its 12-month rule and the Worker are made in the owner's account.
-5. Someone who knows tajweed is ready to label clips. Unlabelled, they teach the model little.
+5. The test set is ready: a few hundred clips checked by someone who knows tajweed.
