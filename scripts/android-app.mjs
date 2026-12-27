@@ -781,6 +781,37 @@ const parts = {
       await shot(`${at}-end`)
     }
   },
+  /** Twenty slow swipes, with every touch written down: whose fault a missed one is. */
+  async slow() {
+    await open()
+    await wait(5000)
+    await settle()
+    await go('#/2')
+    const { x0, y0, dpr } = await lies()
+    await go('#/2/mushaf/50', 9000)
+    const w = await page.evaluate(() => {
+      window.__t = []
+      for (const k of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchend', 'touchcancel', 'contextmenu'])
+        addEventListener(k, (e) => window.__t.push([k, Math.round(e.timeStamp), Math.round(e.clientX ?? e.changedTouches?.[0]?.clientX ?? 0)]), true)
+      return innerWidth
+    })
+    const X = (part) => Math.round(x0 + w * part * dpr)
+    const y = Math.round(y0 + 380 * dpr)
+    let missed = 0
+    for (let i = 0; i < 20; i++) {
+      const was = Number((await hash()).split('/').pop())
+      await page.evaluate(() => void (window.__t = []))
+      sh(`input swipe ${X(0.2)} ${y} ${X(0.85)} ${y} 900`)
+      let now = was
+      for (let k = 0; k < 14 && now === was; k++) { await wait(500); now = Number((await hash()).split('/').pop()) }
+      const seen = await page.evaluate(() => window.__t)
+      const short = seen.filter(([k]) => k !== 'pointermove').concat(seen.filter(([k]) => k === 'pointermove').slice(-4))
+      if (now !== was + 1) missed++
+      console.log('APP slow', i + 1, was, 'to', now, 'moves', seen.filter(([k]) => k === 'pointermove').length, now === was + 1 ? '' : JSON.stringify(short))
+      await wait(700)
+    }
+    ok('every slow swipe turns the page', !missed, `${missed} of 20 missed`)
+  },
   /** Small, folding and tablet screens, upright and on their side: nothing runs off the edge, and a picture of each. */
   async sizes() {
     const screens = ['#/2', '#/2/library', '#/2/library/makkah', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50', '#/2/player', '#/2/me', '#/2/settings', '#/2/search', '#/2/salah', '#/2/surah/67']
