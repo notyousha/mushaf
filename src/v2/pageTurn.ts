@@ -53,7 +53,18 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
       p.style.height = `${h}px`
     }
   }
+  const still = useRef(0)
   const move = (dx: number) => {
+    clearTimeout(still.current)
+    // Whatever was missed: a finger on the glass is never quite still, so a page part of the way for this long has none on it.
+    if (dx)
+      still.current = window.setTimeout(() => {
+        if (run.current || !root.current?.hasAttribute('data-turning')) return
+        const s = drag.current
+        drag.current = null
+        if (s?.on) glide(ahead.current * wide() + s.dx, ahead.current * wide(), 0, landed)
+        else landed()
+      }, 3000)
     for (const p of pages()) p.style.translate = dx ? `${dx}px 0` : ''
   }
   const rest = () => {
@@ -116,6 +127,7 @@ export function usePageTurn(root: RefObject<HTMLElement | null>, turn: (d: numbe
     () => () => {
       left.current?.box.remove()
       clearTimeout(idle.current)
+      clearTimeout(still.current)
     },
     [],
   )

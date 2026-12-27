@@ -174,7 +174,7 @@ final class Taps: XCTestCase {
     }
 
     /// A page is never left part of the way through a turn (owner, 26 and 27 December): swiped fast, dragged and let go,
-    /// and with the page under the finger taken away in the middle of it (four arrow keys, every other touch).
+    /// and with the page under the finger taken away in the middle of it (another page opened, every other touch).
     @MainActor
     func testTurns() {
         continueAfterFailure = true
@@ -182,10 +182,10 @@ final class Taps: XCTestCase {
         let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
         let app = XCUIApplication()
         let watch = """
-        ;(()=>{let n=0,p;addEventListener('touchstart',()=>{if(!window.__swap||++n%2)return;setTimeout(()=>{for(let i=0;i<4;i++)dispatchEvent(new KeyboardEvent('keydown',{key:n%4?'ArrowLeft':'ArrowRight',bubbles:true}))},260)},true);
+        ;(()=>{let n=0,p;addEventListener('touchstart',()=>{if(!window.__swap||++n%2)return;setTimeout(()=>{location.hash='#/2/mushaf/'+(302+(n%4?40:0)+n%7);window.__swaps=(window.__swaps||0)+1},260)},true);
         setInterval(()=>{const r=document.querySelector('.pg-page'),q=r&&r.querySelector(':scope > .qf:not(.pg-side):not(.pg-held)');if(!q)return;window.__swap=true;
         if(!p){p=document.body.appendChild(document.createElement('p'));p.style.cssText='position:fixed;top:12%;left:0;z-index:9999;font:11px sans-serif;color:red;pointer-events:none'}
-        const b=q.getBoundingClientRect(),a=r.getBoundingClientRect();p.textContent='TURN page '+q.dataset.n+' off '+Math.round((b.left+b.right-a.left-a.right)/2)+(r.hasAttribute('data-turning')?' turning':' rest')},100)})()
+        const b=q.getBoundingClientRect(),a=r.getBoundingClientRect();p.textContent='TURN page '+q.dataset.n+' off '+Math.round((b.left+b.right-a.left-a.right)/2)+(r.hasAttribute('data-turning')?' turning':' rest')+' swaps '+(window.__swaps||0)},100)})()
         """
         app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2/mushaf/302", "START_JS": (env["PAST"] ?? "") + watch]
         app.launch()
