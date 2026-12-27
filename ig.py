@@ -349,13 +349,16 @@ def globe(r, g):
     me = bpy.data.meshes.new('land'); me.from_pydata(V.tolist(), [], inv.reshape(-1, 4).tolist()); me.materials.append(pbr('landgold', '#F6D596', .3, 1)); o = link(bpy.data.objects.new('land', me)); o.parent = g
     n = o.modifiers.new('s', 'SMOOTH'); n.factor = .5; n.iterations = 4; n = o.modifiers.new('t', 'SOLIDIFY'); n.thickness = r*.022; n.offset = 1; me.shade_smooth(); n = o.modifiers.new('e', 'EDGE_SPLIT'); n.split_angle = math.radians(50)
     o.visible_shadow = False; return o     # its shadow would turn on the wall, and only the ball is drawn again for the film
-LON0 = 42
+LON0 = 42; CREAM = '#F3EADB'
 def address(g, tint, k, y):
-    p = group('pill', (0, y, 1.0), (0, 0, 0), g); solid(rr(6.5, 1.36, .66, 40), .62, .3, glass('clear', tint, spread=.07), p, res=16); words('www.almauiza.app', 'fig600.ttf', .56, glow('url', INK[k][1]), p, (0, -.17, .36), track=1.0)
+    p = group('pill', (0, y, 1.0), (0, 0, 0), g); solid(rr(6.5, 1.36, .66, 40), .62, .3, glass('clear', tint, spread=.07), p, res=16); words('www.almauiza.app', 'fig600.ttf', .56, glow('url', '#4B0B1C' if k == 'c0' else INK[k][1]), p, (0, -.17, .36), track=1.0)
 def objects_w():
     ribbon(); k = tile; g = G(k); ph = lambda img, f=DARK, x=0, t=1: iphone('w/'+img, 4.0, (x, -3.3, 3.0), (-7, 13*t, -4*t), g, f)
     if k == 'c0':
-        s = group('globe', (0, -1.42, 4.4), (24, 0, -9), g); s['turn'] = 1; globe.land = globe(2.72, s); address(g, '#ffe9ea', k, -5.2)
+        s = group('globe', (0, -1.42, 4.4), (24, 0, -9), g); s['turn'] = 1; globe.land = globe(2.72, s); address(g, '#fff6ea', k, -5.2)
+        # the cream of the post below ("From the page. To the heart.") rises into this one, with a gold lip
+        E = crom([(-6.4, -9.5), (-5.3, -7.2), (-4.45, -5.6), (-3.2, -4.62), (-1.2, -4.3), (1.4, -4.25), (3.4, -3.75), (5.6, -2.7), (8, -1.6)], 24)
+        solid([(x, y) for x, y in E]+[(8, -9.5)], .24, .06, pbr('cream', CREAM, .75), g, z=.13); tube([(x, y, .26) for x, y in E], .035, gold(), g)
     if k == 'c1': macbook('w/c1.jpg', 8.3, (0, -4.1, 2.8), (8, -9, 1.5), g, 100)
     if k == 'c2': macbook('w/c2m.jpg', 7.7, (-.75, -3.9, 2.6), (8, -9, 1.5), g, 100); iphone('w/c2p.jpg', 2.3, (3.05, -3.15, 9.5), (-6, -15, 4), g, DARK)
     if k == 'c3': ph('c3.jpg')
@@ -367,7 +370,7 @@ def objects_w():
     if int(k[1]) == WEB[k[0]][1]:      # a little lower and smaller than the nine's, to leave the Arabic line its air
         m = glass('clear', '#ffe9ea', spread=.07); solid(rr(5.2, 4.65, 1.3, 40), 1.0, .44, m, g, z=1.75, res=16).location.y = -1.55; mark(3.8, g, (0, -1.55, 3.0)); address(g, '#ffe9ea', k, -5.1)
 IVORY, DEEP = ('#F8EFE2', '#4B0B1C', '#8A5E22'), '#FFF8ED'
-INK.update({'l0': ('#380816', DEEP, '#e9cb92'), 'l1': IVORY, 'l2': ('#741D36', DEEP, '#e9cb92'), 'l3': ('#500B20', DEEP, '#e9cb92'), 'c0': ('#500B20', DEEP, '#e9cb92'), 'c1': IVORY, 'c2': ('#260610', DEEP, '#e9cb92'), 'c3': ('#E5C58A', '#3A0A18', '#6d1f2f'), 'c4': ('#500B20', DEEP, '#e9cb92'), 'r0': ('#380816', DEEP, '#e9cb92'), 'r1': IVORY, 'r2': ('#500B20', DEEP, '#e9cb92')})
+INK.update({'l0': ('#380816', DEEP, '#e9cb92'), 'l1': IVORY, 'l2': ('#741D36', DEEP, '#e9cb92'), 'l3': ('#500B20', DEEP, '#e9cb92'), 'c0': ('#500B20', DEEP, '#e9cb92'), 'c1': (CREAM, *IVORY[1:]), 'c2': ('#260610', DEEP, '#e9cb92'), 'c3': ('#E5C58A', '#3A0A18', '#6d1f2f'), 'c4': ('#500B20', DEEP, '#e9cb92'), 'r0': ('#380816', DEEP, '#e9cb92'), 'r1': IVORY, 'r2': ('#500B20', DEEP, '#e9cb92')})
 TEXT.update({'l0': ('Don\u2019t just watch.\nTry it.', ''), 'l1': ('Tajweed,\nunder glass.', ''), 'l2': ('Can you\ncomplete it?', ''), 'l3': ('Your next ayah\nawaits.', ''),
   'c0': ('We\u2019re live.', ''), 'c1': ('A new home\nfor Al Mau\u2019iza.', ''), 'c2': ('On your desk.\nIn your hand.', ''), 'c3': ('Take a\nlook around.', ''), 'c4': ('One step closer.', ''),
   'r0': ('Turn the dial.\nGo back in time.', ''), 'r1': ('The voices\nyou grew up with.', ''), 'r2': ('Which Ramadan\nwill you hear?', '')})
