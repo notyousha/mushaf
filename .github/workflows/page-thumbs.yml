@@ -12,15 +12,27 @@ permissions: { contents: read }
 jobs:
   draw:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2, 3, 4, 5, 6] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null
-      - run: pip install --break-system-packages pillow
-      - run: ln -s /tmp/pw/node_modules node_modules && node scripts/page-thumbs.mjs
-      - run: python3 scripts/page-thumbs.py
+      - run: ln -s /tmp/pw/node_modules node_modules && node scripts/page-thumbs.mjs ${{ matrix.part }} 6
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: page-thumbs, path: "public/page-thumbs.bin\nthumbs/sheet.png\nthumbs/look.json" }
+        with: { name: 'part-${{ matrix.part }}', path: thumbs, retention-days: 2 }
+  pack:
+    needs: draw
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: thumbs, pattern: 'part-*', merge-multiple: true }
+      - run: pip install --break-system-packages pillow
+      - run: python3 scripts/page-thumbs.py
+      - uses: actions/upload-artifact@v4
+        with: { name: page-thumbs, path: "public/page-thumbs.bin\nthumbs/sheet.png" }

@@ -5,14 +5,15 @@
 import { chromium } from 'playwright'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
-const HANDS = 6
+/** Which share of the pages, of how many: `node scripts/page-thumbs.mjs 2 6`. */
+const [PART, OF] = process.argv.slice(2).map(Number)
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 mkdirSync('thumbs', { recursive: true })
 const browser = await chromium.launch()
 const missed = []
 let look = null
 async function hand(from, to) {
-  const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light', serviceWorkers: 'block' })
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light', reducedMotion: 'reduce', serviceWorkers: 'block' })
   const page = await ctx.newPage()
   await page.goto('https://notyousha.github.io/mushaf-preview/#/2')
   await page.evaluate(() => ['v2-welcome', 'v2-hifz-beta-seen'].forEach((k) => localStorage.setItem('mushaf-preview:' + k, '1')))
@@ -28,9 +29,10 @@ async function hand(from, to) {
     const all = Array.from({ length: 7 }, (_, i) => n + i).filter((x) => x <= to)
     // Drawn: its words in it, sized, and every letter of its font there.
     const there = await page
-      .waitForFunction((ns) => ns.every((x) => document.querySelectorAll('.rd-row-pages > button')[x - 1]?.querySelector('.qf[data-n]:not(.qf-loading):not(.qf-measure)')) && document.fonts.status === 'loaded', all, { timeout: 45000 })
+      .waitForFunction((ns) => ns.every((x) => document.querySelectorAll('.rd-row-pages > button')[x - 1]?.querySelector('.qf[data-n]:not(.qf-loading):not(.qf-measure)')) && document.fonts.status === 'loaded', all, { timeout: 20000 })
       .then(() => true, () => false)
     await wait(350)
+    console.log(new Date().toISOString().slice(11, 19), all[0], there)
     for (const x of all) {
       const at = await page.locator('.rd-row-pages > button').nth(x - 1).evaluate((b) => {
         const leaf = b.querySelector('.rd-leaf')
@@ -48,9 +50,10 @@ async function hand(from, to) {
   }
   await ctx.close()
 }
-const each = Math.ceil(604 / HANDS / 7) * 7
-await Promise.all(Array.from({ length: HANDS }, (_, i) => hand(1 + i * each, Math.min(604, (i + 1) * each))))
+const each = Math.ceil(604 / OF / 7) * 7
+const last = Math.min(604, PART * each)
+await hand(1 + (PART - 1) * each, last)
 await browser.close()
 writeFileSync('thumbs/look.json', JSON.stringify(look))
-console.log('THUMBS', 604 - missed.length, 'of 604', look, 'missed', missed.join())
+console.log('THUMBS', last - (PART - 1) * each - missed.length, 'of', last - (PART - 1) * each, look, 'missed', missed.join())
 process.exit(missed.length ? 1 : 0)
