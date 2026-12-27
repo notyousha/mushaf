@@ -215,6 +215,47 @@ final class Taps: XCTestCase {
         print("TAP FOUND END turns, \(bad) of \(5 * ways.count) not at rest")
     }
 
+    /// Reciter, on a mistake's card, stops after the words: the first time, again from where it stopped, and with the
+    /// recording left further on (owner, 27 December: it read on into the next ayahs).
+    @MainActor
+    func testReciter() {
+        continueAfterFailure = true
+        let env = ProcessInfo.processInfo.environment
+        let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
+        let app = XCUIApplication()
+        let watch = """
+        ;localStorage.setItem('mushaf-preview:v2-mistakes','{"18:70":{"page":301,"slips":[{"at":1766800000000,"w":[3],"v":[]}],"right":[],"fixed":[]}}');
+        (()=>{const all=new Set(),log=[],P=HTMLMediaElement.prototype,play=P.play;let p,n=0;window.__all=all;
+        P.play=function(){if(!all.has(this)){all.add(this);for(const k of ['seeking','seeked','playing','pause','emptied','loadedmetadata'])this.addEventListener(k,()=>this.duration>60&&log.push(k+' '+this.currentTime.toFixed(1)))}log.push('play()');const r=play.call(this);r.then(()=>log.push('began '+this.currentTime.toFixed(1)),()=>log.push('refused'));return r};
+        addEventListener('touchend',()=>{if(document.querySelector('.pg-why-play')&&++n===3)for(const a of all)if(a.duration>60&&a.paused)a.currentTime=Math.min(a.duration-60,a.currentTime+300)},true);
+        setInterval(()=>{const w=document.querySelector('.qf:not(.pg-side) [data-k="18:70:3"]');if(!w)return;
+        if(!p){p=document.body.appendChild(document.createElement('p'));p.style.cssText='position:fixed;top:6%;left:0;width:100%;z-index:9999;font:9px sans-serif;color:red;pointer-events:none'}
+        const b=w.getBoundingClientRect(),a=[...all].find(a=>a.duration>60);
+        p.textContent='HEAR '+((b.left+b.width/2)/innerWidth).toFixed(4)+' '+((b.top+b.height/2)/innerHeight).toFixed(4)+' '+(a?(a.paused?'still ':'sounding ')+a.currentTime.toFixed(1):'none')+' | '+log.slice(-14).join(', ')},200)})()
+        """
+        app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2/recite/301", "START_JS": (env["PAST"] ?? "") + watch]
+        app.launch()
+        let said = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'HEAR'")).firstMatch
+        guard said.waitForExistence(timeout: 60) else { print("TAP FOUND FAIL reciter: no page"); return }
+        Thread.sleep(forTimeInterval: 5)
+        let spot = said.label.split(separator: " ")
+        app.webViews.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: Double(spot[1]) ?? 0.5, dy: Double(spot[2]) ?? 0.5)).tap()
+        let reciter = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS 'Reciter'")).firstMatch
+        guard reciter.waitForExistence(timeout: 10) else {
+            try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.5)?.write(to: out.appendingPathComponent("reciter-none.jpg"))
+            print("TAP FOUND FAIL reciter: no button", said.label); return
+        }
+        for round in 1...4 {
+            reciter.tap()
+            Thread.sleep(forTimeInterval: round == 1 ? 25 : 14)
+            let now = said.label
+            print("TAP FOUND", now.contains(" still ") ? "ok" : "FAIL", "reciter \(round):", now)
+            if !now.contains(" still ") { reciter.tap(); Thread.sleep(forTimeInterval: 2) }
+        }
+        try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.5)?.write(to: out.appendingPathComponent("reciter.jpg"))
+        print("TAP FOUND END reciter")
+    }
+
     /// Scrolled down under a recitation, the tabs draw in to one button with the recitation beside it, and come out again.
     @MainActor
     func testFoundShrink() {

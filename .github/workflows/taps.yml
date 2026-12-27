@@ -19,6 +19,9 @@ on:
       turns:
         description: Only pages turned by swipes, which must always come to rest in their place
         type: boolean
+      hear:
+        description: Only Reciter on a mistake's card, which must stop after the words
+        type: boolean
       site:
         description: The app's pages from another commit or branch (the shell and the tests stay this one's)
         default: ''
@@ -42,7 +45,7 @@ on:
     paths: ['.github/workflows/taps.yml', 'ios/UITests/**']
 
 concurrency:
-  group: taps-${{ inputs.small }}${{ inputs.again }}-${{ inputs.device || 'push' }}-${{ inputs.link }}-${{ inputs.pad }}-${{ inputs.live }}-${{ inputs.found }}-${{ inputs.shrink }}-${{ inputs.mac }}-${{ inputs.turns }}-${{ inputs.site }}
+  group: taps-${{ inputs.small }}${{ inputs.again }}-${{ inputs.device || 'push' }}-${{ inputs.link }}-${{ inputs.pad }}-${{ inputs.live }}-${{ inputs.found }}-${{ inputs.shrink }}-${{ inputs.mac }}-${{ inputs.turns }}-${{ inputs.hear }}-${{ inputs.site }}
   cancel-in-progress: false
 
 jobs:
@@ -136,7 +139,7 @@ jobs:
           grep -qE "^TAP (ALIVE|FROZEN) link" sim/xcode.txt
   # A page never left part of the way through a turn (testTurns)
   turns:
-    if: inputs.turns
+    if: inputs.turns || inputs.hear
     needs: [web, app]
     runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 40
@@ -156,7 +159,7 @@ jobs:
           bash scripts/iphone/boot.sh "$U"
           xcrun simctl install "$U" Products/Debug-iphonesimulator/AlMauiza.app
           xcrun simctl io "$U" recordVideo --codec=h264 --force sim/turns.mp4 >/dev/null 2>&1 & R=$!
-          xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testTurns 2>&1 | tee sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
+          xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/${{ inputs.hear && 'testReciter' || 'testTurns' }} 2>&1 | tee sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
           kill -INT $R; wait $R || true
           grep -q "^TAP FOUND END" sim/xcode.txt && ! grep "^TAP FOUND FAIL" sim/xcode.txt
       - uses: actions/upload-artifact@v4
@@ -241,7 +244,7 @@ jobs:
         if: always()
         with: { name: 'pad-${{ strategy.job-index }}', path: sim/, retention-days: 7 }
   taps:
-    if: ${{ !inputs.link && !inputs.pad && !inputs.found && !inputs.turns }}
+    if: ${{ !inputs.link && !inputs.pad && !inputs.found && !inputs.turns && !inputs.hear }}
     needs: [web, app]
     runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 80
