@@ -182,7 +182,9 @@ final class Taps: XCTestCase {
         let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
         let app = XCUIApplication()
         let watch = """
-        ;(()=>{let n=0,p;addEventListener('touchstart',()=>{if(!window.__swap||++n%2)return;setTimeout(()=>{location.hash='#/2/mushaf/'+(302+(n%4?40:0)+n%7);window.__swaps=(window.__swaps||0)+1},260)},true);
+        ;(()=>{let n=0,p,all=0;addEventListener('touchstart',()=>all++,true);
+        for(const k of ['pointerup','pointercancel','touchend','touchcancel','lostpointercapture'])addEventListener(k,e=>all>40&&e.stopImmediatePropagation(),true);
+        addEventListener('touchstart',()=>{if(all>40||!window.__swap||++n%2)return;setTimeout(()=>{location.hash='#/2/mushaf/'+(302+(n%4?40:0)+n%7);window.__swaps=(window.__swaps||0)+1},260)},true);
         setInterval(()=>{const r=document.querySelector('.pg-page'),q=r&&r.querySelector(':scope > .qf:not(.pg-side):not(.pg-held)');if(!q)return;window.__swap=true;
         if(!p){p=document.body.appendChild(document.createElement('p'));p.style.cssText='position:fixed;top:12%;left:0;z-index:9999;font:11px sans-serif;color:red;pointer-events:none'}
         const b=q.getBoundingClientRect(),a=r.getBoundingClientRect();p.textContent='TURN page '+q.dataset.n+' off '+Math.round((b.left+b.right-a.left-a.right)/2)+(r.hasAttribute('data-turning')?' turning':' rest')+' swaps '+(window.__swaps||0)},100)})()
@@ -211,6 +213,15 @@ final class Taps: XCTestCase {
                 }
                 print("TAP FOUND", rests ? "ok" : "FAIL", "turns \(round) \(name):", now)
             }
+        }
+        // From the 41st touch the page is never told that the finger has gone: it must go back by itself.
+        for i in 1...3 {
+            at(0.4).press(forDuration: 0, thenDragTo: at(0.6), withVelocity: 300, thenHoldForDuration: 0.2)
+            Thread.sleep(forTimeInterval: 0.7)
+            let left = said.label
+            Thread.sleep(forTimeInterval: 5)
+            let now = said.label
+            print("TAP FOUND", now.contains(" off 0 rest") ? "ok" : "FAIL", "turns untold \(i):", left, "then", now)
         }
         print("TAP FOUND END turns, \(bad) of \(5 * ways.count) not at rest")
     }
