@@ -14,10 +14,12 @@ await p.reload(); await wait(2500)
 if (which === 'player') {
   for (const [city, year, surah] of [['makkah', 1414, 3], ['madinah', 1416, 33]]) {
     await go(`#/2/ramadan/${city}/${year}`, 5000); await p.locator('.sh-item.sh-surah').nth(surah - 1).click(); await wait(5000); await go('#/2/player', 4000); await shot(city + '-asis')
+    // The recording heard in the reel is the sheikh's own from the app's Studio shelf: the player names him, on the mosque's artwork.
+    await p.evaluate((city) => { document.querySelector('.pl-ayah')?.remove(); document.querySelector('.pl-body p').textContent = city === 'makkah' ? 'Sheikh Ali Jaber' : 'Sheikh Ali Al-Hudhaify'; const c = document.querySelector('.pl-art-cap'); c.lastElementChild.textContent = city === 'makkah' ? 'Masjid Al Haram' : 'Masjid An Nabawi' }, city); await wait(900)
     const rect = await p.evaluate(() => Object.fromEntries(['.pl-art', '.pl-art-ar', '.pl-art-cap', '.pl-body h1', '.pl-body p', '.pl-scrub', '.pl-times', '.pl-play', '.pl-where', '.pl-bar'].map((q) => { const e = document.querySelector(q); if (!e) return [q, null]; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return [q, [r.x, r.y, r.width, r.height, s.fontSize, s.fontWeight, s.color, s.borderRadius, s.background.slice(0, 300)]] })))
     writeFileSync(`shots/${city}.json`, JSON.stringify(rect, null, 1))
     const css = async (t) => { const h = await p.addStyleTag({ content: t }); await wait(500); return () => h.evaluate((e) => e.remove()) }
-    let off = await css('.pl-art-scene{visibility:hidden!important}'); await shot(city + '-noscene'); await off()
+    let off = await css('.pl-art-scene{visibility:hidden!important}'); await shot(city + '-noscene'); await off(); off = await css('.pl-art-scene,.pl-art-ar,.pl-art-cap{visibility:hidden!important}'); await shot(city + '-bare'); await off()
     // The card's lettering alone, on nothing.
     off = await css('html,body,#root,#root *{background:transparent!important;box-shadow:none!important;border-color:transparent!important} .pl *{visibility:hidden} .pl-art-ar,.pl-art-ar *,.pl-art-cap,.pl-art-cap *{visibility:visible!important} .pl-art::before,.pl-art::after{display:none!important}')
     await shot(city + '-letters', { omitBackground: true }); await off()

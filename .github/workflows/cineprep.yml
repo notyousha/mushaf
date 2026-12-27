@@ -4,7 +4,7 @@ jobs:
   shots:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { w: [player, recite] } }
+    strategy: { fail-fast: false, matrix: { w: [player] } }
     steps:
       - uses: actions/checkout@v4
       - run: npm i --no-save playwright@1.66.1 >/dev/null
