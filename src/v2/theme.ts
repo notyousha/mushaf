@@ -32,8 +32,8 @@ const paint = () => {
   shown = currentTheme()
   if (has) {
     document.documentElement.dataset.v2Theme = shown
-    // "only": some Android browsers darken a page that merely says light, and leave the Quran's own letters dark on it.
-    document.documentElement.style.colorScheme = shown === 'dark' ? 'dark' : 'only light'
+    // "only": without it some Android browsers darken a light paper, in either theme, and leave the Quran's own letters dark on it.
+    document.documentElement.style.colorScheme = `only ${shown}`
   }
   tint()
 }
