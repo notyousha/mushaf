@@ -65,7 +65,7 @@ const word = (lines, w, h, res = 260) => { const c = document.createElement('can
 const cut = (v, a, b) => v.split(' ').slice(a, b).join(' ')
 // the ayah as the app's player shows it, under the artwork; times are the film's: a phrase comes with its first word
 const AY = [[.5, 3.6, 'a', 0, 5], [3.6, 7.6, 'a', 0, 5], [5.54, 13.4, 'a', 5, 99], [15.2, 24.9, 'b', 0, 6], [25.55, 35.2, 'b', 7, 99]]
-const stage = [['a', 5, 99, 10, 13.4], ['b', 0, 6, 22.6, 25.45], ['b', 7, 99, 25.5, 27.4]].map(([v, a, b, t0, t1]) => { const m = word([[cut(verses[v], a, b), '$ Amq', .3, .5, '#f3eee6']], 3.9, .9); m.position.set(0, -.55, .03); m.renderOrder = 8; phone.add(m); return { m, t0, t1 } })
+const stage = [['a', 5, 99, 10, 13.25], ['b', 0, 6, 22.6, 25.45], ['b', 7, 99, 25.5, 27.4]].map(([v, a, b, t0, t1]) => { const m = word([[cut(verses[v], a, b), '$ Amq', .3, .5, '#f3eee6']], 3.9, .9); m.position.set(0, -.55, .03); m.renderOrder = 8; phone.add(m); return { m, t0, t1 } })
 // ------------------------------------------------------------------ glass: a lens over what is behind it
 const glassV = 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}'
 const glassF = `varying vec2 p;uniform sampler2D uS;uniform mat4 uM;uniform vec2 uH;uniform float uR,uA,uB,uPw,uF;uniform vec4 uT;uniform vec3 uG;
@@ -132,15 +132,15 @@ const CY = 4.78 - 7.365; export const LEN = 69
 // look at x, y, log distance, yaw, pitch (degrees), z
 const L = Math.log, CAM = track([[0, 0, 1.77, L(5.5), 0, 0, 0], [7.7, 0, 1.77, L(5.4), 0, 0, 0], [8.6, 0, 1.75, L(8.5), 5, 1.5, 0], [10.4, 0, 1.55, L(29.5), 15, 3, 0], [12.3, 0, 1.35, L(28), -6, 1, 0], [13.4, 0, .75, L(18.5), -5, 0, 0], [14.2, 0, .9, L(15.5), 0, 0, 0], [15.7, 0, 1.77, L(5.5), 0, 0, 0], [21.2, 0, 1.77, L(5.4), 0, 0, 0], [22.2, 0, 1.7, L(9), -13, -4, 0], [23.9, 0, 1.45, L(29.5), -24, -3, 0], [25.7, 0, 1.3, L(28), 4, 2, 0], [27.0, .3, -1.7, L(9.5), 8, 4, 0], [28.2, 5.6, -.9, L(14), -24, 7, .4], [31.6, 33, -.8, L(15), -31, 8, .4], [33.2, X2, 1.2, L(28), -7, 2, 0], [34.7, X2, 1.35, L(29.5), 5, 1, 0], [36.6, X2, 1.4, L(28.5), -4, 1, 0], [38.3, X2, 1.6, L(26.5), 5, 1, 0], [39.8, X2, 1.5, L(27.5), 3, 0, 0], [41.6, X2, 1.6, L(27), -4, 0, 0], [48, X2, 1.6, L(26.6), 5, 0, 0], [49, X2, 1.5, L(27.5), 3, 1, 0], [50.1, X2, 1.5, L(28), -4, 1, 0], [53, X2, 1.5, L(28), 3, 1, 0], [54.8, X2, 1.0, L(34), 0, 2, 0], [58, X2, 1.0, L(34), 0, 0, 0], [59, X2, 1.3, L(29.9), 0, 0, 0], [70, X2, 1.3, L(29.9), 0, 0, 0]])
 // inside the artwork: the eye, what it looks at, how wide, how high it sits; how far it is from the app's own camera
-const MK = track([[0, .62, 1.72, 1.5, .1, 1.62, 0, 1.05, .05], [2.3, .95, 1.75, 2.7, .05, 1.5, 0, 1.0, .05], [4.5, 2.7, 2.7, 8.0, 0, 1.0, 0, .92, .09], [7.6, 3.0, 3.7, 9.3, 0, .95, 0, .92, .09]])
+const MK = track([[0, .62, 1.72, 1.5, .1, 1.62, 0, 1.05, .05], [2.3, .95, 1.75, 2.7, .05, 1.5, 0, 1.0, .05], [4.0, 2.7, 2.7, 8.0, 0, 1.0, 0, .92, .09], [7.6, 3.0, 3.7, 9.3, 0, .95, 0, .92, .09]])
 const MD = track([[15.2, -4.2, .8, 4.8, .3, 2.3, -3.6, .8, -.02], [17.2, -2.6, 1.1, 5.0, .2, 2.4, -3.7, .78, -.03], [19.4, 2.2, 1.9, 6.0, .5, 2.35, -3.5, .78, -.03], [21.4, 1.8, 2.9, 7.4, .5, 2.2, -3.2, .78, .04]])
 const chip = (e, a) => `${e}<div class="ar">${a}</div>`
 const TXT = [ // from, to, top (share of the height), class, words
-  [-.6, 3.5, .135, 'big', chip('What if you could see<br>the sound of the Haramain?', 'ماذا لو استطعت أن ترى<br>صدى تلاوات الحرمين؟')],
+  [-.6, 2.55, .135, 'big', chip('What if you could see<br>the sound of the Haramain?', 'ماذا لو استطعت أن ترى<br>صدى تلاوات الحرمين؟')],
   [4.2, 7.7, .135, 'big', chip('Sheikh Ali Jaber', 'الشيخ علي جابر رحمه الله')],
   [.5, 5.4, .775, '', `<div class="q">${cut(verses.a, 0, 5)}</div><div class="m">Lo! the first Sanctuary appointed for mankind</div>`], [5.52, 8.1, .775, '', `<div class="q">${cut(verses.a, 5, 99)}</div><div class="m">was that at Becca, a blessed place, a guidance to the peoples</div><div class="m rf">3:96</div>`],
   [9.7, 12.7, .165, 'big', chip('This is Al Mau’iza.', 'هذا هو تطبيق الموعظة')],
-  [10.1, 12.7, .9, 'sm', '<span>Opening: a cinematic view of the player’s artwork · مشهد سينمائي</span>'],
+  [10.1, 12.7, .9, 'sm', '<span>Opening: a cinematic view of the player’s artwork<br>مشهد سينمائي</span>'],
   [16.4, 21.0, .135, 'big g', chip('Sheikh Ali Al-Hudhaify', 'الشيخ علي الحذيفي حفظه الله')],
   [15.35, 21.6, .775, 'g', `<div class="q">${cut(verses.b, 0, 6)}</div><div class="m">Lo! Allah and His angels shower blessings on the Prophet</div><div class="m rf">33:56</div>`],
   [23.0, 26.3, .165, 'g', chip('Two sacred cities. One experience.', 'الحرمان الشريفان في تطبيق واحد')],
@@ -149,7 +149,7 @@ const TXT = [ // from, to, top (share of the height), class, words
   [34.95, 37.0, .165, 'b', chip('You’ve listened to them.<br>Now it’s your turn.', 'استمعت إليهم، والآن دورك')],
   [37.35, 39.75, .165, 'b', chip('It follows every word you recite.', 'يتابع تلاوتك كلمةً كلمة')],
   [40.1, 41.75, .165, '', chip('It marks your mistake.', 'يحدّد لك موضع الخطأ')], [41.85, 43.35, .165, '', chip('Hear yourself.', 'اسمع تلاوتك أنت')], [43.45, 48.4, .165, '', chip('Then hear the reciter.', 'ثم اسمعها من القارئ')],
-  [40.1, 48.4, .9, 'sm', '<span>Beta, can be wrong · نسخة تجريبية قد تخطئ</span>'],
+  [40.1, 48.4, .9165, 'sm', '<span>Beta, can be wrong · نسخة تجريبية قد تخطئ</span>'],
   [48.6, 50.15, .165, '', chip('Hifz mode hides the page.', 'وضع الحفظ يُخفي الصفحة')],
   [50.6, 53.15, .165, 'b', chip('Even without internet.', 'حتى دون إنترنت')], [50.8, 53.15, .9, 'sm', '<span>After a one-time 48 MB download · بعد تنزيل لمرة واحدة</span>'],
   [53.9, 58, .165, '', chip('Opens like a mushaf on iPhone Duo.', 'يُفتح كالمصحف على iPhone Duo')],
@@ -168,7 +168,8 @@ function screenAt(t) { // the two pictures on the phone, and how far from one to
   if (t < 41.7) return ['m1', 'm1', 0]; if (t < 43.3) return ['m1', 'm2', on(t, 41.75, 41.95)]; if (t < 48.3) return ['m2', 'm3', on(t, 43.35, 43.55)]; if (t < 50.1) return ['m3', 'hifz', on(t, 48.3, 48.65)]
   if (t < 50.5) return ['hifz', 'r17', on(t, 50.1, 50.45)]; return rec(6 + (t - 50.5) * 5.4)
 }
-const pop = new T.Mesh(flat(4.24, 2.31, .3), basic({ map: TX.m1 })), pop2 = new T.Mesh(pop.geometry, basic({ map: TX.m2 })), popG = new T.Group(); popG.add(pop, pop2); pop2.position.z = .01; pop.renderOrder = 11; pop2.renderOrder = 12; popG.position.z = .05; phone.add(popG)
+const veil = new T.Mesh(flat(4.38, 7.1, .05), basic({ color: 0x000000 })); veil.position.set(0, -.18, .022); veil.renderOrder = 9; phone.add(veil)
+const pop = new T.Mesh(flat(4.1, 2.31, .3), basic({ map: TX.m1 })), pop2 = new T.Mesh(pop.geometry, basic({ map: TX.m2 })), popG = new T.Group(); popG.add(pop, pop2); pop2.position.z = .01; pop.renderOrder = 11; pop2.renderOrder = 12; popG.position.z = .05; phone.add(popG)
 { const g = pop.geometry, p = g.attributes.position; for (let i = 0; i < p.count; i++) g.attributes.uv.setXY(i, (p.getX(i) + 2.2) / 4.4, (p.getY(i) + CY + 4.78) / 9.56) }
 function seek(t) {
   const S = sndAt(t), c = CAM(t), d = Math.exp(c[2]), yw = c[3] * Math.PI / 180, pi = c[4] * Math.PI / 180
@@ -179,6 +180,7 @@ function seek(t) {
   const [a, b, k] = screenAt(t); scr[0].material.map = TX[a]; scr[1].material.map = TX[b]; show(scr[1], k); sheen.material.uniforms.s.value = .9 + 1.0 * Math.sin(yw * 2 + .4)
   const po = win(t, 40.2, 40.5, 48.0, 48.3), pk = win(t, 40.3, 41.1, 47.6, 48.25); popG.visible = po > .003 && k + 0 >= 0 && t > 40.1 && t < 48.3
   if (popG.visible) { pop.material.map = TX[t < 43.3 ? 'm1' : 'm2']; pop2.material.map = TX[t < 43.3 ? 'm2' : 'm3']; const q = t < 43.3 ? on(t, 41.75, 41.95) : on(t, 43.35, 43.55); pop.material.opacity = 1; show(pop2, q); const beat = .012 * (S.voice * S.on) * (t > 43.4 ? 1 : 0); popG.position.set(0, mix(CY, -1.55, pk), mix(.05, 2.2, pk)); popG.scale.setScalar(mix(1, 1.42, pk) + beat) }
+  show(veil, win(t, 49.75, 50.2, 52.7, 53.1)) // no glass over an ayah: the page rests while the switch is out
   // the artwork
   const md = t > 15.75, cardOn = t < 28.6; card.visible = cardOn
   if (cardOn) {
@@ -191,8 +193,8 @@ function seek(t) {
   const warm = t < 14.4 ? [1, .8, .48] : t < 30 ? [.25, .85, .58] : t < 35.6 ? [.95, .78, .5] : [.3, .52, 1], hk = Math.max(win(t, 8.6, 10.4, 26.4, 27.6), win(t, 32, 33.6, 58, 59.4))
   halo.position.set(c[0], 1.2, -3.5); halo.material.color.setRGB(...warm); show(halo, hk * (.10 + .12 * S.voice * S.on)); metal.uniforms.uK.value.setRGB(...warm)
   // the choice of city: it comes off the glass towards the eye, and the eye goes through it
-  const so = win(t, 12.3, 13.0, 14.75, 15.05); sel.visible = so > .003
-  if (sel.visible) { const go = on(t, 14.15, 15.05), q = on(t, 13.35, 14.15), st_ = Math.sin(Math.PI * q); sel.position.set(0, mix(mix(-1.6, -.85, on(t, 12.3, 13.1)), 1.0, go), mix(mix(.2, 1.3, on(t, 12.3, 13.2)), 9.2, go * go)); sel.scale.setScalar(mix(.6, .92, on(t, 12.3, 13.1))); selK.position.x = mix(-1.14, 1.14, q); size(selK, 2.2 + 1.25 * st_, .82 - .13 * st_)
+  const so = win(t, 13.0, 13.45, 14.75, 15.05); sel.visible = so > .003
+  if (sel.visible) { const go = on(t, 14.15, 15.05), q = on(t, 13.6, 14.3), st_ = Math.sin(Math.PI * q); sel.position.set(0, mix(mix(-1.6, -.85, on(t, 12.95, 13.5)), 1.0, go), mix(mix(.2, 1.3, on(t, 12.95, 13.55)), 9.2, go * go)); sel.scale.setScalar(mix(.6, .92, on(t, 12.95, 13.5))); selK.position.x = mix(-1.14, 1.14, q); size(selK, 2.2 + 1.25 * st_, .82 - .13 * st_)
     selK.material.uniforms.uT.value.set(mix(.96, .2, q), mix(.78, .82, q), mix(.46, .55, q), .34); selK.material.uniforms.uG.value.setRGB(mix(1, .25, q), mix(.8, .9, q), mix(.5, .63, q)); for (const m of [selP, selK]) m.material.uniforms.uA.value = so; for (const m of sw) show(m, so) }
   // the road of years
   const ro = win(t, 26.3, 26.8, 33.0, 33.9); road.visible = ro > .003
