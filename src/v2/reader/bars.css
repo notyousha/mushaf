@@ -804,6 +804,8 @@ html:has(.sh-main .rd-page.rd-print) body {
   place-items: center;
   min-width: 124px;
   height: 84px;
+  padding: 0 26px;
+  box-sizing: border-box;
   border-radius: 42px;
   font: 36px/1 'Amiri Quran', serif;
   color: var(--paper-ink);
