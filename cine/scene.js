@@ -1,4 +1,4 @@
-// app/sceneGeometry.ts
+// cine/app/sceneGeometry.ts
 var TAU = Math.PI * 2;
 var FLOOR = 13200;
 var BODY = 17e3;
@@ -777,7 +777,7 @@ var SIZE = 2.5;
 var markBody = () => [];
 var buildMark = () => ({});
 
-// app/worlds.ts
+// cine/app/worlds.ts
 function buildPlace(w, density, lanterns, finished) {
   const { data, count } = w === "mz" ? buildMark(density) : buildWorld(w, density, finished, lanterns && (w === "mk" || w === "md"));
   return { data, count, solid: new Float32Array(w === "mz" ? markBody() : body[w]()) };
@@ -792,7 +792,7 @@ function placeBuilt(w, density, lanterns, finished) {
   return built;
 }
 
-// app/scene.ts
+// cine/app/scene.ts
 var VS = `precision highp float;
 attribute vec3 aA,aB; attribute vec4 cA,cB,gA,gB; attribute vec2 aR;
 uniform mat4 uP,uV; uniform float uT,uM,uI,uPR,uK,uOpen,uLvl; uniform float uH[32],uB[16],uHo,uS,uOn,uCz,uTurn,uDim,uNear,uBk,uWr,uMir,uMk; uniform vec4 uGo; uniform mediump float uDay; varying vec4 vC;
@@ -873,7 +873,7 @@ var FILL = {
 var stood = /* @__PURE__ */ new Set();
 if (typeof addEventListener !== "undefined") addEventListener("welcome-done", () => stood.clear());
 
-// app/film.js
+// cine/app/film.js
 var HALF = Math.tan(20 * Math.PI / 180);
 var PART = 0.56;
 var mix = (a, b, t) => a + (b - a) * t;
@@ -960,7 +960,7 @@ function filmScene(canvas, density) {
     gl.uniform1f(M("uMir"), 0);
     gl.uniform1f(M("uFd"), s.fade);
     gl.uniform1f(M("uPx"), px);
-    const ss = (q) => q * q * (3 - 2 * q), part = (q, a, b) => ss(Math.max(0, Math.min(1, (q - a) / (b - a)))), got = part(s.intro, 0.3, 1);
+    const ss = (q) => q * q * (3 - 2 * q), part = (q, a, b) => ss(Math.max(0, Math.min(1, (q - a) / (b - a)))), got = 1;
     for (const [n, q] of s.from === s.to ? [[s.to, part(s.morph, 0.5, 1)]] : [[s.from, 1 - part(s.morph, 0, 0.45)], [s.to, part(s.morph, 0.5, 1)]]) {
       const w = W[n];
       if (q * got < 5e-3) continue;

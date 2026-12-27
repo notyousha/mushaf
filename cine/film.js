@@ -128,34 +128,34 @@ const copy = pass('uniform sampler2D s;void main(){gl_FragColor=texture2D(s,u);}
 const last = pass(`uniform sampler2D s,b1,b2;uniform float g,f,tm;float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23))+tm)*43758.5);}void main(){vec3 c=texture2D(s,u).rgb,b=texture2D(b1,u).rgb*.55+texture2D(b2,u).rgb*.6;c=1.-(1.-c)*(1.-min(b*g,vec3(1.)));vec2 q=u-.5;c*=1.-.32*smoothstep(.35,.85,length(q*vec2(.8,1.)));c*=f;c+=(h(gl_FragCoord.xy)-.5)/200.;gl_FragColor=vec4(c,1.);}`, { s: { value: rtB.texture }, b1: { value: bl[1].texture }, b2: { value: bl[3].texture }, g: { value: .5 }, f: { value: 1 }, tm: { value: 0 } })
 const run = (m, to) => { quad.material = m; R.setRenderTarget(to); R.render(Q, oc) }
 // ================================================================== THE FILM
-const CY = 4.78 - 7.365; export const LEN = 67.4
+const CY = 4.78 - 7.365; export const LEN = 69
 // look at x, y, log distance, yaw, pitch (degrees), z
 const L = Math.log, CAM = track([[0, 0, 1.77, L(5.5), 0, 0, 0], [7.7, 0, 1.77, L(5.4), 0, 0, 0], [8.6, 0, 1.75, L(8.5), 5, 1.5, 0], [10.4, 0, 1.55, L(29.5), 15, 3, 0], [12.3, 0, 1.35, L(28), -6, 1, 0], [13.4, 0, .75, L(18.5), -5, 0, 0], [14.2, 0, .9, L(15.5), 0, 0, 0], [15.7, 0, 1.77, L(5.5), 0, 0, 0], [21.2, 0, 1.77, L(5.4), 0, 0, 0], [22.2, 0, 1.7, L(9), -13, -4, 0], [23.9, 0, 1.45, L(29.5), -24, -3, 0], [25.7, 0, 1.3, L(28), 4, 2, 0], [27.0, .3, -1.7, L(9.5), 8, 4, 0], [28.2, 5.6, -.9, L(14), -24, 7, .4], [31.6, 33, -.8, L(15), -31, 8, .4], [33.2, X2, 1.2, L(28), -7, 2, 0], [34.7, X2, 1.35, L(29.5), 5, 1, 0], [36.6, X2, 1.4, L(28.5), -4, 1, 0], [38.3, X2, 1.6, L(26.5), 5, 1, 0], [39.8, X2, 1.5, L(27.5), 3, 0, 0], [41.6, X2, 1.6, L(27), -4, 0, 0], [48, X2, 1.6, L(26.6), 5, 0, 0], [49, X2, 1.5, L(27.5), 3, 1, 0], [50.1, X2, 1.5, L(28), -4, 1, 0], [53, X2, 1.5, L(28), 3, 1, 0], [54.8, X2, 1.0, L(34), 0, 2, 0], [58, X2, 1.0, L(34), 0, 0, 0], [59, X2, 1.3, L(29.9), 0, 0, 0], [70, X2, 1.3, L(29.9), 0, 0, 0]])
 // inside the artwork: the eye, what it looks at, how wide, how high it sits; how far it is from the app's own camera
 const MK = track([[0, .62, 1.72, 1.5, .1, 1.62, 0, 1.05, .05], [2.3, .95, 1.75, 2.7, .05, 1.5, 0, 1.0, .05], [4.5, 2.7, 2.7, 8.0, 0, 1.0, 0, .92, .09], [7.6, 3.0, 3.7, 9.3, 0, .95, 0, .92, .09]])
-const MD = track([[15.2, -4.2, .8, 4.6, .3, 2.3, -3.6, .8, .02], [17.2, -2.6, 1.1, 4.4, .2, 2.4, -3.7, .8, .06], [19.4, 2.2, 1.9, 5.4, .55, 2.35, -3.5, .8, .07], [21.4, 1.8, 2.9, 7.2, .5, 2.2, -3.2, .78, .08]])
+const MD = track([[15.2, -4.2, .8, 4.8, .3, 2.3, -3.6, .8, -.02], [17.2, -2.6, 1.1, 5.0, .2, 2.4, -3.7, .78, -.03], [19.4, 2.2, 1.9, 6.0, .5, 2.35, -3.5, .78, -.03], [21.4, 1.8, 2.9, 7.4, .5, 2.2, -3.2, .78, .04]])
 const chip = (e, a) => `${e}<div class="ar">${a}</div>`
 const TXT = [ // from, to, top (share of the height), class, words
   [-.6, 3.5, .135, 'big', chip('What if you could see<br>the sound of the Haramain?', 'ماذا لو استطعت أن ترى<br>صدى تلاوات الحرمين؟')],
   [4.2, 7.7, .135, 'big', chip('Sheikh Ali Jaber', 'الشيخ علي جابر رحمه الله')],
-  [.5, 5.4, .775, '', `<div class="q">${cut(verses.a, 0, 5)}</div><div class="m">Lo! the first Sanctuary appointed for mankind</div>`], [5.52, 8.1, .775, '', `<div class="q">${cut(verses.a, 5, 99)}</div><div class="m">was that at Becca, a blessed place, a guidance to the peoples · 3:96</div>`],
+  [.5, 5.4, .775, '', `<div class="q">${cut(verses.a, 0, 5)}</div><div class="m">Lo! the first Sanctuary appointed for mankind</div>`], [5.52, 8.1, .775, '', `<div class="q">${cut(verses.a, 5, 99)}</div><div class="m">was that at Becca, a blessed place, a guidance to the peoples</div><div class="m rf">3:96</div>`],
   [9.7, 12.7, .165, 'big', chip('This is Al Mau’iza.', 'هذا هو تطبيق الموعظة')],
   [10.1, 12.7, .9, 'sm', '<span>Opening: a cinematic view of the player’s artwork · مشهد سينمائي</span>'],
   [16.4, 21.0, .135, 'big g', chip('Sheikh Ali Al-Hudhaify', 'الشيخ علي الحذيفي حفظه الله')],
-  [15.35, 21.6, .775, 'g', `<div class="q">${cut(verses.b, 0, 6)}</div><div class="m">Lo! Allah and His angels shower blessings on the Prophet · 33:56</div>`],
+  [15.35, 21.6, .775, 'g', `<div class="q">${cut(verses.b, 0, 6)}</div><div class="m">Lo! Allah and His angels shower blessings on the Prophet</div><div class="m rf">33:56</div>`],
   [23.0, 26.3, .165, 'g', chip('Two sacred cities. One experience.', 'الحرمان الشريفان في تطبيق واحد')],
   [27.6, 32.1, .165, '', chip('Decades of Ramadan.<br>At your fingertips.', 'عقود من تراويح الحرمين بين يديك')],
   [27.6, 34.9, .775, '', `<div class="q" style="font-size:calc(54*var(--u))">${cut(verses.b, 7, 99)}</div><div class="m">O ye who believe! Ask blessings on him and salute him with a worthy salutation.</div>`],
   [34.95, 37.0, .165, 'b', chip('You’ve listened to them.<br>Now it’s your turn.', 'استمعت إليهم، والآن دورك')],
   [37.35, 39.75, .165, 'b', chip('It follows every word you recite.', 'يتابع تلاوتك كلمةً كلمة')],
   [40.1, 41.75, .165, '', chip('It marks your mistake.', 'يحدّد لك موضع الخطأ')], [41.85, 43.35, .165, '', chip('Hear yourself.', 'اسمع تلاوتك أنت')], [43.45, 48.4, .165, '', chip('Then hear the reciter.', 'ثم اسمعها من القارئ')],
-  [40.1, 48.4, .9, 'sm', '<span>Beta: still being tested, and can be wrong · نسخة تجريبية وقد تخطئ</span>'],
+  [40.1, 48.4, .9, 'sm', '<span>Beta, can be wrong · نسخة تجريبية قد تخطئ</span>'],
   [48.6, 50.15, .165, '', chip('Hifz mode hides the page.', 'وضع الحفظ يُخفي الصفحة')],
   [50.6, 53.15, .165, 'b', chip('Even without internet.', 'حتى دون إنترنت')], [50.8, 53.15, .9, 'sm', '<span>After a one-time 48 MB download · بعد تنزيل لمرة واحدة</span>'],
   [53.9, 58, .165, '', chip('Opens like a mushaf on iPhone Duo.', 'يُفتح كالمصحف على iPhone Duo')],
   [10.2, 58.6, .088, 'tag', '<span><b>Al Mau’iza</b>&ensp;<i>الموعظة</i><s></s>Early 2027&ensp;<i>أوائل ٢٠٢٧</i></span>'],
-  [62.8, 99, .335, 'nm', 'Al Mau’iza'], [63.2, 99, .575, 'dt', chip('Coming early 2027, In Sha Allah', 'قريبًا أوائل ٢٠٢٧ بإذن الله')], [63.6, 99, .682, 'sm', '<span style="font-size:1.25em">Completely free · <span style="font-family:Cai">مجاني بالكامل</span></span>'],
-  [63.9, 99, .742, 'url', '<img src="a/url.png" style="width:62%;mix-blend-mode:lighten">'],
+  [63.6, 99, .335, 'nm', 'Al Mau’iza'], [64.0, 99, .575, 'dt', chip('Coming early 2027, In Sha Allah', 'قريبًا أوائل ٢٠٢٧ بإذن الله')], [64.3, 99, .682, 'sm', '<span style="font-size:1.25em">Completely free · <span style="font-family:Cai">مجاني بالكامل</span></span>'],
+  [64.6, 99, .742, 'url', '<img src="a/url.png" style="width:62%;mix-blend-mode:lighten">'],
 ]
 const shade = document.getElementById('sh'), box = document.getElementById('t'), TE = TXT.map(([a, b, y, c, h]) => { const d = document.createElement('div'); d.className = c; d.style.top = y * 100 + '%'; d.innerHTML = h; box.append(d); return d })
 await Promise.all([...document.images].map((i) => i.decode()))
@@ -178,7 +178,7 @@ function seek(t) {
   const turnK = cl((t - 53.05) / .8) ** 2; phone.rotation.y = -turnK * Math.PI / 2; phone.scale.setScalar(1 - .12 * turnK)
   const [a, b, k] = screenAt(t); scr[0].material.map = TX[a]; scr[1].material.map = TX[b]; show(scr[1], k); sheen.material.uniforms.s.value = .9 + 1.0 * Math.sin(yw * 2 + .4)
   const po = win(t, 40.2, 40.5, 48.0, 48.3), pk = win(t, 40.3, 41.1, 47.6, 48.25); popG.visible = po > .003 && k + 0 >= 0 && t > 40.1 && t < 48.3
-  if (popG.visible) { pop.material.map = TX[t < 43.3 ? 'm1' : 'm2']; pop2.material.map = TX[t < 43.3 ? 'm2' : 'm3']; const q = t < 43.3 ? on(t, 41.75, 41.95) : on(t, 43.35, 43.55); pop.material.opacity = 1; show(pop2, q); const beat = .012 * (S.voice * S.on) * (t > 43.4 ? 1 : 0); popG.position.set(0, mix(CY, -2.35, pk), mix(.05, 2.2, pk)); popG.scale.setScalar(mix(1, 1.42, pk) + beat) }
+  if (popG.visible) { pop.material.map = TX[t < 43.3 ? 'm1' : 'm2']; pop2.material.map = TX[t < 43.3 ? 'm2' : 'm3']; const q = t < 43.3 ? on(t, 41.75, 41.95) : on(t, 43.35, 43.55); pop.material.opacity = 1; show(pop2, q); const beat = .012 * (S.voice * S.on) * (t > 43.4 ? 1 : 0); popG.position.set(0, mix(CY, -1.55, pk), mix(.05, 2.2, pk)); popG.scale.setScalar(mix(1, 1.42, pk) + beat) }
   // the artwork
   const md = t > 15.75, cardOn = t < 28.6; card.visible = cardOn
   if (cardOn) {

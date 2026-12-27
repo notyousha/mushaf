@@ -37,7 +37,7 @@ export function filmScene(canvas, density) {
     gl.viewport(0, 0, px, px); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, px + 2, px + 2); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
     gl.useProgram(msh); off(); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     gl.uniformMatrix4fv(M('uP'), false, P); gl.uniformMatrix4fv(M('uV'), false, V); gl.uniform1f(M('uDay'), 0); gl.uniform1f(M('uSw'), 9); gl.uniform1f(M('uT'), s.time); gl.uniform1f(M('uMir'), 0); gl.uniform1f(M('uFd'), s.fade); gl.uniform1f(M('uPx'), px)
-    const ss = (q) => q * q * (3 - 2 * q), part = (q, a, b) => ss(Math.max(0, Math.min(1, (q - a) / (b - a)))), got = part(s.intro, .3, 1)
+    const ss = (q) => q * q * (3 - 2 * q), part = (q, a, b) => ss(Math.max(0, Math.min(1, (q - a) / (b - a)))), got = 1
     for (const [n, q] of s.from === s.to ? [[s.to, part(s.morph, .5, 1)]] : [[s.from, 1 - part(s.morph, 0, .45)], [s.to, part(s.morph, .5, 1)]]) {
       const w = W[n]; if (q * got < .005) continue
       gl.uniform1f(M('uGrow'), q * got); gl.uniform1f(M('uTop'), w.top); gl.uniform1f(M('uA'), FILL[n][2] * (s.dim ?? 1)); gl.uniform3fv(M('uC'), FILL[n][0]); gl.depthMask(true)
