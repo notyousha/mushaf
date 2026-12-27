@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+// Its colours are set on the document by the reader's settings.
+import './readerPrefs'
 
 /**
- * The listening pill: silk in emerald and gold, with a round stop button at its end.
+ * The listening pill: silk in the colours chosen (black and gold at first), with a round stop button at its end.
  * Turning it on opens the microphone and the silk swells with your voice.
  * The level is measured on the device and nothing is recorded or sent.
  */
