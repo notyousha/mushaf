@@ -11,6 +11,33 @@ export const RdGlass = ({ round, className = '', children, ...rest }: { round?: 
 
 const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
 export const Icon = {
+  palette: (
+    <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
+      <path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.300 0 1.900-.9 1.500-2-.5-1.500.4-2.700 2-2.700h1.800a3.200 3.200 0 0 0 3.200-3.300C20.500 7.300 16.700 3.500 12 3.500zM7.700 12.200h.01M9.700 8.200h.01M14.300 8.200h.01" />
+    </svg>
+  ),
+  ain: (
+    <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
+      <path d="M15.500 5.200c-3-1.800-6.700-.6-6.700 2.100 0 2.200 2.300 3 5.200 2.600-4.300.6-7 2.700-7 5.400 0 3.700 5 5.400 10 3.400" />
+    </svg>
+  ),
+  phone: (
+    <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
+      <rect x="7" y="3" width="10" height="18" rx="2.500" />
+      <path d="M11 18h2" />
+    </svg>
+  ),
+  globe: (
+    <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
+      <circle cx="12" cy="12" r="8.500" />
+      <path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17" />
+    </svg>
+  ),
+  gap: (
+    <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
+      <path d="M12 4v16M8.500 7.500 12 4l3.500 3.500M8.500 16.500 12 20l3.500-3.500" />
+    </svg>
+  ),
   marks: (
     <svg width="24" height="24" viewBox="0 0 24 24" {...line}>
       <path d="M3.500 6.500 5.300 8.300 8.700 4.700M12.500 6.500H20.500M4 13h16.500M4 19h11" />

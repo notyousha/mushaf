@@ -30,6 +30,10 @@ export type ReaderPrefs = {
   awake: boolean
   /** The bar above the page names the surah in Arabic. */
   arabic: boolean
+  /** Room between the lines of the ayahs with their translation. */
+  gap: 'close' | 'normal' | 'wide'
+  /** Word by word: each word's meaning under it. */
+  gloss: boolean
 }
 export const VERSE_SIZES = [26, 30, 34, 40, 48]
 export const MEANING_SIZES = [17, 20, 24, 28, 34]
@@ -58,7 +62,7 @@ export type InkId = (typeof INKS)[number]['id']
 export const inkOn = (paper: (typeof PAPERS)[number], ink: InkId) => INKS.find((x) => x.id === ink)![paper.dim ? 'dark' : 'light'] || paper.ink
 
 const KEY = lsKey('v2-reader')
-const DEFAULTS: ReaderPrefs = { view: 'page', focus: true, verseSize: 34, meaningSize: 17, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false }
+const DEFAULTS: ReaderPrefs = { view: 'page', focus: true, verseSize: 34, meaningSize: 17, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false, gap: 'normal', gloss: true }
 export const read = (): ReaderPrefs => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ReaderPrefs> & { v?: number }
@@ -77,6 +81,8 @@ export const read = (): ReaderPrefs => {
       hide: v.hide === true,
       awake: v.awake !== false,
       arabic: v.arabic === true,
+      gap: v.gap === 'close' || v.gap === 'wide' ? v.gap : 'normal',
+      gloss: v.gloss !== false,
     }
   } catch {
     return DEFAULTS
@@ -84,7 +90,13 @@ export const read = (): ReaderPrefs => {
 }
 let now = read()
 /** One figure for the whole app: the tafsir opens in a sheet of its own, outside the page. */
-const paint = () => typeof document !== 'undefined' && document.documentElement.style.setProperty('--tr-k', String(now.meaningSize / 17))
+const paint = () => {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  root.style.setProperty('--tr-k', String(now.meaningSize / 17))
+  root.dataset.gap = now.gap
+  root.toggleAttribute('data-no-gloss', !now.gloss)
+}
 paint()
 const subs = new Set<() => void>()
 export function setReader(p: Partial<ReaderPrefs>) {

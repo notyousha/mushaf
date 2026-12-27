@@ -17,13 +17,13 @@ it('a script or a translation chosen in the reading card is kept, and its view s
   const kept = () => Object.values(localStorage).join(' ')
   const tap = (text: string) =>
     act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent!.includes(text) || b.getAttribute('aria-label') === text)!.click())
-  await tap('Reading and Screen')
-  await tap('Translation')
+  // The row in the second tab, not the tab.
+  await act(async () => [...box.querySelectorAll<HTMLElement>('.rc-pane .rc-row')].find((b) => b.textContent!.startsWith('Translation'))!.click())
   await tap('Le Noble Coran')
   expect(kept()).toContain('"view":"translation"')
   expect(kept()).toContain('"meaning":"fr-hamidullah"')
   await tap('Back')
-  await tap('Script')
+  await tap('Arabic font')
   await tap('IndoPak')
   expect(scriptNow()).toBe('indopak')
   expect(kept()).toContain('"view":"page"')
@@ -50,4 +50,27 @@ it('the pill of the views goes first, the page follows, and closing does not los
   await act(async () => root.unmount())
   expect(kept()).toContain('"view":"translation"')
   vi.useRealTimers()
+})
+
+it('sizes, line spacing and the meanings chosen in the card are kept and reach the page', async () => {
+  localStorage.clear()
+  const box = document.body.appendChild(document.createElement('div'))
+  const no = vi.fn()
+  await act(async () =>
+    createRoot(box).render(<Card word="" paper="cream" auto={false} setPaper={no} meaning="en-sahih" colours setColours={no} hifz={false} setHifz={no} closing={false} onClose={no} onGone={no} />),
+  )
+  const kept = () => JSON.parse(Object.values(localStorage).find((v) => v.includes('meaningSize'))!)
+  const slide = box.querySelector<HTMLInputElement>('input[aria-label="Meaning size"]')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(slide, '3')
+    slide.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  expect(kept().meaningSize).toBe(28)
+  await act(async () => box.querySelector<HTMLElement>('[aria-labelledby=rc-gloss]')!.click())
+  expect(kept().gloss).toBe(false)
+  expect(document.documentElement.hasAttribute('data-no-gloss')).toBe(true)
+  await act(async () => [...box.querySelectorAll<HTMLElement>('.rc-row')].find((b) => b.textContent!.includes('Line spacing'))!.click())
+  await act(async () => [...box.querySelectorAll<HTMLElement>('[role=radio]')].find((b) => b.textContent === 'Wide')!.click())
+  expect(kept().gap).toBe('wide')
+  expect(document.documentElement.dataset.gap).toBe('wide')
 })

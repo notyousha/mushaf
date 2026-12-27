@@ -3188,5 +3188,20 @@
  "Prayed silently, so there is only a video.": ["صلاة سرّية، فلها مقطع مرئي فقط."],
  "The sound is posted a while after the video.": ["يُنشر الصوت بعد المقطع المرئي بمدة."],
  "Who leads in Makkah": ["من يؤمّ في مكة"],
- "Who leads in Madinah": ["من يؤمّ في المدينة"]
+ "Who leads in Madinah": ["من يؤمّ في المدينة"],
+ "Appearance": ["المظهر", "ظاہری شکل", "Apparence", "रूप"],
+ "Arabic font": ["الخط العربي", "عربی خط", "Police arabe", "अरबी फ़ॉन्ट"],
+ "Recitation": ["التلاوة", "تلاوت", "Récitation", "तिलावत"],
+ "Translation source": ["مصدر الترجمة", "ترجمے کا ماخذ", "Source de la traduction", "अनुवाद का स्रोत"],
+ "Layout": ["التنسيق", "ترتیب", "Mise en page", "लेआउट"],
+ "Line spacing": ["تباعد الأسطر", "سطروں کا فاصلہ", "Interligne", "पंक्तियों की दूरी"],
+ "Close together": ["متقارب", "قریب", "Serré", "पास"],
+ "Normal": ["عادي", "معمول", "Normal", "सामान्य"],
+ "Wide": ["واسع", "کشادہ", "Large", "चौड़ा"],
+ "Word by word": ["كلمة بكلمة", "لفظ بہ لفظ", "Mot à mot", "शब्द दर शब्द"],
+ "Show meaning": ["إظهار المعنى", "معنی دکھائیں", "Afficher le sens", "अर्थ दिखाएँ"],
+ "Meaning size": ["حجم المعنى", "معنی کا سائز", "Taille du sens", "अर्थ का आकार"],
+ "Ink and cursor": ["الحبر والمؤشر", "سیاہی اور کرسر", "Encre et curseur", "स्याही और कर्सर"],
+ "Show mistakes": ["إظهار الأخطاء", "غلطیاں دکھائیں", "Afficher les erreurs", "ग़लतियाँ दिखाएँ"],
+ "Match system": ["مطابقة النظام", "سسٹم کے مطابق", "Suivre le système", "सिस्टम के अनुसार"]
 }
