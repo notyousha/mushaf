@@ -41,15 +41,16 @@ await Promise.all(RUNS.map(async ([name, width, height, paper, lang, kind]) => {
   const back = async () => { await page.locator('.rc-head .rc-x').first().click({ timeout: 5000 }); await wait(400) }
   await step('open', open)
   await step('reading', () => shot('1reading'))
+  await step('heights', async () => { const h = await page.evaluate(() => [...document.querySelectorAll('.rc-pane')].map((p) => { const l = p.lastElementChild.getBoundingClientRect(), q = p.getBoundingClientRect(); return [Math.round(q.height), Math.round(q.bottom - l.bottom), Math.round(p.scrollHeight)] })); console.log('HEIGHTS', name, JSON.stringify(h)); if (h.some(([a, gap]) => gap > 2)) throw new Error('empty space') })
   await step('theme', async () => { await row(0, 0); await shot('2theme'); await page.locator('.rc-tiles button').nth(3).click(); await shot('3theme-picked'); await page.locator('.rc-list button.rc-row').last().click(); await shot('4ink'); await page.locator('.rc-dots').last().locator('button').nth(3).click(); await shot('4silk'); await back(); await back() })
   await step('font', async () => { await row(0, 1); await shot('5font'); await back() })
   await step('marks', async () => { await row(0, 3); await shot('6marks'); await back() })
   await step('screen', async () => { await row(0, 6); await shot('7screen'); await back() })
   await step('slide', async () => { const i = page.locator('.rc-pane').nth(0).locator('input[type=range]'); const r = await i.boundingBox(); await page.mouse.move(r.x + 14, r.y + r.height / 2); await page.mouse.down(); await page.mouse.move(r.x + r.width * 0.62, r.y + r.height / 2, { steps: 6 }); await shot('8held'); await page.mouse.up(); await shot('8size') })
-  await step('translation', async () => { const was = await page.locator('.rc-top').boundingBox(); await tab(1); await wait(1500); await shot('9translation'); const is = await page.locator('.rc-top').boundingBox(); if (Math.abs(was.y - is.y) > 1) throw new Error(`tabs moved ${was.y} to ${is.y}`); await row(1, 3); await page.locator('.rd-card2 [role=radio]').last().click(); await shot('a-gap'); await back(); await row(1, 0); await shot('b-translator'); await back() })
+  await step('translation', async () => { const was = await page.locator('.rc-top').boundingBox(); await tab(1); await wait(1500); await shot('9translation'); const is = await page.locator('.rc-top').boundingBox(); if (Math.abs(was.y - is.y) > 1) throw new Error(`tabs moved ${was.y} to ${is.y}`); await row(1, 4); await page.locator('.rd-card2 [role=radio]').last().click(); await shot('a-gap'); await back(); })
   await step('words', async () => { await tab(2); await wait(2500); await shot('c-words'); await page.locator('.rc-pane').nth(2).locator('.rd-switch input').first().click({ force: true }); await shot('d-no-meaning') })
   await step('close', async () => { await page.locator('.rc-top .rc-x').click(); await wait(900); if (await page.locator('.rd-card2').count()) throw new Error('still open'); await page.screenshot({ path: `pics/${name}-e-closed.png` }) })
-  await step('pill', async () => {
+  if (name === 'day') await step('pill', async () => {
     await page.goto('http://localhost:4173' + BASE + '#/lab'); await page.reload(); await wait(3500)
     const pill = page.locator('.lab-pill-stage'); await pill.scrollIntoViewIfNeeded({ timeout: 6000 })
     for (const h of ['mauiza', 'emerald', 'gold', 'rose', 'night']) { await page.evaluate((h) => { document.documentElement.dataset.silk = h; document.querySelector('.listen-pill').classList.remove('off'); document.querySelector('.listen-pill .flow').style.setProperty('--lvl', '0.8') }, h); await wait(500); await pill.screenshot({ path: `pics/pill-${name}-${h}.png` }) }
