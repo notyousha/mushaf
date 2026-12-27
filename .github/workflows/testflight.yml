@@ -1,0 +1,76 @@
+# Builds the iPhone app, signs it with the App Store Connect key and sends it to TestFlight.
+# By hand only. The push below makes GitHub list it (it is not on master) and does nothing but check the key is there.
+name: TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: Which Mac (xcode-27 fills an iPhone Duo; macos-26 is seldom short)
+        default: xcode-27
+  push:
+    branches: [settings, rebuild]
+    paths: ['.github/workflows/testflight.yml']
+
+permissions: { contents: read }
+concurrency: { group: testflight, cancel-in-progress: false }
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    env:
+      KEY: ${{ secrets.ASC_KEY_P8 }}
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - run: |
+          for n in KEY KEY_ID ISSUER; do
+            if [ -n "${!n}" ]; then echo "$n is set"; else echo "$n is missing"; miss=1; fi
+          done
+          [ -z "$miss" ] || [ "${{ github.event_name }}" = push ]
+
+  send:
+    if: github.event_name == 'workflow_dispatch'
+    needs: key
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Xcode 27, or 26 where there is none
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app 2>/dev/null || sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
+      - name: Archive, unsigned
+        working-directory: ios
+        run: |
+          set -o pipefail
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild archive -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/AlMauiza.xcarchive \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" build/AlMauiza.xcarchive/Products/Applications/AlMauiza.app/Info.plist
+      # Signed here, with the certificate Apple keeps: an archive signed as it is made asks for a registered iPhone.
+      - name: Sign and send to TestFlight
+        working-directory: ios
+        env:
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -o pipefail
+          umask 077
+          printf '%s' "$KEY" > "$RUNNER_TEMP/key.p8"
+          trap 'rm -f "$RUNNER_TEMP/key.p8"' EXIT
+          cat > build/export.plist <<'P'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>T84T9BHP73</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath build/AlMauiza.xcarchive -exportPath build/out -exportOptionsPlist build/export.plist \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"

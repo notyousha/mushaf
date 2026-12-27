@@ -148,15 +148,17 @@ private struct Tabs: UIViewControllerRepresentable {
             link?.add(to: .main, forMode: .common)
         }
 
-        /// Turned back before the tabs had come to rest, they never stand still between: only the finger's way tells where they are
-        /// going then. The second time down the bar waited for them again (owner, 26 December).
+        /// Turned back before the tabs had come to rest, they never stand still between: only the page tells where they are going
+        /// then. They draw in on any way down, and come out again only at the head of the page, never on the way up to it: there
+        /// the bar hopped up over the one button and back (owner's film, 26 December).
         private func heed() {
             let page = model.webView.scrollView
             // The spring at either end of the page is no way.
             let at = max(0, min(page.contentOffset.y, page.contentSize.height - page.bounds.height))
             if (at - pageAt) * (pageAt - pageFrom) < 0 { pageFrom = pageAt }
             pageAt = at
-            if turning, abs(at - pageFrom) > 12 { toSmall = at > pageFrom }
+            guard turning else { return }
+            if at <= 0 { toSmall = false } else if at - pageFrom > 12 { toSmall = true }
         }
 
         @objc private func look() {
@@ -311,7 +313,7 @@ private struct Tabs: UIViewControllerRepresentable {
         private func pill(_ bar: UITabBar) -> CGRect? {
             guard bar.window != nil else { return nil }
             // While it draws in or out the full bar and the one button both stand here, most of a second. It is on its way to the one
-            // it was not at last, or where the finger has since turned it (heed), and what is playing goes there from the first frame.
+            // it was not at last, or where the page has since turned it (heed), and what is playing goes there from the first frame.
             let glass = bar.subviews.filter {
                 !$0.isHidden && !"\(type(of: $0))".contains("Reparenting") && $0.frame.height > 40 && $0.frame.width > 40 && $0.frame.width < bar.bounds.width - 8
             }
