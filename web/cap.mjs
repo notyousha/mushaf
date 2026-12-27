@@ -2,10 +2,10 @@
 import http from 'http';import fs from 'fs';import path from 'path';import os from 'os';import {spawn,spawnSync} from 'child_process'
 const [,,name,ev_='1']=process.argv,every=+ev_,dir='C:/Users/yoush/mauiza-site/site',HERE=path.dirname(process.argv[1]),sleep=t=>new Promise(r=>setTimeout(r,t))
 const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*x*(x*(6*x-15)+10)}
-const click=q=>`document.querySelector(${JSON.stringify(q)}).click()`,tour=(stops,hold,move)=>f=>{const k=hold+move,i=Math.min(stops.length-1,Math.floor(f/k)),a=stops[i],b=stops[Math.min(stops.length-1,i+1)];return[a,b,ease((f%k-hold)/move)]}
+const click=q=>`document.querySelector(${JSON.stringify(q)}).click()`,tour=(stops,hold,move,ease_=ease)=>f=>{const k=hold+move,i=Math.min(stops.length-1,Math.floor(f/k)),a=stops[i],b=stops[Math.min(stops.length-1,i+1)];return[a,b,ease_((f%k-hold)/move)]}
 const C={
  c1:{mac:1,n:240,at:tour([0,1.62],110,110)},
- c3:{n:390,at:tour([0,2.4,3.6,4.5,6.5,7.6,9.5],28,28)},
+ c3:{n:384,at:f=>f<100?[0,2.4,(x=>x*x*(3-2*x))(Math.min(1,Math.max(0,(f-42)/56)))]:[f<164?2.4:f<236?3.6:f<312?4.5:6.5],on:{236:`document.querySelector('#knob').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))`}}, // the cuts at 164, 236 and 312 are hidden by fades (comp.py): nothing may slide over an ayah or the Kaaba
  l0:{n:300,at:()=>[2.4],on:{12:click('#tabs [data-m=listen]'),40:`[...document.querySelectorAll('#tools button')].find(b=>/Play/.test(b.textContent)).click();__seek(+document.documentElement.dataset.first)`}},
  l1:{mac:1,n:270,at:()=>[6.5],mouse:f=>{const t=f/270*2*Math.PI;return[720-400*Math.cos(t),f<135?330:500]}},
  l2:{n:240,at:()=>[5.5],on:{45:click('#hifz .btns button, #hifz button.go'),120:`[...document.querySelectorAll('#hifz button')].find(b=>/Next/.test(b.textContent)).click()`,175:`[...document.querySelectorAll('#hifz button')].find(b=>/Reveal/.test(b.textContent)).click()`}},

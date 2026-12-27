@@ -5,7 +5,9 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));A=R+'/a/w/';art={n
 def screen(f):
     m=Image.open(f).convert('RGB')
     if m.width==1440: o=Image.new('RGB',(1440,900));o.paste(m,(0,56));o.paste(art['safari'].convert('RGB'),(0,0));return o
-    o=Image.new('RGB',(880,1912));top=m.crop((0,0,880,6)).resize((880,1),Image.BOX).resize((880,108));o.paste(top,(0,0));o.paste(m,(0,108))   # the page's top row carried up behind the clock
+    o=Image.new('RGB',(880,1912));top=m.crop((0,0,880,6)).resize((880,1),Image.BOX).resize((880,108));
+    if '/c3/' in f.replace(os.sep,'/'): top=top.resize((9,1),Image.BOX).resize((880,108),Image.BICUBIC)     # the tour scrolls: letters under the clock would smear into lines
+    o.paste(top,(0,0));o.paste(m,(0,108))   # the page's top row carried up behind the clock
     a=art['status-k' if np.asarray(top.convert('L')).mean()>120 else 'status-w'];o.paste(a,(0,0),a);return o
 if __name__=='__main__':     # stills for the 3D scene
     import sys
