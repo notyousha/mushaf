@@ -1,5 +1,5 @@
 // Runs inside the app in Apple's simulator (iphone-moves.yml, input `keep`), filmed: the page changed between translation, word
-// by word and print stays at the ayah the reader was on, in Read, Recite and Hifz.
+// by word and print stays at the ayah the reader was on, in Read and Recite (Hifz has the eye in that button's place).
 const say = (...x) => webkit.messageHandlers.mushaf.postMessage(JSON.stringify({ kind: 'say', payload: ['keep', ...x].join(' ') }))
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const $ = (q) => document.querySelector(q)
@@ -15,7 +15,7 @@ addEventListener('error', (e) => say('ERROR', e.message))
     const el = b.querySelector(`[data-ayah="${k}"]`)
     return el && Math.round(el.getBoundingClientRect().top - b.getBoundingClientRect().top - (parseFloat(getComputedStyle(b).paddingTop) || 0))
   }
-  for (const mode of ['mushaf', 'recite', 'hifz']) {
+  for (const mode of ['mushaf', 'recite']) {
     location.hash = `#/2/${mode}/50`
     await wait(5000)
     if (!$('.rd-tools [aria-label^="View:"]')) {
