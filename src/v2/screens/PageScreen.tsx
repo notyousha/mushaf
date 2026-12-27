@@ -1121,7 +1121,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           setAyah(null)
           const k = free ? (e.target as Element).closest('[data-k]')?.getAttribute('data-k') : null
           if (k) {
-            holdTimer.current = window.setTimeout(() => {
+            const held = () => {
               const [s, a] = k.split(':').map(Number)
               swipe.current = null
               paging.cancel()
@@ -1129,7 +1129,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
               setHigh(e.clientY > innerHeight * 0.5)
               setAyah({ s, a })
               haptic('medium')
-            }, 480)
+            }
+            // Asked twice: on a phone busy for half a second this comes before the finger's moves have been told, and a swipe was taken for a hold.
+            holdTimer.current = window.setTimeout(() => (holdTimer.current = window.setTimeout(held, 80)), 400)
           }
         }}
         onPointerMove={(e) => {
