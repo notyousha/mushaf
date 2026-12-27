@@ -713,6 +713,105 @@ const parts = {
     // Another surah still brings its name in, and a recitation started afresh still raises the bar.
     ok('the recitation went on', (await page.locator('.sh-mini-btn[aria-label="Pause"]').count()) === 1)
   },
+  /** Pages turned with a finger: slow, flicked, too short, backwards, many at once, and taken away by the phone half way. */
+  async swipe() {
+    await open()
+    await wait(5000)
+    await settle()
+    for (const at of ['mushaf', 'recite']) {
+      await go('#/2')
+      // Its own touches are kept from the page: never just before the first swipe.
+      const { x0, y0, dpr } = await lies()
+      await go(`#/2/${at}/50`, 9000)
+      const w = await page.evaluate(() => innerWidth)
+      const X = (part) => Math.round(x0 + w * part * dpr)
+      const y = Math.round(y0 + 380 * dpr)
+      const drag = (from, to, ms) => sh(`input swipe ${X(from)} ${y} ${X(to)} ${y} ${ms}`)
+      const on = async () => Number((await hash()).split('/').pop())
+      // At rest: no page part of the way across, nothing still turning, and one page in front.
+      const still = () => page.evaluate(() => {
+        const r = document.querySelector('.rd')
+        const moved = [...r.querySelectorAll('.qf:not(.pg-held)')].filter((p) => p.style.translate && !/^0/.test(p.style.translate) || p.getAnimations().some((a) => a.playState === 'running'))
+        const front = [...r.querySelectorAll('.qf:not(.pg-held):not([data-side])')].map((p) => Math.round(p.getBoundingClientRect().left + p.getBoundingClientRect().width / 2 - innerWidth / 2))
+        return { moved: moved.length, turning: !!document.querySelector('[data-turning]'), front }
+      })
+      const check = async (what, want) => {
+        let got, s
+        for (let i = 0; i < 24; i++) {
+          await wait(500)
+          ;[got, s] = [await on(), await still()]
+          if (got === want && !s.moved && !s.turning) break
+        }
+        const good = got === want && !s.moved && !s.turning && s.front.length === 1 && Math.abs(s.front[0]) < 12
+        ok(`${at}: ${what}`, good, `page ${got}, wanted ${want}, ${JSON.stringify(s)}`)
+        if (!good) await shot(`${at}-${what.split(' ')[0]}`)
+      }
+      let at0 = await on()
+      drag(0.2, 0.85, 900)
+      await check('slow swipe goes on one page', at0 + 1)
+      for (const n of [2, 3]) {
+        at0 = await on()
+        drag(0.2, 0.85, 900)
+        await check(`slow swipe ${n} goes on one page`, at0 + 1)
+      }
+      at0 = await on()
+      drag(0.3, 0.8, 130)
+      await check('flick goes on one page', at0 + 1)
+      at0 = await on()
+      drag(0.4, 0.5, 900)
+      await check('short drag stays', at0)
+      at0 = await on()
+      drag(0.8, 0.25, 250)
+      await check('back swipe returns one page', at0 - 1)
+      at0 = await on()
+      for (let i = 0; i < 4; i++) drag(0.3, 0.8, 120)
+      await check('four quick swipes go on four pages', at0 + 4)
+      // The phone takes the finger away in the middle, as a call or its own gesture does.
+      at0 = await on()
+      const touch = (k, part) => sh(`input motionevent ${k} ${X(part)} ${y}`)
+      touch('DOWN', 0.3)
+      for (const q of [0.34, 0.38, 0.42, 0.45]) touch('MOVE', q)
+      touch('CANCEL', 0.45)
+      await wait(3000)
+      const now = await on()
+      ok(`${at}: a swipe cut short lands on a whole page`, now === at0 || now === at0 + 1, `page ${now}, from ${at0}`)
+      await check('cut-short swipe leaves nothing half way', now)
+      drag(0.3, 0.8, 130)
+      await check('next swipe still works after it', now + 1)
+      await shot(`${at}-end`)
+    }
+  },
+  /** Twenty slow swipes, with every touch written down: whose fault a missed one is. */
+  async slow() {
+    await open()
+    await wait(5000)
+    await settle()
+    await go('#/2')
+    const { x0, y0, dpr } = await lies()
+    await go('#/2/mushaf/50', 9000)
+    const w = await page.evaluate(() => {
+      window.__t = []
+      for (const k of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchend', 'touchcancel', 'contextmenu'])
+        addEventListener(k, (e) => window.__t.push([k, Math.round(e.timeStamp), Math.round(e.clientX ?? e.changedTouches?.[0]?.clientX ?? 0)]), true)
+      return innerWidth
+    })
+    const X = (part) => Math.round(x0 + w * part * dpr)
+    const y = Math.round(y0 + 380 * dpr)
+    let missed = 0
+    for (let i = 0; i < 20; i++) {
+      const was = Number((await hash()).split('/').pop())
+      await page.evaluate(() => void (window.__t = []))
+      sh(`input swipe ${X(0.2)} ${y} ${X(0.85)} ${y} 900`)
+      let now = was
+      for (let k = 0; k < 14 && now === was; k++) { await wait(500); now = Number((await hash()).split('/').pop()) }
+      const seen = await page.evaluate(() => window.__t)
+      const short = seen.filter(([k]) => k !== 'pointermove').concat(seen.filter(([k]) => k === 'pointermove').slice(-4))
+      if (now !== was + 1) missed++
+      console.log('APP slow', i + 1, was, 'to', now, 'moves', seen.filter(([k]) => k === 'pointermove').length, now === was + 1 ? '' : JSON.stringify(short))
+      await wait(700)
+    }
+    ok('every slow swipe turns the page', !missed, `${missed} of 20 missed`)
+  },
   /** Small, folding and tablet screens, upright and on their side: nothing runs off the edge, and a picture of each. */
   async sizes() {
     const screens = ['#/2', '#/2/library', '#/2/library/makkah', '#/2/mushaf/50', '#/2/recite/50', '#/2/hifz/50', '#/2/player', '#/2/me', '#/2/settings', '#/2/search', '#/2/salah', '#/2/surah/67']

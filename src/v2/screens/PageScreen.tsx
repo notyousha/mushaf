@@ -650,7 +650,7 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
     replaceHash(`#/2/${mode === 'read' ? 'mushaf' : mode}/${p}`)
     if (mode === 'read' && followKey && player.playing) detach()
   }
-  const swipe = useRef<{ x: number; y: number } | null>(null)
+  const swipe = useRef<{ x: number; y: number; far?: boolean } | null>(null)
   // The pages either side, drawn out of sight once this one is up, so they come in under the finger.
   const [near, setNear] = useState(0)
   /** Turns the finger has made that the address has not followed yet, from the page shown. */
@@ -1121,7 +1121,9 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
           setAyah(null)
           const k = free ? (e.target as Element).closest('[data-k]')?.getAttribute('data-k') : null
           if (k) {
-            holdTimer.current = window.setTimeout(() => {
+            const at = swipe.current
+            const held = () => {
+              if (!at || swipe.current !== at || at.far) return
               const [s, a] = k.split(':').map(Number)
               swipe.current = null
               paging.cancel()
@@ -1129,16 +1131,22 @@ export function PageScreen({ mode, page: opened, player, model }: { mode: Mode; 
               setHigh(e.clientY > innerHeight * 0.5)
               setAyah({ s, a })
               haptic('medium')
-            }, 480)
+            }
+            // The finger's moves are told once a frame. On a phone whose frames come late the time was up before them, and a swipe was taken for a hold.
+            holdTimer.current = window.setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(held)), 460)
           }
         }}
         onPointerMove={(e) => {
           const s = swipe.current
           paging.move(e)
-          if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) clearTimeout(holdTimer.current)
+          if (s && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) {
+            s.far = true
+            clearTimeout(holdTimer.current)
+          }
         }}
         onPointerCancel={() => {
           clearTimeout(holdTimer.current)
+          if (swipe.current) swipe.current.far = true
           paging.cancel()
         }}
         onPointerUp={(e) => {

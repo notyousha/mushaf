@@ -19,9 +19,10 @@ it('a script or a translation chosen in the reading card is kept, and its view s
     act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent!.includes(text) || b.getAttribute('aria-label') === text)!.click())
   // The row in the second tab, not the tab.
   await act(async () => [...box.querySelectorAll<HTMLElement>('.rc-pane .rc-row')].find((b) => b.textContent!.startsWith('Translation'))!.click())
-  await tap('Le Noble Coran')
+  expect(box.textContent).not.toContain('Le Noble Coran')
+  await tap('التفسير الميسر')
   expect(kept()).toContain('"view":"translation"')
-  expect(kept()).toContain('"meaning":"fr-hamidullah"')
+  expect(kept()).toContain('"meaning":"ar-muyassar"')
   await tap('Back')
   await tap('Arabic font')
   await tap('IndoPak')

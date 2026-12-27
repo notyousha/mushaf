@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useDialogFocus } from '../dialogFocus'
-import { TRANSLATIONS } from '../../mushaf/translations'
+import { TRANSLATIONS, offered } from '../../mushaf/translations'
 import { Switch } from '../Switch'
 import { SCRIPTS, setScript, useScript } from '../qf'
 import { GLASSES, setGlassHue, useGlassHue } from '../accent'
@@ -417,7 +417,7 @@ export function Card({
       {sub === 'meaning' && (
         <div className="rc-page in" key="meaning">
           {head(t('Translation'))}
-          <Choices label={t('Translation')} all={TRANSLATIONS.map((x) => ({ id: x.id, label: x.name }))} value={meaning} set={(id) => setReader({ meaning: id, view: 'translation' })} />
+          <Choices label={t('Translation')} all={offered(meaning).map((x) => ({ id: x.id, label: x.name }))} value={meaning} set={(id) => setReader({ meaning: id, view: 'translation' })} />
         </div>
       )}
     </div>
