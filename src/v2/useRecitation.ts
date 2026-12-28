@@ -37,7 +37,9 @@ export const mic = { on: false, stop: () => {} }
  * that the model loads from the phone as soon as the screen opens.
  * Audio never leaves the device (src/recite/client.ts).
  */
-export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: string) => void, onRead?: ReadDone) {
+export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: string) => void, onRead?: ReadDone, onRaw?: (e: ReciteEvent) => void) {
+  const rawRef = useRef(onRaw)
+  rawRef.current = onRaw
   const readRef = useRef(onRead)
   readRef.current = onRead
   const [readings] = useState(() => createReadings((...x) => readRef.current?.(...x)))
@@ -75,6 +77,7 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
   /** Sound has come in since the microphone was last started. */
   const alive = useRef(false)
   const onEvent = useCallback((e: ReciteEvent) => {
+    rawRef.current?.(e)
     if (e.type === 'progress') {
       setCached(e.fromCache)
       if (e.stage === 'model' && e.total > 1) setProgress(e.loaded / e.total)
@@ -268,5 +271,8 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
     setMistakes({})
   }, [readings])
 
-  return { phase, progress, cached, stored, pos, mistakes, heard, error, levelEl, toggle, retarget, resetHeard, excuse: readings.excuse }
+  /** The app is speaking: the listener is not to hear it. */
+  const hush = useCallback((on: boolean) => rec.current?.hush(on), [])
+
+  return { phase, progress, cached, stored, pos, mistakes, heard, error, levelEl, toggle, retarget, resetHeard, hush, excuse: readings.excuse }
 }

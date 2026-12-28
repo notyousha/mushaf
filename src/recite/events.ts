@@ -24,3 +24,5 @@ export type ReciteCommand =
   | { type: 'stop' }
   /** Follow another surah without closing the microphone: the next surah on the page, or one the reader tapped. */
   | { type: 'retarget'; surah: number; fromAyah: number; toAyah: number }
+  /** While the app itself is speaking the listener hears silence, or it would credit the reader with the reciter's words. */
+  | { type: 'hush'; on: boolean }

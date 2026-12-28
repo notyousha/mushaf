@@ -79,6 +79,11 @@ export function createRecognizer(onEvent: (e: ReciteEvent) => void) {
       }
     },
 
+    /** The app is about to speak, or has finished: meanwhile the microphone's sound is given to the listener as silence. */
+    hush(on: boolean) {
+      send({ type: 'hush', on })
+    },
+
     retarget(passage: { surah: number; fromAyah: number; toAyah: number }) {
       send({ type: 'retarget', ...passage })
     },

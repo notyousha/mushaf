@@ -1,0 +1,85 @@
+name: Fath
+
+# Fath and One Ayah: typecheck, tests and build; the stuck-reader rules on real recitations with the real model; and both
+# screens in a browser that hears a real voice. Findings in the job summary, pictures in the artifact `fath`.
+on:
+  push:
+    branches: [fath]
+    paths-ignore: ['scripts/ear/**', '.github/workflows/ear.yml', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fath-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ['npx tsc --noEmit', 'npx vitest run', 'npm run build']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: ${{ matrix.run }}
+
+  real:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        sheikh: [fares, burhaji-nabawi]
+        surah: [18, 36, 67, 78]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Model and recitation
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          mkdir -p node_modules/.cache/recite audio
+          curl -sSfL --retry 3 -o node_modules/.cache/recite/model.onnx https://github.com/yazinsai/tilawa/releases/download/models-v3/tilawa-v3-lite-c16-l256-int8-1.onnx
+          echo "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a  node_modules/.cache/recite/model.onnx" | sha256sum -c
+          url=$(jq -r --arg id "${{ matrix.sheikh }}" --argjson s ${{ matrix.surah }} '.reciters[] | select(.id == $id) | .surahs[] | select(.surah == $s) | .url' data/catalog.json)
+          curl -sSfL --retry 3 -A Mozilla/5.0 -o r.mp3 "$url"
+          ffmpeg -loglevel error -y -i r.mp3 -ac 1 -ar 16000 -f f32le "audio/${{ matrix.sheikh }}-${{ matrix.surah }}.f32"
+      - run: npx vitest run tests/fath-real.test.ts
+        env:
+          RECITE_AUDIO: ${{ github.workspace }}/audio
+
+  see:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      STOPPED_AFTER: '67:2:5'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium webkit
+      - name: A voice that stops after ${{ env.STOPPED_AFTER }}
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          url=$(jq -r '.reciters[] | select(.id == "fares") | .surahs[] | select(.surah == 67) | .url' data/catalog.json)
+          curl -sSfL --retry 3 -A Mozilla/5.0 -o r.mp3 "$url"
+          read from to < <(node -p 'const t = require("./data/timings-fares.json").surahs[67]; t[0][1][0] / 1000 + " " + t[1][1][5] / 1000')
+          ffmpeg -loglevel error -y -i r.mp3 -ss "$from" -to "$to" -af "adelay=2500|2500,apad=pad_dur=60" -ac 1 -ar 48000 voice.wav
+      - run: |
+          npx vite --port 5177 > vite.log 2>&1 &
+          for i in $(seq 40); do curl -sf http://localhost:5177/mushaf/ > /dev/null && break; sleep 1; done
+          node scripts/fath-see.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fath
+          path: fath/

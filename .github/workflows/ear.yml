@@ -1,0 +1,49 @@
+name: Ear
+
+# The reciter detector's evidence: fingerprints of every voice in the catalogue (scripts/ear/listen.py) and how well they
+# tell the men apart, in a studio, in the Haram, and on a phone across a room (scripts/ear/score.py). In the job summary.
+on:
+  push:
+    branches: [fath]
+    paths: ['scripts/ear/**', .github/workflows/ear.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  listen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q numpy onnxruntime kaldi-native-fbank
+      - run: command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+      - run: |
+          for m in 'CAM%2B%2B_LM' 'CAM%2B%2B' resnet34_LM; do
+            curl -sSfL --retry 4 -o "${m//\%2B/p}.onnx" "https://huggingface.co/csukuangfj/speaker-embedding-models/resolve/main/wespeaker_en_voxceleb_$m.onnx"
+          done
+          sha256sum *.onnx
+      - run: python scripts/ear/listen.py ${{ matrix.shard }} 12 ear-${{ matrix.shard }}.npz CAMpp_LM.onnx CAMpp.onnx resnet34_LM.onnx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ear-${{ matrix.shard }}
+          path: ear-*.npz
+  score:
+    needs: listen
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ear-*
+          path: ears
+      - run: pip install -q numpy && python scripts/ear/score.py ears | tee -a "$GITHUB_STEP_SUMMARY"

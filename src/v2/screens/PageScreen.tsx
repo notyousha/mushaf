@@ -1420,6 +1420,9 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
                     </>
                   )
                 })()}
+                <a className="press" href={`#/2/ayah/${ayah.s}/${ayah.a}`}>
+                  {t('Every Ramadan')}
+                </a>
                 {'share' in navigator && (
                   <button className="press" onClick={() => void navigator.share({ text: full }).catch(() => {})}>
                     Share

@@ -3215,5 +3215,80 @@
  "Delete my recordings": ["حذف تسجيلاتي", "میری ریکارڈنگ حذف کریں", "Supprimer mes enregistrements", "मेरी रिकॉर्डिंग हटाएँ"],
  "They stay on this device, so that you can hear a mistake again.": ["تبقى على هذا الجهاز لتسمع الخطأ مرة أخرى.", "یہ اسی آلے پر رہتی ہیں تاکہ آپ غلطی دوبارہ سن سکیں۔", "Ils restent sur cet appareil, pour réécouter une erreur.", "ये इसी डिवाइस पर रहती हैं, ताकि आप ग़लती दोबारा सुन सकें।"],
  "Your recordings are deleted.": ["حُذفت تسجيلاتك.", "آپ کی ریکارڈنگ حذف ہو گئی۔", "Vos enregistrements sont supprimés.", "आपकी रिकॉर्डिंग हटा दी गई।"],
- "They could not be deleted. Try again.": ["تعذّر حذفها. حاول مرة أخرى.", "حذف نہیں ہو سکی۔ دوبارہ کوشش کریں۔", "Suppression impossible. Réessayez.", "हटाई नहीं जा सकी। फिर कोशिश करें।"]
+ "They could not be deleted. Try again.": ["تعذّر حذفها. حاول مرة أخرى.", "حذف نہیں ہو سکی۔ دوبارہ کوشش کریں۔", "Suppression impossible. Réessayez.", "हटाई नहीं जा सकी। फिर कोशिश करें।"],
+  "Fath": [
+    "الفتح على القارئ"
+  ],
+  "Recite from memory, with help": [
+    "التسميع مع الفتح عليك"
+  ],
+  "When you are stuck, the imam says the next word.": [
+    "إذا توقفت قال لك الإمام الكلمة التالية."
+  ],
+  "Recite from memory. When you are stuck, the imam says the next word.": [
+    "اقرأ من حفظك، فإذا توقفت قال لك الإمام الكلمة التالية."
+  ],
+  "From ayah {n}": [
+    "من الآية {n}"
+  ],
+  "How long he waits": [
+    "كم ينتظر"
+  ],
+  "Soon": [
+    "قليلًا"
+  ],
+  "Patient": [
+    "طويلًا"
+  ],
+  "Get voice following, 48 MB": [
+    "تنزيل متابعة الصوت، ٤٨ م.ب"
+  ],
+  "Best with one earphone. Keep the app open: lay the phone face down or put it in your pocket without locking it. Your voice stays on this device. The voice is Sheikh Muhammad Barhaji. This is for practice, not for prayer.": [
+    "الأفضل بسماعة واحدة. أبقِ التطبيق مفتوحًا: ضع الهاتف على وجهه أو في جيبك من غير أن تقفله. صوتك يبقى على هذا الجهاز. الصوت للشيخ محمد برهجي. هذا للمراجعة لا للصلاة."
+  ],
+  "Recite. Press and hold to stop.": [
+    "اقرأ. اضغط مطوّلًا للتوقف."
+  ],
+  "Helped once": [
+    "فُتح عليك مرة واحدة"
+  ],
+  "Helped {n} times": [
+    "مرات الفتح عليك: {n}"
+  ],
+  "Without any help": [
+    "من غير فتح"
+  ],
+  "These words are kept with your mistakes, to be read again.": [
+    "حُفظت هذه الكلمات مع أخطائك لتراجعها."
+  ],
+  "You recited it all from memory.": [
+    "قرأتها كلها من حفظك."
+  ],
+  "Again": [
+    "مرة أخرى"
+  ],
+  "Helping": [
+    "يُفتح عليك"
+  ],
+  "Every Ramadan": [
+    "في كل رمضان"
+  ],
+  "One of {n} imams": [
+    "أحد الأئمة، وعددهم {n}"
+  ],
+  "These recordings could not be opened. Check the connection and try again.": [
+    "تعذّر فتح هذه التسجيلات. تحقق من الاتصال ثم أعد المحاولة."
+  ],
+  "This needs the internet the first time.": [
+    "يلزم الاتصال بالإنترنت في المرة الأولى."
+  ],
+  "No Ramadan on record has this ayah timed yet.": [
+    "لا يوجد بعد رمضان مسجل حُدد فيه موضع هذه الآية."
+  ],
+  "Both": [
+    "كلاهما"
+  ],
+  "Hear {n} Ramadans": [
+    "استمع من {n} رمضان"
+  ]
 }

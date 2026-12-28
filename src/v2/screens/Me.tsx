@@ -155,6 +155,17 @@ export function MePage() {
         </i>
       </a>
 
+      <a className="me-card press" href="#/2/fath">
+        <small>
+          {t('Fath')} <Beta />
+        </small>
+        <b>{t('Recite from memory, with help')}</b>
+        <span>{t('When you are stuck, the imam says the next word.')}</span>
+        <i aria-hidden="true">
+          <Chevron />
+        </i>
+      </a>
+
       <section className="me-card">
         <small>{t('Your Quran')}</small>
         <b>{t('{n} of 114 surahs', { n: whole })}</b>

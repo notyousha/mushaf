@@ -24,6 +24,8 @@ let port: MessagePort | null = null
 let loading: Promise<void> | null = null
 /** Goes up on every start and stop, so a start overtaken while it waited does nothing. */
 let turn = 0
+/** The app is speaking: the listener is given silence, and its clock goes on. */
+let hushed = false
 
 /** Model and reference bytes in the Cache API, so the second visit loads offline. */
 function cacheStorage(name: string): ModelStorage {
@@ -122,6 +124,7 @@ async function load(base: string, cache: string) {
 
 async function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
   const mine = ++turn
+  hushed = false
   port?.close()
   port = cmd.port
   await loading?.catch(() => {})
@@ -136,8 +139,9 @@ async function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
   let lastLevel = 0
   port.onmessage = (m: MessageEvent<{ pcm: Float32Array; rate: number }>) => {
     const { pcm, rate } = m.data
+    if (hushed) pcm.fill(0)
     const now = performance.now()
-    if (now - lastLevel > 90) {
+    if (now - lastLevel > 90 && !hushed) {
       lastLevel = now
       let sum = 0
       for (let i = 0; i < pcm.length; i++) sum += pcm[i] * pcm[i]
@@ -160,6 +164,7 @@ self.onmessage = async (m: MessageEvent<ReciteCommand>) => {
     if (cmd.type === 'load') await (loading = load(cmd.base, cmd.cache))
     else if (cmd.type === 'start') await start(cmd)
     else if (cmd.type === 'stop') await stop()
+    else if (cmd.type === 'hush') hushed = cmd.on
     else if (cmd.type === 'retarget') await follower?.retarget(cmd)
   } catch (err) {
     post({ type: 'error', stage: cmd.type === 'load' ? 'load' : 'inference', message: err instanceof Error ? err.message : String(err) })
