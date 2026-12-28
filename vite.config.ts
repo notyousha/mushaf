@@ -19,23 +19,34 @@ const RECITE_MODEL = {
   sha256: '532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a',
   path: 'recite/v3/models/tilawa-v3-lite-c16-l256-int8/1/model.onnx',
 }
+/** The reciter detector's voice model (docs/rebuild/LICENCES.md). */
+const EAR_MODEL = {
+  url: 'https://huggingface.co/csukuangfj/speaker-embedding-models/resolve/main/wespeaker_en_voxceleb_CAM%2B%2B_LM.onnx',
+  sha256: '0be5daa2973ccf935ff75016ac908e78a2b8bba6b0d92a4d51474a6f4e767704',
+  path: 'recite/v3/ear/campplus-lm.onnx',
+}
+async function pinned({ url, sha256, path }: { url: string; sha256: string; path: string }, cache: string): Promise<Uint8Array> {
+  const right = (b: Uint8Array) => createHash('sha256').update(b).digest('hex') === sha256
+  if (existsSync(cache) && right(readFileSync(cache))) return readFileSync(cache)
+  const r = await fetch(url)
+  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`)
+  const model = Buffer.from(await r.arrayBuffer())
+  if (!right(model)) throw new Error(`${path}: sha256 mismatch`)
+  mkdirSync('node_modules/.cache/recite', { recursive: true })
+  writeFileSync(cache, model)
+  return model
+}
 async function reciteFiles(): Promise<[string, Uint8Array][]> {
-  const cache = 'node_modules/.cache/recite/model.onnx'
-  let model = existsSync(cache) ? readFileSync(cache) : null
-  if (!model || createHash('sha256').update(model).digest('hex') !== RECITE_MODEL.sha256) {
-    const r = await fetch(RECITE_MODEL.url)
-    if (!r.ok) throw new Error(`recite model: HTTP ${r.status}`)
-    model = Buffer.from(await r.arrayBuffer())
-    if (createHash('sha256').update(model).digest('hex') !== RECITE_MODEL.sha256) throw new Error('recite model: sha256 mismatch')
-    mkdirSync('node_modules/.cache/recite', { recursive: true })
-    writeFileSync(cache, model)
-  }
+  const [model, ear] = await Promise.all([
+    pinned(RECITE_MODEL, 'node_modules/.cache/recite/model.onnx'),
+    pinned(EAR_MODEL, 'node_modules/.cache/recite/campplus-lm.onnx'),
+  ])
   const files: [string, string][] = [
     ['recite/v3/reference/ref-v3.json', 'node_modules/@tilawa/core/assets/ref-v3.json'],
     ['recite/v3/runtime/ort-wasm-simd-threaded.wasm', 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm'],
     ['recite/v3/runtime/ort-wasm-simd-threaded.mjs', 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs'],
   ]
-  return [[RECITE_MODEL.path, model], ...files.map(([name, from]): [string, Uint8Array] => [name, readFileSync(from)])]
+  return [[RECITE_MODEL.path, model], [EAR_MODEL.path, ear], ...files.map(([name, from]): [string, Uint8Array] => [name, readFileSync(from)])]
 }
 type Req = { url?: string }
 type Res = { setHeader: (k: string, v: string) => void; end: (b: Uint8Array) => void }

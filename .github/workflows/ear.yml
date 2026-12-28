@@ -47,3 +47,8 @@ jobs:
           pattern: ear-*
           path: ears
       - run: pip install -q numpy && python scripts/ear/score.py ears | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: mkdir out && python scripts/ear/profiles.py ears out | sed -n '/## The voices/,$p' | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profiles
+          path: out/

@@ -35,7 +35,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sheikh: [fares, burhaji-nabawi]
+        # Barhaji, the other sheikh timed by the word, is tried on the laptop: his host refuses GitHub's machines.
+        sheikh: [fares]
         surah: [18, 36, 67, 78]
         noise: [0.0008]
         include:
@@ -54,8 +55,7 @@ jobs:
           curl -sSfL --retry 3 -o node_modules/.cache/recite/model.onnx https://github.com/yazinsai/tilawa/releases/download/models-v3/tilawa-v3-lite-c16-l256-int8-1.onnx
           echo "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a  node_modules/.cache/recite/model.onnx" | sha256sum -c
           url=$(jq -r --arg id "${{ matrix.sheikh }}" --argjson s ${{ matrix.surah }} '.reciters[] | select(.id == $id) | .surahs[] | select(.surah == $s) | .url' data/catalog.json)
-          # Barhaji's host turns away some of Cloudflare's places at times (502).
-          curl -sSfL --retry 8 --retry-delay 20 --retry-all-errors -A Mozilla/5.0 -o r.mp3 "$url"
+          curl -sSfL --retry 3 -A Mozilla/5.0 -o r.mp3 "$url"
           ffmpeg -loglevel error -y -i r.mp3 -ac 1 -ar 16000 -f f32le "audio/${{ matrix.sheikh }}-${{ matrix.surah }}.f32"
       - run: npx vitest run tests/fath-real.test.ts
         env:
@@ -72,7 +72,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium webkit
+      # The download has hung before (28 December 2026): given up on and begun again.
+      - run: |
+          npm i --no-save playwright@1.49.1
+          for i in 1 2 3; do timeout 240 npx playwright install --with-deps chromium webkit && exit 0; done; exit 1
       - name: A voice that stops after ${{ env.STOPPED_AFTER }}
         run: |
           command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
@@ -80,6 +83,18 @@ jobs:
           curl -sSfL --retry 3 -A Mozilla/5.0 -o r.mp3 "$url"
           read from to < <(node -p 'const t = require("./data/timings-fares.json").surahs[67]; t[0][1][0] / 1000 + " " + t[1][1][5] / 1000')
           ffmpeg -loglevel error -y -i r.mp3 -ss "$from" -to "$to" -af "adelay=2500|2500,apad=pad_dur=60" -ac 1 -ar 48000 voice.wav
+      - name: Voices to name, from surahs the profiles never heard, and some that are nobody's
+        run: |
+          mkdir voices
+          for x in sudais:88 muaiqly:75 afasy:50 husary:44; do
+            url=$(jq -r --arg id "${x%:*}" --argjson s "${x#*:}" '.reciters[] | select(.id == $id) | .surahs[] | select(.surah == $s) | .url' data/catalog.json)
+            ffmpeg -loglevel error -y -user_agent Mozilla/5.0 -ss 45 -i "$url" -t 20 -ac 1 -b:a 96k "voices/${x%:*}.mp3" < /dev/null
+          done
+          sudo apt-get install -y -qq espeak-ng > /dev/null
+          espeak-ng -v en -w e.wav "This is a person speaking English on the radio about the weather, which is mild today, with a little rain expected in the west towards the evening and more of it tomorrow."
+          ffmpeg -loglevel error -y -i e.wav voices/nobody-speech.mp3
+          ffmpeg -loglevel error -y -f lavfi -i anoisesrc=d=15:c=pink:a=0.3 voices/nobody-noise.mp3
+          ls -la voices
       - run: |
           npx vite --port 5177 > vite.log 2>&1 &
           for i in $(seq 40); do curl -sf http://localhost:5177/mushaf/ > /dev/null && break; sleep 1; done

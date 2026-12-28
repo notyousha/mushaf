@@ -5,7 +5,7 @@
  *   npx vite --port 5177 &   (the audio Worker answers that port only)
  *   node scripts/fath-see.mjs      with voice.wav: 67:1 and 67:2 as far as $STOPPED_AFTER, then quiet
  */
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { chromium, webkit } from 'playwright'
 
 mkdirSync('fath', { recursive: true })
@@ -159,6 +159,35 @@ for (const [name, browser, scheme, lang] of [['chromium', chrome, 'light', 'en']
   await page.goto(`${AT}#/2/me`)
   await wait(3000)
   await page.screenshot({ path: 'fath/me.png', fullPage: true })
+}
+// Who is reciting: through the microphone (Fares, stopping early), from files, and voices that are no reciter's.
+for (const [name, browser, lang] of [['chromium', chrome, 'en'], ['webkit', safari, 'ar']]) {
+  const page = await open(browser, name === 'webkit' ? 'dark' : 'light', lang)
+  await page.goto(`${AT}#/2/who`)
+  await page.locator('.wh .rd-main').waitFor({ timeout: 60_000 })
+  await shot(page, `who-${name}-1`)
+  const told = async () => {
+    await page.locator('.wh .fa-light').waitFor({ timeout: 10_000 }).catch(() => {})
+    await page.locator('.wh-file').waitFor({ timeout: 120_000 })
+    await wait(500)
+    return { text: (await page.locator('.wh-mid').innerText()).replace(/\s+/g, ' '), to: await page.locator('.wh-one').getAttribute('href', { timeout: 500 }).catch(() => null) }
+  }
+  for (const f of readdirSync('voices')) {
+    const t0 = Date.now()
+    await page.locator('.wh-file input').setInputFiles(`voices/${f}`)
+    const a = await told()
+    const who = f.split('.')[0]
+    say(who.startsWith('nobody') ? !/Very likely|الأرجح/.test(a.text) : a.to === `#/2/person/${who}`, `${name}: ${f}: ${a.text} ${a.to ?? ''} (${((Date.now() - t0) / 1000).toFixed(1)} s)`)
+    await shot(page, `who-${name}-${f.split('.')[0]}`)
+  }
+  if (browser === chrome) {
+    await page.locator('.wh .rd-main').click()
+    await wait(4000)
+    await shot(page, 'who-listening')
+    const a = await told()
+    say(a.to === '#/2/person/fares', `by microphone: ${a.text} ${a.to ?? ''}`)
+  }
+  await page.context().close()
 }
 await chrome.close()
 await safari.close()

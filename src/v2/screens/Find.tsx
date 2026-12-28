@@ -636,6 +636,12 @@ export function SearchAll({ people, onPlay }: { people: Person[]; onPlay: (surah
       <Back />
       <h1 className="sh-h1">Search</h1>
       <input className="sh-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Reciter, year, surah or a word" aria-label="Search reciters, Ramadans, surahs and the meaning" autoFocus />
+      {!q.trim() && (
+        <a className="fd-who press" href="#/2/who">
+          Who is reciting?
+          <span>Hear a voice, find the reciter</span>
+        </a>
+      )}
       {!q.trim() && recent.length > 0 && (
         <>
           <div className="fd-led">

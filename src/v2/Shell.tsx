@@ -79,6 +79,7 @@ type Route =
   | { name: 'page'; mode: Mode; page: number }
   | { name: 'challenge' }
   | { name: 'fath'; surah?: number }
+  | { name: 'who' }
   | { name: 'ayah'; s: number; a: number }
   | { name: 'settings' }
   | { name: 'me' }
@@ -125,6 +126,7 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   if (p[0] === 'mistakes') return { name: 'mistakes' }
   if (p[0] === 'challenge') return { name: 'challenge' }
   if (p[0] === 'ayah' && surahOk(n)) return { name: 'ayah', s: n, a: Math.max(1, Math.floor(Number(p[2])) || 1) }
+  if (p[0] === 'who') return { name: 'who' }
   if (p[0] === 'fath') return { name: 'fath', surah: surahOk(n) ? n : undefined }
   if (p[0] === 'reciters') return { name: 'hub', tab: 'studio' }
   if (p[0] === 'reciter' && p[1]) return { name: 'reciter', id: plain(p[1]) }
@@ -150,6 +152,7 @@ const DEPTH: Record<string, number> = {
   search: 1,
   challenge: 1,
   fath: 1,
+  who: 2,
   ayah: 1,
   me: 0,
   settings: 1,
@@ -302,7 +305,7 @@ function ShellInner() {
       const back = cameBack()
       const root = document.documentElement
       // Told now, not once it is drawn: the player's cover keeps the page busy, and Home's glass hung over it meanwhile.
-      if (isNativeShell() && /^#\/2\/(player|challenge|fath|ayah)/.test(next)) {
+      if (isNativeShell() && /^#\/2\/(player|challenge|fath|ayah|who)/.test(next)) {
         glassOff()
         publishChrome(true)
       }
@@ -325,7 +328,7 @@ function ShellInner() {
       const tab = isNativeShell() && (dir === 'left' || dir === 'right') && !/\/(mushaf|recite|hifz)\//.test(shown + next)
       // Out of the reader to a screen with the tab bar: the page fades off a screen that stands there as it was left. No slide:
       // on the owner's iPhone it never showed, and elsewhere Home was built during it, and came in twice.
-      const alone = (h: string) => /^(page|player|challenge|fath|ayah)$/.test(parse(h, 1, 1).name)
+      const alone = (h: string) => /^(page|player|challenge|fath|ayah|who)$/.test(parse(h, 1, 1).name)
       const rd = parse(shown, 1, 1).name === 'page' && !alone(next) ? document.querySelector<HTMLElement>('.sh-main > .rd') : null
       if (rd) {
         const [colour, height] = [paperOf(rd) ?? '', rd.offsetHeight]
@@ -709,7 +712,7 @@ function ShellInner() {
     { label: t('Me'), id: 'me', href: '#/2/me', d: '', face: <Avatar name={myName} /> },
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
-  const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge' || route.name === 'fath' || route.name === 'ayah')
+  const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge' || route.name === 'fath' || route.name === 'ayah' || route.name === 'who')
   const active =
     route.name === 'page'
       ? route.mode === 'read'
@@ -815,6 +818,11 @@ function ShellInner() {
             <OneAyah key={`${route.s}:${route.a}`} s={route.s} a={route.a} byId={byId} />
           </Suspense>
         )}
+        {route.name === 'who' && (
+          <Suspense fallback={null}>
+            <Who people={people} />
+          </Suspense>
+        )}
         {route.name === 'fath' && (
           <Suspense fallback={null}>
             <Fath surah={route.surah ?? lastSurah} />
@@ -888,6 +896,7 @@ function ShellInner() {
  */
 const HomeM = memo(Home)
 const OneAyah = lazy(() => import('./screens/OneAyah').then((m) => ({ default: m.OneAyah })))
+const Who = lazy(() => import('./screens/Who').then((m) => ({ default: m.Who })))
 const Fath = lazy(() => import('./screens/Fath').then((m) => ({ default: m.Fath })))
 const Welcome = lazy(() => import('./screens/Welcome').then((m) => ({ default: m.Welcome })))
 const LibraryHubM = memo(LibraryHub)

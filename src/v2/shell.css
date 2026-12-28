@@ -1353,6 +1353,19 @@ button.sh-link:disabled {
   color: var(--ink-sub);
   font-size: 15px;
 }
+.fd-who {
+  display: grid;
+  gap: 2px;
+  padding: 12px 2px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.fd-who span {
+  color: var(--ink-sub);
+  font-size: 14px;
+  font-weight: 400;
+}
 .fd-seg {
   grid-template-columns: repeat(3, 1fr);
 }

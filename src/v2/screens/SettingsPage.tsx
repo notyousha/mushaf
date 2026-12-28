@@ -238,7 +238,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         <details className="st-row st-line st-credits">
           <summary>{t('Recording credits')}</summary>
           <p className="st-note">
-            Recordings of the prayers are from Haramain Recordings (haramain.info) and its YouTube channel; the audio streams from Quran.com's QuranicAudio. Live video is from the Saudi Broadcasting Authority (SBA).
+            Recordings of the prayers are from Haramain Recordings (haramain.info) and its YouTube channel; the audio streams from Quran.com's QuranicAudio. Live video is from the Saudi Broadcasting Authority (SBA). Voices are recognised with the CAM++ model of WeSpeaker, trained on VoxCeleb (CC BY 4.0).
           </p>
         </details>
         <details className="st-row st-credits">

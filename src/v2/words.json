@@ -3290,5 +3290,56 @@
   ],
   "Hear {n} Ramadans": [
     "استمع من {n} رمضان"
+  ],
+  "Who is reciting?": [
+    "من القارئ؟"
+  ],
+  "Hear a voice, find the reciter": [
+    "أسمعني صوتًا أعرّفك بصاحبه"
+  ],
+  "Hold the phone near a recitation for up to 20 seconds. The sound stays on this phone.": [
+    "قرّب الهاتف من التلاوة مدة تصل إلى ٢٠ ثانية. يبقى الصوت على هذا الهاتف."
+  ],
+  "Very likely": [
+    "الأرجح"
+  ],
+  "Maybe": [
+    "ربما"
+  ],
+  "Listen to him": [
+    "استمع إليه"
+  ],
+  "Listen again": [
+    "استمع مرة أخرى"
+  ],
+  "I do not know this voice": [
+    "لا أعرف هذا الصوت"
+  ],
+  "He may not be one of the {n} I know, or there was too much noise.": [
+    "قد لا يكون من القراء الذين أعرفهم، وعددهم {n}، أو كان الضجيج عاليًا."
+  ],
+  "One moment…": [
+    "لحظة…"
+  ],
+  "Getting the voices, once only: {n}%": [
+    "تحميل الأصوات، مرة واحدة فقط: {n}٪"
+  ],
+  "The microphone could not be used.": [
+    "تعذّر استعمال الميكروفون."
+  ],
+  "The voices could not be loaded. Check your connection.": [
+    "تعذّر تحميل الأصوات. تحقق من اتصالك."
+  ],
+  "Nothing was heard. Bring the phone closer.": [
+    "لم أسمع شيئًا. قرّب الهاتف."
+  ],
+  "This file could not be opened.": [
+    "تعذّر فتح هذا الملف."
+  ],
+  "This file is too large. Choose a shorter recording.": [
+    "هذا الملف كبير جدًا. اختر تسجيلًا أقصر."
+  ],
+  "This recording is too short. Five seconds are needed.": [
+    "هذا التسجيل قصير جدًا. يلزم خمس ثوانٍ."
   ]
 }
