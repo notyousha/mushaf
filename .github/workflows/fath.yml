@@ -82,7 +82,8 @@ jobs:
           url=$(jq -r '.reciters[] | select(.id == "fares") | .surahs[] | select(.surah == 67) | .url' data/catalog.json)
           curl -sSfL --retry 3 -A Mozilla/5.0 -o r.mp3 "$url"
           read from to < <(node -p 'const t = require("./data/timings-fares.json").surahs[67]; t[0][1][0] / 1000 + " " + t[1][1][5] / 1000')
-          ffmpeg -loglevel error -y -i r.mp3 -ss "$from" -to "$to" -af "adelay=2500|2500,apad=pad_dur=60" -ac 1 -ar 48000 voice.wav
+          # Cut on the way in: on the way out it cut off the quiet too, and Chrome then gave the last sound for ever.
+          ffmpeg -loglevel error -y -ss "$from" -to "$to" -i r.mp3 -af "adelay=2500|2500,apad=pad_dur=60" -ac 1 -ar 48000 voice.wav
       - name: Voices to name, from surahs the profiles never heard, and some that are nobody's
         run: |
           mkdir voices

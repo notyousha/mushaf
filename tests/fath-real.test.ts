@@ -82,7 +82,10 @@ describe.runIf(files.length)('Fath on real recitations', async () => {
       const places = words.flatMap((w, i) => {
         const [, a, n] = w.key.split(':').map(Number)
         const of = words.filter((x) => x.key.startsWith(`${surah}:${a}:`)).length
-        return n >= 3 && n <= of - 2 && a > 1 ? [i] : []
+        // A sheikh who went back over his words is timed as one very long word (Barhaji, 78:40): what is next is then not
+        // the word after the cut but the word after the furthest he had said.
+        const back = words.some((x, j) => j < i && x.key.startsWith(`${surah}:${a}:`) && words[j + 1].from - x.from > 8)
+        return n >= 3 && n <= of - 2 && a > 1 && !back ? [i] : []
       })
       const cuts = Array.from({ length: 12 }, (_, k) => places[Math.floor(((k + 0.5) * places.length) / 12)])
       let right = 0

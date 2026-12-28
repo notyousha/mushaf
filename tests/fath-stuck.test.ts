@@ -88,6 +88,24 @@ describe('knowing when a reader is stuck', () => {
     r.hush(1500)
     expect(r.got).toEqual([])
   })
+  it('does not take a microphone still waking for a silent room', () => {
+    const s = createStuck(KEYS, 'normal')
+    let now = 0
+    let got: Prompt | null = null
+    const run = (ms: number, db: number) => {
+      for (let t = 0; t < ms; t += 100) {
+        s.level(db, (now += 100))
+        got ??= s.ask(now)
+      }
+    }
+    run(1000, -100)
+    run(600, -25)
+    s.heard('67:1:1')
+    run(600, -25)
+    s.heard('67:1:2')
+    run(3500, -62)
+    expect(got).toMatchObject({ at: 2, why: 'silent' })
+  })
   it('does not take a long breath of reciting for the room', () => {
     const r = reader('soon')
     r.say('67:1:1', '67:1:2')

@@ -1,5 +1,8 @@
 /* One ayah, every Ramadan: the words, one large year, and nothing that moves but the year. */
 .oa {
+  --paper: var(--bg);
+  --paper-ink: var(--ink);
+  --paper-ink-2: var(--ink-sub);
   --rd-foot: calc(env(safe-area-inset-bottom) + 10px);
   height: calc(100dvh - var(--native-bottom, 0px));
   display: grid;

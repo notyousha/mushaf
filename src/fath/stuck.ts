@@ -33,6 +33,11 @@ const MOST = 9000
 const MOST_WORDS = 12
 /** ms: more at the end of an ayah. */
 const BREATH = 1500
+/**
+ * dB: below this it is a microphone still waking or a gate shut, and no room. Taken for the room, its quiet made the
+ * faintest hiss after it a voice, and no help ever came (in Chrome, 28 December 2026).
+ */
+const DEAD = -75
 /** ms of quiet before a reader going in circles is helped. */
 const CAUGHT = 1200
 /** ms of quiet before a slip is put right: never over the reader's own voice. */
@@ -87,6 +92,7 @@ export function createStuck(keys: readonly string[], patience: Patience = 'norma
   return {
     level(db: number, now: number) {
       if (speaking) return
+      if (db < DEAD) return
       floor = db < floor ? db : floor + Math.min(0.03, db - floor)
       if (db < floor + VOICE) return
       // A silence the reader ended without help teaches how long theirs are. Under a third of a second is only a consonant.
