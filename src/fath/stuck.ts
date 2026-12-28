@@ -26,13 +26,15 @@ export type Patience = keyof typeof PATIENCE
 const BEGUN = 2
 /** Louder than the room by this much (dB) is a voice. */
 const VOICE = 9
-/** Going back over words already said this many times, with nothing new, is looking for the next one. */
-const CIRCLES = 3
+/** Going back a few words and coming to the same one again, this many times with nothing new, is looking for the next. */
+const CIRCLES = 2
 /** ms: the longest wait that a reader's own long pauses can earn. */
 const MOST = 9000
 const MOST_WORDS = 12
 /** ms: more at the end of an ayah. */
 const BREATH = 1500
+/** ms of quiet before a reader going in circles is helped. */
+const CAUGHT = 1200
 /** ms of quiet before a slip is put right: never over the reader's own voice. */
 const GAP = 600
 
@@ -48,7 +50,11 @@ export function createStuck(keys: readonly string[], patience: Patience = 'norma
   /** The furthest word reached, and how many have been heard. */
   let last = -1
   let count = 0
-  /** The room's own noise (dB): falls to a quiet moment at once, rises slowly. */
+  /**
+   * The room's own noise (dB): falls to a quiet moment at once, and rises a third of a decibel a second. Any faster, and in
+   * a long breath the reader's own voice became the room (36:8, 28 December 2026: helped while reciting). A room that
+   * turns loud means no help for a while, never a wrong interruption.
+   */
   let floor = -40
   let voiceAt = -1
   /** Silences this reader came back from by themselves, newest last. */
@@ -56,6 +62,8 @@ export function createStuck(keys: readonly string[], patience: Patience = 'norma
   let step: 0 | 1 | 2 | 3 = 0
   let speaking = false
   let circles = 0
+  /** An earlier word has been said since the furthest one: one held long is reported many times, and is no return. */
+  let back = false
   let slip = -1
   /** The word the reader was last helped to: said after help, it is not knowing it alone. */
   let helpedTo = -1
@@ -79,7 +87,7 @@ export function createStuck(keys: readonly string[], patience: Patience = 'norma
   return {
     level(db: number, now: number) {
       if (speaking) return
-      floor = db < floor ? db : floor + Math.min(0.15, db - floor)
+      floor = db < floor ? db : floor + Math.min(0.03, db - floor)
       if (db < floor + VOICE) return
       // A silence the reader ended without help teaches how long theirs are. Under a third of a second is only a consonant.
       if (voiceAt >= 0 && step === 0 && count >= BEGUN && now - voiceAt > 350) {
@@ -98,8 +106,14 @@ export function createStuck(keys: readonly string[], patience: Patience = 'norma
         last = i
         step = 0
         circles = 0
+        back = false
         if (slip >= 0 && i > slip) slip = -1
-      } else if (i === last && !endsAyah(i)) circles++ // At its end the ayah is being said over on purpose.
+      } else if (i < last) back = true
+      else if (back) {
+        back = false
+        // At its end the ayah is being said over on purpose.
+        if (!endsAyah(i)) circles++
+      }
     },
 
     /** Only that the reader is at least as far as this word: from a listener that says the same word many times. */
@@ -135,7 +149,7 @@ export function createStuck(keys: readonly string[], patience: Patience = 'norma
       }
       const next = last + 1
       if (next >= keys.length) return null
-      if (circles >= CIRCLES && quiet >= GAP) return give(next, 'circling', now)
+      if (circles >= CIRCLES && quiet >= CAUGHT) return give(next, 'circling', now)
       return quiet >= wait() ? give(next, 'silent', now) : null
     },
 

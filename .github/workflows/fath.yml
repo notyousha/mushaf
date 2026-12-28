@@ -37,6 +37,11 @@ jobs:
       matrix:
         sheikh: [fares, burhaji-nabawi]
         surah: [18, 36, 67, 78]
+        noise: [0.0008]
+        include:
+          # A fan, or a car: about 15 dB under the voice.
+          - { sheikh: fares, surah: 36, noise: 0.03 }
+          - { sheikh: fares, surah: 67, noise: 0.03 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,11 +54,13 @@ jobs:
           curl -sSfL --retry 3 -o node_modules/.cache/recite/model.onnx https://github.com/yazinsai/tilawa/releases/download/models-v3/tilawa-v3-lite-c16-l256-int8-1.onnx
           echo "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a  node_modules/.cache/recite/model.onnx" | sha256sum -c
           url=$(jq -r --arg id "${{ matrix.sheikh }}" --argjson s ${{ matrix.surah }} '.reciters[] | select(.id == $id) | .surahs[] | select(.surah == $s) | .url' data/catalog.json)
-          curl -sSfL --retry 3 -A Mozilla/5.0 -o r.mp3 "$url"
+          # Barhaji's host turns away some of Cloudflare's places at times (502).
+          curl -sSfL --retry 8 --retry-delay 20 --retry-all-errors -A Mozilla/5.0 -o r.mp3 "$url"
           ffmpeg -loglevel error -y -i r.mp3 -ac 1 -ar 16000 -f f32le "audio/${{ matrix.sheikh }}-${{ matrix.surah }}.f32"
       - run: npx vitest run tests/fath-real.test.ts
         env:
           RECITE_AUDIO: ${{ github.workspace }}/audio
+          RECITE_NOISE: ${{ matrix.noise }}
 
   see:
     runs-on: ubuntu-24.04

@@ -76,11 +76,23 @@ describe('knowing when a reader is stuck', () => {
     r.hush(3500)
     expect(r.got[1]).toMatchObject({ at: 4, to: 5, step: 1 })
   })
-  it('helps a reader going round and round the same word', () => {
+  it('helps a reader who goes back and comes to the same word again and again', () => {
     const r = reader('long')
-    r.say('67:1:1', '67:1:2', '67:1:2', '67:1:2', '67:1:2')
-    r.hush(900)
+    r.say('67:1:1', '67:1:2', '67:1:1', '67:1:2', '67:1:1', '67:1:2')
+    r.hush(1400)
     expect(r.got).toMatchObject([{ at: 2, why: 'circling' }])
+  })
+  it('takes a word held long, reported many times, for no return', () => {
+    const r = reader('long')
+    r.say('67:1:1', ...Array(8).fill('67:1:2'))
+    r.hush(1500)
+    expect(r.got).toEqual([])
+  })
+  it('does not take a long breath of reciting for the room', () => {
+    const r = reader('soon')
+    r.say('67:1:1', '67:1:2')
+    for (let i = 0; i < 40; i++) r.say('67:1:3')
+    expect(r.got).toEqual([])
   })
   it('leaves alone a reader saying a whole ayah over and over', () => {
     const r = reader('long')

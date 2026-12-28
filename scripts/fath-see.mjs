@@ -26,7 +26,7 @@ const chrome = await chromium.launch({
 const safari = await webkit.launch()
 
 async function open(browser, scheme, lang = 'en') {
-  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, colorScheme: scheme, serviceWorkers: 'block', permissions: browser === chrome ? ['microphone'] : [] })
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, colorScheme: scheme, serviceWorkers: 'block', bypassCSP: true, permissions: browser === chrome ? ['microphone'] : [] })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => say(false, `page error ${String(e).slice(0, 300)}`))
   await page.addInitScript((l) => {

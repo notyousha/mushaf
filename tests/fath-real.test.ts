@@ -62,8 +62,11 @@ const report = (s: string) => {
   console.log(s)
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, s + '\n')
 }
-/** A quiet room, not digital silence: a microphone always hears something. */
-const room = (n: number) => Float32Array.from({ length: n }, (_, i) => Math.sin(i * 12.9898) * 0.0008)
+/** A room, not digital silence: a microphone always hears something. $RECITE_NOISE: how loud, as a share of full scale. */
+const NOISE = Number(process.env.RECITE_NOISE ?? 0.0008)
+let seed = 7
+const hiss = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * 2 * NOISE
+const inRoom = (x: Float32Array) => x.map((v) => v + hiss())
 
 describe.runIf(files.length)('Fath on real recitations', async () => {
   const model = files.length ? await loadEngine() : null
@@ -90,8 +93,7 @@ describe.runIf(files.length)('Fath on real recitations', async () => {
         const sound = pcm.slice(Math.max(0, from * RATE - 1600), words[i + 1].from * RATE)
         const all = new Float32Array(sound.length + 9 * RATE)
         all.set(sound)
-        all.set(room(9 * RATE), sound.length)
-        const [p] = await hear(model!, words, surah, a - 1, all, true)
+        const [p] = await hear(model!, words, surah, a - 1, inRoom(all), true)
         const want = words[i + 1].key
         if (p?.key === want) right++
         lines.push(`${want}: ${p ? `${p.key} after ${(p.t - sound.length / RATE).toFixed(1)} s, ${p.why}` : 'nothing'}${p?.key === want ? '' : ' WRONG'}`)
@@ -101,7 +103,7 @@ describe.runIf(files.length)('Fath on real recitations', async () => {
     }, 900_000)
 
     it(`${file}: reciting on`, async () => {
-      const got = await hear(model!, words, surah, 1, pcm.slice(0, 240 * RATE), false)
+      const got = await hear(model!, words, surah, 1, inRoom(pcm.slice(0, 240 * RATE)), false)
       report(`- **${file}** reciting on for ${Math.min(240, Math.round(pcm.length / RATE))} s: ${got.length} interruptions${got.map((p) => `\n  - at ${p.t.toFixed(1)} s, ${p.key}, ${p.why}`).join('')}`)
       expect(got.length).toBeLessThanOrEqual(2)
     }, 900_000)
