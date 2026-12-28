@@ -29,3 +29,11 @@ A voice through the microphone or from a file. The phone makes a fingerprint of 
 
 - Barhaji's host answers 403 to data centres. The sound server then answers 502 wherever Cloudflare has not kept his link. This is older than Fath and touches his ordinary playback too. A fix means a new deploy of the live sound server: the owner's decision.
 - Salah Al-Budair's Al-Kahf (`archive.org/download/Salah_Albudair_MP3_Quran/018.mp3`) is, by the detector, Abdul Bari Ath-Thubaiti: 0.8 against 0.2 in both clips tried. To be listened to before anything is changed.
+
+## A source for more voices: mp3quran API v4 (looked at 28 December 2026)
+
+`https://api.mp3quran.net/v4/`, no key, 600 requests a minute, open to browsers. 303 recordings of 247 reciters, 298 with ayah times and nearly all with word times. All 17 of our recordings that play from its server have word times there (tried on Al-Mulk).
+
+- Against word times we already hold, on its own copies of the sheikhs: Fares Abbad 75 ms apart in the middle, 457 ms at the 90th percentile; Al-Husary 73 and 714 ms. Their copy and ours may be different cuts, so this is not yet its error.
+- Its Barhaji is another recording or cut (600 ms apart) with an open, ranged file: a way for Fath's voice to stop depending on midad.com.
+- No licence or terms of use found; its own description says "UNLICENSED". To be asked before any of its times are stored or shipped.
