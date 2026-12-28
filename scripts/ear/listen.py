@@ -53,7 +53,10 @@ def jobs():
 def sound(job):
     url, at = job[5], job[6]
     for _ in range(2):
-        p = subprocess.run(['ffmpeg', '-v', 'error', '-user_agent', 'Mozilla/5.0', '-ss', str(at), '-i', url, '-t', '22', '-ac', '1', '-ar', str(RATE), '-f', 'f32le', '-'], capture_output=True, timeout=240)
+        try:
+            p = subprocess.run(['ffmpeg', '-v', 'error', '-user_agent', 'Mozilla/5.0', '-ss', str(at), '-i', url, '-t', '22', '-ac', '1', '-ar', str(RATE), '-f', 'f32le', '-'], capture_output=True, timeout=100)
+        except subprocess.TimeoutExpired:  # A slow host loses its piece, not the whole share; the count of lost ones is printed.
+            continue
         x = np.frombuffer(p.stdout, np.float32)
         if len(x) >= 11 * RATE and np.sqrt((x**2).mean()) > 0.003:
             return job, x / np.abs(x).max() * 0.7
