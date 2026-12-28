@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
  * None of these are precached by the service worker; the recogniser keeps its own copy.
  */
 const ORT = JSON.parse(readFileSync('node_modules/onnxruntime-web/package.json', 'utf8')).version as string
+const LITERT = JSON.parse(readFileSync('node_modules/@litertjs/core/package.json', 'utf8')).version as string
 const RECITE_MODEL = {
   url: 'https://github.com/yazinsai/tilawa/releases/download/models-v3/tilawa-v3-lite-c16-l256-int8-1.onnx',
   sha256: '532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a',
@@ -37,30 +38,65 @@ async function reciteFiles(): Promise<[string, Uint8Array][]> {
   ]
   return [[RECITE_MODEL.path, model], ...files.map(([name, from]): [string, Uint8Array] => [name, readFileSync(from)])]
 }
+/**
+ * Strict mode (docs/rebuild/PROGRESS.md, 28 Dec 2026): the Muaalem model, pinned, in two parts as GitHub Pages takes no file over 100 MB;
+ * and the runtime it needs, whose script gets an export so that a module worker can load it. Never precached.
+ */
+const STRICT = 'https://huggingface.co/obadx/muaalem-fastconformer-base-v1/resolve/6fe7b3ad531f202e5e0f828277fa24b67d061e08/'
+const STRICT_HALF = 60_096_192
+async function strictFiles(): Promise<[string, Uint8Array][]> {
+  const get = async (name: string, from: string, sha256: string) => {
+    const cache = `node_modules/.cache/recite/${name}`
+    const right = (b: Uint8Array) => createHash('sha256').update(b).digest('hex') === sha256
+    const had = existsSync(cache) ? readFileSync(cache) : null
+    if (had && right(had)) return had
+    const r = await fetch(STRICT + from)
+    if (!r.ok) throw new Error(`strict model: HTTP ${r.status}`)
+    const b = Buffer.from(await r.arrayBuffer())
+    if (!right(b)) throw new Error('strict model: sha256 mismatch')
+    mkdirSync('node_modules/.cache/recite', { recursive: true })
+    writeFileSync(cache, b)
+    return b
+  }
+  const model = await get('muaalem-int8.tflite', 'fastconformer_streaming_int8.tflite', '882353de75defb2fd9c28f671497da848ebd8bc0f124aa1639a09f489bca9677')
+  const wasm = 'node_modules/@litertjs/core/wasm/'
+  return [
+    ['recite/strict/model-0', model.subarray(0, STRICT_HALF)],
+    ['recite/strict/model-1', model.subarray(STRICT_HALF)],
+    ['recite/strict/bands.tflite', await get('muaalem-bands.tflite', 'fastconformer_streaming_processor_f32.tflite', '22a1974947a1d46fb38a7d4193aa4765801f711504802456de7ae0a0544ccf2b')],
+    ['recite/strict/sounds.json', readFileSync('data/strict-sounds.json')],
+    ...['litert_wasm_internal', 'litert_wasm_compat_internal'].flatMap((n): [string, Uint8Array][] => [
+      [`recite/strict/runtime/${n}.js`, Buffer.concat([readFileSync(`${wasm}${n}.js`), Buffer.from('\nexport default ModuleFactory\n')])],
+      [`recite/strict/runtime/${n}.wasm`, readFileSync(`${wasm}${n}.wasm`)],
+    ]),
+  ]
+}
 type Req = { url?: string }
 type Res = { setHeader: (k: string, v: string) => void; end: (b: Uint8Array) => void }
 function reciteAssets() {
-  let served: Promise<Map<string, Uint8Array>> | null = null
+  const served = new Map<string, Promise<Map<string, Uint8Array>>>()
   return {
     name: 'recite-assets',
     // The dev server hands out the same files, so Recite and Hifz can be tried without a build.
     configureServer(server: { middlewares: { use: (f: (q: Req, r: Res, next: (e?: unknown) => void) => void) => void } }) {
       server.middlewares.use((q, r, next) => {
-        const name = /\/(recite\/v3\/[^?]+)/.exec(q.url ?? '')?.[1]
+        const [, name, part] = /\/(recite\/(v3|strict)\/[^?]+)/.exec(q.url ?? '') ?? []
         if (!name) return next()
-        ;(served ??= reciteFiles().then((f) => new Map(f))).then(
+        const files = served.get(part) ?? (part === 'v3' ? reciteFiles() : strictFiles()).then((f) => new Map(f))
+        served.set(part, files)
+        files.then(
           (m) => {
             const b = m.get(name)
             if (!b) return next()
-            r.setHeader('Content-Type', name.endsWith('.mjs') ? 'text/javascript' : name.endsWith('.wasm') ? 'application/wasm' : name.endsWith('.json') ? 'application/json' : 'application/octet-stream')
+            r.setHeader('Content-Type', /\.m?js$/.test(name) ? 'text/javascript' : name.endsWith('.wasm') ? 'application/wasm' : name.endsWith('.json') ? 'application/json' : 'application/octet-stream')
             r.end(b)
           },
-          (e) => ((served = null), next(e)),
+          (e) => (served.delete(part), next(e)),
         )
       })
     },
     async generateBundle(this: { emitFile: (f: { type: 'asset'; fileName: string; source: Uint8Array }) => void }) {
-      for (const [fileName, source] of await reciteFiles()) this.emitFile({ type: 'asset', fileName, source })
+      for (const [fileName, source] of [...(await reciteFiles()), ...(await strictFiles())]) this.emitFile({ type: 'asset', fileName, source })
     },
   }
 }
@@ -120,7 +156,7 @@ export default defineConfig({
   define: { __BUILD__: BUILD },
   worker: { format: 'es' },
   // Only the app itself: the other pages in the repo (scripts/panels) ask for packages that are not installed, which stops the dev server's scan.
-  optimizeDeps: { entries: ['index.html'], include: ['onnxruntime-web/wasm', '@tilawa/core'] },
+  optimizeDeps: { entries: ['index.html'], include: ['onnxruntime-web/wasm', '@tilawa/core', '@litertjs/core'] },
   plugins: [
     react(),
     // The menus in Arabic and the other languages: src/v2/jsx.ts.
@@ -241,6 +277,8 @@ export default defineConfig({
         // if the reader never opened it while connected. Word timings and the other editions stay lazy: they are
         // fetched when used and cached at runtime.
         globIgnores: [
+          // Strict mode's own runtime: only for those who turn it on.
+          'recite/strict/**',
           // Shown only where WebGL is missing; fetched there, kept by the image cache below.
           'scene-*.webp',
           // The alternate editions' layouts, for the same reason: 2.6 MB
@@ -296,9 +334,9 @@ export default defineConfig({
           },
           {
             // What runs the recitation model: Recite has to open with no internet once the model is on the phone.
-            urlPattern: /\/recite\/v3\/runtime\//,
+            urlPattern: /\/recite\/(v3|strict)\/runtime\//,
             handler: 'CacheFirst',
-            options: { cacheName: cn(`recite-runtime-${ORT}`), cacheableResponse: { statuses: [200] } },
+            options: { cacheName: cn(`recite-runtime-${ORT}-${LITERT}`), cacheableResponse: { statuses: [200] } },
           },
           {
             urlPattern: /\/assets\/(mushaf-layout|layout|timings|forks)-[\w-]+\.js$/,

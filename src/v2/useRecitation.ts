@@ -4,9 +4,11 @@ import type { ReciteEvent } from '../recite/events'
 import { NS, lsKey, lsPut } from '../storage/ns'
 import { wavOf } from '../recite/voice'
 import { dropVoice, keepVoice } from './myVoice'
+import { dropDoubts } from './doubts'
 import { quiet } from './playTime'
 import { createReadings, type ReadDone } from './readings'
 import { pressSound } from './sounds'
+import { restStrict, strictLine, wakeStrict } from './strictMode'
 import { requestPersistence } from '../storage/quota'
 
 /** Set once the model has loaded on this device: from then on it is read from the phone, so it may preload. */
@@ -53,6 +55,7 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
   const [phase, setPhase] = useState<Phase>('idle')
   useEffect(() => {
     mic.on = phase === 'listening'
+    if (phase === 'listening') return () => ((mic.on = false), restStrict())
     return () => void (mic.on = false)
   }, [phase])
   const [progress, setProgress] = useState(0)
@@ -167,6 +170,8 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
   useEffect(() => {
     if (!enabled) return
     let live = true
+    // Awake by the time the reader begins.
+    wakeStrict()
     if (localStorage.getItem(READY_KEY)) {
       if (!rec.current) load()
     } else if ('caches' in window) {
@@ -182,6 +187,7 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
     } else setStored(false)
     return () => {
       live = false
+      restStrict()
       rec.current?.dispose()
       rec.current = null
       levelEl.current?.style.setProperty('--lvl', '0')
@@ -215,7 +221,7 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       // Or it would hear the reciter and credit the reader with it.
       quiet.now()
       try {
-        if ((await mine.start(passage)) && rec.current === mine) {
+        if ((await mine.start(passage, strictLine())) && rec.current === mine) {
           setPhase('listening')
           mic.on = true
           mic.stop = () => {
@@ -268,5 +274,24 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
     setMistakes({})
   }, [readings])
 
-  return { phase, progress, cached, stored, pos, mistakes, heard, error, levelEl, toggle, retarget, resetHeard, excuse: readings.excuse }
+  const without = useCallback((gone: (key: string) => boolean) => setMistakes((m) => Object.fromEntries(Object.entries(m).filter(([, x]) => !gone(x.key)))), [])
+  /** The reader says these words were no mistake. */
+  const excuse = useCallback(
+    (keys: string[]) => {
+      readings.excuse(keys)
+      without((k) => keys.includes(k))
+      dropDoubts(keys)
+    },
+    [readings, without],
+  )
+  /** An ayah read rightly often enough: nothing of it stays marked. */
+  const settle = useCallback(
+    (ref: string) => {
+      without((k) => k.startsWith(`${ref}:`))
+      dropDoubts([ref])
+    },
+    [without],
+  )
+
+  return { phase, progress, cached, stored, pos, mistakes, heard, error, levelEl, toggle, retarget, resetHeard, excuse, settle }
 }

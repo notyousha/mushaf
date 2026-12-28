@@ -3,6 +3,16 @@
 
 
 
+## 28 Dec 2026: mistakes that stay, deleting them, Strict mode (made on `rebuild` at f08c37fe, not merged)
+
+- **Mistakes stay after Done.** Done goes back to the Mushaf, where marks were not drawn or tappable. Now every mistake still to be corrected stands on its page in Reading, Translation and Words; a tap opens its card (own voice, reciter, "Not a mistake"). They go after three right readings or by hand.
+- **Own voice:** nothing new is kept. Strict mode's doubts go through `myVoice.ts` like any slip, so the switch in Settings covers them, and deleting mistakes deletes their sound. For the owner: `privacy.html` speaks of "the last half minute" held while reciting; with Strict mode on it is two minutes (`strictWorker.ts`, `createVoice(120)`), because an ayah is judged once it is over.
+- **My mistakes:** Select, Select all, Delete and Clear all, in both tabs, asked once before anything goes.
+- **Strict mode** (Reading settings, Mistakes and Tajweed; off by default): a second model (Muaalem) hears single letters. `strictWorker.ts` gets the same 16 kHz sound and the words Tilawa heard, compares each ayah when it is over (`strict.ts`), and marks doubts orange as "Possible mistake". 134 MB once, all on the device. A device more than 25 s behind stops it and says so.
+- **Measured** on 517 clips, at the threshold used (`SURE` = 2; tuned on half, these are the other half): another word 13 of 16, a similar word 24 of 30, a word left out 17 of 20, **real single-letter mistakes 2 of 16**. Words marked wrongly: professionals 1 of 178, ordinary readers 9 of 304. So it mostly helps with similar words, and seldom with one letter.
+- **Speed:** 21.6 s of sound in 3.8 s, one thread, on a laptop. Not tried on any phone, nor with a real microphone: a recording was fed in as the microphone.
+- **For the owner:** the model's licence (LICENCES.md) and 134 MB more in the build (two parts under GitHub's 100 MB).
+
 ## 25 Dec, night: the iPhone Duo, on its own simulator
 
 - **27 Dec, two reports from the owner's iPhone (branch `reader-fixes`):**

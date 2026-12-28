@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { lsKey } from '../src/storage/ns'
 import { joined } from '../src/v2/me'
-import { corrected, mistakes, recordRight, recordSlip, takeBack, toMend, weakAyahs } from '../src/v2/practice'
+import { clearMistakes, corrected, dropPast, mendedBy, mistakes, recordMaybe, recordRight, recordSlip, takeBack, toMend, weakAyahs } from '../src/v2/practice'
+import { doubtOf, dropDoubts, keepDoubt } from '../src/v2/doubts'
 import { createReadings } from '../src/v2/readings'
 
 const listen = () => {
@@ -190,5 +191,51 @@ describe('mistakes kept until mended', () => {
     const a = { '2:5': { page: 2, slips: [{ at: 10, w: [1], v: [] }], right: [20, 30], fixed: [] }, bad: 1 }
     const b = { '2:5': { page: 2, slips: [{ at: 10, w: [1], v: [] }, { at: 25, w: ['<b>', 2], v: null }], right: [28], fixed: [] } }
     expect(JSON.parse(joined('v2-mistakes', JSON.stringify(a), JSON.stringify(b))!)).toEqual({ '2:5': { page: 2, slips: [{ at: 10, w: [1], v: [] }, { at: 25, w: [2], v: [] }], right: [28, 30], fixed: [] } })
+  })
+})
+
+describe('possible slips, deleting and clearing', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.useFakeTimers({ now: 1000 })
+  })
+  const step = (f: () => void, ms = 1000) => (vi.advanceTimersByTime(ms), f())
+  it('keeps a possible slip as such; a sure one on the same word wins; three right readings mend it', () => {
+    step(() => recordMaybe('2:255', 42, [4]))
+    expect([...toMend(mistakes()[0])]).toEqual([[4, 'maybe']])
+    step(() => recordSlip('2:255', 42, [4]))
+    expect([...toMend(mistakes()[0])]).toEqual([[4, 'word']])
+    for (let i = 0; i < 3; i++) step(() => recordRight('2:255'))
+    expect(corrected(mistakes()[0])).toBe(true)
+  })
+  it('does not count a reading right when the same word is doubted in it again', () => {
+    step(() => recordMaybe('2:255', 42, [4]))
+    step(() => recordRight('2:255'), 90_000)
+    expect(mistakes()[0].right).toHaveLength(1)
+    step(() => recordMaybe('2:255', 42, [4]))
+    expect(mistakes()[0].right).toHaveLength(0)
+  })
+  it('deletes only the corrected mistakes chosen, and clears all', () => {
+    const mend = (ref: string) => {
+      step(() => recordSlip(ref, 1, [1]))
+      for (let i = 0; i < 3; i++) step(() => recordRight(ref))
+    }
+    mend('1:1')
+    mend('1:2')
+    step(() => recordSlip('1:2', 1, [2]))
+    const it = mistakes().find((m) => m.ref === '1:2')!
+    expect(mendedBy(it, it.fixed[0])).toHaveLength(1)
+    step(() => dropPast([{ ref: '1:2', at: it.slips[0].at }]))
+    // The correction went with it, and what is still to be mended stays marked.
+    expect(mistakes().find((m) => m.ref === '1:2')!.fixed).toEqual([])
+    expect(mistakes().map((m) => [m.ref, m.slips.length, corrected(m)]).sort()).toEqual([['1:1', 1, true], ['1:2', 1, false]])
+    step(() => clearMistakes())
+    expect(mistakes()).toEqual([])
+  })
+  it('keeps the letters heard only until the word is excused', () => {
+    keepDoubt('1:1:2', { heard: 'س', due: 'ص' })
+    expect(doubtOf(['1:1:1', '1:1:2'])?.due).toBe('ص')
+    dropDoubts(['1:1'])
+    expect(doubtOf(['1:1:2'])).toBeUndefined()
   })
 })

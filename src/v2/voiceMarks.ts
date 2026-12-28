@@ -1,6 +1,9 @@
 import type { Mark } from './ReadingPage'
 import type { Passage, VoiceMistake, VoicePos } from './useRecitation'
 
+/** The marks of a slip, which a tap on the word explains. */
+export const STANDS: ReadonlySet<Mark | undefined> = new Set<Mark>(['mistake', 'harakat', 'saved', 'maybe'])
+
 /** Reciting from another surah, or from before the page's passage: the engine follows you there but never flags it. */
 export function awayFrom(passage: Passage | null, pos: VoicePos | null): { s: number; a: number } | null {
   const k = pos?.state === 'locked' ? pos.key : null

@@ -4,6 +4,7 @@ import type { Layout } from '../mushaf/data'
 import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
 import { bringTo, heardBy, movedAt } from './Cursor'
 import { stay } from './stay'
+import type { Mark } from './ReadingPage'
 import { Verses, versesOf } from './Verses'
 import { t } from './words'
 
@@ -27,6 +28,7 @@ export const TranslationView = memo(function TranslationView({
   onPage,
   onMenu,
   heading,
+  marks,
   draw,
 }: {
   layout: Layout
@@ -43,6 +45,8 @@ export const TranslationView = memo(function TranslationView({
   onPage: (page: number) => void
   onMenu: (s: number, a: number, low: boolean) => void
   heading: (surah: number) => ReactNode
+  /** The reader's mistakes still to be mended, wherever they are. */
+  marks?: Record<string, Mark>
   /** Draws a page itself (word by word), in place of ayahs with their translation. */
   draw?: (page: number, current: string | null, ayahNow: string | null) => ReactNode
 }) {
@@ -213,6 +217,7 @@ export const TranslationView = memo(function TranslationView({
             ayahNow={ayahNow}
             onMenu={onMenu}
             heading={heading}
+            marks={marks}
             by={who?.name}
           />}
           <p className="tv-foot">
@@ -228,7 +233,7 @@ export const TranslationView = memo(function TranslationView({
 })
 
 const PageAyahs = memo(
-  function PageAyahs({ layout, page, current, ayahNow, ...rest }: { layout: Layout; page: number; size: number; meaning: string; text: TranslationText | null; current: string | null; ayahNow: string | null; onMenu: (s: number, a: number, low: boolean) => void; heading: (n: number) => ReactNode; by?: string }) {
+  function PageAyahs({ layout, page, current, ayahNow, ...rest }: { layout: Layout; page: number; size: number; meaning: string; text: TranslationText | null; current: string | null; ayahNow: string | null; onMenu: (s: number, a: number, low: boolean) => void; heading: (n: number) => ReactNode; marks?: Record<string, Mark>; by?: string }) {
     const ayahs = useMemo(() => versesOf(layout.pages[page - 1]), [layout, page])
     const here = (k: string | null) => (k && ayahs.some((x) => k === `${x.s}:${x.a}` || k.startsWith(`${x.s}:${x.a}:`)) ? k : null)
     return <Verses ayahs={ayahs} current={current} ayahNow={here(ayahNow)} {...rest} />

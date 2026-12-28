@@ -16,6 +16,7 @@ import { cloneElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef,
 import { lsKey, lsPut } from '../../storage/ns'
 import { tintEdge, useTheme } from '../theme'
 import { useAwake } from '../awake'
+import type { Mark } from '../ReadingPage'
 import type { Reciter } from '../../catalog/types'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timedReader, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
@@ -24,11 +25,12 @@ import { QfPage } from '../QfPage'
 import { usePrintWhole } from '../keepPrint'
 import { PAGES, drawnQf, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
 import { toggleBookmark, useBookmarks } from '../bookmarks'
-import { TEST_KEY, TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice } from '../practice'
+import { TEST_KEY, TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice, type SlipKind } from '../practice'
 import { GoTo } from './GoTo'
 import { notePage } from '../recent'
+import { doubtOf } from '../doubts'
 import { mic, useRecitation } from '../useRecitation'
-import { awayFrom, passedOver, vowelSlip, voiceMarks } from '../voiceMarks'
+import { STANDS, awayFrom, passedOver, vowelSlip, voiceMarks } from '../voiceMarks'
 import { replaceHash, replaceQuietly, slid } from '../nav'
 import { usePageTurn } from '../pageTurn'
 import { useReplay } from '../replay'
@@ -368,13 +370,16 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const openedAt = useRef(Date.now())
   // A whole ayah was read. Slips are kept until it is read rightly three times; each such reading is told, softly.
   const [mended, setMended] = useState('')
+  const settle = useRef<(ref: string) => void>(() => {})
   const noted = useRef((ref: string, words: number[], vowels: number[]) =>
     void pageForKey(`${ref}:1`).then((at) => {
       if (words.length || vowels.length) return recordSlip(ref, at, words, vowels)
       const n = recordRight(ref)
       if (!n) return
       setMended(n >= TIMES ? t('{ref} corrected', { ref }) : t('{ref} read correctly, {n} of {of}', { ref, n, of: TIMES }))
-      if (n >= TIMES) haptic('success')
+      if (n < TIMES) return
+      haptic('success')
+      settle.current(ref)
     }),
   )
   useEffect(() => {
@@ -383,6 +388,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     return () => clearTimeout(id)
   }, [mended])
   resetRef.current = voice.resetHeard
+  settle.current = voice.settle
   const movedTo = useRef<(s: number, k: string) => void>(() => {})
   // A page can hold several surahs (604 holds three). One is followed at a time: the first, the next once the
   // last word of one is heard, or the one whose word the reader taps in Recite.
@@ -476,6 +482,13 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     for (const k of passed) m[k] ??= 'unsure'
     return m
   }, [mode, voice.mistakes, voice.pos, voice.heard, listening, keys, isAway, undone, passed])
+  // Back in the Mushaf after reciting: the slips of that recitation still stand, to be gone over.
+  const resting = useMemo(() => {
+    if (mode !== 'read') return {}
+    const m = voiceMarks('recite', voice.mistakes, null, voice.heard, keys, false)
+    for (const k of undone) delete m[k]
+    return m
+  }, [mode, voice.mistakes, voice.heard, keys, undone])
   // Where this page's reading began: the first word heard here, or the playing surah's first word on the page.
   const trail =
     !current
@@ -991,10 +1004,12 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     missed: ['Missed word', 'Missed words'],
     away: ['Left here', 'Left here'],
     saved: ['To correct', 'To correct'],
+    maybe: ['Possible mistake', 'Possible mistakes'],
   } as const
   // The run of marked words a tap belongs to: neighbours in the same ayah with the same mark.
   const runOf = (k: string) => {
     const i = keys.indexOf(k)
+    if (i < 0) return [k]
     const ayah = k.slice(0, k.lastIndexOf(':') + 1)
     const same = (j: number) => j >= 0 && j < keys.length && keys[j].startsWith(ayah) && pageMarks[keys[j]] === pageMarks[k]
     let a = i
@@ -1004,10 +1019,12 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     return keys.slice(a, b + 1)
   }
   const undo = (run: string[]) => {
-    // A mark made just now takes back only what was made just now, not a slip of another day on the same word.
+    // While reciting, a mark made just now takes back only what was made just now, not a slip of another day on the same
+    // word. A mark of another day, or one gone over afterwards in the Mushaf, goes altogether.
+    const older = pageMarks[run[0]] === 'saved' || pageMarks[run[0]] === 'maybe'
     voice.excuse(run)
     void dropVoice(run)
-    takeBack(run[0].slice(0, run[0].lastIndexOf(':')), run.map((k) => Number(k.split(':')[2])), pageMarks[run[0]] === 'saved' ? 0 : openedAt.current)
+    takeBack(run[0].slice(0, run[0].lastIndexOf(':')), run.map((k) => Number(k.split(':')[2])), mode === 'read' || older ? 0 : openedAt.current)
     setUndone((u) => new Set([...u, ...run]))
     // In hifz the words stay in view: they were recited, or the reader has now seen them.
     setShown((s) => new Set([...s, ...run]))
@@ -1054,15 +1071,16 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   }, [reader.hide, bare, busy, mode, page])
   useAwake(reader.awake)
   // Stable props, so the memoised page re-renders only when what it shows changes.
-  // Slips of other days, still to be mended, stand on the page too. Not in Mushaf, and in Hifz never on a word still hidden.
+  // Slips still to be mended stand on the page, in the Mushaf as well; in Hifz never on a word still hidden.
   usePractice()
-  const kept = new Map<string, 'word' | 'vowel'>()
-  if (mode !== 'read') for (const m of mistakes()) if (!corrected(m)) for (const [w, kind] of toMend(m)) kept.set(`${m.ref}:${w}`, kind)
-  const keptHere = keys.filter((k) => kept.has(k) && (!shownAll || shownAll.has(k))).join()
-  const pageMarks = useMemo(() => (colours ? { ...Object.fromEntries(keptHere.split(',').filter(Boolean).map((k) => [k, 'saved' as const])), ...marks } : Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== 'mistake' && v !== 'harakat'))), [colours, marks, keptHere])
+  const kept = new Map<string, SlipKind>()
+  for (const m of mistakes()) if (!corrected(m)) for (const [w, kind] of toMend(m)) kept.set(`${m.ref}:${w}`, kind)
+  // The Translation and Words views scroll through many pages: there every page's marks are handed over.
+  const keptHere = (tv ? [...kept.keys()] : keys).filter((k) => kept.has(k) && (!shownAll || shownAll.has(k))).map((k) => `${k}=${kept.get(k) === 'maybe' ? 'maybe' : 'saved'}`).join()
+  const pageMarks = useMemo(() => (colours ? { ...Object.fromEntries(keptHere.split(',').filter(Boolean).map((k) => k.split('=') as [string, Mark])), ...resting, ...marks } : Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== 'mistake' && v !== 'harakat'))), [colours, marks, resting, keptHere])
   const onWord = useCallback(
     (k: string) => {
-      if (marks[k] === 'mistake' || marks[k] === 'harakat' || pageMarks[k] === 'saved') {
+      if (STANDS.has(marks[k]) || STANDS.has(pageMarks[k])) {
         const el = pageEl.current?.querySelector(`[data-k="${k}"]`)
         setHigh(!!el && el.getBoundingClientRect().top > innerHeight * 0.5)
         setWhy(k)
@@ -1080,7 +1098,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const ink = inkOn(sheet, reader.ink)
   const print = { ed: qfEd ?? 'v4', tajweed: script === 'tajweed', reciting: mic.on, tone: dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light', ink, bg, current, ayahNow, onFail: onQfFail, band: reader.band } as const
   const heading = useCallback((n: number) => <SuraHead n={n} ink={ink} bg={bg} dim={dim} />, [ink, bg, dim])
-  const drawWords = useCallback((n: number, now: string | null, ayah: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} ayahNow={ayah} />, [reader.verseSize, ink, bg, dim, script])
+  const drawWords = useCallback((n: number, now: string | null, ayah: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} ayahNow={ayah} marks={pageMarks} />, [reader.verseSize, ink, bg, dim, script, pageMarks])
   /** The page can be browsed: held for an ayah's menu. While the reader recites, their fingers do not interrupt. */
   const free = mode === 'read' || (mode === 'recite' && !listening)
   const quietNote = asked && mode !== 'read' && voice.phase === 'idle' && voice.stored === false ? t('Recite follows your voice. It needs a 48 MB download, once. Tap Recite to start it. Your voice stays on this device.') : ''
@@ -1199,6 +1217,12 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
               const r = el.getBoundingClientRect()
               setZoom({ text: (el.dataset.t || el.textContent || '').replaceAll('\u200c', ''), x: Math.min(Math.max(r.left + r.width / 2, 110), innerWidth - 110), y: Math.max(r.top - 12, 140) })
               lastTap.current = null
+            } else if (k && !wasBusy.current && STANDS.has(pageMarks[k])) {
+              // A marked word opens what went wrong, before anything else a tap does.
+              lastTap.current = { k, t }
+              setZoom(null)
+              clearTimeout(bareTimer.current)
+              onWord(k)
             } else if (k && !wasBusy.current && startOf.has(k)) {
               lastTap.current = { k, t }
               setZoom(null)
@@ -1218,7 +1242,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
             }
           }
           // A tap on a marked word opens what went wrong, and does not reveal the next word.
-          else if (mode === 'hifz' && !(e.target as Element).closest('.rp-mistake, .rp-harakat, .rp-saved')) nextWord()
+          else if (mode === 'hifz' && !(e.target as Element).closest('.rp-mistake, .rp-harakat, .rp-saved, .rp-maybe')) nextWord()
         }}
       >
         {/* The printed page may come before the layout: with the lines still there it lay below them, off the screen. */}
@@ -1230,7 +1254,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
           </div>
         )}
         {tv && layout && (
-          <TranslationView layout={layout} page={page} jump={jump} bring={bring} size={reader.verseSize} meaning={wordy ? '' : meaning} current={current} ayahNow={ayahNow} onPage={onScrolled} onMenu={onMenu} heading={heading} draw={wordy ? drawWords : undefined} />
+          <TranslationView layout={layout} page={page} jump={jump} bring={bring} size={reader.verseSize} meaning={wordy ? '' : meaning} current={current} ayahNow={ayahNow} onPage={onScrolled} onMenu={onMenu} heading={heading} marks={pageMarks} draw={wordy ? drawWords : undefined} />
         )}
         {verses && (
           <Verses
@@ -1249,7 +1273,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
           />
         )}
         {wordy && !tv && !large && qfN && (
-          <WordsPage n={qfN} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={current} ayahNow={ayahNow} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={onWord} />
+          <WordsPage n={qfN} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={current} ayahNow={ayahNow} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={mode === 'read' ? undefined : onWord} />
         )}
         {/* With the pages either side of it, as the printed one has: a swipe brought in blank paper. */}
         {own &&
@@ -1277,19 +1301,23 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
 
       {why
         ? (lastCard.current = (() => {
-          const old = pageMarks[why] === 'saved' ? mistakes().find((m) => why.startsWith(`${m.ref}:`)) : undefined
-          const w = old ? { kind: 'saved' as const, heard: '' } : whyOf(why)
+          const saved = mistakes().find((m) => why.startsWith(`${m.ref}:`) && !corrected(m))
           const run = runOf(why)
+          const stands = pageMarks[why]
+          const w = stands === 'saved' || stands === 'maybe' ? { kind: stands, heard: '' } : whyOf(why)
+          const own = doubtOf(run)
           const title = WHY[w.kind][run.length > 1 ? 1 : 0]
           const clip = 'clip' in w ? w.clip : undefined
           const place = (k: string) => Number(k.split(':')[2])
           const [sa, aa] = why.split(':')
           // The ayah around the mistake, a few words either side, as the reader recited it.
-          const ayah = keys.filter((k) => k.startsWith(`${sa}:${aa}:`))
-          const from = Math.max(0, ayah.indexOf(run[0]) - 3)
-          const to = Math.min(ayah.length, ayah.indexOf(run[run.length - 1]) + 4)
           // From our layout, never the King Fahd data: this page and its neighbours, as the 1441 print moves some ayahs a page.
           const text = new Map((layout?.pages.slice(Math.max(0, page - 2), page + 1) ?? []).flat().flatMap((l) => l.w).filter((x) => x[1]).map((x) => [x[1]!, x[0]] as [string, string]))
+          const here = (k: string) => k.startsWith(`${sa}:${aa}:`)
+          // In the Translation view the word may be on a page beside this one.
+          const ayah = keys.includes(why) ? keys.filter(here) : [...text.keys()].filter(here)
+          const from = Math.max(0, ayah.indexOf(run[0]) - 3)
+          const to = Math.min(ayah.length, ayah.indexOf(run[run.length - 1]) + 4)
           return (
             <div className={`pg-why pglass${high ? ' high' : ''}`} role="dialog" aria-label={`${title}, ${sa}:${aa}`} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
               <div className="pg-why-head">
@@ -1299,13 +1327,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
                 <b>
                   {title} <Beta />
                 </b>
-                <button className="pg-why-btn press" onClick={() => undo(run)} aria-label="Undo mistake" title="Undo mistake" autoFocus>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M9 14 4 9l5-5" />
-                    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-                  </svg>
-                </button>
-                <button className="pg-why-btn press" onClick={() => setWhy(null)} aria-label="Close">
+                <button className="pg-why-btn press" onClick={() => setWhy(null)} aria-label="Close" autoFocus>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
                     <path d="M6 6l12 12M18 6 6 18" />
                   </svg>
@@ -1320,7 +1342,8 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
                 ))}
                 {to < ayah.length && '…'}
               </p>
-              {old && <p className="pg-why-heard">{t('Read correctly {n} of {of} times', { n: old.right.length, of: TIMES })}</p>}
+              {saved && !listening && <p className="pg-why-heard">{t('Read correctly {n} of {of} times', { n: saved.right.length, of: TIMES })}</p>}
+              {w.kind === 'maybe' && <p className="pg-why-heard">{own ? t('It may have sounded like {heard} instead of {due}.', { heard: own.heard, due: own.due }) : t('Strict mode was not sure of a letter here. It is often wrong.')}</p>}
               {'vowel' in w && w.vowel && <p className="pg-why-heard">{w.vowel}</p>}
               {w.heard && (
                 <p className="pg-why-heard">
@@ -1328,7 +1351,12 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
                 </p>
               )}
               {w.kind !== 'away' && (
-                <OwnVoice key={why} clip={clip} kept={old ? why : undefined} playing={player.playing && !!repeat?.stop} onHear={() => hear(`${sa}:${aa}`, [place(run[0]), place(run[run.length - 1])])} onStop={() => player.toggle()} />
+                <OwnVoice key={why} clip={clip} kept={stands === 'saved' || stands === 'maybe' ? why : undefined} playing={player.playing && !!repeat?.stop} onHear={() => hear(`${sa}:${aa}`, [place(run[0]), place(run[run.length - 1])])} onStop={() => player.toggle()} />
+              )}
+              {w.kind !== 'away' && (
+                <button className="pg-why-not press" onClick={() => undo(run)}>
+                  {t('Not a mistake')}
+                </button>
               )}
             </div>
           )

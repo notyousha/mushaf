@@ -115,7 +115,7 @@ export const weakAyahs = (): Weak[] =>
 const MISTAKES_KEY = lsKey('v2-mistakes')
 export const TIMES = 3
 /** `was`: the right readings it wiped out, given back should it prove no mistake. */
-export type Slip = { at: number; w: number[]; v: number[]; was?: number[] }
+export type Slip = { at: number; w: number[]; v: number[]; /** Only a possible slip, from Strict mode's ear. */ p?: number[]; was?: number[] }
 /** `right`: the right readings since the last slip. `fixed`: each time the ayah was put right. */
 export type Saved = { page: number; slips: Slip[]; right: number[]; fixed: number[] }
 const lastOf = (xs: number[]) => xs[xs.length - 1] ?? 0
@@ -142,7 +142,7 @@ export function cleanMistakes(x: unknown): Record<string, Saved> {
     const slips = list(m.slips)
       .map(obj)
       .filter((y) => times([y.at]).length)
-      .map((y): Slip => ({ at: y.at as number, w: words(y.w), v: words(y.v), ...(list(y.was).length ? { was: times(y.was) } : {}) }))
+      .map((y): Slip => ({ at: y.at as number, w: words(y.w), v: words(y.v), ...(words(y.p).length ? { p: words(y.p) } : {}), ...(list(y.was).length ? { was: times(y.was) } : {}) }))
       .sort((a, b) => a.at - b.at)
     out[ref] = { page, slips, right: times(m.right), fixed: times(m.fixed) }
   }
@@ -183,11 +183,14 @@ export const mistakes = (): (Saved & { ref: string })[] => {
     .map(([ref, m]) => ({ ref, ...m }))
     .sort((a, b) => lastSlip(b) - lastSlip(a))
 }
+export type SlipKind = 'word' | 'vowel' | 'maybe'
 /** The words of an ayah still to be mended, by number. */
-export function toMend(m: Saved): Map<number, 'word' | 'vowel'> {
-  const out = new Map<number, 'word' | 'vowel'>()
-  for (const s of m.slips.filter(standing(m))) {
-    for (const w of s.v) if (!out.has(w)) out.set(w, 'vowel')
+export function toMend(m: Saved): Map<number, SlipKind> {
+  const out = new Map<number, SlipKind>()
+  const slips = m.slips.filter(standing(m))
+  for (const s of slips) for (const w of s.p ?? []) out.set(w, 'maybe')
+  for (const s of slips) {
+    for (const w of s.v) if (out.get(w) !== 'word') out.set(w, 'vowel')
     for (const w of s.w) out.set(w, 'word')
   }
   return out
@@ -209,21 +212,72 @@ export function takeBack(ref: string, words?: number[], since = 0) {
   const m = all[ref]
   // One kept from before slips were dated has none to take back: the undo is for the mark just made, not for that one.
   if (words && !m?.slips.length) return
-  const slips: Slip[] = []
-  let back: number[] = []
-  for (const x of m?.slips ?? []) {
-    const left = (xs: number[]) => (words ? xs.filter((k) => !words.includes(k)) : [])
-    const y = standing(m)(x) && x.at >= since ? { ...x, w: left(x.w), v: left(x.v) } : x
-    const was = [...back, ...(y.was ?? [])]
-    if (y.w.length || y.v.length) {
-      slips.push(was.length ? { ...y, was } : y)
-      back = []
-    } else back = was
-  }
-  if (slips.length) return putSaved({ ...all, [ref]: settled({ ...m, slips, right: [...back, ...m.right] }) })
+  const left = (xs: number[]) => (words ? xs.filter((k) => !words.includes(k)) : [])
+  const rest = m && without(m, (x) => (standing(m)(x) && x.at >= since ? { ...x, w: left(x.w), v: left(x.v), p: left(x.p ?? []) } : x))
+  if (rest) return putSaved({ ...all, [ref]: rest })
   delete all[ref]
   putSaved(all)
   forgetWeak(ref)
+}
+/** The record with its slips changed: one left with no word goes, and the right readings it had wiped out count again. */
+function without(m: Saved, change: (x: Slip) => Slip): Saved | null {
+  const slips: Slip[] = []
+  let back: number[] = []
+  for (const x of m.slips) {
+    const { p, ...y } = change(x)
+    const was = [...back, ...(y.was ?? [])]
+    if (y.w.length || y.v.length || p?.length) {
+      slips.push({ ...y, ...(p?.length ? { p } : {}), ...(was.length ? { was } : {}) })
+      back = []
+    } else back = was
+  }
+  return slips.length ? settled({ ...m, slips, right: [...back, ...m.right] }) : null
+}
+/** What "Corrected" on a day put right: the slips since the time before. */
+export const mendedBy = (m: Saved, at: number) => m.slips.filter((x) => x.at <= at && x.at > Math.max(0, ...m.fixed.filter((f) => f < at)))
+/**
+ * These entries leave the history for good, each by its ayah and time; one still to be mended leaves the page too. A
+ * correction goes with the last of the slips it put right.
+ */
+export function dropPast(entries: { ref: string; at: number }[]) {
+  const all = { ...saved() }
+  const gone: string[] = []
+  for (const ref of new Set(entries.map((e) => e.ref))) {
+    const m = all[ref] ?? mistakes().find((x) => x.ref === ref)
+    if (!m) continue
+    const ats = new Set(entries.filter((e) => e.ref === ref).map((e) => e.at))
+    const slips = without(m, (x) => (ats.has(x.at) ? { ...x, w: [], v: [], p: [] } : x))
+    const fixed = m.fixed.filter((at) => !ats.has(at) && (!mendedBy(m, at).length || mendedBy({ ...m, slips: slips?.slips ?? [] }, at).length))
+    if (slips) all[ref] = { ...slips, fixed }
+    else if (fixed.length) all[ref] = { page: m.page, slips: [], right: [], fixed }
+    else {
+      delete all[ref]
+      gone.push(ref)
+    }
+  }
+  putSaved(all)
+  gone.forEach(forgetWeak)
+}
+/** Every mistake and the whole history, cleared at the reader's asking. */
+export function clearMistakes() {
+  putSaved({})
+  lsPut(WEAK_KEY, '{}')
+  changed()
+}
+/**
+ * Words Strict mode's ear doubts. The right readings go on counting, for it is often wrong; but doubted again on a word
+ * already marked, the reading just counted was not a right one.
+ */
+export function recordMaybe(ref: string, page: number, p: number[]) {
+  const m = saved()[ref]
+  const standingNow = m ? toMend(m) : new Map<number, SlipKind>()
+  const now = Date.now()
+  const again = p.some((w) => standingNow.get(w) === 'maybe')
+  const right = again && m && now - lastOf(m.right) < 60_000 ? m.right.slice(0, -1) : (m?.right ?? [])
+  const fresh = p.filter((w) => !standingNow.has(w))
+  if (!fresh.length && right === m?.right) return
+  const open = m && !corrected(m)
+  putSaved({ ...saved(), [ref]: { page, slips: [...(m?.slips ?? []), ...(fresh.length ? [{ at: now, w: [], v: [], p: fresh }] : [])].slice(-100), right: open ? right : [], fixed: m?.fixed ?? [] } })
 }
 
 /** One reading of an ayah ("s:a") with slips in it. */

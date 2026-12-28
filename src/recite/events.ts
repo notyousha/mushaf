@@ -20,7 +20,7 @@ export type ReciteEvent =
 
 export type ReciteCommand =
   | { type: 'load'; base: string; cache: string }
-  | { type: 'start'; surah: number; fromAyah: number; toAyah: number; port: MessagePort }
+  | { type: 'start'; surah: number; fromAyah: number; toAyah: number; port: MessagePort; /** Strict mode's end of the line (strictWorker.ts). */ strict?: MessagePort }
   | { type: 'stop' }
   /** Follow another surah without closing the microphone: the next surah on the page, or one the reader tapped. */
   | { type: 'retarget'; surah: number; fromAyah: number; toAyah: number }

@@ -11,8 +11,8 @@ const LONGEST = 9
  * The last half minute of the reader's voice, in the worker's memory and nowhere else, so that the few seconds round a
  * slip can be heard again. Older sound is overwritten as it goes; what is not cut out is never kept.
  */
-export function createVoice() {
-  const ring = new Int16Array(KEPT_S * RATE)
+export function createVoice(kept = KEPT_S) {
+  const ring = new Int16Array(kept * RATE)
   let total = 0
   return {
     /** Seconds heard so far. */

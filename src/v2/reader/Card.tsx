@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useDialogFocus } from '../dialogFocus'
 import { offered } from '../../mushaf/translations'
 import { Switch } from '../Switch'
+import { StrictRow } from '../StrictRow'
 import { SCRIPTS, setScript, useScript } from '../qf'
 import { GLASSES, setGlassHue, useGlassHue } from '../accent'
 import { INKS, MEANING_SIZES, PAPERS, SILKS, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
@@ -355,6 +356,10 @@ export function Card({
           <div className="rc-list">
             <Row id="rc-mis" label={t('Show mistakes')} on={colours} set={setColours} />
             <Row id="rc-taj" label={t('Tajweed colours')} on={script === 'tajweed'} set={(on) => setScript(on ? 'tajweed' : 'kfgqpc')} />
+          </div>
+          <h3>{t('While you recite')}</h3>
+          <div className="rc-list">
+            <StrictRow />
           </div>
           <h3>{t('Practice')}</h3>
           <div className="rc-list">

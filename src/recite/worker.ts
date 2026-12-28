@@ -12,9 +12,21 @@ import { createEars, type Ears } from './ears'
 import { withLayer } from './vowel'
 import { createFollower, type Follower } from './follow'
 import type { ReciteCommand, ReciteEvent } from './events'
+import { createResampler } from './resample'
+import type { StrictFeed } from './strictWorker'
 
 declare const self: DedicatedWorkerGlobalScope
-const post = (e: ReciteEvent) => self.postMessage(e)
+/** Strict mode's line, when it is on: the same sound, and the words heard in it (strictWorker.ts). */
+let strict: MessagePort | null = null
+const pass = (e: StrictFeed) => strict?.postMessage(e, 'pcm' in e ? [e.pcm.buffer] : [])
+const post = (e: ReciteEvent) => {
+  if (e.type === 'said') pass({ said: e.key })
+  else if (e.type === 'ended') {
+    pass({ ended: true })
+    strict = null
+  }
+  self.postMessage(e)
+}
 
 let engine: Engine | null = null
 let follower: Follower | null = null
@@ -132,6 +144,10 @@ async function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
     throw new Error('The model is not loaded')
   }
   follower ??= createFollower(engine, post, undefined, ears)
+  strict = cmd.strict ?? null
+  pass({ fresh: true })
+  let to16k = createResampler(16000)
+  let ratedAt = 0
   follower.start(cmd).catch((err: unknown) => post({ type: 'error', stage: 'inference', message: String(err) }))
   let lastLevel = 0
   port.onmessage = (m: MessageEvent<{ pcm: Float32Array; rate: number }>) => {
@@ -142,6 +158,12 @@ async function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
       let sum = 0
       for (let i = 0; i < pcm.length; i++) sum += pcm[i] * pcm[i]
       post({ type: 'level', db: 10 * Math.log10(sum / pcm.length || 1e-10) })
+    }
+    if (strict) {
+      if (rate !== ratedAt) to16k = createResampler((ratedAt = rate))
+      // A copy: the sound itself belongs to the follower.
+      const own = Float32Array.from(to16k(pcm))
+      if (own.length) pass({ pcm: own })
     }
     follower?.push(pcm, rate)
   }

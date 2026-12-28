@@ -216,9 +216,97 @@
 html:not([data-v2-theme='light']) .mk-ayah {
   --mistake: #ff6f61;
   --harakat: #ffd23f;
+  --maybe: #ff9f43;
 }
 .mk-ayah .word {
   color: var(--mistake);
+}
+.mk-ayah .maybe {
+  color: var(--maybe);
+}
+/* Picking several, and clearing: under the two tabs, and in reach while the list is gone down. */
+.mk-tools {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 6px;
+  border-radius: 28px;
+  background: var(--bg);
+}
+.mk-tools button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(var(--fg-rgb), 0.08);
+  color: var(--ink);
+  font: 600 15px/44px var(--font-ui);
+}
+.mk-tools .mk-red {
+  background: #b3261e;
+  color: #fff;
+}
+.mk-tools button:disabled {
+  opacity: 0.45;
+}
+.mk-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mk-ask p {
+  flex-basis: 100%;
+  margin: 4px 10px 2px;
+  line-height: 1.45;
+}
+.mk-pick,
+.mk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.mk-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.mk-row > span {
+  flex: 1;
+  min-width: 0;
+}
+.mk-row.off {
+  opacity: 0.55;
+}
+.mk-list .on {
+  outline: 2px solid var(--accent);
+}
+.mk-tick {
+  flex: none;
+  color: var(--ink-2);
+}
+.mk-tick path {
+  stroke: none;
+}
+.mk-tick[data-on] {
+  color: var(--accent);
+}
+.mk-tick[data-on] circle {
+  fill: currentColor;
+}
+.mk-tick[data-on] path {
+  stroke: var(--on-accent);
 }
 .mk-ayah .vowel {
   color: var(--harakat);

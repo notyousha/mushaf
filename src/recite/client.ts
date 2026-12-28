@@ -30,7 +30,7 @@ export function createRecognizer(onEvent: (e: ReciteEvent) => void) {
     },
 
     /** Call from a tap: iOS only lets audio start inside the gesture, so the context is made before any await. False when it was stopped before it began. */
-    async start(passage: { surah: number; fromAyah: number; toAyah: number }): Promise<boolean> {
+    async start(passage: { surah: number; fromAyah: number; toAyah: number }, strict?: MessagePort | null): Promise<boolean> {
       const mine = ++turn
       let ctx = new AudioContext()
       void ctx.resume()
@@ -61,7 +61,7 @@ export function createRecognizer(onEvent: (e: ReciteEvent) => void) {
         const ch = new MessageChannel()
         tap.port.postMessage({ port: ch.port1 }, [ch.port1])
         src.connect(tap)
-        send({ type: 'start', ...passage, port: ch.port2 }, [ch.port2])
+        send({ type: 'start', ...passage, port: ch.port2, ...(strict && { strict }) }, strict ? [ch.port2, strict] : [ch.port2])
         // A call, another app or an unplugged headset takes the microphone: said at once, never a pill that listens to nothing.
         const lost = () => mine === turn && onEvent({ type: 'error', stage: 'inference', message: 'The microphone was taken away' })
         stream.getAudioTracks()[0].onended = lost
