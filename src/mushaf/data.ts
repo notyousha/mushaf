@@ -188,7 +188,7 @@ const TIMED: Record<string, { granularity: Granularity; load: () => Promise<Timi
  * recording has been held against its sound (`times.yml`): each third of a surah starts its ayahs where the voice rises,
  * within 0.2 s. Then it is named here and followed by the word, but for the surahs in the file's `byAyah`.
  */
-const HEARD = 'abdulbasit abdulbasit-mujawwad afasy buayjan hudhaify juhany minshawi muaiqly shatri shuraim sudais turki haram-1414 haram-1415 haram-1417 haram-1418 haram-1419 haram-1421 haram-1422 haram-1423 haram-1424 haram-1425 haram-1426 haram-1427 haram-1428 haram-1431 haram-1432 haram-1433 haram-1434 haram-1435 haram-1436 haram-1437'.split(' ')
+const HEARD = 'abdulbasit abdulbasit-mujawwad afasy buayjan hudhaify juhany minshawi muaiqly shatri shuraim sudais turki haram-1414 haram-1415 haram-1417 haram-1418 haram-1419 haram-1421 haram-1422 haram-1423 haram-1424 haram-1425 haram-1426 haram-1427 haram-1428 haram-1431 haram-1432 haram-1433 haram-1434 haram-1435 haram-1436 haram-1437 haram-1438 haram-1439 haram-1440 haram-1441 haram-1442'.split(' ')
 const FOUND = import.meta.glob<{ default: Timings }>('../../data/timings-*.json')
 for (const [path, load] of Object.entries(FOUND)) {
   const id = path.slice(path.lastIndexOf('/timings-') + 9, -5)

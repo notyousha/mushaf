@@ -136,7 +136,7 @@ jobs:
       - run: |
           npx vite --port 5177 > vite.log 2>&1 &
           for i in $(seq 40); do curl -sf http://localhost:5177/mushaf/ > /dev/null && break; sleep 1; done
-          node scripts/words-see.mjs hudhaify buayjan abdulbasit-mujawwad@112 haram-1431@36 | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/words-see.mjs haram-1437@36 haram-1442@36 haram-1434@36 | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
       - uses: actions/upload-artifact@v4
         if: always()
