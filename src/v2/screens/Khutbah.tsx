@@ -265,8 +265,9 @@ function Drum({ was, list, all, arabic }: { was: { top: number }; list: Khutbah[
         {list.slice(at + 1, at + 9).map((x, i) => {
           const d = at + 1 + i - f
           return (
-            <a key={x.id} className="kh-row" dir="rtl" lang="ar" href={`#/2/khutbah/${x.id}`} style={{ transform: `translateY(${d * STEP}px)`, opacity: Math.min(1, Math.max(0, (d - 0.45) * 2)) * Math.max(0.25, 1 - d * 0.11) }}>
-              {x.title}
+            <a key={x.id} className={`kh-row${isDua(x) ? ' who' : ''}`} dir="rtl" lang="ar" href={`#/2/khutbah/${x.id}`} style={{ transform: `translateY(${d * STEP}px)`, opacity: Math.min(1, Math.max(0, (d - 0.45) * 2)) * Math.max(0.25, 1 - d * 0.11) }}>
+              {/* The duas share two titles between them: what tells them apart is who and when. */}
+              {isDua(x) && x.who.length ? [all.sheikhs[x.who[0]].n, x.date].filter(Boolean).join(' · ') : x.title}
             </a>
           )
         })}
