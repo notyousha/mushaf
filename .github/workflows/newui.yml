@@ -34,7 +34,12 @@ jobs:
           retention-days: 14
   # The same in the iPhone app, by finger and on film: Apple's glass is only there.
   iphone:
-    runs-on: macos-15
+    # GitHub drops a job when that kind of Mac runs short (28 December): two kinds are asked, and either film will do.
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-15, macos-26]
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -74,6 +79,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: newui-iphone
+          name: newui-iphone-${{ matrix.on }}
           path: sim/
           retention-days: 14
