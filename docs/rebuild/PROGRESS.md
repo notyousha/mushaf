@@ -1,5 +1,14 @@
 # Progress
 
+## 28 December 2026: Fath, One Ayah, Who is reciting, and words for 27 more recordings (branch `fath`)
+
+- **Fath** (Me, `#/2/fath`): recite from memory; the imam says the next word when the reader is stuck. **One Ayah Every Ramadan** (press an ayah, `#/2/ayah/s/a`). **Who is reciting?** (search, `#/2/who`). All on the device. Design, measurements and known faults: `docs/superpowers/specs/2026-12-28-fath-ayah-ear-design.md`.
+- **Word times from mp3quran's API v4** for 27 recordings, each surah held against our file by its sound (`scripts/check-times-by-ear.py`, workflow `times.yml`). No licence is stated: ask them before release. Fetched while listening, never stored.
+- **Al-Afasy (Quran.com) 30, 37 and 78** no longer light: those times belong to another recording. A tester found it.
+- **Under way**: our own aligner on the recordings mp3quran does not fit (`align.yml`, `commit=false`; branch `align-beside` only sets two published files aside for that run and is never merged). Each surah passes the sound check before its words light.
+- **Not merged**: the tester's patch of 28 December, on `tester-28dec`. Strict mode waits for the owner (licence notice in every language, 134 MB, privacy page).
+- **Owner to decide**: sound server deploy for Barhaji's 502s; Al-Budair's Al-Kahf may be another sheikh.
+
 
 
 
