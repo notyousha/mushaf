@@ -188,7 +188,6 @@ html[data-v2-theme='light'] :where(.v2) :focus-visible {
 @media (prefers-reduced-transparency: reduce) {
   :where(.v2) .pglass,
   :where(.v2) .pg-note,
-  :where(.v2) .listen-pill::before,
   :where(.v2) .shell.docked::after {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -201,12 +200,6 @@ html[data-v2-theme='light'] :where(.v2) :focus-visible {
   }
   :where(.v2) .pg-note {
     background: #101114 !important;
-  }
-  :where(.v2) .listen-pill {
-    background: #f4f1ec !important;
-  }
-  :where(.v2) .listen-pill .stop {
-    background: #3a352e;
   }
 }
 

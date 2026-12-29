@@ -5,68 +5,91 @@
   z-index: 1000;
   display: grid;
   place-items: center;
-  background: #050506;
+  background: #000;
   overflow: hidden;
   direction: ltr;
 }
+.op.day {
+  background: #f2f2f3;
+}
 .op:has(.op-name) {
-  animation: op-lift 450ms cubic-bezier(0.5, 0, 0.3, 1) 2450ms both;
+  animation: op-lift 480ms cubic-bezier(0.5, 0, 0.3, 1) 2420ms both;
 }
 /* Lifting: a touch, and the look for what is in view (native/glass.ts), go through to the app. */
 .op.going {
   pointer-events: none;
 }
-.op.day {
-  background: radial-gradient(90% 60% at 50% 42%, #fffaf0, #f7f1e4 60%, #f3ead8);
-}
-.day .op-seam {
-  background-image: linear-gradient(transparent, #b98425 30%, #b98425 70%, transparent);
-}
-.day .op-glow {
-  background: radial-gradient(closest-side, rgba(226, 172, 74, 0.5), rgba(226, 172, 74, 0.16) 52%, transparent);
-}
-/* The name's own box (mauiza-word.webp, 1200 x 224). The book's place in it is printed by scripts/make-mauiza-art.py. */
-.op-name {
-  --w: min(56vw, 680px, 90vh);
-  position: relative;
-  width: var(--w);
-  aspect-ratio: 1200 / 224;
-  margin-top: -9vh;
-}
-.op-name i,
+.op i,
 .op-book > span {
   position: absolute;
   display: block;
 }
+/* Home's own light (home.css, .nh-tint): it stays put as the ground lifts. */
+.op-tint {
+  --a: #21419a;
+  --b: #564a80;
+  inset: 0 0 auto;
+  height: 62vh;
+  background:
+    radial-gradient(90% 62% at 88% 0, color-mix(in srgb, var(--b) 72%, transparent), transparent),
+    radial-gradient(150% 100% at 18% 0, var(--a), color-mix(in srgb, var(--a) 62%, transparent) 32%, color-mix(in srgb, var(--a) 22%, transparent) 66%, transparent);
+  transform-origin: 50% 0;
+  animation: op-dusk 1300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.day .op-tint {
+  --a: #a9c4ff;
+  --b: #d9c8f7;
+}
+/* The line of the voice, in the middle of the book that comes out of it. */
+.op-voice {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 12vh);
+  width: min(72vw, 380px);
+  height: 96px;
+  margin: -48px 0 0 calc(min(72vw, 380px) / -2);
+  animation: op-gather 320ms cubic-bezier(0.6, 0, 0.8, 0.4) 740ms both;
+}
+.op-line {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px #ffffffd9) drop-shadow(0 0 18px #7db4ff99);
+  animation: op-voice 760ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+}
+.day .op-line {
+  fill: #111;
+  stroke: #111;
+  filter: drop-shadow(0 0 6px #5a7fd066);
+}
+.op-name {
+  --w: min(94vw, 480px, 90vh);
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 1200 / 224;
+  margin-top: -24vh;
+}
 /* Each its own layer from first to last: WebKit rebuilt them as one motion ended and drew the book out of place for a frame. */
 .op-name i,
 .op-book,
-.op-ar {
+.op-ar,
+.op-voice,
+.op-line,
+.op-tint {
   will-change: transform, opacity;
 }
-.op-al,
-.op-rest {
-  inset: 0;
-  background: var(--word) center / 100% 100% no-repeat;
-  opacity: 0;
-  animation: op-al 620ms cubic-bezier(0.2, 0.7, 0.2, 1) 1370ms both;
-}
-.op-al {
-  clip-path: inset(0 75.6% 0 0);
-}
-.op-rest {
-  clip-path: inset(0 0 0 49%);
-  animation-name: op-rest;
-}
-/* Laid out 2.6 times its size in the name and scaled down into it, so it is sharp while it is large. */
 .op-book {
   position: absolute;
-  left: 36.56%;
-  top: 49.8%;
-  width: 63.02%;
+  left: 50%;
+  top: 50%;
+  width: 63%;
   aspect-ratio: 780 / 569;
   perspective: 900px;
-  animation: op-dock 700ms cubic-bezier(0.62, 0, 0.16, 1) 1150ms both;
+  animation: op-hold 2400ms cubic-bezier(0.2, 0.6, 0.3, 1) both;
 }
 .op-half {
   top: 0;
@@ -75,7 +98,7 @@
   height: 100%;
   background: var(--mark) 0 0 / 200% 100% no-repeat;
   transform-origin: 100% 50%;
-  animation: op-open-l 780ms cubic-bezier(0.5, 0, 0.14, 1) 100ms both;
+  animation: op-open-l 760ms cubic-bezier(0.4, 0, 0.12, 1) 980ms both;
 }
 .op-half.right {
   left: 50%;
@@ -87,48 +110,66 @@
 .op-whole {
   inset: 0;
   background: var(--mark) center / 100% 100% no-repeat;
-  animation: op-show 120ms linear 840ms both;
+  animation: op-show 120ms linear 1690ms both;
 }
 .op-seam {
-  inset: 8% 0 2%;
-  background: linear-gradient(transparent, #ffe9b4 30%, #ffe9b4 70%, transparent) center / 2px 100% no-repeat;
-  animation: op-seam 620ms ease-out both;
+  inset: 2% 0;
+  background: linear-gradient(transparent, #fff 25%, #ffe9b4 75%, transparent) center / 2px 100% no-repeat;
+  animation: op-seam 640ms ease-out 860ms both;
+}
+.day .op-seam {
+  background-image: linear-gradient(transparent, #111 25%, #b98425 75%, transparent);
 }
 .op-glow {
   inset: -55%;
-  background: radial-gradient(closest-side, rgba(240, 190, 90, 0.42), rgba(214, 150, 50, 0.14) 52%, transparent);
-  animation: op-glow 1500ms ease-out 560ms both;
+  background: radial-gradient(closest-side, rgba(240, 190, 90, 0.38), rgba(214, 150, 50, 0.12) 52%, transparent);
+  animation: op-glow 1300ms ease-out 1080ms both;
 }
-/* The light that runs round: a bright band crossing, seen only where the artwork is. */
+.day .op-glow {
+  background: radial-gradient(closest-side, rgba(226, 172, 74, 0.42), rgba(226, 172, 74, 0.13) 52%, transparent);
+}
+/* A bright band crossing, seen only where the artwork is. */
 .op-book > .op-shine {
   inset: 0;
   overflow: hidden;
   -webkit-mask: var(--mark) center / 100% 100% no-repeat;
   mask: var(--mark) center / 100% 100% no-repeat;
 }
-.op-shine i {
+.op .op-shine i {
   inset: -20% 0;
   background: linear-gradient(105deg, transparent 36%, rgba(255, 250, 235, 0.8) 50%, transparent 64%);
-  animation: op-shine 850ms cubic-bezier(0.4, 0, 0.3, 1) 760ms both;
+  animation: op-shine 800ms cubic-bezier(0.4, 0, 0.3, 1) 1520ms both;
 }
 .op-ar {
   position: absolute;
   left: 50%;
-  top: 112%;
-  width: 50%;
-  animation: op-ar 560ms cubic-bezier(0.2, 0.7, 0.2, 1) 1640ms both;
+  top: 182%;
+  width: 54%;
+  animation: op-ar 560ms cubic-bezier(0.2, 0.7, 0.2, 1) 1500ms both;
+}
+@keyframes op-dusk {
+  from { opacity: 0; transform: scaleY(0.6); }
+}
+@keyframes op-voice {
+  0% { opacity: 0; transform: scale(0, 0.04); }
+  30% { opacity: 1; transform: scale(1, 0.06); }
+  62% { transform: scale(1, 1); }
+  100% { transform: scale(1, 0.12); }
+}
+@keyframes op-gather {
+  to { opacity: 0; transform: scaleX(0); }
 }
 @keyframes op-open-l {
-  from { transform: rotateY(89deg); }
+  from { transform: rotateY(89.9deg); }
   to { transform: rotateY(0deg); }
 }
 @keyframes op-open-r {
-  from { transform: rotateY(-89deg); }
+  from { transform: rotateY(-89.9deg); }
   to { transform: rotateY(0deg); }
 }
 @keyframes op-seam {
   0% { opacity: 0; transform: scaleY(0); }
-  45% { opacity: 1; transform: scaleY(1); }
+  35% { opacity: 1; transform: scaleY(1); }
   100% { opacity: 0; transform: scaleY(1); }
 }
 @keyframes op-show {
@@ -136,73 +177,35 @@
 }
 @keyframes op-glow {
   0% { opacity: 0; transform: scale(0.5); }
-  30% { opacity: 1; transform: scale(1); }
+  35% { opacity: 1; transform: scale(1); }
   100% { opacity: 0.35; transform: scale(1.08); }
 }
 @keyframes op-shine {
   from { transform: translateX(-70%); }
   to { transform: translateX(70%); }
 }
-@keyframes op-dock {
-  from { transform: translate(-50%, -50%) translateX(21.33%); }
-  to { transform: translate(-50%, -50%) scale(0.3846); }
-}
-@keyframes op-al {
-  from { opacity: 0; transform: translateX(7%); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes op-rest {
-  from { opacity: 0; transform: translateX(-7%); }
-  to { opacity: 1; transform: none; }
+@keyframes op-hold {
+  from { transform: translate(-50%, -50%) scale(0.95); }
+  to { transform: translate(-50%, -50%) scale(1.03); }
 }
 @keyframes op-ar {
   from { opacity: 0; transform: translate(-50%, 24%); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 @keyframes op-lift {
-  to { opacity: 0; transform: scale(1.05); visibility: hidden; }
-}
-/* A phone: the book in the middle, and the Arabic name beneath it. */
-@media (max-width: 899px) {
-  .op-al,
-  .op-rest {
-    display: none !important;
-  }
-  .op-ar {
-    top: 182%;
-    width: 54%;
-    animation-delay: 950ms;
-  }
-  .op-name {
-    --w: min(94vw, 480px, 90vh);
-    margin-top: -12vh;
-  }
-  .op-book {
-    left: 50%;
-    animation: op-hold 2400ms cubic-bezier(0.2, 0.6, 0.3, 1) both;
-  }
-  .op:has(.op-name) {
-    animation-delay: 2050ms;
-  }
-}
-@keyframes op-hold {
-  from { transform: translate(-50%, -50%) scale(0.95); }
-  to { transform: translate(-50%, -50%) scale(1.03); }
+  to { opacity: 0; visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .op-name,
-  .op-name * {
+  .op :is(i, div, svg, span, img) {
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
   }
+  .op-voice,
   .op-seam,
   .op-shine {
     display: none !important;
   }
   .op:has(.op-name) {
-    animation: op-fade 300ms ease 800ms both;
+    animation: op-lift 300ms ease 800ms both;
   }
-}
-@keyframes op-fade {
-  to { opacity: 0; }
 }

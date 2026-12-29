@@ -44,6 +44,11 @@ final class WebModel: NSObject, ObservableObject {
     let islands: IslandLayer
     /// Apple's online listener, for the welcome only.
     private let ear = Ear()
+    /// Kept, and got ready again after each: a new one wakes the Taptic Engine first, and the tick came late under a moving finger.
+    private let ticks = UISelectionFeedbackGenerator()
+    private let taps = UIImpactFeedbackGenerator(style: .light)
+    private let knocks = UIImpactFeedbackGenerator(style: .medium)
+    private let notes = UINotificationFeedbackGenerator()
     /// Set while applying a tab the web side reported, so echoing it back as a
     /// navigation does not fight the web app's own routing.
     private var applyingFromWeb = false
@@ -115,7 +120,7 @@ final class WebModel: NSObject, ObservableObject {
         webView.scrollView.showsVerticalScrollIndicator = false
         webView.isOpaque = false
         // An iPad turned on its side shows this until the page is drawn there, and it was white (shell.css, html).
-        webView.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 10 / 255, green: 12 / 255, blue: 16 / 255, alpha: 1) : UIColor(red: 244 / 255, green: 238 / 255, blue: 226 / 255, alpha: 1) }
+        webView.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor.black : UIColor(red: 242 / 255, green: 242 / 255, blue: 243 / 255, alpha: 1) }
         #if DEBUG
         // The simulator run (.github/workflows/ios.yml) opens this build of the web app, on a screen of its choosing.
         let env = ProcessInfo.processInfo.environment
@@ -146,6 +151,8 @@ final class WebModel: NSObject, ObservableObject {
     func select(_ tab: AppTab) {
         selection = tab
         guard !applyingFromWeb else { return }
+        // The page knows whether vibration is switched off.
+        tell("tab")
         navigate(tab.hash)
     }
 
@@ -252,6 +259,8 @@ extension WebModel: WKScriptMessageHandler {
             if chromeHidden { barLeaves() }
         case "covered":
             covered = obj["payload"] as? Bool ?? false
+        case "level":
+            islands.hear(CGFloat(obj["payload"] as? Double ?? 0))
         case "haptic":
             play(obj["payload"] as? String ?? "")
         default:
@@ -262,12 +271,16 @@ extension WebModel: WKScriptMessageHandler {
     /// The Taptic Engine patterns behind the web side's haptic() kinds.
     private func play(_ kind: String) {
         switch kind {
-        case "selection": UISelectionFeedbackGenerator().selectionChanged()
-        case "light": UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        case "medium": UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        case "success": UINotificationFeedbackGenerator().notificationOccurred(.success)
-        case "warning": UINotificationFeedbackGenerator().notificationOccurred(.warning)
-        case "error": UINotificationFeedbackGenerator().notificationOccurred(.error)
+        case "selection":
+            ticks.selectionChanged()
+            ticks.prepare()
+        case "light":
+            taps.impactOccurred()
+            taps.prepare()
+        case "medium": knocks.impactOccurred()
+        case "success": notes.notificationOccurred(.success)
+        case "warning": notes.notificationOccurred(.warning)
+        case "error": notes.notificationOccurred(.error)
         default: break
         }
     }

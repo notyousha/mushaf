@@ -172,139 +172,101 @@ html[data-glass-hue] .pg.rd-glow {
     display: none;
   }
 }
-/* Listening pill: silk that swells with the voice, and the round stop control at its end. */
+/* The recording pill (ListenPill.tsx): glass 140 by 48, a round button that slides across it, and the line of the voice. */
 .listen-pill {
   position: relative;
-  width: 150px;
-  height: 56px;
-  border-radius: var(--r-pill);
-  overflow: hidden;
-  border: 0;
+  flex: 0 1 140px;
+  width: 140px;
+  min-width: 92px;
+  height: 48px;
   padding: 0;
-  cursor: pointer;
-  /* Clear glass, as in Apple's listening pill: the page shows through, lightly softened, under a bright rim. */
-  background: rgba(255, 255, 255, 0.1);
-  isolation: isolate;
-  box-shadow: 0 12px 30px rgba(20, 14, 6, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-}
-/* Its blur, clipped to the pill as in .g-pane. */
-.listen-pill::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  border-radius: inherit;
-  clip-path: inset(0 round 999px);
-  -webkit-backdrop-filter: blur(5px) saturate(170%) brightness(1.04);
-  backdrop-filter: blur(5px) saturate(170%) brightness(1.04);
-}
-/* The rim: a specular edge, brightest where the light falls; it takes the voice's colours while listening. */
-.listen-pill::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3) 38%, rgba(255, 255, 255, 0.25) 62%, rgba(255, 255, 255, 0.8));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-  transition: opacity 400ms ease;
-}
-.listen-pill:not(.off)::after {
-  background: linear-gradient(100deg, rgba(255, 255, 255, 0.9), #6fd0ae 30%, #f0cb6e 60%, #2fa981 82%, rgba(255, 255, 255, 0.9));
-}
-/*
- * Silk: four bands, each a picture that slides by exactly its own length and starts over. Only transforms move, so the
- * phone's compositor runs them by itself: Low Power Mode holds scripts to 30 frames a second, and not these.
- * --lvl is the measured mic level, 0 to 1; the transition fills the time between two readings.
- */
-.listen-pill .flow {
-  --lvl: 0;
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
+  border: 0;
+  border-radius: 24px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%);
-  mask-image: linear-gradient(90deg, transparent, #000 42%);
-  transition: opacity 400ms ease;
+  color: var(--paper-ink, var(--ink));
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(14px) saturate(1.7);
+  backdrop-filter: blur(14px) saturate(1.7);
+  box-shadow: inset 0 0 0 0.5px #00000026, inset 0 1.5px 1px #fff, inset 0 -1.5px 1px #ffffffd9, 0 8px 22px #00000014, 0 1px 2px #0000000f;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 200ms;
 }
-.listen-pill .flow i {
+.listen-pill:active {
+  scale: 0.98;
+}
+.listen-pill:focus-visible {
+  outline: 2px solid #6ea2ff;
+  outline-offset: 3px;
+}
+.listen-pill canvas {
   position: absolute;
   inset: 0;
-  transform: scaleY(calc(0.16 + 0.84 * var(--lvl)));
-  transition: transform 160ms ease-out;
+  width: 100%;
+  height: 100%;
+  /* What the line is drawn in. */
+  color: #111;
 }
-.listen-pill .flow i:nth-child(2n) {
-  transition-duration: 280ms;
+:is(.pg-dim, .pg-night) .listen-pill,
+:root[data-v2-theme='dark'] :not(.rd) > .listen-pill:not(.rd-bar *) {
+  background: rgba(40, 40, 43, 0.55);
+  box-shadow: inset 0 0 0 0.5px #ffffff2b, inset 0 1px 0.5px #ffffff73, inset 0 -1px 0.5px #ffffff40, 0 8px 22px #00000080;
 }
-.listen-pill .flow b {
-  position: absolute;
-  inset: 0 calc(-1 * var(--turn)) 0 0;
-  background: 0 0 / var(--turn) 100% repeat-x;
-}
-.listen-pill .flow i:nth-child(1) b {
-  --turn: 150px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%230f8a66' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%232fa981' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%236fd0ae' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%230f8a66' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 30.0L7.5 39.5L15.0 47.1L22.5 51.5L30.0 52.3L37.5 50.0L45.0 45.7L52.5 40.9L60.0 36.4L67.5 32.9L75.0 30.0L82.5 27.1L90.0 23.6L97.5 19.1L105.0 14.3L112.5 10.0L120.0 7.7L127.5 8.5L135.0 12.9L142.5 20.5L150.0 30.0L150.0 42.5L142.5 38.3L135.0 32.5L127.5 26.1L120.0 20.6L112.5 16.9L105.0 15.4L97.5 16.2L90.0 18.6L82.5 21.7L75.0 24.8L67.5 27.3L60.0 29.3L52.5 31.1L45.0 33.2L37.5 35.9L30.0 39.0L22.5 42.0L15.0 44.1L7.5 44.5L0.0 42.5Z' fill='url(%23g)'/%3E%3C/svg%3E");
-  animation: silk 5.2s linear infinite;
-}
-.listen-pill .flow i:nth-child(2) b {
-  --turn: 190px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23f0cb6e' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%236fd0ae' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%232fa981' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%23f0cb6e' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 40.5L9.5 36.6L19.0 33.3L28.5 30.7L38.0 28.4L47.5 25.6L57.0 22.0L66.5 17.9L76.0 14.0L85.5 11.4L95.0 11.2L104.5 14.0L114.0 19.7L123.5 27.4L133.0 35.6L142.5 42.7L152.0 47.4L161.5 49.1L171.0 47.9L180.5 44.6L190.0 40.5L190.0 34.4L180.5 38.9L171.0 44.5L161.5 50.3L152.0 55.0L142.5 56.9L133.0 54.9L123.5 48.6L114.0 38.7L104.5 27.1L95.0 16.1L85.5 7.8L76.0 3.6L66.5 3.6L57.0 7.1L47.5 12.6L38.0 18.4L28.5 23.4L19.0 27.4L9.5 30.8L0.0 34.4Z' fill='url(%23g)'/%3E%3C/svg%3E");
-  animation: silk 7.4s linear infinite reverse;
-}
-.listen-pill .flow i:nth-child(3) b {
-  --turn: 130px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%232fa981' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%23f0cb6e' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%230f8a66' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%232fa981' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 19.4L6.5 14.1L13.0 9.1L19.5 5.8L26.0 5.7L32.5 9.5L39.0 17.1L45.5 27.1L52.0 37.8L58.5 46.8L65.0 52.7L71.5 54.7L78.0 53.0L84.5 48.7L91.0 43.4L97.5 38.3L104.0 34.1L110.5 30.8L117.0 27.7L123.5 24.1L130.0 19.4L130.0 18.1L123.5 20.7L117.0 23.6L110.5 26.2L104.0 28.3L97.5 30.1L91.0 31.8L84.5 34.0L78.0 36.6L71.5 39.6L65.0 42.1L58.5 43.4L52.0 42.8L45.5 40.1L39.0 35.5L32.5 29.8L26.0 24.1L19.5 19.6L13.0 17.0L6.5 16.6L0.0 18.1Z' fill='url(%23g)'/%3E%3C/svg%3E");
-  animation: silk 4.4s linear infinite;
-}
-.listen-pill .flow i:nth-child(4) b {
-  --turn: 170px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%236fd0ae' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%230f8a66' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%23f0cb6e' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%236fd0ae' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 17.4L8.5 20.5L17.0 25.3L25.5 31.1L34.0 36.7L42.5 40.9L51.0 43.2L59.5 43.3L68.0 41.6L76.5 38.9L85.0 36.0L93.5 33.4L102.0 31.4L110.5 29.7L119.0 27.9L127.5 25.7L136.0 22.9L144.5 20.0L153.0 17.6L161.5 16.5L170.0 17.4L170.0 27.3L161.5 17.7L153.0 10.5L144.5 6.8L136.0 6.9L127.5 10.0L119.0 14.8L110.5 19.9L102.0 24.3L93.5 27.8L85.0 30.8L76.5 33.9L68.0 37.9L59.5 42.7L51.0 47.8L42.5 51.9L34.0 53.6L25.5 51.7L17.0 46.1L8.5 37.4L0.0 27.3Z' fill='url(%23g)'/%3E%3C/svg%3E");
-  animation: silk 6.3s linear infinite reverse;
-}
-@keyframes silk {
-  to { transform: translateX(calc(-1 * var(--turn))); }
-}
-.listen-pill.off .flow {
-  opacity: 0.55;
-}
-.listen-pill.off .flow b {
-  animation-play-state: paused;
-}
-.listen-pill .stop {
-  position: absolute;
-  right: 5px;
-  top: 5px;
-  width: 46px;
-  height: 46px;
-  border-radius: var(--r-pill);
-  /* Deep emerald, so the white symbol reads on cream paper and on night alike. */
+:is(.pg-dim, .pg-night) .listen-pill canvas,
+:root[data-v2-theme='dark'] .listen-pill:not(.rd-bar *) canvas {
   color: #fff;
-  background: #0b5f47;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+[data-silk]:not([data-silk='mauiza']) .listen-pill canvas {
+  color: var(--silk-a, #0f8a66);
+}
+[data-silk]:not([data-silk='mauiza']) :is(.pg-dim, .pg-night) .listen-pill canvas {
+  color: var(--silk-b, #f0cb6e);
+}
+.listen-pill .disc {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  z-index: 1;
   display: grid;
   place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  transition: background-color 300ms;
 }
-.listen-pill .stop-square {
-  width: 16px;
-  height: 16px;
-  border-radius: 3px;
-  background: currentColor;
+.listen-pill:not(.off) .disc {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+.listen-pill .disc svg {
+  width: 21px;
+  height: 21px;
+  fill: currentColor;
+}
+.listen-pill.busy .disc svg {
+  animation: pill-busy 900ms ease-in-out infinite alternate;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .listen-pill {
+    background: #f4f4f5;
+  }
+  :is(.pg-dim, .pg-night) .listen-pill {
+    background: #2a2a2d;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .listen-pill.busy .disc svg {
+    animation: none;
+  }
 }
 .pill-err {
   margin: 0 0 8px;
   font-size: 13px;
   color: var(--mistake);
   text-align: center;
-}
-@media (prefers-reduced-motion: reduce) {
-  .listen-pill .flow b {
-    animation: none;
-  }
 }
 
 .sh-dock,
@@ -314,28 +276,85 @@ html[data-glass-hue] .pg.rd-glow {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-/* Solid: the lens takes this colour as it settles, so a see-through fill would jump on landing. */
-.dock-tab .lens-on {
-  background: color-mix(in srgb, var(--ink) 14%, var(--bg));
+.sh-dock,
+.lab-dock {
+  --dk: #fff;
+  --dk-ink: #000;
+  --dk-rim: #0000001a;
+  --gem-rim: #0000001f;
+  --gem-light: #9b9ba3;
+  --gem-side: #0000002b;
+  border-radius: 32px;
+  background: var(--dk);
+  box-shadow: 0 1px 2px #0000000f, 0 10px 28px #0000001f, 0 0 0 0.5px var(--dk-rim);
+}
+:root[data-v2-theme='dark'] :is(.sh-dock, .lab-dock) {
+  --dk: #0b0b0c;
+  --dk-ink: #fff;
+  --dk-rim: #ffffff3d;
+  --gem-rim: #ffffff5e;
+  --gem-light: #c9d2da;
+  --gem-side: #ffffff38;
+}
+/* The raised piece: glass with the light caught along its top and its foot. */
+.dock-gem {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 94px;
+  height: 86px;
+  border-radius: 31px;
+  overflow: hidden;
+  background: var(--dk);
+  box-shadow: 0 0 0 1px var(--gem-rim), 0 6px 18px #0000002e, inset 0 1px 1px #ffffff9c, inset 0 -1px 1px #ffffff5c, inset 10px 0 12px -9px var(--gem-side), inset -10px 0 12px -9px var(--gem-side);
+  pointer-events: none;
+}
+.dock-gem::before,
+.dock-gem::after {
+  content: '';
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  height: 11px;
+  background: color-mix(in srgb, var(--bg) 72%, var(--gem-light));
+  box-shadow: inset 3px 0 3px -1px #5a93d8a0, inset -3px 0 3px -1px #5a93d8a0;
+}
+.dock-gem::before {
+  top: 2px;
+  border-radius: 14px 14px 7px 7px;
+}
+.dock-gem::after {
+  bottom: 2px;
+  border-radius: 7px 7px 14px 14px;
 }
 .dock-tab {
   position: relative;
   z-index: 2;
-  border-radius: var(--r-pill);
-  height: 56px;
+  display: grid;
+  place-items: center;
+  height: min(64px, 100%);
   border: 0;
   background: none;
-  color: var(--ink-3);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  font: 500 12px var(--font-ui);
+  color: var(--dk-ink);
+  opacity: calc(0.55 + 0.45 * var(--near, 0));
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.dock-tab.on {
-  color: var(--ink);
+.dock-tab > svg {
+  transform: translateY(calc(-9px * var(--near, 0))) scale(calc(1 + 0.06 * var(--near, 0)));
+}
+.dock-tab > span {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 7px;
+  text-align: center;
+  font: 600 12px var(--font-ui);
+  opacity: calc(var(--near, 0) * 2 - 1);
+}
+.dock-tab:focus-visible {
+  outline: 2px solid #6ea2ff;
+  outline-offset: -6px;
+  border-radius: 24px;
 }
 
 
@@ -350,10 +369,6 @@ html[data-glass-hue] .pg.rd-glow {
 }
 
 /* The recognition model is loading: the silk breathes slowly until it is ready. */
-.listen-pill.busy .flow {
-  --lvl: 0.35;
-  animation: pill-busy 1.4s ease-in-out infinite alternate;
-}
 @keyframes pill-busy {
   from {
     opacity: 0.35;
@@ -362,99 +377,20 @@ html[data-glass-hue] .pg.rd-glow {
     opacity: 0.9;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .listen-pill.busy .flow {
-    animation: none;
-    opacity: 0.6;
-  }
-}
 /* The same silk in the other colours to choose from (Settings of the page, Colours). Made from the emerald above, stop by stop. */
 [data-silk='mauiza'] {
   --silk-a: #9a7228;
   --silk-b: #f7dc97;
 }
-[data-silk='mauiza'] .listen-pill:not(.off)::after {
-  background: linear-gradient(100deg, rgba(255, 255, 255, 0.9), #dba940 30%, #f7dc97 60%, #9a7228 82%, rgba(255, 255, 255, 0.9));
-}
-[data-silk='mauiza'] .listen-pill .stop {
-  background: #17130c;
-  box-shadow: inset 0 0 0 1px rgba(219, 169, 64, 0.55);
-}
-[data-silk='mauiza'] .listen-pill .flow i:nth-child(1) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%232b2215' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%239a7228' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%23dba940' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%232b2215' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 30.0L7.5 39.5L15.0 47.1L22.5 51.5L30.0 52.3L37.5 50.0L45.0 45.7L52.5 40.9L60.0 36.4L67.5 32.9L75.0 30.0L82.5 27.1L90.0 23.6L97.5 19.1L105.0 14.3L112.5 10.0L120.0 7.7L127.5 8.5L135.0 12.9L142.5 20.5L150.0 30.0L150.0 42.5L142.5 38.3L135.0 32.5L127.5 26.1L120.0 20.6L112.5 16.9L105.0 15.4L97.5 16.2L90.0 18.6L82.5 21.7L75.0 24.8L67.5 27.3L60.0 29.3L52.5 31.1L45.0 33.2L37.5 35.9L30.0 39.0L22.5 42.0L15.0 44.1L7.5 44.5L0.0 42.5Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-silk='mauiza'] .listen-pill .flow i:nth-child(2) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23f7dc97' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%23dba940' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%239a7228' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%23f7dc97' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 40.5L9.5 36.6L19.0 33.3L28.5 30.7L38.0 28.4L47.5 25.6L57.0 22.0L66.5 17.9L76.0 14.0L85.5 11.4L95.0 11.2L104.5 14.0L114.0 19.7L123.5 27.4L133.0 35.6L142.5 42.7L152.0 47.4L161.5 49.1L171.0 47.9L180.5 44.6L190.0 40.5L190.0 34.4L180.5 38.9L171.0 44.5L161.5 50.3L152.0 55.0L142.5 56.9L133.0 54.9L123.5 48.6L114.0 38.7L104.5 27.1L95.0 16.1L85.5 7.8L76.0 3.6L66.5 3.6L57.0 7.1L47.5 12.6L38.0 18.4L28.5 23.4L19.0 27.4L9.5 30.8L0.0 34.4Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-silk='mauiza'] .listen-pill .flow i:nth-child(3) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%239a7228' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%23f7dc97' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%232b2215' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%239a7228' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 19.4L6.5 14.1L13.0 9.1L19.5 5.8L26.0 5.7L32.5 9.5L39.0 17.1L45.5 27.1L52.0 37.8L58.5 46.8L65.0 52.7L71.5 54.7L78.0 53.0L84.5 48.7L91.0 43.4L97.5 38.3L104.0 34.1L110.5 30.8L117.0 27.7L123.5 24.1L130.0 19.4L130.0 18.1L123.5 20.7L117.0 23.6L110.5 26.2L104.0 28.3L97.5 30.1L91.0 31.8L84.5 34.0L78.0 36.6L71.5 39.6L65.0 42.1L58.5 43.4L52.0 42.8L45.5 40.1L39.0 35.5L32.5 29.8L26.0 24.1L19.5 19.6L13.0 17.0L6.5 16.6L0.0 18.1Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-silk='mauiza'] .listen-pill .flow i:nth-child(4) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23dba940' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%232b2215' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%23f7dc97' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%23dba940' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 17.4L8.5 20.5L17.0 25.3L25.5 31.1L34.0 36.7L42.5 40.9L51.0 43.2L59.5 43.3L68.0 41.6L76.5 38.9L85.0 36.0L93.5 33.4L102.0 31.4L110.5 29.7L119.0 27.9L127.5 25.7L136.0 22.9L144.5 20.0L153.0 17.6L161.5 16.5L170.0 17.4L170.0 27.3L161.5 17.7L153.0 10.5L144.5 6.8L136.0 6.9L127.5 10.0L119.0 14.8L110.5 19.9L102.0 24.3L93.5 27.8L85.0 30.8L76.5 33.9L68.0 37.9L59.5 42.7L51.0 47.8L42.5 51.9L34.0 53.6L25.5 51.7L17.0 46.1L8.5 37.4L0.0 27.3Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
 [data-silk='gold'] {
   --silk-a: #c8923a;
   --silk-b: #f7dc97;
-}
-[data-silk='gold'] .listen-pill:not(.off)::after {
-  background: linear-gradient(100deg, rgba(255, 255, 255, 0.9), #dba940 30%, #f7dc97 60%, #c8923a 82%, rgba(255, 255, 255, 0.9));
-}
-[data-silk='gold'] .listen-pill .stop {
-  background: #6f4f0a;
-}
-[data-silk='gold'] .listen-pill .flow i:nth-child(1) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23a8721c' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%23c8923a' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%23dba940' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%23a8721c' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 30.0L7.5 39.5L15.0 47.1L22.5 51.5L30.0 52.3L37.5 50.0L45.0 45.7L52.5 40.9L60.0 36.4L67.5 32.9L75.0 30.0L82.5 27.1L90.0 23.6L97.5 19.1L105.0 14.3L112.5 10.0L120.0 7.7L127.5 8.5L135.0 12.9L142.5 20.5L150.0 30.0L150.0 42.5L142.5 38.3L135.0 32.5L127.5 26.1L120.0 20.6L112.5 16.9L105.0 15.4L97.5 16.2L90.0 18.6L82.5 21.7L75.0 24.8L67.5 27.3L60.0 29.3L52.5 31.1L45.0 33.2L37.5 35.9L30.0 39.0L22.5 42.0L15.0 44.1L7.5 44.5L0.0 42.5Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-silk='gold'] .listen-pill .flow i:nth-child(2) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23f7dc97' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%23dba940' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%23c8923a' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%23f7dc97' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 40.5L9.5 36.6L19.0 33.3L28.5 30.7L38.0 28.4L47.5 25.6L57.0 22.0L66.5 17.9L76.0 14.0L85.5 11.4L95.0 11.2L104.5 14.0L114.0 19.7L123.5 27.4L133.0 35.6L142.5 42.7L152.0 47.4L161.5 49.1L171.0 47.9L180.5 44.6L190.0 40.5L190.0 34.4L180.5 38.9L171.0 44.5L161.5 50.3L152.0 55.0L142.5 56.9L133.0 54.9L123.5 48.6L114.0 38.7L104.5 27.1L95.0 16.1L85.5 7.8L76.0 3.6L66.5 3.6L57.0 7.1L47.5 12.6L38.0 18.4L28.5 23.4L19.0 27.4L9.5 30.8L0.0 34.4Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-silk='gold'] .listen-pill .flow i:nth-child(3) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23c8923a' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%23f7dc97' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%23a8721c' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%23c8923a' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 19.4L6.5 14.1L13.0 9.1L19.5 5.8L26.0 5.7L32.5 9.5L39.0 17.1L45.5 27.1L52.0 37.8L58.5 46.8L65.0 52.7L71.5 54.7L78.0 53.0L84.5 48.7L91.0 43.4L97.5 38.3L104.0 34.1L110.5 30.8L117.0 27.7L123.5 24.1L130.0 19.4L130.0 18.1L123.5 20.7L117.0 23.6L110.5 26.2L104.0 28.3L97.5 30.1L91.0 31.8L84.5 34.0L78.0 36.6L71.5 39.6L65.0 42.1L58.5 43.4L52.0 42.8L45.5 40.1L39.0 35.5L32.5 29.8L26.0 24.1L19.5 19.6L13.0 17.0L6.5 16.6L0.0 18.1Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-silk='gold'] .listen-pill .flow i:nth-child(4) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23dba940' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%23a8721c' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%23f7dc97' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%23dba940' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 17.4L8.5 20.5L17.0 25.3L25.5 31.1L34.0 36.7L42.5 40.9L51.0 43.2L59.5 43.3L68.0 41.6L76.5 38.9L85.0 36.0L93.5 33.4L102.0 31.4L110.5 29.7L119.0 27.9L127.5 25.7L136.0 22.9L144.5 20.0L153.0 17.6L161.5 16.5L170.0 17.4L170.0 27.3L161.5 17.7L153.0 10.5L144.5 6.8L136.0 6.9L127.5 10.0L119.0 14.8L110.5 19.9L102.0 24.3L93.5 27.8L85.0 30.8L76.5 33.9L68.0 37.9L59.5 42.7L51.0 47.8L42.5 51.9L34.0 53.6L25.5 51.7L17.0 46.1L8.5 37.4L0.0 27.3Z' fill='url(%23g)'/%3E%3C/svg%3E");
 }
 [data-silk='rose'] {
   --silk-a: #dc6f90;
   --silk-b: #ffc58a;
 }
-[data-silk='rose'] .listen-pill:not(.off)::after {
-  background: linear-gradient(100deg, rgba(255, 255, 255, 0.9), #ee8fa6 30%, #ffc58a 60%, #dc6f90 82%, rgba(255, 255, 255, 0.9));
-}
-[data-silk='rose'] .listen-pill .stop {
-  background: #8e2f55;
-}
-[data-silk='rose'] .listen-pill .flow i:nth-child(1) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23c84f7c' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%23dc6f90' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%23ee8fa6' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%23c84f7c' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 30.0L7.5 39.5L15.0 47.1L22.5 51.5L30.0 52.3L37.5 50.0L45.0 45.7L52.5 40.9L60.0 36.4L67.5 32.9L75.0 30.0L82.5 27.1L90.0 23.6L97.5 19.1L105.0 14.3L112.5 10.0L120.0 7.7L127.5 8.5L135.0 12.9L142.5 20.5L150.0 30.0L150.0 42.5L142.5 38.3L135.0 32.5L127.5 26.1L120.0 20.6L112.5 16.9L105.0 15.4L97.5 16.2L90.0 18.6L82.5 21.7L75.0 24.8L67.5 27.3L60.0 29.3L52.5 31.1L45.0 33.2L37.5 35.9L30.0 39.0L22.5 42.0L15.0 44.1L7.5 44.5L0.0 42.5Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-silk='rose'] .listen-pill .flow i:nth-child(2) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23ffc58a' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%23ee8fa6' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%23dc6f90' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%23ffc58a' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 40.5L9.5 36.6L19.0 33.3L28.5 30.7L38.0 28.4L47.5 25.6L57.0 22.0L66.5 17.9L76.0 14.0L85.5 11.4L95.0 11.2L104.5 14.0L114.0 19.7L123.5 27.4L133.0 35.6L142.5 42.7L152.0 47.4L161.5 49.1L171.0 47.9L180.5 44.6L190.0 40.5L190.0 34.4L180.5 38.9L171.0 44.5L161.5 50.3L152.0 55.0L142.5 56.9L133.0 54.9L123.5 48.6L114.0 38.7L104.5 27.1L95.0 16.1L85.5 7.8L76.0 3.6L66.5 3.6L57.0 7.1L47.5 12.6L38.0 18.4L28.5 23.4L19.0 27.4L9.5 30.8L0.0 34.4Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-silk='rose'] .listen-pill .flow i:nth-child(3) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23dc6f90' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%23ffc58a' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%23c84f7c' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%23dc6f90' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 19.4L6.5 14.1L13.0 9.1L19.5 5.8L26.0 5.7L32.5 9.5L39.0 17.1L45.5 27.1L52.0 37.8L58.5 46.8L65.0 52.7L71.5 54.7L78.0 53.0L84.5 48.7L91.0 43.4L97.5 38.3L104.0 34.1L110.5 30.8L117.0 27.7L123.5 24.1L130.0 19.4L130.0 18.1L123.5 20.7L117.0 23.6L110.5 26.2L104.0 28.3L97.5 30.1L91.0 31.8L84.5 34.0L78.0 36.6L71.5 39.6L65.0 42.1L58.5 43.4L52.0 42.8L45.5 40.1L39.0 35.5L32.5 29.8L26.0 24.1L19.5 19.6L13.0 17.0L6.5 16.6L0.0 18.1Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-silk='rose'] .listen-pill .flow i:nth-child(4) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23ee8fa6' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%23c84f7c' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%23ffc58a' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%23ee8fa6' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 17.4L8.5 20.5L17.0 25.3L25.5 31.1L34.0 36.7L42.5 40.9L51.0 43.2L59.5 43.3L68.0 41.6L76.5 38.9L85.0 36.0L93.5 33.4L102.0 31.4L110.5 29.7L119.0 27.9L127.5 25.7L136.0 22.9L144.5 20.0L153.0 17.6L161.5 16.5L170.0 17.4L170.0 27.3L161.5 17.7L153.0 10.5L144.5 6.8L136.0 6.9L127.5 10.0L119.0 14.8L110.5 19.9L102.0 24.3L93.5 27.8L85.0 30.8L76.5 33.9L68.0 37.9L59.5 42.7L51.0 47.8L42.5 51.9L34.0 53.6L25.5 51.7L17.0 46.1L8.5 37.4L0.0 27.3Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
 [data-silk='night'] {
   --silk-a: #3575cc;
   --silk-b: #63d0cf;
-}
-[data-silk='night'] .listen-pill:not(.off)::after {
-  background: linear-gradient(100deg, rgba(255, 255, 255, 0.9), #4a93e0 30%, #63d0cf 60%, #3575cc 82%, rgba(255, 255, 255, 0.9));
-}
-[data-silk='night'] .listen-pill .stop {
-  background: #173a80;
-}
-[data-silk='night'] .listen-pill .flow i:nth-child(1) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%232457b8' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%233575cc' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%234a93e0' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%232457b8' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 30.0L7.5 39.5L15.0 47.1L22.5 51.5L30.0 52.3L37.5 50.0L45.0 45.7L52.5 40.9L60.0 36.4L67.5 32.9L75.0 30.0L82.5 27.1L90.0 23.6L97.5 19.1L105.0 14.3L112.5 10.0L120.0 7.7L127.5 8.5L135.0 12.9L142.5 20.5L150.0 30.0L150.0 42.5L142.5 38.3L135.0 32.5L127.5 26.1L120.0 20.6L112.5 16.9L105.0 15.4L97.5 16.2L90.0 18.6L82.5 21.7L75.0 24.8L67.5 27.3L60.0 29.3L52.5 31.1L45.0 33.2L37.5 35.9L30.0 39.0L22.5 42.0L15.0 44.1L7.5 44.5L0.0 42.5Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-silk='night'] .listen-pill .flow i:nth-child(2) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%2363d0cf' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%234a93e0' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%233575cc' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%2363d0cf' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 40.5L9.5 36.6L19.0 33.3L28.5 30.7L38.0 28.4L47.5 25.6L57.0 22.0L66.5 17.9L76.0 14.0L85.5 11.4L95.0 11.2L104.5 14.0L114.0 19.7L123.5 27.4L133.0 35.6L142.5 42.7L152.0 47.4L161.5 49.1L171.0 47.9L180.5 44.6L190.0 40.5L190.0 34.4L180.5 38.9L171.0 44.5L161.5 50.3L152.0 55.0L142.5 56.9L133.0 54.9L123.5 48.6L114.0 38.7L104.5 27.1L95.0 16.1L85.5 7.8L76.0 3.6L66.5 3.6L57.0 7.1L47.5 12.6L38.0 18.4L28.5 23.4L19.0 27.4L9.5 30.8L0.0 34.4Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-silk='night'] .listen-pill .flow i:nth-child(3) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%233575cc' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%2363d0cf' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%232457b8' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%233575cc' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 19.4L6.5 14.1L13.0 9.1L19.5 5.8L26.0 5.7L32.5 9.5L39.0 17.1L45.5 27.1L52.0 37.8L58.5 46.8L65.0 52.7L71.5 54.7L78.0 53.0L84.5 48.7L91.0 43.4L97.5 38.3L104.0 34.1L110.5 30.8L117.0 27.7L123.5 24.1L130.0 19.4L130.0 18.1L123.5 20.7L117.0 23.6L110.5 26.2L104.0 28.3L97.5 30.1L91.0 31.8L84.5 34.0L78.0 36.6L71.5 39.6L65.0 42.1L58.5 43.4L52.0 42.8L45.5 40.1L39.0 35.5L32.5 29.8L26.0 24.1L19.5 19.6L13.0 17.0L6.5 16.6L0.0 18.1Z' fill='url(%23g)'/%3E%3C/svg%3E");
-}
-[data-silk='night'] .listen-pill .flow i:nth-child(4) b {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 60' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%234a93e0' stop-opacity='0.62'/%3E%3Cstop offset='0.35' stop-color='%232457b8' stop-opacity='0.9'/%3E%3Cstop offset='0.7' stop-color='%2363d0cf' stop-opacity='0.72'/%3E%3Cstop offset='1' stop-color='%234a93e0' stop-opacity='0.62'/%3E%3C/linearGradient%3E%3Cpath d='M0.0 17.4L8.5 20.5L17.0 25.3L25.5 31.1L34.0 36.7L42.5 40.9L51.0 43.2L59.5 43.3L68.0 41.6L76.5 38.9L85.0 36.0L93.5 33.4L102.0 31.4L110.5 29.7L119.0 27.9L127.5 25.7L136.0 22.9L144.5 20.0L153.0 17.6L161.5 16.5L170.0 17.4L170.0 27.3L161.5 17.7L153.0 10.5L144.5 6.8L136.0 6.9L127.5 10.0L119.0 14.8L110.5 19.9L102.0 24.3L93.5 27.8L85.0 30.8L76.5 33.9L68.0 37.9L59.5 42.7L51.0 47.8L42.5 51.9L34.0 53.6L25.5 51.7L17.0 46.1L8.5 37.4L0.0 27.3Z' fill='url(%23g)'/%3E%3C/svg%3E");
 }

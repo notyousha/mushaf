@@ -1,4 +1,13 @@
 {
+ "Daily prayers": ["الصلوات اليومية"],
+ "Choose by": ["الاختيار حسب"],
+ "Khatm": ["الختمة"],
+ "Saudi Broadcasting Authority": ["هيئة الإذاعة والتلفزيون السعودية"],
+ "Recordings: Presidency of Religious Affairs.": ["التسجيلات: رئاسة الشؤون الدينية."],
+ "{n} days read": ["{n} يوم قراءة"],
+ "{n} days in a row": ["{n} يومًا متتاليًا"],
+ "Name": ["الاسم"],
+ "Black and white": ["أبيض وأسود"],
  "Every day since 2018": ["كل يوم منذ 2018"],
  "Loading today's prayers…": ["جارٍ تحميل صلوات اليوم…"],
  "The prayers published from Makkah and Madinah.": ["الصلوات المنشورة من مكة والمدينة."],

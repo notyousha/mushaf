@@ -359,15 +359,9 @@
 .rd-ctl > div:last-child {
   justify-content: flex-end;
 }
-.rd-ctl .listen-pill {
-  width: 136px;
-}
 @media (max-width: 340px) {
   .rd-ctl > div {
     gap: 4px;
-  }
-  .rd-ctl .listen-pill {
-    width: 108px;
   }
 }
 

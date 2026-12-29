@@ -21,8 +21,7 @@ import { installTaste } from './taste'
 import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, notePlayed, type LibTab } from './screens/Find'
 import { buildPeople } from './people'
 import { Exam } from './screens/Exam'
-import { Avatar, MePage } from './screens/Me'
-import { useMyName } from './me'
+import { MePage } from './screens/Me'
 import { Mistakes } from './screens/Mistakes'
 import { SettingsPage } from './screens/SettingsPage'
 import { addNames, t, useLang } from './words'
@@ -38,7 +37,7 @@ import { surahArtwork } from './nowPlayingArt'
 import { installFeel, installTaps } from './feel'
 import { useTight } from './tight'
 import { glassNow, glassOff, glassWhenDrawn, installNativeGlass, titleOff } from '../native/glass'
-import { applyNativeInsets, isNativeShell, publishChrome, publishNowPlaying, publishTab, publishTight } from '../native/shell'
+import { applyNativeInsets, haptic, isNativeShell, publishChrome, publishNowPlaying, publishTab, publishTight } from '../native/shell'
 import { Home } from './screens/Home'
 import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
@@ -703,13 +702,12 @@ function ShellInner() {
 
   // Home in the middle (redesign brief, Round 1). Hifz is a mode of Recite, reached from its header.
   const lang = useLang()
-  const myName = useMyName()
   const tabs: (DockTab & { id: string })[] = [
     { label: t('Home'), id: 'home', href: '#/2', d: ICONS.Home },
     { label: t('Mushaf'), id: 'mushaf', href: `#/2/mushaf/${lastPage}`, d: ICONS.Mushaf },
     { label: t('Listen'), id: 'listen', href: '#/2/library', d: ICONS.Listen },
     { label: t('Recite'), id: 'recite', href: reciteHref(lastPage), d: ICONS.Recite },
-    { label: t('Me'), id: 'me', href: '#/2/me', d: '', face: <Avatar name={myName} /> },
+    { label: t('Me'), id: 'me', href: '#/2/me', d: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM14.6 9.700a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0zM6.500 18.700c1-2.700 3-4 5.500-4s4.500 1.300 5.500 4' },
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
   const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge' || route.name === 'fath' || route.name === 'ayah' || route.name === 'who')
@@ -765,17 +763,19 @@ function ShellInner() {
   const [tight, setTight] = useTight(!!now && docked && !native, location.hash)
   useEffect(() => publishTight(tight), [tight])
   useEffect(installNativeGlass, [])
-  const forShell = useRef({ tabs: () => {}, toggle: () => {}, next: () => {} })
+  const forShell = useRef({ tab: () => {}, tabs: () => {}, toggle: () => {}, next: () => {} })
   forShell.current = {
-    tabs: () => setTight(false),
-    toggle: player.toggle,
+    tab: () => haptic('selection'),
+    tabs: () => (haptic('selection'), setTight(false)),
+    toggle: () => (haptic('selection'), player.toggle()),
     next: () => {
+      haptic('selection')
       if (now && player.near.next) void play(now.reciter, player.near.next.surah)
     },
   }
   useEffect(() => {
     if (!isNativeShell()) return
-    const names = ['tabs', 'toggle', 'next'] as const
+    const names = ['tab', 'tabs', 'toggle', 'next'] as const
     const on = names.map((n) => [`native-${n}`, () => forShell.current[n]()] as const)
     for (const [n, f] of on) addEventListener(n, f)
     return () => on.forEach(([n, f]) => removeEventListener(n, f))
@@ -869,11 +869,9 @@ function ShellInner() {
         <>
           <Glass radius={999} className="sh-round sh-round-tab">
             <button className="press" onClick={() => setTight(false)} aria-label="Show the tabs">
-              {tabs[active].face ?? (
-                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d={tabs[active].d} />
-                </svg>
-              )}
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={tabs[active].d} />
+              </svg>
             </button>
           </Glass>
           <Glass radius={999} className="sh-round sh-round-find">

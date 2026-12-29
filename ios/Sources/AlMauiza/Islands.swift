@@ -11,6 +11,8 @@ struct Piece: Decodable, Equatable {
     var off: Bool
     /// Works while it is held down, not on a tap.
     var hold: Bool?
+    /// Loading what it needs.
+    var busy: Bool?
     var x: CGFloat
     var w: CGFloat
 }
@@ -191,7 +193,7 @@ final class IslandLayer {
     /// The reader's bars go as the tab bar comes, not when the page has got round to saying so: it showed through them meanwhile.
     func giveWay() {
         guard !still else { return }
-        for (id, d) in drawn where atFoot(d.island) || d.island.play == true {
+        for (id, d) in drawn where atFoot(d.island) || d.island.play == true || d.island.kind == "pill" {
             drawn[id] = nil
             dim[id] = nil
             if atFoot(d.island) { melt(d.view) } else { leave(d.view, d.island) }
@@ -323,7 +325,12 @@ final class IslandLayer {
         for i in islands {
             if let d = drawn[i.id], d.island.sameMake(as: i) {
                 if d.island == i { continue }
-                place(d.view, i)
+                if i.kind == "pill", !still {
+                    // Alone at the foot of the page while it listens: it glides to the middle, and back among the others.
+                    UIView.animate(springDuration: 0.42, bounce: 0.08, options: .allowUserInteraction) { place(d.view, i) }
+                } else {
+                    place(d.view, i)
+                }
                 drawn[i.id] = (i, d.view)
                 fill(d.view, i)
             } else {
@@ -522,6 +529,10 @@ final class IslandLayer {
             s.addAction(UIAction { [weak self, weak s] _ in s.map { self?.slide(i.id, $0.value.rounded(), "move") } }, for: .valueChanged)
             s.addAction(UIAction { [weak self, weak s] _ in s.map { self?.slide(i.id, $0.value.rounded(), "up") } }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
             return s
+        case "pill":
+            let p = PillGlass()
+            p.toggle = { [weak self] in self?.press(i.id, 0) }
+            return p
         default:
             let effect = UIGlassEffect(style: .regular)
             effect.isInteractive = true
@@ -533,6 +544,10 @@ final class IslandLayer {
     private func fill(_ view: UIView, _ i: Island) {
         view.overrideUserInterfaceStyle = i.dark ? .dark : .light
         view.isUserInteractionEnabled = i.under != true
+        if let p = view as? PillGlass {
+            p.show(on: i.pieces.first?.on ?? false, busy: i.pieces.first?.busy ?? false, label: i.pieces.first?.label ?? "", ink: Self.colour(i.tint) ?? .label)
+            return
+        }
         let shade: CGFloat = i.under == true ? 0.4 : 1
         if let g = view as? UIVisualEffectView, dim[i.id] ?? 1 != shade {
             dim[i.id] = shade
@@ -551,7 +566,7 @@ final class IslandLayer {
             }
         } else if let s = view as? UISlider {
             s.maximumValue = i.max ?? 1
-            s.minimumTrackTintColor = i.tint.flatMap { $0.count == 3 ? UIColor(red: $0[0] / 255, green: $0[1] / 255, blue: $0[2] / 255, alpha: 1) : nil } ?? .mauizaGold
+            s.minimumTrackTintColor = Self.colour(i.tint) ?? .mauizaGold
             if !s.isTracking { s.setValue(i.value ?? 0, animated: false) }
         } else if let g = view as? UIVisualEffectView {
             g.cornerConfiguration = i.r >= i.h / 2 - 1 ? .capsule() : .corners(radius: .fixed(i.r))
@@ -586,6 +601,16 @@ final class IslandLayer {
                 b.accessibilityLabel = p.label
             }
         }
+    }
+
+    private static func colour(_ rgb: [CGFloat]?) -> UIColor? {
+        guard let rgb, rgb.count == 3 else { return nil }
+        return UIColor(red: rgb[0] / 255, green: rgb[1] / 255, blue: rgb[2] / 255, alpha: 1)
+    }
+
+    /// How loud the voice is, for the recording pill.
+    func hear(_ level: CGFloat) {
+        for case let p as PillGlass in drawn.values.map(\.view) { p.level = level }
     }
 
     /// `was`: what the button showed, kept until a new drawing has come across.

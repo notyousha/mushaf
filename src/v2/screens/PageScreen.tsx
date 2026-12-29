@@ -1516,9 +1516,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
             </RdGlass>
           )
         )}
-        {listening ? (
-          <ListenPill on onToggle={recite} flowRef={(el) => (voice.levelEl.current = el)} />
-        ) : (
+        {!listening && (
           <>
             <RdGlass round>
               <a href="#/2" aria-label={t('Home')}>
@@ -1559,19 +1557,27 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
               <button className={panel === 'open' ? 'on' : ''} aria-label={t('Reading settings')} aria-expanded={panel === 'open'} onClick={() => (setPicker((p) => (p === 'open' ? 'closing' : p)), setPanel((p) => (p === 'open' ? 'closing' : 'open')))}>
                 {Icon.sliders}
               </button>
-              <button className={`rd-recite${voice.phase === 'loading' && mode !== 'read' ? ' busy' : ''}`} onClick={recite} disabled={voice.phase === 'loading' && !voice.stored && mode !== 'read'}>
-                {Icon.mic} {t('Recite')}
-              </button>
             </RdGlass>
-            {/* Whenever something plays, in Recite too: it is what the now-playing bar turns into (ios/, IslandLayer). */}
-            {player.now && (
-              <RdGlass round>
-                <button data-play="" onClick={player.toggle} aria-label={player.playing ? t('Pause') : t('Play')}>
-                  {player.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
-                </button>
-              </RdGlass>
-            )}
           </>
+        )}
+        {/* One pill, listening or not: its button slides across, and it glides to the middle as the others go. */}
+        <ListenPill
+          key="pill"
+          className={listening ? '' : 'rd-recite'}
+          on={listening}
+          busy={voice.phase === 'loading' && mode !== 'read'}
+          onToggle={() => {
+            if (voice.phase !== 'loading' || voice.stored || mode === 'read') recite()
+          }}
+          flowRef={(el) => (voice.levelEl.current = el)}
+        />
+        {/* Whenever something plays, in Recite too: it is what the now-playing bar turns into (ios/, IslandLayer). */}
+        {!listening && player.now && (
+          <RdGlass round>
+            <button data-play="" onClick={player.toggle} aria-label={player.playing ? t('Pause') : t('Play')}>
+              {player.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
+            </button>
+          </RdGlass>
         )}
       </footer>
       {summary && mode !== 'read' && (

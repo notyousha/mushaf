@@ -415,8 +415,8 @@ a.h-count {
 /* Dock */
 .sh-dock {
   position: fixed;
-  inset-inline-start: 12px;
-  inset-inline-end: 12px;
+  inset-inline-start: 24px;
+  inset-inline-end: 24px;
   bottom: calc(env(safe-area-inset-bottom) + 14px);
   max-width: var(--bar-w);
   margin: 0 auto;
@@ -453,18 +453,6 @@ a.h-count {
   .sh-dock:not(.away) {
     transition-delay: 0s;
   }
-}
-.sh-dock .dock-tab > svg {
-  width: calc(23px * var(--bar));
-  height: calc(23px * var(--bar));
-}
-.sh-dock .dock-tab {
-  height: calc(54px * var(--bar));
-  font-size: calc(12px * var(--bar));
-  color: var(--ink-sub);
-}
-.sh-dock .dock-tab.on {
-  color: var(--ink);
 }
 
 /* Settings sheet */
