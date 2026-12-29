@@ -318,7 +318,10 @@ def main():
             start = max(0, near[0][1][0] / 1000 - 5) if near else None
             try:
                 result = align_surah(path, surah, words, start)
-            except soundfile.LibsndfileError:  # Abdul Basit's Mujawwad: 99 of its files cannot be read directly.
+            except Exception:  # noqa: BLE001
+                # Abdul Basit's Mujawwad: 99 files cannot be read directly. Al-Husary's teaching recitation: 2 stop early.
+                if path.endswith('.wav'):
+                    raise
                 path = whole(path)
                 row['audio_s'] = round(soundfile.info(path).duration, 1)
                 result = align_surah(path, surah, words, start)
