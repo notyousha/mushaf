@@ -278,6 +278,17 @@ final class Taps: XCTestCase {
         picture("khutbah-light")
         open("/duas")
         picture("duas")
+        app.terminate()
+        app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2/mushaf/3", "START_JS": (env["PAST"] ?? "") + ";localStorage.setItem('mushaf-preview:v2-script','indopak');localStorage.setItem('mushaf-preview:v2-reader',JSON.stringify({v:2,view:'verses',verseSize:34}))"]
+        for _ in 0..<2 {
+            app.terminate()
+            app.launch()
+            stands()
+        }
+        picture("indopak-large")
+        app.pinch(withScale: 1.6, velocity: 1.5)
+        Thread.sleep(forTimeInterval: 3)
+        picture("indopak-larger")
         // The app follows its own setting, not the phone's.
         app.terminate()
         app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2", "START_JS": (env["PAST"] ?? "") + ";localStorage.setItem('mushaf-preview:v2-theme','dark')"]

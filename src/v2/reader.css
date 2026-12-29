@@ -225,6 +225,11 @@
 .vs-n > * {
   grid-area: 1 / 1;
 }
+/* These letters stand lower on their line. */
+.vs-indo .vs-n {
+  position: relative;
+  top: 0.8em;
+}
 /* IndoPak ends an ayah with its pause signs: over the frame, as printed. */
 .vs-n b {
   align-self: start;
