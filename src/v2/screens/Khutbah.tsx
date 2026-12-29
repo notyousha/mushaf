@@ -126,7 +126,7 @@ export function KhutbahList() {
           {query.trim() ? (
             <>
               <p className="kh-count" role="status">
-                {found.length ? t('{n} khutbahs', { n: found.length }) : t('No khutbah found. Try a sheikh, a topic or a year.')}
+                {found.length === 1 ? t('One khutbah') : found.length ? t('{n} khutbahs', { n: found.length }) : t('No khutbah found. Try a sheikh, a topic or a year.')}
               </p>
               {found.slice(0, more).map((k) => (
                 <a key={k.id} className="kh-hit press" href={`#/2/khutbah/${k.id}`} style={ring(k)}>
@@ -189,9 +189,10 @@ export function KhutbahList() {
 }
 
 const Face = ({ k, all }: { k: Khutbah; all: Khutbahs }) => <span className="kh-frame">{k.who.length > 0 && <img src={site(all.sheikhs[k.who[0]].p!)} alt="" />}</span>
-const Line = ({ k, all, arabic }: { k: Khutbah; all: Khutbahs; arabic: boolean }) => (
+/** `brief`: at the head of the player, where the ring says the mosque and the bar the minutes. */
+const Line = ({ k, all, arabic, brief }: { k: Khutbah; all: Khutbahs; arabic: boolean; brief?: boolean }) => (
   <small>
-    {[...k.who.map((i) => t(all.sheikhs[i].e)), t(MOSQUES[k.place]), dateOf(k.date, arabic), t('{n} min', { n: Math.max(1, Math.round(k.secs / 60)) })].join(' · ')}
+    {[...k.who.map((i) => t(all.sheikhs[i].e)), ...(brief ? [] : [t(MOSQUES[k.place])]), dateOf(k.date, arabic), ...(brief ? [] : [t('{n} min', { n: Math.max(1, Math.round(k.secs / 60)) })])].join(' · ')}
   </small>
 )
 
@@ -332,8 +333,10 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
     const first: number[] = []
     for (const p of text?.p ?? []) {
       first.push(times.length)
-      p.w.forEach((_, i) => times.push(p.t[i] ?? times[times.length - 1] ?? 0))
+      p.w.forEach((_, i) => times.push(p.t[i] ?? NaN))
     }
+    // A heading he does not say has no time: it takes the next word's, and so is never lit itself.
+    for (let i = times.length - 1; i >= 0; i--) if (Number.isNaN(times[i])) times[i] = times[i + 1] ?? Infinity
     return { times, first }
   }, [text])
   const wordAt = useCallback(
@@ -426,7 +429,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
         </a>
         <div className="kh-by">
           <h1>{k.en ? <span>{k.en}</span> : <span dir="rtl" lang="ar">{k.title}</span>}</h1>
-          <Line k={k} all={all} arabic={lang === 'ar'} />
+          <Line k={k} all={all} arabic={lang === 'ar'} brief />
         </div>
         {k.en && (
           <button className="kh-aa press" aria-label={t('How the words light, and their language')} aria-expanded={sheet} onClick={() => setSheet((x) => !x)}>
