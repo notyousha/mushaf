@@ -1,3 +1,4 @@
+import { Glass } from './glass'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { haptic, isNativeShell, send } from '../native/shell'
 import { calm, clamp, dragX, frames, mix, spring, throwTo } from './spring'
@@ -238,6 +239,7 @@ function Pill({ on, onToggle, busy = false, flowRef, className = '' }: Controlle
 
   return (
     <button ref={pill} className={`listen-pill${on ? '' : ' off'}${busy ? ' busy' : ''} ${className}`} dir="ltr" data-tick="" aria-label={busy ? 'Loading the recognition model' : on ? 'Stop listening' : 'Start listening'} aria-pressed={on} aria-busy={busy || undefined}>
+      <Glass className="fill" radius={24} aria-hidden="true" />
       <canvas
         aria-hidden="true"
         ref={(el) => {

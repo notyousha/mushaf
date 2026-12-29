@@ -798,7 +798,7 @@ function ShellInner() {
           <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} player={player} open={route.open} />
         )}
         {route.name === 'library' && <Library key={route.surah + (route.place ?? '')} reciters={reciters} surah={route.surah} place={route.place} player={player} />}
-        {route.name === 'hub' && <LibraryHubM tab={route.tab} imam={route.imam} people={people} byId={byId} />}
+        {route.name === 'hub' && <LibraryHubM tab={route.tab} imam={route.imam} people={people} byId={byId} player={player} />}
         {route.name === 'ramadan' && (
           <RamadanPage key={`${route.place}-${route.year}`} place={route.place} year={route.year} imam={route.imam} focus={route.s} people={people} byId={byId} player={player} />
         )}

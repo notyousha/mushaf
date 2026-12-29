@@ -1745,197 +1745,17 @@ html[dir='rtl'] .hs-latest img {
   }
 }
 
-/* The Taraweeh archive: one ring a Ramadan (Rings.tsx). */
-/* The year slider in the mosque's own colour. The iPhone app reads accent-color for Apple's slider (native/glass.ts). */
-.rg .gr {
-  accent-color: var(--tint);
-}
-.rg .gr-track i {
-  background: var(--tint);
-}
+/* The Taraweeh archive: its years are in screens/years.css. */
 .hr.rg-lib {
   min-height: 0;
   overflow: visible;
   background: none;
   isolation: auto;
 }
-.rg {
-  display: grid;
-  /* Never wider than the page, however long the strip of imams is. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px 28px;
-}
-.rg-stage {
-  position: relative;
-}
-.rg-stage svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  pointer-events: none;
-  will-change: transform;
-}
-.rg-rings {
-  /* Further off is fainter. */
-  mask-image: linear-gradient(#0008, #000 75%);
-}
-.rg-stage .rg-lit {
-  position: absolute;
-  inset: 0;
-  animation: rg-lift 0.45s var(--ease) backwards;
-}
-/* Each ring is a dotted line: dashes of no length with round ends. */
-.rg-stage ellipse {
-  fill: none;
-  stroke-linecap: round;
-}
-.rg-rings ellipse {
-  stroke: var(--ink);
-  stroke-width: 1;
-  stroke-dasharray: 0.01 2.9;
-  opacity: 0.42;
-  transition: opacity 0.3s;
-}
-.rg-rings .off {
-  opacity: 0.12;
-}
-/* No recording of that year. */
-.rg-rings .gone {
-  stroke-dasharray: 0.01 8.7;
-  opacity: 0.3;
-}
-.rg-rings .up {
-  opacity: 0;
-}
-.rg-lit ellipse {
-  stroke: var(--tint);
-  stroke-width: 2.5;
-  stroke-dasharray: 0.01 4.35;
-  translate: 0 -5px;
-  /* Turning is drawing: it begins once the tab has come to rest. */
-  animation: rg-spin 40s 1.2s linear infinite;
-}
-@keyframes rg-lift {
-  from {
-    opacity: 0.4;
-    translate: 0 6px;
-  }
-}
-@keyframes rg-spin {
-  to {
-    stroke-dashoffset: -436;
-  }
-}
-.rg-num {
-  display: flex;
-  overflow: hidden;
-  color: var(--tint);
-  font: 800 clamp(4.5rem, 20vw, 7.5rem) / 1.05 var(--font-ui);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.045em;
-  /* A 1 stands in from the edge of its figure: the year starts in line with the words under it. */
-  margin-left: -0.09em;
-}
-.rg-num span {
-  animation: rg-roll 0.45s var(--ease) both;
-}
 @keyframes rg-roll {
   from {
     opacity: 0;
     translate: 0 45%;
-  }
-}
-.rg-year p {
-  margin: 2px 0 14px;
-  color: var(--ink-2);
-}
-.rg-who {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 8px;
-  margin: 0 0 14px;
-  padding: 0;
-  list-style: none;
-}
-.rg-who li {
-  animation: hs-in 0.4s var(--ease) both;
-}
-.rg-who a {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  padding-block: 0;
-  padding-inline: 5px 16px;
-  border-radius: 99px;
-  background: var(--raise);
-  font-size: 0.9375rem;
-  text-decoration: none;
-}
-.rg-who img,
-.rg-mono {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--raise-2);
-  color: var(--tint);
-  font-weight: 600;
-  object-fit: cover;
-}
-@media (max-width: 899px) {
-  /* One row to flick through, so the page does not jump as the years change. */
-  .rg-who {
-    flex-wrap: nowrap;
-    margin-inline: -20px;
-    padding-inline: 20px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    scroll-snap-type: x proximity;
-    scroll-padding: 20px;
-  }
-  .rg-who li {
-    flex: none;
-    scroll-snap-align: start;
-  }
-}
-.rg-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 0 20px;
-  border-radius: 99px;
-  background: var(--tint);
-  color: var(--on-tint) !important;
-  font-weight: 600;
-  text-decoration: none;
-}
-.rg-open svg {
-  rotate: 180deg;
-}
-.rg-ends {
-  display: flex;
-  justify-content: space-between;
-  color: var(--ink-3);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-@media (min-width: 900px) {
-  .rg {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    align-items: center;
-  }
-  .rg-year {
-    grid-area: 1 / 2 / 4;
-    container-type: inline-size;
-  }
-  /* By its own column, not the screen: beside the rail of an open iPhone Duo the year lost its last figure. */
-  .rg-num {
-    font-size: clamp(3rem, 40cqi, 7.5rem);
   }
 }
 
@@ -1960,8 +1780,7 @@ html[dir='rtl'] .hs-latest img {
 }
 @media (prefers-reduced-motion: reduce) {
   .hs *,
-  .hs *::after,
-  .rg * {
+  .hs *::after {
     animation: none !important;
     transition: none !important;
   }

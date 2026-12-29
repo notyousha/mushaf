@@ -7,6 +7,7 @@ import { ayahOn } from '../src/v2/screens/Home'
 import { monthsOf } from '../src/v2/screens/Me'
 import { between, SlideBox } from '../src/v2/SlideBox'
 import { spring } from '../src/v2/spring'
+import { rowY, YearScroll } from '../src/v2/screens/YearScroll'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 afterEach(() => (document.body.innerHTML = ''))
@@ -72,5 +73,24 @@ it('asks once for each press of the pill, and names itself to the shell as one',
   expect(islandOf(pill)).toMatchObject({ kind: 'pill', pieces: [{ on: false, label: 'Start listening' }] })
   act(() => root.render(<ListenPill on onToggle={ask} />))
   expect(islandOf(pill)).toMatchObject({ kind: 'pill', pieces: [{ on: true, label: 'Stop listening' }] })
+  act(() => root.unmount())
+})
+
+it('scrolls the Ramadans of a mosque, and springs to one that is asked for', async () => {
+  expect([rowY(-1, 226), rowY(0, 226), rowY(1, 226), rowY(3, 226)]).toEqual([-60, 0, 226, 346])
+  Object.assign(globalThis, { matchMedia: () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }) })
+  const player = { now: { reciter: { id: 'haram-1446' }, view: { url: '' } }, playing: true, clock: () => 0 } as never
+  const { host, root } = draw(<YearScroll place="makkah" has={() => true} player={player} />)
+  const roll = host.querySelector<HTMLElement>('.ya-roll')!
+  const slider = host.querySelector<HTMLElement>('[role=slider]')!
+  const newest = Number(slider.getAttribute('aria-valuetext')!.match(/\d+/)![0])
+  expect(host.querySelector('.ya-lit')!.textContent).toBe('1446')
+  expect(host.querySelectorAll('.ya-of li').length).toBeGreaterThan(3)
+  await act(async () => {
+    slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    roll.dispatchEvent(new Event('scroll'))
+    await new Promise((r) => setTimeout(r, 200))
+  })
+  expect([roll.scrollTop, slider.getAttribute('aria-valuetext')]).toEqual([84, `Ramadan ${newest - 1}`])
   act(() => root.unmount())
 })

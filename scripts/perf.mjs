@@ -98,7 +98,7 @@ const vitals = (page) => page.evaluate(() => ({ fcp: performance.getEntriesByNam
     )
   const to = (h) => `location.hash=${JSON.stringify(h)}`
   const LEGS = [
-    ['Listen', to('#/2/library/makkah'), '.rg-num, .rg-year'],
+    ['Listen', to('#/2/library/makkah'), '.ya-stage'],
     ['Mushaf page', to('#/2/mushaf/50'), '.pg-page .qf, .pg-page .rp'],
     ['next page', to('#/2/mushaf/51'), '.pg-page .qf, .pg-page .rp'],
     ['Me', to('#/2/me'), '.me, .me-top'],

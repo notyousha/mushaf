@@ -184,10 +184,7 @@ html[data-glass-hue] .pg.rd-glow {
   border-radius: 24px;
   overflow: hidden;
   color: var(--paper-ink, var(--ink));
-  background: rgba(255, 255, 255, 0.55);
-  -webkit-backdrop-filter: blur(14px) saturate(1.7);
-  backdrop-filter: blur(14px) saturate(1.7);
-  box-shadow: inset 0 0 0 0.5px #00000026, inset 0 1.5px 1px #fff, inset 0 -1.5px 1px #ffffffd9, 0 8px 22px #00000014, 0 1px 2px #0000000f;
+  background: none;
   cursor: pointer;
   touch-action: pan-y;
   user-select: none;
@@ -212,8 +209,7 @@ html[data-glass-hue] .pg.rd-glow {
 }
 :is(.pg-dim, .pg-night) .listen-pill,
 :root[data-v2-theme='dark'] :not(.rd) > .listen-pill:not(.rd-bar *) {
-  background: rgba(40, 40, 43, 0.55);
-  box-shadow: inset 0 0 0 0.5px #ffffff2b, inset 0 1px 0.5px #ffffff73, inset 0 -1px 0.5px #ffffff40, 0 8px 22px #00000080;
+  --g-tint: rgba(40, 40, 43, 0.42);
 }
 :is(.pg-dim, .pg-night) .listen-pill canvas,
 :root[data-v2-theme='dark'] .listen-pill:not(.rd-bar *) canvas {
@@ -249,14 +245,6 @@ html[data-glass-hue] .pg.rd-glow {
 .listen-pill.busy .disc svg {
   animation: pill-busy 900ms ease-in-out infinite alternate;
 }
-@media (prefers-reduced-transparency: reduce) {
-  .listen-pill {
-    background: #f4f4f5;
-  }
-  :is(.pg-dim, .pg-night) .listen-pill {
-    background: #2a2a2d;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .listen-pill.busy .disc svg {
     animation: none;
@@ -269,6 +257,22 @@ html[data-glass-hue] .pg.rd-glow {
   text-align: center;
 }
 
+/* The glass of a button, laid under what stands on it. */
+.g.fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.listen-pill,
+.nh-go,
+.sb-rail u {
+  isolation: isolate;
+}
+.nh-go {
+  position: relative;
+}
+
 .sh-dock,
 .lab-dock {
   touch-action: pan-y;
@@ -276,85 +280,28 @@ html[data-glass-hue] .pg.rd-glow {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.sh-dock,
-.lab-dock {
-  --dk: #fff;
-  --dk-ink: #000;
-  --dk-rim: #0000001a;
-  --gem-rim: #0000001f;
-  --gem-light: #9b9ba3;
-  --gem-side: #0000002b;
-  border-radius: 32px;
-  background: var(--dk);
-  box-shadow: 0 1px 2px #0000000f, 0 10px 28px #0000001f, 0 0 0 0.5px var(--dk-rim);
-}
-:root[data-v2-theme='dark'] :is(.sh-dock, .lab-dock) {
-  --dk: #0b0b0c;
-  --dk-ink: #fff;
-  --dk-rim: #ffffff3d;
-  --gem-rim: #ffffff5e;
-  --gem-light: #c9d2da;
-  --gem-side: #ffffff38;
-}
-/* The raised piece: glass with the light caught along its top and its foot. */
-.dock-gem {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 94px;
-  height: 86px;
-  border-radius: 31px;
-  overflow: hidden;
-  background: var(--dk);
-  box-shadow: 0 0 0 1px var(--gem-rim), 0 6px 18px #0000002e, inset 0 1px 1px #ffffff9c, inset 0 -1px 1px #ffffff5c, inset 10px 0 12px -9px var(--gem-side), inset -10px 0 12px -9px var(--gem-side);
-  pointer-events: none;
-}
-.dock-gem::before,
-.dock-gem::after {
-  content: '';
-  position: absolute;
-  left: 15%;
-  right: 15%;
-  height: 11px;
-  background: color-mix(in srgb, var(--bg) 72%, var(--gem-light));
-  box-shadow: inset 3px 0 3px -1px #5a93d8a0, inset -3px 0 3px -1px #5a93d8a0;
-}
-.dock-gem::before {
-  top: 2px;
-  border-radius: 14px 14px 7px 7px;
-}
-.dock-gem::after {
-  bottom: 2px;
-  border-radius: 7px 7px 14px 14px;
+/* Solid: the lens takes this colour as it settles, so a see-through fill would jump on landing. */
+.dock-tab .lens-on {
+  background: color-mix(in srgb, var(--ink) 14%, var(--bg));
 }
 .dock-tab {
   position: relative;
   z-index: 2;
-  display: grid;
-  place-items: center;
-  height: min(64px, 100%);
+  border-radius: var(--r-pill);
+  height: 56px;
   border: 0;
   background: none;
-  color: var(--dk-ink);
-  opacity: calc(0.55 + 0.45 * var(--near, 0));
+  color: var(--ink-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font: 500 12px var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
-.dock-tab > svg {
-  transform: translateY(calc(-9px * var(--near, 0))) scale(calc(1 + 0.06 * var(--near, 0)));
-}
-.dock-tab > span {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 7px;
-  text-align: center;
-  font: 600 12px var(--font-ui);
-  opacity: calc(var(--near, 0) * 2 - 1);
-}
-.dock-tab:focus-visible {
-  outline: 2px solid #6ea2ff;
-  outline-offset: -6px;
-  border-radius: 24px;
+.dock-tab.on {
+  color: var(--ink);
 }
 
 

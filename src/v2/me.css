@@ -68,6 +68,7 @@
 }
 .me .nh-row > b {
   font-weight: inherit;
+  white-space: nowrap;
 }
 .me form.nh-row input {
   flex: 1;
@@ -84,6 +85,16 @@
   min-height: 44px;
   padding: 0 4px;
   font-size: 17px;
+}
+.beta {
+  display: inline-block;
+  padding: 0.2em 0.55em;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  font: 600 11px/1.1 var(--font-ui);
+  letter-spacing: 0;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 .me-note {
   margin: 14px 4px 0;

@@ -17,7 +17,7 @@ createServer((q, s) => {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const mid = (a) => Math.round([...a].sort((x, y) => x - y)[a.length >> 1] ?? 0)
 const LEGS = [
-  ['Listen', '#/2/library/makkah', '.rg-num, .rg-year, .fd-hero, .fd'],
+  ['Listen', '#/2/library/makkah', '.ya-stage, .fd-hero, .fd'],
   ['Mushaf', '#/2/mushaf/50', '.pg-page .qf, .pg-page .rp'],
   ['Settings', '#/2/settings', '.st-group'],
   ['Year', '#/2/ramadan/makkah/1440', '.sh-surah'],

@@ -1,3 +1,4 @@
+import { Glass } from './glass'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { haptic } from '../native/shell'
 import { calm, clamp, dragX, frames, mix, spring, throwTo } from './spring'
@@ -138,7 +139,9 @@ export function SlideBox({ items, start = 0, tape = 0, label, className = '' }: 
       </div>
       <div className="sb-rail sq" ref={rail} data-steps={tape ? undefined : ''}>
         {!tape && items.map((i, k) => <i key={i.key} style={{ left: `calc(26px + (100% - 52px) * ${last ? k / last : 0})` }} />)}
-        <u ref={knob} className={tape ? 'mid' : ''} />
+        <u ref={knob} className={tape ? 'mid' : ''}>
+          <Glass className="fill" radius={15} />
+        </u>
         {tape > 0 && items.map((i, k) => <s key={i.key}>{i.tick ?? k + 1}</s>)}
         <input type="range" min={0} max={last} step={1} value={at} onChange={(e) => go.current(+e.target.value)} aria-label={label} aria-valuetext={now.name} />
       </div>

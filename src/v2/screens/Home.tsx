@@ -1,3 +1,4 @@
+import { Glass } from '../glass'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
@@ -157,6 +158,7 @@ function Continue() {
           <small>{ayah ? `Ayah ${ayah.a} · Page ${page}` : `Page ${page}`}</small>
         </div>
         <span className="nh-go">
+          <Glass className="fill" radius={22} aria-hidden="true" />
           <a href={`#/2/mushaf/${page}`} aria-hidden="true" tabIndex={-1}>
             {t('Continue')}
             <Arrow />

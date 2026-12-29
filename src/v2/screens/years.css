@@ -1,0 +1,156 @@
+/* The Taraweeh archive as one scroll of years (YearScroll.tsx). */
+.ya {
+  --ya: #e0b252;
+  /* Tall enough for the year, its imams and four more; the page goes on beneath, and is seen to. */
+  --yh: clamp(380px, calc(100svh - 340px), 600px);
+  position: relative;
+  height: var(--yh);
+}
+[data-city='md'] .ya {
+  --ya: #46b98a;
+}
+.ya-roll {
+  height: 100%;
+  margin-inline-end: 44px;
+  overflow: hidden auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+.ya-roll::-webkit-scrollbar {
+  display: none;
+}
+.ya-stage {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: var(--yh);
+  overflow: hidden;
+  -webkit-mask: linear-gradient(transparent, #000 52px, #000 calc(100% - 90px), transparent);
+  mask: linear-gradient(transparent, #000 52px, #000 calc(100% - 90px), transparent);
+}
+.ya-stops {
+  margin-top: calc(-1 * var(--yh));
+}
+.ya-stops i {
+  display: block;
+  height: 84px;
+  scroll-snap-align: start;
+}
+.ya-stops i:last-child {
+  height: var(--yh);
+}
+.ya-y {
+  position: absolute;
+  inset-inline-start: -4px;
+  top: 60px;
+  direction: ltr;
+  font-size: 104px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transform-origin: 0 0;
+  -webkit-tap-highlight-color: transparent;
+}
+[dir='rtl'] .ya-y {
+  transform-origin: 100% 0;
+}
+.ya-lit {
+  position: absolute;
+  inset: 0;
+  font-weight: inherit;
+  opacity: 0;
+  color: var(--ya);
+  text-shadow: 0 0 34px color-mix(in srgb, var(--ya) 62%, transparent);
+}
+.ya-of {
+  position: absolute;
+  inset-inline: 0;
+  top: 168px;
+  opacity: 0;
+  translate: 0 8px;
+  pointer-events: none;
+  transition: opacity 90ms, translate 90ms;
+}
+/* Only once the years have stopped: on the way they would lie over the next one. */
+.still .ya-of {
+  opacity: 1;
+  translate: none;
+  pointer-events: auto;
+  transition-duration: 260ms;
+}
+.ya-of p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+.ya-of ul {
+  display: flex;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ya-of li {
+  flex: 0 1 46px;
+}
+.ya-of a {
+  display: grid;
+  width: 100%;
+  max-width: 44px;
+  height: 50px;
+  padding-block: 2px;
+}
+.ya-of :is(img, a > span) {
+  box-sizing: border-box;
+  width: calc(100% - 4px);
+  height: 46px;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, var(--ya) 70%, transparent);
+  border-radius: 15px;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.ya-of a > span {
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+}
+.ya-marks {
+  position: absolute;
+  inset-inline-end: -8px;
+  top: 48px;
+  bottom: 40px;
+  width: 52px;
+  touch-action: none;
+  cursor: pointer;
+}
+.ya-marks i {
+  position: absolute;
+  inset-inline-end: 8px;
+  width: 26px;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+  transform-origin: 100% 50%;
+}
+[dir='rtl'] .ya-marks i {
+  transform-origin: 0 50%;
+}
+.ya-marks:focus-visible {
+  outline: 2px solid #6ea2ff;
+  border-radius: 12px;
+}
+@media (max-height: 720px) {
+  .ya-y {
+    font-size: 88px;
+  }
+  .ya-of {
+    top: 152px;
+  }
+  .ya-of ul {
+    margin-top: 6px;
+  }
+}

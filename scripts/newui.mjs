@@ -31,6 +31,7 @@ async function run(name, on, { w = 393, h = 852, scheme = 'dark', prefs = {}, to
     Object.defineProperty(navigator, 'vibrate', { value: (p) => (window.felt.push(p), true), configurable: true })
     if (o.fresh) Object.defineProperty(navigator, 'webdriver', { get: () => false })
   }, { prefs, fresh })
+  if (fresh) await page.clock.install()
   await page.goto('http://localhost:4173' + BASE + '#/2')
   const shot = (what, o = {}) => page.screenshot({ path: `newui/${name}-${what}.png`, ...o })
   const go = async (hash, ms = 2500) => (await page.evaluate((x) => (location.hash = x), hash), await wait(ms))
@@ -58,6 +59,17 @@ const read = { 'v2-last-read': '300', 'v2-days': JSON.stringify(['2026-11-20', '
 for (const scheme of ['light', 'dark'])
   await run(`home-${scheme}`, chrome, { scheme, prefs: read }, async (page, { shot, go, felt }) => {
     await shot('top')
+    // The Makkah tile, where Chromium once left the ground unpainted: a blank picture is a few hundred bytes.
+    const tile = async () => (await page.screenshot({ clip: { x: 30, y: 590, width: 150, height: 130 } })).length
+    say((await tile()) > 4000, `home-${scheme}`, 'painted all the way down:', await tile())
+    if (scheme === 'dark')
+      for (const css of ['.sq{corner-shape:round!important}', '*{will-change:auto!important}', '.nh-card,.nh-top{position:static!important}', '.nh-tint{display:none!important}', '*{backdrop-filter:none!important}', '.sb-it{text-shadow:none!important}', '.nh-places a{isolation:auto!important;overflow:visible!important}']) {
+        const tag = await page.addStyleTag({ content: css })
+        await wait(500)
+        console.log('probe', css.slice(0, 40), await tile())
+        await tag.evaluate((e) => e.remove())
+        await wait(300)
+      }
     const fits = await page.evaluate(() => {
       const wide = [...document.querySelectorAll('.nh *')].filter((e) => !e.closest('.nh-mosques, .sb-in, .sb-rail, .nh-ayah') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className)
       return { wide, scroll: document.documentElement.scrollWidth - innerWidth, words: [...document.querySelectorAll('.nh-ayah > span')].filter((e) => e.style.visibility !== 'hidden').length, link: document.querySelector('.sb-in').getAttribute('href') }
@@ -88,8 +100,26 @@ for (const scheme of ['light', 'dark'])
     await shot('madinah')
     await go('#/2/me')
     await shot('me', { fullPage: true })
-    await go('#/2/library')
+    await go('#/2/library/makkah')
     await shot('listen')
+    await felt()
+    const year = () => page.evaluate(() => [document.querySelector('.ya-marks').getAttribute('aria-valuetext'), document.querySelectorAll('.ya-of img').length, +getComputedStyle(document.querySelector('.ya-of')).opacity])
+    const first = await year()
+    await page.mouse.move(150, 450)
+    for (let i = 0; i < 6; i++) (await page.mouse.wheel(0, 45), await wait(40))
+    await shot('years-moving')
+    await wait(1500)
+    const next = await year()
+    say(next[0] !== first[0] && next[2] === 1, `home-${scheme}`, 'the scroll settles on another year', first.join(), next.join(), 'felt', await felt())
+    await shot('years')
+    await page.locator('.ya-marks').focus()
+    await page.keyboard.press('End')
+    await wait(1800)
+    await shot('years-oldest')
+    await pull(page, '.ya-roll', -200)
+    await wait(1200)
+    say((await page.evaluate(() => location.hash)).endsWith('madinah'), `home-${scheme}`, 'sideways goes to Madinah')
+    await shot('years-madinah')
     await go('#/2/settings')
     await shot('settings')
   })
@@ -131,7 +161,8 @@ await run('safari', safari, { prefs: read }, async (page, { shot, go }) => {
 for (const scheme of ['light', 'dark'])
   await run(`opening-${scheme}`, chrome, { scheme, prefs: read, fresh: true }, async (page) => {
     await page.waitForSelector('.op-name', { state: 'attached' })
-    // Held still at each moment, so a slow machine shows what a phone shows.
+    // Held still at each moment, so a slow machine shows what a phone shows; its own timers wait too, or it would close meanwhile.
+    await page.clock.pauseAt(new Date(Date.now() + 1000))
     for (const t of [150, 330, 480, 700, 900, 1050, 1250, 1500, 1750, 2100, 2550, 2750]) {
       await page.evaluate((ms) => document.getAnimations().filter((a) => a.effect?.target?.closest?.('.op')).forEach((a) => (a.pause(), (a.currentTime = ms))), t)
       await page.screenshot({ path: `newui/opening-${scheme}-${String(t).padStart(4, '0')}.png` })

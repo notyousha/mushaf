@@ -67,6 +67,14 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   --b: #564a80;
 }
 
+/* What fades the page out under the tab bar is this screen's ground, not the paper of the others. */
+.shell.docked:has(.nh)::after {
+  --bg: #f2f2f3;
+}
+:root[data-v2-theme='dark'] .shell.docked:has(.nh)::after {
+  --bg: #000;
+}
+
 /* Continue */
 .nh-card {
   --pane: #ffffff80;
@@ -74,8 +82,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   --lo: #ffffffb0;
   --tx: #1b1a1a;
   --sub: #1b1a1ab3;
-  --btn: linear-gradient(#2a2b31, #131418);
-  --btx: #fff;
   --track: #1b1a1a1a;
   --gold: linear-gradient(#dcb65c, #b98f35);
   position: relative;
@@ -95,8 +101,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   --lo: #ffffff38;
   --tx: #fbf7ee;
   --sub: #ffffffb8;
-  --btn: linear-gradient(#fff, #dcdce2);
-  --btx: #14161c;
   --track: #ffffff1c;
   --gold: linear-gradient(#f3d88c, #d3b063);
 }
@@ -204,13 +208,8 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   flex: none;
   height: 44px;
   border-radius: 22px;
-  background: var(--btn);
-  color: var(--btx);
-  pointer-events: auto;
-}
-/* Apple's own glass takes the words' colour from the card. */
-html.is-native .nh-go {
   color: var(--tx);
+  pointer-events: auto;
 }
 .nh-go a {
   display: flex;
@@ -347,8 +346,6 @@ html.is-native .nh-go {
   height: 44px;
   margin-left: -22px;
   border-radius: 15px;
-  background: var(--nh-knob);
-  box-shadow: 0 1px 4px #00000030;
 }
 .sb-rail u.mid {
   left: 50%;

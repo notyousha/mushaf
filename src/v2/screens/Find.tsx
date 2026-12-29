@@ -15,7 +15,7 @@ import { ArrowDown, SaveAll, SaveOne } from '../SaveAll'
 import { Glass } from '../glass'
 import { CITY_NAME, IMAMS, MOSQUE_NAME, imamPhoto, profileOf, profileOfReciter, todayStrip, useHaramain, useMinute } from '../haramain'
 import { PRAYER_NAME } from '../salah'
-import { Rings } from './Rings'
+import { YearScroll } from './YearScroll'
 import { WhoLed } from './WhoLed'
 import '../haramain.css'
 import { imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
@@ -107,7 +107,7 @@ export const lastLibTab = (): LibTab => {
 
 // ——— Library: Makkah | Madinah | Studio ———
 
-export function LibraryHub({ tab, imam, people, byId }: { tab: LibTab; imam?: string; people: Person[]; byId: Map<string, Reciter> }) {
+export function LibraryHub({ tab, imam, people, byId, player }: { tab: LibTab; imam?: string; people: Person[]; byId: Map<string, Reciter>; player: Player }) {
   useEffect(() => lsPut(TAB_KEY, tab), [tab])
   return (
     <div className="sh-pad fd">
@@ -129,7 +129,7 @@ export function LibraryHub({ tab, imam, people, byId }: { tab: LibTab; imam?: st
         ))}
       </Glass>
       <div key={tab} className="fd-tab">
-        {tab === 'studio' ? <Studio people={people} /> : <Mosque key={tab} place={tab} imam={imam} people={people} byId={byId} />}
+        {tab === 'studio' ? <Studio people={people} /> : <Mosque key={tab} place={tab} imam={imam} people={people} byId={byId} player={player} />}
       </div>
     </div>
   )
@@ -152,7 +152,7 @@ function useLater() {
 const firstFaces = () => (innerWidth < 700 ? 8 : 30)
 
 /** The mosque tab, optionally narrowed to the Ramadans one imam led. Taraweeh live here, not on a reciter's page. */
-function Mosque({ place, imam, people, byId }: { place: Place; imam?: string; people: Person[]; byId: Map<string, Reciter> }) {
+function Mosque({ place, imam, people, byId, player }: { place: Place; imam?: string; people: Person[]; byId: Map<string, Reciter>; player: Player }) {
   const later = useLater()
   const here = (p: Person) => p.seasons.filter((s) => s.place === place).length
   const imams = people.filter((p) => here(p) > 0).sort((a, b) => here(b) - here(a))
@@ -162,7 +162,7 @@ function Mosque({ place, imam, people, byId }: { place: Place; imam?: string; pe
   return (
     <>
       <div className="hr rg-lib" data-city={place === 'makkah' ? 'mk' : 'md'}>
-        <Rings key={place} place={place} has={(y) => byId.has(`${placeRoute(place)}-${y}`)} led={chosen ? led : undefined} imam={chosen?.id} />
+        <YearScroll key={`${place}-${chosen?.id}`} place={place} has={(y) => byId.has(`${placeRoute(place)}-${y}`)} led={chosen ? led : undefined} imam={chosen?.id} player={player} />
         {!chosen && <WhoLed key={`who-${place}`} place={place} people={people} has={(y) => byId.has(`${placeRoute(place)}-${y}`)} />}
       </div>
       <h2 className="sh-h2">The imams</h2>
