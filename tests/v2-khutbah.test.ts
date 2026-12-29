@@ -92,7 +92,7 @@ describe('khutbah', () => {
             const next = p.w[i + step]
             if (!next || next[3]) continue
             const said = bare(next[0])
-            if (said.length > 1 && said === bare(beside(w[3], step)) && !own.has(`${k.id}/${n}/${i + step}`)) left.push(`${k.id}/${n}/${i + step} ${next[0]}`)
+            if ((said.length > 1 || next[0].length > 4) && said && said === bare(beside(w[3], step)) && !own.has(`${k.id}/${n}/${i + step}`)) left.push(`${k.id}/${n}/${i + step} ${next[0]}`)
           }
         }),
       )
