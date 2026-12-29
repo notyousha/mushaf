@@ -18,6 +18,7 @@ The owner approved the prototype and asked for it in the app. On 29 December the
 - **Seen on the iPhone simulator, 29 December:** Apple's glass on the tab bar, the surah bar, Continue and the pill. That film showed two faults, corrected after it: a cream band under the clock on Home, and Continue's arrow drawn filled.
 - **Tab bar** (`TabBar.tsx`, owner, 29 December): the prototype's plain bar with its icons, a name and a light for the open tab only, no raised glass. In the iPhone app the same icons stand in Apple's own bar (`TabIcon.swift`).
 - **Witr duas** (`#/2/duas`) have their own row on Home. The lock screen for khutbahs has not been tried on an iPhone.
+- **iPhone bar, filmed 29 December on iOS 26.4** (run 52475463261): light and dark right. Its icons must stay 30 points or less (the names were cut short at 36) and be set for each look (`AppTab.dress`): Apple's bar ignores an image that holds both.
 - Pictures, measures and films: `newui.yml` (`scripts/newui.mjs` for the web, `Taps.testNewLook` for the iPhone).
 
 ## 29 December 2026: khutbahs of the Haramain (branch `fath`, not on the preview)
