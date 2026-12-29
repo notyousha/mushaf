@@ -18,6 +18,14 @@ The owner approved the prototype and asked for it in the app. Not merged, not on
 - **Seen on the iPhone simulator, 29 December:** Apple's glass on the tab bar, the surah bar, Continue and the pill. That film showed two faults, corrected after it: a cream band under the clock on Home, and Continue's arrow drawn filled.
 - Pictures, measures and films: `newui.yml` (`scripts/newui.mjs` for the web, `Taps.testNewLook` for the iPhone).
 
+## 29 December 2026: khutbahs of the Haramain (branch `fath`, not on the preview)
+
+- Two places, each with its own list and search (owner, 29 Dec): `#/2/khutbah`, 2,872 khutbahs, and `#/2/duas`, 266 Qunut and khatm duas. Found by sheikh, topic, title, mosque or year in Arabic or English. New khutbahs come from our own feed (`khutbah-feed`, branch `khutbah-live`) on top of `public/khutbah/list.json` (`scripts/khutbah/list.py`).
+- Three have their words, lit as he says them: 24434 (Eid, sound), 136468 (Eid, video), 132374 (Qunut, video). Word by word, sentences or Arabic only; English or Urdu; glass or glow.
+- Seen in a browser by `scripts/khutbah/see.mjs` (job `khutbah` in fath.yml). Not tried on a phone: the lock screen, and the list's scroll in Safari.
+- Not done: words for the rest (77 more have the Presidency's Arabic), recordings in other languages, light mode.
+- The entrance on Home is with the redesign (branch `new-ui`).
+
 ## 28 December 2026, evening: the Presidency's daily prayers
 
 - haramain.info refused the use of its recordings, so none is listed or played. The daily prayers come from the Haramain Platform of the Presidency of Religious Affairs (haramain.prh.gov.sa): 11,907 prayers since August 2018, Fajr, Maghrib, Isha and Jumu'ah, heard in the player or seen as video, with the imam's name and photograph. The owner said the app may use it; no reuse terms were found on the site.

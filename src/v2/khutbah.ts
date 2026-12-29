@@ -14,7 +14,9 @@ export type Para = { w: Word[]; s: [number, string, string][]; t: number[] }
 /** `ai`: the Arabic too was written down by a model. */
 export type Text = { en: string; ai: boolean; p: Para[] }
 
-export const KINDS = ['Friday', 'Eid', 'Prayer for rain', 'Eclipse', 'Duas']
+export const KINDS = ['Friday', 'Eid', 'Prayer for rain', 'Eclipse', 'Qunut', 'Khatm']
+/** The duas of Witr and of the khatm stand apart from the khutbahs, in a list of their own. */
+export const isDua = (k: Khutbah) => k.kind >= 4
 export const MOSQUES = ['Makkah', 'Madinah']
 
 const kept = new Map<string, Promise<unknown>>()
@@ -34,7 +36,7 @@ type Row = [string, string, string, 0 | 1, number, number[], number[], string, s
 export const readList = (d: { sheikhs: Name[]; topics: Name[]; items: Row[] }): Khutbahs => ({
   sheikhs: d.sheikhs,
   topics: d.topics,
-  items: d.items.map(([id, title, date, place, kind, who, about, sound, video, secs, en]) => ({ id, title, date, place, kind, who, about, sound, video, secs, en: en ?? '' })),
+  items: d.items.map(([id, title, date, place, kind, who, about, sound, video, secs, en]) => ({ id, title, date, place, kind: kind === 4 && title.includes('ختم') ? 5 : kind, who, about, sound, video, secs, en: en ?? '' })),
 })
 type List = Parameters<typeof readList>[0]
 export const loadKhutbahs = () => load<List>('list').then(readList)

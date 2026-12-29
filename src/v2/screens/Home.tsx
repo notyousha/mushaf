@@ -367,6 +367,10 @@ export function Home({
         {t('Khutbahs')}
         <span>{t('Makkah and Madinah')}</span>
       </a>
+      <a className="nh-row nh-duas" href="#/2/duas">
+        {t('Witr duas')}
+        <span>{t('Makkah and Madinah')}</span>
+      </a>
       {!hidden.has('kept') && <KeptSurahs byId={byId} player={player} except="" onResume={onResume} />}
       {!hidden.has('practice') && <Practice />}
     </div>

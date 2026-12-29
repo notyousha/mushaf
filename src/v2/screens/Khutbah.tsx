@@ -3,8 +3,8 @@ import { loan, setPlaybackState, setPosition } from '../../player/mediaSession'
 import { lsKey } from '../../storage/ns'
 import { useAwake } from '../awake'
 import { bringTo, Cursor, movedAt, useWordBox } from '../Cursor'
-import { dateOf, KHUTBAH_SITE, KINDS, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Word } from '../khutbah'
-import { goBack } from '../nav'
+import { dateOf, isDua, KHUTBAH_SITE, KINDS, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Word } from '../khutbah'
+import { goBack, replaceHash } from '../nav'
 import { quiet } from '../playTime'
 import { loadWords } from '../qf'
 import { setReader, useReader } from '../readerPrefs'
@@ -59,12 +59,15 @@ const Failed = ({ children, again }: { children: ReactNode; again?: () => void }
   </p>
 )
 
-/** What the list was showing, kept for the way back from a khutbah. */
-const was = { kind: -1, sheikh: -1, topic: -1, top: 0, query: '', open: false }
+/** What each list was showing, kept for the way back from a khutbah or a dua. */
+const fresh = () => ({ kind: -1, sheikh: -1, topic: -1, top: 0, query: '', open: false })
+const lists = { khutbahs: fresh(), duas: fresh() }
 const STEP = 76
 
-export function KhutbahList() {
+export function KhutbahList({ duas = false }: { duas?: boolean }) {
+  const was = lists[duas ? 'duas' : 'khutbahs']
   const { all, failed, get } = useKhutbahs()
+  const mine = useMemo(() => (all?.items ?? []).filter((k) => isDua(k) === duas), [all, duas])
   const lang = useLang()
   const [pick, setPick] = useState({ kind: was.kind, sheikh: was.sheikh, topic: was.topic })
   const [query, setQuery] = useState(was.query)
@@ -72,16 +75,16 @@ export function KhutbahList() {
   const [more, setMore] = useState(40)
   const search = useMemo(() => all && searcher(all), [all])
   const list = useMemo(
-    () => (all?.items ?? []).filter((k) => (pick.kind === -1 || (pick.kind === 9 ? !!k.en : k.kind === pick.kind)) && (pick.sheikh < 0 || k.who.includes(pick.sheikh)) && (pick.topic < 0 || k.about.includes(pick.topic))),
-    [all, pick],
+    () => mine.filter((k) => (pick.kind === -1 || (pick.kind === 9 ? !!k.en : k.kind === pick.kind)) && (pick.sheikh < 0 || k.who.includes(pick.sheikh)) && (pick.topic < 0 || k.about.includes(pick.topic))),
+    [mine, pick],
   )
   const found = useMemo(() => (search && query.trim() ? list.filter(search(query)) : []), [search, list, query])
   const count = useMemo(() => {
     const n = { who: new Map<number, number>(), about: new Map<number, number>() }
-    for (const k of all?.items ?? []) for (const f of ['who', 'about'] as const) for (const i of k[f]) n[f].set(i, (n[f].get(i) ?? 0) + 1)
+    for (const k of mine) for (const f of ['who', 'about'] as const) for (const i of k[f]) n[f].set(i, (n[f].get(i) ?? 0) + 1)
     return n
-  }, [all])
-  useEffect(() => void Object.assign(was, pick, { query, open }), [pick, query, open])
+  }, [mine])
+  useEffect(() => void Object.assign(was, pick, { query, open }), [was, pick, query, open])
   const choose = (p: Partial<typeof pick>) => {
     was.top = 0
     setPick((x) => ({ ...x, ...p }))
@@ -104,8 +107,8 @@ export function KhutbahList() {
             enterKeyHint="search"
             autoComplete="off"
             value={query}
-            placeholder={t('Khutbah, sheikh or topic')}
-            aria-label={t('Search the khutbahs')}
+            placeholder={t(duas ? 'Sheikh or year' : 'Khutbah, sheikh or topic')}
+            aria-label={t(duas ? 'Search the duas' : 'Search the khutbahs')}
             onFocus={() => setOpen(true)}
             onChange={(e) => (setQuery(e.target.value), setMore(40))}
           />
@@ -116,8 +119,15 @@ export function KhutbahList() {
           </button>
         )}
       </header>
-      <nav className="kh-kinds" aria-label={t('Kind of khutbah')}>
-        {([[-1, 'All'], [9, 'Word by word'], ...[0, 1, 4, 2, 3].map((i) => [i, KINDS[i]])] as [number, string][]).map(([i, x]) => (
+      <nav className="kh-names" aria-label={t('Khutbahs or duas')}>
+        {([[false, 'Khutbahs'], [true, 'Witr duas']] as const).map(([d, name]) => (
+          <a key={name} href={d ? '#/2/duas' : '#/2/khutbah'} aria-current={d === duas ? 'page' : undefined} onClick={(e) => (e.preventDefault(), replaceHash(e.currentTarget.href))}>
+            {name}
+          </a>
+        ))}
+      </nav>
+      <nav className="kh-kinds" aria-label={t('Kind')}>
+        {([[-1, 'All'], [9, 'Word by word'], ...(duas ? [4, 5] : [0, 1, 2, 3]).map((i) => [i, KINDS[i]])] as [number, string][]).map(([i, x]) => (
           <button key={i} aria-pressed={pick.kind === i} onClick={() => choose({ kind: i })}>
             {x}
           </button>
@@ -134,7 +144,7 @@ export function KhutbahList() {
           {query.trim() ? (
             <>
               <p className="kh-count" role="status">
-                {found.length === 1 ? t('One found') : found.length ? t('{n} found', { n: found.length }) : t('No khutbah found. Try a sheikh, a topic or a year.')}
+                {found.length === 1 ? t('One found') : found.length ? t('{n} found', { n: found.length }) : t(duas ? 'Nothing found. Try a sheikh or a year.' : 'No khutbah found. Try a sheikh, a topic or a year.')}
               </p>
               {found.slice(0, more).map((k) => (
                 <a key={k.id} className="kh-hit press" href={`#/2/khutbah/${k.id}`} style={ring(k)}>
@@ -159,6 +169,7 @@ export function KhutbahList() {
               <div className="kh-faces">
                 {all.sheikhs
                   .map((s, i) => ({ s, i, n: count.who.get(i) ?? 0 }))
+                  .filter((x) => x.n)
                   .sort((a, b) => b.n - a.n)
                   .map(({ s, i, n }) => (
                     <button key={i} className="press" onClick={() => from({ sheikh: i, topic: -1 })}>
@@ -168,10 +179,11 @@ export function KhutbahList() {
                     </button>
                   ))}
               </div>
-              <h2>Topics</h2>
+              {count.about.size > 0 && <h2>Topics</h2>}
               <div className="kh-topics">
                 {all.topics
                   .map((s, i) => ({ s, i, n: count.about.get(i) ?? 0 }))
+                  .filter((x) => x.n)
                   .sort((a, b) => b.n - a.n)
                   .map(({ s, i, n }) => (
                     <button key={i} className="press" onClick={() => from({ topic: i, sheikh: -1 })}>
@@ -185,11 +197,11 @@ export function KhutbahList() {
       ) : (
         <>
           {chosen && (
-            <button className="kh-chosen press" aria-label={t('Show all khutbahs')} onClick={() => choose({ sheikh: -1, topic: -1 })}>
+            <button className="kh-chosen press" aria-label={t('Show all')} onClick={() => choose({ sheikh: -1, topic: -1 })}>
               <span>{chosen.e}</span> <small>{list.length}</small> <i aria-hidden="true">×</i>
             </button>
           )}
-          {list.length ? <Drum key={Object.values(pick).join()} list={list} all={all} arabic={lang === 'ar'} /> : <Failed>There is no khutbah of this kind here.</Failed>}
+          {list.length ? <Drum key={Object.values(pick).join()} was={was} list={list} all={all} arabic={lang === 'ar'} /> : <Failed>There is nothing of this kind here.</Failed>}
         </>
       )}
     </div>
@@ -216,7 +228,7 @@ const Marks = memo(function Marks({ n }: { n: number }) {
 })
 
 /** One khutbah in place, large, and the rest waiting under it; the phone's own scroll moves them. */
-function Drum({ list, all, arabic }: { list: Khutbah[]; all: Khutbahs; arabic: boolean }) {
+function Drum({ was, list, all, arabic }: { was: { top: number }; list: Khutbah[]; all: Khutbahs; arabic: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const [f, setF] = useState(() => Math.min(was.top, (list.length - 1) * STEP) / STEP)
   useLayoutEffect(() => {
@@ -228,12 +240,12 @@ function Drum({ list, all, arabic }: { list: Khutbah[]; all: Khutbahs; arabic: b
     }
     el.addEventListener('scroll', on, { passive: true })
     return () => el.removeEventListener('scroll', on)
-  }, [])
+  }, [was])
   const at = Math.min(list.length - 1, Math.round(f))
   const off = f - at
   const k = list[at]
   return (
-    <div className="kh-drum" ref={box} tabIndex={0} aria-label={t('Khutbahs, newest first')}>
+    <div className="kh-drum" ref={box} tabIndex={0} aria-label={t('Newest first')}>
       <div className="kh-stage">
         <a className="kh-now" key={k.id} href={`#/2/khutbah/${k.id}`} style={{ ...ring(k), opacity: 1 - Math.abs(off) * 1.7, transform: `translateY(${-off * STEP}px)` }}>
           <b dir="rtl" lang="ar">
@@ -440,7 +452,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
     <div className={`kh kh-play${k.video ? ' film' : ''}${k.en ? '' : ' mute'}`} style={ring(k)} data-light={reader.cursor}>
       {k.video || !k.en ? null : <i className="kh-lamp" aria-hidden="true" />}
       <header className="kh-top">
-        <a className="kh-ico press" href="#/2/khutbah" aria-label={t('Back')} onClick={goBack}>
+        <a className="kh-ico press" href={isDua(k) ? '#/2/duas' : '#/2/khutbah'} aria-label={t('Back')} onClick={goBack}>
           <Arrow />
         </a>
         <div className="kh-by">
@@ -511,7 +523,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
         </nav>
       )}
       {k.en && (
-        <div className="kh-text" ref={page} tabIndex={0} aria-label={t('The words of the khutbah')} onWheel={moved} onTouchMove={moved} onPointerDown={moved}>
+        <div className="kh-text" ref={page} tabIndex={0} aria-label={t('His words')} onWheel={moved} onTouchMove={moved} onPointerDown={moved}>
           {lost ? (
             <Failed again={getText}>The words could not be loaded. Check your connection.</Failed>
           ) : (
@@ -534,7 +546,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
         <p className="kh-ai" role={bad ? 'alert' : undefined}>
           {bad ? t(trouble('')) : k.en && mode !== 'arabic' ? t('AI translation, not official') : ''}
         </p>
-        <input type="range" min={0} max={Math.max(1, Math.floor(len))} value={sec} aria-label={t('Place in the khutbah')} aria-valuetext={fmt(sec)} style={{ '--at': `${(sec / Math.max(1, len)) * 100}%` } as CSSProperties} onChange={(e) => seek(Number(e.target.value))} />
+        <input type="range" min={0} max={Math.max(1, Math.floor(len))} value={sec} aria-label={t('Place in the recording')} aria-valuetext={fmt(sec)} style={{ '--at': `${(sec / Math.max(1, len)) * 100}%` } as CSSProperties} onChange={(e) => seek(Number(e.target.value))} />
         <div className="kh-times" dir="ltr">
           <span>{fmt(sec)}</span>
           <span>{fmt(len)}</span>

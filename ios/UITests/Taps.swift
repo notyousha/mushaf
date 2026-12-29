@@ -237,6 +237,11 @@ final class Taps: XCTestCase {
         }
         open("/khutbah")
         picture("khutbahs")
+        drag(at(0.5, 0.7), at(0.5, 0.35))
+        Thread.sleep(forTimeInterval: 2)
+        picture("khutbahs-down")
+        open("/duas")
+        picture("duas")
         open("/khutbah/136468")
         picture("khutbah")
         drag(at(0.5, 0.6), at(0.5, 0.35))

@@ -3342,8 +3342,8 @@
   "Search the khutbahs": [
     "البحث في الخطب"
   ],
-  "Kind of khutbah": [
-    "نوع الخطبة"
+  "Kind": [
+    "النوع"
   ],
   "Eid": [
     "العيد"
@@ -3375,17 +3375,14 @@
   "Topics": [
     "الموضوعات"
   ],
-  "Show all khutbahs": [
-    "عرض كل الخطب"
-  ],
-  "There is no khutbah of this kind here.": [
-    "لا توجد خطبة من هذا النوع هنا."
+  "There is nothing of this kind here.": [
+    "لا يوجد شيء من هذا النوع هنا."
   ],
   "{n} min": [
     "{n} د"
   ],
-  "Khutbahs, newest first": [
-    "الخطب، الأحدث أولًا"
+  "Newest first": [
+    "الأحدث أولًا"
   ],
   "Sentences": [
     "جملة جملة"
@@ -3405,8 +3402,8 @@
   "How to read it": [
     "طريقة القراءة"
   ],
-  "The words of the khutbah": [
-    "كلمات الخطبة"
+  "His words": [
+    "كلماته"
   ],
   "The words could not be loaded. Check your connection.": [
     "تعذّر تحميل الكلمات. تحقّق من اتصالك."
@@ -3420,8 +3417,8 @@
   "AI translation, not official": [
     "ترجمة بالذكاء الاصطناعي، غير رسمية"
   ],
-  "Place in the khutbah": [
-    "الموضع في الخطبة"
+  "Place in the recording": [
+    "الموضع في التسجيل"
   ],
   "Back 15 seconds": [
     "الرجوع 15 ثانية"
@@ -3432,7 +3429,28 @@
   "One found": [
     "نتيجة واحدة"
   ],
-  "Duas": [
-    "الأدعية"
+  "Witr duas": [
+    "أدعية الوتر"
+  ],
+  "Sheikh or year": [
+    "شيخ أو سنة"
+  ],
+  "Search the duas": [
+    "البحث في الأدعية"
+  ],
+  "Khutbahs or duas": [
+    "الخطب أو الأدعية"
+  ],
+  "Khutbahs": [
+    "الخطب"
+  ],
+  "Nothing found. Try a sheikh or a year.": [
+    "لا نتائج. جرّب شيخًا أو سنة."
+  ],
+  "Qunut": [
+    "القنوت"
+  ],
+  "Khatm": [
+    "الختم"
   ]
 }

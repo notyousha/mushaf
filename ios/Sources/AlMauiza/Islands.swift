@@ -13,6 +13,8 @@ struct Piece: Decodable, Equatable {
     var hold: Bool?
     /// Loading what it needs.
     var busy: Bool?
+    /// The icon follows the title.
+    var after: Bool?
     var x: CGFloat
     var w: CGFloat
 }
@@ -622,6 +624,7 @@ final class IslandLayer {
         if let key = p.icon, p.end == nil {
             c.image = icons[key] ?? was
             c.imagePadding = 6
+            if p.after == true { c.imagePlacement = .trailing }
         }
         if let t = p.title {
             c.attributedTitle = AttributedString(p.end.map { "\(t)  \($0)" } ?? t, attributes: .init([.font: UIFont.preferredFont(forTextStyle: p.sub == nil ? .subheadline : .headline)]))

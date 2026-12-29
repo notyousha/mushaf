@@ -6,7 +6,7 @@ import { isNativeShell, send } from './shell'
  * sliders, where they stand and what is on them, and the shell draws each in Liquid Glass at that spot (ios/, Islands).
  * A press comes back as a click on the web control, which stays in place, unseen, so nothing else about it changes.
  */
-export type Piece = { icon?: string; title?: string; sub?: string; end?: string; label: string; on: boolean; off: boolean; hold?: boolean; busy?: boolean; x: number; w: number }
+export type Piece = { icon?: string; title?: string; sub?: string; end?: string; label: string; on: boolean; off: boolean; hold?: boolean; busy?: boolean; after?: boolean; x: number; w: number }
 export type Island = {
   id: number
   kind: 'bar' | 'segment' | 'slider' | 'pill'
@@ -90,6 +90,8 @@ export function pieceOf(el: HTMLElement, left = 0): Piece {
   const plain = title ? '' : words(el)
   return {
     icon: svg?.getBoundingClientRect().width ? iconOf(svg) : undefined,
+    // The arrow that follows its word (Continue).
+    after: (!!svg && !!plain && el.lastChild === svg) || undefined,
     hold: 'hold' in el.dataset || undefined,
     busy: el.getAttribute('aria-busy') === 'true' || undefined,
     title: title && !title.closest('.roll') ? words(title) : plain || undefined,

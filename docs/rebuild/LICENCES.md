@@ -109,3 +109,7 @@ The credits that a licence asks for are shown in Settings, About, Photo credits 
 ## Reciter biographies (22 Dec 2026)
 
 `data/bios.json`: short facts put in our own words from the source named on each (Wikipedia, Midad, Okaz, Al Eqtisadiah, podcast listings). Each page links its source. No text is copied.
+
+## Khutbahs and duas of the Haramain (29 Dec 2026)
+
+Titles, dates, topics, sheikhs' photos, sound and video: the Presidency of Religious Affairs, haramain.prh.gov.sa. They play from its site; nothing is copied. No licence is stated there; used on the owner's decision, as with the daily prayers. The Eid khutbah's Arabic text is the Presidency's. The Arabic of 136468 and 132374 was written down by speech models and corrected by Claude, not by a person. Every translation is AI, checked by no one, and the screen says so. Verses in sentence view: Saheeh International and Junagarhi, from QuranEnc. The words of the Quran are not in these files, only which they are.
