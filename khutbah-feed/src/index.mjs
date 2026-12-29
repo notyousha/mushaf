@@ -1,0 +1,109 @@
+/**
+ * /khutbahs  the newest khutbahs; the app joins them to the whole list it carries
+ * /duas      every Qunut dua
+ * /sound/<id>-<lang>.mp3   sound only, from our own store, with ranges
+ * The two lists are kept five minutes; if the Presidency's site fails, the last good answer of up to a week is given.
+ */
+import { compact, itemsIn, newestDay, SITE } from './list.mjs'
+
+const ORIGINS = ['https://notyousha.github.io', 'capacitor://localhost', 'https://localhost', 'http://localhost:5177', 'http://127.0.0.1:5177', 'http://localhost:4173']
+const KINDS = {
+  '/khutbahs': { page: '/ar/speeches', name: 'speeches', most: 90e3 }, // 1.2 MB in all; the top is weeks of Fridays
+  '/duas': { page: '/ar/speeches', name: 'qunut', most: 4e5 },
+}
+
+const ask = async (p) => {
+  const r = await fetch(SITE + p, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(25e3) })
+  if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`)
+  return r
+}
+
+/** The list's file changes its name with every edition; the page's own scripts say which. */
+async function edition({ page, name }) {
+  const scripts = [...new Set((await (await ask(page)).text()).match(/\/assets\/[\w-]+\.js/g))].sort((a, b) => b.includes('sections') - a.includes('sections'))
+  for (const s of scripts.slice(0, 30)) {
+    const at = new RegExp(`/assets/${name}_live-\\w+\\.json`).exec(await (await ask(s)).text())
+    if (at) return at[0]
+  }
+  throw new Error(`their page no longer names its list of ${name}`)
+}
+
+async function newest(kind) {
+  const reader = (await ask(await edition(kind))).body.pipeThrough(new TextDecoderStream()).getReader()
+  let text = ''
+  while (text.length < kind.most) {
+    const { done, value } = await reader.read()
+    if (done) break
+    text += value
+  }
+  void reader.cancel().catch(() => {})
+  const items = itemsIn(text)
+  if (items.length < 10 || !newestDay(items)) throw new Error('their list could not be read')
+  return JSON.stringify(compact(items, new Date().toISOString()))
+}
+
+const key = (k) => new Request(`https://khutbah.internal${k}`)
+const keep = (k, body, seconds) => caches.default.put(key(k), new Response(body, { headers: { 'Cache-Control': `max-age=${seconds}` } }))
+
+async function list(pathname, ctx) {
+  const fresh = await caches.default.match(key(pathname))
+  if (fresh) return fresh.text()
+  try {
+    const body = await newest(KINDS[pathname])
+    ctx.waitUntil(Promise.all([keep(pathname, body, 300), keep(`${pathname}/last`, body, 7 * 86400)]))
+    return body
+  } catch (err) {
+    const last = await caches.default.match(key(`${pathname}/last`))
+    if (last) return last.text()
+    throw err
+  }
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const origin = request.headers.get('Origin') ?? ''
+    const cors = {
+      'Access-Control-Allow-Origin': ORIGINS.includes(origin) ? origin : ORIGINS[0],
+      'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+      'Access-Control-Allow-Headers': 'Range, If-Range',
+      'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Accept-Ranges, ETag',
+      'Access-Control-Max-Age': '86400',
+      Vary: 'Origin',
+    }
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: cors })
+    const { pathname } = new URL(request.url)
+
+    if (KINDS[pathname]) {
+      const json = { ...cors, 'Content-Type': 'application/json; charset=utf-8' }
+      try {
+        return new Response(await list(pathname, ctx), { headers: { ...json, 'Cache-Control': 'max-age=120' } })
+      } catch (err) {
+        return new Response(JSON.stringify({ error: err.message }), { status: 502, headers: json })
+      }
+    }
+
+    const sound = /^\/sound\/(\d{1,9}-[a-z]{2,3}\.mp3)$/.exec(pathname)
+    if (sound) {
+      if (request.method === 'HEAD') {
+        const o = await env.SOUND.head(sound[1])
+        return new Response(null, { status: o ? 200 : 404, headers: o ? { ...cors, 'Content-Type': 'audio/mpeg', 'Content-Length': String(o.size), 'Accept-Ranges': 'bytes', ETag: o.httpEtag } : cors })
+      }
+      const ranged = /^bytes=(\d+-\d*|-\d+)$/.test(request.headers.get('Range') ?? '')
+      let o
+      try {
+        o = await env.SOUND.get(sound[1], ranged ? { range: request.headers } : {})
+      } catch {
+        return new Response('Range not satisfiable', { status: 416, headers: cors })
+      }
+      if (!o) return new Response('Not found', { status: 404, headers: cors })
+      const headers = new Headers({ ...cors, 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', ETag: o.httpEtag, 'Cache-Control': 'public, max-age=31536000, immutable' })
+      if (!ranged) return new Response(o.body, { headers })
+      const from = o.range.offset ?? o.size - o.range.suffix
+      const length = o.range.length ?? o.size - from
+      headers.set('Content-Range', `bytes ${from}-${from + length - 1}/${o.size}`)
+      return new Response(o.body, { status: 206, headers })
+    }
+    return new Response('Not found', { status: 404, headers: cors })
+  },
+}

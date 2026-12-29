@@ -1,0 +1,8 @@
+# Khutbahs and Qunut duas of the Haramain, apart from the sound server (../worker) so that it is never at risk here.
+name = "mauiza-khutbah"
+main = "src/index.mjs"
+compatibility_date = "2026-01-01"
+
+[[r2_buckets]]
+binding = "SOUND"
+bucket_name = "mauiza-khutbah"
