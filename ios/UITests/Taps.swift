@@ -244,10 +244,12 @@ final class Taps: XCTestCase {
         picture("khutbahs-down")
         open("/duas")
         picture("duas")
-        XCUIDevice.shared.appearance = .dark
-        open("")
+        // The app follows its own setting, not the phone's.
+        app.terminate()
+        app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2", "START_JS": (env["PAST"] ?? "") + ";localStorage.setItem('mushaf-preview:v2-theme','dark')"]
+        app.launch()
+        Thread.sleep(forTimeInterval: 16)
         picture("home-dark")
-        XCUIDevice.shared.appearance = .light
         open("/khutbah/136468")
         picture("khutbah")
         drag(at(0.5, 0.6), at(0.5, 0.35))
