@@ -1621,8 +1621,8 @@
  "Bookmarks": [
   "العلامات"
  ],
- "No bookmarks yet. Tap the bookmark at the top of any page.": [
-  "لا علامات بعد. اضغط العلامة عند اختيار أي صفحة."
+ "No bookmarks yet. Hold any ayah, or tap the bookmark at the top of any page.": [
+    "لا علامات بعد. اضغط مطولًا على أي آية، أو اضغط العلامة عند اختيار أي صفحة."
  ],
  "Today": [
   "اليوم"
@@ -3461,5 +3461,13 @@
   ],
   "The Presidency's own interpreter": [
     "مترجم رئاسة الشؤون الدينية"
+  ],
+  "Bookmark": [
+    "ضع علامة",
+    "نشان لگائیں"
+  ],
+  "Edit": [
+    "تعديل",
+    "ترمیم"
   ]
 }

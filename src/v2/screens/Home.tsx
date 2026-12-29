@@ -4,6 +4,8 @@ import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import { haptic, isNativeShell } from '../../native/shell'
 import { juzOfPage, pagesOfJuz, surahOfPage, surahPage } from '../../mushaf/divisions'
+import { bookmarks, toggleBookmark, useBookmarks } from '../bookmarks'
+import juzNames from '../../../data/juz-names.json'
 import { byNewest, CITY_NAME, CITY_PLACE, imamPhoto, shortName, useHaramain, type City, type Rec } from '../haramain'
 import { useHiddenPanels } from '../homePanels'
 import { replaceHash } from '../nav'
@@ -32,6 +34,7 @@ const surahs = (): Slide[] => OFTEN.map((n, i) => {
   const m = meta(n)
   return {
     key: n,
+    tick: n,
     colour: COLOURS[i],
     name: m.nameEn,
     href: `#/2/mushaf/${surahPage(n)}`,
@@ -58,7 +61,9 @@ const juz = (): Slide[] => Array.from({ length: 30 }, (_, i) => {
     href: `#/2/mushaf/${page}`,
     body: (
       <>
-        <span className="sb-big">{i + 1}</span>
+        <span className="sb-juz" lang="ar" dir="rtl" translate="no">
+          {juzNames[i].name}
+        </span>
         <b>{name}</b>
         <small>{`Page ${page}`}</small>
       </>
@@ -72,16 +77,18 @@ const Arrow = () => (
   </svg>
 )
 
-/** The first ayah that begins on a page, and its words there. A page wholly inside one ayah gives that ayah. */
-export function ayahOn(words: QfWord[]): { s: number; a: number; words: QfWord[] } | null {
-  const at = Math.max(0, words.findIndex((w) => w.k?.endsWith(':1')))
+/** The ayah asked for, or the first that begins on a page, and its words there. A page wholly inside one ayah gives that ayah. */
+export function ayahOn(words: QfWord[], want?: string): { s: number; a: number; words: QfWord[] } | null {
+  const asked = want ? words.findIndex((w) => w.k?.startsWith(`${want}:`)) : -1
+  const at = asked >= 0 ? asked : Math.max(0, words.findIndex((w) => w.k?.endsWith(':1')))
   const k = words[at]?.k?.split(':').map(Number)
   return k ? { s: k[0], a: k[1], words: words.slice(at, at + 18) } : null
 }
 
-/** Where the reader stopped: glass over the evening light, with the ayah itself in the print's own letters. */
+/** Where the reader stopped, on the ayah they marked there if they did: glass over the evening light, with the ayah itself in the print's own letters. */
 function Continue() {
   const page = clamp(Number(localStorage.getItem(LAST_READ_KEY)) || 1, 1, 604)
+  const mark = bookmarks().find((b) => b.ayah && b.page === page)?.ayah
   const dark = useTheme() === 'dark'
   const [data, setData] = useState(() => drawnQf('v4', page))
   const card = useRef<HTMLDivElement>(null)
@@ -93,7 +100,7 @@ function Continue() {
       live = false
     }
   }, [page])
-  const ayah = useMemo(() => ayahOn((data?.page.rows ?? []).flatMap((r) => (r.kind === 'words' ? r.words : []))), [data])
+  const ayah = useMemo(() => ayahOn((data?.page.rows ?? []).flatMap((r) => (r.kind === 'words' ? r.words : [])), mark), [data, mark])
   // Whole words only: those past the end of the line are left out, not cut through.
   useEffect(() => {
     const el = line.current
@@ -280,6 +287,54 @@ function Daily({ open }: { open?: City }) {
   )
 }
 
+const SHOWN = 3
+/** The marked ayahs and pages, newest first, as Apple lists them: Edit brings the red buttons that take one away. */
+function Marks() {
+  const all = useBookmarks()
+  const [edit, setEdit] = useState(false)
+  const [more, setMore] = useState(false)
+  if (!all.length) return null
+  return (
+    <section className="nh-marks">
+      <div>
+        <h2>{t('Bookmarks')}</h2>
+        <button className="nh-link" aria-pressed={edit} onClick={() => setEdit(!edit)}>
+          {edit ? t('Done') : t('Edit')}
+        </button>
+      </div>
+      <ul className="sq">
+        {(more ? all : all.slice(0, SHOWN)).map((b) => {
+          const [s, a] = b.ayah?.split(':').map(Number) ?? [surahOfPage(b.page)]
+          return (
+            <li key={b.ayah ?? b.page}>
+              {edit && (
+                <button className="nh-cut" onClick={() => toggleBookmark(b.page, b.ayah)} aria-label={`${t('Remove bookmark')}: ${meta(s).nameEn} ${a ?? b.page}`}>
+                  <i />
+                </button>
+              )}
+              <a href={`#/2/mushaf/${b.page}`}>
+                <svg viewBox="0 0 16 22" aria-hidden="true">
+                  <path d="M2.6 0h10.8A2.600 2.600 0 0 1 16 2.600V21a.9.9 0 0 1-1.500.7L8 16.200 1.500 21.700A.9.9 0 0 1 0 21V2.600A2.600 2.600 0 0 1 2.600 0z" />
+                </svg>
+                <span>
+                  <b>{meta(s).nameEn}</b>
+                  <small>{a ? `Ayah ${a} · Page ${b.page}` : `Page ${b.page}`}</small>
+                  {b.note && <small dir="auto">{b.note}</small>}
+                </span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+      {all.length > SHOWN && !more && (
+        <button className="nh-link" onClick={() => setMore(true)}>
+          {t('Show all')}
+        </button>
+      )}
+    </section>
+  )
+}
+
 /** What the reader was practising, and how far their reading in order has come. */
 function Practice() {
   const prac = usePractice()
@@ -346,10 +401,11 @@ export function Home({
         </button>
       </div>
       {by === 'surah' ? (
-        <SlideBox key="surah" items={items} start={friday ? 1 : 0} label={t('Surah')} />
+        <SlideBox key="surah" items={items} start={friday ? 1 : 0} tape={SlideBox.TAPE} label={t('Surah')} />
       ) : (
         <SlideBox key="juz" items={items} start={juzOfPage(clamp(Number(localStorage.getItem(LAST_READ_KEY)) || 1, 1, 604)) - 1} tape={SlideBox.TAPE} label={t('Juz')} />
       )}
+      <Marks />
       {!hidden.has('taraweeh') && (
         <div className="nh-places">
           {CITIES.map((c) => (

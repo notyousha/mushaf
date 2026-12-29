@@ -66,8 +66,8 @@ const JOIN: Record<string, (here: unknown, there: unknown) => unknown> = {
   },
   'v2-bookmarks': (a, b) =>
     latest(
-      [...array(a), ...array(b)].map(object).filter((x) => isPage(x.page) && isTime(x.at)).map((x) => ({ page: x.page as number, note: String(x.note ?? ''), at: x.at as number })),
-      (x) => x.page,
+      [...array(a), ...array(b)].map(object).filter((x) => isPage(x.page) && isTime(x.at)).map((x) => ({ page: x.page as number, note: String(x.note ?? ''), at: x.at as number, ...(/^\d+:\d+$/.test(String(x.ayah)) && { ayah: String(x.ayah) }) })),
+      (x) => ('ayah' in x ? x.ayah : x.page),
     ),
   'v2-exams': (a, b) =>
     latest(

@@ -531,6 +531,9 @@ final class IslandLayer {
             s.addAction(UIAction { [weak self, weak s] _ in s.map { self?.slide(i.id, $0.value.rounded(), "move") } }, for: .valueChanged)
             s.addAction(UIAction { [weak self, weak s] _ in s.map { self?.slide(i.id, $0.value.rounded(), "up") } }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
             return s
+        case "lens":
+            // Clear, so the number under it is read through it.
+            return UIVisualEffectView(effect: UIGlassEffect(style: .clear))
         case "pill":
             let p = PillGlass()
             p.toggle = { [weak self] in self?.press(i.id, 0) }
@@ -545,7 +548,7 @@ final class IslandLayer {
 
     private func fill(_ view: UIView, _ i: Island) {
         view.overrideUserInterfaceStyle = i.dark ? .dark : .light
-        view.isUserInteractionEnabled = i.under != true
+        view.isUserInteractionEnabled = i.under != true && i.kind != "lens"
         if let p = view as? PillGlass {
             p.show(on: i.pieces.first?.on ?? false, busy: i.pieces.first?.busy ?? false, label: i.pieces.first?.label ?? "", ink: Self.colour(i.tint) ?? .label)
             return

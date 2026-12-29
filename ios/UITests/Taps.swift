@@ -202,7 +202,7 @@ final class Taps: XCTestCase {
         if !app.sliders.firstMatch.waitForExistence(timeout: 5) { open("") }
         picture("home")
         let bar = app.sliders.firstMatch
-        say(bar.waitForExistence(timeout: 5), "Apple's slider stands on the surah bar \(bar.exists ? bar.frame : .zero)")
+        say(bar.waitForExistence(timeout: 5), "the surah bar stands \(bar.exists ? bar.frame : .zero)")
         if bar.exists {
             let f = bar.frame
             let o = at(0, 0)
@@ -210,6 +210,9 @@ final class Taps: XCTestCase {
             Thread.sleep(forTimeInterval: 1.5)
             picture("home-surah")
         }
+        app.buttons["Juz"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        picture("home-juz")
         drag(at(0.5, 0.7), at(0.5, 0.25))
         Thread.sleep(forTimeInterval: 1.5)
         picture("home-down")
@@ -220,6 +223,11 @@ final class Taps: XCTestCase {
         drag(at(0.4, 0.62), at(0.4, 0.42))
         Thread.sleep(forTimeInterval: 2)
         picture("years-down")
+        for _ in 0..<3 {
+            at(0.66, 0.66).press(forDuration: 0.02, thenDragTo: at(0.34, 0.46), withVelocity: 1400, thenHoldForDuration: 0)
+            Thread.sleep(forTimeInterval: 1)
+        }
+        picture("years-slanted")
         drag(at(0.95, 0.4), at(0.95, 0.58))
         Thread.sleep(forTimeInterval: 2)
         picture("years-marks")
@@ -228,6 +236,15 @@ final class Taps: XCTestCase {
         picture("years-madinah")
         open("/mushaf/300")
         picture("page")
+        at(0.5, 0.45).press(forDuration: 1.2)
+        Thread.sleep(forTimeInterval: 1)
+        picture("ayah-held")
+        let mark = app.buttons["Bookmark"]
+        say(mark.waitForExistence(timeout: 3), "a held ayah can be marked")
+        if mark.exists { mark.tap() }
+        open("")
+        picture("home-marked")
+        open("/mushaf/300")
         let pill = app.buttons["Start listening"]
         say(pill.waitForExistence(timeout: 5), "the pill is Apple's glass \(pill.frame)")
         if pill.exists {
