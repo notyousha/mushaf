@@ -205,6 +205,16 @@ for (const scheme of ['light', 'dark'])
     say((await page.locator('.nh-marks li').count()) === 2, `marks-${scheme}`, 'one taken away')
   })
 
+for (const scheme of ['light', 'dark'])
+  await run(`verses-${scheme}`, chrome, { scheme, prefs: { ...read, 'v2-reader': JSON.stringify({ view: 'verses', meaning: '' }) } }, async (page, { shot, go }) => {
+    await go('#/2/mushaf/2', 5000)
+    await shot('short')
+    await go('#/2/mushaf/44', 5000)
+    const marks = await page.evaluate(() => [...document.querySelectorAll('.vs-n')].map((e) => [e.textContent, e.querySelector('i').offsetWidth, e.offsetWidth]))
+    say(marks.length > 0 && marks.every(([, a, b]) => a < b * 0.86), `verses-${scheme}`, 'each number stands inside its frame', JSON.stringify(marks.slice(0, 4)))
+    await shot('long')
+  })
+
 await run('small', chrome, { w: 360, h: 640, prefs: read }, async (page, { shot, go }) => {
   await shot('home', { fullPage: true })
   await go('#/2/me')
