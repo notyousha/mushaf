@@ -7,6 +7,10 @@ const all = readList(read('list'))
 const find = searcher(all)
 const hits = (q: string) => all.items.filter(find(q))
 
+// Beside a quotation, and looked at one by one: the speaker's own words that happen to be the ayah's neighbours too (ID/paragraph/word).
+const OWN =
+  '136468/7/88 22945/15/65 23592/24/10 23592/38/21 23592/40/7 23593/22/4 23594/4/15 23596/3/5 23846/24/26 24368/4/118 24435/2/13 24435/22/102'
+
 describe('khutbah', () => {
   it('holds every khutbah of the Presidency, each with something to play', () => {
     expect(all.items.length).toBeGreaterThanOrEqual(3138)
@@ -67,5 +71,31 @@ describe('khutbah', () => {
       }
       expect(last).toBeLessThan(k.secs + 5)
     }
+  })
+  it('leaves no word of an ayah as the speaker\'s own beside its quotation', () => {
+    const own = new Set(OWN.split(' '))
+    const quran = JSON.parse(readFileSync('data/quran-text.json', 'utf8')) as Record<string, string[]>
+    // Bare letters without the long vowels, which the two spellings write differently.
+    const bare = (w: string) => w.replace(/[^\u0621-\u064a\u0671]/g, '').replace(/[ءأآإٱاىيئوؤ\u0640]/g, '').replace(/ة/g, 'ت')
+    const words = (s: number, a: number) => quran[s]?.[a - 1]?.split(' ').filter((w) => /[\u0621-\u064a]/.test(w)) ?? []
+    const beside = (key: string, step: 1 | -1) => {
+      const [s, a, w] = key.split(':').map(Number)
+      const here = words(s, a)
+      return here[w - 1 + step] ?? (step === 1 ? words(s, a + 1)[0] : words(s, a - 1).at(-1)) ?? ''
+    }
+    const left: string[] = []
+    for (const k of all.items.filter((x) => x.en))
+      (read(k.id) as Text).p.forEach((p, n) =>
+        p.w.forEach((w, i) => {
+          if (!w[3]) return
+          for (const step of [1, -1] as const) {
+            const next = p.w[i + step]
+            if (!next || next[3]) continue
+            const said = bare(next[0])
+            if (said.length > 1 && said === bare(beside(w[3], step)) && !own.has(`${k.id}/${n}/${i + step}`)) left.push(`${k.id}/${n}/${i + step} ${next[0]}`)
+          }
+        }),
+      )
+    expect(left.join('\n')).toBe('')
   })
 })
