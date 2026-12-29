@@ -1,23 +1,29 @@
 name: Khutbah start
 
-# What is heard at the front of the sounds whose start is unknown (scripts/khutbah/hear.py); read it in the log.
+# Finds again the start of the sounds on our server named here (scripts/khutbah/start.py); the seconds come back as artifacts.
+# New sounds get theirs from the timer (private repo mauiza-khutbah-timer), so this is only for a change to the finder.
 on:
   push:
     branches: [khutbah-live]
-    paths: ['scripts/khutbah/hear.py', '.github/workflows/khutbah-start.yml']
+    paths: ['scripts/khutbah/start.py', '.github/workflows/khutbah-start.yml']
 
 permissions:
   contents: read
 
 jobs:
-  hear:
+  start:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        what: ['146868-bn 146605-tr', '136445-ur 136444-ur', '136491-ur 136450-ur', '136489-ur 136428-ur', '136441-ur 136479-ur', '137764-ur 136469-ur', '136431-ur 136483-ur']
+        # The unknown ones, then four already known, which must come out the same.
+        what: ['146868-bn 146605-tr', '136445-ur 136444-ur', '136491-ur 136450-ur', '136489-ur 136428-ur', '136441-ur 136479-ur', '137764-ur 136469-ur', '136431-ur 136483-ur', '146605-ur 136434-ur', '136468-ur 146868-en']
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get install -y -q ffmpeg > /dev/null && pip install -q faster-whisper numpy
-      - run: python3 scripts/khutbah/hear.py ${{ matrix.what }}
+      - run: mkdir in && for w in $WHAT; do curl -sf -o "in/$w.mp3" "https://mauiza-khutbah.mushaftarteel.workers.dev/sound/$w.mp3"; done
+        env: { WHAT: '${{ matrix.what }}' }
+      - run: python3 scripts/khutbah/start.py in "sounds-${{ strategy.job-index }}.json"
+      - uses: actions/upload-artifact@v4
+        with: { name: 's-${{ strategy.job-index }}', path: 'sounds-*.json' }

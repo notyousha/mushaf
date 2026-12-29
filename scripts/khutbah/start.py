@@ -14,23 +14,32 @@ import subprocess
 import sys
 from pathlib import Path
 
-PRAISE = re.compile(r'(?<![\u0621-\u064a])(?:ال|ن)حمد|تعریفیں|praise|\bel?hamd|al-?hamd|хвал|louange|প্রশংসা|হামদ|šlov|pujian|puji|alabanza|புகழ்|赞|讚', re.I)
+PRAISE = re.compile(r'(?<![\u0621-\u064a\u0679-\u06d3])(?:(?:ال|ن)حمد|حمد(?![\u0621-\u064a\u0679-\u06d3])|تعریف|تعرف(?= *$))|praise|\bel?hamd|al-?hamd|хвал|louange|প্রশংসা|হামদ|šlov|pujian|puji|alabanza|புகழ்|赞|讚', re.I)
 
 
 def start(words):
     """[start, word] of each word heard; the first that praises, or None."""
-    return next((a for a, w in words if PRAISE.search(w)), None)
+    for i, (a, w) in enumerate(words):
+        if not PRAISE.search(w):
+            continue
+        # Past the usual adhan, praise may be the sermon's own; it is the opening only straight after a long silence.
+        if a > 400 and not any(words[j][0] - words[j - 1][0] > 15 for j in range(max(1, i - 2), i + 1)):
+            continue
+        # A word drawn out over a silence was said at the end of it.
+        return words[i + 1][0] - 1 if i + 1 < len(words) and words[i + 1][0] - a > 8 else a
 
 
 if __name__ == '__main__':
-    assert start([[3, 'الله'], [9, 'أكبر'], [240.5, 'الحمد'], [241, 'لله']]) == 240.5 and start([[1, 'والحمد'], [1503, 'حمده']]) is None
+    assert start([[3, 'الله'], [9, 'أكبر'], [240.5, 'الحمد'], [241, 'لله']]) == 240.5 and start([[1, 'والحمد'], [2, 'محمد'], [1503, 'حمده']]) is None
+    assert start([[7, 'محمد'], [236, 'تعریف']]) == 236 and start([[191, 'حمد']]) == 191  # Urdu, as it is often heard
+    assert start([[688, 'پر'], [691, 'تعریف']]) is None and start([[508, 'الفلاح'], [587, 'إن'], [588, 'الحمد']]) == 588 and start([[123, 'تعریف'], [277, 'رب']]) == 276
     import numpy as np
     from faster_whisper import WhisperModel
 
     model = WhisperModel('large-v3-turbo', device='cpu', compute_type='int8')
     out = {}
     for f in sorted(Path(sys.argv[1]).rglob('*.mp3')):
-        raw = subprocess.run(['ffmpeg', '-v', 'error', '-t', '480', '-i', str(f), '-f', 's16le', '-ac', '1', '-ar', '16000', '-'], check=True, capture_output=True).stdout
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-t', '780', '-i', str(f), '-f', 's16le', '-ac', '1', '-ar', '16000', '-'], check=True, capture_output=True).stdout
         sound = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
         found = []
         for lang in {'ar', f.stem.split('-')[1]}:
