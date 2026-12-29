@@ -101,6 +101,20 @@ for (const scheme of ['light', 'dark'])
     const names = await page.evaluate(() => [...document.querySelectorAll('.sb-juz')].filter((e) => e.scrollWidth > e.closest('.sb-box').clientWidth - 24).map((e) => e.textContent))
     say(!names.length && (await page.locator('.sb-juz').count()) === 30, `home-${scheme}`, 'thirty juz names, each inside its window', names.join())
     await shot('juz')
+    // The ink itself, not its line: the tail of a last letter hung into the name beneath.
+    const deep = await page.evaluate(() => {
+      const c = document.createElement('canvas').getContext('2d')
+      return [...document.querySelectorAll('.sb-juz')].map((e) => {
+        const r = document.createRange()
+        r.selectNodeContents(e)
+        const box = r.getBoundingClientRect()
+        c.font = getComputedStyle(e).font.replace(/\/[^ ]+/, '')
+        const m = c.measureText(e.textContent.trim())
+        const base = box.top + (box.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent
+        return [e.textContent.trim(), Math.round(e.parentElement.querySelector('b').getBoundingClientRect().top - base - m.actualBoundingBoxDescent), Math.round(base - m.actualBoundingBoxAscent - e.closest('.sb-box').getBoundingClientRect().top)]
+      })
+    })
+    say(deep.every(([, under, over]) => under >= 0 && over >= 8), `home-${scheme}`, 'no juz name touches the words beneath or the edge:', Math.min(...deep.map((d) => d[1])), Math.min(...deep.map((d) => d[2])))
     await page.evaluate(() => document.querySelector('.nh-daily').scrollIntoView())
     await wait(1200)
     await shot('daily')

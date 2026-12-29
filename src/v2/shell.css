@@ -2126,16 +2126,19 @@ button.sh-link:disabled {
   gap: 8px;
   margin-top: 12px;
 }
-.pg-ayah-actions button {
+.pg-ayah-actions :is(button, a) {
+  display: grid;
+  place-items: center;
   height: 44px;
   border: 0;
   border-radius: 22px;
   background: var(--paper-ink);
   color: var(--paper);
   font: 600 15px var(--font-ui);
+  text-decoration: none;
   cursor: pointer;
 }
-.pg-ayah-actions button + button {
+.pg-ayah-actions * + :is(button, a) {
   background: color-mix(in srgb, var(--paper) 80%, var(--paper-ink) 12%);
   color: var(--paper-ink);
 }

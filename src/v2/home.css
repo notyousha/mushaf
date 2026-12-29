@@ -301,7 +301,8 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 }
 /* The Quran's own words, so in its own letters. */
 .sb-juz {
-  font: 400 46px/2 var(--font-quran);
+  font: 400 44px/2.7 var(--font-quran);
+  margin-top: -18px;
   white-space: nowrap;
   text-shadow: 0 0 6px #ffffff80, 0 0 26px #ffffff73, 0 0 64px #ffffff52;
 }
