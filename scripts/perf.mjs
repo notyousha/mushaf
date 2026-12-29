@@ -98,14 +98,14 @@ const vitals = (page) => page.evaluate(() => ({ fcp: performance.getEntriesByNam
     )
   const to = (h) => `location.hash=${JSON.stringify(h)}`
   const LEGS = [
-    ['Listen', to('#/2/library/makkah'), '.rg-num, .rg-year'],
+    ['Listen', to('#/2/library/makkah'), '.ya-stage'],
     ['Mushaf page', to('#/2/mushaf/50'), '.pg-page .qf, .pg-page .rp'],
     ['next page', to('#/2/mushaf/51'), '.pg-page .qf, .pg-page .rp'],
     ['Me', to('#/2/me'), '.me, .me-top'],
     ['Settings', to('#/2/settings'), '.st-group'],
     ['an archive year', to('#/2/ramadan/makkah/1440'), '.sh-surah'],
     ['search', to('#/2/search'), '.sh-input'],
-    ['Home', to('#/2'), '.hs-stage'],
+    ['Home', to('#/2'), '.nh-card'],
   ]
   const got = Object.fromEntries(LEGS.map(([n]) => [n, []]))
   for (let i = 0; i < ROUNDS; i++) for (const [n, act, sel] of LEGS) got[n].push(await step(act, sel))

@@ -1086,7 +1086,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const drawWords = useCallback((n: number, now: string | null, ayah: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} ayahNow={ayah} />, [reader.verseSize, ink, bg, dim, script])
   /** The page can be browsed: held for an ayah's menu. While the reader recites, their fingers do not interrupt. */
   const free = mode === 'read' || (mode === 'recite' && !listening)
-  const quietNote = asked && mode !== 'read' && voice.phase === 'idle' && voice.stored === false ? t('Recite follows your voice. It needs a 48 MB download, once. Tap Recite to start it. Your voice stays on this device.') : ''
+  const quietNote = asked && mode !== 'read' && voice.phase === 'idle' && voice.stored === false ? t('Recite follows your voice. It needs a 48 MB download, once. Tap the microphone to start it. Your voice stays on this device.') : ''
   // Mistakes are counted only from memory; with the words in view they are marked on the page and nothing more.
   const note =
     voice.phase === 'loading' && mode !== 'read'
@@ -1519,9 +1519,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
             </RdGlass>
           )
         )}
-        {listening ? (
-          <ListenPill on onToggle={recite} flowRef={(el) => (voice.levelEl.current = el)} />
-        ) : (
+        {!listening && (
           <>
             <RdGlass round>
               <a href="#/2" aria-label={t('Home')}>
@@ -1562,19 +1560,27 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
               <button className={panel === 'open' ? 'on' : ''} aria-label={t('Reading settings')} aria-expanded={panel === 'open'} onClick={() => (setPicker((p) => (p === 'open' ? 'closing' : p)), setPanel((p) => (p === 'open' ? 'closing' : 'open')))}>
                 {Icon.sliders}
               </button>
-              <button className={`rd-recite${voice.phase === 'loading' && mode !== 'read' ? ' busy' : ''}`} onClick={recite} disabled={voice.phase === 'loading' && !voice.stored && mode !== 'read'}>
-                {Icon.mic} {t('Recite')}
-              </button>
             </RdGlass>
-            {/* Whenever something plays, in Recite too: it is what the now-playing bar turns into (ios/, IslandLayer). */}
-            {player.now && (
-              <RdGlass round>
-                <button data-play="" onClick={player.toggle} aria-label={player.playing ? t('Pause') : t('Play')}>
-                  {player.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
-                </button>
-              </RdGlass>
-            )}
           </>
+        )}
+        {/* One pill, listening or not: its button slides across, and it glides to the middle as the others go. */}
+        <ListenPill
+          key="pill"
+          className={listening ? '' : 'rd-recite'}
+          on={listening}
+          busy={voice.phase === 'loading' && mode !== 'read'}
+          onToggle={() => {
+            if (voice.phase !== 'loading' || voice.stored || mode === 'read') recite()
+          }}
+          flowRef={(el) => (voice.levelEl.current = el)}
+        />
+        {/* Whenever something plays, in Recite too: it is what the now-playing bar turns into (ios/, IslandLayer). */}
+        {!listening && player.now && (
+          <RdGlass round>
+            <button data-play="" onClick={player.toggle} aria-label={player.playing ? t('Pause') : t('Play')}>
+              {player.playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
+            </button>
+          </RdGlass>
         )}
       </footer>
       {summary && mode !== 'read' && (

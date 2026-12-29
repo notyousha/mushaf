@@ -75,7 +75,7 @@ private struct Tabs: UIViewControllerRepresentable {
         let tabs = UITabBarController()
         tabs.viewControllers = AppTab.allCases.map { WebHolder(web: model.webView, tab: $0) }
         tabs.delegate = context.coordinator
-        tabs.tabBar.tintColor = .mauizaGold
+        tabs.tabBar.tintColor = .label
         tabs.tabBarMinimizeBehavior = .never
         tabs.isTabBarHidden = true
         // On an iPad the bar stands at the foot as on a phone, where the recitation and the reader's bar grow out of it.
@@ -351,7 +351,7 @@ private final class WebHolder: UIViewController {
         self.web = web
         place = tab
         super.init(nibName: nil, bundle: nil)
-        tabBarItem = UITabBarItem(title: tab.title(false), image: UIImage(systemName: tab.symbol), selectedImage: UIImage(systemName: tab.symbol + ".fill"))
+        tabBarItem = UITabBarItem(title: tab.title(false), image: AppTab.icons[tab]?.plain, selectedImage: AppTab.icons[tab]?.open)
         setContentScrollView(web.scrollView)
     }
 

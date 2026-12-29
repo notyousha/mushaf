@@ -1,0 +1,699 @@
+/* Home and Me (the owner's prototype, 28 December): one page of plain black or white, a card of glass, a coloured window. */
+.nh {
+  --nh-bg: #f2f2f3;
+  --nh-ink: #000;
+  --nh-mut: #66666b;
+  --nh-far-ink: #8e8e93;
+  --nh-knob: #fff;
+  --nh-sheet: #fff;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 16px) 24px 32px;
+  color: var(--nh-ink);
+  font-family: -apple-system, 'SF Pro Display', Inter, var(--font-ui), sans-serif;
+}
+:root[data-v2-theme='dark'] .nh {
+  --nh-bg: #000;
+  --nh-ink: #fff;
+  --nh-mut: #98989f;
+  --nh-far-ink: #6c6c72;
+  --nh-knob: #55555b;
+  --nh-sheet: #1c1c1e;
+}
+html:has(.nh),
+.v2.shell:has(.nh) {
+  background: #f2f2f3;
+}
+html[data-v2-theme='dark']:has(.nh),
+html[data-v2-theme='dark'] .v2.shell:has(.nh) {
+  background: #000;
+}
+.nh :is(button, a) {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.nh :is(button, a, input):focus-visible {
+  outline: 2px solid #6ea2ff;
+  outline-offset: 3px;
+}
+/* The evening light behind the top; it goes as the page scrolls. */
+.nh-tint {
+  --a: #a9c4ff;
+  --b: #d9c8f7;
+  position: fixed;
+  inset: 0 0 auto;
+  height: 62vh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: calc(1 - var(--nh-far, 0));
+  background:
+    radial-gradient(90% 62% at 88% 0, color-mix(in srgb, var(--b) 72%, transparent), transparent),
+    radial-gradient(150% 100% at 18% 0, var(--a), color-mix(in srgb, var(--a) 62%, transparent) 32%, color-mix(in srgb, var(--a) 22%, transparent) 66%, transparent);
+}
+:root[data-v2-theme='dark'] .nh-tint {
+  --a: #21419a;
+  --b: #564a80;
+}
+
+/* What fades the page out under the tab bar is this screen's ground, not the paper of the others. */
+.shell.docked:has(.nh)::after {
+  --bg: #f2f2f3;
+}
+:root[data-v2-theme='dark'] .shell.docked:has(.nh)::after {
+  --bg: #000;
+}
+
+/* Continue */
+.nh-card {
+  --pane: #ffffff80;
+  --hi: #fff;
+  --lo: #ffffffb0;
+  --tx: #1b1a1a;
+  --sub: #1b1a1ab3;
+  --track: #1b1a1a1a;
+  --gold: linear-gradient(#dcb65c, #b98f35);
+  position: relative;
+  height: 208px;
+  border-radius: 40px;
+  overflow: hidden;
+  color: var(--tx);
+  background:
+    radial-gradient(70% 90% at 0 0, color-mix(in srgb, var(--hi) 30%, transparent), transparent 62%),
+    linear-gradient(#ffffff14, #ffffff05 45%, #ffffff0d),
+    var(--pane);
+  transform-origin: 50% 100%;
+}
+:root[data-v2-theme='dark'] .nh-card {
+  --pane: #1a243899;
+  --hi: #7db4ff;
+  --lo: #ffffff38;
+  --tx: #fbf7ee;
+  --sub: #ffffffb8;
+  --track: #ffffff1c;
+  --gold: linear-gradient(#f3d88c, #d3b063);
+}
+.nh-card::after,
+.nh-places a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  padding: 1.25px;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.nh-card::after {
+  background: conic-gradient(from calc(-62deg + var(--lean, 0deg)) at 50% 50%, var(--hi), var(--lo) 16%, #ffffff14 34%, var(--lo) 52%, #ffffff14 72%, var(--lo) 88%, var(--hi));
+}
+.nh-open {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.nh-card:has(.nh-open:focus-visible) {
+  outline: 2px solid #6ea2ff;
+  outline-offset: 3px;
+}
+.nh-ayah {
+  position: absolute;
+  inset: 20px 20px auto;
+  display: flex;
+  height: 80px;
+  overflow: hidden;
+  font-size: 27px;
+  line-height: 80px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.nh-ayah > span {
+  flex: none;
+}
+.nh-foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 96px;
+  padding: 20px 20px 0 24px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.nh-foot > div {
+  flex: 1;
+  min-width: 0;
+}
+.nh-foot b,
+.nh-foot small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nh-foot b {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.nh-foot small {
+  margin-top: 1px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--sub);
+}
+.nh-done {
+  position: absolute;
+  inset: 0 24px auto;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+.nh-done::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--read);
+  min-width: 5px;
+  border-radius: 3px;
+  background: var(--gold);
+}
+.nh-mark {
+  flex: none;
+  width: 15px;
+  height: 21px;
+  fill: #bf963c;
+}
+:root[data-v2-theme='dark'] .nh-mark {
+  fill: #e6c679;
+}
+.nh-go {
+  flex: none;
+  height: 44px;
+  border-radius: 22px;
+  color: var(--tx);
+  pointer-events: auto;
+}
+.nh-go a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 0 15px 0 17px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.nh-go svg,
+.nh-places svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nh-go svg {
+  width: 16px;
+  height: 13px;
+}
+[dir='rtl'] :is(.nh-go, .nh-places) svg {
+  transform: scaleX(-1);
+}
+@media (max-width: 379px) {
+  .nh-go svg {
+    display: none;
+  }
+}
+
+/* Two words to choose between */
+.nh-words {
+  display: flex;
+  gap: 18px;
+  margin: 12px 4px 2px;
+}
+.nh-words button {
+  height: 44px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: var(--nh-far-ink);
+  transition: color 250ms;
+}
+.nh-words.small {
+  margin: 2px 4px 6px;
+}
+.nh-words.small button {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.nh-words [aria-pressed='true'] {
+  color: var(--nh-ink);
+}
+
+/* The window and its bar (SlideBox.tsx) */
+.sb-box {
+  position: relative;
+  height: 220px;
+  border-radius: 40px;
+  overflow: hidden;
+  color: #fff;
+  background: var(--c);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sb-in {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.sb-it {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  will-change: transform;
+}
+.sb-ar {
+  font: 600 50px/1.4 Cairo, var(--font-ar, sans-serif);
+  text-shadow: 0 0 6px #ffffffb3, 0 0 22px #ffffff8c, 0 0 56px #ffffff66;
+}
+.sb-big {
+  font-size: 88px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 6px #ffffff80, 0 0 26px #ffffff73, 0 0 64px #ffffff52;
+}
+.sb-it b {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.sb-it small {
+  margin-top: 3px;
+  font-size: 15px;
+  color: #ffffffd0;
+}
+.sb-rail {
+  position: relative;
+  height: 52px;
+  margin-top: 12px;
+  border-radius: 19px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--nh-ink) 8%, transparent);
+  /* What Apple's slider is filled with (native/glass.ts). */
+  accent-color: #2f4f78;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sb-rail > i {
+  position: absolute;
+  top: 23px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--nh-ink) 26%, transparent);
+}
+.sb-rail u {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  border-radius: 15px;
+}
+.sb-rail u.mid {
+  left: 50%;
+}
+.sb-rail s {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 48px;
+  margin-left: -24px;
+  line-height: 52px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sb-rail input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+/* The tape is dragged itself: its slider is there for the keyboard and a screen reader. */
+.sb-rail:not([data-steps]) {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.sb-rail:not([data-steps]) input {
+  pointer-events: none;
+}
+.sb-rail:has(input:focus-visible) {
+  outline: 2px solid #6ea2ff;
+  outline-offset: 2px;
+}
+
+/* Makkah and Madinah */
+.nh-places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  height: 168px;
+  margin-top: 14px;
+}
+.nh-places a {
+  --hi: #6fa8ff;
+  --end: #8f7fd0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 40px;
+  color: #fff;
+  background:
+    radial-gradient(60% 42% at 8% 0, color-mix(in srgb, var(--hi) 17%, transparent), transparent),
+    radial-gradient(60% 42% at 94% 0, color-mix(in srgb, var(--end) 17%, transparent), transparent),
+    linear-gradient(#1d1f27, #14151a);
+  transition: scale 250ms;
+}
+.nh-places [data-city='md'] {
+  --hi: #8c9df2;
+  --end: #d583ac;
+}
+.nh-places a::before {
+  z-index: 2;
+  opacity: 0.75;
+  background:
+    linear-gradient(transparent, #24262f) top / 100% 45% no-repeat,
+    linear-gradient(100deg, var(--hi), #ffffff40 45%, var(--end)) top / 100% 45% no-repeat,
+    #ffffff1f;
+}
+.nh-places a:active,
+.nh-live:active {
+  scale: 0.97;
+}
+.nh-places img {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 82%;
+  height: 78%;
+  object-fit: contain;
+  object-position: 100% 100%;
+  opacity: 0.9;
+}
+.nh-places b {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 18px;
+  top: 14px;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+}
+.nh-places svg {
+  position: absolute;
+  inset-inline-start: 18px;
+  bottom: 17px;
+  width: 15px;
+  height: 12px;
+  stroke: #eecb7c;
+}
+
+/* Daily prayers */
+.nh-daily {
+  margin-top: 30px;
+  scroll-margin-top: calc(env(safe-area-inset-top) + 16px);
+}
+.nh-daily h2 {
+  margin: 0 4px;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.nh-mosques {
+  display: flex;
+  gap: 12px;
+  margin: 0 -24px;
+  padding: 0 24px;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 24px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.nh-mosques::-webkit-scrollbar {
+  display: none;
+}
+.nh-mosque {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+[dir='rtl'] .nh-mosque {
+  direction: rtl;
+}
+.nh-live {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  height: 196px;
+  border-radius: 40px;
+  overflow: hidden;
+  color: #fff;
+  background: #0b0b0c;
+  transition: scale 250ms;
+}
+.nh .nh-live {
+  background: #0b0b0c;
+  color: #fff;
+}
+.nh-live img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nh-live::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+  z-index: -1;
+  background: linear-gradient(transparent, #000b);
+}
+.nh-live :is(em, b, small) {
+  position: absolute;
+  inset-inline-start: 24px;
+}
+.nh-live em {
+  top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 600;
+  text-shadow: 0 1px 6px #0009;
+}
+.nh-live em::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff453a;
+  animation: nh-blink 2s ease-in-out infinite;
+}
+@keyframes nh-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.nh-live b {
+  bottom: 38px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+}
+.nh-live small {
+  bottom: 19px;
+  font-size: 14px;
+  line-height: 19px;
+  color: #ffffffd0;
+}
+.nh-daily h3 {
+  margin: 22px 4px 10px;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.nh-list {
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  border-radius: 36px;
+  overflow: hidden;
+  background: var(--nh-sheet);
+}
+.nh-list button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 0 24px 0 18px;
+  box-sizing: border-box;
+  text-align: start;
+}
+.nh-list button:active {
+  background: color-mix(in srgb, var(--nh-ink) 8%, transparent);
+}
+.nh-list button > :is(img, i) {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  background: color-mix(in srgb, var(--nh-ink) 12%, transparent);
+}
+.nh-list button > span {
+  flex: 1;
+  min-width: 0;
+}
+.nh-list :is(b, small) {
+  display: block;
+}
+.nh-list b {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.nh-list small {
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--nh-mut);
+}
+.nh-list svg {
+  flex: none;
+  color: var(--nh-mut);
+}
+.nh-list .hr-video {
+  margin: 4px 14px 10px;
+}
+.nh-daily p {
+  margin: 14px 4px 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--nh-mut);
+}
+.nh .nh-link {
+  display: inline-block;
+  min-height: 44px;
+  margin-inline-end: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 44px;
+  color: var(--nh-ink);
+}
+
+/* Plain rows of large words: Home's practice, and Me */
+.nh-practice {
+  margin-top: 26px;
+}
+.nh .nh-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 54px;
+  text-align: start;
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.nh .nh-duas {
+  width: auto;
+  margin: 0 4px;
+}
+.nh .nh-khutbah {
+  width: auto;
+  margin: 20px 4px 0;
+}
+.nh-row > span {
+  flex: none;
+  max-width: 55%;
+  text-align: end;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--nh-mut);
+}
+.nh-row:active {
+  opacity: 0.6;
+}
+@supports (corner-shape: superellipse(1.5)) {
+  .sq {
+    corner-shape: superellipse(1.44);
+  }
+  .sq:is(.nh-card, .sb-box, .nh-live),
+  .nh-places .sq {
+    border-radius: 52px;
+  }
+  .sb-rail.sq {
+    border-radius: 24px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nh-card {
+    --pane: #eef2fb;
+  }
+  :root[data-v2-theme='dark'] .nh-card {
+    --pane: #202a3c;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nh-live em::before {
+    animation: none;
+  }
+}

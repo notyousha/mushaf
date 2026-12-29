@@ -6,10 +6,10 @@ import { isNativeShell, send } from './shell'
  * sliders, where they stand and what is on them, and the shell draws each in Liquid Glass at that spot (ios/, Islands).
  * A press comes back as a click on the web control, which stays in place, unseen, so nothing else about it changes.
  */
-export type Piece = { icon?: string; title?: string; sub?: string; end?: string; label: string; on: boolean; off: boolean; hold?: boolean; x: number; w: number }
+export type Piece = { icon?: string; title?: string; sub?: string; end?: string; label: string; on: boolean; off: boolean; hold?: boolean; busy?: boolean; after?: boolean; x: number; w: number }
 export type Island = {
   id: number
-  kind: 'bar' | 'segment' | 'slider'
+  kind: 'bar' | 'segment' | 'slider' | 'pill'
   /** CSS pixels: from the window's corner when `fixed`, else from the document's, so it scrolls with the page. */
   x: number
   y: number
@@ -28,13 +28,15 @@ export type Island = {
   swap?: boolean
   value?: number
   max?: number
-  /** A slider's own colour, red, green and blue to 255; without one it is the app's gold. */
+  /** The colour of a slider, or of the voice in the recording pill: red, green and blue to 255. A slider without one is the app's gold. */
   tint?: number[]
 }
 
 /** The bars and groups drawn by the shell. The tab bar and the mini player are its own already. */
-const HOSTS = '.rd-g, .pl-bar, .h-actions, .me-top, [data-glass-host]:not(.sh-dock), .gr, .pl-scrub'
+const HOSTS = '.rd-g, .pl-bar, .h-actions, .me-top, [data-glass-host]:not(.sh-dock), .gr, .pl-scrub, .nh-go, .listen-pill, .sb-rail[data-steps]'
 const PRESS = 'button, a[href]'
+/** The controls on a bar; the recording pill is its own. */
+const controls = (el: Element) => (el.matches(PRESS) ? [el as HTMLElement] : [...el.querySelectorAll<HTMLElement>(PRESS)])
 
 const ids = new WeakMap<Element, number>()
 const known = new Map<number, Element>()
@@ -50,7 +52,9 @@ const idOf = (el: Element) => {
 const icons = new Map<string, string>()
 function iconOf(svg: SVGElement): string {
   // Not getBoundingClientRect: a card that is opening scales its icons, and each size would be a new drawing.
-  const { width, height } = getComputedStyle(svg)
+  const { width, height, transform } = getComputedStyle(svg)
+  // An arrow turned round for Arabic is turned in the drawing too: its style is not sent with it.
+  const turned = transform.startsWith('matrix(-')
   const w = parseFloat(width) || 24
   const h = parseFloat(height) || 24
   const copy = svg.cloneNode(true) as SVGElement
@@ -60,15 +64,18 @@ function iconOf(svg: SVGElement): string {
   let text = copy.outerHTML.replace(/currentColor/g, '#000').replace(/var\(--[^)]*\)/g, 'transparent')
   // An id made anew each time its button is put up made a new drawing of it: the moon came a third of a second after its bar.
   copy.querySelectorAll('[id]').forEach((x, n) => (text = text.replaceAll(x.id, `d${n}`)))
-  let key = icons.get(text)
+  const drawing = turned ? `${text}turned` : text
+  let key = icons.get(drawing)
   if (key) return key
-  icons.set(text, (key = `i${icons.size}`))
+  icons.set(drawing, (key = `i${icons.size}`))
   const img = new Image()
   img.onload = () => {
     const c = document.createElement('canvas')
     c.width = w * 3
     c.height = h * 3
-    c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height)
+    const g = c.getContext('2d')
+    if (turned) g?.setTransform(-1, 0, 0, 1, c.width, 0)
+    g?.drawImage(img, 0, 0, c.width, c.height)
     send('icon', { key, w, h, png: c.toDataURL('image/png').split(',')[1] })
   }
   img.src = `data:image/svg+xml,${encodeURIComponent(text)}`
@@ -83,7 +90,10 @@ export function pieceOf(el: HTMLElement, left = 0): Piece {
   const plain = title ? '' : words(el)
   return {
     icon: svg?.getBoundingClientRect().width ? iconOf(svg) : undefined,
+    // The arrow that follows its word (Continue).
+    after: (!!svg && !!plain && el.lastChild === svg) || undefined,
     hold: 'hold' in el.dataset || undefined,
+    busy: el.getAttribute('aria-busy') === 'true' || undefined,
     title: title && !title.closest('.roll') ? words(title) : plain || undefined,
     sub: words(el.querySelector('small')) || undefined,
     end: n || undefined,
@@ -138,7 +148,7 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   const [sx, sy] = !fixed && el.closest('.rd') ? [scrollX, scrollY] : [0, 0]
   if (el.closest('.rd')) fixed = true
   const range = el.querySelector<HTMLInputElement>('input[type=range]')
-  const pieces = range ? [] : [...el.querySelectorAll<HTMLElement>(PRESS)].map((x) => pieceOf(x, b.left))
+  const pieces = range ? [] : controls(el).map((x) => pieceOf(x, b.left))
   // Glass with only words in it (a passing notice), or a field to type in, stays with the web.
   if (!range && (!pieces.length || el.querySelector('input, textarea'))) return null
   if (away) return 'away'
@@ -167,6 +177,8 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   }
   const tint = cs.accentColor?.match(/[\d.]+/g)?.slice(0, 3).map(Number)
   if (range) return { ...spot, kind: 'slider', value: Number(range.value), max: Number(range.max), tint }
+  const voice = el.matches('.listen-pill') && el.querySelector('canvas')
+  if (voice) return { ...spot, kind: 'pill', pieces: [{ ...pieces[0], icon: undefined }], tint: (getComputedStyle(voice).color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number) }
   return { ...spot, kind: el.matches('[data-glass-host]') ? 'segment' : 'bar' }
 }
 
@@ -260,13 +272,14 @@ export const glassOff = () => {
 const answer = {
   press(id: number, i: number) {
     const el = known.get(id)
-    el?.querySelectorAll<HTMLElement>(PRESS)[i]?.click()
+    if (el) controls(el)[i]?.click()
   },
   hold(id: number, i: number, down: boolean) {
-    const el = known.get(id)?.querySelectorAll<HTMLElement>(PRESS)[i]
+    const bar = known.get(id)
+    const el = bar && controls(bar)[i]
     el?.dispatchEvent(new PointerEvent(down ? 'pointerdown' : 'pointerup', { bubbles: true }))
   },
-  /** The tab bar's and the now-playing bar's own buttons: 'tabs', 'toggle', 'next'. */
+  /** The tab bar's and the now-playing bar's own buttons: 'tab', 'tabs', 'toggle', 'next'. */
   tell: (what: string) => dispatchEvent(new CustomEvent(`native-${what}`)),
   slide(id: number, value: number, phase: 'down' | 'move' | 'up') {
     const input = known.get(id)?.querySelector<HTMLInputElement>('input[type=range]')
@@ -308,7 +321,7 @@ export function installNativeGlass() {
     // Our own mark, and the scene's and the clock's ticking styles, are not news.
     // Nor is the word being recited: a page of the Mushaf holds no bars.
     if (list.some((m) => m.attributeName !== 'data-native' && !(m.target instanceof Element ? m.target : m.target.parentElement)?.closest('.pg-page'))) soon()
-  }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-checked', 'aria-pressed', 'aria-expanded', 'disabled', 'open', 'data-v2-theme', 'data-nav', 'data-pulling', 'hidden'] })
+  }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-checked', 'aria-pressed', 'aria-expanded', 'aria-busy', 'disabled', 'open', 'data-v2-theme', 'data-nav', 'data-pulling', 'hidden'] })
   addEventListener('scrollend', soon)
   addEventListener('scroll', () => (due ||= window.setTimeout(run, 120)), { passive: true })
   addEventListener('resize', soon)

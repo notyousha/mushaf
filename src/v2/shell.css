@@ -4337,7 +4337,7 @@ html.is-native[data-v2-theme='dark'] .v2 :is(.hr-toggle, .tm-seg, .hp-days)[data
  * Arabic turns the whole layout round (words.ts sets html[dir]). What runs with time or is a page of the Mushaf keeps
  * its own way: Apple leaves playback controls and scrubbers as they are too.
  */
-html[dir='rtl'] :is(.pl-scrub, .pl-times, .pl-controls, .gr-row, .rg-ends, .rg-num, .roll, .hs-secs, .rd-print:not([dir])) {
+html[dir='rtl'] :is(.pl-scrub, .pl-times, .pl-controls, .gr-row, .roll, .hs-secs, .rd-print:not([dir])) {
   direction: ltr;
 }
 /* The name once: in Arabic the line itself is what this one repeats. */
@@ -4373,9 +4373,6 @@ html[dir='rtl'] .rd-switch[data-on]::after {
 /* A glow or a rail wider than the screen is cut, never a page that scrolls sideways. */
 .v2.shell {
   overflow-x: clip;
-}
-html[dir='rtl'] .rg-num {
-  justify-content: flex-end;
 }
 
 /* What scrolls up fades out under the phone's clock instead of colliding with it. Nothing at rest, nor where there is no clock. */

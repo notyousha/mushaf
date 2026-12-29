@@ -14,15 +14,14 @@ import { warmPage } from './qf'
 import { surahPage } from '../mushaf/divisions'
 import { PlayerEngine } from '../player/engine'
 import { setNavAvailability, updateMetadata } from '../player/mediaSession'
-import { Dock, type DockTab } from './Dock'
+import { TabBar, TabIcon, type Tab } from './TabBar'
 import { Glass, GlassProvider } from './glass'
 import { ReciterPage, SurahPage } from './screens/Browse'
 import { installTaste } from './taste'
 import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, notePlayed, type LibTab } from './screens/Find'
 import { buildPeople } from './people'
 import { Exam } from './screens/Exam'
-import { Avatar, MePage } from './screens/Me'
-import { useMyName } from './me'
+import { MePage } from './screens/Me'
 import { Mistakes } from './screens/Mistakes'
 import { SettingsPage } from './screens/SettingsPage'
 import { addNames, t, useLang } from './words'
@@ -30,7 +29,7 @@ import { downloading, restoreDownloads } from './downloads'
 import { useKeepReading } from './offline'
 import { useKeepPrint } from './keepPrint'
 import './accent'
-import { Back, FitAr, ICONS, SearchIcon, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
+import { Back, FitAr, SearchIcon, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { trouble } from './trouble'
 import { mic } from './useRecitation'
 import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from './playTime'
@@ -38,7 +37,7 @@ import { surahArtwork } from './nowPlayingArt'
 import { installFeel, installTaps } from './feel'
 import { useTight } from './tight'
 import { glassNow, glassOff, glassWhenDrawn, installNativeGlass, titleOff } from '../native/glass'
-import { applyNativeInsets, isNativeShell, publishChrome, publishNowPlaying, publishTab, publishTight } from '../native/shell'
+import { applyNativeInsets, haptic, isNativeShell, publishChrome, publishNowPlaying, publishTab, publishTight } from '../native/shell'
 import { Home } from './screens/Home'
 import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
@@ -707,13 +706,12 @@ function ShellInner() {
 
   // Home in the middle (redesign brief, Round 1). Hifz is a mode of Recite, reached from its header.
   const lang = useLang()
-  const myName = useMyName()
-  const tabs: (DockTab & { id: string })[] = [
-    { label: t('Home'), id: 'home', href: '#/2', d: ICONS.Home },
-    { label: t('Mushaf'), id: 'mushaf', href: `#/2/mushaf/${lastPage}`, d: ICONS.Mushaf },
-    { label: t('Listen'), id: 'listen', href: '#/2/library', d: ICONS.Listen },
-    { label: t('Recite'), id: 'recite', href: reciteHref(lastPage), d: ICONS.Recite },
-    { label: t('Me'), id: 'me', href: '#/2/me', d: '', face: <Avatar name={myName} /> },
+  const tabs: Tab[] = [
+    { label: t('Home'), id: 'home', href: '#/2' },
+    { label: t('Mushaf'), id: 'mushaf', href: `#/2/mushaf/${lastPage}` },
+    { label: t('Listen'), id: 'listen', href: '#/2/library' },
+    { label: t('Recite'), id: 'recite', href: reciteHref(lastPage) },
+    { label: t('Me'), id: 'me', href: '#/2/me' },
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
   const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge' || route.name === 'fath' || route.name === 'ayah' || route.name === 'who' || route.name === 'khutbah')
@@ -769,17 +767,19 @@ function ShellInner() {
   const [tight, setTight] = useTight(!!now && docked && !native, location.hash)
   useEffect(() => publishTight(tight), [tight])
   useEffect(installNativeGlass, [])
-  const forShell = useRef({ tabs: () => {}, toggle: () => {}, next: () => {} })
+  const forShell = useRef({ tab: () => {}, tabs: () => {}, toggle: () => {}, next: () => {} })
   forShell.current = {
-    tabs: () => setTight(false),
-    toggle: player.toggle,
+    tab: () => haptic('selection'),
+    tabs: () => (haptic('selection'), setTight(false)),
+    toggle: () => (haptic('selection'), player.toggle()),
     next: () => {
+      haptic('selection')
       if (now && player.near.next) void play(now.reciter, player.near.next.surah)
     },
   }
   useEffect(() => {
     if (!isNativeShell()) return
-    const names = ['tabs', 'toggle', 'next'] as const
+    const names = ['tab', 'tabs', 'toggle', 'next'] as const
     const on = names.map((n) => [`native-${n}`, () => forShell.current[n]()] as const)
     for (const [n, f] of on) addEventListener(n, f)
     return () => on.forEach(([n, f]) => removeEventListener(n, f))
@@ -802,7 +802,7 @@ function ShellInner() {
           <HomeM reciters={reciters} byId={byId} people={people} resume={resume} onResume={onResume} player={player} open={route.open} />
         )}
         {route.name === 'library' && <Library key={route.surah + (route.place ?? '')} reciters={reciters} surah={route.surah} place={route.place} player={player} />}
-        {route.name === 'hub' && <LibraryHubM tab={route.tab} imam={route.imam} people={people} byId={byId} />}
+        {route.name === 'hub' && <LibraryHubM tab={route.tab} imam={route.imam} people={people} byId={byId} player={player} />}
         {route.name === 'ramadan' && (
           <RamadanPage key={`${route.place}-${route.year}`} place={route.place} year={route.year} imam={route.imam} focus={route.s} people={people} byId={byId} player={player} />
         )}
@@ -878,11 +878,7 @@ function ShellInner() {
         <>
           <Glass radius={999} className="sh-round sh-round-tab">
             <button className="press" onClick={() => setTight(false)} aria-label="Show the tabs">
-              {tabs[active].face ?? (
-                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d={tabs[active].d} />
-                </svg>
-              )}
+              <TabIcon id={tabs[active].id} />
             </button>
           </Glass>
           <Glass radius={999} className="sh-round sh-round-find">
@@ -894,7 +890,7 @@ function ShellInner() {
       )}
 
       {/* Kept mounted so the lens can glide to the tab just tapped while the bar slides away, and back again. A native wrapper draws its own glass dock instead. */}
-      {!native && <Dock tabs={tabs} active={active} className={`sh-dock${barred ? '' : ' away'}`} />}
+      {!native && <TabBar tabs={tabs} active={active} away={!barred} />}
     </div>
   )
 }

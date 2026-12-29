@@ -82,46 +82,6 @@ const spread = (page) =>
     return JSON.stringify({ title: document.querySelector('.rd-where')?.textContent, pages: q })
   })
 
-// Nothing just appears (the owner's recordings, 24 and 25 December): each panel under Makkah and Madinah is first seen on
-// its way in, and the bars come while the opening lifts, not after it.
-await open('safari-arrive', 393, 852, 'dark', {}, async (page, go, shot) => {
-  for (const [i, name] of [[1, 'Makkah'], [2, 'Madinah'], [1, 'Makkah again']]) {
-    await page.evaluate(() => {
-      scrollTo(0, 0)
-      const seen = (window.seen = new Map())
-      const run = (window.run = {})
-      const first = new Set()
-      let was = performance.now()
-      const look = () => {
-        if (window.run !== run) return
-        // A frame longer than the slide itself (620 ms) would hide it: said beside whatever was just there.
-        const gap = Math.round(performance.now() - was)
-        was += gap
-        for (const e of document.querySelectorAll('.hs-bento > *, .hs-h2, .hr-h2, .hs-arches > li, .hr-shelf > li, .hr-card')) {
-          const b = e.getBoundingClientRect()
-          // Judged a frame after it is first in view: the app begins its move between this look and the painting.
-          if (first.has(e) && !seen.has(e)) seen.set(e, [e.getAnimations().length ? 0 : +getComputedStyle(e).opacity, `${e.className || e.tagName} (frame ${gap} ms)`])
-          if (first.has(e) || b.bottom < 8 || b.top > innerHeight - 8 || b.right < 8 || b.left > innerWidth - 8 || !b.height) continue
-          first.add(e)
-        }
-        requestAnimationFrame(look)
-      }
-      window.look = look
-    })
-    await page.locator('.hs-toggle button').nth(i).click()
-    await page.evaluate(() => look())
-    await wait(250)
-    await shot(`${name}-coming`)
-    await wait(1500)
-    for (let k = 0; k < 9; k++) (await page.evaluate(() => scrollBy({ top: 300, behavior: 'smooth' })), await wait(450))
-    await shot(`${name}-below`)
-    const all = await page.evaluate(() => [...window.seen.values()])
-    const popped = all.filter(([o]) => o > 0.9).map(([, n]) => n)
-    const ok = all.length > 5 && !popped.length
-    console.log('LOOK safari-arrive', ok ? 'ok' : 'FAIL', name, all.length, 'panels seen,', popped.length, 'just there', popped.slice(0, 6).join(' | '))
-    if (!ok) process.exitCode = 1
-  }
-})
 await open('safari-opening', 393, 852, 'dark', {}, async (page, go, shot) => {
   await page.addInitScript(() => {
     Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })
@@ -247,110 +207,6 @@ await open('haptic', 393, 852, 'light', {}, async (page, go, shot) => {
   }))
 })
 
-// Home on the mark: what each part turns into, the way to Makkah and back, and a press that opens the page it names.
-for (const [who, w, h, scheme] of [['mark-dark', 393, 852, 'dark'], ['mark-light', 393, 852, 'light'], ['mark-small', 360, 640, 'dark'], ['mark-wide', 1366, 768, 'dark']])
-  await open(who, w, h, scheme, {}, async (page, go, shot) => {
-    const door = (d) => page.locator(`.hs-door[data-door=${d}]`)
-    await door('rd').waitFor()
-    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
-      await shot('open' + n)
-      await wait(350)
-    }
-    await wait(7000)
-    await shot('0')
-    console.log('LOOK', who, JSON.stringify(await page.evaluate(() => {
-      const r = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && [b.left, b.top, b.right, b.bottom].map(Math.round) }
-      return { wide: document.documentElement.scrollWidth - innerWidth, pick: r('.hs-toggle'), map: r('.hs-door[data-door=mp]'), recite: r('.hs-door[data-door=rc]'), go: r('.hs-go'), dock: r('.dock, nav[class*=dock]') }
-    })))
-    await page.click('.hs-toggle > button:nth-of-type(2)')
-    for (const n of [1, 2, 3, 4, 5]) {
-      await wait(250)
-      await shot('way' + n)
-    }
-    await wait(6000)
-    // What stands under each tab: only its own.
-    const under = async (n) => {
-      console.log('LOOK', who, n, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.h-wrap h2, .hs-tile b, .h-khatm, .h-today, .h-practice')].map((e) => e.textContent.trim().slice(0, 34)))))
-      await page.evaluate(() => scrollTo(0, innerHeight * 0.8))
-      await wait(900)
-      await shot('under-' + n, true)
-      await page.evaluate(() => scrollTo(0, 0))
-      await wait(500)
-    }
-    // The Me tab: a guest, then somebody with a name and pages recited.
-    await page.evaluate(() => (location.hash = '#/2/me'))
-    await wait(2500)
-    await shot('me-guest')
-    await page.click('.me-who')
-    await page.fill('.me-head input', 'Yusuf')
-    await page.click('.me-head form button')
-    await page.evaluate(() => {
-      const ns = Object.keys(localStorage).find((k) => k.endsWith('v2-name')).slice(0, -7)
-      const pages = [...Array(24).keys()].map((i) => 581 + i).concat([1, 2, 3, 4, 5, 50, 51, 52])
-      localStorage.setItem(ns + 'v2-finished-pages', JSON.stringify(pages))
-      localStorage.setItem(ns + 'v2-page-memory', JSON.stringify(Object.fromEntries(pages.map((p, i) => [p, { at: Date.now() - i * 2e7, clean: i % 5 > 0 }]))))
-    })
-    await page.evaluate(() => (location.hash = '#/2/settings'))
-    await wait(1500)
-    await page.evaluate(() => (location.hash = '#/2/me'))
-    await wait(2500)
-    await shot('me', true)
-    console.log('LOOK', who, 'me', JSON.stringify(await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth, document.querySelector('.dock-tab.on')?.getAttribute('aria-label')])))
-    await page.evaluate(() => (location.hash = '#/2/haramain/makkah'))
-    await wait(6000)
-    await shot('makkah')
-    await under('makkah')
-    await page.click('.hs-toggle > button:nth-of-type(3)')
-    await wait(7000)
-    await shot('madinah')
-    await under('madinah')
-    const hear = page.locator('.hs-do button').first()
-    if (await hear.count()) {
-      await hear.click()
-      await wait(6000)
-      await shot('madinah-play')
-      await page.click('.hs-toggle > button:nth-of-type(1)')
-      await wait(6000)
-      await shot('mark-play')
-    }
-    await page.click('.hs-toggle > button:nth-of-type(4)')
-    await wait(7000)
-    await shot('studio')
-    await under('studio')
-    for (const id of ['sudais', 'hudhaify']) {
-      await go(`#/2/imam/${id}`)
-      await wait(1500)
-      await shot(`imam-${id}`)
-    }
-    await go('#/2')
-    await wait(4000)
-    await page.click('.hs-toggle > button:nth-of-type(1)')
-    await wait(7000)
-    await under('mark')
-    await page.click('button.hs-go')
-    await wait(1500)
-    await shot('journey')
-    await page.keyboard.press('Escape')
-    await wait(1200)
-    await go('#/2/mushaf/1')
-    await page.evaluate(() => (location.hash = '#/2'))
-    for (const n of [1, 2, 3, 4]) {
-      await wait(500)
-      await shot('back' + n)
-    }
-    page.evaluate(() => (location.hash = '#/2/library'))
-    await wait(130)
-    await shot('slide')
-    await go('#/2/library')
-    await go('#/2')
-    for (const [d, want] of [['rc', '#/2/recite/1'], ['ex', '#/2/challenge'], ['hf', '#/2/hifz/1'], ['rd', '#/2/mushaf/1']]) {
-      await door(d).click()
-      await wait(1500)
-      const got = await page.evaluate(() => location.hash)
-      console.log('LOOK', who, d, got.startsWith(want) ? 'opens' : 'WRONG', got)
-      await go('#/2', 2500)
-    }
-  })
 for (const [w, h, scheme] of [[1920, 945, 'light'], [1366, 768, 'dark']])
   await open(`${w}`, w, h, scheme, {}, async (page, go, shot) => {
     await wait(4000)
@@ -618,6 +474,7 @@ await open('lists', 390, 844, 'light', {}, async (page, go, shot) => {
 // The graphics taken away, as an iPhone does: the scene comes back by itself, and its light has no edges.
 for (const scheme of ['light', 'dark'])
   await open(`scene-lost-${scheme}`, 393, 852, scheme, {}, async (page, go, shot) => {
+    await go('#/2/haramain')
     const drawn = () => page.evaluate(() => {
       const c = document.querySelector('.hr-canvas')
       if (!c) return 'no scene'
@@ -628,7 +485,7 @@ for (const scheme of ['light', 'dark'])
       return `${x.getImageData(0, 0, 60, 60).data.filter((v, i) => i % 4 === 3 && v > 20).length} of 3600 drawn`
     })
     for (const w of ['Makkah', 'Madinah']) {
-      await page.locator('.hs-toggle button', { hasText: w }).click()
+      await page.locator('.hr-toggle button', { hasText: w }).click()
       await wait(5000)
       await shot(w)
       const was = await drawn()

@@ -175,6 +175,80 @@ final class Taps: XCTestCase {
 
     /// A page is never left part of the way through a turn (owner, 26 and 27 December): swiped fast, dragged and let go,
     /// and with the page under the finger taken away in the middle of it (another page opened, every other touch).
+    /// The new Home, archive and recording pill (28 December), by finger, for the film (.github/workflows/newui.yml).
+    @MainActor
+    func testNewLook() {
+        continueAfterFailure = true
+        let env = ProcessInfo.processInfo.environment
+        let out = URL(fileURLWithPath: env["OUT"] ?? NSTemporaryDirectory())
+        let app = XCUIApplication()
+        func picture(_ name: String) {
+            try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.6)?.write(to: out.appendingPathComponent(name + ".jpg"))
+        }
+        func open(_ route: String) {
+            app.terminate()
+            app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": env["PAST"] ?? ""]
+            app.launch()
+            Thread.sleep(forTimeInterval: 12)
+        }
+        func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+        func drag(_ a: XCUICoordinate, _ b: XCUICoordinate) { a.press(forDuration: 0.05, thenDragTo: b, withVelocity: 500, thenHoldForDuration: 0.1) }
+        func say(_ good: Bool, _ what: String) { print("TAP NEW \(good ? "ok" : "FAIL") \(what)") }
+
+        // The first opening puts the welcome behind it; the second is the one to look at.
+        open("")
+        open("")
+        picture("home")
+        let bar = app.sliders.firstMatch
+        say(bar.waitForExistence(timeout: 5), "Apple's slider stands on the surah bar \(bar.frame)")
+        if bar.exists {
+            let f = bar.frame
+            let o = at(0, 0)
+            drag(o.withOffset(CGVector(dx: f.minX + 26, dy: f.midY)), o.withOffset(CGVector(dx: f.minX + f.width * 0.65, dy: f.midY)))
+            Thread.sleep(forTimeInterval: 1.5)
+            picture("home-surah")
+        }
+        drag(at(0.5, 0.7), at(0.5, 0.25))
+        Thread.sleep(forTimeInterval: 1.5)
+        picture("home-down")
+        open("/me")
+        picture("me")
+        open("/library/makkah")
+        picture("years")
+        drag(at(0.4, 0.62), at(0.4, 0.42))
+        Thread.sleep(forTimeInterval: 2)
+        picture("years-down")
+        drag(at(0.95, 0.4), at(0.95, 0.58))
+        Thread.sleep(forTimeInterval: 2)
+        picture("years-marks")
+        drag(at(0.65, 0.55), at(0.12, 0.55))
+        Thread.sleep(forTimeInterval: 2)
+        picture("years-madinah")
+        open("/mushaf/300")
+        picture("page")
+        let pill = app.buttons["Start listening"]
+        say(pill.waitForExistence(timeout: 5), "the pill is Apple's glass \(pill.frame)")
+        if pill.exists {
+            pill.tap()
+            Thread.sleep(forTimeInterval: 0.25)
+            picture("pill-sliding")
+            Thread.sleep(forTimeInterval: 2)
+            picture("pill-asked")
+        }
+        open("/khutbah")
+        picture("khutbahs")
+        drag(at(0.5, 0.7), at(0.5, 0.35))
+        Thread.sleep(forTimeInterval: 2)
+        picture("khutbahs-down")
+        open("/duas")
+        picture("duas")
+        open("/khutbah/136468")
+        picture("khutbah")
+        drag(at(0.5, 0.6), at(0.5, 0.35))
+        Thread.sleep(forTimeInterval: 2)
+        picture("khutbah-down")
+        say(app.state == .runningForeground, "still running")
+    }
     @MainActor
     func testTurns() {
         continueAfterFailure = true

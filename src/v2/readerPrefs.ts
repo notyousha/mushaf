@@ -40,7 +40,7 @@ export type ReaderPrefs = {
   silk: SilkId
 }
 export const SILKS = [
-  { id: 'mauiza', label: 'Black and gold', fill: 'linear-gradient(120deg, #1a150d 35%, #dba940)' },
+  { id: 'mauiza', label: 'Black and white', fill: 'linear-gradient(120deg, #111 50%, #fff 50%)' },
   { id: 'emerald', label: 'Emerald and gold', fill: 'linear-gradient(120deg, #0f8a66, #f0cb6e)' },
   { id: 'gold', label: 'Gold', fill: 'linear-gradient(120deg, #a8721c, #f7dc97)' },
   { id: 'rose', label: 'Rose', fill: 'linear-gradient(120deg, #c84f7c, #ffc58a)' },

@@ -1,5 +1,22 @@
 # Progress
 
+## 28 December 2026, night: the new look (branch `new-ui`, from `rebuild` at c9fe330)
+
+The owner approved the prototype and asked for it in the app. Not merged, not on the preview, no IPA sent.
+
+- **Home** (`screens/Home.tsx`, `home.css`): the Continue card, one window of surahs or juz with a bar (`SlideBox.tsx`), Makkah and Madinah, the Presidency's daily prayers, then what was there before of kept surahs and practice.
+- **Me** (`screens/Me.tsx`): the days read as a calendar, then plain rows.
+- **Recording pill** (`ListenPill.tsx`): one button that slides across. In the iPhone app Swift draws all of it (`PillGlass.swift`); the page sends only the loudness.
+- **Glass:** Apple's own in the iPhone app for the pill, Continue, the surah bar and the tab bar (`native/glass.ts`, `Islands.swift`). On the web and Android the app's `Glass` and travelling `Lens`. The prototype's raised piece on the tab bar was refused by the owner.
+- **Vibration:** the Taptic generators are kept ready in `WebModel.swift`; a tick for each surah, juz, year, mosque and tab that passes.
+- **Listen:** as it was, but the ring dial is now one scroll of years (`screens/YearScroll.tsx`), a design the owner approved the same night. The year that plays is lit by the recitation's measured loudness.
+- **Opening** (`opening.ts`): the line of a voice gathers into the spine of a book, which opens.
+- Settings, turning pages and the player are unchanged.
+- No longer on Home or Me: the season's greeting, the search button (it is in Listen), bookmarks (they are in the reader's Go to), the strip of prayer times, the shelf of imams (both behind Every day and Imams), the lists of all 114 surahs and 30 juz (in the reader's Go to).
+- **Merged from `fath` (up to 6a46e3a):** the IndoPak in 16 lines, the zoomed Mushaf as one endless scroll, Urdu word meanings, and the khutbahs.
+- **Khutbahs** (`screens/Khutbah.tsx`, `#/2/khutbah`, opened from Home under Daily prayers): 2,872 in the list, from the Presidency. Two (24434, 136468) have their words with English and Urdu; a model wrote those translations and nobody has checked them. No permission has been asked for translating them.
+- **Seen on the iPhone simulator, 29 December:** Apple's glass on the tab bar, the surah bar, Continue and the pill. That film showed two faults, corrected after it: a cream band under the clock on Home, and Continue's arrow drawn filled.
+- Pictures, measures and films: `newui.yml` (`scripts/newui.mjs` for the web, `Taps.testNewLook` for the iPhone).
 
 ## 29 December 2026: khutbahs of the Haramain (branch `fath`, not on the preview)
 
