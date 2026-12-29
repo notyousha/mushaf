@@ -4,11 +4,13 @@ When each word of a khutbah is said, from the Presidency's own transcript and so
     python scripts/khutbah/align.py out 24434 [id ...]
 
 Writes out/<id>.json: {p: [[start of each word, in seconds]], whole: the same without their paragraph times, official:
-[their time of each paragraph]}. Where p and whole agree, two different runs heard the word at the same place.
+[their time of each paragraph]}. A text of our own, from khutabaa.com, is read from own/<id>.json instead, in the same shape
+with its sound and where the khutbah ends (the prayer follows in the same recording). Where p and whole agree, two different runs heard the word at the same place.
 """
 import html
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -62,21 +64,24 @@ if __name__ == '__main__':
     import ctc
 
     ctc.MODEL = MODEL
-    sound = {x['id']: x['audio'] for x in json.loads(get(re.search(r'/assets/speeches_live-[a-z0-9]+\.json', Path('assets.txt').read_text())[0]))['items']}
+    own = Path(__file__).parent / 'own'
+    sound = {} if all((own / f'{i}.json').exists() for i in sys.argv[2:]) else {x['id']: x['audio'] for x in json.loads(get(re.search(r'/assets/speeches_live-[a-z0-9]+\.json', Path('assets.txt').read_text())[0]))['items']}
     out = Path(sys.argv[1])
     out.mkdir(exist_ok=True)
     emissions = ctc.emissions
     for i in sys.argv[2:]:
-        t = json.loads(get(f'/transcripts/speeches/{i}.json'))
+        mine = own / f'{i}.json'
+        t = json.loads(mine.read_text('utf8') if mine.exists() else get(f'/transcripts/speeches/{i}.json'))
         paras, official = paragraphs(t['html']), t['sync']['t']
         if len(official) != len(paras):
             print(f'KHUTBAH {i} NOT DONE: {len(paras)} paragraphs against their {len(official)}', flush=True)
             continue
         with tempfile.NamedTemporaryFile(suffix='.mp3') as f:
-            f.write(get(sound[i][0]))
+            f.write(get(t.get('audio') or sound[i][0]))
             f.flush()
-            lp, s = emissions(ctc.read_audio(f.name))
-        end = len(lp) * s
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f.name, '-ac', '1', '-ar', '16000', f.name + '.wav'], check=True)
+            lp, s = emissions(ctc.read_audio(f.name + '.wav'))
+        end = min(len(lp) * s, t.get('end', 1e9))
 
         def times(a, b, ns):
             """The start of every word of these paragraphs, heard between two seconds."""

@@ -3,8 +3,8 @@ name: Khutbah
 # The time of each word of a khutbah (scripts/khutbah/align.py). Nothing is committed: the times come back as an artifact.
 on:
   push:
-    branches: [fath]
-    paths: ['scripts/khutbah/align.py']
+    branches: [times]
+    paths: ['scripts/khutbah/own/**']
 
 jobs:
   times:
@@ -14,37 +14,13 @@ jobs:
       fail-fast: false
       matrix:
         ids:
-          - '24436 22946 23168 23165 22939'
-          - '23472 23845 23843 22941 24363'
-          - '23849 23595 22944 23840 22954'
-          - '23600 23465 23462 23590 23162'
-          - '23848 22682 23592 24366 22938'
-          - '23599 22959 23167 23459 23161'
-          - '23846 24435 23842 22940 23836'
-          - '22948 23464 24368 23589 22676'
-          - '23172 23594 23461 23164 22937'
-          - '22684 23844 22943 1819 22936'
-          - '23596 22945 23166 24365 23160'
-          - '1818 22681 23591 22956 24362'
-          - '22947 24370 23841 24364 22935'
-          - '22683 22958 22942 22679 24361'
-          - '23170 24402 23460 22955'
-          - '22960 23593 24367 23163'
+          - '146605 136435 136434'
+          - '136228 136432'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12', cache: pip, cache-dependency-path: scripts/align/requirements.txt }
       - run: pip install -q -r scripts/align/requirements.txt
-      - name: Where the site keeps its list
-        run: |
-          set -o pipefail
-          H=https://haramain.prh.gov.sa
-          curl -sSfL --compressed -A Mozilla/5.0 "$H/ar/speeches" | grep -oE "/assets/[A-Za-z0-9_-]+\.js" | sort -u > js.txt
-          : > assets.txt
-          while read -r j; do curl -sSfL --compressed -A Mozilla/5.0 "$H$j" >> assets.txt; done < js.txt
-          grep -oE "/assets/SectionList-[A-Za-z0-9_-]+\.js|assets/sections-[A-Za-z0-9_-]+\.js" assets.txt | sort -u | sed 's#^assets#/assets#' | while read -r j; do curl -sSfL --compressed -A Mozilla/5.0 "$H$j"; done > more.txt
-          cat more.txt >> assets.txt
-          grep -oE "/assets/speeches_live-[a-z0-9]+\.json" assets.txt | head -1
       - run: python scripts/khutbah/align.py out ${{ matrix.ids }}
       - uses: actions/upload-artifact@v4
         with: { name: 'khutbah-${{ strategy.job-index }}', path: out }
