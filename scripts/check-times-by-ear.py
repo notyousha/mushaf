@@ -3,6 +3,7 @@
     python -I scripts/check-times-by-ear.py same <shard> <of>   which of our recordings are the ones mp3quran's API v4 has timed
     python -I scripts/check-times-by-ear.py qdc <shard> <of>    the Quran.com times the app already uses
     python -I scripts/check-times-by-ear.py words <shard> <of>  the fourteen the app now follows by the word
+    python -I scripts/check-times-by-ear.py more <shard> <of>   every surah of the further matches `same` found on three
 
 For each surah: the shift (s) at which the sound rises most at the ayahs' starts, for the first, middle and last third.
 Three shifts near nought: the times are this file's. The tester found Al-Afasy's An-Naba 2 to 3 s out this way by ear.
@@ -25,6 +26,13 @@ V4 = 'https://api.mp3quran.net/v4/'
 cat = {r['id']: r for r in json.load(open(ROOT + '/data/catalog.json', encoding='utf8'))['reciters']}
 src = open(ROOT + '/src/mushaf/data.ts', encoding='utf8').read()
 
+# Hafs recordings whose surahs 78, 75 and 55 fitted, 28 Dec 2026. Three surahs are not a match (see Ali Jaber in data.ts).
+MORE = [
+    ('hani-rifai', 'hani-rifai/r1'), ('jaber', 'ali-jaber/r1'), ('shamsan', 'waleed-shamsan/r1'), ('husary', 'mahmoud-husary/r1'),
+    ('ajmy', 'ahmad-ajmi/r1'), ('thubaiti', 'abdulbari-thubaiti/r1'), ('ayyub', 'muhammad-ayyub/r2'), ('ossi', 'abdulrahman-oosi/r1'),
+    ('baleela', 'bandar-baleela/r1'), ('ghamdi-saad', 'saad-ghamdi/r1'), ('qarafi', 'abdullah-qarafi/r1'), ('raad-kurdi', 'raad-kurdi/r1'),
+    ('ghilan', 'abdullah-ghailan/r1'), ('qasim', 'abdulmohsen-qasim/r1'),
+]
 
 def get(url, raw=False):
     for i in range(4):
@@ -111,9 +119,11 @@ else:
         t = re.findall(r"'(qdc-\w+)': \{ qdc: (\d+), path: '[^']+', ok: '([\d,]*)', ayahs: '([\d,]*)'", src)
         assert len(t) == 4, 'the table in data.ts reads otherwise now'
         jobs = [(r, q, int(s)) for r, q, a, b in t for s in (a + ',' + b).split(',') if s]
+    elif mode == 'more':
+        t = MORE
     else:
         t = re.findall(r"^  '([\w-]+)': '([\w-]+/r\d)',", src, re.M)
-        assert len(t) == 14, len(t)
+        assert len(t) >= 14, len(t)
         jobs = [(r, c, s) for r, c in t for s in sorted(urls(r))]
     for r, c, s in jobs[shard::of]:
         if mode == 'qdc':
