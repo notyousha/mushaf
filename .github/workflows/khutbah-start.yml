@@ -1,0 +1,32 @@
+name: Khutbah start
+
+# Where the khutbah starts in each sound-only copy made by khutbah-latest.yml (scripts/khutbah/start.py).
+on:
+  push:
+    branches: [khutbah-live]
+    paths: ['scripts/khutbah/start.py', '.github/workflows/khutbah-start.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  RUN: '52450306566'
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # The artifacts of that run, by the number at their end, so that each job has about nine.
+        part: ['k-[0-4]', 'k-[5-9]', 'k-1[0-4]', 'k-15', 'k-16', 'k-17', 'k-18', 'k-19']
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -q ffmpeg > /dev/null && pip install -q faster-whisper numpy
+      - uses: actions/download-artifact@v4
+        with: { pattern: '${{ matrix.part }}', path: in, run-id: '${{ env.RUN }}', github-token: '${{ github.token }}' }
+      - run: python3 scripts/khutbah/start.py in "sounds-${{ strategy.job-index }}.json"
+      - uses: actions/upload-artifact@v4
+        with: { name: 's-${{ strategy.job-index }}', path: 'sounds-*.json' }
