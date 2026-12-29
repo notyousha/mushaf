@@ -9,13 +9,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 /**
  * On-device recitation files, served from our own origin (docs/rebuild/RECOGNITION_SPIKE.md).
  * The reference and the WASM runtime come from node_modules; the 25 MB model is
- * downloaded once from the engine's GitHub release, checked against its
+ * downloaded once from our own preview (its author took the release down by 29 Dec 2026), checked against its
  * published sha256, and cached under node_modules/.cache so it is never committed.
  * None of these are precached by the service worker; the recogniser keeps its own copy.
  */
 const ORT = JSON.parse(readFileSync('node_modules/onnxruntime-web/package.json', 'utf8')).version as string
 const RECITE_MODEL = {
-  url: 'https://github.com/yazinsai/tilawa/releases/download/models-v3/tilawa-v3-lite-c16-l256-int8-1.onnx',
+  url: 'https://notyousha.github.io/mushaf-preview/recite/v3/models/tilawa-v3-lite-c16-l256-int8/1/model.onnx',
   sha256: '532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a',
   path: 'recite/v3/models/tilawa-v3-lite-c16-l256-int8/1/model.onnx',
 }
