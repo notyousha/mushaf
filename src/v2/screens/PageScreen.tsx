@@ -153,10 +153,10 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   /** The surahs, juz and pages, over the page. */
   const [picker, setPicker] = useState<'closed' | 'open' | 'closing'>('closed')
   const [shown, setShown] = useState<Set<string>>(() => new Set())
-  const chosen = useReader()
+  const readerChoice = useReader()
   /** He recites another reading than Hafs, and we hold its words: the Mushaf shows those, word by word, not a Hafs page. */
   const reading = mode === 'read' ? readingOf(player.now?.reciter) : null
-  const reader = useMemo(() => (reading ? { ...chosen, view: 'words' as const } : chosen), [reading, chosen])
+  const reader = useMemo(() => (reading ? { ...readerChoice, view: 'words' as const } : readerChoice), [reading, readerChoice])
   /** Anything but the printed page is one long scroll in the Mushaf (`tv`), and this page's ayahs in Recite and Hifz. */
   const translated = reader.view === 'translation'
   const wordy = reader.view === 'words'
