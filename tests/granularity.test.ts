@@ -68,14 +68,10 @@ describe('timing granularity', () => {
      * whatever it has finished, so any boundary named here is only true until
      * the next surah lands. Naming 77 and 1 as untimed was correct when it was
      * written and wrong forty minutes later.
-     *
-     * Verse, though the file holds word times — see the note on his registry
-     * entry. Half a second of lag is invisible on a shaded verse and plainly
-     * wrong on a boxed word.
      */
     const timed = Object.keys(dosari.surahs).map(Number)
     expect(timed.length, 'he has some coverage').toBeGreaterThan(0)
-    for (const n of timed.slice(0, 3)) expect(timingGranularity('dosari', n), `surah ${n}`).toBe('ayah')
+    for (const n of timed.slice(0, 3)) expect(timingGranularity('dosari', n), `surah ${n}`).toBe((dosari as { byAyah?: number[] }).byAyah?.includes(n) ? 'ayah' : 'word')
     const untimed = Array.from({ length: 114 }, (_, i) => i + 1).find((n) => !timed.includes(n))
     if (untimed) expect(timingGranularity('dosari', untimed), `surah ${untimed}`).toBe(null)
     expect(timingGranularity('nobody', 1)).toBe(null)
@@ -92,22 +88,13 @@ describe('timing granularity', () => {
     expect(timedReciters()).toContain('burhaji-nabawi')
   })
 
-  it('lets the registry overrule a file that carries word times', async () => {
-    /*
-     * Two sources of truth would be one too many.
-     *
-     * data/timings-dosari.json is full of word times and the registry has
-     * decided they are not accurate enough to box a word with. If
-     * wordSchedule read the file's own field it would hand those positions
-     * out anyway, and the decision would apply to nothing.
-     */
-    await loadTimings('dosari')
-    expect(timingGranularity('dosari', 78)).toBe('ayah')
-    const t = await loadTimings('dosari')
-    expect(t!.granularity).toBe('ayah')
-    expect(wordSchedule(t, 78)).toEqual([])
-    // The verse starts survive, which is the point of keeping the file.
-    expect((ayahStartsFor('dosari', 78) ?? []).length).toBeGreaterThan(1)
+  it('follows by the ayah in the surahs a word-timed file says to', async () => {
+    // `byAyah` is what the check against the sound left out (scripts/align/accept.py): their words are not to be boxed.
+    const t = (await loadTimings('dosari'))!
+    const held = { ...t, byAyah: [78] }
+    expect(wordSchedule(held, 78)).toEqual([])
+    expect(wordSchedule({ ...t, byAyah: [] }, 78).length).toBeGreaterThan(170)
+    expect((ayahStartsFor('dosari', 78) ?? []).length).toBe(40)
   })
 
   it('offers no word positions for a verse-timed recitation', () => {

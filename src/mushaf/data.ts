@@ -155,22 +155,12 @@ const TIMED: Record<string, { granularity: Granularity; load: () => Promise<Timi
    * reports one. Registration was never the thing that had to be complete.
    */
   /*
-   * Verse, not word — and the file holds word times.
-   *
-   * This is our own forced alignment rather than anyone's published set, and
-   * measured against a recitation whose true timings we do have, it is
-   * excellent per verse and merely good per word: verse median 20 ms with
-   * 86% inside half a second, against word p90 of 0.5–1.0 s. Half a second
-   * of lag is invisible on a shaded verse and plainly wrong on a boxed word
-   * — the box sits on the word before the one being said.
-   *
-   * So the word times stay in the file, because they are what produced the
-   * verse starts and because a better model will make them usable, and the
-   * app reads only the first of each. When alignment gets tighter this line
-   * becomes 'word' and nothing else changes.
+   * By the word since 28 Dec 2026, at the owner's asking. Our own alignment; against published times for Al-Husary's
+   * last 37 surahs it puts 89% of words within 0.2 s and 95% within 0.5 s. Every surah of his was then held against the
+   * sound itself, and those that parted from it are in the file's `byAyah` (`scripts/align/accept.py`).
    */
   dosari: {
-    granularity: 'ayah',
+    granularity: 'word',
     load: () =>
       import('../../data/timings-dosari.json').then((m) => m.default as unknown as Timings),
   },
