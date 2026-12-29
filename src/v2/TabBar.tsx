@@ -32,6 +32,12 @@ const ICON: Record<'home' | 'mushaf' | 'listen' | 'recite' | 'me', ReactNode> = 
   ),
 }
 
+export const TabIcon = ({ id }: { id: Tab['id'] }) => (
+  <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {ICON[id]}
+  </svg>
+)
+
 const tabAt = (e: Element | null) => e?.closest<HTMLAnchorElement>('.sh-dock .dock-tab') ?? null
 
 export function TabBar({ tabs, active, away }: { tabs: Tab[]; active: number; away: boolean }) {
@@ -53,9 +59,7 @@ export function TabBar({ tabs, active, away }: { tabs: Tab[]; active: number; aw
     >
       {tabs.map((t, k) => (
         <a key={t.id} role="tab" aria-selected={k === active} className={`dock-tab${k === active ? ' on' : ''}`} href={t.href} draggable={false}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            {ICON[t.id]}
-          </svg>
+          <TabIcon id={t.id} />
           <span>{t.label}</span>
         </a>
       ))}

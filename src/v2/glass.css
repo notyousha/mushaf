@@ -373,6 +373,7 @@ html[data-v2-theme='dark'] .shell:has(.nh)::before {
   transform: translateY(calc(9px * var(--bar)));
 }
 .sh-dock.tb .dock-tab > span {
+  line-height: 16px;
   opacity: 0;
 }
 .sh-dock.tb .dock-tab.on > svg {

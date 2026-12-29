@@ -14,7 +14,7 @@ import { warmPage } from './qf'
 import { surahPage } from '../mushaf/divisions'
 import { PlayerEngine } from '../player/engine'
 import { setNavAvailability, updateMetadata } from '../player/mediaSession'
-import { TabBar, type Tab } from './TabBar'
+import { TabBar, TabIcon, type Tab } from './TabBar'
 import { Glass, GlassProvider } from './glass'
 import { ReciterPage, SurahPage } from './screens/Browse'
 import { installTaste } from './taste'
@@ -878,9 +878,7 @@ function ShellInner() {
         <>
           <Glass radius={999} className="sh-round sh-round-tab">
             <button className="press" onClick={() => setTight(false)} aria-label="Show the tabs">
-              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d={tabs[active].d} />
-              </svg>
+              <TabIcon id={tabs[active].id} />
             </button>
           </Glass>
           <Glass radius={999} className="sh-round sh-round-find">
