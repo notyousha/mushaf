@@ -207,10 +207,6 @@ html[data-glass-hue] .pg.rd-glow {
   /* What the line is drawn in. */
   color: #111;
 }
-:is(.pg-dim, .pg-night) .listen-pill,
-:root[data-v2-theme='dark'] :not(.rd) > .listen-pill:not(.rd-bar *) {
-  --g-tint: rgba(40, 40, 43, 0.42);
-}
 :is(.pg-dim, .pg-night) .listen-pill canvas,
 :root[data-v2-theme='dark'] .listen-pill:not(.rd-bar *) canvas {
   color: #fff;
@@ -271,6 +267,18 @@ html[data-glass-hue] .pg.rd-glow {
 }
 .nh-go {
   position: relative;
+}
+/* On the flat grey of its bar a clear knob is not seen: more light in it. */
+.v2 .sb-rail u .g:is(.g-A, .g-B, .g-C) {
+  --g-tint: rgba(255, 255, 255, 0.82) !important;
+}
+:root[data-v2-theme='dark'] .v2 .sb-rail u .g:is(.g-A, .g-B, .g-C) {
+  --g-tint: rgba(255, 255, 255, 0.3) !important;
+}
+/* The grey ground of Home and Me under the tab bar, not the paper of the other screens. */
+html[data-v2-theme='light'] .shell:has(.nh) .sh-dock.g {
+  --bg: #f2f2f3;
+  --g-tint: rgba(255, 255, 255, 0.62) !important;
 }
 
 .sh-dock,

@@ -19,27 +19,27 @@ html.is-native .rd {
 .rd.pg-night {
   --bright: #4a4a4f;
 }
-.v2 .rd.pg .g.rd-g.rd-g {
+.v2 .rd.pg .g.g:is(.rd-g, .fill) {
   --g-tint: rgba(255, 255, 255, 0.46);
   color: var(--paper-ink);
   /* A white line just inside a grey hairline, all the way round, as Apple's glass is drawn. */
   box-shadow: 0 8px 24px rgba(50, 40, 20, 0.1), inset 0 0 0 1.5px rgba(255, 255, 255, 0.72), inset 0 7px 9px -6px rgba(255, 255, 255, 0.95);
 }
-.v2 .rd.pg .g.rd-g.rd-g.g-C {
+.v2 .rd.pg .g.g:is(.rd-g, .fill).g-C {
   --g-tint: #fff;
 }
-.v2 .rd.pg .g.rd-g.rd-g::before {
+.v2 .rd.pg .g.g:is(.rd-g, .fill)::before {
   padding: 0.6px;
   background: linear-gradient(rgba(90, 84, 70, 0.26), rgba(90, 84, 70, 0.3) 60%, rgba(90, 84, 70, 0.42));
 }
-.v2 .rd.pg:is(.pg-dim, .pg-night) .g.rd-g.rd-g {
+.v2 .rd.pg:is(.pg-dim, .pg-night) .g.g:is(.rd-g, .fill) {
   --g-tint: rgba(38, 38, 40, 0.74);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 8px 9px -7px rgba(255, 255, 255, 0.15), inset 0 -8px 9px -7px rgba(255, 255, 255, 0.07);
 }
-.v2 .rd.pg:is(.pg-dim, .pg-night) .g.rd-g.rd-g.g-C {
+.v2 .rd.pg:is(.pg-dim, .pg-night) .g.g:is(.rd-g, .fill).g-C {
   --g-tint: #232326;
 }
-.v2 .rd.pg:is(.pg-dim, .pg-night) .g.rd-g.rd-g::before {
+.v2 .rd.pg:is(.pg-dim, .pg-night) .g.g:is(.rd-g, .fill)::before {
   padding: 0.75px;
   background: linear-gradient(rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.16) 35%, rgba(255, 255, 255, 0.14) 65%, rgba(255, 255, 255, 0.29));
 }
