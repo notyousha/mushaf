@@ -90,7 +90,9 @@ if __name__ == '__main__':
             for n in ns:
                 breaks.append(len(words))
                 words += [bare(w) for w in paras[n]]
-            got = [round(a + x, 2) for x in ctc.align_words(None, words, breaks)]
+            # The imam says more than the text holds (a blessing, a longer quotation): between any two words other speech
+            # may stand, or the words beside it are squeezed together, seconds early or late.
+            got = [round(a + x, 2) for x in ctc.align_words(None, words, range(len(words)))]
             return {n: got[k:k + len(paras[n])] for k, n in zip(breaks, ns)}
 
         parts = windows(paras, official, end)
