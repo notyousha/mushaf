@@ -333,8 +333,10 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
     const first: number[] = []
     for (const p of text?.p ?? []) {
       first.push(times.length)
-      p.w.forEach((_, i) => times.push(p.t[i] ?? times[times.length - 1] ?? 0))
+      p.w.forEach((_, i) => times.push(p.t[i] ?? NaN))
     }
+    // A heading he does not say has no time: it takes the next word's, and so is never lit itself.
+    for (let i = times.length - 1; i >= 0; i--) if (Number.isNaN(times[i])) times[i] = times[i + 1] ?? Infinity
     return { times, first }
   }, [text])
   const wordAt = useCallback(
