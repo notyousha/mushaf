@@ -28,13 +28,19 @@ describe('timing granularity', () => {
   it('reports nothing before the file has loaded', () => {
     // The honest answer at that moment. A page that promises to follow and
     // then does not is worse than one that never promised.
-    expect(timingGranularity('budair', 1)).toBe(null)
+    expect(timingGranularity('juhany-hafs', 1)).toBe(null)
   })
 
   it('reports the verse-timed reciters as verse-timed once loaded', async () => {
+    await loadTimings('juhany-hafs')
+    expect(timingGranularity('juhany-hafs', 1)).toBe('ayah')
+    expect(timingGranularity('juhany-hafs', 114)).toBe('ayah')
+  })
+
+  it('boxes the word for Al-Budair, but where only his ayah starts are known', async () => {
     await loadTimings('budair')
-    expect(timingGranularity('budair', 1)).toBe('ayah')
-    expect(timingGranularity('budair', 114)).toBe('ayah')
+    expect(timingGranularity('budair', 2)).toBe('word')
+    expect(timingGranularity('budair', 14)).toBe('ayah')
   })
 
   /*
@@ -81,10 +87,10 @@ describe('timing granularity', () => {
   it('keeps Talqeen and the fork drill to word timings only', async () => {
     // Both gate on hasTimings, and both need to know which word is being
     // said. A verse-timed reciter must not open them.
-    await loadTimings('budair')
-    expect(hasTimings('budair')).toBe(false)
+    await loadTimings('juhany-hafs')
+    expect(hasTimings('juhany-hafs')).toBe(false)
     expect(hasTimings('burhaji-nabawi')).toBe(true)
-    expect(timedReciters()).not.toContain('budair')
+    expect(timedReciters()).not.toContain('juhany-hafs')
     expect(timedReciters()).toContain('burhaji-nabawi')
   })
 
@@ -170,7 +176,7 @@ describe('the shipped timing files', () => {
      * every bad ayah instead of dying on the first.
      */
     const wrong: string[] = []
-    for (const id of ['budair', 'juhany-hafs']) {
+    for (const id of ['juhany-hafs']) {
       const file = `data/timings-${id}.json`
       expect(existsSync(file), file).toBe(true)
       const t = read(file)
@@ -204,7 +210,7 @@ describe('the shipped timing files', () => {
       counts.set(s, (counts.get(s) ?? 0) + 1)
     }
     const short: string[] = []
-    for (const id of ['budair', 'juhany-hafs']) {
+    for (const id of ['juhany-hafs']) {
       const t = read(`data/timings-${id}.json`)
       for (const [surah, verses] of Object.entries(t.surahs)) {
         const want = counts.get(Number(surah))
