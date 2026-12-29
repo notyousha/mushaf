@@ -1,0 +1,98 @@
+import { foldArabic } from '../catalog/search'
+
+/**
+ * Every khutbah of the Haramain that the Presidency of Religious Affairs publishes, as scripts/khutbah/list.py keeps it.
+ * Sound, video and faces come from their site; the words with their meaning, for those that have them, from public/khutbah.
+ */
+export const KHUTBAH_SITE = 'https://haramain.prh.gov.sa'
+export type Name = { n: string; e: string; p?: string }
+export type Khutbah = { id: string; title: string; en: string; date: string; place: 0 | 1; kind: number; who: number[]; about: number[]; sound: string; video: string; secs: number }
+export type Khutbahs = { sheikhs: Name[]; topics: Name[]; items: Khutbah[] }
+/** Arabic, English, Urdu; or for a word of the Quran, only which one it is ("30:36:1"). */
+export type Word = [string, string, string, string?]
+export type Para = { w: Word[]; s: [number, string, string][]; t: number[] }
+/** `ai`: the Arabic too was written down by a model. */
+export type Text = { en: string; ai: boolean; p: Para[] }
+
+export const KINDS = ['Friday', 'Eid', 'Prayer for rain', 'Eclipse']
+export const MOSQUES = ['Makkah', 'Madinah']
+
+const kept = new Map<string, Promise<unknown>>()
+function load<T>(name: string): Promise<T> {
+  let p = kept.get(name) as Promise<T> | undefined
+  if (!p) {
+    p = fetch(`${import.meta.env.BASE_URL}khutbah/${name}.json`).then((r) => {
+      if (!r.ok) throw new Error(`khutbah ${name}: ${r.status}`)
+      return r.json() as Promise<T>
+    })
+    p.catch(() => kept.delete(name))
+    kept.set(name, p)
+  }
+  return p
+}
+type Row = [string, string, string, 0 | 1, number, number[], number[], string, string, number, string?]
+export const readList = (d: { sheikhs: Name[]; topics: Name[]; items: Row[] }): Khutbahs => ({
+  sheikhs: d.sheikhs,
+  topics: d.topics,
+  items: d.items.map(([id, title, date, place, kind, who, about, sound, video, secs, en]) => ({ id, title, date, place, kind, who, about, sound, video, secs, en: en ?? '' })),
+})
+export const loadKhutbahs = () => load<Parameters<typeof readList>[0]>('list').then(readList)
+export const loadText = (id: string) => load<Text>(id)
+
+const MONTHS: Record<string, string> = {
+  محرم: 'Muharram', صفر: 'Safar', 'ربيع الأول': 'Rabi al-Awwal', 'ربيع الآخر': 'Rabi al-Thani', 'ربيع الثاني': 'Rabi al-Thani', 'جمادى الأولى': 'Jumada al-Ula',
+  'جمادى الآخرة': 'Jumada al-Akhirah', 'جمادى الثانية': 'Jumada al-Akhirah', رجب: 'Rajab', شعبان: 'Shaban', رمضان: 'Ramadan', شوال: 'Shawwal',
+  'ذو القعدة': 'Dhul Qadah', 'ذي القعدة': 'Dhul Qadah', 'ذو الحجة': 'Dhul Hijjah', 'ذي الحجة': 'Dhul Hijjah',
+}
+const latin = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
+/** "١٦ رجب ١٤٤٨" as "16 Rajab 1448"; left as it is in Arabic menus. */
+export function dateOf(date: string, arabic: boolean) {
+  const m = /^(\S+) (.+) (\S+)$/.exec(date)
+  return arabic || !m ? date : `${latin(m[1])} ${MONTHS[m[2]] ?? m[2]} ${latin(m[3])}`
+}
+
+/** What people type in English, and how the Arabic titles say it. */
+const SAY: Record<string, string> = {
+  patience: 'صبر', death: 'موت', parents: 'والدين', prayer: 'صلاة', salah: 'صلاة', fasting: 'صيام صوم', charity: 'صدقة إنفاق', zakat: 'زكاة', hajj: 'حج', umrah: 'عمرة', ramadan: 'رمضان',
+  repentance: 'توبة', tawbah: 'توبة', forgiveness: 'مغفرة استغفار عفو', sins: 'ذنوب معاصي', tongue: 'لسان', backbiting: 'غيبة', gossip: 'نميمة', envy: 'حسد', anger: 'غضب', marriage: 'زواج نكاح',
+  divorce: 'طلاق', children: 'أولاد أبناء', family: 'أسرة أسرية', women: 'مرأة نساء', youth: 'شباب', knowledge: 'علم', quran: 'قرآن', prophet: 'نبي رسول', sunnah: 'سنة', paradise: 'جنة', jannah: 'جنة',
+  hell: 'نار جهنم', grave: 'قبر', hereafter: 'آخرة', judgement: 'قيامة', dua: 'دعاء', dhikr: 'ذكر', gratitude: 'شكر', thankfulness: 'شكر', tawhid: 'توحيد', shirk: 'شرك', faith: 'إيمان', taqwa: 'تقوى',
+  sincerity: 'إخلاص', trust: 'توكل أمانة', honesty: 'صدق', hope: 'رجاء أمل', fear: 'خوف خشية', love: 'محبة', joy: 'فرح', mercy: 'رحمة', justice: 'عدل', oppression: 'ظلم', wealth: 'مال', money: 'مال', riba: 'ربا',
+  interest: 'ربا', health: 'صحة', illness: 'مرض', rain: 'مطر غيث استسقاء', eclipse: 'كسوف خسوف', eid: 'عيد', ashura: 'عاشوراء', palestine: 'فلسطين أقصى', aqsa: 'أقصى', neighbours: 'جار جيران', friends: 'صحبة صديق',
+  brotherhood: 'أخوة', unity: 'وحدة اجتماع', manners: 'أخلاق آداب', character: 'أخلاق', modesty: 'حياء', pride: 'كبر', arrogance: 'كبر', humility: 'تواضع', time: 'وقت', happiness: 'سعادة', sadness: 'حزن', trials: 'فتن ابتلاء بلاء',
+  safety: 'أمن', security: 'أمن', kindness: 'رفق إحسان', shaytan: 'شيطان', satan: 'شيطان', magic: 'سحر', drugs: 'مخدرات', alcohol: 'خمر', companions: 'صحابة', mosque: 'مسجد مساجد', travel: 'سفر', winter: 'شتاء', summer: 'صيف',
+  water: 'ماء', hijrah: 'هجرة', heart: 'قلب', hearts: 'قلوب', provision: 'رزق', rizq: 'رزق', reflection: 'تفكر', testament: 'وصية', cooperation: 'تعاون',
+}
+/** Word by word: foldArabic drops spaces, and letters then met across two words. */
+const folded = (s: string) => s.split(/\s+/).map(foldArabic).join(' ')
+/** The feminine ending goes, so صلاة is found in صلاته too. */
+const stem = (w: string) => foldArabic(w).replace(/ه$/, '')
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ')
+
+/** Whether a khutbah answers all that was typed: words of its title, its topics, the sheikh, the mosque, the kind or the year, in Arabic or English. */
+export function searcher(all: Khutbahs) {
+  const hay = new Map<string, [string, string]>()
+  const of = (k: Khutbah) => {
+    let h = hay.get(k.id)
+    if (!h) {
+      const names = [...k.who.map((i) => all.sheikhs[i]), ...k.about.map((i) => all.topics[i])]
+      h = [folded([k.title, k.date, ...names.map((x) => x.n)].join(' ')), ` ${plain([k.en, ...names.map((x) => x.e), MOSQUES[k.place], KINDS[k.kind], dateOf(k.date, false)].join(' '))}`]
+      hay.set(k.id, h)
+    }
+    return h
+  }
+  return (query: string) => {
+    const words = query.trim().split(/\s+/).filter(Boolean)
+    const tests = words.flatMap((w) => {
+      if (/[\u0600-\u06ff]/.test(w)) {
+        const a = foldArabic(w)
+        return a ? [(h: [string, string]) => h[0].includes(a)] : []
+      }
+      const e = plain(w).trim()
+      if (!e) return []
+      const say = e.length < 3 ? [] : Object.keys(SAY).filter((k) => k.startsWith(e) || (e.length > 4 && e.startsWith(k))).flatMap((k) => SAY[k].split(' ').map(stem))
+      return [(h: [string, string]) => h[1].includes(` ${e}`) || say.some((a) => h[0].includes(a))]
+    })
+    return (k: Khutbah) => tests.every((is) => is(of(k)))
+  }
+}
