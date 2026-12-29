@@ -1,0 +1,45 @@
+name: Khutbah latest
+
+# Sound only of the Presidency's khutbahs in Urdu, and the newest ones written down in every language they offer
+# (scripts/khutbah/latest.py). Nothing is committed or uploaded elsewhere: the files come back as artifacts.
+on:
+  push:
+    branches: [khutbah-live]
+    paths: ['scripts/khutbah/latest.py', '.github/workflows/khutbah-latest.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          jobs=$(python3 scripts/khutbah/latest.py plan)
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+  make:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    env:
+      TEXT: ${{ matrix.job.text }}
+      WHAT: ${{ matrix.job.what }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -q ffmpeg > /dev/null
+      - if: matrix.job.text
+        run: pip install -q faster-whisper numpy
+      - run: python3 scripts/khutbah/latest.py make out $WHAT
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'k-${{ strategy.job-index }}', path: out }
