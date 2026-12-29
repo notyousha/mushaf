@@ -198,9 +198,11 @@ final class Taps: XCTestCase {
         // The first opening puts the welcome behind it; the second is the one to look at.
         open("")
         open("")
+        // A slow Mac had not shown the welcome yet when the first opening was shut.
+        if !app.sliders.firstMatch.waitForExistence(timeout: 5) { open("") }
         picture("home")
         let bar = app.sliders.firstMatch
-        say(bar.waitForExistence(timeout: 5), "Apple's slider stands on the surah bar \(bar.frame)")
+        say(bar.waitForExistence(timeout: 5), "Apple's slider stands on the surah bar \(bar.exists ? bar.frame : .zero)")
         if bar.exists {
             let f = bar.frame
             let o = at(0, 0)
