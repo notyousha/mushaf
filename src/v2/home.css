@@ -329,7 +329,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   user-select: none;
   -webkit-user-select: none;
 }
-.sb-rail i {
+.sb-rail > i {
   position: absolute;
   top: 23px;
   width: 6px;
