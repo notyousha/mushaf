@@ -192,6 +192,9 @@
 .vs-ar.ruled {
   background: repeating-linear-gradient(transparent 0 calc(2.3em - 1px), color-mix(in srgb, var(--accent) 40%, transparent) calc(2.3em - 1px) 2.3em);
 }
+.vs-indo {
+  font-family: 'qf-indopak', 'Amiri Quran', serif;
+}
 /* The ayah stands over the glass as one sheet. Word by word, Safari made and dropped a layer for each as the glass passed. */
 .vs-ar {
   position: relative;
@@ -221,6 +224,18 @@
 }
 .vs-n > * {
   grid-area: 1 / 1;
+}
+/* These letters stand lower on their line. */
+.vs-indo .vs-n {
+  position: relative;
+  top: 0.8em;
+}
+/* IndoPak ends an ayah with its pause signs: over the frame, as printed. */
+.vs-n b {
+  align-self: start;
+  font: 400 var(--vs) / 1 'qf-indopak';
+  color: var(--paper-ink);
+  translate: 0 -0.5em;
 }
 .vs-n svg {
   width: 100%;

@@ -23,7 +23,7 @@ import { ListenPill } from '../ListenPill'
 import { OwnPage } from '../OwnPage'
 import { QfPage } from '../QfPage'
 import { usePrintWhole } from '../keepPrint'
-import { PAGES, drawnQf, indoOf, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
+import { PAGES, drawnQf, indoOf, indoPage, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
 import { sameMark, toggleBookmark, useBookmarks } from '../bookmarks'
 import { TEST_KEY, TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice } from '../practice'
 import { GoTo } from './GoTo'
@@ -230,6 +230,10 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     readyQf('v4', page).then(() => live && setQfFail(false), () => {})
     return () => void (live = false)
   }, [script, page, whole])
+  // The large ayahs in the same writing, there before two fingers ask for them.
+  useEffect(() => {
+    if (indoOf(script)) for (const n of [page, page - 1, page + 1]) if (n >= 1 && n <= 604) void indoPage(n)
+  }, [script, page])
   const onQfFail = useCallback(() => setQfFail(true), [])
   useEffect(() => {
     // Back on the internet: the chosen print returns.
