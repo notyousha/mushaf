@@ -21,10 +21,10 @@ const see = async (what) => {
   await wait(6000)
   await page.evaluate(() => (location.hash = '#/2/player'))
   await page.locator('a.pl-lit').click({ timeout: 30000 })
-  // The word under the middle of the glass, four times a second for fifteen seconds.
+  // The word under the middle of the glass, four times a second for twenty-five seconds: some begin with a slow basmala.
   const stood = await page.evaluate(async () => {
     const out = []
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 100; i++) {
       const b = document.querySelector('.bubble:not(.gone)')?.getBoundingClientRect()
       const at = b && document.elementsFromPoint(b.x + b.width / 2, b.y + b.height / 2).map((e) => e.closest('[data-k]')?.dataset.k).find(Boolean)
       if (at && at !== out.at(-1)) out.push(at)
