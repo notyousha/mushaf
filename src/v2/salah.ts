@@ -65,7 +65,7 @@ const newest = (): Promise<Record<string, Published[]>> => fetch(`${WORKER}/pray
 function month(ym: string) {
   const hit = months.get(ym)
   if (hit && (ym < makkahToday().slice(0, 7) || Date.now() - hit.at < 180e3)) return hit.p
-  const recent = ym >= monthBefore(makkahToday().slice(0, 7)) ? newest() : {}
+  const recent: Promise<Record<string, Published[]>> = ym >= monthBefore(makkahToday().slice(0, 7)) ? newest() : Promise.resolve({})
   const p = fetch(`${LIST}${ym}.json`).then(async (r) => {
     if (!r.ok && r.status !== 404) throw new Error(`The prayers could not be loaded (${r.status}).`)
     const list = (r.ok ? await r.json() : {}) as Record<string, Published[]>
