@@ -9,7 +9,7 @@ import { isNativeShell, send } from './shell'
 export type Piece = { icon?: string; title?: string; sub?: string; end?: string; label: string; on: boolean; off: boolean; hold?: boolean; busy?: boolean; after?: boolean; x: number; w: number }
 export type Island = {
   id: number
-  kind: 'bar' | 'segment' | 'slider' | 'pill'
+  kind: 'bar' | 'segment' | 'slider' | 'pill' | 'lens'
   /** CSS pixels: from the window's corner when `fixed`, else from the document's, so it scrolls with the page. */
   x: number
   y: number
@@ -33,7 +33,7 @@ export type Island = {
 }
 
 /** The bars and groups drawn by the shell. The tab bar and the mini player are its own already. */
-const HOSTS = '.rd-g, .pl-bar, .h-actions, .me-top, [data-glass-host]:not(.sh-dock), .gr, .pl-scrub, .nh-go, .listen-pill, .sb-rail[data-steps]'
+const HOSTS = '.rd-g, .pl-bar, .h-actions, .me-top, [data-glass-host]:not(.sh-dock), .gr, .pl-scrub, .nh-go, .listen-pill, .sb-rail[data-steps], .sb-rail u.mid'
 const PRESS = 'button, a[href]'
 /** The controls on a bar; the recording pill is its own. */
 const controls = (el: Element) => (el.matches(PRESS) ? [el as HTMLElement] : [...el.querySelectorAll<HTMLElement>(PRESS)])
@@ -147,10 +147,14 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   // Measured from the head of its page: as a slide ends WebKit puts the last screen's scroll back for a moment, and the bars went up with it.
   const [sx, sy] = !fixed && el.closest('.rd') ? [scrollX, scrollY] : [0, 0]
   if (el.closest('.rd')) fixed = true
+  // Clear glass over the numbers that run beneath it, with the one chosen written on it: seen through it that one was washed out
+  // (iPhone film, 29 December). The page keeps the finger. A shell from before it would draw a bar there.
+  const lens = el.matches('u.mid')
+  if (lens && !window.MushafNative?.lens) return null
   const range = el.querySelector<HTMLInputElement>('input[type=range]')
   const pieces = range ? [] : controls(el).map((x) => pieceOf(x, b.left))
   // Glass with only words in it (a passing notice), or a field to type in, stays with the web.
-  if (!range && (!pieces.length || el.querySelector('input, textarea'))) return null
+  if (!range && !lens && (!pieces.length || el.querySelector('input, textarea'))) return null
   if (away) return 'away'
   let under = false
   // Under a sheet or another layer: not there to be seen.
@@ -158,7 +162,7 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   if (top > 0 && top < innerHeight) {
     const hit = document.elementFromPoint(b.left + b.width / 2, top)
     under = !!hit?.matches('.sh-scrim')
-    if (hit && !under && !el.contains(hit) && !hit.contains(el)) return 'away'
+    if (hit && !under && !(lens ? el.parentElement! : el).contains(hit) && !hit.contains(el)) return 'away'
   }
   const rgb = (cs.color.match(/[\d.]+/g) ?? ['0', '0', '0']).map(Number)
   const spot = {
@@ -177,6 +181,11 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   }
   const tint = cs.accentColor?.match(/[\d.]+/g)?.slice(0, 3).map(Number)
   if (range) return { ...spot, kind: 'slider', value: Number(range.value), max: Number(range.max), tint }
+  if (lens) {
+    const bar = el.parentElement!
+    const title = bar.querySelectorAll('s')[Number(bar.querySelector('input')?.value)]?.textContent ?? ''
+    return { ...spot, kind: 'lens', pieces: [{ title, label: title, on: true, off: false, x: 0, w: spot.w }] }
+  }
   const voice = el.matches('.listen-pill') && el.querySelector('canvas')
   if (voice) return { ...spot, kind: 'pill', pieces: [{ ...pieces[0], icon: undefined }], tint: (getComputedStyle(voice).color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number) }
   return { ...spot, kind: el.matches('[data-glass-host]') ? 'segment' : 'bar' }
@@ -192,7 +201,9 @@ let lang: string | undefined
 function look() {
   if (held) return
   // The choice, not what shows: told "dark" on a dark phone, the shell held the page dark for good.
-  if (theme !== themePref()) send('theme', (theme = themePref()))
+  // The khutbahs are black in either look: the phone's clock has to be white over them, and the choice is told again after.
+  const want = document.querySelector('.kh') ? 'dark' : themePref()
+  if (theme !== want) send('theme', (theme = want))
   if (lang !== document.documentElement.dataset.v2Lang) send('lang', (lang = document.documentElement.dataset.v2Lang))
   const all: Island[] = []
   let swapped = false

@@ -23,7 +23,7 @@ import { OwnPage } from '../OwnPage'
 import { QfPage } from '../QfPage'
 import { usePrintWhole } from '../keepPrint'
 import { PAGES, drawnQf, indoOf, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
-import { toggleBookmark, useBookmarks } from '../bookmarks'
+import { sameMark, toggleBookmark, useBookmarks } from '../bookmarks'
 import { TEST_KEY, TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice } from '../practice'
 import { GoTo } from './GoTo'
 import { notePage } from '../recent'
@@ -1025,7 +1025,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   useLayoutEffect(() => () => tintEdge(null), [])
   // After the tab bar has been asked away (Shell.tsx, publishChrome): the bars come out of it.
   useLayoutEffect(() => queueMicrotask(glassOfReader), [])
-  const bookmarkOn = marked.some((b) => b.page === page)
+  const bookmarkOn = marked.some((b) => sameMark(b, page))
   // Double-tap a word to see it large: the word's own text from the layout, never retyped.
   const lastTap = useRef<{ k: string; t: number } | null>(null)
   const [zoom, setZoom] = useState<{ text: string; x: number; y: number } | null>(null)
@@ -1360,6 +1360,21 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
                 {text}
               </p>
               <div className="pg-ayah-actions">
+                <button
+                  className="press"
+                  data-tick=""
+                  onClick={() => {
+                    const key = `${ayah.s}:${ayah.a}`
+                    const on = layout ? layout.pages.findIndex((lines) => lines.some((l) => l.w.some((w) => w[1]?.startsWith(`${key}:`)))) + 1 : 0
+                    toggleBookmark(on || page, key)
+                    // Home opens on it, wherever it was marked from.
+                    lsPut(LAST_READ_KEY, String(on || page))
+                    haptic('success')
+                    setAyah(null)
+                  }}
+                >
+                  {marked.some((b) => sameMark(b, page, `${ayah.s}:${ayah.a}`)) ? t('Remove bookmark') : t('Bookmark')}
+                </button>
                 <button
                   className="press"
                   onClick={() => {

@@ -65,14 +65,14 @@ export function GoTo({ page, route, ink, bg, dim, onClose }: { page: number; rou
       </li>
     )
   }
-  const pageRow = (p: number, body?: ReactNode) => (
-    <li key={`p${p}`} className={body ? 'gt-mark' : undefined}>
+  const pageRow = (p: number, body?: ReactNode, ayah?: string) => (
+    <li key={`p${p}-${ayah}`} className={body ? 'gt-mark' : undefined}>
       <button className="gt-row press" onClick={() => go(p)}>
         <span className="gt-name">
-          <b>Page {p}</b>
+          <b>{ayah ? `Ayah ${ayah.split(':')[1]}` : `Page ${p}`}</b>
         </span>
         <small>
-          <span>{meta(surahOfPage(p)).nameEn}</span>
+          <span>{meta(ayah ? Number(ayah.split(':')[0]) : surahOfPage(p)).nameEn}</span>
         </small>
         <span className="gt-pg">{p}</span>
       </button>
@@ -185,16 +185,17 @@ export function GoTo({ page, route, ink, bg, dim, onClose }: { page: number; rou
                 pageRow(
                   b.page,
                   <div className="gt-mark-edit">
-                    <input className="sh-input" placeholder="Add a note" value={b.note} onChange={(e) => setNote(b.page, e.target.value.slice(0, 120))} aria-label={`Note for page ${b.page}`} />
-                    <button className="press" onClick={() => toggleBookmark(b.page)} aria-label={`Remove the bookmark on page ${b.page}`}>
+                    <input className="sh-input" placeholder="Add a note" value={b.note} onChange={(e) => setNote(b.page, e.target.value.slice(0, 120), b.ayah)} aria-label={b.ayah ? `Note for ${b.ayah}` : `Note for page ${b.page}`} />
+                    <button className="press" onClick={() => toggleBookmark(b.page, b.ayah)} aria-label={b.ayah ? `Remove the bookmark on ${b.ayah}` : `Remove the bookmark on page ${b.page}`}>
                       Remove
                     </button>
                   </div>,
+                  b.ayah,
                 ),
               )}
             </ul>
           ) : (
-            <p className="tm-empty">No bookmarks yet. Tap the bookmark at the top of any page.</p>
+            <p className="tm-empty">No bookmarks yet. Hold any ayah, or tap the bookmark at the top of any page.</p>
           )}
         </div>
       </div>

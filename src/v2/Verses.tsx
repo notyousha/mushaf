@@ -9,6 +9,23 @@ import { familyOf, paletteOf, readyQf } from './qf'
 import { t } from './words'
 import './reading.css'
 
+/** The frame round an ayah's number: our own drawing, after a picture the owner sent (29 December). A quarter, turned to the other three. */
+const CURL = 'M4.5 61C9 43 22 35 35 36.5c8 1 13.500-3.500 12.500-9.500-1-5.500-8.500-6-9.500-1.200-.6 3 3 4.700 4.800 2.500M13.500 41.500C18 32 25 27 33 24.500c-1 6-7 11-19.500 17'
+const HALF = (
+  <>
+    <path d={CURL} />
+    <path d={CURL} transform="matrix(-1 0 0 1 100 0)" />
+    <path fill="currentColor" stroke="none" d="M27 27.500C24.500 22 28 17.500 32 18c0-5 4.500-7.500 8-6.200C41 5.500 45.500 2 50 2s9 3.500 10 9.800c3.500-1.300 8 1.200 8 6.200 4-.5 7.500 4 5 9.500C66 22.500 58.500 20 50 20s-16 2.500-23 7.500z" />
+  </>
+)
+const FRAME = (
+  <svg viewBox="0 0 100 132" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="50" cy="66" r="46.5" />
+    {HALF}
+    <g transform="matrix(1 0 0 -1 0 132)">{HALF}</g>
+  </svg>
+)
+
 /*
  * A zero-width non-joiner after each word. In 5,842 words (ٱللَّهُ, عَلَىٰ, وَلَهُۥٓ...) the first glyph WebKit
  * draws is a mark with a large vertical offset, and WebKit carried that offset to the whole word, which
@@ -171,7 +188,8 @@ export const Verses = memo(function Verses({
               )
             })}
             <span className="vs-n" aria-label={`Ayah ${x.a}`}>
-              {arabicDigits(x.a)}
+              {FRAME}
+              <i>{arabicDigits(x.a)}</i>
             </span>
           </p>
           {text?.[x.s]?.[x.a - 1] && (cue || !(shown && x.w.some(([, k]) => !shown.has(k)))) && (

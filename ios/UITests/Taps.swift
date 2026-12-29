@@ -189,7 +189,16 @@ final class Taps: XCTestCase {
             app.terminate()
             app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": env["PAST"] ?? ""]
             app.launch()
-            Thread.sleep(forTimeInterval: 12)
+            stands()
+        }
+        // The page itself, not a time: a slow Mac needs half a minute for what another does in five seconds.
+        func stands() {
+            let end = Date().addingTimeInterval(75)
+            while Date() < end {
+                if [app.webViews.buttons, app.webViews.links, app.webViews.staticTexts].contains(where: { $0.firstMatch.exists }) { break }
+                Thread.sleep(forTimeInterval: 1)
+            }
+            Thread.sleep(forTimeInterval: 7)
         }
         func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
         func drag(_ a: XCUICoordinate, _ b: XCUICoordinate) { a.press(forDuration: 0.05, thenDragTo: b, withVelocity: 500, thenHoldForDuration: 0.1) }
@@ -202,14 +211,20 @@ final class Taps: XCTestCase {
         if !app.sliders.firstMatch.waitForExistence(timeout: 5) { open("") }
         picture("home")
         let bar = app.sliders.firstMatch
-        say(bar.waitForExistence(timeout: 5), "Apple's slider stands on the surah bar \(bar.exists ? bar.frame : .zero)")
+        say(bar.waitForExistence(timeout: 5), "the surah bar stands \(bar.exists ? bar.frame : .zero)")
         if bar.exists {
             let f = bar.frame
             let o = at(0, 0)
-            drag(o.withOffset(CGVector(dx: f.minX + 26, dy: f.midY)), o.withOffset(CGVector(dx: f.minX + f.width * 0.65, dy: f.midY)))
+            drag(o.withOffset(CGVector(dx: f.minX + f.width * 0.8, dy: f.midY)), o.withOffset(CGVector(dx: f.minX + f.width * 0.5, dy: f.midY)))
             Thread.sleep(forTimeInterval: 1.5)
             picture("home-surah")
         }
+        // Pressed or not, it is a toggle to iOS and no plain button.
+        let juz = app.descendants(matching: .any)["Juz"].firstMatch
+        say(juz.exists, "Juz can be chosen")
+        if juz.exists { juz.tap() }
+        Thread.sleep(forTimeInterval: 1.5)
+        picture("home-juz")
         drag(at(0.5, 0.7), at(0.5, 0.25))
         Thread.sleep(forTimeInterval: 1.5)
         picture("home-down")
@@ -220,6 +235,11 @@ final class Taps: XCTestCase {
         drag(at(0.4, 0.62), at(0.4, 0.42))
         Thread.sleep(forTimeInterval: 2)
         picture("years-down")
+        for _ in 0..<3 {
+            at(0.66, 0.66).press(forDuration: 0.02, thenDragTo: at(0.34, 0.46), withVelocity: 1400, thenHoldForDuration: 0)
+            Thread.sleep(forTimeInterval: 1)
+        }
+        picture("years-slanted")
         drag(at(0.95, 0.4), at(0.95, 0.58))
         Thread.sleep(forTimeInterval: 2)
         picture("years-marks")
@@ -228,6 +248,15 @@ final class Taps: XCTestCase {
         picture("years-madinah")
         open("/mushaf/300")
         picture("page")
+        at(0.5, 0.45).press(forDuration: 1.2)
+        Thread.sleep(forTimeInterval: 1)
+        picture("ayah-held")
+        let mark = app.buttons["Bookmark"]
+        say(mark.waitForExistence(timeout: 3), "a held ayah can be marked")
+        if mark.exists { mark.tap() }
+        open("")
+        picture("home-marked")
+        open("/mushaf/300")
         let pill = app.buttons["Start listening"]
         say(pill.waitForExistence(timeout: 5), "the pill is Apple's glass \(pill.frame)")
         if pill.exists {
@@ -242,6 +271,11 @@ final class Taps: XCTestCase {
         drag(at(0.5, 0.7), at(0.5, 0.35))
         Thread.sleep(forTimeInterval: 2)
         picture("khutbahs-down")
+        at(0.08, 0.095).tap()
+        Thread.sleep(forTimeInterval: 3)
+        picture("khutbahs-left")
+        open("/khutbah/136468")
+        picture("khutbah-light")
         open("/duas")
         picture("duas")
         // The app follows its own setting, not the phone's.
@@ -251,7 +285,7 @@ final class Taps: XCTestCase {
         for _ in 0..<2 {
             app.terminate()
             app.launch()
-            Thread.sleep(forTimeInterval: 16)
+            stands()
         }
         picture("home-dark")
         open("/khutbah/136468")

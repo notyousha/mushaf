@@ -88,7 +88,7 @@
 .kh-more { width: 100%; height: 52px; font-weight: 600 !important; }
 
 /* The khutbah being heard. */
-.kh-play { --film: min(78vw, 374px); }
+.kh-play { --film: min(26vh, 220px); }
 .kh-lamp { position: absolute; z-index: -1; left: -20%; right: -20%; bottom: -190px; height: 560px; background: radial-gradient(50% 50% at 50% 60%, color-mix(in srgb, var(--ring) 40%, #0000), color-mix(in srgb, var(--ring) 12%, #0000) 52%, #0000); }
 .kh-by { flex: 1; min-width: 0; }
 .kh-by h1 { font-size: 17px; line-height: 24px; font-weight: 600; margin: 0; }
@@ -97,16 +97,13 @@
 .kh-aa { width: 44px; height: 44px; flex: none; font-size: 19px !important; font-weight: 600 !important; }
 .kh-face video { display: block; }
 .kh-face .kh-sound { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.film .kh-top { text-shadow: 0 1px 10px #000c; }
-.film .kh-face { position: absolute; z-index: -1; inset: 0 0 auto; height: var(--film); }
-.film .kh-face video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; -webkit-mask: linear-gradient(#0009, #000 34%, #000 66%, #0000); mask: linear-gradient(#0009, #000 34%, #000 66%, #0000); }
-/* His name stays readable over a bright picture. */
-.film .kh-face::after { content: ''; position: absolute; inset: 0 0 auto; height: calc(env(safe-area-inset-top) + 110px); background: linear-gradient(#000b, #0000); }
-.mute.film .kh-face::after { content: none; }
-.film .kh-modes { margin-top: calc(var(--film) - env(safe-area-inset-top) - 78px); }
+/* He speaks from the mihrab: under his name and the phone's own bar, not behind them. Drawn closer, as his film carries a strip of
+   writing across its foot; where the film is from stands under the words (.kh-src). */
+.film .kh-face { flex: none; align-self: center; height: var(--film); aspect-ratio: 0.78; margin: 12px 0 10px; border-radius: 50% 50% 20px 20px / 38% 38% 20px 20px; overflow: hidden; isolation: isolate; background: #1c1c1e; box-shadow: 0 0 0 4px #000, 0 0 0 6px var(--ring); }
+.film .kh-face video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: scale(1.38); transform-origin: 50% 0; }
 .mute .kh-face { flex: 1; min-height: 0; display: grid; place-items: center; }
-.mute.film .kh-face { position: relative; inset: auto; height: auto; }
-.mute.film .kh-face video { max-height: 64vh; object-fit: contain; -webkit-mask: none; mask: none; }
+.mute.film { --film: min(46vh, 400px); }
+.mute.film .kh-face { flex: none; display: block; margin-block: auto; }
 .mute .kh-frame { width: min(210px, 30vh); height: min(274px, 39vh); border-radius: 50% 50% 24px 24px / 38% 38% 24px 24px; box-shadow: 0 0 0 5px #000, 0 0 0 7px var(--ring); }
 .kh-text { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 26px 20px 0; outline-offset: -4px; -webkit-mask: linear-gradient(#0000, #000 30px, #000 calc(100% - 50px), #0000); mask: linear-gradient(#0000, #000 30px, #000 calc(100% - 50px), #0000); }
 .kh-text::-webkit-scrollbar { display: none; }
@@ -155,7 +152,7 @@
 .kh .kh-sheet button { height: 50px; font-size: 17px; font-weight: 600; color: #ffffff9c; }
 .kh .kh-sheet [aria-pressed='true'] { color: #fff; }
 @media (max-height: 720px) {
-  .kh-play { --film: 214px; }
+  .kh-play { --film: 150px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kh-pp.wait { animation: none; opacity: 0.6; }

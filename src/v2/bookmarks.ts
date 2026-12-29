@@ -3,11 +3,13 @@ import { getPref } from '../db/prefs'
 import { lsKey, lsPut } from '../storage/ns'
 
 /**
- * Bookmarks: any number of pages, each with an optional note, newest first,
+ * Bookmarks: any number of pages and ayahs, each with an optional note, newest first,
  * on this device. The single bookmark the Mushaf kept before (`v2-bookmark`)
  * becomes the first entry and is left in place, so nothing stored is lost.
  */
-export type Bookmark = { page: number; note: string; at: number }
+/** `ayah` ("18:60"): a mark on that ayah; without it, on the whole page. */
+export type Bookmark = { page: number; note: string; at: number; ayah?: string }
+export const sameMark = (b: Bookmark, page: number, ayah?: string) => (ayah ? b.ayah === ayah : !b.ayah && b.page === page)
 const KEY = lsKey('v2-bookmarks')
 const OLD = lsKey('v2-bookmark')
 
@@ -33,20 +35,20 @@ export async function carryBookmarks() {
   if (localStorage.getItem(CARRIED)) return
   const old = await getPref<number[]>('pageBookmarks', [])
   const have = read()
-  const more = old.filter((p) => p >= 1 && p <= 604 && !have.some((b) => b.page === p))
+  const more = old.filter((p) => p >= 1 && p <= 604 && !have.some((b) => sameMark(b, p)))
   if (more.length) write([...have, ...more.map((page) => ({ page, note: '', at: 0 }))])
   lsPut(CARRIED, '1')
 }
 if (typeof indexedDB !== 'undefined') void carryBookmarks().catch(() => {})
 
 export const bookmarks = read
-export const isBookmarked = (page: number) => read().some((b) => b.page === page)
-export function toggleBookmark(page: number) {
+export const isBookmarked = (page: number) => read().some((b) => sameMark(b, page))
+export function toggleBookmark(page: number, ayah?: string) {
   const list = read()
-  write(list.some((b) => b.page === page) ? list.filter((b) => b.page !== page) : [{ page, note: '', at: Date.now() }, ...list])
+  write(list.some((b) => sameMark(b, page, ayah)) ? list.filter((b) => !sameMark(b, page, ayah)) : [{ page, note: '', at: Date.now(), ...(ayah && { ayah }) }, ...list])
 }
-export function setNote(page: number, note: string) {
-  write(read().map((b) => (b.page === page ? { ...b, note } : b)))
+export function setNote(page: number, note: string, ayah?: string) {
+  write(read().map((b) => (sameMark(b, page, ayah) ? { ...b, note } : b)))
 }
 
 export const useBookmarks = (): Bookmark[] =>

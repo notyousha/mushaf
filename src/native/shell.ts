@@ -39,6 +39,8 @@ type Bridge = {
   glass?: boolean
   /** Its glass can take the place of the web's at once, when a screen has slid in (glass.ts, lent). */
   slides?: boolean
+  /** It has clear glass that lets the finger through (glass.ts, 'lens'). */
+  lens?: boolean
   /** The shell can show a note in Apple's own sheet. */
   sheets?: boolean
   /** The shell can listen through Apple's online service; the page puts its own function here to be answered (src/v2/onlineEar.ts). */

@@ -3,10 +3,13 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
 import { islandOf } from '../src/native/glass'
 import { ListenPill } from '../src/v2/ListenPill'
+import juzNames from '../data/juz-names.json'
+import quran from '../data/quran-text.json'
+import { bookmarks, toggleBookmark } from '../src/v2/bookmarks'
 import { ayahOn } from '../src/v2/screens/Home'
 import { monthsOf } from '../src/v2/screens/Me'
 import { between, SlideBox } from '../src/v2/SlideBox'
-import { spring } from '../src/v2/spring'
+import { dragX, spring } from '../src/v2/spring'
 import { rowY, YearScroll } from '../src/v2/screens/YearScroll'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -22,6 +25,8 @@ it('names the first ayah that begins on the page, or the one that fills it', () 
   const w = (k?: string) => ({ k, g: 'x', t: 'x' })
   expect(ayahOn([w('18:56:9'), w(), w('18:57:1'), w('18:57:2')])).toMatchObject({ s: 18, a: 57, words: { length: 2 } })
   expect(ayahOn([w('2:282:40'), w('2:282:41')])).toMatchObject({ s: 2, a: 282 })
+  expect(ayahOn([w('18:56:9'), w('18:57:1'), w('18:58:1')], '18:58')).toMatchObject({ s: 18, a: 58, words: { length: 1 } })
+  expect(ayahOn([w('18:57:1')], '18:99')).toMatchObject({ a: 57 })
   expect(ayahOn([])).toBeNull()
 })
 
@@ -92,5 +97,60 @@ it('scrolls the Ramadans of a mosque, and springs to one that is asked for', asy
     await new Promise((r) => setTimeout(r, 200))
   })
   expect([roll.scrollTop, slider.getAttribute('aria-valuetext')]).toEqual([84, `Ramadan ${newest - 1}`])
+  act(() => root.unmount())
+})
+
+it('names each juz in words that stand together in the pinned text', () => {
+  expect(juzNames).toHaveLength(30)
+  for (const { ref, name } of juzNames) {
+    const [s, a] = ref.split(':')
+    expect(` ${(quran as Record<string, string[]>)[s][Number(a) - 1]} `).toContain(` ${name} `)
+  }
+})
+
+it('keeps a mark on an ayah apart from one on its page', () => {
+  localStorage.clear()
+  toggleBookmark(300)
+  toggleBookmark(300, '18:60')
+  toggleBookmark(300, '18:62')
+  toggleBookmark(300)
+  expect(bookmarks().map((b) => b.ayah)).toEqual(['18:62', '18:60'])
+  toggleBookmark(300, '18:62')
+  expect(bookmarks().map((b) => b.ayah)).toEqual(['18:60'])
+})
+
+it('takes a slanted scroll for no swipe, nor one the page took over', () => {
+  const el = document.body.appendChild(document.createElement('div'))
+  el.setPointerCapture = vi.fn()
+  const start = vi.fn()
+  const end = vi.fn()
+  const off = dragX(el, { start, move: () => {}, end })
+  const at = (type: string, x: number, y: number) => el.dispatchEvent(Object.assign(new MouseEvent(type, { clientX: x, clientY: y }), { pointerId: 1, isPrimary: true }))
+  at('pointerdown', 200, 400)
+  at('pointermove', 180, 340)
+  at('pointerup', 150, 200)
+  expect(start).not.toHaveBeenCalled()
+  at('pointerdown', 200, 400)
+  at('pointermove', 150, 395)
+  at('pointercancel', 150, 380)
+  expect(end).toHaveBeenLastCalledWith(expect.objectContaining({ dx: 0, vx: 0 }))
+  at('pointerdown', 200, 400)
+  at('pointermove', 100, 395)
+  at('pointerup', 100, 395)
+  expect(end).toHaveBeenLastCalledWith(expect.objectContaining({ dx: -100 }))
+  off()
+})
+
+it('gives the shell the number its glass stands on, and only to a shell that has such glass', () => {
+  const items = [67, 18].map((n) => ({ key: n, tick: n, colour: '#112233', name: `No ${n}`, body: n }))
+  const { host, root } = draw(<SlideBox items={items} start={1} tape={48} label="Surah" />)
+  const knob = host.querySelector<HTMLElement>('u.mid')!
+  knob.getBoundingClientRect = () => ({ left: 170, top: 600, width: 44, height: 44, bottom: 644, right: 214, x: 170, y: 600 }) as DOMRect
+  document.elementFromPoint = () => host.querySelector('s')
+  for (let p = knob.parentElement!; p !== document.body; p = p.parentElement!) p.style.opacity = '1'
+  expect(islandOf(knob)).toBeNull()
+  window.MushafNative = { lens: true }
+  expect(islandOf(knob)).toMatchObject({ kind: 'lens', pieces: [{ title: '18' }] })
+  delete window.MushafNative
   act(() => root.unmount())
 })

@@ -58,6 +58,7 @@ export type Pull = { x: number; dx: number; vx: number }
 export function dragX(el: HTMLElement, on: { start?: (p: Pull) => void; move: (p: Pull) => void; end: (p: Pull) => void }) {
   let id = -1
   let from = 0
+  let top = 0
   let moved = false
   let seen: [number, number][] = []
   const pull = (e: PointerEvent): Pull => {
@@ -68,13 +69,14 @@ export function dragX(el: HTMLElement, on: { start?: (p: Pull) => void; move: (p
     if (e.button || !e.isPrimary) return
     id = e.pointerId
     from = e.clientX
+    top = e.clientY
     moved = false
     seen = [[e.timeStamp, e.clientX]]
   }
   const move = (e: PointerEvent) => {
     if (e.pointerId !== id) return
     seen = [...seen.slice(-5), [e.timeStamp, e.clientX]]
-    if (!moved && Math.abs(e.clientX - from) > 8) {
+    if (!moved && Math.abs(e.clientX - from) > Math.max(8, Math.abs(e.clientY - top))) {
       moved = true
       el.setPointerCapture(id)
       on.start?.(pull(e))
@@ -84,7 +86,8 @@ export function dragX(el: HTMLElement, on: { start?: (p: Pull) => void; move: (p
   const up = (e: PointerEvent) => {
     if (e.pointerId !== id) return
     id = -1
-    if (moved) on.end(pull(e))
+    // Taken from us, as when the page scrolls after all: it was never let go, so it neither flies on nor counts as a swipe.
+    if (moved) on.end(e.type === 'pointercancel' ? { ...pull(e), dx: 0, vx: 0 } : pull(e))
   }
   const click = (e: MouseEvent) => {
     if (!moved || !e.detail) return
