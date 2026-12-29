@@ -199,9 +199,9 @@ const Line = ({ k, all, arabic, brief }: { k: Khutbah; all: Khutbahs; arabic: bo
 /** Where the scroll comes to rest. All of them, always: with marks that came and went, the browser returned to the last one it had rested on. */
 const Marks = memo(function Marks({ n }: { n: number }) {
   return (
-    <div className="kh-marks" aria-hidden="true">
+    <div style={{ height: (n - 1) * STEP }} aria-hidden="true">
       {Array.from({ length: n }, (_, i) => (
-        <i key={i} style={{ height: i < n - 1 ? STEP : 0 }} />
+        <i key={i} className="kh-snap" style={{ top: i * STEP }} />
       ))}
     </div>
   )

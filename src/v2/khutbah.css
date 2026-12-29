@@ -53,7 +53,8 @@
 .kh-drum { flex: 1; min-height: 0; overflow-y: auto; scroll-snap-type: y proximity; overscroll-behavior: contain; scrollbar-width: none; position: relative; }
 .kh-drum::-webkit-scrollbar { display: none; }
 .kh-stage { position: sticky; top: 0; height: 100%; overflow: hidden; -webkit-mask: linear-gradient(#0000, #000 20px, #000 calc(100% - 110px), #0000); mask: linear-gradient(#0000, #000 20px, #000 calc(100% - 110px), #0000); }
-.kh-marks i { display: block; scroll-snap-align: start; }
+/* Set from the top of the list, not from under the stage: each rests where its khutbah is in place. */
+.kh-snap { position: absolute; height: 1px; width: 1px; scroll-snap-align: start; }
 .kh-now { position: absolute; inset: 28px 24px auto; }
 .kh-now > b { font: 700 36px/1.55 var(--font-ar); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; height: 116px; overflow: hidden; }
 .kh-info { display: flex; gap: 18px; align-items: center; margin-top: 22px; }
