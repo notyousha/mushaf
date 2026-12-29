@@ -13,6 +13,9 @@ The owner approved the prototype and asked for it in the app. Not merged, not on
 - **Opening** (`opening.ts`): the line of a voice gathers into the spine of a book, which opens.
 - Settings, turning pages and the player are unchanged.
 - No longer on Home or Me: the season's greeting, the search button (it is in Listen), bookmarks (they are in the reader's Go to), the strip of prayer times, the shelf of imams (both behind Every day and Imams), the lists of all 114 surahs and 30 juz (in the reader's Go to).
+- **Merged from `fath` (up to 6a46e3a):** the IndoPak in 16 lines, the zoomed Mushaf as one endless scroll, Urdu word meanings, and the khutbahs.
+- **Khutbahs** (`screens/Khutbah.tsx`, `#/2/khutbah`, opened from Home under Daily prayers): 2,872 in the list, from the Presidency. Two (24434, 136468) have their words with English and Urdu; a model wrote those translations and nobody has checked them. No permission has been asked for translating them.
+- **Seen on the iPhone simulator, 29 December:** Apple's glass on the tab bar, the surah bar, Continue and the pill. That film showed two faults, corrected after it: a cream band under the clock on Home, and Continue's arrow drawn filled.
 - Pictures, measures and films: `newui.yml` (`scripts/newui.mjs` for the web, `Taps.testNewLook` for the iPhone).
 
 ## 28 December 2026, evening: the Presidency's daily prayers
