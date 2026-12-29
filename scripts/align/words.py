@@ -40,3 +40,27 @@ def load_words(path='data/mushaf-layout.json'):
                     words.append('')
                 words[i - 1] = w[0]
     return out
+
+
+# The catalogue's `riwayahEn` -> data/readings/<key>.json (scripts/readings.py).
+READINGS = {
+    "Warsh from Nafi'": 'warsh',
+    "Qalun from Nafi'": 'qalun',
+    'Ad-Duri from Abu Amr': 'duri',
+    'Ad-Duri from Abu Amr al-Basri': 'duri',
+    'As-Susi from Abu Amr': 'susi',
+    "Shu'bah from Asim": 'shubah',
+    'Al-Bazzi from Ibn Kathir': 'bazzi',
+}
+
+
+def words_of(reciter):
+    """What this reciter says: Hafs, or the reading the catalogue names, each word at the place of the Hafs word it answers to."""
+    cat = json.load(io.open('data/catalog.json', encoding='utf-8'))
+    named = next((r.get('riwayahEn') for r in cat['reciters'] if r['id'] == reciter and r.get('riwayah')), None)
+    if not named:
+        return load_words()
+    if named not in READINGS:
+        raise SystemExit(f'{reciter} recites {named}, and there is no verified text of it here')
+    doc = json.load(io.open(f'data/readings/{READINGS[named]}.json', encoding='utf-8'))
+    return {int(s): {a: v for a, v in enumerate(ayahs, 1)} for s, ayahs in doc.items()}

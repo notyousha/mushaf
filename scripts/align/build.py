@@ -284,9 +284,9 @@ def main():
         print(json.dumps(plan(todo, size, shards)))
         return
 
-    from words import load_words
+    from words import words_of
 
-    words = load_words() if wanted else None
+    words = words_of(reciter) if wanted else None
     stats = os.path.join(part_dir, f"stats-{os.environ.get('ALIGN_SHARD', 'local')}.jsonl")
     # Stop starting new surahs once the budget is spent, so a CI shard ends
     # cleanly and uploads its parts before the runner's hard limit.
