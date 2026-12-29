@@ -12,6 +12,8 @@ jobs:
   ear:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    env:
+      ONLY: dosari # The reciter being taken in.
     strategy:
       fail-fast: false
       max-parallel: 8
@@ -21,9 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
-      - run: pip install -q numpy && python scripts/check-times-by-ear.py ${{ matrix.mode }} ${{ matrix.shard }} 8 | tee out.txt
+      - run: pip install -q numpy && python scripts/align/snap.py test && python scripts/align/snap.py $ONLY ${{ matrix.shard }}/8 | tee moved.txt
+      - run: python scripts/check-times-by-ear.py ${{ matrix.mode }} ${{ matrix.shard }} 8 | tee out.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: times-${{ matrix.mode }}-${{ matrix.shard }}
-          path: out.txt
+          path: |
+            out.txt
+            moved.txt

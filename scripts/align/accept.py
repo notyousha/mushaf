@@ -48,6 +48,8 @@ elif sys.argv[1:2] == ['ear']:
                     bad.setdefault(r, []).append(int(s))
     for r in seen:
         t = json.load(open(name % r, encoding='utf-8'))
+        if not t['source'].startswith('forced alignment'):  # A published set: nothing of ours to take in.
+            continue
         unheard = [int(s) for s in t['surahs'] if int(s) not in seen[r]]
         t['byAyah'] = sorted(set(bad.get(r, []) + unheard))
         write(r, t)

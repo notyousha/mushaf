@@ -123,7 +123,7 @@ else:
         assert len(t) == 4, 'the table in data.ts reads otherwise now'
         jobs = [(r, q, int(s)) for r, q, a, b in t for s in (a + ',' + b).split(',') if s]
     elif mode == 'ours':
-        F = {r: json.load(open(f'{ROOT}/data/timings-{r}.json'))['surahs'] for r in OURS if os.path.exists(f'{ROOT}/data/timings-{r}.json')}
+        F = {r: json.load(open(f'{ROOT}/data/timings-{r}.json'))['surahs'] for r in (os.environ.get('ONLY') or ' '.join(OURS)).split() if os.path.exists(f'{ROOT}/data/timings-{r}.json')}
         jobs = [(r, None, int(s)) for r in F for s in F[r]]
     else:
         t = MORE if mode == 'more' else re.findall(r"^  '([\w-]+)': '([\w-]+/r\d)',", src, re.M)
