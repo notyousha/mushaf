@@ -1,0 +1,128 @@
+/**
+ * The khutbahs in a real browser: the list, the search, and two of them heard, with the word that is said lit and in sight.
+ *   npx vite --port 5177 & node scripts/khutbah/see.mjs
+ */
+import { mkdirSync } from 'node:fs'
+import { chromium } from 'playwright'
+
+mkdirSync('khutbah-seen', { recursive: true })
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+let bad = 0
+const say = (ok, text) => {
+  if (!ok) bad++
+  console.log(`- ${ok ? 'ok' : 'FAILED'}: ${text}`)
+}
+const browser = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required'] })
+const open = async (name, hash, size = { width: 393, height: 852 }, more = {}) => {
+  const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block', recordVideo: { dir: `khutbah-seen/${name}`, size } })
+  const page = await ctx.newPage()
+  page.on('pageerror', (e) => say(false, `${name}: page error ${String(e).slice(0, 300)}`))
+  await page.addInitScript((m) => {
+    if (!localStorage.getItem('mushaf:v2-welcome')) for (const [k, v] of Object.entries({ 'v2-welcome': '1', 'v2-lang': 'en', ...m })) localStorage.setItem(`mushaf:${k}`, v)
+  }, more)
+  await page.goto(`http://localhost:5177/mushaf/#/2/${hash}`)
+  return page
+}
+const shot = (page, name) => page.screenshot({ path: `khutbah-seen/${name}.png` })
+const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+
+async function list() {
+  const page = await open('list', 'khutbah')
+  await page.waitForSelector('.kh-now')
+  await wait(800)
+  await shot(page, 'list')
+  const first = await page.textContent('.kh-now b')
+  for (let i = 0; i < 40; i++) (await page.evaluate(() => (document.querySelector('.kh-drum').scrollTop += 38)), await wait(30))
+  await wait(700)
+  say((await page.textContent('.kh-now b')) !== first, 'the list moves on to other khutbahs')
+  await shot(page, 'list-moved')
+  const top = await page.evaluate(() => document.querySelector('.kh-drum').scrollTop)
+  await page.click('.kh-now')
+  await page.waitForSelector('.kh-play')
+  await page.click('.kh-ico')
+  await page.waitForSelector('.kh-drum')
+  await wait(500)
+  say(Math.abs((await page.evaluate(() => document.querySelector('.kh-drum').scrollTop)) - top) < 77, 'the way back finds the list where it was')
+  await page.evaluate(() => (document.querySelector('.kh-drum').scrollTop = 1e9))
+  await wait(700)
+  say(await page.isVisible('.kh-now'), 'it scrolls to the oldest')
+  await page.click('.kh input')
+  await wait(1500)
+  await shot(page, 'find')
+  await page.fill('.kh input', 'sudais patience')
+  await wait(500)
+  say((await page.locator('.kh-hit').count()) > 0, `search: "sudais patience" gives ${await page.textContent('.kh-count')}`)
+  await shot(page, 'found')
+  await page.fill('.kh input', '')
+  await page.click('.kh-faces button >> nth=1')
+  await wait(700)
+  say(await page.isVisible('.kh-chosen'), `one sheikh: ${await page.textContent('.kh-chosen')}`)
+  await shot(page, 'sheikh')
+  await page.click('.kh-chosen')
+  await page.click('.kh-kinds button >> nth=1')
+  await wait(500)
+  await shot(page, 'words-only')
+  say((await wide(page)) <= 0, 'nothing runs off the side')
+  await page.context().close()
+}
+async function hear(name, id, from, size, more, taps) {
+  const page = await open(name, `khutbah/${id}`, size, more)
+  await page.waitForSelector('.kh-p button b')
+  await wait(1200)
+  await shot(page, `${name}-0`)
+  const blank = await page.evaluate(() => [...document.querySelectorAll('.kh-p')].flatMap((p) => [...p.children]).filter((b) => !b.querySelector('b')?.textContent.trim() || (b.querySelector('small') && !b.querySelector('small').textContent.trim())).length)
+  say(blank === 0, `${name}: every word is there with its meaning (${blank} without)`)
+  let n = 1
+  for (const tap of [null, ...taps]) {
+    if (tap) (await page.click(tap), await wait(300))
+    if (tap === '.kh-aa') continue
+    if (await page.isVisible('.kh-shut')) await page.mouse.click(30, 500)
+    await page.evaluate((s) => {
+      const v = document.querySelector('.kh video')
+      v.currentTime = s
+      return v.play()
+    }, from + n * 9)
+    await wait(3500)
+    const seen = []
+    for (let i = 0; i < 6; i++) {
+      seen.push(
+        await page.evaluate(() => {
+          const w = document.querySelector('.kh-p .at')
+          const box = document.querySelector('.kh-text').getBoundingClientRect()
+          const r = w?.getBoundingClientRect()
+          return { i: Number(w?.dataset.i ?? -1), in: !!r && r.top >= box.top && r.bottom <= box.bottom, t: document.querySelector('.kh video').currentTime }
+        }),
+      )
+      await wait(900)
+    }
+    const words = new Set(seen.map((x) => x.i))
+    say(seen.at(-1).t > seen[0].t && words.size > 2 && seen.every((x) => x.in), `${name} ${tap ?? 'as it opens'}: the word moves with him and stays in sight, ${JSON.stringify(seen.map((x) => [x.i, x.in]))}`)
+    await shot(page, `${name}-${n++}`)
+  }
+  say((await wide(page)) <= 0, `${name}: nothing runs off the side`)
+  await page.context().close()
+}
+async function silent() {
+  const page = await open('sound', 'khutbah')
+  await page.waitForSelector('.kh-now')
+  const { items } = await (await page.request.get('http://localhost:5177/mushaf/khutbah/list.json')).json()
+  for (const [name, x] of [['sound', items.find((x) => x[7] && !x[10])], ['video', items.find((x) => x[8] && !x[10])]]) {
+    await page.goto(`http://localhost:5177/mushaf/#/2/khutbah/${x[0]}`)
+    await page.waitForSelector('.kh-play')
+    await page.click('.kh-pp')
+    await wait(6000)
+    const s = await page.evaluate(() => document.querySelector('.kh video').currentTime)
+    say(s > 1, `a khutbah with only its ${name} plays (${s.toFixed(1)} s)`)
+    await shot(page, `only-${name}`)
+  }
+  await page.context().close()
+}
+const ur = { 'v2-reader': JSON.stringify({ v: 2, glossLang: 'ur', cursor: 'glow' }) }
+await Promise.all([
+  list(),
+  hear('film', '136468', 40, undefined, {}, ['.kh-modes button >> nth=1', '.kh-modes button >> nth=2']),
+  hear('eid', '24434', 30, { width: 375, height: 667 }, ur, ['.kh-modes button >> nth=1']),
+  silent(),
+].map((p) => p.catch((e) => say(false, String(e).slice(0, 400)))))
+await browser.close()
+process.exit(bad ? 1 : 0)

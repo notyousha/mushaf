@@ -107,6 +107,24 @@ jobs:
           name: fath
           path: fath/
 
+  khutbah:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm i --no-save playwright@1.49.1 && npx playwright install ffmpeg
+      - run: |
+          npx vite --port 5177 > vite.log 2>&1 &
+          for i in $(seq 40); do curl -sf http://localhost:5177/mushaf/ > /dev/null && break; sleep 1; done
+          node scripts/khutbah/see.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: khutbah
+          path: khutbah-seen/
   prayers:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
