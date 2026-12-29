@@ -247,8 +247,12 @@ final class Taps: XCTestCase {
         // The app follows its own setting, not the phone's.
         app.terminate()
         app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2", "START_JS": (env["PAST"] ?? "") + ";localStorage.setItem('mushaf-preview:v2-theme','dark')"]
-        app.launch()
-        Thread.sleep(forTimeInterval: 16)
+        // Written after the app has chosen its look: the second launch is dark.
+        for _ in 0..<2 {
+            app.terminate()
+            app.launch()
+            Thread.sleep(forTimeInterval: 16)
+        }
         picture("home-dark")
         open("/khutbah/136468")
         picture("khutbah")
