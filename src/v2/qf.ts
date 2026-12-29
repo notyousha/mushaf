@@ -175,17 +175,16 @@ export async function bismillahOf(ed: Edition): Promise<QfWord[]> {
 /** One word with its meaning. No key: the ayah's end. */
 export type GlossWord = { s: number; a: number; k?: string; g: string; t: string; m: string; lang: string }
 const glosses = new Map<string, Promise<GlossWord[]>>()
-/** A King Fahd page's words with the meaning of each: in English, Urdu, French or Hindi, whichever the menus are in. */
+/** A King Fahd page's words with the meaning of each: in English or Urdu (readerPrefs `glossLang`). */
 export function loadWords(n: number, lang: string): Promise<GlossWord[]> {
-  const l = lang === 'ar' ? 'en' : lang
-  const id = `${l}/${n}`
+  const id = `${lang}/${n}`
   let p = glosses.get(id)
   if (!p) {
     p = (async () => {
       const out: GlossWord[] = []
       if (paletteCrash) await loadFace(familyOf('v4', n), fontUrl(n))
       for (let at = 1; at; ) {
-        const r = await fetch(`${API}/verses/by_page/${n}?words=true&word_fields=code_v2,text_uthmani&word_translation_language=${l}&per_page=50&page=${at}&mushaf=${MUSHAF.v4}`, SOON())
+        const r = await fetch(`${API}/verses/by_page/${n}?words=true&word_fields=code_v2,text_uthmani&word_translation_language=${lang}&per_page=50&page=${at}&mushaf=${MUSHAF.v4}`, SOON())
         if (!r.ok) throw new Error(`words ${n}: ${r.status}`)
         const d = (await r.json()) as { verses: { verse_key: string; words: (ApiWord & { translation?: { text?: string | null; language_name?: string } })[] }[]; pagination: { next_page: number | null } }
         for (const v of d.verses) {
@@ -193,7 +192,7 @@ export function loadWords(n: number, lang: string): Promise<GlossWord[]> {
           for (const w of v.words) {
             const isWord = w.char_type_name === 'word' && !/^[٠-٩]+$/.test(w.text_uthmani ?? '')
             // A meaning not translated yet comes in English: it says so itself.
-            out.push({ s, a, ...(isWord && { k: `${v.verse_key}:${w.position}` }), g: w.code_v2 ?? '', t: isWord ? (w.text_uthmani ?? '') : '', m: isWord ? (w.translation?.text ?? '') : '', lang: w.translation?.language_name === 'english' ? 'en' : l })
+            out.push({ s, a, ...(isWord && { k: `${v.verse_key}:${w.position}` }), g: w.code_v2 ?? '', t: isWord ? (w.text_uthmani ?? '') : '', m: isWord ? (w.translation?.text ?? '') : '', lang: w.translation?.language_name === 'english' ? 'en' : lang })
           }
         }
         at = d.pagination.next_page ?? 0

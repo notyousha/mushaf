@@ -121,6 +121,7 @@ jobs:
           for i in $(seq 40); do [ -f list/edition.txt ] && curl -sf http://localhost:5177/mushaf/ > /dev/null && break; sleep 1; done
           node scripts/prayers-see.mjs | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/print16-see.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/zoom-see.mjs | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
       - uses: actions/upload-artifact@v4
         if: always()

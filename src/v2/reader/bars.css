@@ -1003,6 +1003,10 @@ a.rc-row {
   font: 400 calc(14px * var(--tr-k, 1)) / 1.3 var(--font-ui);
   color: var(--paper-ink-2);
 }
+/* With the glow chosen in place of the glass, the meaning glows with its word. */
+.rd-glow .wv-w.on small {
+  text-shadow: 0 0 10px var(--glass-hue, #f3c65c), 0 0 22px var(--glass-hue, #f3c65c);
+}
 /* The glass (Cursor.tsx) holds the word alone; its meaning lights up underneath. */
 .wv {
   position: relative;

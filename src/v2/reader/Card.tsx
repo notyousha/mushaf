@@ -14,7 +14,7 @@ import { fadeIn, fadeOut } from '../viewFade'
 import { Lens, LensOn } from '../Lens'
 import { Icon, RdGlass } from './Bars'
 
-type Sub = 'theme' | 'marks' | 'screen' | 'script' | 'gap' | 'ink'
+type Sub = 'theme' | 'marks' | 'screen' | 'script' | 'gap' | 'ink' | 'gloss'
 const GAPS = [
   { id: 'close', label: 'Close together' },
   { id: 'normal', label: 'Normal' },
@@ -198,6 +198,12 @@ export function Card({
       </button>
     </RdGlass>
   )
+  const glosses = [
+    { id: 'en', label: 'English' },
+    { id: 'ur', label: 'اردو' },
+    { id: 'off', label: t('Off') },
+  ] as const
+  const glossNow = glosses.find((x) => x.id === (reader.gloss ? reader.glossLang : 'off'))!.label
   const textSize = (v: typeof view) => <Size live={landed === v} label={t('Text Size')} text={view === 'page' && !at ? t('Printed page') : undefined} at={at} of={steps.length} set={size} />
   const meaningSize = (v: typeof view, label: string) => <Size live={landed === v} label={label} at={Math.max(0, MEANING_SIZES.indexOf(reader.meaningSize))} of={MEANING_SIZES.length} set={(n) => setReader({ meaningSize: MEANING_SIZES[n] })} />
   // Seven rows under three headings, as on the first tab: the three are one height, with nothing left empty.
@@ -293,7 +299,7 @@ export function Card({
               <>
                 <h3>{t('Word by word')}</h3>
                 <div className="rc-list icons">
-                  <Row id="rc-gloss" icon={Icon.page} label={t('Show meaning')} on={reader.gloss} set={(gloss) => setReader({ gloss })} />
+                  <Go icon={Icon.page} label={t('Show meaning')} now={glossNow} onClick={() => setSub('gloss')} />
                   {textSize('words')}
                   {meaningSize('words', t('Meaning size'))}
                 </div>
@@ -414,6 +420,12 @@ export function Card({
               setReader({ view: 'page' })
             }}
           />
+        </div>
+      )}
+      {sub === 'gloss' && (
+        <div className="rc-page in" key="gloss">
+          {head(t('Show meaning'))}
+          <Choices label={t('Show meaning')} all={glosses} value={reader.gloss ? reader.glossLang : 'off'} set={(x) => setReader(x === 'off' ? { gloss: false } : { gloss: true, glossLang: x })} />
         </div>
       )}
       {sub === 'gap' && (
