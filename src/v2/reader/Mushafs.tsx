@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { haptic } from '../../native/shell'
 import { QfPage } from '../QfPage'
-import { PAGES, setScript, useScript, type Script } from '../qf'
+import { PAGES, indoOf, setScript, useScript, type Script } from '../qf'
 import { setReader } from '../readerPrefs'
 
 const ALL: { id: Script; name: string; about: string }[] = [
   { id: 'kfgqpc', name: 'Uthmani', about: 'The Madinah mushaf of the King Fahd Complex, as printed in 1441 AH. 604 pages of 15 lines.' },
   { id: 'tajweed', name: 'Tajweed', about: 'The same pages, with the rules of tajweed in colour.' },
   { id: 'indopak', name: 'IndoPak', about: 'The IndoPak script, in the 15-line print many memorise from. 610 pages.' },
+  { id: 'indopak16', name: 'IndoPak, 16 lines', about: 'The same script in the 16-line print. 548 pages, and an ayah may run on overleaf.' },
 ]
 
 /** The mushafs to read from, each shown by its own last page, on the reader's own paper. */
@@ -29,7 +30,7 @@ export function Mushafs({ ink, bg, dim }: { ink: string; bg: string; dim: boolea
           }}
         >
           <span className="ms-text">
-            {m.id === 'indopak' && <i className="ms-try">Experimental</i>}
+            {indoOf(m.id) && <i className="ms-try">Experimental</i>}
             <b>{m.name}</b>
             <span>{m.about}</span>
           </span>
@@ -45,7 +46,7 @@ export function Mushafs({ ink, bg, dim }: { ink: string; bg: string; dim: boolea
 
 function Sample({ id, ink, bg, dim }: { id: Script; ink: string; bg: string; dim: boolean }) {
   const [failed, setFailed] = useState(false)
-  const ed = id === 'indopak' ? 'indopak' : 'v4'
+  const ed = indoOf(id) ?? 'v4'
   return (
     <span className="rd-leaf ms-leaf" style={{ background: bg }} aria-hidden="true">
       {failed ? <small>Needs the internet</small> : <QfPage ed={ed} n={PAGES[ed]} tajweed={id === 'tajweed'} tone={dim ? 'dark' : 'light'} ink={ink} bg={bg} onFail={() => setFailed(true)} />}

@@ -2,7 +2,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'rea
 import type { Mark } from './ReadingPage'
 import { Cursor, sameBox, type Box } from './Cursor'
 import { SuraName } from './SuraHead'
-import { drawnQf, familyOf, paletteOf, readyQf, type Edition, type Drawn, type QfWord } from './qf'
+import { LINES, drawnQf, familyOf, paletteOf, readyQf, type Edition, type Drawn, type QfWord } from './qf'
 import './reading.css'
 
 /** Read by screen readers, out of the line's flow so it never moves a word. */
@@ -110,7 +110,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
         const next = ws.filter((x) => x[1] < widest.current * 0.72).map((x) => x[0])
         setShort((s) => (s.join() === next.join() ? s : next))
       }
-      const rowH = el.clientHeight / 15
+      const rowH = el.clientHeight / LINES[ed]
       setFs(Math.min((el.clientWidth * 100) / widest.current, rowH / 1.55))
     }
     fit()
@@ -191,7 +191,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
   return (
     <div
       ref={box}
-      className={`qf rp-quick qf-${ed}${fs ? '' : ' qf-measure'}${rows.length < 15 ? ' qf-short' : ''}${side ? ' pg-side' : ''}${held ? ' pg-held' : ''}`}
+      className={`qf rp-quick qf-${ed}${ed === 'indopak16' ? ' qf-indopak' : ''}${fs ? '' : ' qf-measure'}${rows.length < LINES[ed] ? ' qf-short' : ''}${side ? ' pg-side' : ''}${held ? ' pg-held' : ''}`}
       data-n={n}
       data-side={side}
       aria-hidden={side || held ? true : undefined}
@@ -207,8 +207,15 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
         if (r.kind === 'blank') return <div key={i} className="qf-row" />
         if (r.kind === 'name')
           return (
-            <div key={i} className={`qf-row rp-header qf-name${band ? '' : ' plain'}`}>
+            <div key={i} className={`qf-row rp-header qf-name${band && !r.bism ? '' : ' plain'}`}>
               <SuraName n={r.surah} />
+              {r.bism && (
+                <div className="qf-line qf-bism" style={fam(1)} aria-hidden="true">
+                  {data.bism.map((w, j) => (
+                    <b key={j}>{w.g}</b>
+                  ))}
+                </div>
+              )}
             </div>
           )
         if (r.kind === 'bismillah')
