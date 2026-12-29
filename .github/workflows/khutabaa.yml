@@ -1,0 +1,23 @@
+name: Khutabaa
+
+# The imams' texts on khutabaa.com (scripts/khutbah/khutabaa.py). Nothing is committed: the pages come back as an artifact.
+on:
+  push:
+    branches: [fath]
+    paths: [.github/workflows/khutabaa.yml, scripts/khutbah/khutabaa.py]
+
+permissions:
+  contents: read
+
+concurrency: khutabaa
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/khutbah/khutabaa.py index out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: khutabaa, path: out }
