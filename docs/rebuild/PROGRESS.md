@@ -1,5 +1,13 @@
 # Progress
 
+## 29 Dec 2026, evening: reciters by the word, other readings, khutbahs (branch `fath`; `rebuild` and preview at b6a0a45)
+
+- By the word after a full check against the sound: Al-Minshawi, Abdul Basit, As-Sudais (114 surahs each), Ash-Shuraim (90, the rest by the ayah), Al-Juhany in Ad-Duri (1 and 78-114 so far), seven Makkah years. Ids that passed stand in `HEARD` (`src/mushaf/data.ts`).
+- While a reciter of another reading plays, the Mushaf shows that reading's own words (`src/mushaf/readings.ts`, `data/readings`, `public/fonts/readings`). Six readings have a text; Qunbul and ten more do not.
+- Khutbahs: 80 by the word on `fath`, 75 of them on the preview. 24366 is translated but held until a doubtful word is heard.
+- Under way: sound checks of Al-Muaiqly, Al-Afasy and Badr Al-Turki, the rest of Al-Juhany, then 17 recordings and the remaining Taraweeh years.
+- Not tried on a real iPhone. No scholar has read the khutbah translations.
+
 ## 28 December 2026, night: the new look (branch `new-ui`, from `rebuild` at c9fe330)
 
 The owner approved the prototype and asked for it in the app. On 29 December they asked for the link to be updated: `rebuild` was moved to 8e50b67 and the preview shows it. `master` is untouched and no IPA was sent.
