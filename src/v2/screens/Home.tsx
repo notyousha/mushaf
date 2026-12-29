@@ -17,7 +17,7 @@ import { useTheme } from '../theme'
 import { t } from '../words'
 import { usePhotos } from './Find'
 import { Published, useCity } from './Haramain'
-import { KeptSurahs } from './HomePanels'
+import { KeptSurahs, RamadanNights } from './HomePanels'
 import { LAST_PRACTICE_KEY, LAST_READ_KEY } from './PageScreen'
 import { meta, plainAr, PlayIcon, type Player } from './common'
 import '../home.css'
@@ -361,6 +361,7 @@ export function Home({
           ))}
         </div>
       )}
+      <RamadanNights city="mk" place="makkah" />
       {!hidden.has('latest') && <Daily open={open} />}
       {!hidden.has('kept') && <KeptSurahs byId={byId} player={player} except="" onResume={onResume} />}
       {!hidden.has('practice') && <Practice />}

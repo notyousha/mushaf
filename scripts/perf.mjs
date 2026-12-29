@@ -105,7 +105,7 @@ const vitals = (page) => page.evaluate(() => ({ fcp: performance.getEntriesByNam
     ['Settings', to('#/2/settings'), '.st-group'],
     ['an archive year', to('#/2/ramadan/makkah/1440'), '.sh-surah'],
     ['search', to('#/2/search'), '.sh-input'],
-    ['Home', to('#/2'), '.hs-stage'],
+    ['Home', to('#/2'), '.nh-card'],
   ]
   const got = Object.fromEntries(LEGS.map(([n]) => [n, []]))
   for (let i = 0; i < ROUNDS; i++) for (const [n, act, sel] of LEGS) got[n].push(await step(act, sel))

@@ -190,7 +190,7 @@ await check('Back from the live page', async () => {
   must(steps === before[1] + 1, `the video added ${steps - before[1] - 1} steps to the history`)
   await p.evaluate(() => history.back())
   await wait(2500)
-  const after = await p.evaluate(() => [location.hash, !!document.querySelector('.hs-toggle'), document.querySelector('.crash-msg')?.textContent ?? ''])
+  const after = await p.evaluate(() => [location.hash, !!document.querySelector('.nh-card'), document.querySelector('.crash-msg')?.textContent ?? ''])
   await p.close()
   must(after[0] === '#/2' && after[1] && !after[2] && !errors.length, `landed at ${after}; ${errors.join('; ')}`)
   return src
@@ -208,11 +208,9 @@ await check('Home does not jump when the prayer feed arrives', async () => {
       await r.fulfill({ json: { recs: [rec], weeks: [], videos: [], streams: {} }, headers: { 'access-control-allow-origin': '*' } })
     })
     await p.goto(`http://localhost:4175${BASE}#/2`)
-    // Home opens on the mark; the prayers are Makkah's.
-    await p.locator('.hs-toggle > button:nth-of-type(2)').click()
     await wait(5000)
-    const at = () => p.evaluate(() => ['.hs-toggle', '.hs-title', '.hs-do .hr-live', '.hs-hear'].map((q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b ? [b.x, b.y, b.width].map(Math.round).join() : 'none' }).join(' | '))
-    const named = () => p.evaluate(() => !!document.querySelector('button.hs-hear'))
+    const at = () => p.evaluate(() => ['.nh-card', '.sb', '.nh-places', '.nh-daily', '.nh-live'].map((q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b ? [b.x, b.y, b.width].map(Math.round).join() : 'none' }).join(' | '))
+    const named = () => p.evaluate(() => !!document.querySelector('.nh-list li'))
     const [before, early] = [await at(), await named()]
     await p.screenshot({ path: `look/home-${visit}-before.png` })
     answer()

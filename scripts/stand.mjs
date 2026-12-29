@@ -25,14 +25,14 @@ for (const [phone, [width, height, top, foot]] of Object.entries(phones).filter(
     const stands = async (bottom) => {
       await room(bottom)
       await wait(400)
-      return page.evaluate(() => ['.hs-toggle', '.hs-do'].map((s) => document.querySelector(s).getBoundingClientRect()).flatMap((r) => [Math.round(r.top), Math.round(r.bottom)]))
+      return page.evaluate(() => ['.nh-card', '.nh-words'].map((s) => document.querySelector(s).getBoundingClientRect()).flatMap((r) => [Math.round(r.top), Math.round(r.bottom)]))
     }
     await room(foot)
     await page.goto('http://localhost:4174/mushaf-preview/#/2')
     await wait(2500)
     for (const place of ['makkah', 'madinah']) {
       await page.evaluate((p) => (location.hash = '#/2/haramain/' + p), place)
-      if (!(await page.waitForSelector('.hs-toggle', { timeout: 15000 }).catch(() => null))) {
+      if (!(await page.waitForSelector('.nh-card', { timeout: 15000 }).catch(() => null))) {
         bad++
         await page.screenshot({ path: `shots/${phone}-${day}-${place}-none.png` })
         console.log('WRONG', phone, day, place, 'no switch', await page.evaluate(() => location.hash + ' ' + document.body.innerText.slice(0, 80)))
@@ -40,7 +40,7 @@ for (const [phone, [width, height, top, foot]] of Object.entries(phones).filter(
       }
       await wait(5000)
       // The phone's own, with the tab bar, and with the playing bar over it.
-      const lost = await page.evaluate(() => ['.hs-toggle', '.hs-do'].filter((q) => !document.querySelector(q)).join(' '))
+      const lost = await page.evaluate(() => ['.nh-card', '.nh-words'].filter((q) => !document.querySelector(q)).join(' '))
       if (lost) {
         bad++
         await page.screenshot({ path: `shots/${phone}-${day}-${place}-lost.png` })

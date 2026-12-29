@@ -22,7 +22,7 @@ const LEGS = [
   ['Settings', '#/2/settings', '.st-group'],
   ['Year', '#/2/ramadan/makkah/1440', '.sh-surah'],
   ['Search', '#/2/search', '.sh-input'],
-  ['Home', '#/2', '.hs-stage'],
+  ['Home', '#/2', '.nh-card, .hs-stage'],
 ]
 const got = {}
 const browser = await chromium.launch()
