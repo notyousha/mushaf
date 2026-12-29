@@ -229,6 +229,8 @@
 }
 .vs-n i {
   font-style: normal;
+  /* The Quran font draws its numbers low on the line. */
+  translate: 0 -0.36em;
   color: var(--paper-ink);
 }
 .vs-tr {

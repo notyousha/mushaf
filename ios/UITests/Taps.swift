@@ -262,6 +262,11 @@ final class Taps: XCTestCase {
         drag(at(0.5, 0.7), at(0.5, 0.35))
         Thread.sleep(forTimeInterval: 2)
         picture("khutbahs-down")
+        at(0.08, 0.095).tap()
+        Thread.sleep(forTimeInterval: 3)
+        picture("khutbahs-left")
+        open("/khutbah/136468")
+        picture("khutbah-light")
         open("/duas")
         picture("duas")
         // The app follows its own setting, not the phone's.
