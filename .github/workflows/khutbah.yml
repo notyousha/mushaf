@@ -4,7 +4,7 @@ name: Khutbah
 on:
   push:
     branches: [times]
-    paths: ['scripts/khutbah/own/**']
+    paths: ['scripts/khutbah/own/**', .github/workflows/khutbah.yml]
 
 jobs:
   times:
@@ -21,6 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12', cache: pip, cache-dependency-path: scripts/align/requirements.txt }
       - run: pip install -q -r scripts/align/requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: python scripts/khutbah/align.py out ${{ matrix.ids }}
       - uses: actions/upload-artifact@v4
         with: { name: 'khutbah-${{ strategy.job-index }}', path: out }
