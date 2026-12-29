@@ -1,0 +1,21 @@
+name: Khutbah dua
+
+# The words of the Presidency's Qunut duas (scripts/khutbah/dua.py). Nothing is committed: they come back as an artifact.
+on:
+  push:
+    branches: [khutbah-live]
+    paths: ['scripts/khutbah/dua.py', '.github/workflows/khutbah-dua.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  dua:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -q ffmpeg > /dev/null && pip install -q faster-whisper numpy
+      - run: python3 scripts/khutbah/dua.py out 132374
+      - uses: actions/upload-artifact@v4
+        with: { name: dua, path: out }
