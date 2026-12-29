@@ -28,7 +28,7 @@ async function edition({ page, name }) {
   throw new Error(`their page no longer names its list of ${name}`)
 }
 
-async function newest(kind) {
+async function newest(kind, env) {
   const reader = (await ask(await edition(kind))).body.pipeThrough(new TextDecoderStream()).getReader()
   let text = ''
   while (text.length < kind.most) {
@@ -39,17 +39,19 @@ async function newest(kind) {
   void reader.cancel().catch(() => {})
   const items = itemsIn(text)
   if (items.length < 10 || !newestDay(items)) throw new Error('their list could not be read')
-  return JSON.stringify(compact(items, new Date().toISOString()))
+  // {"146605-ur": 240}: the recordings we hold, and the second the khutbah starts after the adhan.
+  const held = kind.name === 'speeches' ? await env.SOUND.get('sounds.json') : null
+  return JSON.stringify({ ...compact(items, new Date().toISOString(), kind.name === 'qunut'), sounds: held ? await held.json() : {} })
 }
 
 const key = (k) => new Request(`https://khutbah.internal${k}`)
 const keep = (k, body, seconds) => caches.default.put(key(k), new Response(body, { headers: { 'Cache-Control': `max-age=${seconds}` } }))
 
-async function list(pathname, ctx) {
+async function list(pathname, env, ctx) {
   const fresh = await caches.default.match(key(pathname))
   if (fresh) return fresh.text()
   try {
-    const body = await newest(KINDS[pathname])
+    const body = await newest(KINDS[pathname], env)
     ctx.waitUntil(Promise.all([keep(pathname, body, 300), keep(`${pathname}/last`, body, 7 * 86400)]))
     return body
   } catch (err) {
@@ -77,7 +79,7 @@ export default {
     if (KINDS[pathname]) {
       const json = { ...cors, 'Content-Type': 'application/json; charset=utf-8' }
       try {
-        return new Response(await list(pathname, ctx), { headers: { ...json, 'Cache-Control': 'max-age=120' } })
+        return new Response(await list(pathname, env, ctx), { headers: { ...json, 'Cache-Control': 'max-age=120' } })
       } catch (err) {
         return new Response(JSON.stringify({ error: err.message }), { status: 502, headers: json })
       }
