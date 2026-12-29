@@ -306,12 +306,22 @@ def main():
             row['bytes'] = os.path.getsize(path)
             import soundfile
 
-            row['audio_s'] = round(soundfile.info(path).duration, 1)
+            try:
+                row['audio_s'] = round(soundfile.info(path).duration, 1)
+            except soundfile.LibsndfileError:
+                path = whole(path)
+                row['audio_s'] = round(soundfile.info(path).duration, 1)
             t1 = time.time()
             # ALIGN_LISTEN: the closing ayahs are listened to as well, from where the last timings have the fourth from the end.
             were = json.load(io.open(f'data/timings-{reciter}.json', encoding='utf-8'))['surahs'] if os.environ.get('ALIGN_LISTEN') == 'true' else {}
             near = were.get(str(surah), [])[-4:]
-            result = align_surah(path, surah, words, max(0, near[0][1][0] / 1000 - 5) if near else None)
+            start = max(0, near[0][1][0] / 1000 - 5) if near else None
+            try:
+                result = align_surah(path, surah, words, start)
+            except soundfile.LibsndfileError:  # Abdul Basit's Mujawwad: 99 of its files cannot be read directly.
+                path = whole(path)
+                row['audio_s'] = round(soundfile.info(path).duration, 1)
+                result = align_surah(path, surah, words, start)
             check(result, surah, words)
             row['align_s'] = round(time.time() - t1, 1)
         except Exception as e:  # noqa: BLE001
