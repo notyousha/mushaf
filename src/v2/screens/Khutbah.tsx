@@ -192,9 +192,20 @@ const Face = ({ k, all }: { k: Khutbah; all: Khutbahs }) => <span className="kh-
 /** `brief`: at the head of the player, where the ring says the mosque and the bar the minutes. */
 const Line = ({ k, all, arabic, brief }: { k: Khutbah; all: Khutbahs; arabic: boolean; brief?: boolean }) => (
   <small>
-    {[...k.who.map((i) => t(all.sheikhs[i].e)), ...(brief ? [] : [t(MOSQUES[k.place])]), dateOf(k.date, arabic), ...(brief ? [] : [t('{n} min', { n: Math.max(1, Math.round(k.secs / 60)) })])].join(' · ')}
+    {[...k.who.map((i) => t(all.sheikhs[i].e)), ...(brief ? [] : [t(MOSQUES[k.place])]), dateOf(k.date, arabic), ...(brief ? [] : [t('{n} min', { n: Math.max(1, Math.round(k.secs / 60)) })])].filter(Boolean).join(' · ')}
   </small>
 )
+
+/** Where the scroll comes to rest. All of them, always: with marks that came and went, the browser returned to the last one it had rested on. */
+const Marks = memo(function Marks({ n }: { n: number }) {
+  return (
+    <div className="kh-marks" aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => (
+        <i key={i} style={{ height: i < n - 1 ? STEP : 0 }} />
+      ))}
+    </div>
+  )
+})
 
 /** One khutbah in place, large, and the rest waiting under it; the phone's own scroll moves them. */
 function Drum({ list, all, arabic }: { list: Khutbah[]; all: Khutbahs; arabic: boolean }) {
@@ -240,10 +251,7 @@ function Drum({ list, all, arabic }: { list: Khutbah[]; all: Khutbahs; arabic: b
           )
         })}
       </div>
-      <div style={{ height: (list.length - 1) * STEP }} aria-hidden="true">
-        {/* The scroll comes to rest on a khutbah. A khutbah each would be thousands of marks: only those near are there. */}
-        {Array.from({ length: 13 }, (_, i) => at - 6 + i).map((i) => i >= 0 && i < list.length && <i key={i} className="kh-snap" style={{ top: i * STEP }} />)}
-      </div>
+      <Marks n={list.length} />
     </div>
   )
 }
