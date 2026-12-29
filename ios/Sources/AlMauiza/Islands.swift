@@ -208,8 +208,9 @@ final class IslandLayer {
 
     private func names(_ size: CGSize) -> [UIView] {
         let (tabs, chosen, arabic) = barLook()
+        let dark = overlay.traitCollection.userInterfaceStyle == .dark
         let row = UIStackView(arrangedSubviews: tabs.enumerated().map { n, tab in
-            let picture = UIImageView(image: n == chosen ? AppTab.icons[tab.tab]?.open : AppTab.icons[tab.tab]?.plain)
+            let picture = UIImageView(image: tab.tab.icon(open: n == chosen, dark: dark))
             picture.contentMode = .center
             let title = UILabel()
             title.text = tab.title

@@ -74,6 +74,8 @@ private struct Tabs: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UITabBarController {
         let tabs = UITabBarController()
         tabs.viewControllers = AppTab.allCases.map { WebHolder(web: model.webView, tab: $0) }
+        AppTab.dress(tabs)
+        tabs.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (tabs: UITabBarController, _: UITraitCollection) in AppTab.dress(tabs) }
         tabs.delegate = context.coordinator
         tabs.tabBar.tintColor = .label
         tabs.tabBarMinimizeBehavior = .never
@@ -351,7 +353,7 @@ private final class WebHolder: UIViewController {
         self.web = web
         place = tab
         super.init(nibName: nil, bundle: nil)
-        tabBarItem = UITabBarItem(title: tab.title(false), image: AppTab.icons[tab]?.plain, selectedImage: AppTab.icons[tab]?.open)
+        tabBarItem = UITabBarItem(title: tab.title(false), image: tab.icon(open: false, dark: false), selectedImage: tab.icon(open: true, dark: false))
         setContentScrollView(web.scrollView)
     }
 

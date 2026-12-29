@@ -2,18 +2,24 @@ import UIKit
 
 /// The tab bar's icons, as the web app draws them (src/v2/TabBar.tsx) on the same 24-point grid. The open tab's has a light behind it.
 extension AppTab {
-    @MainActor static let icons: [AppTab: (plain: UIImage, open: UIImage)] = Dictionary(uniqueKeysWithValues: allCases.map { ($0, ($0.icon(open: false), $0.icon(open: true))) })
+    @MainActor private static var made: [String: UIImage] = [:]
 
-    @MainActor private func icon(open: Bool) -> UIImage {
-        // The scale goes with each: without it the asset gives them back at one pixel to the point, three times too large.
-        func traits(_ dark: Bool, _ scale: CGFloat) -> UITraitCollection {
-            UITraitCollection { $0.userInterfaceStyle = dark ? .dark : .light; $0.displayScale = scale }
+    /// Drawn for each look by itself: Apple's bar kept the light one of an image that holds both.
+    @MainActor func icon(open: Bool, dark: Bool) -> UIImage {
+        let key = "\(rawValue) \(open) \(dark)"
+        if let image = Self.made[key] { return image }
+        let image = drawn(open: open, dark: dark)
+        Self.made[key] = image
+        return image
+    }
+
+    /// Puts the icons of the look the bar now has on its tabs.
+    @MainActor static func dress(_ tabs: UITabBarController) {
+        let dark = tabs.traitCollection.userInterfaceStyle == .dark
+        for (tab, page) in zip(allCases, tabs.viewControllers ?? []) {
+            page.tabBarItem.image = tab.icon(open: false, dark: dark)
+            page.tabBarItem.selectedImage = tab.icon(open: true, dark: dark)
         }
-        let look = UIImageAsset()
-        let day = drawn(open: open, dark: false)
-        look.register(day, with: traits(false, day.scale))
-        look.register(drawn(open: open, dark: true), with: traits(true, day.scale))
-        return look.image(with: traits(false, day.scale)).withRenderingMode(.alwaysOriginal)
     }
 
     private func drawn(open: Bool, dark: Bool) -> UIImage {
