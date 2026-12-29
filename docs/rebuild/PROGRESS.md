@@ -1,5 +1,14 @@
 # Progress
 
+
+## 28 December 2026, evening: the Presidency's daily prayers
+
+- haramain.info refused the use of its recordings, so none is listed or played. The daily prayers come from the Haramain Platform of the Presidency of Religious Affairs (haramain.prh.gov.sa): 11,907 prayers since August 2018, Fajr, Maghrib, Isha and Jumu'ah, heard in the player or seen as video, with the imam's name and photograph. The owner said the app may use it; no reuse terms were found on the site.
+- `scripts/prayers.mjs` copies their list to a file a month. The preview repository's `build.yml` runs it every 15 minutes and keeps it in `prayers/` there; the app reads it from that address. **Before 2.0 goes to `master`, move that job to this repository.**
+- Still haramain.info's: the week's imams, biographies, and the portraits on the home, player and imam screens. The owner is to say what was refused.
+- Their list names no surahs, and has no Taraweeh, Dhuhr or Asr.
+- Al-Dosari: all 114 surahs timed. Run 52428112654 moved ayah starts out of the breath before them (`scripts/align/snap.py`) and all 114 then passed the check against the sound. Only eight surahs' moves are in `data/timings-dosari.json`; the rest wait for the owner's yes.
+
 ## 28 December 2026: Fath, One Ayah, Who is reciting, and words for 27 more recordings (branch `fath`)
 
 - **Fath** (Me, `#/2/fath`): recite from memory; the imam says the next word when the reader is stuck. **One Ayah Every Ramadan** (press an ayah, `#/2/ayah/s/a`). **Who is reciting?** (search, `#/2/who`). All on the device. Design, measurements and known faults: `docs/superpowers/specs/2026-12-28-fath-ayah-ear-design.md`.
