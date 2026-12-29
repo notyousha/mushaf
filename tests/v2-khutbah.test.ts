@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { dateOf, isDua, readList, searcher, withNewest, type Text } from '../src/v2/khutbah'
+import { dateOf, isDua, readList, searcher, tonguesOf, withNewest, type Text } from '../src/v2/khutbah'
 
 const read = (n: string) => JSON.parse(readFileSync(`public/khutbah/${n}.json`, 'utf8'))
 const all = readList(read('list'))
@@ -33,7 +33,10 @@ describe('khutbah', () => {
     const now = withNewest(all, { sheikhs: [{ n: all.sheikhs[3].n, e: '' }], topics: [], items: [row('999999', '/media/x.mp4'), row(old.id, '/media/x.mp4'), row('999998', 'https://elsewhere/x.mp4')] })
     expect(now.items.length).toBe(all.items.length + 1)
     expect(now.items[0]).toMatchObject({ id: '999999', who: [3] })
-    expect(withNewest(all, { sheikhs: [], topics: [], items: [] })).toBe(all)
+    const same = withNewest(all, { sheikhs: [], topics: [], items: [], sounds: { [`${old.id}-ur`]: 266.6, [`${old.id}-tr`]: 9, '../x-ur': 1, '5-ur': -1 } })
+    expect(same.items).toBe(all.items)
+    expect(tonguesOf(same, old)).toEqual(['ur'])
+    expect(Object.keys(same.sounds).length).toBe(2)
   })
   it('keeps the duas of Witr and the khatm apart from the khutbahs', () => {
     const duas = all.items.filter(isDua)

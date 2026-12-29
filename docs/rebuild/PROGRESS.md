@@ -25,7 +25,8 @@ The owner approved the prototype and asked for it in the app. On 29 December the
 - Two places, each with its own list and search (owner, 29 Dec): `#/2/khutbah`, 2,872 khutbahs, and `#/2/duas`, 266 Qunut and khatm duas. Found by sheikh, topic, title, mosque or year in Arabic or English. New khutbahs come from our own feed (`khutbah-feed`, branch `khutbah-live`) on top of `public/khutbah/list.json` (`scripts/khutbah/list.py`).
 - Three have their words, lit as he says them: 24434 (Eid, sound), 136468 (Eid, video), 132374 (Qunut, video). Word by word, sentences or Arabic only; English or Urdu; glass or glow.
 - Seen in a browser by `scripts/khutbah/see.mjs` (job `khutbah` in fath.yml). Not tried on a phone: the lock screen, and the list's scroll in Safari.
-- Not done: words for the rest (77 more have the Presidency's Arabic), recordings in other languages, light mode.
+- 43 khutbahs can be heard from the Presidency's own Urdu interpreters, two in English too, from our server (feed field `sounds`), beginning after the adhan where that is known (speech recognition found it; not all listened to).
+- Not done: words for the rest (77 more have the Presidency's Arabic), light mode.
 - The entrance on Home is with the redesign (branch `new-ui`).
 
 ## 28 December 2026, evening: the Presidency's daily prayers

@@ -134,6 +134,22 @@ async function silent() {
     say(s > 1, `a khutbah with only its ${name} plays (${s.toFixed(1)} s)`)
     await shot(page, `only-${name}`)
   }
+  await page.goto('http://localhost:5177/mushaf/#/2/khutbah')
+  await page.click('.kh-kinds button:has-text("In Urdu")')
+  await wait(500)
+  await page.click('.kh-now')
+  await page.waitForSelector('.kh-tongues')
+  await page.click('.kh-tongues button[lang=ar]')
+  await wait(3500)
+  const playing = () => page.evaluate(() => { const v = document.querySelector('.kh video'); return { at: v.currentTime, on: !v.paused, src: v.currentSrc.split('/').pop() } })
+  const ar = await playing()
+  await page.click('.kh-tongues button[lang=ur]')
+  await wait(7000)
+  const ur1 = await playing()
+  say(ar.on && !/-ur/.test(ar.src) && ur1.on && /-ur\.mp3$/.test(ur1.src), `Arabic, then the Urdu interpreter: ${JSON.stringify([ar, ur1])}`)
+  const starts = (await (await page.request.get('https://mauiza-khutbah.mushaftarteel.workers.dev/khutbahs')).json()).sounds
+  say(ur1.at > (starts[ur1.src.replace('.mp3', '')] ?? 0), 'and he begins after the adhan')
+  await shot(page, 'urdu')
   await page.context().close()
 }
 const ur = { 'v2-reader': JSON.stringify({ v: 2, glossLang: 'ur', cursor: 'glow' }) }
