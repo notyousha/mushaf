@@ -568,7 +568,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
                   <Paragraph key={i} p={p} first={flat.first[i]} at={i === now ? word : i < now ? Infinity : -1} mode={mode} to={to} quran={quran} hear={hear} />
                 ))}
                 <p className="kh-src" dir="auto">
-                  {t(text.ai ? 'The recording is from the Presidency of Religious Affairs. AI wrote down the Arabic and translated it, and it may hold mistakes.' : 'The recording and the Arabic are from the Presidency of Religious Affairs. AI translated it, and it may hold mistakes.')}
+                  {t(text.from ? 'The recording is from the Presidency of Religious Affairs, and the Arabic from khutabaa.com. AI translated it, and it may hold mistakes.' : text.ai ? 'The recording is from the Presidency of Religious Affairs. AI wrote down the Arabic and translated it, and it may hold mistakes.' : 'The recording and the Arabic are from the Presidency of Religious Affairs. AI translated it, and it may hold mistakes.')}
                 </p>
               </div>
             )

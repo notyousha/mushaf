@@ -16,8 +16,8 @@ export const tonguesOf = (all: Khutbahs, k: Khutbah) => TONGUES.filter((l) => `$
 /** Arabic, English, Urdu; or for a word of the Quran, only which one it is ("30:36:1"). */
 export type Word = [string, string, string, string?]
 export type Para = { w: Word[]; s: [number, string, string][]; t: number[] }
-/** `ai`: the Arabic too was written down by a model. */
-export type Text = { en: string; ai: boolean; p: Para[] }
+/** `ai`: the Arabic too was written down by a model. `from`: whose Arabic it is, where it is not the Presidency's. */
+export type Text = { en: string; ai: boolean; from?: 'khutabaa'; p: Para[] }
 
 export const KINDS = ['Friday', 'Eid', 'Prayer for rain', 'Eclipse', 'Qunut', 'Khatm']
 /** The duas of Witr and of the khatm stand apart from the khutbahs, in a list of their own. */
