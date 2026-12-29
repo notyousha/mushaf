@@ -275,6 +275,13 @@ html[data-glass-hue] .pg.rd-glow {
 :root[data-v2-theme='dark'] .v2 .sb-rail u .g:is(.g-A, .g-B, .g-C) {
   --g-tint: rgba(255, 255, 255, 0.3) !important;
 }
+/* The same grey in the band that keeps the clock readable as Home and Me scroll under it. */
+html[data-v2-theme='light'] .shell:has(.nh)::before {
+  --bg: #f2f2f3;
+}
+html[data-v2-theme='dark'] .shell:has(.nh)::before {
+  --bg: #000;
+}
 /* The grey ground of Home and Me under the tab bar, not the paper of the other screens. */
 html[data-v2-theme='light'] .shell:has(.nh) .sh-dock.g {
   --bg: #f2f2f3;

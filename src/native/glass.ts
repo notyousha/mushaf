@@ -52,7 +52,9 @@ const idOf = (el: Element) => {
 const icons = new Map<string, string>()
 function iconOf(svg: SVGElement): string {
   // Not getBoundingClientRect: a card that is opening scales its icons, and each size would be a new drawing.
-  const { width, height } = getComputedStyle(svg)
+  const { width, height, transform } = getComputedStyle(svg)
+  // An arrow turned round for Arabic is turned in the drawing too: its style is not sent with it.
+  const turned = transform.startsWith('matrix(-')
   const w = parseFloat(width) || 24
   const h = parseFloat(height) || 24
   const copy = svg.cloneNode(true) as SVGElement
@@ -62,15 +64,18 @@ function iconOf(svg: SVGElement): string {
   let text = copy.outerHTML.replace(/currentColor/g, '#000').replace(/var\(--[^)]*\)/g, 'transparent')
   // An id made anew each time its button is put up made a new drawing of it: the moon came a third of a second after its bar.
   copy.querySelectorAll('[id]').forEach((x, n) => (text = text.replaceAll(x.id, `d${n}`)))
-  let key = icons.get(text)
+  const drawing = turned ? `${text}turned` : text
+  let key = icons.get(drawing)
   if (key) return key
-  icons.set(text, (key = `i${icons.size}`))
+  icons.set(drawing, (key = `i${icons.size}`))
   const img = new Image()
   img.onload = () => {
     const c = document.createElement('canvas')
     c.width = w * 3
     c.height = h * 3
-    c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height)
+    const g = c.getContext('2d')
+    if (turned) g?.setTransform(-1, 0, 0, 1, c.width, 0)
+    g?.drawImage(img, 0, 0, c.width, c.height)
     send('icon', { key, w, h, png: c.toDataURL('image/png').split(',')[1] })
   }
   img.src = `data:image/svg+xml,${encodeURIComponent(text)}`

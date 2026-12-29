@@ -235,6 +235,13 @@ final class Taps: XCTestCase {
             Thread.sleep(forTimeInterval: 2)
             picture("pill-asked")
         }
+        open("/khutbah")
+        picture("khutbahs")
+        open("/khutbah/136468")
+        picture("khutbah")
+        drag(at(0.5, 0.6), at(0.5, 0.35))
+        Thread.sleep(forTimeInterval: 2)
+        picture("khutbah-down")
         say(app.state == .runningForeground, "still running")
     }
     @MainActor
