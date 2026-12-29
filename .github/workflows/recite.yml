@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p node_modules/.cache/recite
           curl -sSfL --retry 3 -o node_modules/.cache/recite/model.onnx \
-            https://notyousha.github.io/mushaf-preview/recite/v3/models/tilawa-v3-lite-c16-l256-int8/1/model.onnx
+            https://github.com/NotYousha/mushaf/releases/download/models-1/tilawa-v3-lite-c16-l256-int8-1.onnx
           echo "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a  node_modules/.cache/recite/model.onnx" | sha256sum -c
       - name: Audio of surahs 112 to 114, from the app's own catalogue
         run: |

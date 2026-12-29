@@ -52,7 +52,7 @@ jobs:
         run: |
           command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
           mkdir -p node_modules/.cache/recite audio
-          curl -sSfL --retry 3 -o node_modules/.cache/recite/model.onnx https://notyousha.github.io/mushaf-preview/recite/v3/models/tilawa-v3-lite-c16-l256-int8/1/model.onnx
+          curl -sSfL --retry 3 -o node_modules/.cache/recite/model.onnx https://github.com/NotYousha/mushaf/releases/download/models-1/tilawa-v3-lite-c16-l256-int8-1.onnx
           echo "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a  node_modules/.cache/recite/model.onnx" | sha256sum -c
           url=$(jq -r --arg id "${{ matrix.sheikh }}" --argjson s ${{ matrix.surah }} '.reciters[] | select(.id == $id) | .surahs[] | select(.surah == $s) | .url' data/catalog.json)
           curl -sSfL --retry 3 -A Mozilla/5.0 -o r.mp3 "$url"
