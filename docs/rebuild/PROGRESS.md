@@ -10,8 +10,8 @@
 
 ## 29 December 2026, night: the imams' portraits (branch `new-ui`)
 
-- The owner confirmed that haramain.info's biographies and portraits may be used, and asked for the latest pictures at the highest resolution, Al-Dosari's excepted. Nine Makkah imams now come from the Presidency's own feed (up to 1383 x 1844); the other 23 from haramain.info at its largest square (720). Nothing is enlarged by software. `scripts/imam-portraits.py` makes them again.
-- No source found has them at 8K. The weekly list of imams was not named in that answer.
+- The owner confirmed that haramain.info's biographies, portraits and weekly list of imams may be used, and asked for the latest pictures at the highest resolution, Al-Dosari's excepted. Nine Makkah imams are now stills from this month's 4K prayers on the channel the owner named, @Emam_moathen (1000 to 1160 wide); the other 23 from haramain.info at its largest square (720). Nothing is enlarged by software. `scripts/imam-portraits.py` makes them again.
+- No source found has them at 8K.
 
 ## 28 December 2026, night: the new look (branch `new-ui`, from `rebuild` at c9fe330)
 
