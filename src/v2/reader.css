@@ -233,9 +233,9 @@
 /* IndoPak ends an ayah with its pause signs: over the frame, as printed. */
 .vs-n b {
   align-self: start;
-  font: 400 calc(var(--vs) * 0.62) / 1 'qf-indopak';
+  font: 400 var(--vs) / 1 'qf-indopak';
   color: var(--paper-ink);
-  translate: 0 -0.75em;
+  translate: 0 -0.5em;
 }
 .vs-n svg {
   width: 100%;
