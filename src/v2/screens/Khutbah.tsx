@@ -520,6 +520,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
         <video
           ref={media}
           src={src}
+          poster={film && k.who.length ? site(all.sheikhs[k.who[0]].p!) : undefined}
           preload="metadata"
           playsInline
           className={film ? '' : 'kh-sound'}
