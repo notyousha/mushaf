@@ -1,3 +1,4 @@
+import { readingOf } from '../../mushaf/readings'
 import { replaceHash } from '../nav'
 import { useId, useState } from 'react'
 import { buildView, surahMeta } from '../../catalog/load'
@@ -156,7 +157,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
       <p className="sh-sub">
         {placeOf(reciter.id) && `${subtitle(reciter)} · `}{released.length} of 114 surahs
       </p>
-      {reciter.riwayah && <p className="rc-riwayah">{t("Recited in {riwayah}. The app's pages are Hafs from Asim, so some words differ from what you hear.", { riwayah: (/^(ar|ur)$/.test(lang) && reciter.tag) || reciter.riwayahEn || reciter.riwayah })}</p>}
+      {reciter.riwayah && <p className="rc-riwayah">{t(readingOf(reciter) ? 'Recited in {riwayah}. While it plays, the Mushaf shows the words of this reading.' : "Recited in {riwayah}. The app's pages are Hafs from Asim, so some words differ from what you hear.", { riwayah: (/^(ar|ur)$/.test(lang) && reciter.tag) || reciter.riwayahEn || reciter.riwayah })}</p>}
       {about && <AboutReciter about={about} name={reciter.nameEn} />}
       {siblings.length > 1 && <Takes key={reciter.id} all={siblings} current={reciter} />}
       <SaveAll reciter={reciter} />

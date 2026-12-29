@@ -17,6 +17,7 @@ import { lsKey, lsPut } from '../../storage/ns'
 import { tintEdge, useTheme } from '../theme'
 import { useAwake } from '../awake'
 import type { Reciter } from '../../catalog/types'
+import { readingOf } from '../../mushaf/readings'
 import { ayahsOfSurah, loadLayout, loadSurahTimings, pageForKey, timedReader, timingGranularity, wordSchedule, type Layout, type Timings } from '../../mushaf/data'
 import { ListenPill } from '../ListenPill'
 import { OwnPage } from '../OwnPage'
@@ -152,7 +153,10 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   /** The surahs, juz and pages, over the page. */
   const [picker, setPicker] = useState<'closed' | 'open' | 'closing'>('closed')
   const [shown, setShown] = useState<Set<string>>(() => new Set())
-  const reader = useReader()
+  const chosen = useReader()
+  /** He recites another reading than Hafs, and we hold its words: the Mushaf shows those, word by word, not a Hafs page. */
+  const reading = mode === 'read' ? readingOf(player.now?.reciter) : null
+  const reader = useMemo(() => (reading ? { ...chosen, view: 'words' as const } : chosen), [reading, chosen])
   /** Anything but the printed page is one long scroll in the Mushaf (`tv`), and this page's ayahs in Recite and Hifz. */
   const translated = reader.view === 'translation'
   const wordy = reader.view === 'words'
@@ -1083,7 +1087,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const ink = inkOn(sheet, reader.ink)
   const print = { ed: qfEd ?? 'v4', tajweed: script === 'tajweed', reciting: mic.on, tone: dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light', ink, bg, current, ayahNow, onFail: onQfFail, band: reader.band } as const
   const heading = useCallback((n: number) => <SuraHead n={n} ink={ink} bg={bg} dim={dim} />, [ink, bg, dim])
-  const drawWords = useCallback((n: number, now: string | null, ayah: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} ayahNow={ayah} />, [reader.verseSize, ink, bg, dim, script])
+  const drawWords = useCallback((n: number, now: string | null, ayah: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} ayahNow={ayah} reading={reading} lines={layout?.pages[n - 1]} />, [reader.verseSize, ink, bg, dim, script, reading, layout])
   /** The page can be browsed: held for an ayah's menu. While the reader recites, their fingers do not interrupt. */
   const free = mode === 'read' || (mode === 'recite' && !listening)
   const quietNote = asked && mode !== 'read' && voice.phase === 'idle' && voice.stored === false ? t('Recite follows your voice. It needs a 48 MB download, once. Tap the microphone to start it. Your voice stays on this device.') : ''
@@ -1562,7 +1566,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
                 >
                   {Icon.eye}
                 </button>
-              ) : (
+              ) : reading ? null : (
                 <button aria-label={t('View: {name}. Change it', { name: t(translated ? 'Translation' : wordy ? 'Words' : 'Reading') })} onClick={() => setReader({ view: translated ? 'words' : wordy ? 'page' : 'translation' })}>
                   <span key={reader.view}>{translated ? Icon.translation : wordy ? Icon.words : Icon.page}</span>
                 </button>

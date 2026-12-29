@@ -1099,6 +1099,12 @@
   "Verset suivant",
   "अगली आयत"
  ],
+ "Recited in {riwayah}. While it plays, the Mushaf shows the words of this reading.": [
+  "التلاوة برواية {riwayah}. وأثناء التلاوة يعرض المصحف كلمات هذه الرواية.",
+  "یہ تلاوت {riwayah} میں ہے۔ تلاوت کے دوران مصحف اسی روایت کے الفاظ دکھاتا ہے۔",
+  "Récité selon {riwayah}. Pendant l’écoute, le Mushaf montre les mots de cette lecture.",
+  "यह तिलावत {riwayah} में है। तिलावत के दौरान मुसहफ़ इसी रिवायत के शब्द दिखाता है।"
+],
  "Recited in {riwayah}. The app's pages are Hafs from Asim, so some words differ from what you hear.": [
   "التلاوة برواية {riwayah}. صفحات التطبيق برواية حفص عن عاصم، فتختلف بعض الكلمات عما تسمع.",
   "یہ تلاوت {riwayah} میں ہے۔ ایپ کے صفحات حفص عن عاصم کے ہیں، اس لیے کچھ الفاظ سننے سے مختلف ہوں گے۔",

@@ -5,6 +5,8 @@ import { bringTo, Cursor, stagesFrom, useWordBox } from './Cursor'
 import { SuraHead } from './SuraHead'
 import { familyOf, loadWords, paletteOf, type GlossWord } from './qf'
 import { meta } from './screens/common'
+import { readingFamily, readingWords } from '../mushaf/readings'
+import type { Line } from '../mushaf/data'
 import { useReader } from './readerPrefs'
 import { t } from './words'
 
@@ -24,6 +26,8 @@ export const WordsPage = memo(function WordsPage({
   trail = null,
   marks = {},
   shown = null,
+  reading = null,
+  lines = null,
   onWord,
 }: {
   n: number
@@ -39,6 +43,9 @@ export const WordsPage = memo(function WordsPage({
   trail?: string | null
   marks?: Record<string, Mark>
   shown?: Set<string> | null
+  /** Another reading than Hafs (mushaf/readings.ts), and the page's lines, whose words it then gives. */
+  reading?: string | null
+  lines?: Line[] | null
   onWord?: (k: string) => void
 }) {
   const lang = useReader().glossLang
@@ -48,14 +55,14 @@ export const WordsPage = memo(function WordsPage({
   const [tries, setTries] = useState(0)
   useEffect(() => {
     let live = true
-    loadWords(n, lang).then(
+    ;(reading && lines ? readingWords(reading, lines) : loadWords(n, lang)).then(
       (w) => live && setWords(w),
       () => live && setFailed((f) => f + 1),
     )
     return () => {
       live = false
     }
-  }, [n, lang, tries])
+  }, [n, lang, tries, reading, lines])
   // One request lost, among the many of a long scroll, left the page without its words for good: it asks again by itself.
   useEffect(() => {
     if (words || !failed) return
@@ -95,7 +102,7 @@ export const WordsPage = memo(function WordsPage({
   const stage = stagesFrom(trail, current)
   const on = !!current || !!ayahNow
   return (
-    <div className="wv" ref={root} style={{ ['--vs' as string]: `${size}px`, fontFamily: `'${familyOf('v4', n)}'` }}>
+    <div className="wv" ref={root} style={{ ['--vs' as string]: `${size}px`, fontFamily: `'${reading ? readingFamily(reading) : familyOf('v4', n)}'` }}>
       <Cursor at={box} />
       {ayahs.map((ws) => {
         const { s, a } = ws[0]
@@ -130,12 +137,14 @@ export const WordsPage = memo(function WordsPage({
                     className={`wv-w${w.k === current ? ' on' : ''}${mark ? ` rp-${mark}` : ''}${hidden ? ' rp-hidden' : ''}${stage(w.k) === 'ahead' && !hidden ? ' wv-ahead' : ''}`}
                     onClick={onWord ? () => onWord(w.k!) : undefined}
                   >
-                    <b aria-label={w.t} style={{ fontPalette: paletteOf(n, (tajweed || on) && !markInk, tone, tint ?? ink, bg, on) }}>
+                    <b aria-label={w.t} style={{ ...(reading && { color: tint ?? ink }), fontPalette: paletteOf(n, (tajweed || on) && !markInk, tone, tint ?? ink, bg, on) }}>
                       {w.g}
                     </b>
-                    <small dir="auto" lang={w.lang}>
-                      {w.m}
-                    </small>
+                    {w.m && (
+                      <small dir="auto" lang={w.lang}>
+                        {w.m}
+                      </small>
+                    )}
                   </button>
                 )
               })}

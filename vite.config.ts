@@ -260,6 +260,8 @@ export default defineConfig({
           '**/layout-*.js',
           '**/timings-*.js',
           '**/forks-*.js',
+          // The words of the other readings (src/mushaf/readings.ts): each is fetched with the first reciter who recites it.
+          '**/{warsh,qalun,duri,susi,shubah,bazzi}-*.js',
           // Installer artwork. The OS fetches these when the app is added to
           // a home screen; the running app never asks for them, so precaching
           // costs a quarter of a megabyte for nothing.
@@ -312,7 +314,7 @@ export default defineConfig({
             options: { cacheName: cn(`recite-runtime-${ORT}`), cacheableResponse: { statuses: [200] } },
           },
           {
-            urlPattern: /\/assets\/(mushaf-layout|layout|timings|forks)-[\w-]+\.js$/,
+            urlPattern: /\/(assets\/(mushaf-layout|layout|timings|forks|warsh|qalun|duri|susi|shubah|bazzi)-[\w-]+\.js|fonts\/readings\/\w+\.ttf)$/,
             handler: 'CacheFirst',
             options: {
               cacheName: cn('mushaf-data'),
