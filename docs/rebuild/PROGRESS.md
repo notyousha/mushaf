@@ -8,6 +8,11 @@
 - Under way: sound checks of Al-Muaiqly, Al-Afasy and Badr Al-Turki, the rest of Al-Juhany, then 17 recordings and the remaining Taraweeh years.
 - Not tried on a real iPhone. No scholar has read the khutbah translations.
 
+## 29 December 2026, night: the imams' portraits (branch `new-ui`)
+
+- The owner confirmed that haramain.info's biographies, portraits and weekly list of imams may be used, and asked for the latest pictures at the highest resolution, Al-Dosari's excepted. Nine Makkah imams are now stills from this month's 4K prayers on the channel the owner named, @Emam_moathen (1000 to 1160 wide); the other 23 from haramain.info at its largest square (720). Nothing is enlarged by software. `scripts/imam-portraits.py` makes them again.
+- No source found has them at 8K.
+
 ## 28 December 2026, night: the new look (branch `new-ui`, from `rebuild` at c9fe330)
 
 The owner approved the prototype and asked for it in the app. On 29 December they asked for the link to be updated: `rebuild` was moved to 8e50b67 and the preview shows it. `master` is untouched and no IPA was sent.

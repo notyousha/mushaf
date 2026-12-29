@@ -266,6 +266,14 @@ for (const scheme of ['light', 'dark'])
     await shot('long')
   })
 
+await run('imams', chrome, { prefs: read }, async (page, { shot, go }) => {
+  for (const [what, hash] of [['list', '#/2/haramain/imams'], ['sudais', '#/2/imam/sudais'], ['muhanna', '#/2/imam/muhanna'], ['dosari', '#/2/imam/dosari']]) {
+    await go(hash)
+    const seen = await page.evaluate(() => [...document.querySelectorAll('.hr-arch img')].filter((i) => i.complete).map((i) => [i.src.split('/').pop(), i.naturalWidth]))
+    say(seen.length > 0 && seen.every(([, w]) => w >= 480), `imams-${what}`, 'the portraits are there and sharp', JSON.stringify(seen.slice(0, 3)))
+    await shot(what)
+  }
+})
 await run('small', chrome, { w: 360, h: 640, prefs: read }, async (page, { shot, go }) => {
   await shot('home', { fullPage: true })
   await go('#/2/me')

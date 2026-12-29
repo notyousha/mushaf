@@ -54,8 +54,8 @@ addNames(
     return [[x.title, ar], [x.short, ar], [x.fullName, x.nameAr]] as const
   }),
 )
-export const imamPhoto = (id: string) => import.meta.env.BASE_URL + imamFile(id)
-export const muadhinPhoto = (id: string) => `${import.meta.env.BASE_URL}haramain/muadhins/${id}.webp`
+export const imamPhoto = (id: string, big = false) => import.meta.env.BASE_URL + imamFile(id, big)
+export const muadhinPhoto = (id: string) => `${import.meta.env.BASE_URL}haramain/muadhins/${id}-3.webp`
 /** The haramain.info profile of one of the app's own people (data/imams.json or a studio reciter), if it has one. */
 export const profileOf = (personId: string) => Object.keys(IMAMS).find((k) => IMAMS[k].roster === personId) ?? null
 /** Recordings filed under another id than the man's own. Listed, not guessed: 'ghamdi-saad' (Saad) and

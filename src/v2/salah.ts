@@ -2,9 +2,11 @@ import type { Place } from '../catalog/mosques'
 import type { Reciter } from '../catalog/types'
 import { addNames } from './words'
 
-/** Photos are kept a year on the device, so a replaced one needs a new file name. */
-const NEWER: Record<string, string> = { dosari: 'dosari-2' }
-export const imamFile = (id: string) => `haramain/imams/${NEWER[id] ?? id}.webp`
+/**
+ * Photos are kept a year on the device, so a replaced one needs a new file name (scripts/imam-portraits.py).
+ * `big` is the source at its full size, for one face alone on a page; a list of those would stutter.
+ */
+export const imamFile = (id: string, big = false) => `haramain/imams/${id === 'dosari' ? 'dosari-2' : `${id}-${big ? 'big' : '3'}`}.webp`
 
 /** The audio Worker. */
 export const WORKER = 'https://mushaf-audio.mushaftarteel.workers.dev'

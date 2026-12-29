@@ -1,5 +1,5 @@
 """
-Builds data/haramain.json and public/haramain/{imams,muadhins}/<id>.webp from a scrape of haramain.info
+Builds data/haramain.json (the portraits: scripts/imam-portraits.py) from a scrape of haramain.info
 (docs/rebuild/LICENCES.md).
 
     python scripts/build-haramain-people.py C:/Users/yoush/mushaf-haramain-src
@@ -11,11 +11,8 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image
-
 SRC = Path(sys.argv[1] if len(sys.argv) > 1 else 'C:/Users/yoush/mushaf-haramain-src')
 ROOT = Path(__file__).resolve().parent.parent
-SIZE = 360
 
 # haramain.info slug -> the app's person id. Matched by name by hand; None where the app has nobody yet.
 ROSTER = {
@@ -43,13 +40,6 @@ def short(title):
     return ' '.join([honour, *tail]).strip()
 
 
-def photo(src, dest):
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    im = Image.open(src).convert('RGB')
-    im.thumbnail((SIZE, SIZE), Image.LANCZOS)
-    im.save(dest, 'WEBP', quality=74, method=6)
-
-
 def main():
     d = json.loads((SRC / 'haramain.json').read_text(encoding='utf-8'))
     bios = json.loads((ROOT / 'data/haramain-bios.json').read_text(encoding='utf-8'))
@@ -68,12 +58,9 @@ def main():
             'source': p['source'],
             'facts': [[f['label'], f['value']] for f in p['facts']],
         }
-        if i != 'dosari':  # the owner's own photo: dosari-2.webp
-            photo(SRC / 'img' / f'img__imams__sq__{i}.jpg', ROOT / 'public/haramain/imams' / f'{i}.webp')
     for p in d['muadhins']:
         i = p['id']
         out['muadhins'][i] = {'title': p['title'], 'short': p['title'], 'fullName': p['fullName'], 'nameAr': p['nameAr'], 'mosque': p['mosque']}
-        photo(SRC / 'img' / f'img__muadhins__{i}.jpg', ROOT / 'public/haramain/muadhins' / f'{i}.webp')
     # Two imams one short name (the Hudhaifys, the Khayyats): both get their full title instead.
     shorts = [v['short'] for v in out['imams'].values()]
     for v in out['imams'].values():
@@ -83,8 +70,7 @@ def main():
     order = {s: n for n, s in enumerate(CURRENT['mk'] + CURRENT['md'])}
     out['imams'] = dict(sorted(out['imams'].items(), key=lambda kv: (order.get(kv[0], 999), kv[1]['title'].split()[-1])))
     (ROOT / 'data/haramain.json').write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    total = sum(f.stat().st_size for f in (ROOT / 'public/haramain').rglob('*.webp'))
-    print(f"{len(out['imams'])} imams, {len(out['muadhins'])} muadhins, photos {total // 1024} kB")
+    print(f"{len(out['imams'])} imams, {len(out['muadhins'])} muadhins")
 
 
 main()
