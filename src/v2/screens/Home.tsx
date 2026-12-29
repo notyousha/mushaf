@@ -25,6 +25,7 @@ import { meta, plainAr, PlayIcon, type Player } from './common'
 import '../home.css'
 
 const CITIES: City[] = ['mk', 'md']
+const CITY_AR: Record<City, string> = { mk: 'مكة', md: 'المدينة' }
 const COLOURS = ['#2f4f78', '#4b4d52', '#5b1225', '#6a4818', '#74402f', '#1f5c68']
 /** Al-Mulk, Al-Kahf, Ya-Sin, Al-Waqi'ah, As-Sajdah, Ar-Rahman: read by day or by week. */
 const OFTEN = [67, 18, 36, 56, 32, 55]
@@ -410,9 +411,10 @@ export function Home({
         <div className="nh-places">
           {CITIES.map((c) => (
             <a key={c} className="sq" data-city={c} href={`#/2/library/${CITY_PLACE[c]}`} aria-label={t(`Taraweeh from ${CITY_NAME[c]}`)}>
-              <img src={`${import.meta.env.BASE_URL}home/${CITY_PLACE[c]}.webp`} alt="" draggable={false} />
+              <span lang="ar" dir="rtl">
+                {CITY_AR[c]}
+              </span>
               <b>{CITY_NAME[c]}</b>
-              <Arrow />
             </a>
           ))}
         </div>

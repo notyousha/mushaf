@@ -104,8 +104,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   --track: #ffffff1c;
   --gold: linear-gradient(#f3d88c, #d3b063);
 }
-.nh-card::after,
-.nh-places a::before {
+.nh-card::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -221,8 +220,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-.nh-go svg,
-.nh-places svg {
+.nh-go svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -233,7 +231,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   width: 16px;
   height: 13px;
 }
-[dir='rtl'] :is(.nh-go, .nh-places) svg {
+[dir='rtl'] .nh-go svg {
   transform: scaleX(-1);
 }
 @media (max-width: 379px) {
@@ -465,7 +463,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   background: linear-gradient(#fff, #fff) center / 10px 2px no-repeat #ff3b30;
 }
 
-/* Makkah and Madinah */
+/* Makkah and Madinah: their names in light, as the surahs' (the owner's choice of four, 29 December) */
 .nh-places {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -474,61 +472,38 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   margin-top: 14px;
 }
 .nh-places a {
-  --hi: #6fa8ff;
-  --end: #8f7fd0;
-  position: relative;
-  isolation: isolate;
+  display: grid;
+  place-content: center;
   overflow: hidden;
   border-radius: 40px;
+  text-align: center;
   color: #fff;
-  background:
-    radial-gradient(60% 42% at 8% 0, color-mix(in srgb, var(--hi) 17%, transparent), transparent),
-    radial-gradient(60% 42% at 94% 0, color-mix(in srgb, var(--end) 17%, transparent), transparent),
-    linear-gradient(#1d1f27, #14151a);
+  background: #1f5c47;
   transition: scale 250ms;
 }
-.nh-places [data-city='md'] {
-  --hi: #8c9df2;
-  --end: #d583ac;
-}
-.nh-places a::before {
-  z-index: 2;
-  opacity: 0.75;
-  background:
-    linear-gradient(transparent, #24262f) top / 100% 45% no-repeat,
-    linear-gradient(100deg, var(--hi), #ffffff40 45%, var(--end)) top / 100% 45% no-repeat,
-    #ffffff1f;
+.nh-places [data-city='mk'] {
+  background: #1d1b18;
 }
 .nh-places a:active,
 .nh-live:active {
   scale: 0.97;
 }
-.nh-places img {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 82%;
-  height: 78%;
-  object-fit: contain;
-  object-position: 100% 100%;
-  opacity: 0.9;
+.nh-places span {
+  font: 600 46px/1.35 Cairo, var(--font-ar, sans-serif);
+  text-shadow: 0 0 6px #ffffffb3, 0 0 22px #ffffff8c, 0 0 56px #ffffff66;
+}
+.nh-places [data-city='mk'] span {
+  color: #ffe3a6;
+  text-shadow: 0 0 6px #ffd98acc, 0 0 22px #e9b44c99, 0 0 56px #e9b44c66;
 }
 .nh-places b {
-  position: absolute;
-  z-index: 1;
-  inset-inline-start: 18px;
-  top: 14px;
-  font-size: 17px;
-  line-height: 22px;
+  font-size: 19px;
   font-weight: 700;
+  letter-spacing: -0.025em;
 }
-.nh-places svg {
-  position: absolute;
-  inset-inline-start: 18px;
-  bottom: 17px;
-  width: 15px;
-  height: 12px;
-  stroke: #eecb7c;
+/* In the Arabic menus it would say the name twice. */
+:root[data-v2-lang='ar'] .nh-places b {
+  display: none;
 }
 
 /* Daily prayers */
