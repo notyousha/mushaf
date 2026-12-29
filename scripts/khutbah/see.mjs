@@ -31,7 +31,7 @@ async function list() {
   await page.waitForSelector('.kh-now')
   await wait(800)
   await shot(page, 'list')
-  const first = await page.textContent('.kh-now b')
+  const first = await page.getAttribute('.kh-now', 'href')
   const cdp = await page.context().newCDPSession(page)
   for (let i = 0; i < 3; i++) {
     const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 200, y }] : [] })
@@ -42,7 +42,7 @@ async function list() {
   }
   await wait(700)
   const rest = await page.evaluate(() => document.querySelector('.kh-drum').scrollTop)
-  say((await page.textContent('.kh-now b')) !== first && rest > 900, `a finger moves the list on (${rest} px)`)
+  say((await page.getAttribute('.kh-now', 'href')) !== first && rest > 900, `a finger moves the list on (${rest} px)`)
   say(Math.abs(rest / 76 - Math.round(rest / 76)) < 0.03, 'and it rests on a khutbah')
   await shot(page, 'list-moved')
   const top = await page.evaluate(() => document.querySelector('.kh-drum').scrollTop)
