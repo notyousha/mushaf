@@ -473,6 +473,16 @@
 .qf-indopak .qf-line {
   line-height: 1.6;
 }
+.qf.qf-indopak16 {
+  grid-auto-rows: calc(var(--qf-h) / 16);
+}
+/* The name and the bismillah on one line, as this print has them. */
+.qf-indopak16 .qf-name {
+  justify-content: space-evenly;
+}
+.qf-name .qf-bism b {
+  font-weight: inherit;
+}
 .pg-spread > .qf {
   flex: 1 1 0;
 }

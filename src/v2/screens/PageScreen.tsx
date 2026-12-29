@@ -22,7 +22,7 @@ import { ListenPill } from '../ListenPill'
 import { OwnPage } from '../OwnPage'
 import { QfPage } from '../QfPage'
 import { usePrintWhole } from '../keepPrint'
-import { PAGES, drawnQf, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
+import { PAGES, drawnQf, indoOf, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
 import { toggleBookmark, useBookmarks } from '../bookmarks'
 import { TEST_KEY, TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice } from '../practice'
 import { GoTo } from './GoTo'
@@ -220,7 +220,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const whole = usePrintWhole()
   useEffect(() => {
     if (navigator.onLine) return setQfFail(false)
-    if (script === 'indopak') return
+    if (indoOf(script)) return
     if (whole === false) return setQfFail(true)
     let live = true
     readyQf('v4', page).then(() => live && setQfFail(false), () => {})
@@ -233,20 +233,22 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     addEventListener('online', on)
     return () => removeEventListener('online', on)
   }, [])
-  const qfEd = !tv && !qfFail ? (script === 'indopak' && !wordy ? 'indopak' : 'v4') : null
-  // IndoPak paginates in 610 pages: it keeps its own page, and the app's page follows the ayah at its top.
-  const [ip, setIp] = useState<number | null>(null)
-  const ipPin = useRef<{ ip: number; page: number } | null>(null)
+  const qfEd = !tv && !qfFail ? ((!wordy && indoOf(script)) || 'v4') : null
+  // The IndoPak prints count their own pages (610, 548): each keeps its own page, and the app's page follows the ayah at its top.
+  const indo = qfEd && qfEd !== 'v4' ? qfEd : null
+  const [ipAt, setIpAt] = useState<{ ed: Edition; n: number } | null>(null)
+  const ip = ipAt && ipAt.ed === indo ? ipAt.n : null
+  const ipPin = useRef<{ ed: Edition; page: number } | null>(null)
   const basmala = useMemo(() => layout?.pages[0].flatMap((l) => l.w).filter((w) => w[1]?.startsWith('1:1:')).map((w) => w[0]) ?? [], [layout])
   const topAyah = lines?.flatMap((l) => l.w).find((w) => w[1])?.[1]?.split(':').slice(0, 2).join(':') ?? null
   useEffect(() => {
-    if (qfEd !== 'indopak' || !topAyah || ipPin.current?.page === page) return
+    if (!indo || !topAyah || (ipPin.current?.ed === indo && ipPin.current.page === page)) return
     let live = true
-    qfPageOf('indopak', topAyah, Math.round((page * PAGES.indopak) / 604)).then(
+    qfPageOf(indo, topAyah, Math.round((page * PAGES[indo]) / 604)).then(
       (n) => {
         if (!live) return
-        ipPin.current = { ip: n, page }
-        setIp(n)
+        ipPin.current = { ed: indo, page }
+        setIpAt({ ed: indo, n })
       },
       () => live && setQfFail(true),
     )
@@ -257,7 +259,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   // The words on the page shown, line by line: the King Fahd print's own on its page (37 of its pages break differently
   // from our layout), so Recite, Hifz and following expect exactly the words in front of the reader.
   const [qfData, setQfData] = useState<QfData | null>(null)
-  const qfN = qfEd === 'indopak' ? ip : qfEd === 'v4' ? page : null
+  const qfN = indo ? ip : qfEd === 'v4' ? page : null
   useEffect(() => {
     if (!qfEd || !qfN) return setQfData(null)
     let live = true
@@ -306,7 +308,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const large = !tv && (reader.view === 'verses' || translated || (qfFail && !own) || standIn)
   useEffect(() => void (wasLarge.current = large || tv))
   /** The page across the spine, in the numbering of the print shown. Both prints open with 1 on the right and 2 on the left. */
-  const facing = !spread || large || !qfN ? 0 : qfEd === 'indopak' ? (qfN % 2 ? qfN + 1 : qfN - 1) : partner
+  const facing = !spread || large || !qfN ? 0 : indo ? (qfN % 2 ? qfN + 1 : qfN - 1) : partner
   const pageOf = useCallback((k: string) => pageForKey(k).then((p) => (qfEd === 'v4' && p ? qfPageOf('v4', k, p) : p)), [qfEd])
   const firstSurah = keys.length ? Number(keys[0].split(':')[0]) : null
   const lastSurah = keys.length ? Number(keys[keys.length - 1].split(':')[0]) : null
@@ -493,14 +495,15 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   }, [mode, shown, voice.heard, marks, keys, passed])
   const route = mode === 'read' ? 'mushaf' : mode
   /** The page number printed on the page in front of the reader: IndoPak counts its own 610. */
-  const shownPage = qfEd === 'indopak' && ip ? ip : page
+  const shownPage = indo && ip ? ip : page
   // IndoPak keeps its own page; the app's page (the URL) follows the ayah at its top.
   const goIp = (n: number, replace = false) => {
-    setIp(n)
-    void loadQf('indopak', n)
-      .then((p) => pageForKey(`${p.first}:1`))
+    if (!indo) return
+    setIpAt({ ed: indo, n })
+    void loadQf(indo, n)
+      .then((p) => pageForKey(p.first))
       .then((p) => {
-        ipPin.current = { ip: n, page: p }
+        ipPin.current = { ed: indo, page: p }
         const href = `#/2/${route}/${p}`
         if (!p || p === page) return
         slid()
@@ -524,8 +527,8 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const turnTo = (k: string) =>
     tv
       ? pageForKey(k).then((p) => p && p !== page && reach(p))
-      : qfEd === 'indopak'
-      ? qfPageOf('indopak', k, ip ?? Math.round((page * PAGES.indopak) / 604)).then((n) => n !== ip && slideTo(n > (ip ?? 0) ? 1 : -1, [n], () => goIp(n, true)), onQfFail)
+      : indo
+      ? qfPageOf(indo, k, ip ?? Math.round((page * PAGES[indo]) / 604)).then((n) => n !== ip && slideTo(n > (ip ?? 0) ? 1 : -1, [n], () => goIp(n, true)), onQfFail)
       : pageOf(k).then((p) => {
           if (p && p !== page) goPage(p, true)
         })
@@ -647,8 +650,8 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
       slide.current = el.animate([{ translate: `${-60 * Math.sign(d)}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.22, 0.75, 0.25, 1)' })
   }, [page, large, own])
   const turn = (d: number) => {
-    if (qfEd === 'indopak' && ip) {
-      const n = Math.min(PAGES.indopak, Math.max(1, facing ? (ip % 2 ? ip : ip - 1) + d * 2 : ip + d))
+    if (indo && ip) {
+      const n = Math.min(PAGES[indo], Math.max(1, facing ? (ip % 2 ? ip : ip - 1) + d * 2 : ip + d))
       if (n === ip) return
       goIp(n)
       if (mode === 'read' && followKey && player.playing) detach()
@@ -687,7 +690,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   // Beneath the large ayahs the printed page is kept drawn and measured: built as the fingers let go, it held the words still.
   const [held, setHeld] = useState('')
   // With a meaning there is no print chosen (qfEd): it is the King Fahd page the fingers come back to; IndoPak's own number is not known there.
-  const holdN = wordy || qfFail ? null : tv ? (script === 'indopak' ? null : page) : qfN
+  const holdN = wordy || qfFail ? null : tv ? (indoOf(script) ? null : page) : qfN
   const holds = holdN ? `${qfEd ?? 'v4'}-${holdN}` : ''
   useEffect(() => {
     if (!holds || held === holds) return
@@ -756,8 +759,8 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     const href = `#/2/${route}/${p}`
     const go = () => (replace ? replaceHash(href) : void (location.hash = href))
     // IndoPak's own page follows from the address, so its number is not known here.
-    if (printed?.ed === 'indopak') return paging.jump(p > page ? 1 : -1, () => (slid(), go()))
-    if (qfEd !== 'indopak') aimAt(facing ? p - ((p + 1) % 2) : p)
+    if (printed && printed.ed !== 'v4') return paging.jump(p > page ? 1 : -1, () => (slid(), go()))
+    if (!indo) aimAt(facing ? p - ((p + 1) % 2) : p)
     const mate = spread ? (p % 2 ? p + 1 : p - 1) : 0
     slideTo(p > page ? 1 : -1, mate ? [p, mate] : [p], go)
   }
@@ -1102,8 +1105,8 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   /** What the bar says of a page (of two, their first). By the page itself, not its ayahs, which are still on their way when it
       is turned to: every surah of the King Fahd print begins on the page ours does. IndoPak's pages are its own: there the ayahs say. */
   const where = (first: number) => {
-    const s = qfEd === 'indopak' ? (lastSurah ?? firstSurah) : surahOfPage(facing ? first + 1 : first)
-    const sub = note ?? t('Juz {n}', { n: juzOfPage(qfEd === 'indopak' ? page : first) })
+    const s = indo ? (lastSurah ?? firstSurah) : surahOfPage(facing ? first + 1 : first)
+    const sub = note ?? t('Juz {n}', { n: juzOfPage(indo ? page : first) })
     return {
       name: s ? meta(s).nameEn : '',
       ar: reader.arabic && s ? plainAr(meta(s).name) : undefined,

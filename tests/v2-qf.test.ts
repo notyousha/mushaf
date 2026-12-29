@@ -34,6 +34,23 @@ describe('loadQf', () => {
   })
 })
 
+describe('the IndoPak 16-line print', () => {
+  it('has the name and the bismillah on one line, and no name at the foot of a page', () => {
+    const lines = new Map([[1, [w('29:69:1')]], [3, [w('30:1:1')]], [6, [w('31:1:1')]], [8, [w('9:1:1')]]])
+    expect(rowsOf(lines, 9, 1, true).map((r) => (r.kind === 'name' ? `${r.surah}${r.bism ? '+' : ''}` : r.kind))).toEqual(['words', '30+', 'words', '31', 'bismillah', 'words', '9', 'words', 'blank'])
+  })
+  it('keeps only the words of an ayah that are on the page, and finds the page of each', async () => {
+    // 30:6 starts at the foot of page 364 and ends on 365.
+    const words = [1, 2, 3, 4].map((position) => ({ position, char_type_name: 'word', page_number: position < 3 ? 364 : 365, line_number: position < 3 ? 15 : 1, text_indopak_nastaleeq: 'x', text_uthmani: 'x' }))
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ verses: [{ verse_key: '30:6', words }], pagination: { next_page: null } }))))
+    const p = await loadQf('indopak16', 364)
+    expect([p.first, p.last, p.rows.length]).toEqual(['30:6:1', '30:6:2', 16])
+    expect(await qfPageOf('indopak16', '30:6:3', 364)).toBe(365)
+    expect(await qfPageOf('indopak16', '30:6', 365)).toBe(364)
+    vi.unstubAllGlobals()
+  })
+})
+
 describe('without internet', () => {
   it('still says which King Fahd page an ayah is on, so a recitation can turn to it', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))))
