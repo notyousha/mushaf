@@ -123,7 +123,6 @@ describe('the policy permits every audio host', () => {
 describe('the policy permits the Haramain videos', () => {
   it('frames YouTube without cookies and our own page (Video in Haramain.tsx), and nothing else', () => {
     expect(hostsOf('frame-src')).toEqual(["'self'", 'https://www.youtube-nocookie.com'])
-    expect(permits(hostsOf('img-src'), 'https://i.ytimg.com/vi/LE5hEAY6JUI/mqdefault.jpg')).toBe(true)
     expect(permits(hostsOf('img-src'), 'https://haramain.prh.gov.sa/sheikhs/avatar/p_30089642d7.jpg')).toBe(true)
     expect(permits(hostsOf('connect-src'), 'https://mushaf-audio.mushaftarteel.workers.dev/haramain')).toBe(true)
   })

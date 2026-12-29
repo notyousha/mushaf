@@ -9,7 +9,7 @@ import { WORKER, whyNot, imamFile, makkahToday, prayerName, recentPrayers, shift
 
 /**
  * The Haramain today, from haramain.info (Haramain Recordings): who leads each
- * prayer, the adhan videos, and the live streams. Read through the audio Worker's /haramain route
+ * prayer, and the live streams. Read through the audio Worker's /haramain route
  * (worker/src/haramain.js), as their API sends no CORS headers. The recordings are not theirs, which they declined:
  * those are the Presidency's own (salah.ts).
  */
@@ -164,7 +164,7 @@ const kindOf = (p: Five, date: string) => (p === 'dhuhr' && isFriday(date) ? 'ju
 
 /** A recording (audio, or video only for the silent Dhuhr and Asr) of one mosque's prayer on one day; Friday's Dhuhr is Jumu'ah. */
 export const recOf = (recs: Rec[], c: City, date: string, p: Five) =>
-  recs.find((r) => r.c === c && r.d === date && (r.p === p || (p === 'dhuhr' && r.p === 'jumuah')) && (r.parts.length > 0 || !!r.yt || !!r.mp4)) ?? null
+  recs.find((r) => r.c === c && r.d === date && (r.p === p || (p === 'dhuhr' && r.p === 'jumuah')) && (r.parts.length > 0 || !!r.mp4)) ?? null
 
 export type Slot = {
   p: Five
@@ -291,9 +291,6 @@ export function weekTable(feed: Feed | null, c: City, today: string): { date: st
 
 /** A recording led by one imam, newest first. */
 export const recsBy = (feed: Feed | null, slug: string) => feed?.recs.filter((r) => r.im.includes(slug) || r.parts.some((x) => x.im === slug)).sort(byNewest) ?? []
-/** A muadhin's adhan videos, newest first. */
-export const adhansBy = (feed: Feed | null, slug: string) => feed?.videos.filter((v) => v.mu === slug).sort((a, b) => b.pub.localeCompare(a.pub) || b.d.localeCompare(a.d)) ?? []
-
 /** The embed for a mosque's live stream: the video haramain.info found live, else the channel's live stream. */
 export function liveEmbed(feed: Feed | null, c: City): string {
   const s = feed?.streams?.[c]
@@ -358,6 +355,7 @@ export function loadFeed(force = false): Promise<Feed> {
     .then(async ([r, recent]) => {
       if (!r.ok) throw new Error(`haramain.info could not be reached (${r.status}).`)
       const feed = (await r.json()) as Feed
+      feed.videos = []
       feed.recs = recent?.map(recFrom) ?? cached?.feed.recs.filter((x) => x.mp4) ?? []
       cached = { feed, at: Date.now() }
       remember(feed)

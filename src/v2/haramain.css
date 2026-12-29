@@ -763,19 +763,6 @@ a:hover > .hr-arch img {
   font: 600 0.875rem var(--font-ui);
   cursor: pointer;
 }
-.hr-thumbimg {
-  flex: none;
-  width: 112px;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--raise-2);
-}
-.hr-thumbimg img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .hr-video {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -2156,9 +2143,6 @@ body:has(.v2 .hr) {
 .hp-week small {
   color: var(--ink-2);
   font: 400 0.875rem/1.35 var(--font-ui);
-}
-.hp-choose-why {
-  flex-basis: 100%;
 }
 .hp-choose button {
   display: inline-flex;

@@ -1,4 +1,5 @@
 import { answerFrom, rangeFrom } from './from.js'
+import { recentDays } from './prayers.mjs'
 import { byPrayer, dateOk, latestDate, latestPosts, monthOf, monthOk, prayersOn } from './salah.js'
 import { RIWAYAT, servePages } from './pages.js'
 import { KEPT } from './links.js'
@@ -1080,6 +1081,24 @@ export default {
     if (url.pathname === '/haramain') {
       try {
         const body = await haramainRecent(ctx)
+        return new Response(body, { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'max-age=60' } })
+      } catch (err) {
+        return new Response(JSON.stringify({ error: err.message }), { status: 502, headers: { ...cors, 'Content-Type': 'application/json' } })
+      }
+    }
+
+    // The Presidency's newest prayers (prayers.mjs), kept two minutes; if their site fails, the last good answer.
+    if (url.pathname === '/prayers') {
+      try {
+        const body = await memo('prayers/v1', 120, ctx, async () => {
+          try {
+            const days = JSON.stringify(await recentDays())
+            await invalidate('prayers/v1/last', days, 7 * 86400, ctx)
+            return days
+          } catch (err) {
+            return memo('prayers/v1/last', 1, ctx, () => Promise.reject(err))
+          }
+        })
         return new Response(body, { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'max-age=60' } })
       } catch (err) {
         return new Response(JSON.stringify({ error: err.message }), { status: 502, headers: { ...cors, 'Content-Type': 'application/json' } })

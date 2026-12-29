@@ -33,7 +33,8 @@ export type Prayer = {
 
 /**
  * A prayer as the Presidency of Religious Affairs publishes it on haramain.prh.gov.sa: a video, seen or only heard,
- * played from there, that names the imam but not the surahs. Their list is copied hourly or so, a file a month, by scripts/prayers.mjs.
+ * played from there, that names the imam but not the surahs. Their list is copied a few times a day, a file a month, by scripts/prayers.mjs;
+ * the newest come through the audio Worker.
  */
 export type Published = { id: string; date: string; place: Place; prayer: string; im: string | null; imam: string; ar: string; photo: string | null; url: string }
 export type Day = { date: string; prayers: Published[] }
@@ -58,14 +59,17 @@ const PRAYER_AR: Record<string, string> = { fajr: 'صلاة الفجر', maghrib
 export const prayerName = (p: string) => PRAYER_NAME[p] ?? p.charAt(0).toUpperCase() + p.slice(1)
 
 const months = new Map<string, { at: number; p: Promise<Record<string, Published[]>> }>()
+/** The last fortnight as the Worker reads it now, by day: the monthly files are hours behind. Without it, they do. */
+const newest = (): Promise<Record<string, Published[]>> => fetch(`${WORKER}/prayers`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
 /** A month's prayers by day; this month's is asked again after three minutes. A month with none is empty. */
 function month(ym: string) {
   const hit = months.get(ym)
   if (hit && (ym < makkahToday().slice(0, 7) || Date.now() - hit.at < 180e3)) return hit.p
+  const recent = ym >= monthBefore(makkahToday().slice(0, 7)) ? newest() : {}
   const p = fetch(`${LIST}${ym}.json`).then(async (r) => {
-    if (r.status === 404) return {}
-    if (!r.ok) throw new Error(`The prayers could not be loaded (${r.status}).`)
-    const list = (await r.json()) as Record<string, Published[]>
+    if (!r.ok && r.status !== 404) throw new Error(`The prayers could not be loaded (${r.status}).`)
+    const list = (r.ok ? await r.json() : {}) as Record<string, Published[]>
+    for (const [d, x] of Object.entries(await recent)) if (d.startsWith(ym)) list[d] = x
     addNames(Object.values(list).flat().map((x) => [x.imam, x.ar] as const))
     return list
   })

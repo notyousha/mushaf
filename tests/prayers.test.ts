@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error plain JS script
-import { byMonth, gregorian } from '../scripts/prayers.mjs'
+import { byMonth, gregorian, itemsIn } from '../worker/src/prayers.mjs'
 import { buildView, surahMeta } from '../src/catalog/load'
 import { recFrom, recPrayers } from '../src/v2/haramain'
 import { prayerReciter } from '../src/v2/salah'
@@ -9,7 +9,7 @@ const item = {
   id: '147290', title: 'صلاة العشاء', date: '١٩ رجب ١٤٤٨ هـ', place: 'المسجد الحرام',
   scholars: [{ name: 'فضيلة الشيخ الدكتور بندر بن عبدالعزيز بليلة', avatar: '/sheikhs/avatar/p_30089642d7.jpg?v=1793051186' }], videoUrl: '/media/uploads/prh/yt/O2ehSv8mwr0.mp4',
 }
-describe("the Presidency's list of prayers (scripts/prayers.mjs)", () => {
+describe("the Presidency's list of prayers (worker/src/prayers.mjs)", () => {
   it('reads their Hijri dates', () => {
     expect(gregorian('١٩ رجب ١٤٤٨ هـ')).toBe('2026-12-28')
     expect(gregorian('١ رمضان ١٤٤٥ هـ')).toBe('2024-03-11')
@@ -25,6 +25,11 @@ describe("the Presidency's list of prayers (scripts/prayers.mjs)", () => {
   })
   it('leaves out what it cannot read, and any file that is not theirs', () => {
     expect(byMonth([{ ...item, date: null }, { ...item, videoUrl: 'https://elsewhere.example/a.mp4' }, { ...item, title: 'درس' }]).left).toBe(3)
+  })
+  it('reads the top of a list cut off in the middle', () => {
+    const text = JSON.stringify({ source: 'x', items: [item, { ...item, id: '2' }, { ...item, id: '3' }] })
+    expect(itemsIn(text.slice(0, -40)).map((x: { id: string }) => x.id)).toEqual(['147290', '2'])
+    expect(() => itemsIn('<html>')).toThrow()
   })
   it('plays as sound under the name of the prayer, as no surah is named', () => {
     const r = prayerReciter(recPrayers(recFrom(byMonth([item]).months['2026-12']['2026-12-28'][0]))[0])
