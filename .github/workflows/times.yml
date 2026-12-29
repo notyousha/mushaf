@@ -1,0 +1,29 @@
+name: Times by ear
+
+# Whether published times fit the sound they are used with (scripts/check-times-by-ear.py). Reads only.
+on:
+  workflow_dispatch:
+  push:
+    branches: [fath]
+    paths: [scripts/check-times-by-ear.py, .github/workflows/times.yml]
+permissions:
+  contents: read
+jobs:
+  ear:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        mode: [same, qdc, words]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+      - run: pip install -q numpy && python scripts/check-times-by-ear.py ${{ matrix.mode }} ${{ matrix.shard }} 8 | tee out.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: times-${{ matrix.mode }}-${{ matrix.shard }}
+          path: out.txt

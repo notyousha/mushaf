@@ -222,6 +222,72 @@ for (const id of Object.keys(MP3QURAN))
   if (!TIMED[id]) TIMED[id] = { granularity: 'ayah', load: async () => ({ unit: 'ms', source: 'mp3quran.net', granularity: 'ayah', surahs: {} }) }
 
 /**
+ * Word timings from mp3quran's API v4, for the recordings we stream from its own folders: the owner's choice, 28 December
+ * 2026. No licence is stated, so they too are fetched a surah at a time while listening and never stored. Each surah is
+ * held against the printed page as it arrives (`mp3quranWords`); one that does not fit is followed by the ayah as before.
+ * `scripts/check-mp3quran-words.py`: 103 to 109 surahs of each fit, before the joins below.
+ */
+const MP3QURAN_WORDS: Record<string, string> = {
+  'muhanna': 'khalid-mohanna/r1',
+  'qatami': 'nasser-qatami/r1',
+  'jileel': 'khalid-jalil/r1',
+  'salimi': 'mansour-salimi/r1',
+  'bukhatir': 'salah-bukhatir/r1',
+  'matroud': 'abdullah-matrood/r1',
+  'zahrani': 'abdulaziz-zahrani/r1',
+  'idrees-abkar': 'idrees-abkar/r1',
+  'banna-mujawwad': 'mahmoud-banna/r2',
+  'tunaiji': 'khalifa-tunaiji/r1',
+  'minshawi-mujawwad': 'muhammad-minshawi/r2',
+  'qurashi': 'yasser-qurashi/r1',
+  'maasrawi': 'ahmad-masarawi/r1',
+  'luhaidan': 'muhammad-luhaidan/r1',
+}
+for (const id of Object.keys(MP3QURAN_WORDS))
+  TIMED[id] = { granularity: 'word', load: async () => ({ unit: 'ms', source: 'mp3quran.net', granularity: 'word', surahs: {} }) }
+
+/** Where mp3quran counts two words and our page prints one (بعد ما, إل ياسين): the second of the two, by its own count. */
+const JOINED: Record<string, number> = { '2:181': 4, '8:6': 5, '13:37': 9, '37:130': 4 }
+
+/**
+ * One surah of API v4 word timings, [ayah, word, start, end, occurrence], as this app's rows; null unless every printed
+ * word (`counts`, by ayah) has a time and they rise. A word gone back to keeps its first start, as in `qdcSurah`.
+ */
+export function mp3quranWords(words: number[][], surah: number, counts: number[]): [number, number[]][] | null {
+  const first = new Map<string, number>()
+  for (const [a, w, at] of words) if (!first.has(`${a}:${w}`)) first.set(`${a}:${w}`, at)
+  let last = -1
+  const rows: [number, number[]][] = []
+  for (const [i, n] of counts.entries()) {
+    const join = JOINED[`${surah}:${i + 1}`]
+    const theirs = n + (join ? 1 : 0)
+    if (first.has(`${i + 1}:${theirs + 1}`)) return null
+    const starts: number[] = []
+    for (let w = 1; w <= theirs; w++) {
+      if (w === join) continue
+      const t = first.get(`${i + 1}:${w}`)
+      if (t === undefined || t < last) return null
+      starts.push((last = t))
+    }
+    rows.push([i + 1, starts])
+  }
+  return rows.length ? rows : null
+}
+
+async function fetchMp3quranWords(code: string, surah: number) {
+  const [r, layout] = await Promise.all([fetch(`https://api.mp3quran.net/v4/recitations/${code}/surahs/${surah}/word-timings`), loadLayout()])
+  if (!r.ok && r.status !== 404) throw new Error(`timings: HTTP ${r.status}`)
+  if (!r.ok) return null
+  const counts: number[] = []
+  for (const [, key] of layout.pages.flat().flatMap((l) => l.w)) {
+    if (!key) continue // An ayah's end.
+    const [s, a] = key.split(':').map(Number)
+    if (s === surah) counts[a - 1] = (counts[a - 1] ?? 0) + 1
+  }
+  return mp3quranWords(((await r.json()) as { data?: { words?: number[][] } }).data?.words ?? [], surah, counts)
+}
+
+/**
  * Word timings published by the Quran Foundation (quran.com, QDC chapter recitations) for its own files, which
  * these reciters (catalog `qdc-*`, separate from our copies of the same sheikhs) play unchanged. Fetched a surah
  * at a time while listening, never stored. A segment list belongs to one file, so the API's `audio_url` must be
@@ -308,11 +374,21 @@ export async function loadSurahTimings(reciterId: string, surah: number | null):
   const t = await loadTimings(reciterId)
   const src = MP3QURAN[reciterId]
   const qdc = QDC[reciterId]
-  const byAyah = !!qdc?.ayahs.split(',').includes(String(surah))
-  if (!t || !surah || t.surahs[String(surah)] || !(byAyah || (src ?? qdc)?.ok.split(',').includes(String(surah)))) return t
+  const code = MP3QURAN_WORDS[reciterId]
+  if (!t || !surah || t.surahs[String(surah)]) return t
+  // Not to be had by the word: by the ayah, as below, where we have that; else it is asked again.
+  const worded = code
+    ? await fetchMp3quranWords(code, surah).catch((e) => {
+        if (!src) throw e
+        return null
+      })
+    : null
+  const byAyah = !worded && (!!code || !!qdc?.ayahs.split(',').includes(String(surah)))
+  if (!worded && !((byAyah && !code) || (src ?? qdc)?.ok.split(',').includes(String(surah)))) return t
   let rows: [number, number[]][] | null
   let words: [number, number[]][] | null = null
-  if (qdc) {
+  if (worded) rows = worded
+  else if (qdc) {
     const r = await fetch(`https://api.qurancdn.com/api/qdc/audio/reciters/${qdc.qdc}/audio_files?chapter=${surah}&segments=true`)
     if (!r.ok) throw new Error(`timings: HTTP ${r.status}`)
     const file = ((await r.json()) as { audio_files?: QdcFile[] }).audio_files?.[0]
