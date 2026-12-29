@@ -476,9 +476,13 @@
 .qf.qf-indopak16 {
   grid-auto-rows: calc(var(--qf-h) / 16);
 }
-/* The name and the bismillah on one line, as this print has them. */
-.qf-indopak16 .qf-name {
+/* The name and the bismillah on one line, as this print has them, between two rules: the ornament has room for the name alone. */
+.qf-indopak16 .qf-name:has(.qf-bism) {
   justify-content: space-evenly;
+  border-block: 1px solid color-mix(in srgb, var(--paper-ink) 26%, transparent);
+}
+.qf-name .qf-bism {
+  color: var(--paper-ink);
 }
 .qf-name .qf-bism b {
   font-weight: inherit;

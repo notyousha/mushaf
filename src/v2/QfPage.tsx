@@ -207,7 +207,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
         if (r.kind === 'blank') return <div key={i} className="qf-row" />
         if (r.kind === 'name')
           return (
-            <div key={i} className={`qf-row rp-header qf-name${band ? '' : ' plain'}`}>
+            <div key={i} className={`qf-row rp-header qf-name${band && !r.bism ? '' : ' plain'}`}>
               <SuraName n={r.surah} />
               {r.bism && (
                 <div className="qf-line qf-bism" style={fam(1)} aria-hidden="true">
