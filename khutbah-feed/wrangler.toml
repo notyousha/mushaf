@@ -6,3 +6,7 @@ compatibility_date = "2026-01-01"
 [[r2_buckets]]
 binding = "SOUND"
 bucket_name = "mauiza-khutbah"
+
+[vars]
+# GitHub id of the one repo that may add sounds: notyousha/mauiza-khutbah-timer
+REPO = "1516559239"

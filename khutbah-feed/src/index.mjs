@@ -2,9 +2,11 @@
  * /khutbahs  the newest khutbahs; the app joins them to the whole list it carries
  * /duas      every Qunut dua
  * /sound/<id>-<lang>.mp3   sound only, from our own store, with ranges
+ *            PUT with ?start=<seconds> adds one we do not hold; only the timer may (sender.mjs)
  * The two lists are kept five minutes; if the Presidency's site fails, the last good answer of up to a week is given.
  */
 import { compact, itemsIn, newestDay, SITE } from './list.mjs'
+import { mayAdd } from './sender.mjs'
 
 const ORIGINS = ['https://notyousha.github.io', 'capacitor://localhost', 'https://localhost', 'http://localhost:5177', 'http://127.0.0.1:5177', 'http://localhost:4173']
 const KINDS = {
@@ -61,6 +63,20 @@ async function list(pathname, env, ctx) {
   }
 }
 
+async function add(request, name, start, env) {
+  if (!(await mayAdd(request.headers.get('Authorization'), env.REPO))) return [403, 'Not allowed']
+  const body = await request.arrayBuffer()
+  if (!/^\d{1,5}(\.\d)?$/.test(start ?? '') || body.byteLength < 1e5 || body.byteLength > 6e7) return [400, 'Not a sound with its start']
+  const marks = await env.SOUND.get('sounds.json')
+  const held = marks ? await marks.json() : {}
+  const id = name.replace('.mp3', '')
+  if (id in held) return [409, 'Already held']
+  await env.SOUND.put(name, body, { httpMetadata: { contentType: 'audio/mpeg' } })
+  // shortcut: two at once could lose a mark, so the timer sends one at a time; use a Durable Object if there are ever more senders
+  await env.SOUND.put('sounds.json', JSON.stringify({ ...held, [id]: Number(start) }), { httpMetadata: { contentType: 'application/json' } })
+  return [201, 'Added']
+}
+
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') ?? ''
@@ -73,8 +89,13 @@ export default {
       Vary: 'Origin',
     }
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
+    const { pathname, searchParams } = new URL(request.url)
+    if (request.method === 'PUT') {
+      const name = /^\/sound\/(\d{1,9}-[a-z]{2,3}\.mp3)$/.exec(pathname)?.[1]
+      const [status, said] = name ? await add(request, name, searchParams.get('start'), env) : [404, 'Not found']
+      return new Response(said, { status })
+    }
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: cors })
-    const { pathname } = new URL(request.url)
 
     if (KINDS[pathname]) {
       const json = { ...cors, 'Content-Type': 'application/json; charset=utf-8' }

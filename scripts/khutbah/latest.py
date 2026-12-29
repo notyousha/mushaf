@@ -2,6 +2,8 @@
 The Presidency's khutbahs as light files: sound only, and its spoken translations written down (haramain.prh.gov.sa).
 
     python scripts/khutbah/latest.py plan                    the jobs, as JSON for the workflow
+    python scripts/khutbah/latest.py new                     Urdu, and the newest in English, not yet on our server
+    python scripts/khutbah/latest.py send out sounds.json    adds them there; run by the timer repo only
     python scripts/khutbah/latest.py make out 146605-ur ...  <id>-<lang>.mp3; with TEXT=1 also <id>-<lang>.json
 
 Their files are whole broadcasts of about 400 MB. The JSON is {id, lang, text: [[start, end, sentence]]}: what a speech
@@ -17,6 +19,7 @@ import urllib.request
 from pathlib import Path
 
 SITE = 'https://haramain.prh.gov.sa'
+OURS = 'https://mauiza-khutbah.mushaftarteel.workers.dev'
 NEWEST = 2  # khutbahs whose every language is written down
 
 
@@ -42,6 +45,22 @@ def plan(items):
     text = [f"{x['id']}-{lang}" for x in items[:NEWEST] for lang in recordings(x)]
     urdu = [f"{x['id']}-ur" for x in items if 'ur' in recordings(x) and f"{x['id']}-ur" not in text]
     return [{'text': '1', 'what': w} for w in text] + [{'text': '', 'what': ' '.join(urdu[i::6])} for i in range(6)]
+
+
+def new(items, held):
+    """At most four a run, newest first; the next run takes the rest."""
+    want = [f"{x['id']}-{lang}" for n, x in enumerate(items) for lang in ('ur', 'en') if lang in recordings(x) and (lang == 'ur' or n < 8)]
+    return [w for w in want if w not in held][:4]
+
+
+def send(folder, starts):
+    ask = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&audience=mauiza-khutbah'
+    for name, start in starts.items():
+        q = urllib.request.Request(ask, headers={'Authorization': 'Bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+        token = json.loads(urllib.request.urlopen(q, timeout=60).read())['value']  # lasts minutes, so one for each
+        q = urllib.request.Request(f'{OURS}/sound/{name}.mp3?start={start}', method='PUT', data=(folder / f'{name}.mp3').read_bytes(),
+                                   headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'audio/mpeg', 'User-Agent': 'Mozilla/5.0'})
+        print(name, start, urllib.request.urlopen(q, timeout=300).read().decode(), flush=True)
 
 
 def sentences(words):
@@ -84,6 +103,15 @@ if __name__ == '__main__':
     assert sentences([[0, 1, 'A'], [1, 2, ' b.'], [2, 3, ' C'], [9, 10, ' d']]) == [[0, 2, 'A b.'], [2, 3, 'C'], [9, 10, 'd']]
     if sys.argv[1] == 'plan':
         print(json.dumps(plan(khutbahs())))
+    elif sys.argv[1] == 'new':
+        one = {'id': '9', 'videoUrl': 'v', 'translations': [{'lang': 'ur', 'url': 'u'}, {'lang': 'en', 'url': 'e'}, {'lang': 'tr', 'url': 't'}]}
+        assert new([one], {}) == ['9-ur', '9-en'] and new([one] * 5, {'9-ur': 0, '9-en': 3}) == []
+        q = urllib.request.Request(OURS + '/khutbahs', headers={'User-Agent': 'Mozilla/5.0'})
+        held = json.loads(urllib.request.urlopen(q, timeout=60).read())['sounds']
+        assert len(held) >= 53, 'our own list of sounds could not be read'  # or everything would be copied again
+        print(' '.join(new(khutbahs(), held)))
+    elif sys.argv[1] == 'send':
+        send(Path(sys.argv[2]), json.loads(Path(sys.argv[3]).read_text(encoding='utf8')))
     else:
         folder = Path(sys.argv[2])
         folder.mkdir(exist_ok=True)
