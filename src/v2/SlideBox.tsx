@@ -1,5 +1,6 @@
 import { Glass } from './glass'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { glassNow } from '../native/glass'
 import { haptic } from '../native/shell'
 import { calm, clamp, dragX, frames, mix, spring, throwTo } from './spring'
 import './home.css'
@@ -54,7 +55,8 @@ export function SlideBox({ items, start = 0, tape = 0, label, className = '' }: 
         const off = Math.abs(k - x.x)
         el.style.visibility = off < 5 ? '' : 'hidden'
         el.style.transform = `translateX(${(k - x.x) * tape}px)`
-        el.style.opacity = String(clamp(1 - off * 0.2, 0.12, 1) * (off < 0.5 ? 1 : 0.62))
+        // Under Apple's glass (home.css, --plain) a number gives way to the one written on it.
+        el.style.opacity = off < 0.5 ? `max(var(--plain, 1), ${(off * 1.1).toFixed(3)})` : String(clamp(1 - off * 0.2, 0.12, 1) * 0.62)
       })
       const now = Math.round(q)
       if (now === shown) return
@@ -119,6 +121,9 @@ export function SlideBox({ items, start = 0, tape = 0, label, className = '' }: 
     }
     // The items are fixed for as long as the box stands: their keys say whether they are the same.
   }, [items.map((i) => i.key).join(), tape])
+
+  // Apple's glass has the number written on it: told as it changes.
+  useEffect(glassNow, [at])
 
   const now = items[Math.min(at, last)]
   const inner = items.map((i) => (

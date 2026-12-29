@@ -532,8 +532,15 @@ final class IslandLayer {
             s.addAction(UIAction { [weak self, weak s] _ in s.map { self?.slide(i.id, $0.value.rounded(), "up") } }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
             return s
         case "lens":
-            // Clear, so the number under it is read through it.
-            return UIVisualEffectView(effect: UIGlassEffect(style: .clear))
+            // The numbers of the page run beneath it; the chosen one is written on it, as clear glass washes out what it covers.
+            let g = UIVisualEffectView(effect: UIGlassEffect(style: .clear))
+            let l = UILabel(frame: g.contentView.bounds)
+            l.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            l.textAlignment = .center
+            l.font = .monospacedDigitSystemFont(ofSize: 19, weight: .semibold)
+            l.isAccessibilityElement = false
+            g.contentView.addSubview(l)
+            return g
         case "pill":
             let p = PillGlass()
             p.toggle = { [weak self] in self?.press(i.id, 0) }
@@ -573,6 +580,9 @@ final class IslandLayer {
             s.maximumValue = i.max ?? 1
             s.minimumTrackTintColor = Self.colour(i.tint) ?? .mauizaGold
             if !s.isTracking { s.setValue(i.value ?? 0, animated: false) }
+        } else if i.kind == "lens", let g = view as? UIVisualEffectView {
+            g.cornerConfiguration = .corners(radius: .fixed(i.r))
+            (g.contentView.subviews.first as? UILabel)?.text = i.pieces.first?.title
         } else if let g = view as? UIVisualEffectView {
             g.cornerConfiguration = i.r >= i.h / 2 - 1 ? .capsule() : .corners(radius: .fixed(i.r))
             // A bar that gains or loses a button stays the same piece of glass.

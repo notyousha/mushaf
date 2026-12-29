@@ -140,3 +140,17 @@ it('takes a slanted scroll for no swipe, nor one the page took over', () => {
   expect(end).toHaveBeenLastCalledWith(expect.objectContaining({ dx: -100 }))
   off()
 })
+
+it('gives the shell the number its glass stands on, and only to a shell that has such glass', () => {
+  const items = [67, 18].map((n) => ({ key: n, tick: n, colour: '#112233', name: `No ${n}`, body: n }))
+  const { host, root } = draw(<SlideBox items={items} start={1} tape={48} label="Surah" />)
+  const knob = host.querySelector<HTMLElement>('u.mid')!
+  knob.getBoundingClientRect = () => ({ left: 170, top: 600, width: 44, height: 44, bottom: 644, right: 214, x: 170, y: 600 }) as DOMRect
+  document.elementFromPoint = () => host.querySelector('s')
+  for (let p = knob.parentElement!; p !== document.body; p = p.parentElement!) p.style.opacity = '1'
+  expect(islandOf(knob)).toBeNull()
+  window.MushafNative = { lens: true }
+  expect(islandOf(knob)).toMatchObject({ kind: 'lens', pieces: [{ title: '18' }] })
+  delete window.MushafNative
+  act(() => root.unmount())
+})

@@ -349,6 +349,9 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 .sb-rail u.mid {
   left: 50%;
 }
+.sb-rail:has(u[data-native]) {
+  --plain: 0;
+}
 .sb-rail s {
   position: absolute;
   left: 50%;

@@ -206,11 +206,14 @@ final class Taps: XCTestCase {
         if bar.exists {
             let f = bar.frame
             let o = at(0, 0)
-            drag(o.withOffset(CGVector(dx: f.minX + 26, dy: f.midY)), o.withOffset(CGVector(dx: f.minX + f.width * 0.65, dy: f.midY)))
+            drag(o.withOffset(CGVector(dx: f.minX + f.width * 0.8, dy: f.midY)), o.withOffset(CGVector(dx: f.minX + f.width * 0.5, dy: f.midY)))
             Thread.sleep(forTimeInterval: 1.5)
             picture("home-surah")
         }
-        app.buttons["Juz"].firstMatch.tap()
+        // Pressed or not, it is a toggle to iOS and no plain button.
+        let juz = app.descendants(matching: .any)["Juz"].firstMatch
+        say(juz.exists, "Juz can be chosen")
+        if juz.exists { juz.tap() }
         Thread.sleep(forTimeInterval: 1.5)
         picture("home-juz")
         drag(at(0.5, 0.7), at(0.5, 0.25))

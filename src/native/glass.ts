@@ -147,7 +147,8 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   // Measured from the head of its page: as a slide ends WebKit puts the last screen's scroll back for a moment, and the bars went up with it.
   const [sx, sy] = !fixed && el.closest('.rd') ? [scrollX, scrollY] : [0, 0]
   if (el.closest('.rd')) fixed = true
-  // Clear glass over the numbers that run beneath it; the page keeps the finger. A shell from before it would draw a bar there.
+  // Clear glass over the numbers that run beneath it, with the one chosen written on it: seen through it that one was washed out
+  // (iPhone film, 29 December). The page keeps the finger. A shell from before it would draw a bar there.
   const lens = el.matches('u.mid')
   if (lens && !window.MushafNative?.lens) return null
   const range = el.querySelector<HTMLInputElement>('input[type=range]')
@@ -180,7 +181,11 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
   }
   const tint = cs.accentColor?.match(/[\d.]+/g)?.slice(0, 3).map(Number)
   if (range) return { ...spot, kind: 'slider', value: Number(range.value), max: Number(range.max), tint }
-  if (lens) return { ...spot, kind: 'lens' }
+  if (lens) {
+    const bar = el.parentElement!
+    const title = bar.querySelectorAll('s')[Number(bar.querySelector('input')?.value)]?.textContent ?? ''
+    return { ...spot, kind: 'lens', pieces: [{ title, label: title, on: true, off: false, x: 0, w: spot.w }] }
+  }
   const voice = el.matches('.listen-pill') && el.querySelector('canvas')
   if (voice) return { ...spot, kind: 'pill', pieces: [{ ...pieces[0], icon: undefined }], tint: (getComputedStyle(voice).color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number) }
   return { ...spot, kind: el.matches('[data-glass-host]') ? 'segment' : 'bar' }
