@@ -7,7 +7,12 @@ import { foldArabic } from '../catalog/search'
 export const KHUTBAH_SITE = 'https://haramain.prh.gov.sa'
 export type Name = { n: string; e: string; p?: string }
 export type Khutbah = { id: string; title: string; en: string; date: string; place: 0 | 1; kind: number; who: number[]; about: number[]; sound: string; video: string; secs: number }
-export type Khutbahs = { sheikhs: Name[]; topics: Name[]; items: Khutbah[] }
+/** `sounds`: the Presidency's interpreters, "146605-ur" to the second where the khutbah begins after the adhan (0: not known). */
+export type Khutbahs = { sheikhs: Name[]; topics: Name[]; items: Khutbah[]; sounds: Record<string, number> }
+/** The interpreters offered: the owner's two languages for now (29 Dec 2026). */
+export const TONGUES = ['ur', 'en'] as const
+export type Tongue = (typeof TONGUES)[number]
+export const tonguesOf = (all: Khutbahs, k: Khutbah) => TONGUES.filter((l) => `${k.id}-${l}` in all.sounds)
 /** Arabic, English, Urdu; or for a word of the Quran, only which one it is ("30:36:1"). */
 export type Word = [string, string, string, string?]
 export type Para = { w: Word[]; s: [number, string, string][]; t: number[] }
@@ -33,7 +38,8 @@ function load<T>(name: string): Promise<T> {
   return p
 }
 type Row = [string, string, string, 0 | 1, number, number[], number[], string, string, number, string?]
-export const readList = (d: { sheikhs: Name[]; topics: Name[]; items: Row[] }): Khutbahs => ({
+export const readList = (d: { sheikhs: Name[]; topics: Name[]; items: Row[]; sounds?: Record<string, number> }): Khutbahs => ({
+  sounds: Object.fromEntries(Object.entries(d.sounds ?? {}).filter(([k, at]) => /^\d+-[a-z]{2}$/.test(k) && Number.isFinite(at) && at >= 0)),
   sheikhs: d.sheikhs,
   topics: d.topics,
   items: d.items.map(([id, title, date, place, kind, who, about, sound, video, secs, en]) => ({ id, title, date, place, kind: kind === 4 && title.includes('ختم') ? 5 : kind, who, about, sound, video, secs, en: en ?? '' })),
@@ -42,8 +48,9 @@ type List = Parameters<typeof readList>[0]
 export const loadKhutbahs = () => load<List>('list').then(readList)
 
 /** The newest khutbahs, read from the Presidency's site minutes ago by our own server: those the app was not built with. */
-const FEED = 'https://mauiza-khutbah.mushaftarteel.workers.dev/khutbahs'
-export const loadNewest = () => fetch(FEED).then((r) => (r.ok ? (r.json() as Promise<List>) : Promise.reject(new Error(String(r.status)))))
+const SERVER = 'https://mauiza-khutbah.mushaftarteel.workers.dev'
+export const interpreted = (k: Khutbah, l: Tongue) => `${SERVER}/sound/${k.id}-${l}.mp3`
+export const loadNewest = () => fetch(`${SERVER}/khutbahs`).then((r) => (r.ok ? (r.json() as Promise<List>) : Promise.reject(new Error(String(r.status)))))
 /** `all` with what is new in `feed` on top, whose sheikhs and topics are numbered in its own way. */
 export function withNewest(all: Khutbahs, feed: List): Khutbahs {
   const have = new Set(all.items.map((k) => k.id))
@@ -53,10 +60,11 @@ export function withNewest(all: Khutbahs, feed: List): Khutbahs {
     const i = to.findIndex((y) => y.n === x.n)
     return i < 0 ? to.push({ ...x, e: x.e || x.n }) - 1 : i
   }
-  const fresh = readList(feed)
-    .items.filter((k) => /^\d+$/.test(k.id) && !have.has(k.id) && /^\/media\//.test(k.sound || k.video))
+  const { items, sounds } = readList(feed)
+  const fresh = items
+    .filter((k) => /^\d+$/.test(k.id) && !have.has(k.id) && /^\/media\//.test(k.sound || k.video))
     .map((k) => ({ ...k, who: k.who.map((i) => join(sheikhs, feed.sheikhs[i])), about: k.about.map((i) => join(topics, feed.topics[i])) }))
-  return fresh.length ? { sheikhs, topics, items: [...fresh, ...all.items] } : all
+  return { sheikhs, topics, items: fresh.length ? [...fresh, ...all.items] : all.items, sounds }
 }
 export const loadText = (id: string) => load<Text>(id)
 

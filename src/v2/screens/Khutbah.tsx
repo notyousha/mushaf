@@ -1,9 +1,10 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { loan, setPlaybackState, setPosition } from '../../player/mediaSession'
 import { lsKey } from '../../storage/ns'
 import { useAwake } from '../awake'
 import { bringTo, Cursor, movedAt, useWordBox } from '../Cursor'
-import { dateOf, isDua, KHUTBAH_SITE, KINDS, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Word } from '../khutbah'
+import { dateOf, isDua, interpreted, KHUTBAH_SITE, KINDS, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, tonguesOf, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Tongue, type Word } from '../khutbah'
 import { goBack, replaceHash } from '../nav'
 import { quiet } from '../playTime'
 import { loadWords } from '../qf'
@@ -24,8 +25,10 @@ const Arrow = () => (
   </svg>
 )
 
+/** The list as last seen, so going from it to a khutbah and back shows it at once. */
+let seen: Khutbahs | null = null
 function useKhutbahs() {
-  const [all, setAll] = useState<Khutbahs | null>(null)
+  const [all, setAll] = useState(seen)
   const [failed, setFailed] = useState(false)
   const get = useCallback(() => {
     setFailed(false)
@@ -33,9 +36,9 @@ function useKhutbahs() {
       (d) => {
         const show = (x: Khutbahs) => {
           addNames([...x.sheikhs, ...x.topics].map((n) => [n.e, n.n] as const))
-          setAll(x)
+          setAll((seen = x))
         }
-        show(d)
+        if (!seen) show(d)
         // Without the internet, or with the server away, the list is the one the app came with.
         loadNewest().then(
           (n) => show(withNewest(d, n)),
@@ -63,20 +66,23 @@ const Failed = ({ children, again }: { children: ReactNode; again?: () => void }
 const fresh = () => ({ kind: -1, sheikh: -1, topic: -1, top: 0, query: '', open: false })
 const lists = { khutbahs: fresh(), duas: fresh() }
 const STEP = 76
+/** The tab of khutbahs with an Urdu interpreter. */
+const URDU = 8
 
 export function KhutbahList({ duas = false }: { duas?: boolean }) {
   const was = lists[duas ? 'duas' : 'khutbahs']
   const { all, failed, get } = useKhutbahs()
   const mine = useMemo(() => (all?.items ?? []).filter((k) => isDua(k) === duas), [all, duas])
   const lang = useLang()
+  const hasUrdu = useMemo(() => !!all && mine.some((k) => tonguesOf(all, k).includes('ur')), [all, mine])
   const [pick, setPick] = useState({ kind: was.kind, sheikh: was.sheikh, topic: was.topic })
   const [query, setQuery] = useState(was.query)
   const [open, setOpen] = useState(was.open)
   const [more, setMore] = useState(40)
   const search = useMemo(() => all && searcher(all), [all])
   const list = useMemo(
-    () => mine.filter((k) => (pick.kind === -1 || (pick.kind === 9 ? !!k.en : k.kind === pick.kind)) && (pick.sheikh < 0 || k.who.includes(pick.sheikh)) && (pick.topic < 0 || k.about.includes(pick.topic))),
-    [mine, pick],
+    () => mine.filter((k) => (pick.kind === -1 || (pick.kind === 9 ? !!k.en : pick.kind === URDU ? tonguesOf(all!, k).includes('ur') : k.kind === pick.kind)) && (pick.sheikh < 0 || k.who.includes(pick.sheikh)) && (pick.topic < 0 || k.about.includes(pick.topic))),
+    [all, mine, pick],
   )
   const found = useMemo(() => (search && query.trim() ? list.filter(search(query)) : []), [search, list, query])
   const count = useMemo(() => {
@@ -127,7 +133,7 @@ export function KhutbahList({ duas = false }: { duas?: boolean }) {
         ))}
       </nav>
       <nav className="kh-kinds" aria-label={t('Kind')}>
-        {([[-1, 'All'], [9, 'Word by word'], ...(duas ? [4, 5] : [0, 1, 2, 3]).map((i) => [i, KINDS[i]])] as [number, string][]).map(([i, x]) => (
+        {([[-1, 'All'], [9, 'Word by word'], ...(hasUrdu ? [[URDU, 'In Urdu']] : []), ...(duas ? [4, 5] : [0, 1, 2, 3]).map((i) => [i, KINDS[i]])] as [number, string][]).map(([i, x]) => (
           <button key={i} aria-pressed={pick.kind === i} onClick={() => choose({ kind: i })}>
             {x}
           </button>
@@ -257,7 +263,7 @@ function Drum({ was, list, all, arabic }: { was: { top: number }; list: Khutbah[
               {k.en && <strong>{k.en}</strong>}
               <Line k={k} all={all} arabic={arabic} />
               <em>
-                {k.video && <span>Video</span>} {k.en && <span>Word by word</span>}
+                {k.video && <span>Video</span>} {k.en && <span>Word by word</span>} {tonguesOf(all, k).includes('ur') && <span>In Urdu</span>}
               </em>
             </span>
           </span>
@@ -328,6 +334,12 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
   const lang = useLang()
   const reader = useReader()
   const to = reader.glossLang
+  const tongues = tonguesOf(all, k)
+  // Chosen from the Urdu tab, it opens in Urdu.
+  const [tongue, setTongue] = useState<Tongue | ''>(lists.khutbahs.kind === URDU && tongues.includes('ur') ? 'ur' : '')
+  // The interpreter is not in step with the film or the words: with him there is only the imam's portrait.
+  const film = !!k.video && !tongue
+  const worded = !!k.en && !tongue
   const [mode, setMode] = useState(modeNow)
   const [text, setText] = useState<Text | null>(null)
   const [lost, setLost] = useState(false)
@@ -448,10 +460,24 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
 
   const moved = () => page.current && movedAt.set(page.current, performance.now())
   const now = word < 0 ? -1 : flat.first.filter((x) => x <= word).length - 1
-  const src = site(k.video || k.sound)
+  const src = tongue ? interpreted(k, tongue) : site(k.video || k.sound)
+  const speak = (l: Tongue | '') => {
+    if (l === tongue) return
+    // Drawn within the tap, so that the phone lets the new recording begin.
+    flushSync(() => {
+      setTongue(l)
+      setBad(false)
+      setSec(0)
+      setWord(-1)
+      if (!l) setLen(k.secs)
+    })
+    quiet.now()
+    const el = media.current!
+    el.play().catch((e: Error) => e.name !== 'AbortError' && setBad(true))
+  }
   return (
-    <div className={`kh kh-play${k.video ? ' film' : ''}${k.en ? '' : ' mute'}`} style={ring(k)} data-light={reader.cursor}>
-      {k.video || !k.en ? null : <i className="kh-lamp" aria-hidden="true" />}
+    <div className={`kh kh-play${film ? ' film' : ''}${worded ? '' : ' mute'}`} style={ring(k)} data-light={reader.cursor}>
+      {film || !worded ? null : <i className="kh-lamp" aria-hidden="true" />}
       <header className="kh-top">
         <a className="kh-ico press" href={isDua(k) ? '#/2/duas' : '#/2/khutbah'} aria-label={t('Back')} onClick={goBack}>
           <Arrow />
@@ -460,7 +486,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
           <h1>{k.en ? <span>{k.en}</span> : <span dir="rtl" lang="ar">{k.title}</span>}</h1>
           <Line k={k} all={all} arabic={lang === 'ar'} brief />
         </div>
-        {k.en && (
+        {worded && (
           <button className="kh-aa press" aria-label={t('How the words light, and their language')} aria-expanded={sheet} onClick={() => setSheet((x) => !x)}>
             Aa
           </button>
@@ -496,7 +522,12 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
           src={src}
           preload="metadata"
           playsInline
-          className={k.video ? '' : 'kh-sound'}
+          className={film ? '' : 'kh-sound'}
+          onLoadedMetadata={(e) => {
+            // Past the adhan; the bar still goes back to it.
+            const from = tongue ? all.sounds[`${k.id}-${tongue}`] : 0
+            if (from) e.currentTarget.currentTime = from
+          }}
           onPlay={() => (setOn(true), setPlaybackState('playing'))}
           onPause={() => (setOn(false), setWait(false), setPlaybackState('paused'))}
           onWaiting={() => setWait(true)}
@@ -505,9 +536,9 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
           onDurationChange={(e) => Number.isFinite(e.currentTarget.duration) && setLen(e.currentTarget.duration)}
           onTimeUpdate={(e) => setPosition(e.currentTarget as unknown as HTMLAudioElement)}
         />
-        {!k.video && !k.en && <Face k={k} all={all} />}
+        {!film && !worded && <Face k={k} all={all} />}
       </div>
-      {k.en && (
+      {worded && (
         <nav className="kh-modes" aria-label={t('How to read it')}>
           {MODES.map(([m, name]) => (
             <button
@@ -523,7 +554,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
           ))}
         </nav>
       )}
-      {k.en && (
+      {worded && (
         <div className="kh-text" ref={page} tabIndex={0} aria-label={t('His words')} onWheel={moved} onTouchMove={moved} onPointerDown={moved}>
           {lost ? (
             <Failed again={getText}>The words could not be loaded. Check your connection.</Failed>
@@ -543,9 +574,18 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
           )}
         </div>
       )}
+      {tongues.length > 0 && (
+        <nav className="kh-tongues" aria-label={t('Listen in')}>
+          {(['', ...tongues] as const).map((l) => (
+            <button key={l} lang={l || 'ar'} aria-pressed={tongue === l} onClick={() => speak(l)}>
+              {{ '': 'العربية', ur: 'اردو', en: 'English' }[l]}
+            </button>
+          ))}
+        </nav>
+      )}
       <footer className="kh-foot">
         <p className="kh-ai" role={bad ? 'alert' : undefined}>
-          {bad ? t(trouble('')) : k.en && mode !== 'arabic' ? t('AI translation, not official') : ''}
+          {bad ? t(trouble('')) : tongue ? t("The Presidency's own interpreter") : worded && mode !== 'arabic' ? t('AI translation, not official') : ''}
         </p>
         <input type="range" min={0} max={Math.max(1, Math.floor(len))} value={sec} aria-label={t('Place in the recording')} aria-valuetext={fmt(sec)} style={{ '--at': `${(sec / Math.max(1, len)) * 100}%` } as CSSProperties} onChange={(e) => seek(Number(e.target.value))} />
         <div className="kh-times" dir="ltr">
