@@ -157,7 +157,7 @@ export function NoFace({ size }: { size?: number }) {
   )
 }
 
-export function Face({ kind, id, name, size, arch }: { kind: 'imam' | 'muadhin'; id: string; name: string; size?: number; arch?: boolean }) {
+export function Face({ kind, id, name, size, arch, big }: { kind: 'imam' | 'muadhin'; id: string; name: string; size?: number; arch?: boolean; big?: boolean }) {
   const photos = usePhotos()
   const style = size ? ({ width: size, height: arch ? undefined : size } as CSSProperties) : undefined
   const cls = arch ? 'hr-arch' : 'hr-face'
@@ -169,7 +169,7 @@ export function Face({ kind, id, name, size, arch }: { kind: 'imam' | 'muadhin';
     )
   return (
     <span className={cls} style={style} aria-hidden="true">
-      <img src={kind === 'imam' ? imamPhoto(id) : muadhinPhoto(id)} alt="" loading="lazy" decoding="async" />
+      <img src={kind === 'imam' ? imamPhoto(id, big) : muadhinPhoto(id)} alt="" loading="lazy" decoding="async" />
     </span>
   )
 }
@@ -621,7 +621,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
   return (
     <Frame city={city} label={v.title}>
       <section className="hr-profile" data-pulled={swipe.dir ? '' : undefined} {...swipe.handlers}>
-        <Face kind="imam" id={id} name={v.title} arch />
+        <Face kind="imam" id={id} name={v.title} arch big />
         <div className="hr-profile-head">
           <a className="hr-crumb" href="#/2/haramain/imams">
             <Chevron /> Imams of {CITY_NAME[v.mosque]}
