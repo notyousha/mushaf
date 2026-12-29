@@ -133,6 +133,12 @@ const TIMED: Record<string, { granularity: Granularity; load: () => Promise<Timi
     load: () =>
       import('../../data/timings-budair.json').then((m) => m.default as unknown as Timings),
   },
+  // The Quranic Universal Library's word times, for the very file we play: 0.00 s apart on all 114 surahs.
+  fares: {
+    granularity: 'word',
+    load: () =>
+      import('../../data/timings-fares.json').then((m) => m.default as unknown as Timings),
+  },
   'juhany-hafs': {
     granularity: 'ayah',
     load: () =>

@@ -1,6 +1,7 @@
 name: Times by ear
 
-# Whether published times fit the sound they are used with (scripts/check-times-by-ear.py). Reads only.
+# Whether our own aligner's times fit the sound they are used with (scripts/check-times-by-ear.py ours), one reciter or
+# year to a machine. Its artifacts go to `scripts/align/accept.py ear`: a surah that fits is followed by the word.
 on:
   workflow_dispatch:
   push:
@@ -13,22 +14,62 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
-      ONLY: dosari # The reciter being taken in.
+      ONLY: ${{ matrix.who }}
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 8 # Leaves room for the tests.
       matrix:
-        mode: [ours]
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        who:
+          - haram-1414
+          - haram-1415
+          - haram-1417
+          - haram-1418
+          - haram-1419
+          - haram-1420
+          - haram-1421
+          - haram-1422
+          - haram-1423
+          - haram-1424
+          - haram-1425
+          - haram-1426
+          - haram-1427
+          - haram-1428
+          - haram-1429
+          - haram-1431
+          - haram-1432
+          - haram-1433
+          - haram-1434
+          - haram-1435
+          - haram-1436
+          - haram-1437
+          - haram-1438
+          - haram-1439
+          - haram-1440
+          - haram-1441
+          - haram-1442
+          - haram-1444
+          - haram-1445
+          - haram-1446
+          - haram-1447
+          - husary
+          - nabawi-1440
+          - nabawi-1441
+          - nabawi-1442
+          - nabawi-1444
+          - nabawi-1445
+          - nabawi-1446
+          - nabawi-1447
+          - sudais
     steps:
       - uses: actions/checkout@v4
       - run: command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
-      - run: pip install -q numpy && python scripts/align/snap.py test && python scripts/align/snap.py $ONLY ${{ matrix.shard }}/8 | tee moved.txt
-      - run: python scripts/check-times-by-ear.py ${{ matrix.mode }} ${{ matrix.shard }} 8 | tee out.txt
+      - run: pip install -q numpy && python scripts/align/snap.py test && python scripts/align/snap.py $ONLY 0/1 | tee moved.txt
+      - run: python scripts/check-times-by-ear.py ours 0 1 | tee out.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: times-${{ matrix.mode }}-${{ matrix.shard }}
+          name: times-${{ matrix.who }}
           path: |
             out.txt
             moved.txt
+            data/timings-${{ matrix.who }}.json

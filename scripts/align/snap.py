@@ -52,6 +52,8 @@ elif __name__ == '__main__':
     path = f'data/timings-{who}.json'
     t = json.load(open(path, encoding='utf-8'))
     urls = {str(s['surah']): s['url'] for r in json.load(open('data/catalog.json', encoding='utf-8'))['reciters'] if r['id'] == who for s in r['surahs']}
+    if not urls:  # a Taraweeh year
+        urls = {str(s): f"https://mushaf-audio.mushaftarteel.workers.dev/{who.replace('-', '/')}/{s}.mp3" for s in range(1, 115)}
     if '/' in wanted[0]:
         shard, of = map(int, wanted[0].split('/'))
         wanted = list(t['surahs'])[shard::of]

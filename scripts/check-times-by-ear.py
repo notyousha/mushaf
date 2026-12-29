@@ -96,7 +96,11 @@ def say(*row):
 
 
 mode, shard, of = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-urls = lambda r: {s['surah']: s['url'] for s in cat[r]['surahs']}
+def urls(r):
+    if r in cat:
+        return {s['surah']: s['url'] for s in cat[r]['surahs']}
+    year = re.fullmatch(r'(haram|nabawi)-(\d{4})', r)  # a Taraweeh year is not in the catalogue: the Worker's own address
+    return {s: f'https://mushaf-audio.mushaftarteel.workers.dev/{year[1]}/{year[2]}/{s}.mp3' for s in range(1, 115)}
 if mode == 'same':
     fold = lambda t: re.sub(r'[^\w]', '', re.sub('[أإآٱ]', 'ا', ''.join(c for c in unicodedata.normalize('NFD', t) if not unicodedata.combining(c)))).replace('ى', 'ي').replace('ة', 'ه')
     last = lambda t: {fold(w).removeprefix('ال') for w in t.split()} - {'عبد', 'بن', 'الشيخ', 'شيخ', 'محمد', 'احمد', 'علي', 'عبدالله', 'الله', 'رحمن', 'عزيز', 'عبدالرحمن', 'عبدالعزيز', 'خالد', 'ماهر', 'ياسر', 'صلاح', 'سعد', 'سعود', 'ابراهيم', 'محمود', 'خليل'}
