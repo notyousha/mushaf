@@ -95,7 +95,7 @@ const pinch = async () => {
     await wait(1600)
   }
   await spread(60, 150)
-  const zoomed = await page.evaluate(() => [document.querySelectorAll('.tv [data-page]').length, Math.max(0, ...[...document.querySelectorAll('.tv [data-k]')].filter((x) => ((r) => r.top > 380 && r.bottom < 480)(x.getBoundingClientRect())).map((x) => Number(x.closest('[data-page]').dataset.page)))])
+  const zoomed = await page.evaluate(() => [document.querySelectorAll('.tv [data-page]').length, Math.max(0, ...[...document.querySelectorAll('.tv [data-k]')].filter((x) => ((r) => r.top < 480 && r.bottom > 380)(x.getBoundingClientRect())).map((x) => Number(x.closest('[data-page]').dataset.page)))])
   say(zoomed[0] >= 3 && zoomed[1] === 50, `zoomed in with two fingers: ${zoomed[0]} pages joined, page ${zoomed[1]} under the fingers`)
   await page.screenshot({ path: 'prayers-seen/zoom-4.png' })
   await spread(170, 40)

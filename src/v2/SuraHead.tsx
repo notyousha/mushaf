@@ -28,15 +28,18 @@ export function SuraName({ n, className }: { n: number; className?: string }) {
   )
 }
 
+/** The basmala once it has come: a heading drawn again has its full height at once, so the scroll does not hop. */
+let had: QfWord[] = []
+
 /** A surah's opening in the scrolling views: its name as the printed mushaf writes it, and the basmala beneath. */
 export function SuraHead({ n, ink, bg, dim }: { n: number; ink: string; bg: string; dim: boolean }) {
-  const [bism, setBism] = useState<QfWord[]>([])
+  const [bism, setBism] = useState(had)
   const has = n !== 1 && n !== 9
   useEffect(() => {
     if (!has) return
     let live = true
     void bismillahOf('v4').then(
-      (w) => live && setBism(w),
+      (w) => ((had = w), live && setBism(w)),
       () => {},
     )
     return () => {
