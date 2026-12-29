@@ -218,7 +218,7 @@ final class IslandLayer {
             title.textAlignment = .center
             let one = UIStackView(arrangedSubviews: [picture, title])
             one.axis = .vertical
-            one.spacing = -3
+            one.spacing = -1
             title.textColor = .label
             return one
         })
