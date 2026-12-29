@@ -79,6 +79,7 @@ type Route =
   | { name: 'challenge' }
   | { name: 'fath'; surah?: number }
   | { name: 'who' }
+  | { name: 'khutbah'; id?: string }
   | { name: 'ayah'; s: number; a: number }
   | { name: 'settings' }
   | { name: 'me' }
@@ -126,6 +127,7 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   if (p[0] === 'challenge') return { name: 'challenge' }
   if (p[0] === 'ayah' && surahOk(n)) return { name: 'ayah', s: n, a: Math.max(1, Math.floor(Number(p[2])) || 1) }
   if (p[0] === 'who') return { name: 'who' }
+  if (p[0] === 'khutbah') return { name: 'khutbah', id: /^\d+$/.test(p[1] ?? '') ? p[1] : undefined }
   if (p[0] === 'fath') return { name: 'fath', surah: surahOk(n) ? n : undefined }
   if (p[0] === 'reciters') return { name: 'hub', tab: 'studio' }
   if (p[0] === 'reciter' && p[1]) return { name: 'reciter', id: plain(p[1]) }
@@ -152,6 +154,7 @@ const DEPTH: Record<string, number> = {
   challenge: 1,
   fath: 1,
   who: 2,
+  khutbah: 1,
   ayah: 1,
   me: 0,
   settings: 1,
@@ -304,7 +307,7 @@ function ShellInner() {
       const back = cameBack()
       const root = document.documentElement
       // Told now, not once it is drawn: the player's cover keeps the page busy, and Home's glass hung over it meanwhile.
-      if (isNativeShell() && /^#\/2\/(player|challenge|fath|ayah|who)/.test(next)) {
+      if (isNativeShell() && /^#\/2\/(player|challenge|fath|ayah|who|khutbah)/.test(next)) {
         glassOff()
         publishChrome(true)
       }
@@ -327,7 +330,7 @@ function ShellInner() {
       const tab = isNativeShell() && (dir === 'left' || dir === 'right') && !/\/(mushaf|recite|hifz)\//.test(shown + next)
       // Out of the reader to a screen with the tab bar: the page fades off a screen that stands there as it was left. No slide:
       // on the owner's iPhone it never showed, and elsewhere Home was built during it, and came in twice.
-      const alone = (h: string) => /^(page|player|challenge|fath|ayah|who)$/.test(parse(h, 1, 1).name)
+      const alone = (h: string) => /^(page|player|challenge|fath|ayah|who|khutbah)$/.test(parse(h, 1, 1).name)
       const rd = parse(shown, 1, 1).name === 'page' && !alone(next) ? document.querySelector<HTMLElement>('.sh-main > .rd') : null
       if (rd) {
         const [colour, height] = [paperOf(rd) ?? '', rd.offsetHeight]
@@ -710,7 +713,7 @@ function ShellInner() {
     { label: t('Me'), id: 'me', href: '#/2/me', d: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM14.6 9.700a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0zM6.500 18.700c1-2.700 3-4 5.500-4s4.500 1.300 5.500 4' },
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
-  const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge' || route.name === 'fath' || route.name === 'ayah' || route.name === 'who')
+  const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge' || route.name === 'fath' || route.name === 'ayah' || route.name === 'who' || route.name === 'khutbah')
   const active =
     route.name === 'page'
       ? route.mode === 'read'
@@ -818,6 +821,11 @@ function ShellInner() {
             <OneAyah key={`${route.s}:${route.a}`} s={route.s} a={route.a} byId={byId} />
           </Suspense>
         )}
+        {route.name === 'khutbah' && (
+          <Suspense fallback={null}>
+            {route.id ? <KhutbahPlayer key={route.id} id={route.id} /> : <KhutbahList />}
+          </Suspense>
+        )}
         {route.name === 'who' && (
           <Suspense fallback={null}>
             <Who people={people} />
@@ -894,6 +902,8 @@ function ShellInner() {
  */
 const HomeM = memo(Home)
 const OneAyah = lazy(() => import('./screens/OneAyah').then((m) => ({ default: m.OneAyah })))
+const KhutbahList = lazy(() => import('./screens/Khutbah').then((m) => ({ default: m.KhutbahList })))
+const KhutbahPlayer = lazy(() => import('./screens/Khutbah').then((m) => ({ default: m.KhutbahPlayer })))
 const Who = lazy(() => import('./screens/Who').then((m) => ({ default: m.Who })))
 const Fath = lazy(() => import('./screens/Fath').then((m) => ({ default: m.Fath })))
 const Welcome = lazy(() => import('./screens/Welcome').then((m) => ({ default: m.Welcome })))

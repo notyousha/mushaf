@@ -112,6 +112,9 @@ function skipCommandsHideTrackButtons(): boolean {
   return /iPhone|iPad|iPod|Macintosh/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1)
 }
 
+/** A screen with its own sound (a khutbah) takes the lock screen's buttons while it is open, and sets this back to null when left. */
+export const loan: { current: MediaHandlers | null } = { current: null }
+
 /**
  * Register the action handlers once, for the life of the page.
  *
@@ -142,23 +145,23 @@ export function registerMediaHandlers(ref: { current: MediaHandlers | null }) {
 
   on('play', () => {
     seen('play')
-    ref.current?.play()
+    (loan.current ?? ref.current)?.play()
   })
   on('pause', () => {
     seen('pause')
-    ref.current?.pause()
+    (loan.current ?? ref.current)?.pause()
   })
   on('stop', () => {
     seen('stop')
-    ref.current?.stop()
+    (loan.current ?? ref.current)?.stop()
   })
   on('nexttrack', () => {
     seen('nexttrack')
-    ref.current?.next()
+    (loan.current ?? ref.current)?.next()
   })
   on('previoustrack', () => {
     seen('previoustrack')
-    ref.current?.prev()
+    (loan.current ?? ref.current)?.prev()
   })
   // Headphone long-press and a car's FF/REW arrive here. The supplied
   // seekOffset is deliberately ignored: stepping by ayah is far more useful
@@ -168,17 +171,17 @@ export function registerMediaHandlers(ref: { current: MediaHandlers | null }) {
   if (!skipCommandsHideTrackButtons()) {
     on('seekforward', () => {
       seen('seekforward')
-      ref.current?.step(1)
+      (loan.current ?? ref.current)?.step(1)
     })
     on('seekbackward', () => {
       seen('seekbackward')
-      ref.current?.step(-1)
+      (loan.current ?? ref.current)?.step(-1)
     })
   }
   on('seekto', (d) => {
     seen('seekto', { seekTime: d.seekTime, fastSeek: d.fastSeek === true })
     if (typeof d.seekTime !== 'number') return
-    ref.current?.seek(d.seekTime)
+    (loan.current ?? ref.current)?.seek(d.seekTime)
   })
 }
 
@@ -210,14 +213,14 @@ export function setNavAvailability(
       /* older engines reject actions they do not know */
     }
   }
-  set('nexttrack', hasNext && ref ? () => ref.current?.next() : null)
+  set('nexttrack', hasNext && ref ? () => (loan.current ?? ref.current)?.next() : null)
   /**
    * Previous takes no availability argument, because it always has work: its
    * first job is to restart the surah in hand, which is the only way to begin
    * a Taraweeh recitation again from a locked phone. Whether a second press
    * can leave the surah is the handler's business, not the button's.
    */
-  set('previoustrack', ref ? () => ref.current?.prev() : null)
+  set('previoustrack', ref ? () => (loan.current ?? ref.current)?.prev() : null)
 }
 
 export function setPlaybackState(state: MediaSessionPlaybackState) {

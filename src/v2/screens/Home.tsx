@@ -363,6 +363,10 @@ export function Home({
       )}
       <RamadanNights city="mk" place="makkah" />
       {!hidden.has('latest') && <Daily open={open} />}
+      <a className="nh-row nh-khutbah" href="#/2/khutbah">
+        {t('Khutbahs')}
+        <span>{t('Makkah and Madinah')}</span>
+      </a>
       {!hidden.has('kept') && <KeptSurahs byId={byId} player={player} except="" onResume={onResume} />}
       {!hidden.has('practice') && <Practice />}
     </div>

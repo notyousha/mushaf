@@ -1,4 +1,6 @@
 {
+ "Makkah and Madinah": ["مكة والمدينة", "مکہ اور مدینہ", "La Mecque et Médine", "मक्का और मदीना"],
+ "Khutbahs": ["الخطب", "خطبات", "Khoutbas", "ख़ुत्बे"],
  "Daily prayers": ["الصلوات اليومية"],
  "Choose by": ["الاختيار حسب"],
  "Khatm": ["الختمة"],
@@ -3333,5 +3335,98 @@
   ],
   "This recording is too short. Five seconds are needed.": [
     "هذا التسجيل قصير جدًا. يلزم خمس ثوانٍ."
+  ],
+  "Khutbah, sheikh or topic": [
+    "خطبة أو شيخ أو موضوع"
+  ],
+  "Search the khutbahs": [
+    "البحث في الخطب"
+  ],
+  "Kind of khutbah": [
+    "نوع الخطبة"
+  ],
+  "Eid": [
+    "العيد"
+  ],
+  "Prayer for rain": [
+    "الاستسقاء"
+  ],
+  "Eclipse": [
+    "الكسوف"
+  ],
+  "The khutbahs could not be loaded. Check your connection.": [
+    "تعذّر تحميل الخطب. تحقّق من اتصالك."
+  ],
+  "Loading the khutbahs…": [
+    "جارٍ تحميل الخطب…"
+  ],
+  "{n} khutbahs": [
+    "{n} خطبة"
+  ],
+  "No khutbah found. Try a sheikh, a topic or a year.": [
+    "لم توجد خطبة. جرّب شيخًا أو موضوعًا أو سنة."
+  ],
+  "Show more": [
+    "عرض المزيد"
+  ],
+  "Sheikhs": [
+    "المشايخ"
+  ],
+  "Topics": [
+    "الموضوعات"
+  ],
+  "Show all khutbahs": [
+    "عرض كل الخطب"
+  ],
+  "There is no khutbah of this kind here.": [
+    "لا توجد خطبة من هذا النوع هنا."
+  ],
+  "{n} min": [
+    "{n} د"
+  ],
+  "Khutbahs, newest first": [
+    "الخطب، الأحدث أولًا"
+  ],
+  "Sentences": [
+    "جملة جملة"
+  ],
+  "Arabic only": [
+    "العربية فقط"
+  ],
+  "This khutbah is not in the list.": [
+    "هذه الخطبة ليست في القائمة."
+  ],
+  "How the words light, and their language": [
+    "إضاءة الكلمات ولغة ترجمتها"
+  ],
+  "How the words light": [
+    "إضاءة الكلمات"
+  ],
+  "How to read it": [
+    "طريقة القراءة"
+  ],
+  "The words of the khutbah": [
+    "كلمات الخطبة"
+  ],
+  "The words could not be loaded. Check your connection.": [
+    "تعذّر تحميل الكلمات. تحقّق من اتصالك."
+  ],
+  "The recording is from the Presidency of Religious Affairs. AI wrote down the Arabic and translated it, and it may hold mistakes.": [
+    "التسجيل من رئاسة الشؤون الدينية. كتب الذكاء الاصطناعي النص العربي وترجمه، وقد يحتوي على أخطاء."
+  ],
+  "The recording and the Arabic are from the Presidency of Religious Affairs. AI translated it, and it may hold mistakes.": [
+    "التسجيل والنص العربي من رئاسة الشؤون الدينية. ترجمه الذكاء الاصطناعي، وقد تحتوي الترجمة على أخطاء."
+  ],
+  "AI translation, not official": [
+    "ترجمة بالذكاء الاصطناعي، غير رسمية"
+  ],
+  "Place in the khutbah": [
+    "الموضع في الخطبة"
+  ],
+  "Back 15 seconds": [
+    "الرجوع 15 ثانية"
+  ],
+  "Forward 15 seconds": [
+    "التقدم 15 ثانية"
   ]
 }

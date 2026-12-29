@@ -651,6 +651,10 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font-weight: 700;
   letter-spacing: -0.035em;
 }
+.nh .nh-khutbah {
+  width: auto;
+  margin: 20px 4px 0;
+}
 .nh-row > span {
   flex: none;
   max-width: 55%;
