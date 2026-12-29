@@ -179,7 +179,7 @@ final class IslandLayer {
     var hasFoot: Bool { !still && barFrame != nil && drawn.values.contains { atFoot($0.island) } }
 
     /// The tabs as the bar has them now, for the glass that stands in for it.
-    var barLook: () -> (tabs: [(title: String, symbol: String)], chosen: Int, arabic: Bool) = { ([], 0, false) }
+    var barLook: () -> (tabs: [(title: String, tab: AppTab)], chosen: Int, arabic: Bool) = { ([], 0, false) }
     /// Where the reader's bar stood as it left, and when.
     private var footLeft: (at: CGRect, when: Date)?
     /// Where the reader's bar stands, or stood a moment ago: the tab bar itself grows out of that place. A picture of it that
@@ -207,7 +207,7 @@ final class IslandLayer {
     private func names(_ size: CGSize) -> [UIView] {
         let (tabs, chosen, arabic) = barLook()
         let row = UIStackView(arrangedSubviews: tabs.enumerated().map { n, tab in
-            let picture = UIImageView(image: UIImage(systemName: n == chosen ? tab.symbol + ".fill" : tab.symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 23)))
+            let picture = UIImageView(image: n == chosen ? AppTab.icons[tab.tab]?.open : AppTab.icons[tab.tab]?.plain)
             picture.contentMode = .center
             let title = UILabel()
             title.text = tab.title
@@ -215,9 +215,8 @@ final class IslandLayer {
             title.textAlignment = .center
             let one = UIStackView(arrangedSubviews: [picture, title])
             one.axis = .vertical
-            one.spacing = 2
-            picture.tintColor = n == chosen ? .mauizaGold : .label
-            title.textColor = n == chosen ? .mauizaGold : .label
+            one.spacing = -3
+            title.textColor = .label
             return one
         })
         row.distribution = .fillEqually

@@ -27,16 +27,6 @@ enum AppTab: String, CaseIterable, Hashable {
         case .me: arabic ? "أنا" : "Me"
         }
     }
-
-    var symbol: String {
-        switch self {
-        case .home: "house"
-        case .mushaf: "book"
-        case .recite: "mic"
-        case .listen: "headphones"
-        case .me: "person.crop.circle"
-        }
-    }
 }
 
 /// What is playing, as the web side pushes it (src/native/shell.ts NowPlaying).

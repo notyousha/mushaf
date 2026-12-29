@@ -282,12 +282,6 @@ html[data-v2-theme='light'] .shell:has(.nh)::before {
 html[data-v2-theme='dark'] .shell:has(.nh)::before {
   --bg: #000;
 }
-/* The grey ground of Home and Me under the tab bar, not the paper of the other screens. */
-html[data-v2-theme='light'] .shell:has(.nh) .sh-dock.g {
-  --bg: #f2f2f3;
-  --g-tint: rgba(255, 255, 255, 0.62) !important;
-}
-
 .sh-dock,
 .lab-dock {
   touch-action: pan-y;
@@ -355,4 +349,59 @@ html[data-v2-theme='light'] .shell:has(.nh) .sh-dock.g {
 [data-silk='night'] {
   --silk-a: #3575cc;
   --silk-b: #63d0cf;
+}
+
+/* The prototype's tab bar: plain, not glass. The open tab has its name and a light behind its icon. */
+.sh-dock.tb {
+  background: #fff;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 10px 28px rgba(0, 0, 0, 0.12);
+}
+.sh-dock.tb .dock-tab {
+  color: #77777c;
+  font-weight: 600;
+}
+.sh-dock.tb .dock-tab.on {
+  color: #000;
+}
+.sh-dock.tb .dock-tab > svg {
+  width: calc(27px * var(--bar));
+  height: calc(27px * var(--bar));
+  transform: translateY(calc(9px * var(--bar)));
+}
+.sh-dock.tb .dock-tab > span {
+  opacity: 0;
+}
+.sh-dock.tb .dock-tab.on > svg {
+  transform: none;
+  filter: drop-shadow(0 0 5px rgba(90, 147, 216, 0.75)) drop-shadow(0 0 14px rgba(90, 147, 216, 0.55));
+}
+.sh-dock.tb .dock-tab.on > span {
+  opacity: 1;
+}
+html[data-v2-theme='dark'] .sh-dock.tb {
+  background: #0b0b0c;
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.24),
+    0 10px 28px rgba(0, 0, 0, 0.6);
+}
+html[data-v2-theme='dark'] .sh-dock.tb .dock-tab {
+  color: #8e8e93;
+}
+html[data-v2-theme='dark'] .sh-dock.tb .dock-tab.on {
+  color: #fff;
+}
+html[data-v2-theme='dark'] .sh-dock.tb .dock-tab.on > svg {
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.6)) drop-shadow(0 0 16px rgba(120, 175, 240, 0.7));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sh-dock.tb .dock-tab > svg {
+    transition: transform 320ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+  .sh-dock.tb .dock-tab > span {
+    transition: opacity 200ms ease;
+  }
 }

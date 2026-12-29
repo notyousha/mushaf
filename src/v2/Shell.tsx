@@ -14,7 +14,7 @@ import { warmPage } from './qf'
 import { surahPage } from '../mushaf/divisions'
 import { PlayerEngine } from '../player/engine'
 import { setNavAvailability, updateMetadata } from '../player/mediaSession'
-import { Dock, type DockTab } from './Dock'
+import { TabBar, type Tab } from './TabBar'
 import { Glass, GlassProvider } from './glass'
 import { ReciterPage, SurahPage } from './screens/Browse'
 import { installTaste } from './taste'
@@ -29,7 +29,7 @@ import { downloading, restoreDownloads } from './downloads'
 import { useKeepReading } from './offline'
 import { useKeepPrint } from './keepPrint'
 import './accent'
-import { Back, FitAr, ICONS, SearchIcon, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
+import { Back, FitAr, SearchIcon, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { trouble } from './trouble'
 import { mic } from './useRecitation'
 import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from './playTime'
@@ -705,12 +705,12 @@ function ShellInner() {
 
   // Home in the middle (redesign brief, Round 1). Hifz is a mode of Recite, reached from its header.
   const lang = useLang()
-  const tabs: (DockTab & { id: string })[] = [
-    { label: t('Home'), id: 'home', href: '#/2', d: ICONS.Home },
-    { label: t('Mushaf'), id: 'mushaf', href: `#/2/mushaf/${lastPage}`, d: ICONS.Mushaf },
-    { label: t('Listen'), id: 'listen', href: '#/2/library', d: ICONS.Listen },
-    { label: t('Recite'), id: 'recite', href: reciteHref(lastPage), d: ICONS.Recite },
-    { label: t('Me'), id: 'me', href: '#/2/me', d: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM14.6 9.700a2.600 2.600 0 1 1-5.200 0 2.600 2.600 0 0 1 5.200 0zM6.500 18.700c1-2.700 3-4 5.500-4s4.500 1.300 5.500 4' },
+  const tabs: Tab[] = [
+    { label: t('Home'), id: 'home', href: '#/2' },
+    { label: t('Mushaf'), id: 'mushaf', href: `#/2/mushaf/${lastPage}` },
+    { label: t('Listen'), id: 'listen', href: '#/2/library' },
+    { label: t('Recite'), id: 'recite', href: reciteHref(lastPage) },
+    { label: t('Me'), id: 'me', href: '#/2/me' },
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
   const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge' || route.name === 'fath' || route.name === 'ayah' || route.name === 'who' || route.name === 'khutbah')
@@ -891,7 +891,7 @@ function ShellInner() {
       )}
 
       {/* Kept mounted so the lens can glide to the tab just tapped while the bar slides away, and back again. A native wrapper draws its own glass dock instead. */}
-      {!native && <Dock tabs={tabs} active={active} className={`sh-dock${barred ? '' : ' away'}`} />}
+      {!native && <TabBar tabs={tabs} active={active} away={!barred} />}
     </div>
   )
 }
