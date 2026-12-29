@@ -1,4 +1,13 @@
 {
+ "Every day since 2018": ["كل يوم منذ 2018"],
+ "Loading today's prayers…": ["جارٍ تحميل صلوات اليوم…"],
+ "The prayers published from Makkah and Madinah.": ["الصلوات المنشورة من مكة والمدينة."],
+ "Video": ["مرئي"],
+ "Published by the Presidency of Religious Affairs at the Two Holy Mosques on the": ["تنشرها رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي على"],
+ "Haramain Platform": ["منصة حرمين"],
+ ", and played from there.": ["، وتُشغَّل من هناك."],
+ "Recordings of the prayers are from the": ["تسجيلات الصلوات من"],
+ "of the Presidency of Religious Affairs. Live video is from the Saudi Broadcasting Authority (SBA).": ["التابعة لرئاسة الشؤون الدينية. والبث المباشر من هيئة الإذاعة والتلفزيون السعودية."],
  "Mushaf": [
   "المصحف",
   "مصحف",
@@ -1634,9 +1643,6 @@
  "Showing what was loaded earlier.": [
   "يُعرض ما حُمّل سابقًا."
  ],
- "Loading today's prayers from haramain.info…": [
-  "جارٍ تحميل صلوات اليوم من haramain.info…"
- ],
  "Prayer by Prayer, From": [
   "صلاةً بصلاة، من"
  ],
@@ -1669,9 +1675,6 @@
  ],
  "Watch": [
   "شاهد"
- ],
- "Every day since 2006": [
-  "كل يوم منذ 2006"
  ],
  "Find any day's prayers in the archive.": [
   "ابحث عن صلوات أي يوم في الأرشيف."
@@ -2207,9 +2210,6 @@
  "THE HARAMAIN · DAILY PRAYERS": [
   "الحرمان · الصلوات اليومية"
  ],
- "Every prayer posted from Makkah and Madinah.": [
-  "كل صلاة منشورة من مكة والمدينة."
- ],
  "Choose the day": [
   "اختر اليوم"
  ],
@@ -2227,12 +2227,6 @@
  ],
  "No prayers are posted for this day yet.": [
   "لم تُنشر صلوات هذا اليوم بعد."
- ],
- "Prayed silently · video": [
-  "صلاة سرية · مرئي"
- ],
- "Recorded and posted daily by": [
-  "يسجلها وينشرها يوميًا"
  ],
  "The Makkah Gate": [
   "بوابة مكة"
@@ -2618,12 +2612,6 @@
  "Tap a surah to play it now, or + to play it next.": [
   "اضغط سورة لتشغيلها الآن، أو + لتشغيلها بعد الحالية."
  ],
- "Recordings of the prayers are from": [
-  "تسجيلات الصلوات من"
- ],
- "(haramain.info) and its YouTube channel; the audio streams from Quran.com's QuranicAudio. Live video is from the Saudi Broadcasting Authority (SBA).": [
-  "(haramain.info) وقناتها على يوتيوب؛ والصوت من QuranicAudio التابع لـ Quran.com. البث المباشر من هيئة الإذاعة والتلفزيون السعودية (SBA)."
- ],
  "Daily reminder": [
   "تذكير يومي"
  ],
@@ -2728,9 +2716,6 @@
  ],
  "AH, as far as the imams are known": [
   "هـ، بقدر ما عُرف من الأئمة"
- ],
- "; the audio streams from Quran.com's QuranicAudio. A Jumu'ah khutbah, or a prayer posted without its surahs named, is not listed: the player names a recording by its surah.": [
-  "؛ ويُبث الصوت من QuranicAudio التابع لموقع Quran.com. ولا تُدرج خطبة الجمعة ولا الصلاة التي لم تُذكر سورها، لأن المشغّل يسمّي التسجيل بسورته."
  ],
  "Tap play once more to begin.": [
   "اضغط تشغيل مرة أخرى للبدء."

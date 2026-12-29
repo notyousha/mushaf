@@ -1,17 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { surahMeta } from '../../catalog/load'
 import { PLACES } from '../../catalog/mosques'
 import { hijriLabel, whenFresh } from '../haramain'
-import { Embed } from './Haramain'
-import { FIRST_MONTH, prayerName, loadMonth, loadPrayers, makkahToday, prayerReciter, shiftDay, whyNot, type Day } from '../salah'
-import { Back, isArabic, PLACE_NAME, go, plainAr, type Player } from './common'
-
-/** "Kahf: Ayaah 32-48" by the surah's own name. */
-export const passageInArabic = (p: { passage: string; surahs: number[] }) => {
-  const names = p.surahs.map((s) => plainAr(surahMeta[s - 1].name))
-  const ayahs = names.length === 1 ? (/[\d][\d\s&,-]*$/.exec(p.passage)?.[0] ?? '') : ''
-  return `${names.join('، ')} ${ayahs}`.trim()
-}
+import { Published } from './Haramain'
+import { FIRST_MONTH, prayerName, loadMonth, loadPrayers, makkahToday, shiftDay, whyNot, type Day } from '../salah'
+import { Back, isArabic, PLACE_NAME, go } from './common'
 
 /** "Rajab 1448 AH". */
 const hijriMonth = (d: string) => `${hijriLabel(d).replace(/^\d+ /, '')} AH`
@@ -125,10 +117,10 @@ function Calendar({ selected }: { selected: string }) {
 
 const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
-/** The Haramain's Fajr, Maghrib and Isha for one day, newest first, a day at a time back to 2006. */
-export function SalahPage({ date, player }: { date?: string; player: Player }) {
+/** The Haramain's Fajr, Maghrib and Isha for one day, newest first, a day at a time back to 2018. */
+export function SalahPage({ date, id }: { date?: string; id?: string }) {
   const [day, setDay] = useState<Day | null>(null)
-  const [watch, setWatch] = useState<string | null>(null)
+  const [watch, setWatch] = useState<string | null>(id ?? null)
   const [error, setError] = useState('')
   const [picking, setPicking] = useState(false)
   const [tries, setTries] = useState(0)
@@ -158,7 +150,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
         <Back to="#/2" />
         <span className="h-eyebrow">THE HARAMAIN · DAILY PRAYERS</span>
         <h1 className="sh-h1">{shown ? longDate(shown) : 'Today'}</h1>
-        <p className="sh-sub">{shown ? `${hijriLabel(shown)} AH · ` : ''}Every prayer posted from Makkah and Madinah.</p>
+        <p className="sh-sub">{shown ? `${hijriLabel(shown)} AH · ` : ''}The prayers published from Makkah and Madinah.</p>
         {shown && (
           <div className="fd-chips" role="group" aria-label="Choose the day">
             <a className="fd-chip press" href={`#/2/salah/${shiftDay(shown, -1)}`}>
@@ -200,46 +192,22 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
       {day &&
         PLACES.map(({ place }) => {
           const here = day.prayers.filter((p) => p.place === place)
-          const vids = (day.videos ?? []).filter((v) => v.place === place)
-          if (!here.length && !vids.length) return null
+          if (!here.length) return null
           return (
             <section key={place}>
               <h2 className="sh-h2">{PLACE_NAME[place]}</h2>
               <ul className="sh-list">
-                {here.map((p) => {
-                  const r = prayerReciter(p)
-                  const on = player.now?.reciter.id === r.id
-                  const first = surahMeta.find((m) => m.surah === p.surahs[0])
-                  return (
-                    <li key={r.id}>
-                      <button className={`sh-item sh-surah press${on ? ' on' : ''}`} data-warm={p.url} onClick={() => (on ? player.toggle() : void player.play(r, p.surahs[0]))}>
-                        <span className="sh-surah-text">
-                          <b>
-                            {prayerName(p.prayer)} · {p.imam}
-                          </b>
-                          <span className="sh-sub">{isArabic() ? passageInArabic(p) : p.passage}</span>
-                        </span>
-                        {first && (
-                          <span className="sh-item-ar" dir="rtl">
-                            {plainAr(first.name)}
-                          </span>
-                        )}
-                        {on && <span className="sh-eq" aria-label={player.playing ? 'Playing' : 'Paused'} data-on={player.playing} />}
-                      </button>
-                    </li>
-                  )
-                })}
-                {vids.map((v) => (
-                  <li key={v.yt}>
-                    <button className={`sh-item sh-surah press${watch === v.yt ? ' on' : ''}`} aria-expanded={watch === v.yt} onClick={() => setWatch(watch === v.yt ? null : v.yt)}>
+                {here.map((p) => (
+                  <li key={p.id}>
+                    <button className={`sh-item sh-surah press${watch === p.id ? ' on' : ''}`} aria-expanded={watch === p.id} onClick={() => setWatch(watch === p.id ? null : p.id)}>
                       <span className="sh-surah-text">
                         <b>
-                          {prayerName(v.prayer)} · {v.imam}
+                          {prayerName(p.prayer)} · {isArabic() ? p.ar : p.imam}
                         </b>
-                        <span className="sh-sub">Prayed silently · video</span>
+                        <span className="sh-sub">Video</span>
                       </span>
                     </button>
-                    {watch === v.yt && <Embed yt={v.yt} title={`${prayerName(v.prayer)}, ${longDate(v.date)}`} />}
+                    {watch === p.id && <Published url={p.url} title={`${prayerName(p.prayer)}, ${longDate(p.date)}`} />}
                   </li>
                 ))}
               </ul>
@@ -248,7 +216,7 @@ export function SalahPage({ date, player }: { date?: string; player: Player }) {
         })}
 
       <p className="sh-sub">
-        Recorded and posted daily by <a href="https://haramain.info/" target="_blank" rel="noreferrer">Haramain Recordings</a>; the audio streams from Quran.com's QuranicAudio. A Jumu'ah khutbah, or a prayer posted without its surahs named, is not listed: the player names a recording by its surah.
+        Published by the Presidency of Religious Affairs at the Two Holy Mosques on the <a href="https://haramain.prh.gov.sa/ar/tilawat/category/4" target="_blank" rel="noreferrer">Haramain Platform</a>, and played from there.
       </p>
     </div>
   )

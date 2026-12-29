@@ -87,7 +87,7 @@ function Frame({ city, children, label }: { city: City; children: ReactNode; lab
         </nav>
         {children}
         <p className="hr-credit">
-          Recordings of the prayers are from <a href="https://haramain.info/" target="_blank" rel="noreferrer">Haramain Recordings</a> (haramain.info) and its YouTube channel; the audio streams from Quran.com's QuranicAudio. Live video is from the Saudi Broadcasting Authority (SBA).
+          Recordings of the prayers are from the <a href="https://haramain.prh.gov.sa/" target="_blank" rel="noreferrer">Haramain Platform</a> of the Presidency of Religious Affairs. Live video is from the Saudi Broadcasting Authority (SBA).
         </p>
       </div>
     </div>
@@ -176,11 +176,11 @@ export function Face({ kind, id, name, size, arch }: { kind: 'imam' | 'muadhin';
   )
 }
 
-/** Plays one recording (its first part, or the part asked for); a second tap pauses it. */
+/** Plays one recording (its first part, or the part asked for); a second tap pauses it. A video opens on its day's page. */
 export function usePlayRec(player: Player) {
   return {
     /** For `data-warm`: the finger on the button already reaches the recording. */
-    url: (r: Rec, i = 0) => recPrayers(r)[i]?.url,
+    url: (r: Rec, i = 0) => (r.mp4 ? undefined : recPrayers(r)[i]?.url),
     on: (r: Rec, i = 0) => {
       const p = recPrayers(r)[i]
       return !!p && player.now?.reciter.id === prayerReciter(p).id
@@ -188,6 +188,7 @@ export function usePlayRec(player: Player) {
     play: (r: Rec, i = 0) => {
       const p = recPrayers(r)[i]
       if (!p) return
+      if (r.mp4) return void (location.hash = `#/2/salah/${r.d}/${r.id}`)
       if (player.now?.reciter.id === prayerReciter(p).id) player.toggle()
       else void player.play(prayerReciter(p), p.surahs[0])
     },
@@ -207,7 +208,7 @@ function Status({ feed, error, retry }: { feed: Feed | null; error: string; retr
   if (!feed)
     return (
       <p className="hr-note" role="status">
-        Loading today's prayers from haramain.info…
+        Loading today's prayers…
       </p>
     )
   return null
@@ -323,7 +324,7 @@ export function CityDay({ player, city }: { player: Player; city: City }) {
       <OtherPrayers feed={feed} city={city} today={strip.date} player={player} />
 
       <a className="hr-card press" href="#/2/salah">
-        <b>Every day since 2006</b>
+        <b>Every day since 2018</b>
         <span>Find any day's prayers in the archive.</span>
       </a>
     </>
@@ -341,7 +342,7 @@ function Arches({ city, feed, now, player }: { city: City; feed: Feed | null; no
   return (
     <section className="hs-sec" aria-label={`Today's prayers in ${CITY_NAME[city]}, Saudi time`}>
       <h2 className="hs-h2">
-        {off < 0 ? 'Yesterday' : off ? 'Tomorrow' : 'Today'} in {CITY_NAME[city]} <a href="#/2/salah">Every day since 2006</a>
+        {off < 0 ? 'Yesterday' : off ? 'Tomorrow' : 'Today'} in {CITY_NAME[city]} <a href="#/2/salah">Every day since 2018</a>
       </h2>
       <div className="hp-days" data-glass-host="" role="radiogroup" aria-label="Day">
         <Lens value={off} />
@@ -396,7 +397,7 @@ function Arches({ city, feed, now, player }: { city: City; feed: Feed | null; no
 function Choose({ rec, name, player }: { rec: Rec; name: string; player: Player }) {
   const rp = usePlayRec(player)
   const [watch, setWatch] = useState(false)
-  const sound = recPrayers(rec).length > 0
+  const sound = !rec.mp4 && recPrayers(rec).length > 0
   const on = rp.on(rec) && player.playing
   const who = rec.im[0] ? shortName(rec.im[0]) : ''
   return (
@@ -412,14 +413,14 @@ function Choose({ rec, name, player }: { rec: Rec; name: string; player: Player 
             <span>{on ? 'Pause' : 'Listen'}</span>
           </button>
         )}
-        {rec.yt && (
+        {(rec.yt || rec.mp4) && (
           <button className="press" aria-expanded={watch} onClick={() => setWatch(!watch)}>
             <span>{watch ? 'Close video' : 'Watch'}</span>
           </button>
         )}
-        {!sound && <small className="hp-choose-why">{rec.p === 'dhuhr' || rec.p === 'asr' ? 'Prayed silently, so there is only a video.' : 'The sound is posted a while after the video.'}</small>}
+        {!sound && !rec.mp4 && <small className="hp-choose-why">{rec.p === 'dhuhr' || rec.p === 'asr' ? 'Prayed silently, so there is only a video.' : 'The sound is posted a while after the video.'}</small>}
       </div>
-      {watch && rec.yt && <Embed yt={rec.yt} title={name} />}
+      {watch && rec.mp4 ? <Published url={rec.mp4} title={name} /> : watch && rec.yt && <Embed yt={rec.yt} title={name} />}
     </>
   )
 }
@@ -489,7 +490,7 @@ function OtherPrayers({ feed, city, today, player }: { feed: Feed | null; city: 
                     {p.part ? `, ${p.part}` : ''}
                   </b>
                   <span>
-                    {shortName(p.imamId)} · {passageOf(r.s)}
+                    {shortName(p.imamId)}{r.s.length ? ` · ${passageOf(r.s)}` : ''}
                   </span>
                 </span>
               </button>
@@ -585,6 +586,23 @@ export function Embed({ yt, title }: { yt: string; title: string }) {
   return (
     <div className="hr-video">
       <Video src={`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&playsinline=1&rel=0`} title={title} />
+    </div>
+  )
+}
+
+/** A prayer as the Presidency published it, played from their site. */
+export function Published({ url, title }: { url: string; title: string }) {
+  const [error, setError] = useState(false)
+  useEffect(() => void quiet.now(), [])
+  return (
+    <div className="hr-video">
+      {error ? (
+        <p className="hr-note" role="alert">
+          It could not be loaded. Check the connection and try again.
+        </p>
+      ) : (
+        <video src={url} title={title} controls autoPlay playsInline onError={() => setError(true)} />
+      )}
     </div>
   )
 }
@@ -686,7 +704,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
           {recs.flatMap((r) =>
             recPrayers(r)
               .map((p, i) => ({ p, i }))
-              .filter(({ p }) => p.imamId === id || r.parts.length === 1)
+              .filter(({ p }) => p.imamId === id || r.parts.length < 2)
               .map(({ p, i }) => (
                 <li key={`${r.id}-${i}`}>
                   <button className={`press${rp.on(r, i) ? ' on' : ''}`} data-warm={rp.url(r, i)} onClick={() => rp.play(r, i)}>
@@ -697,7 +715,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
                       <b>{dayShort(r.d)}</b>
                       <span>
                         {prayerName(r.p)}
-                        {p.part ? `, ${p.part}` : ''} · {passageOf(r.s)}
+                        {p.part ? `, ${p.part}` : ''}{r.s.length ? ` · ${passageOf(r.s)}` : ''}
                       </span>
                     </span>
                     {r.parts[i]?.t ? <span className="hr-dur">{Math.round(r.parts[i].t / 60)} min</span> : null}

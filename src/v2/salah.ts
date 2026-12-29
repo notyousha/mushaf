@@ -6,7 +6,7 @@ import { addNames } from './words'
 const NEWER: Record<string, string> = { dosari: 'dosari-2' }
 export const imamFile = (id: string) => `haramain/imams/${NEWER[id] ?? id}.webp`
 
-/** The Haramain's daily prayers, one day at a time, read by the audio Worker from Haramain Recordings (worker/src/salah.js). */
+/** The audio Worker. */
 export const WORKER = 'https://mushaf-audio.mushaftarteel.workers.dev'
 
 /** Why nothing came, in the app's own words: the browser's ("Failed to fetch", "Load failed") are English, and say nothing to a reader. */
@@ -31,9 +31,14 @@ export type Prayer = {
   url: string
 }
 
-/** A prayer posted as video only (Dhuhr and Asr are prayed silently). */
-export type PrayerVideo = { date: string; place: Place; prayer: string; imam: string; imamId: string | null; yt: string }
-export type Day = { date: string; prayers: Prayer[]; videos?: PrayerVideo[] }
+/**
+ * A prayer as the Presidency of Religious Affairs publishes it on haramain.prh.gov.sa: a video, played from there, that names
+ * the imam but not the surahs. Their list is copied hourly or so, a file a month, by scripts/prayers.mjs.
+ */
+export type Published = { id: string; date: string; place: Place; prayer: string; im: string | null; imam: string; ar: string; url: string }
+export type Day = { date: string; prayers: Published[] }
+// shortcut: the preview site keeps the list, as scheduled jobs run only there; move it when 2.0 is on master.
+const LIST = 'https://notyousha.github.io/mushaf-preview/prayers/'
 
 export const PRAYER_NAME: Record<string, string> = {
   fajr: 'Fajr',
@@ -51,75 +56,48 @@ export const PRAYER_NAME: Record<string, string> = {
 }
 export const prayerName = (p: string) => PRAYER_NAME[p] ?? p.charAt(0).toUpperCase() + p.slice(1)
 
-/** The feed names most imams by surname alone, spelt as each poster likes. Said in Arabic the same way: the surname, no more. */
-const SURNAMES: [RegExp, string][] = [
-  [/sudais/i, 'السديس'],
-  [/shuraim/i, 'الشريم'],
-  [/juhan[iy]/i, 'الجهني'],
-  [/mu'?a[iy]q[ai]?l[iy]/i, 'المعيقلي'],
-  [/baleela/i, 'بليلة'],
-  [/doss?ar[iy]/i, 'الدوسري'],
-  [/turki/i, 'التركي'],
-  [/shamsan/i, 'الشمسان'],
-  [/ghazz?awi/i, 'غزاوي'],
-  [/khayy?at/i, 'خياط'],
-  [/humaid/i, 'ابن حميد'],
-  [/ali.*hudh?a[iy]f[iy]/i, 'علي الحذيفي'],
-  [/ahmad.*hudh?a[iy]f[iy]/i, 'أحمد الحذيفي'],
-  [/hudh?a[iy]f[iy]/i, 'الحذيفي'],
-  [/thuba[iy]t[iy]/i, 'الثبيتي'],
-  [/buda[iy]r/i, 'البدير'],
-  [/qaa?sim/i, 'القاسم'],
-  [/bu'?a[iy]jaa?n/i, 'البعيجان'],
-  [/muhann?a/i, 'المهنا'],
-  [/qarafi/i, 'القرافي'],
-  [/b[ua]rhaji/i, 'برهجي'],
-  [/maghamsi/i, 'المغامسي'],
-  [/a[ae]?l[e]? (ash-?)?sh[ae][iy]kh/i, 'آل الشيخ'],
-]
-export const imamInArabic = (name: string) => {
-  const hit = SURNAMES.find(([re]) => re.test(name))
-  return hit ? `الشيخ ${hit[1]}` : ''
-}
-const days = new Map<string, { at: number; p: Promise<Day> }>()
-/**
- * One day ("YYYY-MM-DD"), or the newest posted when none is given. Failures are not kept, so a retry asks again.
- * The last few days are still being posted, so they are asked again after three minutes rather than kept.
- */
-export function loadPrayers(date = ''): Promise<Day> {
-  const hit = days.get(date)
-  const settled = date && date < shiftDay(makkahToday(), -3)
-  let p = hit && (settled || Date.now() - hit.at < 180e3) ? hit.p : undefined
-  if (!p) {
-    p = fetch(`${WORKER}/salah${date ? `?date=${date}` : ''}`).then(async (r) => {
-      if (!r.ok) throw new Error(`The prayers could not be loaded (${r.status}).`)
-      const day = (await r.json()) as Day
-      addNames([...day.prayers, ...(day.videos ?? [])].map((x) => [x.imam, imamInArabic(x.imam)] as const))
-      return day
-    })
-    p.catch(() => days.delete(date))
-    days.set(date, { at: Date.now(), p })
-  }
+const months = new Map<string, { at: number; p: Promise<Record<string, Published[]>> }>()
+/** A month's prayers by day; this month's is asked again after three minutes. A month with none is empty. */
+function month(ym: string) {
+  const hit = months.get(ym)
+  if (hit && (ym < makkahToday().slice(0, 7) || Date.now() - hit.at < 180e3)) return hit.p
+  const p = fetch(`${LIST}${ym}.json`).then(async (r) => {
+    if (r.status === 404) return {}
+    if (!r.ok) throw new Error(`The prayers could not be loaded (${r.status}).`)
+    const list = (await r.json()) as Record<string, Published[]>
+    addNames(Object.values(list).flat().map((x) => [x.imam, x.ar] as const))
+    return list
+  })
+  p.catch(() => months.delete(ym))
+  months.set(ym, { at: Date.now(), p })
   return p
 }
+const monthBefore = (ym: string) => shiftDay(`${ym}-01`, -1).slice(0, 7)
 
-const months = new Map<string, Promise<Record<string, number>>>()
-/** How many playable prayers each day of a month ("YYYY-MM") has, for the calendar. */
-export function loadMonth(ym: string): Promise<Record<string, number>> {
-  let p = months.get(ym)
-  if (!p) {
-    p = fetch(`${WORKER}/salah?month=${ym}`).then(async (r) => {
-      if (!r.ok) throw new Error(`The calendar could not be loaded (${r.status}).`)
-      return (await r.json()).days
-    })
-    p.catch(() => months.delete(ym))
-    months.set(ym, p)
+/** One day ("YYYY-MM-DD"), or the newest published when none is given. */
+export async function loadPrayers(date = ''): Promise<Day> {
+  if (date) return { date, prayers: (await month(date.slice(0, 7)))[date] ?? [] }
+  const now = makkahToday().slice(0, 7)
+  for (const ym of [now, monthBefore(now)]) {
+    const list = await month(ym)
+    const last = Object.keys(list).sort().pop()
+    if (last) return { date: last, prayers: list[last] }
   }
-  return p
+  return { date: makkahToday(), prayers: [] }
 }
 
-/** The archive's first month: Haramain Recordings began posting in September 2006. */
-export const FIRST_MONTH = '2006-09'
+/** How many prayers each day of a month ("YYYY-MM") has, for the calendar. */
+export const loadMonth = async (ym: string): Promise<Record<string, number>> => Object.fromEntries(Object.entries(await month(ym)).map(([d, x]) => [d, x.length]))
+
+/** The last nine days, for the Haramain screens. */
+export async function recentPrayers(): Promise<Published[]> {
+  const from = shiftDay(makkahToday(), -8)
+  const lists = await Promise.all([...new Set([makkahToday().slice(0, 7), from.slice(0, 7)])].map(month))
+  return lists.flatMap((l) => Object.values(l).flat()).filter((x) => x.date >= from)
+}
+
+/** Their archive's first month. */
+export const FIRST_MONTH = '2018-08'
 
 export const isPrayer = (id: string) => id.startsWith('salah-')
 

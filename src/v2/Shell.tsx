@@ -87,7 +87,7 @@ type Route =
   | { name: 'reciter'; id: string }
   | { name: 'surah'; n: number }
   | { name: 'search' }
-  | { name: 'salah'; date?: string }
+  | { name: 'salah'; date?: string; id?: string }
   | { name: 'hrpeople'; kind: 'imams' | 'muadhins' }
   | { name: 'imam'; id: string }
   | { name: 'muadhin'; id: string }
@@ -132,7 +132,7 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   if (p[0] === 'reciter' && p[1]) return { name: 'reciter', id: plain(p[1]) }
   if (p[0] === 'surah' && surahOk(n)) return { name: 'surah', n }
   if (p[0] === 'search') return { name: 'search' }
-  if (p[0] === 'salah') return { name: 'salah', date: /^\d{4}-\d{2}-\d{2}$/.test(p[1] ?? '') ? p[1] : undefined }
+  if (p[0] === 'salah') return { name: 'salah', date: /^\d{4}-\d{2}-\d{2}$/.test(p[1] ?? '') ? p[1] : undefined, id: p[2] }
   if (p[0] === 'haramain' && (p[1] === 'imams' || p[1] === 'muadhins')) return { name: 'hrpeople', kind: p[1] }
   // Once a tab of its own; its Makkah and Madinah are Home's now.
   if (p[0] === 'haramain') return { name: 'home', open: cityOf(p[1]) ?? lastCity() }
@@ -805,7 +805,7 @@ function ShellInner() {
         {route.name === 'person' && people.find((x) => x.id === route.id) && <PersonPageM person={people.find((x) => x.id === route.id)!} />}
         {route.name === 'person' && people.length > 0 && !people.some((x) => x.id === route.id) && <Missing what="reciter" to="#/2/library" />}
         {route.name === 'reciter' && reciters.length > 0 && !byId.has(route.id) && <Missing what="reciter" to="#/2/library/studio" />}
-        {route.name === 'salah' && <SalahPage key={route.date ?? 'latest'} date={route.date} player={player} />}
+        {route.name === 'salah' && <SalahPage key={`${route.date ?? 'latest'}/${route.id ?? ''}`} date={route.date} id={route.id} />}
         {route.name === 'hrpeople' && <HaramainPeople key={route.kind} kind={route.kind} />}
         {route.name === 'imam' && <ImamPage key={route.id} id={route.id} player={player} people={people} />}
         {route.name === 'muadhin' && <MuadhinPage key={route.id} id={route.id} />}

@@ -773,7 +773,7 @@ a:hover > .hr-arch img {
   border-radius: 16px;
   background: #000;
 }
-.hr-video iframe {
+.hr-video :is(iframe, video) {
   display: block;
   width: 100%;
   height: 100%;

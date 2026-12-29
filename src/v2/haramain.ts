@@ -5,12 +5,13 @@ import { addNames } from './words'
 import { surahMeta } from '../catalog/load'
 import { lsKey, lsPut } from '../storage/ns'
 import type { Place } from '../catalog/mosques'
-import { WORKER, whyNot, imamFile, makkahToday, prayerName, shiftDay, type Prayer } from './salah'
+import { WORKER, whyNot, imamFile, makkahToday, prayerName, recentPrayers, shiftDay, type Prayer, type Published } from './salah'
 
 /**
  * The Haramain today, from haramain.info (Haramain Recordings): who leads each
- * prayer, every recording of the last nine days, the adhan videos, and the live streams. Read through the
- * audio Worker's /haramain route (worker/src/haramain.js), as their API sends no CORS headers.
+ * prayer, the adhan videos, and the live streams. Read through the audio Worker's /haramain route
+ * (worker/src/haramain.js), as their API sends no CORS headers. The recordings are not theirs, which they declined:
+ * those are the Presidency's own (salah.ts).
  */
 
 export type City = 'mk' | 'md'
@@ -23,7 +24,7 @@ export const CHANNEL: Record<City, string> = { mk: 'UCos52azQNBgW63_9uDJoPDA', m
 export const AUDIO_BASE = 'https://mirrors.quranicaudio.com/haramain/'
 
 export type Part = { im: string | null; u: string; l: string | null; t: number }
-export type Rec = { id: string; c: City; p: string; d: string; im: string[]; s: [number, string][]; parts: Part[]; yt: string | null }
+export type Rec = { id: string; c: City; p: string; d: string; im: string[]; s: [number, string][]; parts: Part[]; yt: string | null; /** The Presidency's video, and its imam's name. */ mp4?: string; who?: string }
 export type Video = { yt: string; c: City; d: string; pa: string | null; mu: string | null; who: string; pub: string }
 export type Week = { c: City; from: string; to: string; at: string } & Record<Five, string[]> & { jumuah?: string[] }
 export type Feed = { recs: Rec[]; videos: Video[]; weeks: Week[]; streams?: Partial<Record<City, { id: string; live: boolean } | null>>; held?: boolean; at?: string }
@@ -163,7 +164,7 @@ const kindOf = (p: Five, date: string) => (p === 'dhuhr' && isFriday(date) ? 'ju
 
 /** A recording (audio, or video only for the silent Dhuhr and Asr) of one mosque's prayer on one day; Friday's Dhuhr is Jumu'ah. */
 export const recOf = (recs: Rec[], c: City, date: string, p: Five) =>
-  recs.find((r) => r.c === c && r.d === date && (r.p === p || (p === 'dhuhr' && r.p === 'jumuah')) && (r.parts.length > 0 || !!r.yt)) ?? null
+  recs.find((r) => r.c === c && r.d === date && (r.p === p || (p === 'dhuhr' && r.p === 'jumuah')) && (r.parts.length > 0 || !!r.yt || !!r.mp4)) ?? null
 
 export type Slot = {
   p: Five
@@ -257,6 +258,7 @@ export const passageOf = (s: Rec['s']) => s.map(([n, a]) => `${surahName(n)}${a 
  * with no surah named, has no surah to name it by and is left out.
  */
 export function recPrayers(r: Rec): Prayer[] {
+  if (r.mp4) return [{ date: r.d, place: CITY_PLACE[r.c], prayer: r.p, imam: r.who ?? '', imamId: r.im[0] ?? null, passage: '', surahs: [], url: r.mp4 }]
   if (!r.s.length) return []
   const parts = r.parts.filter((x) => !/khutbah/i.test(x.l ?? ''))
   return parts.map((x, i) => ({
@@ -336,11 +338,15 @@ export function remember(feed: Feed) {
 export function remembered(): Known | null {
   try {
     const x = JSON.parse(localStorage.getItem(LAST) ?? 'null') as Known | null
-    return Array.isArray(x?.recs) && Array.isArray(x.weeks) ? x : null
+    // A copy kept from before names haramain.info's recordings.
+    return Array.isArray(x?.recs) && Array.isArray(x.weeks) ? { ...x, recs: x.recs.filter((r: Rec) => r.mp4) } : null
   } catch {
     return null
   }
 }
+
+/** A prayer the Presidency published, as the Haramain screens know a recording. */
+export const recFrom = (x: Published): Rec => ({ id: x.id, c: x.place === 'makkah' ? 'mk' : 'md', p: x.prayer, d: x.date, im: x.im ? [x.im] : [], s: [], parts: [], yt: null, mp4: x.url, who: x.imam })
 
 let cached: { feed: Feed; at: number } | null = null
 let inflight: Promise<Feed> | null = null
@@ -348,10 +354,11 @@ const listeners = new Set<() => void>()
 /** The feed, shared by every Haramain screen; asked again when the cached copy is over 90 seconds old. */
 export function loadFeed(force = false): Promise<Feed> {
   if (cached && !force && Date.now() - cached.at < 90e3) return Promise.resolve(cached.feed)
-  inflight ??= fetch(`${WORKER}/haramain`)
-    .then(async (r) => {
+  inflight ??= Promise.all([fetch(`${WORKER}/haramain`), recentPrayers().catch(() => null)])
+    .then(async ([r, recent]) => {
       if (!r.ok) throw new Error(`haramain.info could not be reached (${r.status}).`)
       const feed = (await r.json()) as Feed
+      feed.recs = recent?.map(recFrom) ?? cached?.feed.recs.filter((x) => x.mp4) ?? []
       cached = { feed, at: Date.now() }
       remember(feed)
       listeners.forEach((f) => f())

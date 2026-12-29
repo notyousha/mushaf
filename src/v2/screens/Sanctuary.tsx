@@ -249,7 +249,7 @@ export function Sanctuary({
                     sub={
                       <>
                         {shortName(latest.parts[0]?.im ?? latest.im[0])}
-                        <span className="hs-psg"> · {passageOf(latest.s)}</span>
+                        {latest.s.length > 0 && <span className="hs-psg"> · {passageOf(latest.s)}</span>}
                       </>
                     }
                   />
@@ -634,7 +634,7 @@ function Bento({ city, feed, player }: { city: City; feed: ReturnType<typeof use
             {prayerName(latest.p)}, {dayShort(latest.d)}
           </b>
           <span>{shortName(im)}</span>
-          <span>{passageOf(latest.s)}</span>
+          {latest.s.length > 0 && <span>{passageOf(latest.s)}</span>}
         </button>
       )}
       <a className={`hs-tile hs-livetile press${taraweeh ? '' : ' hs-full'}`} href={`#/2/live/${live}`}>
