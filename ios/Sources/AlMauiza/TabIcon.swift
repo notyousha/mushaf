@@ -16,7 +16,8 @@ extension AppTab {
     /// Puts the icons of the look the bar now has on its tabs.
     @MainActor static func dress(_ tabs: UITabBarController) {
         let dark = tabs.traitCollection.userInterfaceStyle == .dark
-        for (tab, page) in zip(allCases, tabs.viewControllers ?? []) {
+        // Only when they differ: given its icons a second time before it was laid out, the bar cut its names short.
+        for (tab, page) in zip(allCases, tabs.viewControllers ?? []) where page.tabBarItem.image !== tab.icon(open: false, dark: dark) {
             page.tabBarItem.image = tab.icon(open: false, dark: dark)
             page.tabBarItem.selectedImage = tab.icon(open: true, dark: dark)
         }
