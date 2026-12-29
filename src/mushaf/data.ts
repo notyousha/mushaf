@@ -242,9 +242,32 @@ const MP3QURAN_WORDS: Record<string, string> = {
   'qurashi': 'yasser-qurashi/r1',
   'maasrawi': 'ahmad-masarawi/r1',
   'luhaidan': 'muhammad-luhaidan/r1',
+  // Every surah held against our file by its sound, 28 Dec 2026 (`check-times-by-ear.py more`). Raad Al-Kurdi is another recording.
+  'hani-rifai': 'hani-rifai/r1',
+  'jaber': 'ali-jaber/r1',
+  'shamsan': 'waleed-shamsan/r1',
+  'husary': 'mahmoud-husary/r1',
+  'ajmy': 'ahmad-ajmi/r1',
+  'thubaiti': 'abdulbari-thubaiti/r1',
+  'ayyub': 'muhammad-ayyub/r2',
+  'ossi': 'abdulrahman-oosi/r1',
+  'baleela': 'bandar-baleela/r1',
+  'ghamdi-saad': 'saad-ghamdi/r1',
+  'qarafi': 'abdullah-qarafi/r1',
+  'ghilan': 'abdullah-ghailan/r1',
+  'qasim': 'abdulmohsen-qasim/r1',
 }
-for (const id of Object.keys(MP3QURAN_WORDS))
-  TIMED[id] = { granularity: 'word', load: async () => ({ unit: 'ms', source: 'mp3quran.net', granularity: 'word', surahs: {} }) }
+for (const id of Object.keys(MP3QURAN_WORDS)) {
+  // A file of ours for the same recording is what there is to follow by, by the ayah, until its words arrive.
+  const ours = FOUND[`../../data/timings-${id}.json`]
+  TIMED[id] = {
+    granularity: 'word',
+    load: async () => {
+      const surahs = ours ? (await ours()).default.surahs : {}
+      return { unit: 'ms', source: 'mp3quran.net', granularity: 'word', surahs, byAyah: Object.keys(surahs).map(Number) }
+    },
+  }
+}
 
 /** Where mp3quran counts two words and our page prints one (بعد ما, إل ياسين): the second of the two, by its own count. */
 const JOINED: Record<string, number> = { '2:181': 4, '8:6': 5, '13:37': 9, '37:130': 4 }
@@ -274,6 +297,28 @@ export function mp3quranWords(words: number[][], surah: number, counts: number[]
   return rows.length ? rows : null
 }
 
+/** Surahs whose published word times part from our file's sound (`scripts/check-times-by-ear.py words` and `more`, 28 Dec 2026). */
+const MP3QURAN_NOT: Record<string, string> = {
+  'jileel': '76,91,96,109,113',
+  'zahrani': '24,91',
+  'maasrawi': '7',
+  'bukhatir': '86,92',
+  'matroud': '86,91,96,109',
+  'banna-mujawwad': '87,91,114',
+  'minshawi-mujawwad': '90,91',
+  'hani-rifai': '31,48,80',
+  'jaber': '87,92',
+  'shamsan': '53',
+  'ajmy': '4,47,67,74',
+  'thubaiti': '24,91,92',
+  'ayyub': '31,32,52,54,87,91',
+  'baleela': '1,2,19,20,21,22,23,24,29,30,31,32,33,34,35,38,39,40,41,42,44,45,46,47,48,50,52,53,54,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,103,106,108,110,112',
+  'ghamdi-saad': '87,90',
+  'qarafi': '1,2,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31,33,36,37,38,39,87,103,106,108,110,112',
+  'ghilan': '28',
+  'qasim': '6,9,10,12,20,24,25,31,34,38,42,45,48,59,87,91,92,93,96,99,114',
+}
+
 async function fetchMp3quranWords(code: string, surah: number) {
   const [r, layout] = await Promise.all([fetch(`https://api.mp3quran.net/v4/recitations/${code}/surahs/${surah}/word-timings`), loadLayout()])
   if (!r.ok && r.status !== 404) throw new Error(`timings: HTTP ${r.status}`)
@@ -296,9 +341,10 @@ async function fetchMp3quranWords(code: string, surah: number) {
  * rising, the last word ending inside the file. Not yet checked by ear.
  * `ayahs`: surahs where some word lacks a time but the file is the same (length within 1.5 s) and every ayah's start is
  * there, rising, the last ending inside the file (`scripts/check-qdc-ayahs.mjs`, 26 Dec 2026): followed ayah by ayah.
+ * Al-Afasy's 30, 37 and 78 are out by seconds (a tester heard it; `scripts/check-times-by-ear.py qdc`): in neither list.
  */
 const QDC: Record<string, { qdc: number; path: string; ok: string; ayahs: string }> = {
-  'qdc-afasy': { qdc: 7, path: 'mishari_al_afasy/murattal', ok: '1,10,15,41,44,51,52,54,55,56,58,59,61,62,63,67,68,75,76,77,78,79,80,81,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114', ayahs: '2,3,4,5,6,7,8,9,11,12,13,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,42,43,45,46,47,48,49,50,53,57,60,64,65,66,69,70,71,72,73,74' },
+  'qdc-afasy': { qdc: 7, path: 'mishari_al_afasy/murattal', ok: '1,10,15,41,44,51,52,54,55,56,58,59,61,62,63,67,68,75,76,77,79,80,81,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114', ayahs: '2,3,4,5,6,7,8,9,11,12,13,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31,32,33,34,35,36,38,39,40,42,43,45,46,47,48,49,50,53,57,60,64,65,66,69,70,71,72,73,74' },
   'qdc-sudais': { qdc: 3, path: 'abdurrahmaan_as_sudais/murattal', ok: '1,8,10,11,12,14,15,18,19,20,21,23,25,26,27,30,31,32,33,34,35,36,38,40,43,44,46,47,49,50,51,52,53,54,55,56,57,58,60,61,62,63,64,65,66,67,68,69,70,71,72,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114', ayahs: '2,6,7,9,13,16,17,22,24,37,39,41,42,45,48,59,73' },
   'qdc-husary': { qdc: 6, path: 'khalil_al_husary/murattal', ok: '1,6,8,12,14,15,16,17,18,19,20,21,22,24,25,26,27,28,29,30,31,32,33,34,35,39,41,42,43,44,45,46,47,49,51,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114', ayahs: '2,3,4,5,7,9,10,11,13,23,36,37,38,40,48,50,74' },
   'qdc-minshawi': { qdc: 9, path: 'siddiq_minshawi/murattal', ok: '1,7,8,10,15,16,17,18,19,20,21,22,25,26,27,28,30,31,32,34,35,38,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,59,60,61,62,63,64,66,67,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114', ayahs: '2,3,4,5,6,9,11,12,14,23,24,29,33,36,37,39,58,65,68,89' },
@@ -375,14 +421,16 @@ export async function loadSurahTimings(reciterId: string, surah: number | null):
   const src = MP3QURAN[reciterId]
   const qdc = QDC[reciterId]
   const code = MP3QURAN_WORDS[reciterId]
-  if (!t || !surah || t.surahs[String(surah)]) return t
+  const had = t?.surahs[String(surah)]
+  if (!t || !surah || (had && !(code && t.byAyah?.includes(surah)))) return t
   // Not to be had by the word: by the ayah, as below, where we have that; else it is asked again.
-  const worded = code
+  const worded = code && !MP3QURAN_NOT[reciterId]?.split(',').includes(String(surah))
     ? await fetchMp3quranWords(code, surah).catch((e) => {
-        if (!src) throw e
+        if (!src && !had) throw e
         return null
       })
     : null
+  if (had && !worded) return t
   const byAyah = !worded && (!!code || !!qdc?.ayahs.split(',').includes(String(surah)))
   if (!worded && !((byAyah && !code) || (src ?? qdc)?.ok.split(',').includes(String(surah)))) return t
   let rows: [number, number[]][] | null
@@ -402,7 +450,7 @@ export async function loadSurahTimings(reciterId: string, surah: number | null):
   }
   // Re-read: another caller may have merged a different surah meanwhile.
   const now = (await loadTimings(reciterId)) ?? t
-  const next: Timings = { ...now, ...(byAyah && { byAyah: [...(now.byAyah ?? []), surah] }), ...(words && { words: { ...now.words, [String(surah)]: words } }), surahs: { ...now.surahs, [String(surah)]: rows } }
+  const next: Timings = { ...now, byAyah: [...(now.byAyah ?? []).filter((x) => x !== surah), ...(byAyah ? [surah] : [])], ...(words && { words: { ...now.words, [String(surah)]: words } }), surahs: { ...now.surahs, [String(surah)]: rows } }
   timingCache.set(reciterId, Promise.resolve(next))
   loadedTimings.set(reciterId, next)
   return next

@@ -31,6 +31,14 @@ describe('mp3quran timings, fetched per surah', () => {
       expect(timingGranularity(id, 112)).toBe('ayah')
     }
   })
+  it('keeps our own ayah times when the words cannot be had, and takes the words when they can', async () => {
+    vi.stubGlobal('fetch', answers(() => new Response('', { status: 503 })))
+    expect((await loadSurahTimings('ajmy', 112))?.surahs['112']).toHaveLength(4)
+    expect(timingGranularity('ajmy', 112)).toBe('ayah')
+    vi.stubGlobal('fetch', answers(() => new Response(JSON.stringify({ data: { words: ikhlas } }))))
+    expect((await loadSurahTimings('ajmy', 112))?.surahs['112'][1]).toEqual([2, [1000, 1100]])
+    expect(timingGranularity('ajmy', 112)).toBe('word')
+  })
   it('never asks for the ayahs of a surah that failed the check', async () => {
     const fetch = answers(() => new Response('', { status: 404 }))
     vi.stubGlobal('fetch', fetch)

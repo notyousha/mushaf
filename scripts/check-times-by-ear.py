@@ -3,6 +3,7 @@
     python -I scripts/check-times-by-ear.py same <shard> <of>   which of our recordings are the ones mp3quran's API v4 has timed
     python -I scripts/check-times-by-ear.py qdc <shard> <of>    the Quran.com times the app already uses
     python -I scripts/check-times-by-ear.py words <shard> <of>  the fourteen the app now follows by the word
+    python -I scripts/check-times-by-ear.py ours <shard> <of>   our own aligner's files, the recordings named in OURS
     python -I scripts/check-times-by-ear.py more <shard> <of>   every surah of the further matches `same` found on three
 
 For each surah: the shift (s) at which the sound rises most at the ayahs' starts, for the first, middle and last third.
@@ -26,6 +27,8 @@ V4 = 'https://api.mp3quran.net/v4/'
 cat = {r['id']: r for r in json.load(open(ROOT + '/data/catalog.json', encoding='utf8'))['reciters']}
 src = open(ROOT + '/src/mushaf/data.ts', encoding='utf8').read()
 
+OURS = ('sudais afasy minshawi abdulbasit shuraim muaiqly dosari hudhaify shatri budair juhany-hafs turki buayjan turki-abdulaziz '
+        'abu-zaid husary-muallim abdulbasit-mujawwad qdc-afasy qdc-sudais qdc-husary qdc-minshawi').split()
 # Hafs recordings whose surahs 78, 75 and 55 fitted, 28 Dec 2026. Three surahs are not a match (see Ali Jaber in data.ts).
 MORE = [
     ('hani-rifai', 'hani-rifai/r1'), ('jaber', 'ali-jaber/r1'), ('shamsan', 'waleed-shamsan/r1'), ('husary', 'mahmoud-husary/r1'),
@@ -119,6 +122,9 @@ else:
         t = re.findall(r"'(qdc-\w+)': \{ qdc: (\d+), path: '[^']+', ok: '([\d,]*)', ayahs: '([\d,]*)'", src)
         assert len(t) == 4, 'the table in data.ts reads otherwise now'
         jobs = [(r, q, int(s)) for r, q, a, b in t for s in (a + ',' + b).split(',') if s]
+    elif mode == 'ours':
+        F = {r: json.load(open(f'{ROOT}/data/timings-{r}.json'))['surahs'] for r in OURS if os.path.exists(f'{ROOT}/data/timings-{r}.json')}
+        jobs = [(r, None, int(s)) for r in F for s in F[r]]
     else:
         t = MORE if mode == 'more' else re.findall(r"^  '([\w-]+)': '([\w-]+/r\d)',", src, re.M)
         assert len(t) >= 14, len(t)
@@ -127,6 +133,8 @@ else:
         if mode == 'qdc':
             d = (get(f'https://api.qurancdn.com/api/qdc/audio/reciters/{c}/audio_files?chapter={s}&segments=true') or {}).get('audio_files', [{}])[0]
             st, url = [v['timestamp_from'] / 1000 for v in d.get('verse_timings', []) if v.get('timestamp_from') is not None], d.get('audio_url')
+        elif mode == 'ours':
+            st, url = [x[1][0] / 1000 for x in F[r][str(s)]], urls(r).get(s)
         else:
             st, url = v4starts(c, s), urls(r)[s]
         if len(st) < 5:
