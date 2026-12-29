@@ -741,6 +741,17 @@ a:hover > .hr-arch img {
   color: var(--ink-3);
   font-size: 0.875rem;
 }
+/* A day's prayer: heard by its row, seen by the button at its end. */
+.sl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+.sl-row .sh-item {
+  flex: 1;
+  min-width: 0;
+}
 .hr-watch {
   min-height: 34px;
   padding: 0 14px;

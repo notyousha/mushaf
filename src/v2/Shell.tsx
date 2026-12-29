@@ -432,7 +432,7 @@ function ShellInner() {
   useKeepReading()
   useKeepPrint()
   const people = useMemo(() => buildPeople(reciters), [reciters])
-  const lastSurah = now?.view.surah ?? resume?.surah ?? 67
+  const lastSurah = now?.view.surah || (resume?.surah ?? 67)
   // The Mushaf opens where it was left; for a reader who has not opened it yet, at what he is listening to, or the beginning.
   const lastPage = Number(localStorage.getItem(lsKey('v2-last-read'))) || (now && firstPage.get(now.view.surah)) || 1
   const route = parse(hash, lastSurah, lastPage)
@@ -587,7 +587,7 @@ function ShellInner() {
     const album = place ? `${PLACE_NAME[place]} · Ramadan ${yearOf(reciter.id)}` : (isPrayer(reciter.id) && reciter.mushafEn) || view.nameEn
     updateMetadata(view, artist, import.meta.env.BASE_URL, undefined, album)
     setNavAvailability(nextOf({ reciter, view }) !== null, e.handlers)
-    const art = await surahArtwork(view, place ? `SURAH ${surah} · RAMADAN ${yearOf(reciter.id)}` : `SURAH ${surah}`)
+    const art = await surahArtwork(view, place ? `SURAH ${surah} · RAMADAN ${yearOf(reciter.id)}` : surah ? `SURAH ${surah}` : album.toUpperCase())
     // Only if this is still the track playing: a quick skip must not get the previous surah's art.
     if (art && announced.current === view) updateMetadata(view, artist, import.meta.env.BASE_URL, [{ src: art, sizes: '512x512', type: 'image/png' }], album)
   }
@@ -805,7 +805,7 @@ function ShellInner() {
         {route.name === 'person' && people.find((x) => x.id === route.id) && <PersonPageM person={people.find((x) => x.id === route.id)!} />}
         {route.name === 'person' && people.length > 0 && !people.some((x) => x.id === route.id) && <Missing what="reciter" to="#/2/library" />}
         {route.name === 'reciter' && reciters.length > 0 && !byId.has(route.id) && <Missing what="reciter" to="#/2/library/studio" />}
-        {route.name === 'salah' && <SalahPage key={`${route.date ?? 'latest'}/${route.id ?? ''}`} date={route.date} id={route.id} />}
+        {route.name === 'salah' && <SalahPage key={`${route.date ?? 'latest'}/${route.id ?? ''}`} date={route.date} id={route.id} player={player} />}
         {route.name === 'hrpeople' && <HaramainPeople key={route.kind} kind={route.kind} />}
         {route.name === 'imam' && <ImamPage key={route.id} id={route.id} player={player} people={people} />}
         {route.name === 'muadhin' && <MuadhinPage key={route.id} id={route.id} />}

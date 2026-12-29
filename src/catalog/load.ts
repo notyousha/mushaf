@@ -38,6 +38,12 @@ export function getReciters(): Reciter[] {
 
 export function buildView(reciter: Reciter, m: SurahMeta[]): SurahView[] {
   const byNum = new Map(reciter.surahs.map((s) => [s.surah, s]))
+  // A prayer whose surahs are not named (v2/salah.ts) is one recording under the prayer's own name.
+  const whole = byNum.get(0)
+  if (whole) {
+    const none = { translation: '', ayahs: 0, voice: null, voiceEn: null, voicePhoto: null, voiceId: null }
+    return [{ ...none, surah: 0, name: reciter.mushaf, nameEn: reciter.tagEn ?? '', released: true, verified: false, url: whole.url, fallbackUrl: null, bytes: 0 }]
+  }
   return m.map((md) => {
     const e = byNum.get(md.surah)
     return {

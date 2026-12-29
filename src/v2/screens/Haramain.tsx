@@ -176,7 +176,7 @@ export function Face({ kind, id, name, size, arch }: { kind: 'imam' | 'muadhin';
   )
 }
 
-/** Plays one recording (its first part, or the part asked for); a second tap pauses it. A video opens on its day's page. */
+/** Plays one recording (its first part, or the part asked for); a second tap pauses it. */
 export function usePlayRec(player: Player) {
   return {
     /** For `data-warm`: the finger on the button already reaches the recording. */
@@ -188,7 +188,6 @@ export function usePlayRec(player: Player) {
     play: (r: Rec, i = 0) => {
       const p = recPrayers(r)[i]
       if (!p) return
-      if (r.mp4) return void (location.hash = `#/2/salah/${r.d}/${r.id}`)
       if (player.now?.reciter.id === prayerReciter(p).id) player.toggle()
       else void player.play(prayerReciter(p), p.surahs[0])
     },
@@ -397,7 +396,7 @@ function Arches({ city, feed, now, player }: { city: City; feed: Feed | null; no
 function Choose({ rec, name, player }: { rec: Rec; name: string; player: Player }) {
   const rp = usePlayRec(player)
   const [watch, setWatch] = useState(false)
-  const sound = !rec.mp4 && recPrayers(rec).length > 0
+  const sound = recPrayers(rec).length > 0
   const on = rp.on(rec) && player.playing
   const who = rec.im[0] ? shortName(rec.im[0]) : ''
   return (
@@ -418,7 +417,7 @@ function Choose({ rec, name, player }: { rec: Rec; name: string; player: Player 
             <span>{watch ? 'Close video' : 'Watch'}</span>
           </button>
         )}
-        {!sound && !rec.mp4 && <small className="hp-choose-why">{rec.p === 'dhuhr' || rec.p === 'asr' ? 'Prayed silently, so there is only a video.' : 'The sound is posted a while after the video.'}</small>}
+        {!sound && <small className="hp-choose-why">{rec.p === 'dhuhr' || rec.p === 'asr' ? 'Prayed silently, so there is only a video.' : 'The sound is posted a while after the video.'}</small>}
       </div>
       {watch && rec.mp4 ? <Published url={rec.mp4} title={name} /> : watch && rec.yt && <Embed yt={rec.yt} title={name} />}
     </>
@@ -720,11 +719,12 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
                     </span>
                     {r.parts[i]?.t ? <span className="hr-dur">{Math.round(r.parts[i].t / 60)} min</span> : null}
                   </button>
-                  {r.yt && i === 0 && (
+                  {(r.yt || r.mp4) && i === 0 && (
                     <button className="hr-watch press" aria-expanded={watching === r.id} onClick={() => setWatching(watching === r.id ? null : r.id)}>
                       {watching === r.id ? 'Close video' : 'Watch'}
                     </button>
                   )}
+                  {watching === r.id && r.mp4 && <Published url={r.mp4} title={`${prayerName(r.p)}, ${dayShort(r.d)}`} />}
                   {watching === r.id && r.yt && <Embed yt={r.yt} title={`${prayerName(r.p)}, ${dayShort(r.d)}`} />}
                 </li>
               )),

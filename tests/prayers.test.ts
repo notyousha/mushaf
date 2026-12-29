@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error plain JS script
 import { byMonth, gregorian } from '../scripts/prayers.mjs'
+import { buildView, surahMeta } from '../src/catalog/load'
+import { recFrom, recPrayers } from '../src/v2/haramain'
+import { prayerReciter } from '../src/v2/salah'
 
 const item = {
   id: '147290', title: 'صلاة العشاء', date: '١٩ رجب ١٤٤٨ هـ', place: 'المسجد الحرام',
@@ -22,5 +25,10 @@ describe("the Presidency's list of prayers (scripts/prayers.mjs)", () => {
   })
   it('leaves out what it cannot read, and any file that is not theirs', () => {
     expect(byMonth([{ ...item, date: null }, { ...item, videoUrl: 'https://elsewhere.example/a.mp4' }, { ...item, title: 'درس' }]).left).toBe(3)
+  })
+  it('plays as sound under the name of the prayer, as no surah is named', () => {
+    const r = prayerReciter(recPrayers(recFrom(byMonth([item]).months['2026-12']['2026-12-28'][0]))[0])
+    expect(r.id).toBe('salah-makkah-isha-2026-12-28-147290')
+    expect(buildView(r, surahMeta)).toMatchObject([{ surah: 0, name: 'صلاة العشاء', nameEn: 'Isha', released: true, url: 'https://haramain.prh.gov.sa/media/uploads/prh/yt/O2ehSv8mwr0.mp4' }])
   })
 })

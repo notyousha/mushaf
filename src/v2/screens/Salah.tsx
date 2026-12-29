@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { PLACES } from '../../catalog/mosques'
-import { hijriLabel, whenFresh } from '../haramain'
-import { Published } from './Haramain'
+import { hijriLabel, recFrom, whenFresh } from '../haramain'
+import { Published, usePlayRec } from './Haramain'
 import { FIRST_MONTH, prayerName, loadMonth, loadPrayers, makkahToday, shiftDay, whyNot, type Day } from '../salah'
-import { Back, isArabic, PLACE_NAME, go } from './common'
+import { Back, isArabic, PLACE_NAME, go, type Player } from './common'
 
 /** "Rajab 1448 AH". */
 const hijriMonth = (d: string) => `${hijriLabel(d).replace(/^\d+ /, '')} AH`
@@ -118,9 +118,10 @@ function Calendar({ selected }: { selected: string }) {
 const longDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 /** The Haramain's Fajr, Maghrib and Isha for one day, newest first, a day at a time back to 2018. */
-export function SalahPage({ date, id }: { date?: string; id?: string }) {
+export function SalahPage({ date, id, player }: { date?: string; id?: string; player: Player }) {
   const [day, setDay] = useState<Day | null>(null)
   const [watch, setWatch] = useState<string | null>(id ?? null)
+  const rp = usePlayRec(player)
   const [error, setError] = useState('')
   const [picking, setPicking] = useState(false)
   const [tries, setTries] = useState(0)
@@ -197,19 +198,27 @@ export function SalahPage({ date, id }: { date?: string; id?: string }) {
             <section key={place}>
               <h2 className="sh-h2">{PLACE_NAME[place]}</h2>
               <ul className="sh-list">
-                {here.map((p) => (
-                  <li key={p.id}>
-                    <button className={`sh-item sh-surah press${watch === p.id ? ' on' : ''}`} aria-expanded={watch === p.id} onClick={() => setWatch(watch === p.id ? null : p.id)}>
-                      <span className="sh-surah-text">
-                        <b>
-                          {prayerName(p.prayer)} · {isArabic() ? p.ar : p.imam}
-                        </b>
-                        <span className="sh-sub">Video</span>
-                      </span>
-                    </button>
-                    {watch === p.id && <Published url={p.url} title={`${prayerName(p.prayer)}, ${longDate(p.date)}`} />}
-                  </li>
-                ))}
+                {here.map((p) => {
+                  const rec = recFrom(p)
+                  const on = rp.on(rec)
+                  return (
+                    <li key={p.id} className="sl-row">
+                      <button className={`sh-item sh-surah press${on ? ' on' : ''}`} onClick={() => (setWatch(null), rp.play(rec))}>
+                        <span className="sh-surah-text">
+                          <b>
+                            {prayerName(p.prayer)} · {isArabic() ? p.ar : p.imam}
+                          </b>
+                          <span className="sh-sub">{on && player.playing ? 'Pause' : 'Listen'}</span>
+                        </span>
+                        {on && <span className="sh-eq" aria-label={player.playing ? 'Playing' : 'Paused'} data-on={player.playing} />}
+                      </button>
+                      <button className="hr-watch press" aria-expanded={watch === p.id} onClick={() => setWatch(watch === p.id ? null : p.id)}>
+                        {watch === p.id ? 'Close video' : 'Watch'}
+                      </button>
+                      {watch === p.id && <Published url={p.url} title={`${prayerName(p.prayer)}, ${longDate(p.date)}`} />}
+                    </li>
+                  )
+                })}
               </ul>
             </section>
           )

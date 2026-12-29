@@ -376,9 +376,15 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
         <button className="press" onClick={() => player.setRate(RATES[(RATES.indexOf(player.rate) + 1) % RATES.length])} aria-label="Playback speed">
           {player.rate}×
         </button>
-        <button className="press" onClick={() => setVoices(true)} aria-label="Hear this surah from another imam">
-          Voices
-        </button>
+        {now.view.surah ? (
+          <button className="press" onClick={() => setVoices(true)} aria-label="Hear this surah from another imam">
+            Voices
+          </button>
+        ) : (
+          <a className="press" href={`#/2/salah/${/(\d{4}-\d\d-\d\d)-(\d+)$/.exec(now.reciter.id)?.slice(1).join('/')}`}>
+            Watch
+          </a>
+        )}
         {page ? (
           <a className={`press${verses ? ' pl-lit' : ''}`} href={`#/2/mushaf/${said?.surah === now.view.surah ? said.page : page}`} onClick={async (e) => {
             // Tapped before that page is known: it waits, where it opened the surah's first page.

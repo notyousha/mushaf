@@ -258,7 +258,7 @@ export const passageOf = (s: Rec['s']) => s.map(([n, a]) => `${surahName(n)}${a 
  * with no surah named, has no surah to name it by and is left out.
  */
 export function recPrayers(r: Rec): Prayer[] {
-  if (r.mp4) return [{ date: r.d, place: CITY_PLACE[r.c], prayer: r.p, imam: r.who ?? '', imamId: r.im[0] ?? null, passage: '', surahs: [], url: r.mp4 }]
+  if (r.mp4) return [{ date: r.d, place: CITY_PLACE[r.c], prayer: r.p, imam: r.who ?? '', imamId: r.im[0] ?? null, n: Number(r.id), passage: '', surahs: [0], url: r.mp4 }]
   if (!r.s.length) return []
   const parts = r.parts.filter((x) => !/khutbah/i.test(x.l ?? ''))
   return parts.map((x, i) => ({

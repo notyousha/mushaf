@@ -25,15 +25,15 @@ export type Prayer = {
   part?: string
   /** As the blog writes it: "Yasin 1-19 & 20-35". */
   passage: string
-  /** The surahs recited, in order; the first names the recording in the player. */
+  /** The surahs recited, in order; the first names the recording in the player. [0] where they are not named. */
   surahs: number[]
   /** On Quran.com's CDN (mirrors.quranicaudio.com), streamed from there. */
   url: string
 }
 
 /**
- * A prayer as the Presidency of Religious Affairs publishes it on haramain.prh.gov.sa: a video, played from there, that names
- * the imam but not the surahs. Their list is copied hourly or so, a file a month, by scripts/prayers.mjs.
+ * A prayer as the Presidency of Religious Affairs publishes it on haramain.prh.gov.sa: a video, seen or only heard,
+ * played from there, that names the imam but not the surahs. Their list is copied hourly or so, a file a month, by scripts/prayers.mjs.
  */
 export type Published = { id: string; date: string; place: Place; prayer: string; im: string | null; imam: string; ar: string; url: string }
 export type Day = { date: string; prayers: Published[] }
@@ -54,6 +54,7 @@ export const PRAYER_NAME: Record<string, string> = {
   eclipse: 'Eclipse prayer',
   janazah: 'Janazah',
 }
+const PRAYER_AR: Record<string, string> = { fajr: 'صلاة الفجر', maghrib: 'صلاة المغرب', isha: 'صلاة العشاء', jumuah: 'صلاة الجمعة' }
 export const prayerName = (p: string) => PRAYER_NAME[p] ?? p.charAt(0).toUpperCase() + p.slice(1)
 
 const months = new Map<string, { at: number; p: Promise<Record<string, Published[]>> }>()
@@ -111,7 +112,9 @@ export function prayerReciter(p: Prayer): Reciter {
     fullName: p.imam,
     mushaf: `${where} ${prayerName(p.prayer)}`,
     mushafEn: `${where} ${prayerName(p.prayer)}${p.part ? `, ${p.part}` : ''} · ${p.date}`,
-    source: 'Haramain Recordings, audio on Quran.com (QuranicAudio)',
+    // Its name in the player, where no surah gives one (buildView).
+    ...(p.surahs[0] === 0 ? { mushaf: PRAYER_AR[p.prayer] ?? '', tagEn: prayerName(p.prayer) } : {}),
+    source: 'Haramain Platform, Presidency of Religious Affairs',
     photo: p.imamId ? imamFile(p.imamId) : null,
     released: 1,
     total: 1,
