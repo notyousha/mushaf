@@ -33,9 +33,17 @@ async function list() {
   await shot(page, 'list')
   const first = await page.textContent('.kh-now b')
   const cdp = await page.context().newCDPSession(page)
-  for (let i = 0; i < 3; i++) await cdp.send('Input.synthesizeScrollGesture', { x: 200, y: 600, yDistance: -430, speed: 700, gestureSourceType: 'touch' })
+  for (let i = 0; i < 3; i++) {
+    const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 200, y }] : [] })
+    await touch('touchStart', 700)
+    for (let y = 690; y > 280; y -= 14) (await touch('touchMove', y), await wait(16))
+    await touch('touchEnd')
+    await wait(500)
+  }
   await wait(700)
-  say((await page.textContent('.kh-now b')) !== first, 'the list moves on to other khutbahs')
+  const rest = await page.evaluate(() => document.querySelector('.kh-drum').scrollTop)
+  say((await page.textContent('.kh-now b')) !== first && rest > 900, `a finger moves the list on (${rest} px)`)
+  say(Math.abs(rest / 76 - Math.round(rest / 76)) < 0.03, 'and it rests on a khutbah')
   await shot(page, 'list-moved')
   const top = await page.evaluate(() => document.querySelector('.kh-drum').scrollTop)
   await page.click('.kh-now')
@@ -123,6 +131,7 @@ const ur = { 'v2-reader': JSON.stringify({ v: 2, glossLang: 'ur', cursor: 'glow'
 await Promise.all([
   list(),
   hear('film', '136468', 40, undefined, {}, ['.kh-modes button >> nth=1', '.kh-modes button >> nth=2']),
+  hear('dua', '132374', 20, undefined, {}, ['.kh-modes button >> nth=1']),
   hear('eid', '24434', 30, { width: 375, height: 667 }, ur, ['.kh-modes button >> nth=1']),
   silent(),
 ].map((p) => p.catch((e) => say(false, String(e).slice(0, 400)))))

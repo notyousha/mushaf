@@ -3,7 +3,7 @@ import { loan, setPlaybackState, setPosition } from '../../player/mediaSession'
 import { lsKey } from '../../storage/ns'
 import { useAwake } from '../awake'
 import { bringTo, Cursor, movedAt, useWordBox } from '../Cursor'
-import { dateOf, KHUTBAH_SITE, KINDS, loadKhutbahs, loadText, MOSQUES, searcher, type Khutbah, type Khutbahs, type Para, type Text, type Word } from '../khutbah'
+import { dateOf, KHUTBAH_SITE, KINDS, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Word } from '../khutbah'
 import { goBack } from '../nav'
 import { quiet } from '../playTime'
 import { loadWords } from '../qf'
@@ -31,8 +31,16 @@ function useKhutbahs() {
     setFailed(false)
     loadKhutbahs().then(
       (d) => {
-        addNames([...d.sheikhs, ...d.topics].map((x) => [x.e, x.n] as const))
-        setAll(d)
+        const show = (x: Khutbahs) => {
+          addNames([...x.sheikhs, ...x.topics].map((n) => [n.e, n.n] as const))
+          setAll(x)
+        }
+        show(d)
+        // Without the internet, or with the server away, the list is the one the app came with.
+        loadNewest().then(
+          (n) => show(withNewest(d, n)),
+          () => {},
+        )
       },
       () => setFailed(true),
     )
@@ -109,7 +117,7 @@ export function KhutbahList() {
         )}
       </header>
       <nav className="kh-kinds" aria-label={t('Kind of khutbah')}>
-        {([[-1, 'All'], [9, 'Word by word'], ...KINDS.map((x, i) => [i, x])] as [number, string][]).map(([i, x]) => (
+        {([[-1, 'All'], [9, 'Word by word'], ...[0, 1, 4, 2, 3].map((i) => [i, KINDS[i]])] as [number, string][]).map(([i, x]) => (
           <button key={i} aria-pressed={pick.kind === i} onClick={() => choose({ kind: i })}>
             {x}
           </button>
@@ -126,7 +134,7 @@ export function KhutbahList() {
           {query.trim() ? (
             <>
               <p className="kh-count" role="status">
-                {found.length === 1 ? t('One khutbah') : found.length ? t('{n} khutbahs', { n: found.length }) : t('No khutbah found. Try a sheikh, a topic or a year.')}
+                {found.length === 1 ? t('One found') : found.length ? t('{n} found', { n: found.length }) : t('No khutbah found. Try a sheikh, a topic or a year.')}
               </p>
               {found.slice(0, more).map((k) => (
                 <a key={k.id} className="kh-hit press" href={`#/2/khutbah/${k.id}`} style={ring(k)}>
@@ -192,9 +200,20 @@ const Face = ({ k, all }: { k: Khutbah; all: Khutbahs }) => <span className="kh-
 /** `brief`: at the head of the player, where the ring says the mosque and the bar the minutes. */
 const Line = ({ k, all, arabic, brief }: { k: Khutbah; all: Khutbahs; arabic: boolean; brief?: boolean }) => (
   <small>
-    {[...k.who.map((i) => t(all.sheikhs[i].e)), ...(brief ? [] : [t(MOSQUES[k.place])]), dateOf(k.date, arabic), ...(brief ? [] : [t('{n} min', { n: Math.max(1, Math.round(k.secs / 60)) })])].join(' · ')}
+    {[...k.who.map((i) => t(all.sheikhs[i].e)), ...(brief ? [] : [t(MOSQUES[k.place])]), dateOf(k.date, arabic), ...(brief ? [] : [t('{n} min', { n: Math.max(1, Math.round(k.secs / 60)) })])].filter(Boolean).join(' · ')}
   </small>
 )
+
+/** Where the scroll comes to rest. All of them, always: with marks that came and went, the browser returned to the last one it had rested on. */
+const Marks = memo(function Marks({ n }: { n: number }) {
+  return (
+    <div style={{ height: (n - 1) * STEP }} aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => (
+        <i key={i} className="kh-snap" style={{ top: i * STEP }} />
+      ))}
+    </div>
+  )
+})
 
 /** One khutbah in place, large, and the rest waiting under it; the phone's own scroll moves them. */
 function Drum({ list, all, arabic }: { list: Khutbah[]; all: Khutbahs; arabic: boolean }) {
@@ -240,10 +259,7 @@ function Drum({ list, all, arabic }: { list: Khutbah[]; all: Khutbahs; arabic: b
           )
         })}
       </div>
-      <div style={{ height: (list.length - 1) * STEP }} aria-hidden="true">
-        {/* The scroll comes to rest on a khutbah. A khutbah each would be thousands of marks: only those near are there. */}
-        {Array.from({ length: 13 }, (_, i) => at - 6 + i).map((i) => i >= 0 && i < list.length && <i key={i} className="kh-snap" style={{ top: i * STEP }} />)}
-      </div>
+      <Marks n={list.length} />
     </div>
   )
 }

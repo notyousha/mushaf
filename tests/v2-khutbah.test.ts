@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { dateOf, readList, searcher, type Text } from '../src/v2/khutbah'
+import { dateOf, readList, searcher, withNewest, type Text } from '../src/v2/khutbah'
 
 const read = (n: string) => JSON.parse(readFileSync(`public/khutbah/${n}.json`, 'utf8'))
 const all = readList(read('list'))
@@ -9,7 +9,7 @@ const hits = (q: string) => all.items.filter(find(q))
 
 describe('khutbah', () => {
   it('holds every khutbah of the Presidency, each with something to play', () => {
-    expect(all.items.length).toBeGreaterThanOrEqual(2872)
+    expect(all.items.length).toBeGreaterThanOrEqual(3138)
     expect(new Set(all.items.map((k) => k.id)).size).toBe(all.items.length)
     for (const k of all.items) expect(k.sound || k.video).toMatch(/^\/media\//)
     for (const x of [...all.sheikhs, ...all.topics]) expect(x.e, x.n).not.toBe('')
@@ -26,6 +26,14 @@ describe('khutbah', () => {
     expect(hits('joy in obedience').map((k) => k.id)).toEqual(['136468'])
     expect(hits('zzzz')).toEqual([])
     expect(hits(' ').length).toBe(all.items.length)
+  })
+  it('puts a new khutbah on top, its sheikh joined by name, and takes nothing that is not from their site', () => {
+    const old = all.items[0]
+    const row = (id: string, video: string) => [id, 'جديدة', '٢٣ رجب ١٤٤٨', 0, 0, [0], [], '', video, 900, ''] as never
+    const now = withNewest(all, { sheikhs: [{ n: all.sheikhs[3].n, e: '' }], topics: [], items: [row('999999', '/media/x.mp4'), row(old.id, '/media/x.mp4'), row('999998', 'https://elsewhere/x.mp4')] })
+    expect(now.items.length).toBe(all.items.length + 1)
+    expect(now.items[0]).toMatchObject({ id: '999999', who: [3] })
+    expect(withNewest(all, { sheikhs: [], topics: [], items: [] })).toBe(all)
   })
   it('says the date in either language', () => {
     expect(dateOf('١٦ رجب ١٤٤٨', false)).toBe('16 Rajab 1448')
