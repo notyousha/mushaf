@@ -1,10 +1,11 @@
 name: Khutabaa
 
-# The imams' texts on khutabaa.com (scripts/khutbah/khutabaa.py). Nothing is committed: the pages come back as an artifact.
+# The imams' texts on khutabaa.com (scripts/khutbah/khutabaa.py). Nothing is committed: the pages come back as artifacts.
+# One job after the other: the site is slow, and is asked for one page at a time.
 on:
   push:
-    branches: [fath]
-    paths: [.github/workflows/khutabaa.yml, scripts/khutbah/khutabaa.py]
+    branches: [times]
+    paths: [.github/workflows/khutabaa.yml, scripts/khutbah/khutabaa.py, scripts/khutbah/wanted.txt]
 
 permissions:
   contents: read
@@ -12,12 +13,24 @@ permissions:
 concurrency: khutabaa
 
 jobs:
-  read:
+  texts:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/khutbah/khutabaa.py index out
+      - run: python3 scripts/khutbah/khutabaa.py texts out scripts/khutbah/wanted.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: khutabaa, path: out }
+        with: { name: texts, path: out }
+  lists:
+    needs: texts
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      # The imams whose pages timed out the first time.
+      - run: python3 scripts/khutbah/khutabaa.py index out 40_g 39_g 1070_g 35_g 26_g 30_g 1104_g 9_g
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lists, path: out }

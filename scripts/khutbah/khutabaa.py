@@ -1,7 +1,7 @@
 """
 The Arabic texts of the two mosques' imams on khutabaa.com, which the owner has permission to use (docs/rebuild/LICENCES.md).
 
-    python scripts/khutbah/khutabaa.py index out           every list page of our imams: out/<preacher>-<n>.html
+    python scripts/khutbah/khutabaa.py index out [ids]     every list page of our imams, or of these: out/<preacher>-<n>.html
     python scripts/khutbah/khutabaa.py texts out <list>    the articles named in a file, one address a line
 
 One request at a time with a pause: the site is slow. What it returns is kept as it came and read later.
@@ -51,8 +51,8 @@ if __name__ == '__main__':
     out.mkdir(exist_ok=True)
     end = time.time() + 330 * 60
     if sys.argv[1] == 'index':
-        ours = {}
-        for n in range(1, 47):
+        ours = {f'/ar/khuteb/{x}': x for x in sys.argv[3:]}
+        for n in range(1, 47) if not ours else ():
             for h, t in links(get(f'/ar/khutabaa?page={n}'), 'khuteb').items():
                 if any(all(w in plain(t).replace('ال الشيخ', 'الشيخ') for w in plain(x).split()) for x in IMAMS):
                     ours[re.sub(r'/khutub$', '', h)] = t
