@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { dateOf, readList, searcher, withNewest, type Text } from '../src/v2/khutbah'
+import { dateOf, isDua, readList, searcher, withNewest, type Text } from '../src/v2/khutbah'
 
 const read = (n: string) => JSON.parse(readFileSync(`public/khutbah/${n}.json`, 'utf8'))
 const all = readList(read('list'))
@@ -34,6 +34,13 @@ describe('khutbah', () => {
     expect(now.items.length).toBe(all.items.length + 1)
     expect(now.items[0]).toMatchObject({ id: '999999', who: [3] })
     expect(withNewest(all, { sheikhs: [], topics: [], items: [] })).toBe(all)
+  })
+  it('keeps the duas of Witr and the khatm apart from the khutbahs', () => {
+    const duas = all.items.filter(isDua)
+    expect(duas.length).toBeGreaterThanOrEqual(266)
+    expect(duas.every((k) => /دعاء/.test(k.title))).toBe(true)
+    expect(all.items.filter((k) => !isDua(k)).some((k) => /^دعاء (القنوت|ختم القرآن)$/.test(k.title))).toBe(false)
+    expect(duas.filter((k) => k.kind === 5).length).toBeGreaterThanOrEqual(29)
   })
   it('says the date in either language', () => {
     expect(dateOf('١٦ رجب ١٤٤٨', false)).toBe('16 Rajab 1448')

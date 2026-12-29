@@ -80,7 +80,7 @@ type Route =
   | { name: 'challenge' }
   | { name: 'fath'; surah?: number }
   | { name: 'who' }
-  | { name: 'khutbah'; id?: string }
+  | { name: 'khutbah'; id?: string; duas?: boolean }
   | { name: 'ayah'; s: number; a: number }
   | { name: 'settings' }
   | { name: 'me' }
@@ -128,6 +128,7 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   if (p[0] === 'challenge') return { name: 'challenge' }
   if (p[0] === 'ayah' && surahOk(n)) return { name: 'ayah', s: n, a: Math.max(1, Math.floor(Number(p[2])) || 1) }
   if (p[0] === 'who') return { name: 'who' }
+  if (p[0] === 'duas') return { name: 'khutbah', duas: true }
   if (p[0] === 'khutbah') return { name: 'khutbah', id: /^\d+$/.test(p[1] ?? '') ? p[1] : undefined }
   if (p[0] === 'fath') return { name: 'fath', surah: surahOk(n) ? n : undefined }
   if (p[0] === 'reciters') return { name: 'hub', tab: 'studio' }
@@ -308,7 +309,7 @@ function ShellInner() {
       const back = cameBack()
       const root = document.documentElement
       // Told now, not once it is drawn: the player's cover keeps the page busy, and Home's glass hung over it meanwhile.
-      if (isNativeShell() && /^#\/2\/(player|challenge|fath|ayah|who|khutbah)/.test(next)) {
+      if (isNativeShell() && /^#\/2\/(player|challenge|fath|ayah|who|khutbah|duas)/.test(next)) {
         glassOff()
         publishChrome(true)
       }
@@ -823,7 +824,7 @@ function ShellInner() {
         )}
         {route.name === 'khutbah' && (
           <Suspense fallback={null}>
-            {route.id ? <KhutbahPlayer key={route.id} id={route.id} /> : <KhutbahList />}
+            {route.id ? <KhutbahPlayer key={route.id} id={route.id} /> : <KhutbahList key={String(route.duas)} duas={route.duas} />}
           </Suspense>
         )}
         {route.name === 'who' && (
