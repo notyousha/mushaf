@@ -1,0 +1,37 @@
+name: Align queue
+
+# Starts the reciters named here with align.yml, two at a time, and nothing is committed: each run's artifacts are
+# taken in by hand (scripts/align/accept.py). A push of this file to `times` starts it; run it again to carry on after
+# its six hours. A reciter with a run of his own that has not failed is passed over.
+on:
+  push:
+    branches: [times]
+    paths: [.github/workflows/align-queue.yml]
+permissions:
+  actions: write
+concurrency:
+  group: align-queue
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      WHO: >-
+        shatri hudhaify buayjan turki-abdulaziz raad-kurdi abu-zaid husary-muallim husary-warsh husary-duri husary-qalun
+        maasrawi-warsh maasrawi-qalun maasrawi-duri maasrawi-susi maasrawi-bazzi maasrawi-shubah
+    steps:
+      - run: |
+          for id in $WHO; do
+            while :; do
+              runs=$(gh run list -w align.yml -L 100 --json displayTitle,status,conclusion) || { sleep 60; continue; }
+              if jq -e --arg t "Align $id" 'any(.[]; .displayTitle == $t and (.status != "completed" or .conclusion == "success"))' <<< "$runs" > /dev/null; then break; fi
+              if [ "$(jq '[.[] | select(.status != "completed")] | length' <<< "$runs")" -lt 2 ]; then
+                gh workflow run align.yml --ref times -f commit=false -f reciter="$id" -f surahs=all -f shards=4 && echo "started $id"
+                sleep 45
+                break
+              fi
+              sleep 120
+            done
+          done

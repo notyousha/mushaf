@@ -1,4 +1,5 @@
 name: Align timings
+run-name: Align ${{ inputs.reciter || github.sha }}
 
 # Forced alignment (scripts/align/build.py) for data/timings-<reciter>.json,
 # sharded across runners because it runs near real time on a CPU. Surahs
