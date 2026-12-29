@@ -119,10 +119,8 @@ else:
         t = re.findall(r"'(qdc-\w+)': \{ qdc: (\d+), path: '[^']+', ok: '([\d,]*)', ayahs: '([\d,]*)'", src)
         assert len(t) == 4, 'the table in data.ts reads otherwise now'
         jobs = [(r, q, int(s)) for r, q, a, b in t for s in (a + ',' + b).split(',') if s]
-    elif mode == 'more':
-        t = MORE
     else:
-        t = re.findall(r"^  '([\w-]+)': '([\w-]+/r\d)',", src, re.M)
+        t = MORE if mode == 'more' else re.findall(r"^  '([\w-]+)': '([\w-]+/r\d)',", src, re.M)
         assert len(t) >= 14, len(t)
         jobs = [(r, c, s) for r, c in t for s in sorted(urls(r))]
     for r, c, s in jobs[shard::of]:
