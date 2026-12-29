@@ -189,7 +189,16 @@ final class Taps: XCTestCase {
             app.terminate()
             app.launchEnvironment = ["START_URL": "http://localhost:4173/mushaf-preview/#/2" + route, "START_JS": env["PAST"] ?? ""]
             app.launch()
-            Thread.sleep(forTimeInterval: 12)
+            stands()
+        }
+        // The page itself, not a time: a slow Mac needs half a minute for what another does in five seconds.
+        func stands() {
+            let end = Date().addingTimeInterval(75)
+            while Date() < end {
+                if [app.webViews.buttons, app.webViews.links, app.webViews.staticTexts].contains(where: { $0.firstMatch.exists }) { break }
+                Thread.sleep(forTimeInterval: 1)
+            }
+            Thread.sleep(forTimeInterval: 7)
         }
         func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
         func drag(_ a: XCUICoordinate, _ b: XCUICoordinate) { a.press(forDuration: 0.05, thenDragTo: b, withVelocity: 500, thenHoldForDuration: 0.1) }
@@ -276,7 +285,7 @@ final class Taps: XCTestCase {
         for _ in 0..<2 {
             app.terminate()
             app.launch()
-            Thread.sleep(forTimeInterval: 16)
+            stands()
         }
         picture("home-dark")
         open("/khutbah/136468")
