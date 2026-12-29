@@ -4,7 +4,7 @@ name: Khutbah
 on:
   push:
     branches: [fath]
-    paths: ['scripts/khutbah/**', '.github/workflows/khutbah.yml']
+    paths: ['scripts/khutbah/align.py']
 
 jobs:
   times:

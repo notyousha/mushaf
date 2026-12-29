@@ -1,0 +1,39 @@
+name: Khutbah heard
+
+# The words of khutbahs the Presidency gives no text for (scripts/khutbah/hear.py), by two models. Nothing is committed:
+# they come back as artifacts. Runs when the list below changes, newest khutbahs first.
+on:
+  push:
+    branches: [fath]
+    paths: [.github/workflows/khutbah-heard.yml, scripts/khutbah/hear.py]
+
+permissions:
+  contents: read
+
+jobs:
+  hear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [large-v3-turbo, large-v3]
+        khutbahs:
+          - 146868=/media/uploads/prh/yt/6DiHbevtuUM.mp4 136432=/media/uploads/prh/yt/4XZT4twORHI.mp4 137759=/media/uploads/prh/yt/k_aIroyVwY8.mp4 132275=/media/uploads/prh/yt/qi--KxmyTHs.mp4
+          - 146605=/media/uploads/prh/yt/PgxjfKYP5Gc.mp4 132232=/media/uploads/prh/yt/GY_M6hshD8w.mp4 132287=/media/uploads/prh/yt/Sa7Z-3kWjtA.mp4 132239=/media/uploads/prh/yt/c8R5djVd7vc.mp4
+          - 136435=/media/uploads/prh/yt/bR1oOukO1n0.mp4 136430=/media/uploads/prh/yt/evHMcWB8w3w.mp4 136427=/media/uploads/prh/yt/JVS2VRdnOfo.mp4 136491=/media/uploads/prh/yt/0hQKhtn1fQk.mp4
+          - 136425=/media/uploads/prh/yt/tk4BTCX5H7A.mp4 132233=/media/uploads/prh/yt/VPEVbPMF6XU.mp4 132236=/media/uploads/prh/yt/7N2bt2AGdK8.mp4 132240=/media/uploads/prh/yt/1GOsYQun7ZY.mp4
+          - 136433=/media/uploads/prh/yt/K16Pn5i1wyk.mp4 136429=/media/uploads/prh/yt/LXeugi6kG8s.mp4 136431=/media/uploads/prh/yt/-g-urx6YzBQ.mp4 136490=/media/uploads/prh/yt/lXqBHzFitn0.mp4
+          - 135230=/media/uploads/prh/yt/BKbZqMlkMfY.mp4 132234=/media/uploads/prh/yt/WeCFwH0ROSQ.mp4 132237=/media/uploads/prh/yt/4HWPHhqoacE.mp4 132241=/media/uploads/prh/yt/kHPmK0Qh9AE.mp4
+          - 136434=/media/uploads/prh/yt/fnkzCuqfwzA.mp4 136428=/media/uploads/prh/yt/Wcv0YttC7OE.mp4 136426=/media/uploads/prh/yt/DARKLTB5jvg.mp4 136489=/media/uploads/prh/yt/zk9JZcHq64o.mp4
+          - 136228=/media/uploads/prh/yt/-3lgj8MUXnY.mp4 132235=/media/uploads/prh/yt/692sh8o0r8Q.mp4 132238=/media/uploads/prh/yt/fvqnusG356w.mp4 132242=/media/uploads/prh/yt/bvDI3oKqvL4.mp4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q faster-whisper==1.2.1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: python scripts/khutbah/hear.py ${{ matrix.model }} out ${{ matrix.khutbahs }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'heard-${{ strategy.job-index }}', path: out }
