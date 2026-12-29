@@ -4,7 +4,7 @@ name: New look
 on:
   push:
     branches: [new-ui, rebuild]
-    paths: ['src/v2/**', 'src/native/**', 'index.html', 'scripts/newui.mjs', '.github/workflows/newui.yml']
+    paths: ['src/v2/**', 'src/native/**', 'ios/**', 'index.html', 'scripts/newui.mjs', '.github/workflows/newui.yml']
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -31,4 +31,49 @@ jobs:
         with:
           name: newui
           path: newui/
+          retention-days: 14
+  # The same in the iPhone app, by finger and on film: Apple's glass is only there.
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build both sides at once
+        env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: |
+          (npm ci && npx vite build) > web.txt 2>&1 & web=$!
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          brew install xcodegen >/dev/null
+          cd ios && xcodegen generate
+          # Only this copy may read from the machine it runs on.
+          plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' Generated/Info.plist
+          set -o pipefail
+          xcodebuild build-for-testing -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGN_IDENTITY=- | grep -E "error|BUILD"
+          cd .. && wait $web || { tail -30 web.txt; exit 1; }
+      - name: By finger
+        env:
+          TEST_RUNNER_PAST: "for (const [k,v] of [['v2-welcome','1'],['v2-hifz-beta-seen','1'],['v2-last-read','300']]) localStorage.setItem('mushaf-preview:'+k,v)"
+          TEST_RUNNER_OUT: ${{ github.workspace }}/sim
+        run: |
+          mkdir -p site sim && mv dist site/mushaf-preview && touch sim/log.txt
+          python3 scripts/iphone/serve.py &
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
+          bash scripts/iphone/boot.sh "$U"
+          (cd ios/build/Build/Products && xcrun simctl install "$U" Debug-iphonesimulator/AlMauiza.app)
+          xcrun simctl privacy "$U" grant microphone com.almauiza.quran
+          xcrun simctl io "$U" recordVideo --codec=h264 --force sim/film.mp4 & film=$!
+          xcodebuild test-without-building -xctestrun ios/build/Build/Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Taps/testNewLook 2>&1 | tee sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
+          kill -INT $film; wait $film || true
+          grep -q "^TAP NEW ok still running" sim/xcode.txt && ! grep -q "^TAP NEW FAIL" sim/xcode.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: newui-iphone
+          path: sim/
           retention-days: 14
