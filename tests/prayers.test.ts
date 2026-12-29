@@ -7,7 +7,7 @@ import { prayerReciter } from '../src/v2/salah'
 
 const item = {
   id: '147290', title: 'صلاة العشاء', date: '١٩ رجب ١٤٤٨ هـ', place: 'المسجد الحرام',
-  scholars: [{ name: 'فضيلة الشيخ الدكتور بندر بن عبدالعزيز بليلة' }], videoUrl: '/media/uploads/prh/yt/O2ehSv8mwr0.mp4',
+  scholars: [{ name: 'فضيلة الشيخ الدكتور بندر بن عبدالعزيز بليلة', avatar: '/sheikhs/avatar/p_30089642d7.jpg?v=1793051186' }], videoUrl: '/media/uploads/prh/yt/O2ehSv8mwr0.mp4',
 }
 describe("the Presidency's list of prayers (scripts/prayers.mjs)", () => {
   it('reads their Hijri dates', () => {
@@ -20,7 +20,7 @@ describe("the Presidency's list of prayers (scripts/prayers.mjs)", () => {
   })
   it('files a prayer under its day', () => {
     expect(byMonth([item])).toEqual({ left: 0, months: { '2026-12': { '2026-12-28': [
-      { id: '147290', date: '2026-12-28', place: 'makkah', prayer: 'isha', im: 'baleelah', imam: 'Bandar Baleelah', ar: 'بندر بن عبدالعزيز بليلة', url: 'https://haramain.prh.gov.sa/media/uploads/prh/yt/O2ehSv8mwr0.mp4' },
+      { id: '147290', date: '2026-12-28', place: 'makkah', prayer: 'isha', im: 'baleelah', imam: 'Bandar Baleelah', ar: 'بندر بن عبدالعزيز بليلة', photo: 'https://haramain.prh.gov.sa/sheikhs/avatar/p_30089642d7.jpg?v=1793051186', url: 'https://haramain.prh.gov.sa/media/uploads/prh/yt/O2ehSv8mwr0.mp4' },
     ] } } })
   })
   it('leaves out what it cannot read, and any file that is not theirs', () => {

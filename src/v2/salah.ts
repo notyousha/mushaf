@@ -35,7 +35,7 @@ export type Prayer = {
  * A prayer as the Presidency of Religious Affairs publishes it on haramain.prh.gov.sa: a video, seen or only heard,
  * played from there, that names the imam but not the surahs. Their list is copied hourly or so, a file a month, by scripts/prayers.mjs.
  */
-export type Published = { id: string; date: string; place: Place; prayer: string; im: string | null; imam: string; ar: string; url: string }
+export type Published = { id: string; date: string; place: Place; prayer: string; im: string | null; imam: string; ar: string; photo: string | null; url: string }
 export type Day = { date: string; prayers: Published[] }
 // shortcut: the preview site keeps the list, as scheduled jobs run only there; move it when 2.0 is on master.
 const LIST = 'https://notyousha.github.io/mushaf-preview/prayers/'

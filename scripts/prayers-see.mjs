@@ -34,7 +34,7 @@ for (const [lang, scheme] of [['en', 'light'], ['ar', 'dark']]) {
     // The player's own element is never in the page: kept as it plays.
     const play = HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play = function () {
-      window[this instanceof HTMLVideoElement ? 'seen' : 'heard'] = this
+      window.heard = this
       return play.call(this)
     }
   }, lang)
@@ -44,6 +44,8 @@ for (const [lang, scheme] of [['en', 'light'], ['ar', 'dark']]) {
   await page.goto(`${AT}/salah`)
   await page.locator('.sl-row').first().waitFor({ timeout: 60_000 })
   say((await page.locator('.sl-row').count()) === newest[day].length, `${lang}: ${newest[day].length} prayers on ${day}`)
+  await wait(2500)
+  say(await page.evaluate(() => [...document.querySelectorAll('.sl-row')].slice(0, 3).every((x) => x.querySelector('.hr-face img')?.naturalWidth > 0)), `${lang}: each imam's photograph`)
   await page.locator('.sl-row .sh-item').first().click()
   await wait(7000)
   let h = await at('heard')
@@ -57,6 +59,8 @@ for (const [lang, scheme] of [['en', 'light'], ['ar', 'dark']]) {
   await page.locator('.sl-row .hr-watch').first().click()
   await wait(6000)
   h = await at('heard')
+  // It starts itself, with no call to play().
+  await page.evaluate(() => (window.seen = document.querySelector('.sl-row video')))
   const v = await at('seen')
   say(v && !v.paused && v.t > 1, `${lang}: seen, ${JSON.stringify(v)}`)
   say(h?.paused, `${lang}: the sound makes way for the video`)

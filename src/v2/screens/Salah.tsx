@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { usePhotos } from './Find'
 import { PLACES } from '../../catalog/mosques'
 import { hijriLabel, recFrom, whenFresh } from '../haramain'
 import { Published, usePlayRec } from './Haramain'
@@ -122,6 +123,7 @@ export function SalahPage({ date, id, player }: { date?: string; id?: string; pl
   const [day, setDay] = useState<Day | null>(null)
   const [watch, setWatch] = useState<string | null>(id ?? null)
   const rp = usePlayRec(player)
+  const photos = usePhotos()
   const [error, setError] = useState('')
   const [picking, setPicking] = useState(false)
   const [tries, setTries] = useState(0)
@@ -204,6 +206,11 @@ export function SalahPage({ date, id, player }: { date?: string; id?: string; pl
                   return (
                     <li key={p.id} className="sl-row">
                       <button className={`sh-item sh-surah press${on ? ' on' : ''}`} onClick={() => (setWatch(null), rp.play(rec))}>
+                        {photos && p.photo && (
+                          <span className="hr-face" aria-hidden="true">
+                            <img src={p.photo} alt="" loading="lazy" decoding="async" />
+                          </span>
+                        )}
                         <span className="sh-surah-text">
                           <b>
                             {prayerName(p.prayer)} · {isArabic() ? p.ar : p.imam}

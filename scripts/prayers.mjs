@@ -65,8 +65,9 @@ export function byMonth(items) {
       left++
       continue
     }
+    const photo = x.scholars[0].avatar
     const day = ((months[date.slice(0, 7)] ??= {})[date] ??= [])
-    day.push({ id: String(x.id), date, place, prayer, im: IMAMS[ar]?.[0] ?? null, imam: IMAMS[ar]?.[1] ?? ar, ar, url: SITE + x.videoUrl })
+    day.push({ id: String(x.id), date, place, prayer, im: IMAMS[ar]?.[0] ?? null, imam: IMAMS[ar]?.[1] ?? ar, ar, photo: /^\/sheikhs\/[\w\-./]+(\?v=\d+)?$/.test(photo ?? '') ? SITE + photo : null, url: SITE + x.videoUrl })
   }
   const order = ['isha', 'maghrib', 'jumuah', 'fajr']
   for (const m of Object.values(months)) for (const d of Object.values(m)) d.sort((a, b) => order.indexOf(a.prayer) - order.indexOf(b.prayer) || a.id - b.id)
