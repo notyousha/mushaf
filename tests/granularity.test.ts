@@ -37,6 +37,12 @@ describe('timing granularity', () => {
     expect(timingGranularity('juhany-hafs', 114)).toBe('ayah')
   })
 
+  it('boxes the word in a Taraweeh year that was held against its sound, but for the surahs that parted from it', async () => {
+    await loadTimings('haram-1421')
+    expect(timingGranularity('haram-1421', 2)).toBe('word')
+    expect(timingGranularity('haram-1421', 57)).toBe('ayah')
+  })
+
   it('boxes the word for Al-Budair, but where only his ayah starts are known', async () => {
     await loadTimings('budair')
     expect(timingGranularity('budair', 2)).toBe('word')

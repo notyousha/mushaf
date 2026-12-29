@@ -184,15 +184,15 @@ const TIMED: Record<string, { granularity: Granularity; load: () => Promise<Timi
  */
 
 /*
- * Every other data/timings-<id>.json, as the alignment workflow commits them:
- * followed a verse at a time. Our own alignment is good to about half a second
- * at the start of a verse, not yet at the word, so nothing found here is
- * offered word by word until it is registered above with evidence.
+ * Every other data/timings-<id>.json, as the alignment workflow commits them: followed a verse at a time, until the
+ * recording has been held against its sound (`times.yml`): each third of a surah starts its ayahs where the voice rises,
+ * within 0.2 s. Then it is named here and followed by the word, but for the surahs in the file's `byAyah`.
  */
+const HEARD = 'haram-1415 haram-1418 haram-1421 haram-1422'.split(' ')
 const FOUND = import.meta.glob<{ default: Timings }>('../../data/timings-*.json')
 for (const [path, load] of Object.entries(FOUND)) {
   const id = path.slice(path.lastIndexOf('/timings-') + 9, -5)
-  if (!TIMED[id]) TIMED[id] = { granularity: 'ayah', load: () => load().then((m) => m.default) }
+  if (!TIMED[id]) TIMED[id] = { granularity: HEARD.includes(id) ? 'word' : 'ayah', load: () => load().then((m) => m.default) }
 }
 
 /**
