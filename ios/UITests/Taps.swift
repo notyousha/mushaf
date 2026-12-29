@@ -244,6 +244,10 @@ final class Taps: XCTestCase {
         picture("khutbahs-down")
         open("/duas")
         picture("duas")
+        XCUIDevice.shared.appearance = .dark
+        open("")
+        picture("home-dark")
+        XCUIDevice.shared.appearance = .light
         open("/khutbah/136468")
         picture("khutbah")
         drag(at(0.5, 0.6), at(0.5, 0.35))

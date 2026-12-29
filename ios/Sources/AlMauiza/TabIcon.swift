@@ -5,11 +5,15 @@ extension AppTab {
     @MainActor static let icons: [AppTab: (plain: UIImage, open: UIImage)] = Dictionary(uniqueKeysWithValues: allCases.map { ($0, ($0.icon(open: false), $0.icon(open: true))) })
 
     @MainActor private func icon(open: Bool) -> UIImage {
-        let look = UIImageAsset()
-        for dark in [false, true] {
-            look.register(drawn(open: open, dark: dark), with: UITraitCollection(userInterfaceStyle: dark ? .dark : .light))
+        // The scale goes with each: without it the asset gives them back at one pixel to the point, three times too large.
+        func traits(_ dark: Bool, _ scale: CGFloat) -> UITraitCollection {
+            UITraitCollection { $0.userInterfaceStyle = dark ? .dark : .light; $0.displayScale = scale }
         }
-        return look.image(with: .current).withRenderingMode(.alwaysOriginal)
+        let look = UIImageAsset()
+        let day = drawn(open: open, dark: false)
+        look.register(day, with: traits(false, day.scale))
+        look.register(drawn(open: open, dark: true), with: traits(true, day.scale))
+        return look.image(with: traits(false, day.scale)).withRenderingMode(.alwaysOriginal)
     }
 
     private func drawn(open: Bool, dark: Bool) -> UIImage {
