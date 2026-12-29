@@ -1,6 +1,6 @@
 /**
  * Recordings followed by the word, played in a real browser: the glass must stand on one word after another.
- *   npx vite --port 5177 & node scripts/words-see.mjs fares budair haram-1421
+ *   npx vite --port 5177 & node scripts/words-see.mjs fares budair juhany@78   (Al-Mulk, or the surah named)
  */
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -8,7 +8,8 @@ import { chromium } from 'playwright'
 mkdirSync('words-seen', { recursive: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const browser = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required'] })
-const see = async (id) => {
+const see = async (what) => {
+  const [id, surah = 67] = what.split('@')
   const size = { width: 393, height: 852 }
   const ctx = await browser.newContext({ viewport: size, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block', recordVideo: { dir: `words-seen/${id}`, size } })
   const page = await ctx.newPage()
@@ -16,7 +17,7 @@ const see = async (id) => {
     if (!localStorage.getItem('mushaf:v2-welcome')) for (const [k, v] of [['v2-welcome', '1'], ['v2-lang', 'en']]) localStorage.setItem(`mushaf:${k}`, v)
   })
   await page.goto(`http://localhost:5177/mushaf/#/2/reciter/${id}`)
-  await page.locator('.sh-surah[data-warm]').nth(66).click({ timeout: 40000 }) // Al-Mulk
+  await page.locator('.sh-surah[data-warm]').nth(surah - 1).click({ timeout: 40000 })
   await wait(6000)
   await page.evaluate(() => (location.hash = '#/2/player'))
   await page.locator('a.pl-lit').click({ timeout: 30000 })
