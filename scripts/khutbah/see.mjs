@@ -157,7 +157,7 @@ await Promise.all([
   list(),
   hear('film', '136468', 40, undefined, {}, ['.kh-modes button >> nth=1', '.kh-modes button >> nth=2']),
   hear('dua', '132374', 20, undefined, {}, ['.kh-modes button >> nth=1']),
-  hear('eid', '24434', 30, { width: 375, height: 667 }, ur, ['.kh-modes button >> nth=1']),
+  hear('eid', '24436', 500, { width: 375, height: 667 }, ur, ['.kh-modes button >> nth=1']),
   silent(),
 ].map((p) => p.catch((e) => say(false, String(e).slice(0, 400)))))
 await browser.close()
