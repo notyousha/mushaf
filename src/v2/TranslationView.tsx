@@ -4,6 +4,7 @@ import type { Layout } from '../mushaf/data'
 import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
 import { bringTo, heardBy, movedAt } from './Cursor'
 import { stay } from './stay'
+import { indoAsked, indoOf, indoPage, scriptNow } from './qf'
 import { Verses, versesOf } from './Verses'
 import { t } from './words'
 
@@ -49,6 +50,8 @@ export const TranslationView = memo(function TranslationView({
 }) {
   const root = useRef<HTMLDivElement>(null)
   const [span, setSpan] = useState<[number, number]>([clamp(page - 1), clamp(page + 1)])
+  const ends = useRef(span)
+  ends.current = span
   // The page the reader has scrolled to themselves, and whether the last move was theirs.
   const mine = useRef(0)
   const hand = useRef(false)
@@ -147,11 +150,19 @@ export const TranslationView = memo(function TranslationView({
       hand.current = true
       movedAt.set(b, performance.now())
     }
+    /** In IndoPak a page joins once its words are here: written anew after it had joined above, it would move the ayah being read. */
+    const here = (...pages: number[]) => {
+      const wait = !indoOf(scriptNow()) ? [] : pages.map(clamp).filter((p) => !indoAsked(p))
+      if (wait.length) void Promise.all(wait.map(indoPage)).then(() => live && on())
+      return !wait.length
+    }
+    let live = true
     const look = () => {
       raf = 0
       const top = b.getBoundingClientRect().top
-      if (b.scrollHeight - b.scrollTop - b.clientHeight < 1800) setSpan(([x, y]) => (y < LAST ? [x, y + 1] : [x, y]))
-      else if (b.scrollTop < 700)
+      if (b.scrollHeight - b.scrollTop - b.clientHeight < 1800) {
+        if (here(ends.current[1] + 1)) setSpan(([x, y]) => (y < LAST ? [x, y + 1] : [x, y]))
+      } else if (b.scrollTop < 700 && here(ends.current[0] - 1, ends.current[0] - 2))
         setSpan(([x, y]) => {
           if (x === 1) return [x, y]
           before.current = b.scrollHeight
@@ -172,6 +183,7 @@ export const TranslationView = memo(function TranslationView({
     const by = ['wheel', 'touchmove', 'keydown'] as const
     by.forEach((k) => b.addEventListener(k, touched, { passive: true }))
     return () => {
+      live = false
       cancelAnimationFrame(raf)
       b.removeEventListener('scroll', on)
       by.forEach((k) => b.removeEventListener(k, touched))

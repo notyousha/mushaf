@@ -1,5 +1,6 @@
 import { loadFace, paletteCrash, paletteNumber } from './qfWindows'
 import { useSyncExternalStore } from 'react'
+import { loadLayout } from '../mushaf/data'
 import { lsKey, lsPut } from '../storage/ns'
 
 /**
@@ -265,6 +266,52 @@ export function paletteOf(n: number, tajweed: boolean, tone: 'light' | 'dark' | 
 const order = (k: string) => {
   const [s, a, w = 1] = k.split(':').map(Number)
   return (s * 1000 + a) * 1000 + w
+}
+
+/**
+ * The IndoPak writing for the large ayahs, which go by the app's own 604 pages: each word under its key, and the pause signs
+ * an ayah ends with under the ayah's ("2:1"). In only once the font is, so a word found here can be drawn.
+ */
+export const indoWords = new Map<string, string>()
+const indoLoads = new Map<number, Promise<void>>()
+const loadIndo = (n: number) => {
+  let p = indoLoads.get(n)
+  if (!p) {
+    p = (async () => {
+      const verses: ApiVerse[] = []
+      for (let at: number | null = 1; at; ) {
+        const r = await fetch(`${API}/verses/by_page/${n}?words=true&word_fields=${FIELD.indopak},text_uthmani&per_page=50&page=${at}&mushaf=${MUSHAF.v4}`, SOON())
+        if (!r.ok) throw new Error(`page ${n}: ${r.status}`)
+        const d = (await r.json()) as { verses: ApiVerse[]; pagination: { next_page: number | null } }
+        verses.push(...d.verses)
+        at = d.pagination.next_page
+      }
+      if (!(await document.fonts.load(`40px '${familyOf('indopak', 1)}'`, 'ب')).length) throw new Error('font did not load')
+      for (const v of verses)
+        for (const w of v.words) {
+          const g = w.text_indopak_nastaleeq ?? ''
+          if (w.char_type_name === 'word' && !/^[٠-٩]+$/.test(w.text_uthmani ?? '')) indoWords.set(`${v.verse_key}:${w.position}`, g)
+          // The ayah's own sign and its number (the font's private letters) are left out: the app draws those.
+          else indoWords.set(v.verse_key, g.replace(/[\u06DF\uE000-\uF8FF]/g, ''))
+        }
+    })()
+    p.catch(() => indoLoads.delete(n))
+    indoLoads.set(n, p)
+  }
+  return p
+}
+const indoDone = new Set<number>()
+/** Whether a page of the 604 has its IndoPak words, or was found not to be had. */
+export const indoAsked = (n: number) => indoDone.has(n)
+/** Fetches them. 37 pages of the print the words are kept by break elsewhere than ours: what is missing is on the page before or after. */
+export async function indoPage(n: number) {
+  try {
+    const keys = (await loadLayout()).pages[n - 1].flatMap((l) => l.w.flatMap((w) => w[1] ?? []))
+    for (const p of [n, n - 1, n + 1]) if (p >= 1 && p <= PAGES.v4 && keys.some((k) => !indoWords.has(k))) await loadIndo(p)
+  } catch {
+    // Without internet the large ayahs stay in the app's own writing.
+  }
+  indoDone.add(n)
 }
 
 /**

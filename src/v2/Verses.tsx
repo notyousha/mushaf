@@ -1,11 +1,11 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react'
 import { bringTo, Cursor, stagesFrom, useWordBox } from './Cursor'
 import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
-import type { Line } from '../mushaf/data'
+import { pageForKey, type Line } from '../mushaf/data'
 import { arabicDigits } from '../catalog/mosques'
 import type { Mark } from './ReadingPage'
 import { MARK_INK, readInkOf } from './QfPage'
-import { familyOf, paletteOf, readyQf } from './qf'
+import { familyOf, indoOf, indoPage, indoWords, paletteOf, readyQf, useScript } from './qf'
 import { t } from './words'
 import './reading.css'
 
@@ -127,7 +127,21 @@ export const Verses = memo(function Verses({
       bringTo(box, r.top - b.top - b.height * 0.32)
   }, [at, text])
   const [cs, ca] = (current ?? '').split(':').map(Number)
-  const box = useWordBox(root, current ? `[data-k="${current}"]` : null, [ayahs, size, text])
+  // Read in IndoPak, the large ayahs are IndoPak too: an ayah at a time, so none is written in two hands.
+  const indo = !!indoOf(useScript()) && !print
+  const [come, setCome] = useState(0)
+  useEffect(() => {
+    const keys = ayahs.flatMap((x) => x.w.map((w) => w[1]))
+    if (!indo || keys.every((k) => indoWords.has(k))) return
+    let live = true
+    void Promise.all([pageForKey(keys[0]), pageForKey(keys[keys.length - 1])])
+      .then(([a, b]) => Promise.all(Array.from({ length: b - a + 1 }, (_, i) => indoPage(a + i))))
+      .then(() => live && setCome((n) => n + 1))
+    return () => {
+      live = false
+    }
+  }, [indo, ayahs])
+  const box = useWordBox(root, current ? `[data-k="${current}"]` : null, [ayahs, size, text, indo, come])
   const stageOf = stagesFrom(trail, current)
   const lang = meaning ? translationById(meaning)?.lang : undefined
   return (
@@ -143,7 +157,9 @@ export const Verses = memo(function Verses({
       }}
     >
       <Cursor at={box} />
-      {ayahs.map((x, i) => (
+      {ayahs.map((x, i) => {
+        const own = indo && x.w.every(([, k]) => indoWords.has(k))
+        return (
         <section key={`${x.s}:${x.a}`} data-ayah={`${x.s}:${x.a}`} className={`vs-ayah${(current ? cs === x.s && ca === x.a : ayahNow === `${x.s}:${x.a}`) ? ' on' : ''}`}>
           {heading && x.a === 1 && (i === 0 || ayahs[i - 1].s !== x.s) && <h2 className="vs-surah">{heading(x.s)}</h2>}
           {onMenu && !(by && text?.[x.s]?.[x.a - 1]) && (
@@ -161,13 +177,13 @@ export const Verses = memo(function Verses({
               </button>
             </div>
           )}
-          <p className={`vs-ar${shown ? ' ruled' : ''}`} dir="rtl" lang="ar">
+          <p className={`vs-ar${shown ? ' ruled' : ''}${own ? ' vs-indo' : ''}`} dir="rtl" lang="ar">
             {x.w.map(([word, k]) => {
               const mark = marks[k]
               const stop = word.search(STOP)
               const hidden = shown && !shown.has(k)
               const at = stageOf(k)
-              const glyph = print?.g.get(k)
+              const glyph = own ? indoWords.get(k) : print?.g.get(k)
               const ink = !glyph || !print ? '' : mark && mark !== 'next' ? MARK_INK[print.tone][mark] : at === 'read' ? readInkOf(print.tone) : print.ink
               const stage = !at || (at === 'ahead' && hidden) ? '' : ` rp-${at}`
               return (
@@ -188,6 +204,7 @@ export const Verses = memo(function Verses({
               )
             })}
             <span className="vs-n" aria-label={`Ayah ${x.a}`}>
+              {own && indoWords.get(`${x.s}:${x.a}`) ? <b aria-hidden="true">{`\u00a0${indoWords.get(`${x.s}:${x.a}`)}`}</b> : null}
               {FRAME}
               <i>{arabicDigits(x.a)}</i>
             </span>
@@ -212,7 +229,8 @@ export const Verses = memo(function Verses({
             </p>
           )}
         </section>
-      ))}
+        )
+      })}
     </div>
   )
 })

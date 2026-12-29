@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { loadQf, qfPageOf, rowsOf, type QfWord } from '../src/v2/qf'
+import { indoAsked, indoPage, indoWords, loadQf, qfPageOf, rowsOf, type QfWord } from '../src/v2/qf'
 
 const w = (k: string): QfWord => ({ k, g: 'x', t: 'x' })
 
@@ -57,4 +57,19 @@ describe('without internet', () => {
     await expect(qfPageOf('v4', '106:1:1', 602)).resolves.toBe(602)
     vi.unstubAllGlobals()
   })
+})
+
+it('keeps the IndoPak words of a page by word, and an ayah\'s pause signs without its number', async () => {
+  const code = (...c: number[]) => String.fromCodePoint(...c)
+  const words = [
+    { position: 1, char_type_name: 'word', line_number: 1, text_uthmani: 'x', text_indopak_nastaleeq: 'one' },
+    { position: 2, char_type_name: 'end', line_number: 1, text_uthmani: 'x', text_indopak_nastaleeq: code(0x6df, 0x6da, 0xf500) },
+  ]
+  vi.stubGlobal('fetch', vi.fn(async (u: string) => new Response(JSON.stringify(String(u).includes('by_page') ? { verses: [{ verse_key: '2:6', words }], pagination: { next_page: null } } : {}))))
+  Object.defineProperty(document, 'fonts', { value: { load: async () => [1] }, configurable: true })
+  await indoPage(3)
+  vi.unstubAllGlobals()
+  expect(indoAsked(3)).toBe(true)
+  expect(indoWords.get('2:6:1')).toBe('one')
+  expect(indoWords.get('2:6')).toBe(code(0x6da))
 })

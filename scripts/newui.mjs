@@ -205,6 +205,53 @@ for (const scheme of ['light', 'dark'])
     say((await page.locator('.nh-marks li').count()) === 2, `marks-${scheme}`, 'one taken away')
   })
 
+/** Two fingers on the page, `from` to `to` apart. */
+async function pinch(page, from, to) {
+  const cdp = await page.context().newCDPSession(page)
+  const at = (gap) => [{ x: 196 - gap / 2, y: 420, id: 1 }, { x: 196 + gap / 2, y: 430, id: 2 }]
+  const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+  await touch('touchStart', at(from).slice(0, 1))
+  await touch('touchStart', at(from))
+  for (let i = 1; i <= 12; i++) (await touch('touchMove', at(from + ((to - from) * i) / 12)), await wait(20))
+  await touch('touchEnd', [])
+  await wait(2500)
+}
+for (const [script, scheme] of [['indopak', 'light'], ['indopak16', 'dark']])
+  await run(script, chrome, { scheme, prefs: { ...read, 'v2-script': script } }, async (page, { shot, go }) => {
+    const name = script
+    await go('#/2/mushaf/316', 9000)
+    const look = () => page.evaluate(() => ({ print: !!document.querySelector('.pg-page .qf-indopak'), all: document.querySelectorAll('.vs-ar').length, indo: document.querySelectorAll('.vs-indo').length, size: parseFloat(getComputedStyle(document.querySelector('.vs-ar') ?? document.body).fontSize), font: document.fonts.check("40px 'qf-indopak'") }))
+    await shot('page')
+    say((await look()).print, name, 'the printed page is IndoPak', JSON.stringify(await look()))
+    await pinch(page, 110, 190)
+    const large = await look()
+    say(large.all > 0 && large.indo === large.all && large.font, name, 'two fingers open the large ayahs in IndoPak', JSON.stringify(large))
+    await shot('large')
+    await pinch(page, 110, 230)
+    const larger = await look()
+    say(larger.size > large.size && larger.indo === larger.all, name, 'and make them larger', JSON.stringify(larger))
+    await shot('larger')
+    const strayed = await page.evaluate(async () => {
+      const b = document.querySelector('.pg-page:has(> .tv)')
+      let worst = 0
+      for (let i = 0; i < 60; i++) {
+        b.dispatchEvent(new Event('touchmove'))
+        const el = [...b.querySelectorAll('[data-ayah]')].find((x) => x.getBoundingClientRect().bottom > 300)
+        const [y, s] = [el.getBoundingClientRect().top, b.scrollTop]
+        b.scrollTop -= 160
+        const went = b.scrollTop - s
+        await new Promise((r) => setTimeout(r, 70))
+        if (el.isConnected) worst = Math.max(worst, Math.abs(el.getBoundingClientRect().top - (y - went)))
+      }
+      return { worst: Math.round(worst), at: location.hash, plain: document.querySelectorAll('.vs-ar:not(.vs-indo)').length }
+    })
+    say(strayed.worst < 4 && !strayed.plain, name, 'scrolled up, nothing jumps and all is IndoPak', JSON.stringify(strayed))
+    await shot('up')
+    for (let i = 0; i < 4 && !(await look()).print; i++) await pinch(page, 260, 60)
+    await wait(2500)
+    say((await look()).print, name, 'fingers together bring the IndoPak page back', JSON.stringify(await look()))
+    await shot('back')
+  })
 for (const scheme of ['light', 'dark'])
   await run(`verses-${scheme}`, chrome, { scheme, prefs: { ...read, 'v2-reader': JSON.stringify({ view: 'verses', meaning: '' }) } }, async (page, { shot, go }) => {
     await go('#/2/mushaf/2', 5000)
