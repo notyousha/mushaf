@@ -9,7 +9,7 @@ const hits = (q: string) => all.items.filter(find(q))
 
 // Beside a quotation, and looked at one by one: the speaker's own words that happen to be the ayah's neighbours too (ID/paragraph/word).
 const OWN =
-  '136468/7/88 22945/15/65 23592/24/10 23592/38/21 23592/40/7 23593/22/4 23594/4/15 23596/3/5 23846/24/26 24368/4/118 24435/2/13 24435/22/102'
+  '136468/7/88 23841/13/21 23841/13/22 22945/15/65 23592/24/10 23592/38/21 23592/40/7 23593/22/4 23594/4/15 23596/3/5 23846/24/26 24368/4/118 24435/2/13 24435/22/102'
 
 describe('khutbah', () => {
   it('holds every khutbah of the Presidency, each with something to play', () => {
@@ -97,5 +97,13 @@ describe('khutbah', () => {
         }),
       )
     expect(left.join('\n')).toBe('')
+  })
+  it('never drops the word that makes it the testimony', () => {
+    // The Presidency's typing loses «إلا» now and then, which turns the meaning round.
+    for (const k of all.items.filter((x) => x.en))
+      for (const p of (read(k.id) as Text).p) {
+        const said = p.w.map((w) => w[0].replace(/[^\u0621-\u064a]/g, '')).join(' ')
+        expect(said, k.id).not.toMatch(/(^| )[^ ]*لا إله الله/)
+      }
   })
 })
