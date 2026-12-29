@@ -3,7 +3,7 @@ import { loan, setPlaybackState, setPosition } from '../../player/mediaSession'
 import { lsKey } from '../../storage/ns'
 import { useAwake } from '../awake'
 import { bringTo, Cursor, movedAt, useWordBox } from '../Cursor'
-import { dateOf, KHUTBAH_SITE, KINDS, loadKhutbahs, loadText, MOSQUES, searcher, type Khutbah, type Khutbahs, type Para, type Text, type Word } from '../khutbah'
+import { dateOf, KHUTBAH_SITE, KINDS, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Word } from '../khutbah'
 import { goBack } from '../nav'
 import { quiet } from '../playTime'
 import { loadWords } from '../qf'
@@ -31,8 +31,16 @@ function useKhutbahs() {
     setFailed(false)
     loadKhutbahs().then(
       (d) => {
-        addNames([...d.sheikhs, ...d.topics].map((x) => [x.e, x.n] as const))
-        setAll(d)
+        const show = (x: Khutbahs) => {
+          addNames([...x.sheikhs, ...x.topics].map((n) => [n.e, n.n] as const))
+          setAll(x)
+        }
+        show(d)
+        // Without the internet, or with the server away, the list is the one the app came with.
+        loadNewest().then(
+          (n) => show(withNewest(d, n)),
+          () => {},
+        )
       },
       () => setFailed(true),
     )
@@ -109,7 +117,7 @@ export function KhutbahList() {
         )}
       </header>
       <nav className="kh-kinds" aria-label={t('Kind of khutbah')}>
-        {([[-1, 'All'], [9, 'Word by word'], ...KINDS.map((x, i) => [i, x])] as [number, string][]).map(([i, x]) => (
+        {([[-1, 'All'], [9, 'Word by word'], ...[0, 1, 4, 2, 3].map((i) => [i, KINDS[i]])] as [number, string][]).map(([i, x]) => (
           <button key={i} aria-pressed={pick.kind === i} onClick={() => choose({ kind: i })}>
             {x}
           </button>
@@ -126,7 +134,7 @@ export function KhutbahList() {
           {query.trim() ? (
             <>
               <p className="kh-count" role="status">
-                {found.length === 1 ? t('One khutbah') : found.length ? t('{n} khutbahs', { n: found.length }) : t('No khutbah found. Try a sheikh, a topic or a year.')}
+                {found.length === 1 ? t('One found') : found.length ? t('{n} found', { n: found.length }) : t('No khutbah found. Try a sheikh, a topic or a year.')}
               </p>
               {found.slice(0, more).map((k) => (
                 <a key={k.id} className="kh-hit press" href={`#/2/khutbah/${k.id}`} style={ring(k)}>

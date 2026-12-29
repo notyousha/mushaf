@@ -14,7 +14,7 @@ export type Para = { w: Word[]; s: [number, string, string][]; t: number[] }
 /** `ai`: the Arabic too was written down by a model. */
 export type Text = { en: string; ai: boolean; p: Para[] }
 
-export const KINDS = ['Friday', 'Eid', 'Prayer for rain', 'Eclipse']
+export const KINDS = ['Friday', 'Eid', 'Prayer for rain', 'Eclipse', 'Duas']
 export const MOSQUES = ['Makkah', 'Madinah']
 
 const kept = new Map<string, Promise<unknown>>()
@@ -36,7 +36,26 @@ export const readList = (d: { sheikhs: Name[]; topics: Name[]; items: Row[] }): 
   topics: d.topics,
   items: d.items.map(([id, title, date, place, kind, who, about, sound, video, secs, en]) => ({ id, title, date, place, kind, who, about, sound, video, secs, en: en ?? '' })),
 })
-export const loadKhutbahs = () => load<Parameters<typeof readList>[0]>('list').then(readList)
+type List = Parameters<typeof readList>[0]
+export const loadKhutbahs = () => load<List>('list').then(readList)
+
+/** The newest khutbahs, read from the Presidency's site minutes ago by our own server: those the app was not built with. */
+const FEED = 'https://mauiza-khutbah.mushaftarteel.workers.dev/khutbahs'
+export const loadNewest = () => fetch(FEED).then((r) => (r.ok ? (r.json() as Promise<List>) : Promise.reject(new Error(String(r.status)))))
+/** `all` with what is new in `feed` on top, whose sheikhs and topics are numbered in its own way. */
+export function withNewest(all: Khutbahs, feed: List): Khutbahs {
+  const have = new Set(all.items.map((k) => k.id))
+  const sheikhs = [...all.sheikhs]
+  const topics = [...all.topics]
+  const join = (to: Name[], x: Name) => {
+    const i = to.findIndex((y) => y.n === x.n)
+    return i < 0 ? to.push({ ...x, e: x.e || x.n }) - 1 : i
+  }
+  const fresh = readList(feed)
+    .items.filter((k) => /^\d+$/.test(k.id) && !have.has(k.id) && /^\/media\//.test(k.sound || k.video))
+    .map((k) => ({ ...k, who: k.who.map((i) => join(sheikhs, feed.sheikhs[i])), about: k.about.map((i) => join(topics, feed.topics[i])) }))
+  return fresh.length ? { sheikhs, topics, items: [...fresh, ...all.items] } : all
+}
 export const loadText = (id: string) => load<Text>(id)
 
 const MONTHS: Record<string, string> = {
@@ -47,8 +66,9 @@ const MONTHS: Record<string, string> = {
 const latin = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
 /** "١٦ رجب ١٤٤٨" as "16 Rajab 1448"; left as it is in Arabic menus. */
 export function dateOf(date: string, arabic: boolean) {
-  const m = /^(\S+) (.+) (\S+)$/.exec(date)
-  return arabic || !m ? date : `${latin(m[1])} ${MONTHS[m[2]] ?? m[2]} ${latin(m[3])}`
+  // Some old duas have only their month and year.
+  const m = /^([٠-٩]+ )?(.+) ([٠-٩]+)$/.exec(date)
+  return arabic || !m ? date : `${latin(m[1] ?? '')}${MONTHS[m[2]] ?? m[2]} ${latin(m[3])}`
 }
 
 /** What people type in English, and how the Arabic titles say it. */
@@ -56,7 +76,7 @@ const SAY: Record<string, string> = {
   patience: 'صبر', death: 'موت', parents: 'والدين', prayer: 'صلاة', salah: 'صلاة', fasting: 'صيام صوم', charity: 'صدقة إنفاق', zakat: 'زكاة', hajj: 'حج', umrah: 'عمرة', ramadan: 'رمضان',
   repentance: 'توبة', tawbah: 'توبة', forgiveness: 'مغفرة استغفار عفو', sins: 'ذنوب معاصي', tongue: 'لسان', backbiting: 'غيبة', gossip: 'نميمة', envy: 'حسد', anger: 'غضب', marriage: 'زواج نكاح',
   divorce: 'طلاق', children: 'أولاد أبناء', family: 'أسرة أسرية', women: 'مرأة نساء', youth: 'شباب', knowledge: 'علم', quran: 'قرآن', prophet: 'نبي رسول', sunnah: 'سنة', paradise: 'جنة', jannah: 'جنة',
-  hell: 'نار جهنم', grave: 'قبر', hereafter: 'آخرة', judgement: 'قيامة', dua: 'دعاء', dhikr: 'ذكر', gratitude: 'شكر', thankfulness: 'شكر', tawhid: 'توحيد', shirk: 'شرك', faith: 'إيمان', taqwa: 'تقوى',
+  hell: 'نار جهنم', grave: 'قبر', hereafter: 'آخرة', judgement: 'قيامة', dua: 'دعاء', qunut: 'قنوت', khatm: 'ختم', dhikr: 'ذكر', gratitude: 'شكر', thankfulness: 'شكر', tawhid: 'توحيد', shirk: 'شرك', faith: 'إيمان', taqwa: 'تقوى',
   sincerity: 'إخلاص', trust: 'توكل أمانة', honesty: 'صدق', hope: 'رجاء أمل', fear: 'خوف خشية', love: 'محبة', joy: 'فرح', mercy: 'رحمة', justice: 'عدل', oppression: 'ظلم', wealth: 'مال', money: 'مال', riba: 'ربا',
   interest: 'ربا', health: 'صحة', illness: 'مرض', rain: 'مطر غيث استسقاء', eclipse: 'كسوف خسوف', eid: 'عيد', ashura: 'عاشوراء', palestine: 'فلسطين أقصى', aqsa: 'أقصى', neighbours: 'جار جيران', friends: 'صحبة صديق',
   brotherhood: 'أخوة', unity: 'وحدة اجتماع', manners: 'أخلاق آداب', character: 'أخلاق', modesty: 'حياء', pride: 'كبر', arrogance: 'كبر', humility: 'تواضع', time: 'وقت', happiness: 'سعادة', sadness: 'حزن', trials: 'فتن ابتلاء بلاء',

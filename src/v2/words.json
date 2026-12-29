@@ -3349,8 +3349,8 @@
   "Loading the khutbahs…": [
     "جارٍ تحميل الخطب…"
   ],
-  "{n} khutbahs": [
-    "{n} خطبة"
+  "{n} found": [
+    "{n} نتيجة"
   ],
   "No khutbah found. Try a sheikh, a topic or a year.": [
     "لم توجد خطبة. جرّب شيخًا أو موضوعًا أو سنة."
@@ -3418,7 +3418,10 @@
   "Forward 15 seconds": [
     "التقدم 15 ثانية"
   ],
-  "One khutbah": [
-    "خطبة واحدة"
+  "One found": [
+    "نتيجة واحدة"
+  ],
+  "Duas": [
+    "الأدعية"
   ]
 }
