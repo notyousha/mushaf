@@ -59,7 +59,7 @@
 .kh-info { display: flex; gap: 18px; align-items: center; margin-top: 22px; }
 .kh-info strong { display: block; font-size: 20px; line-height: 25px; font-weight: 650; text-wrap: balance; }
 .kh-info small { display: block; font-size: 15px; line-height: 21px; margin-top: 4px; }
-.kh-info em { display: flex; gap: 12px; font-style: normal; font-size: 14px; font-weight: 600; margin-top: 6px; color: var(--lit); }
+.kh-info em { display: flex; gap: 12px; font-style: normal; font-size: 14px; font-weight: 600; margin-top: 6px; color: color-mix(in srgb, var(--ring) 72%, #fff); }
 .kh-row { position: absolute; inset: 240px 24px auto; height: 60px; font: 700 22px/60px var(--font-ar); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Looking for one. */
@@ -112,6 +112,7 @@
 .kh-p small { font: 500 13px/17px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif; color: #ffffffc4; max-width: 112px; }
 .kh-p small[lang='ur'] { font: 500 15px/24px var(--say); max-width: 124px; }
 .kh :is(.is-sentences, .is-arabic) .kh-p { gap: 2px 0; margin-bottom: 12px; }
+.kh :is(.is-sentences, .is-arabic) .kh-p b { padding-inline: 7px; }
 .kh .is-arabic .kh-p { margin-bottom: 30px; }
 .kh-s { font: 400 18px/26px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif; color: #ffffff9c; margin: 0 0 32px; transition: color 0.3s, text-shadow 0.3s; }
 .kh-s[lang='ur'] { font: 400 19px/34px var(--say); }
