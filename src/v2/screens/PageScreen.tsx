@@ -153,10 +153,10 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const [picker, setPicker] = useState<'closed' | 'open' | 'closing'>('closed')
   const [shown, setShown] = useState<Set<string>>(() => new Set())
   const reader = useReader()
-  /** Ayahs with their meaning: one long scroll in the Mushaf (`tv`), this page's ayahs in Recite and Hifz. */
+  /** Anything but the printed page is one long scroll in the Mushaf (`tv`), and this page's ayahs in Recite and Hifz. */
   const translated = reader.view === 'translation'
   const wordy = reader.view === 'words'
-  const tv = mode === 'read' && (translated || wordy)
+  const tv = mode === 'read' && reader.view !== 'page'
   const lang = useLang()
   const meaning = meaningOf(reader.meaning, lang)
   const pageEl = useRef<HTMLDivElement>(null)
@@ -629,8 +629,8 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   }, [readAlong])
   // Word by word is fetched as its button comes into view, so it opens with its words.
   useEffect(() => {
-    if (panel === 'open' && !wordy) void loadWords(page, lang).catch(() => {})
-  }, [panel, wordy, page])
+    if (panel === 'open' && !wordy) void loadWords(page, reader.glossLang).catch(() => {})
+  }, [panel, wordy, page, reader.glossLang])
 
   // Page turning: swipe as in a printed mushaf (the next page lies to the left), or arrow keys.
   /** The way the large ayahs were turned, and their slide in. The app's own slide took no finger until it had ended: a zoom begun meanwhile was lost. */
@@ -1233,7 +1233,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
           </div>
         )}
         {tv && layout && (
-          <TranslationView layout={layout} page={page} jump={jump} bring={bring} size={reader.verseSize} meaning={wordy ? '' : meaning} current={current} ayahNow={ayahNow} onPage={onScrolled} onMenu={onMenu} heading={heading} draw={wordy ? drawWords : undefined} />
+          <TranslationView layout={layout} page={page} jump={jump} bring={bring} size={reader.verseSize} meaning={translated ? meaning : ''} current={current} ayahNow={ayahNow} onPage={onScrolled} onMenu={onMenu} heading={heading} draw={wordy ? drawWords : undefined} />
         )}
         {verses && (
           <Verses

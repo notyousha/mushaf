@@ -5,7 +5,8 @@ import { bringTo, Cursor, stagesFrom, useWordBox } from './Cursor'
 import { SuraHead } from './SuraHead'
 import { familyOf, loadWords, paletteOf, type GlossWord } from './qf'
 import { meta } from './screens/common'
-import { t, useLang } from './words'
+import { useReader } from './readerPrefs'
+import { t } from './words'
 
 /**
  * A page word by word: each word large, as the King Fahd print draws it, with its meaning beneath. The words and their
@@ -40,7 +41,7 @@ export const WordsPage = memo(function WordsPage({
   shown?: Set<string> | null
   onWord?: (k: string) => void
 }) {
-  const lang = useLang()
+  const lang = useReader().glossLang
   const root = useRef<HTMLDivElement>(null)
   const [words, setWords] = useState<GlossWord[] | null>(null)
   const [failed, setFailed] = useState(0)

@@ -34,6 +34,8 @@ export type ReaderPrefs = {
   gap: 'close' | 'normal' | 'wide'
   /** Word by word: each word's meaning under it. */
   gloss: boolean
+  /** The language of those meanings. There are none in Arabic. */
+  glossLang: 'en' | 'ur'
   /** The recording button's colours (glass.css). */
   silk: SilkId
 }
@@ -72,7 +74,7 @@ export type InkId = (typeof INKS)[number]['id']
 export const inkOn = (paper: (typeof PAPERS)[number], ink: InkId) => INKS.find((x) => x.id === ink)![paper.dim ? 'dark' : 'light'] || paper.ink
 
 const KEY = lsKey('v2-reader')
-const DEFAULTS: ReaderPrefs = { view: 'page', focus: true, verseSize: 34, meaningSize: 17, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false, gap: 'normal', gloss: true, silk: 'mauiza' }
+const DEFAULTS: ReaderPrefs = { view: 'page', focus: true, verseSize: 34, meaningSize: 17, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false, gap: 'normal', gloss: true, glossLang: 'en', silk: 'mauiza' }
 export const read = (): ReaderPrefs => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ReaderPrefs> & { v?: number }
@@ -93,6 +95,7 @@ export const read = (): ReaderPrefs => {
       arabic: v.arabic === true,
       gap: v.gap === 'close' || v.gap === 'wide' ? v.gap : 'normal',
       gloss: v.gloss !== false,
+      glossLang: v.glossLang === 'ur' ? 'ur' : 'en',
       silk: SILKS.find((x) => x.id === v.silk)?.id ?? 'mauiza',
     }
   } catch {

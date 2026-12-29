@@ -13,7 +13,8 @@ const clamp = (n: number) => Math.min(LAST, Math.max(1, n))
 /**
  * The Quran and its meaning, one long page: each ayah in large type with its translation beneath, and the printed page's
  * number where each page ends. Pages join above and below as the reader nears them.
- * shortcut: pages stay once joined, so a very long sitting grows the page; drop the far ones if a phone ever slows.
+ * Without a meaning it is the ayahs alone, as the zoomed page. Far pages leave their height behind and nothing else.
+ * shortcut: pages of words (`draw`) all stay, since theirs arrive late and would jump; give them this too if a phone slows.
  */
 export const TranslationView = memo(function TranslationView({
   layout,
@@ -54,6 +55,10 @@ export const TranslationView = memo(function TranslationView({
   const goTo = useRef<number | null>(page)
   // The height before pages joined above, so the ayah being read does not move.
   const before = useRef<number | null>(null)
+  // How tall each page's ayahs were when last drawn: what stands in for them once they are far off.
+  const tall = useRef(new Map<number, number>())
+  const back = useRef(new Set<number>())
+  const far = (p: number) => !draw && Math.abs(p - page) > 5 && !!tall.current.get(p)
   const box = () => root.current?.parentElement as HTMLElement
   /** Where a page's top belongs: below the glass bar the text runs under. */
   const topOf = (b: HTMLElement) => b.getBoundingClientRect().top + (parseFloat(getComputedStyle(b).paddingTop) || 0)
@@ -74,6 +79,16 @@ export const TranslationView = memo(function TranslationView({
   }, [page, jump])
   useLayoutEffect(() => {
     const b = box()
+    // A page drawn again may have another height than it left behind (the type size changed since).
+    let grew = 0
+    if (!draw)
+      root.current?.querySelectorAll<HTMLElement>('[data-page]').forEach((el) => {
+        const p = Number(el.dataset.page)
+        const h = el.lastElementChild!.getBoundingClientRect().top - el.getBoundingClientRect().top
+        if (el.dataset.far === undefined && back.current.delete(p) && p < page) grew += h - (tall.current.get(p) ?? h)
+        if (el.dataset.far !== undefined) back.current.add(p)
+        else tall.current.set(p, h)
+      })
     if (goTo.current !== null) {
       const el = root.current?.querySelector<HTMLElement>(`[data-page="${goTo.current}"]`)
       if (!el) return
@@ -81,6 +96,7 @@ export const TranslationView = memo(function TranslationView({
       mine.current = goTo.current
       goTo.current = null
     } else if (before.current !== null) b.scrollTop += b.scrollHeight - before.current
+    else if (grew) b.scrollTop += grew
     before.current = null
   })
 
@@ -202,8 +218,8 @@ export const TranslationView = memo(function TranslationView({
         </p>
       )}
       {pages.map((p) => (
-        <div key={p} data-page={p} className="tv-page">
-          {draw ? draw(p, heard(p), ayahNow) : <PageAyahs
+        <div key={p} data-page={p} data-far={far(p) ? '' : undefined} className="tv-page">
+          {far(p) ? <div style={{ height: tall.current.get(p) }} /> : draw ? draw(p, heard(p), ayahNow) : <PageAyahs
             layout={layout}
             page={p}
             size={size}
