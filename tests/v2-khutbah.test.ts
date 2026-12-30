@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
-import { dateOf, isDua, readList, searcher, tonguesOf, withNewest, type Text } from '../src/v2/khutbah'
+import { describe, expect, it, vi } from 'vitest'
+import { dateOf, isDua, loadText, readList, searcher, tonguesOf, withNewest, type Text } from '../src/v2/khutbah'
 
 const read = (n: string) => JSON.parse(readFileSync(`public/khutbah/${n}.json`, 'utf8'))
 const all = readList(read('list'))
@@ -41,6 +41,23 @@ describe('khutbah', () => {
     expect(same.items).toBe(all.items)
     expect(tonguesOf(same, old)).toEqual(['ur'])
     expect(Object.keys(same.sounds).length).toBe(2)
+  })
+
+  it('has the words our server finished later, and keeps its own where it has them', async () => {
+    const packed = all.items.find((k) => k.en)!
+    const bare = all.items.find((k) => !k.en)!
+    const now = withNewest(all, { sheikhs: [], topics: [], items: [], texts: { [bare.id]: 'Later words', [packed.id]: 'Not this' } })
+    const of = (id: string) => now.items.find((k) => k.id === id)!
+    expect(of(bare.id)).toMatchObject({ en: 'Later words', far: true })
+    expect(of(packed.id)).toBe(packed)
+    expect(now.items.length).toBe(all.items.length)
+    const asked: string[] = []
+    vi.stubGlobal('fetch', (u: string) => (asked.push(u), Promise.resolve({ ok: true, json: () => ({ p: [] }) })))
+    await loadText(of(bare.id))
+    await loadText(packed)
+    vi.unstubAllGlobals()
+    expect(asked[0]).toMatch(new RegExp(`^https://mauiza-khutbah\\..+/text/${bare.id}\\.json$`))
+    expect(asked[1]).toMatch(new RegExp(`^/.*khutbah/${packed.id}\\.json$`))
   })
   it('keeps the duas of Witr and the khatm apart from the khutbahs', () => {
     const duas = all.items.filter(isDua)

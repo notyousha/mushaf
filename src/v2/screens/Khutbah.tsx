@@ -359,7 +359,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
   const getText = useCallback(() => {
     if (!k.en) return
     setLost(false)
-    loadText(k.id).then(setText, () => setLost(true))
+    loadText(k).then(setText, () => setLost(true))
   }, [k])
   useEffect(getText, [getText])
   useEffect(() => {
