@@ -60,12 +60,27 @@ def windows(paras, official, end):
     return [(max(0, a - .7), min(end, b + .4), ns) for a, b, ns in out]
 
 
+def stretches(sure, count, end):
+    """
+    [(from word, to word, from second, to second, first word kept)]: the words between two runs a listening model heard
+    for certain, both runs included, so that a slip cannot pass a run. `sure`: [(first word, second, last word, second)].
+    """
+    out, a, s, keep = [], 0, 0, 0
+    for f, fs, l, ls in sure:
+        if fs - s < 15:  # Enough sound between two runs for the aligner to find its way.
+            continue
+        out.append((a, l + 1, s, min(end, ls + 2.5), keep))
+        a, s, keep = f, max(0, fs - 1), (f + l) // 2
+    return out + [(a, count, s, end, keep)]
+
+
 if __name__ == '__main__':
     import ctc
 
     ctc.MODEL = MODEL
     own = Path(__file__).parent / 'own'
     sound = {} if all((own / f'{i}.json').exists() for i in sys.argv[2:]) else {x['id']: x['audio'] for x in json.loads(get(re.search(r'/assets/speeches_live-[a-z0-9]+\.json', Path('assets.txt').read_text())[0]))['items']}
+    said = json.loads((Path(__file__).parent / 'extra.json').read_text())
     out = Path(sys.argv[1])
     out.mkdir(exist_ok=True)
     emissions = ctc.emissions
@@ -82,6 +97,9 @@ if __name__ == '__main__':
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f.name, '-ac', '1', '-ar', '16000', f.name + '.wav'], check=True)
             lp, s = emissions(ctc.read_audio(f.name + '.wav'))
         end = min(len(lp) * s, t.get('end', 1e9))
+        extra = {}
+        for n, w in said.get(i, {}).get('more', ()):
+            extra.setdefault(n, []).append(w)
 
         def times(a, b, ns):
             """The start of every word of these paragraphs, heard between two seconds."""
@@ -90,9 +108,10 @@ if __name__ == '__main__':
             for n in ns:
                 breaks.append(len(words))
                 words += [bare(w) for w in paras[n]]
-            # The imam says more than the text holds (a blessing, a longer quotation): between any two words other speech
-            # may stand, or the words beside it are squeezed together, seconds early or late.
-            got = [round(a + x, 2) for x in ctc.align_words(None, words, range(len(words)))]
+            # The imam says more than the text holds (a blessing, a longer quotation): there other speech may stand, or
+            # the words beside it are squeezed together. Not between any two words: that scattered some over the speech.
+            more = {k + w for k, n in zip(breaks, ns) for w in extra.get(n, ())}
+            got = [round(a + x, 2) for x in ctc.align_words(None, words, sorted(set(breaks) | more))]
             return {n: got[k:k + len(paras[n])] for k, n in zip(breaks, ns)}
 
         parts = windows(paras, official, end)
@@ -103,6 +122,30 @@ if __name__ == '__main__':
                 p |= times(a, b, ns)
             except Exception as e:  # too many letters for the seconds: the text was not all said there
                 failed.append([ns, str(e)[:80]])
+        ns = [n for w in parts for n in w[2]]
+        first, words = {}, []
+        for n in ns:
+            first[n] = len(words)
+            words += [bare(w) for w in paras[n]]
+        breaks = set(first.values()) | {first[n] + w for n, g in extra.items() if n in first for w in g}
+        sure = [(first[a] + b, s1, first[c] + d, s2) for a, b, s1, c, d, s2 in said.get(i, {}).get('sure', ()) if a in first and c in first and s2 < end]
+        if sure:
+            got, todo = [None] * len(words), stretches(sure, len(words), end)
+            while todo:
+                f, l, a, b, keep = todo.pop(0)
+                ctc.emissions = lambda _: (lp[int(a / s):int(b / s)], s)
+                try:
+                    at = ctc.align_words(None, words[f:l], sorted(k - f for k in breaks if f < k < l))
+                except Exception as e:  # too many letters for the seconds: with the next stretch there is room
+                    failed.append([[f, l], str(e)[:80]])
+                    if todo:
+                        _, l2, _, b2, _ = todo.pop(0)
+                        todo.insert(0, (f, l2, a, b2, keep))
+                    continue
+                got[keep:l] = [round(a + x, 2) for x in at[keep - f:]]
+            for k in range(len(got)):  # never back in time where two stretches meet
+                got[k] = max(got[k] if got[k] is not None else 0, got[k - 1] if k else 0)
+            p = {n: got[first[n]:first[n] + len(paras[n])] for n in ns}
         far = sum(abs(x - y) > 1 for n in p for x, y in zip(p[n], whole[n]))
         (out / f'{i}.json').write_text(json.dumps({'p': [p.get(n, []) for n in range(len(paras))],
                                                    'whole': [whole.get(n, []) for n in range(len(paras))],
