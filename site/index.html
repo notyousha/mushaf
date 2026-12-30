@@ -28,7 +28,8 @@ body{color-scheme:dark;background:#1b1a19;color:#fff;font-family:-apple-system,'
 .shot.on{opacity:1}
 .shot>div{position:absolute;inset:0;transform-origin:50% 45%;animation:drift 26s ease-in-out infinite alternate}
 .shot img{position:absolute;display:block}
-.mk img{width:112%;left:-6%;top:-64px}
+.mk img{width:112%;left:-6%;top:-88px}
+.mk::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 44%,var(--ground) 60%)}
 .md img{height:600px;width:auto;left:50%;top:0;transform:translateX(-49%)}
 .sky::after{content:'';position:absolute;inset:0;background:linear-gradient(#0006,transparent 22%,transparent 56%,var(--ground) 97%);transition:opacity .5s}
 @keyframes drift{to{transform:scale(1.06)}}
@@ -82,7 +83,7 @@ h2{position:relative;font-size:22px;font-weight:700;letter-spacing:-.01em;margin
 .tiles{position:relative;display:flex;gap:12px;overflow:auto hidden;margin:0 -20px;padding:0 20px;scrollbar-width:none}
 .tiles div{flex:none;width:150px;height:128px;border-radius:30px;display:grid;place-content:center;text-align:center;color:#fff}
 .tiles b{font:700 35px/1.35 Cairo;text-shadow:0 0 18px #ffffff8c}.tiles span{font-size:15px;font-weight:600}
-.tabs{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));height:66px;border-radius:99px;display:grid;grid-template-columns:repeat(5,1fr);--pane:#1a1a1ab8;color:#ffffffa8}
+.tabs{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));height:66px;border-radius:99px;display:grid;grid-template-columns:repeat(5,1fr);--pane:#1a1a1aeb;color:#ffffffa8}
 .tabs span{display:grid;justify-items:center;align-content:center;gap:3px;font-size:11px;font-weight:550}
 .tabs svg,.round svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs span:first-child{color:var(--gold)}.tabs span:first-child svg{fill:currentColor}
@@ -91,17 +92,19 @@ h2{position:relative;font-size:22px;font-weight:700;letter-spacing:-.01em;margin
 [data-look=card]{--ground:#f4f3f7!important;--ink:#17161b;--soft:#5d5a66;--pane:#ffffff8c;--edge:#fff;--gold:#bb8f34;--knob:#fff}
 [data-look=card] .scroll{background:radial-gradient(90% 420px at 90% 0,#ead4fb,transparent),radial-gradient(130% 480px at 10% 0,#bccfff,transparent)}
 [data-look=card] .sky{position:absolute;inset:0;height:100%;border-radius:32px}
-[data-look=card] .mk img{width:96%;left:27%;top:-104px}
+[data-look=card] .mk img{width:92%;left:34%;top:-128px}
+[data-look=card] .mk::after{display:none}
 [data-look=card] .md img{height:330px;left:71%;top:-34px}
 [data-look=card] .moon{left:69%;top:66px;width:180px;height:180px;margin:-90px}
 [data-look=card] .sky::after{background:linear-gradient(90deg,var(--deep) 30%,transparent 74%)}
 [data-look=card]{--deep:#070707}[data-look=card][data-place=madinah]{--deep:#2b3c42}
-[data-look=card] .hero{height:206px;border-radius:32px;overflow:hidden;color:#fff;--soft:#ffffffcc;--gold:#e2bd66;padding:22px;margin:14px 0;background:var(--deep)}
+[data-look=card] .hero{height:214px;border-radius:32px;overflow:hidden;color:#fff;--soft:#ffffffcc;--gold:#e2bd66;padding:22px;margin:14px 0;background:var(--deep)}
 [data-look=card] .hero>:not(.sky){position:relative}
 [data-look=card] .gap{display:none}
 [data-look=card] .hero h1{font-size:40px}
-[data-look=card] .hero .play{width:58px;height:58px}
-[data-look=card] .tabs{--pane:#ffffffb0;color:#4c4955}
+[data-look=card] .hero{flex-direction:column;align-items:start;justify-content:end;gap:12px}
+[data-look=card] .hero .play{width:52px;height:52px}
+[data-look=card] .tabs{--pane:#fffffff0;color:#4c4955}
 [data-look=card] .glass{box-shadow:inset 0 0 0 1px var(--edge),0 8px 26px #3a30600f}
 [data-look=card] .sw{--pane:#1b1a2a12;margin-top:22px}
 [data-look=card] .cont{margin-top:14px}
@@ -123,7 +126,7 @@ h2{position:relative;font-size:22px;font-weight:700;letter-spacing:-.01em;margin
 const P={makkah:[['Fajr','Al-Walid Ash-Shamsan','shamsaan'],['Maghrib','Abdurrahman As-Sudais','sudais'],['Isha','Bandar Baleelah','baleelah']],
 madinah:[['Fajr','Saleh Al-Maghamsi','maghamsi'],['Maghrib','Khalid Al-Muhanna','muhanna'],['Isha','Muhammad Barhaji','barhaji']]}
 const st={look:'full',place:'makkah',at:2,on:false}, $=s=>document.querySelector(s), phone=$('.phone'), box=$('.scroll')
-const hijri=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Riyadh'}).format(new Date).replace(/ (AH|ERA\d?)$/,'')
+const hijri=new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Riyadh'}).format(new Date).replace(/ (AH|ERA\d?)$/,'')
 const day=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Riyadh'}).format(new Date)
 const sky=`<div class="sky"><div class="shot mk"><div><img src="makkah.webp" alt=""><div class="lamp"><i><img src="makkah.webp" alt=""></i></div></div></div><div class="shot md"><div><img src="madinah.webp" alt=""><div class="moon"></div></div></div></div>`
 const top_=`<header class="top"><div><b>${hijri}</b><small>${day}</small></div><span class="round glass"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg></span></header>`
@@ -138,7 +141,7 @@ function layout(){ phone.dataset.look=st.look; box.scrollTop=0
 function show(){ const L=P[st.place],[n,i]=L[st.at]; phone.dataset.place=st.place; phone.classList.toggle('playing',st.on)
   $('.mk').classList.toggle('on',st.place==='makkah'); $('.md').classList.toggle('on',st.place==='madinah')
   document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.place))
-  $('.hero h1').textContent=n; $('.hero p').textContent=i; $('.new').style.visibility=st.at===2?'':'hidden'; $('.play').setAttribute('aria-label',(st.on?'Pause ':'Play ')+n)
+  $('.hero h1').textContent=n; $('.hero p').textContent=i+' · 28 Dec'; $('.new').style.visibility=st.at===2?'':'hidden'; $('.play').setAttribute('aria-label',(st.on?'Pause ':'Play ')+n)
   $('.row').innerHTML=L.map(([n,i,f],k)=>`<button data-k="${k}" aria-pressed="${k===st.at}"><img src="${f}.webp" alt="">${n}<small>${i.split(' ').pop()}</small></button>`).join('') }
 document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return
   if(b.dataset.l){st.look=b.dataset.l;return layout()}
