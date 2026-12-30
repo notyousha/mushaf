@@ -1,0 +1,11 @@
+name: Look at the Home sample
+on: { push: { branches: [look-home] } }
+jobs:
+  shot:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm init -y >/dev/null && npm i playwright@1.66.1 && npx playwright install --with-deps webkit && node shot.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: out/ }
