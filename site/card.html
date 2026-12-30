@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Al Mau'iza Home, with your photos</title>
+<style>
+@font-face{font-family:Figtree;src:url(figtree-latin.woff2) format('woff2');font-weight:300 900}
+@font-face{font-family:Cairo;src:url(cairo-arabic.woff2) format('woff2');font-weight:200 1000}
+@font-face{font-family:Quran;src:url(quran.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid #e2bd66;outline-offset:3px}
+html,body{height:100%}
+body{color-scheme:dark;background:#1b1a19;color:#fff;font-family:-apple-system,'SF Pro Display',Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;align-items:center;padding-top:env(safe-area-inset-top)}
+.pick{flex:none;display:flex;gap:4px;margin:10px;padding:4px;border-radius:99px;background:#ffffff14}
+.pick button{height:36px;padding:0 18px;border-radius:99px;font-size:14px;font-weight:600;color:#ffffffb8}
+.pick [aria-pressed=true]{background:#fff;color:#111}
+.phone{--ground:#070707;--ink:#fff;--soft:#ffffffb8;--pane:#ffffff17;--edge:#ffffff26;--gold:#e2bd66;position:relative;flex:1;min-height:0;width:100%;max-width:430px;overflow:hidden;background:var(--ground);color:var(--ink);transition:background .7s}
+@media(min-width:600px){.phone{flex:none;width:393px;height:min(852px,calc(100vh - 76px));border-radius:54px;box-shadow:0 0 0 9px #050505,0 0 0 10px #4a4845}}
+.phone[data-place=madinah]{--ground:#131a1b}
+.scroll{position:absolute;inset:0;overflow:hidden auto;scrollbar-width:none;padding:0 20px 128px}
+.scroll::-webkit-scrollbar{display:none}
+
+/* The photographs */
+.sky{position:absolute;inset:0 0 auto;height:620px;overflow:hidden;will-change:transform}
+.shot{position:absolute;inset:0;opacity:0;transition:opacity .8s}
+.shot.on{opacity:1}
+.shot>div{position:absolute;inset:0;transform-origin:50% 45%;animation:drift 26s ease-in-out infinite alternate}
+.shot img{position:absolute;display:block}
+.mk img{width:130%;left:-12%;top:-130px;filter:brightness(1.3)}
+.mk::after{content:'';position:absolute;inset:0;background:linear-gradient(187deg,transparent 51%,var(--ground) 58%)}
+.md img{height:600px;width:auto;left:50%;top:0;transform:translateX(-49%)}
+.sky::after{content:'';position:absolute;inset:0;background:linear-gradient(#0006,transparent 22%,transparent 56%,var(--ground) 97%);transition:opacity .5s}
+@keyframes drift{to{transform:scale(1.06)}}
+/* A lamp passing over the gold: the same photograph, brighter, seen through a soft round hole that slides. */
+.lamp{position:absolute;inset:0;overflow:hidden;-webkit-mask:radial-gradient(130px 190px at 50% 46%,#000,transparent);mask:radial-gradient(130px 190px at 50% 46%,#000,transparent);animation:go 9s ease-in-out infinite alternate}
+.lamp>i{position:absolute;inset:0;animation:back 9s ease-in-out infinite alternate}
+.lamp img{filter:brightness(2.5) saturate(1.25)}
+@keyframes go{from{transform:translateX(-62%)}to{transform:translateX(62%)}}
+@keyframes back{from{transform:translateX(62%)}to{transform:translateX(-62%)}}
+.moon{position:absolute;left:47%;top:180px;width:300px;height:300px;margin:-150px;border-radius:50%;background:radial-gradient(#dfe9f5a6,#c9d8ea3d 34%,transparent 68%);mix-blend-mode:screen;animation:breathe 6s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.35;transform:scale(.9)}to{opacity:.95;transform:scale(1.1)}}
+.playing .lamp,.playing .lamp>i{animation-duration:4s}
+.playing .moon{animation-duration:2.2s}
+
+/* What stands on them */
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;padding-top:20px;height:64px}
+.top b{display:block;font-size:17px;font-weight:650}
+.top small{font-size:13px;color:var(--soft)}
+.glass{background:var(--pane);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 0 0 .75px var(--edge),inset 0 1px 0 #ffffff2e}
+.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.sw{position:relative;display:grid;grid-template-columns:1fr 1fr;height:44px;border-radius:99px;padding:3px}
+.sw::before{content:'';position:absolute;inset:3px 50% 3px 3px;border-radius:99px;background:var(--knob,#ffffffeb);transition:transform .45s cubic-bezier(.3,1.25,.5,1)}
+[data-place=madinah] .sw::before{transform:translateX(100%)}
+.sw button{position:relative;font-size:16px;font-weight:600;color:var(--soft);transition:color .3s}
+.sw [aria-pressed=true]{color:#111}
+.gap{height:232px}
+.hero{position:relative;display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.new{display:inline-block;font-size:12px;font-weight:700;color:#161005;background:var(--gold);padding:3px 9px;border-radius:99px;margin-bottom:8px}
+.hero h1{font-size:46px;line-height:1;font-weight:750;letter-spacing:-.025em}
+.hero p{font-size:17px;color:var(--soft);margin-top:7px}
+.play{flex:none;position:relative;width:68px;height:68px;border-radius:50%;background:#fff;color:#0b0b0b;display:grid;place-items:center;transition:transform .2s}
+.play:active{transform:scale(.93)}
+.play svg{width:26px;height:26px;fill:currentColor}
+.play .b,.playing .play .a{display:none}.playing .play .b{display:block}
+.play::after{content:'';position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--gold);opacity:0}
+.playing .play::after{animation:ring 2s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:none}to{opacity:0;transform:scale(1.55)}}
+.row{position:relative;display:grid;grid-template-columns:repeat(3,1fr);border-radius:30px;padding:16px 6px 14px;margin-bottom:14px}
+.row button{display:grid;justify-items:center;gap:8px;font-size:15px;font-weight:600}
+.row img{width:66px;height:66px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2.5px transparent;transition:box-shadow .3s}
+.row [aria-pressed=true] img{box-shadow:0 0 0 2.5px var(--ground),0 0 0 5px var(--gold)}
+.row small{font-weight:450;font-size:13px;color:var(--soft);margin-top:-5px}
+h2{position:relative;font-size:22px;font-weight:700;letter-spacing:-.01em;margin:26px 0 12px}
+.cont{position:relative;border-radius:30px;padding:18px 20px 16px}
+.cont .q{font-family:Quran,serif;font-size:29px;line-height:2;text-align:center;direction:rtl;white-space:nowrap;overflow:hidden}
+.bar{height:5px;border-radius:9px;background:color-mix(in srgb,var(--ink) 15%,transparent);margin:8px 0 14px}
+.bar i{display:block;width:41%;height:100%;border-radius:9px;background:var(--gold)}
+.cont div:last-child{display:flex;align-items:center;justify-content:space-between}
+.cont b{display:block;font-size:18px}.cont small{font-size:14px;color:var(--soft)}
+.cont span.go{height:44px;padding:0 20px;border-radius:99px;display:grid;place-items:center;font-size:16px;font-weight:600;background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.tiles{position:relative;display:flex;gap:12px;overflow:auto hidden;margin:0 -20px;padding:0 20px;scrollbar-width:none}
+.tiles div{flex:none;width:150px;height:128px;border-radius:30px;display:grid;place-content:center;text-align:center;color:#fff}
+.tiles b{font:700 35px/1.35 Cairo;text-shadow:0 0 18px #ffffff8c}.tiles span{font-size:15px;font-weight:600}
+.tabs{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));height:66px;border-radius:99px;display:grid;grid-template-columns:repeat(5,1fr);--pane:#1a1a1a;color:#ffffffa8}
+.tabs span{display:grid;justify-items:center;align-content:center;gap:3px;font-size:11px;font-weight:550}
+.tabs svg,.round svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs span:first-child{color:var(--gold)}.tabs span:first-child svg{fill:currentColor}
+
+/* The other layout: the owner's light prototype, the photographs inside its card */
+[data-look=card]{--ground:#f4f3f7!important;--ink:#17161b;--soft:#5d5a66;--pane:#ffffff8c;--edge:#fff;--gold:#bb8f34;--knob:#fff}
+[data-look=card] .scroll{background:radial-gradient(90% 420px at 90% 0,#ead4fb,transparent),radial-gradient(130% 480px at 10% 0,#bccfff,transparent)}
+[data-look=card] .sky{position:absolute;inset:0;height:100%;border-radius:32px}
+[data-look=card] .mk img{width:92%;left:46%;top:-128px}
+[data-look=card] .mk::after{display:none}
+[data-look=card] .md img{height:330px;left:71%;top:-34px}
+[data-look=card] .moon{left:69%;top:66px;width:180px;height:180px;margin:-90px}
+[data-look=card] .sky::after{background:linear-gradient(90deg,var(--deep) 37%,transparent 78%)}
+[data-look=card]{--deep:#070707}[data-look=card][data-place=madinah]{--deep:#2f474f}
+[data-look=card] .hero{height:214px;border-radius:32px;overflow:hidden;color:#fff;--soft:#ffffffcc;--gold:#e2bd66;padding:22px;margin:14px 0;background:var(--deep)}
+[data-look=card] .hero>:not(.sky){position:relative}
+[data-look=card] .gap{display:none}
+[data-look=card] .hero h1{font-size:40px}
+[data-look=card] .hero{flex-direction:column;align-items:start;justify-content:end;gap:12px}
+[data-look=card] .hero .play{width:52px;height:52px}
+[data-look=card] .tabs{--pane:#fff;color:#4c4955}
+[data-look=card] .glass{box-shadow:inset 0 0 0 1px var(--edge),0 8px 26px #3a30600f}
+[data-look=card] .sw{--pane:#1b1a2a12;margin-top:22px}
+[data-look=card] .cont{margin-top:14px}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}.lamp{transform:none}}
+</style>
+</head>
+<body>
+<div class="pick" role="group" aria-label="Layout"><button data-l="full" aria-pressed="true">Full photo</button><button data-l="card" aria-pressed="false">Photo in the card</button></div>
+<main class="phone" data-look="full" data-place="makkah"><div class="scroll"></div>
+<div class="tabs glass" aria-hidden="true">
+<span><svg viewBox="0 0 24 24"><path d="M4 11.2 12 4l8 7.2V19a1.5 1.5 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19z"/></svg>Home</span>
+<span><svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.700 3.500 5v13.500c3.500-.3 6.500 0 8.500 1.500 2-1.500 5-1.800 8.500-1.500V5C17 4.700 14 5 12 6.500zM12 6.500V20"/></svg>Mushaf</span>
+<span><svg viewBox="0 0 24 24"><path d="M4 16v-3.500a8 8 0 0 1 16 0V16M4 15h2.500v5H5a1 1 0 0 1-1-1zM20 15h-2.500v5H19a1 1 0 0 0 1-1z"/></svg>Listen</span>
+<span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg>Recite</span>
+<span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.800"/><circle cx="12" cy="10" r="2.800"/><path d="M6.500 18.500c1-2.500 3-3.500 5.500-3.500s4.500 1 5.500 3.500"/></svg>Me</span></div>
+</main>
+<script>
+// The prayers of 28 December 2026 as the app has them. Dhuhr and Asr are silent, so there is nothing to play.
+const P={makkah:[['Fajr','Al-Walid Ash-Shamsan','shamsaan'],['Maghrib','Abdurrahman As-Sudais','sudais'],['Isha','Bandar Baleelah','baleelah']],
+madinah:[['Fajr','Saleh Al-Maghamsi','maghamsi'],['Maghrib','Khalid Al-Muhanna','muhanna'],['Isha','Muhammad Barhaji','barhaji']]}
+const st={look:'full',place:'makkah',at:2,on:false}, $=s=>document.querySelector(s), phone=$('.phone'), box=$('.scroll')
+const hijri=new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Riyadh'}).format(new Date).replace(/ (AH|ERA\d?)$/,'')
+const day=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Riyadh'}).format(new Date)
+const sky=`<div class="sky"><div class="shot mk"><div><img src="makkah.webp" alt=""><div class="lamp"><i><img src="makkah.webp" alt=""></i></div></div></div><div class="shot md"><div><img src="madinah.webp" alt=""><div class="moon"></div></div></div></div>`
+const top_=`<header class="top"><div><b>${hijri}</b><small>${day}</small></div><span class="round glass"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg></span></header>`
+const sw=`<div class="sw glass" role="group" aria-label="Mosque"><button data-p="makkah">Makkah</button><button data-p="madinah">Madinah</button></div>`
+const hero=s=>`<section class="hero">${s}<div><span class="new">Latest</span><h1></h1><p></p></div><button class="play"><svg class="a" viewBox="0 0 24 24"><path d="M7 4.200v15.600a1 1 0 0 0 1.500.86l13-7.800a1 1 0 0 0 0-1.720l-13-7.800A1 1 0 0 0 7 4.200z"/></svg><svg class="b" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.500"/><rect x="14" y="4" width="5" height="16" rx="1.500"/></svg></button></section>`
+const row=`<div class="row glass"></div>`
+const cont=`<div class="cont glass"><div class="q" lang="ar">وَلَوۡ تَرَىٰٓ إِذِ ٱلۡمُجۡرِمُونَ نَاكِسُواْ</div><div class="bar"><i></i></div><div><p><b>As-Sajdah</b><small>Ayah 12 · Page 416</small></p><span class="go">Continue</span></div></div>`
+const tiles=`<h2>Surahs</h2><div class="tiles"><div style="background:#2f5078"><b lang="ar">الملك</b><span>Al-Mulk</span></div><div style="background:#4b4b52"><b lang="ar">الكهف</b><span>Al-Kahf</span></div><div style="background:#6a4a2c"><b lang="ar">يس</b><span>Ya-Sin</span></div><div style="background:#54375f"><b lang="ar">الواقعة</b><span>Al-Waqi'ah</span></div></div>`
+function layout(){ phone.dataset.look=st.look; box.scrollTop=0
+  box.innerHTML = st.look==='full' ? sky+top_+'<div style="height:14px"></div>'+sw+'<div class="gap"></div>'+hero('')+row+cont+tiles : top_+cont+sw+hero(sky)+row+tiles
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.look)); show() }
+function show(){ const L=P[st.place],[n,i]=L[st.at]; phone.dataset.place=st.place; phone.classList.toggle('playing',st.on)
+  $('.mk').classList.toggle('on',st.place==='makkah'); $('.md').classList.toggle('on',st.place==='madinah')
+  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.place))
+  $('.hero h1').textContent=n; $('.hero p').textContent=i+' · 28 Dec'; $('.new').style.visibility=st.at===2?'':'hidden'; $('.play').setAttribute('aria-label',(st.on?'Pause ':'Play ')+n)
+  $('.row').innerHTML=L.map(([n,i,f],k)=>`<button data-k="${k}" aria-pressed="${k===st.at}"><img src="${f}.webp" alt="">${n}<small>${i.split(' ').pop()}</small></button>`).join('') }
+document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return
+  if(b.dataset.l){st.look=b.dataset.l;return layout()}
+  if(b.dataset.p){if(st.place!==b.dataset.p)Object.assign(st,{place:b.dataset.p,at:2,on:false})} else if(b.dataset.k){st.at=+b.dataset.k;st.on=true} else if(b.matches('.play'))st.on=!st.on
+  show() })
+box.addEventListener('scroll',()=>{ if(st.look==='full')$('.sky').style.transform=`translateY(${box.scrollTop*.35}px)` },{passive:true})
+const h=new URLSearchParams(location.hash.slice(1)); if(h.get('l'))st.look=h.get('l'); if(h.get('p'))st.place=h.get('p'); layout()
+</script>
+</body>
+</html>

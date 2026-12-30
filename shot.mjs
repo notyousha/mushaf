@@ -1,10 +1,11 @@
-import { chromium, webkit } from 'playwright'; import { createServer } from 'http'; import { readFileSync, mkdirSync } from 'fs'
+import { chromium } from 'playwright'; import { createServer } from 'http'; import { readFileSync, mkdirSync } from 'fs'
 const T={html:'text/html',webp:'image/webp',woff2:'font/woff2'}
 createServer((q,r)=>{ const f=q.url.split('?')[0].slice(1)||'index.html'; try{ const b=readFileSync('site/'+f); r.setHeader('content-type',T[f.split('.').pop()]); r.end(b) }catch{ r.statusCode=404; r.end() } }).listen(8080)
-mkdirSync('out',{recursive:true})
-for (const [n,w,h] of [['phone',402,780],['desk',1200,940]]) { const b=await webkit.launch(), p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:n==='phone'?2:1}); p.on('pageerror',e=>console.log('ERROR',e.message)); p.on('response',r=>r.status()>399&&console.log(r.status(),r.url()))
-  for (const l of ['full','card']) for (const m of ['makkah','madinah']) { await p.goto('about:blank'); await p.goto(`http://localhost:8080/#l=${l}&p=${m}`); await p.waitForTimeout(2500); await p.screenshot({path:`out/${n}-${l}-${m}.png`})
-    if(n==='phone'){ if(m==='makkah'){ await p.click('.play'); await p.waitForTimeout(500); console.log(l,'playing',await p.$eval('.phone',e=>e.className)); await p.click('[data-k="0"]'); console.log(await p.textContent('.hero h1')); await p.click('[data-p=madinah]'); console.log(await p.textContent('.hero p')) }
-      await p.$eval('.scroll',e=>e.scrollTop=9999); await p.waitForTimeout(400); await p.screenshot({path:`out/${n}-${l}-${m}-end.png`}); console.log(l,m,'sideways',await p.$eval('.scroll',e=>e.scrollWidth-e.clientWidth)) } }
-  await b.close() }
+mkdirSync('out',{recursive:true}); const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+const page=async()=>{ const p=await b.newPage({viewport:{width:402,height:844},deviceScaleFactor:1}); p.on('pageerror',e=>console.log('SAID ERROR',e.message)); p.on('console',m=>m.type()==='error'&&console.log('SAID',m.text())); return p }
+await Promise.all([[.001,.12,.22],[.3,.4,.5],[.6,.7,.8,1]].map(async L=>{ const p=await page(); for(const k of L){ await p.goto('about:blank'); await p.goto(`http://localhost:8080/#hold=${k}`); await p.waitForTimeout(2600); await p.screenshot({path:`out/p${String(Math.round(k*100)).padStart(3,'0')}.png`}) } await p.close() }))
+const p=await page(), P=()=>p.$eval('.phone',e=>e.style.getPropertyValue('--p')+' '+e.dataset.place+' '+e.className), who=()=>p.textContent('.hero p'); await p.goto('http://localhost:8080/'); await p.waitForTimeout(900); await p.screenshot({path:'out/open.png'}); await p.waitForTimeout(4500)
+console.log('SAID start',await P(),await who()); await p.click('[data-p=madinah]'); await p.waitForTimeout(6000); console.log('SAID tapped',await P(),await who())
+await p.mouse.move(80,300); await p.mouse.down(); await p.mouse.move(200,302,{steps:4}); await p.waitForTimeout(500); console.log('SAID held',await P()); await p.mouse.move(330,302,{steps:4}); await p.waitForTimeout(400); await p.mouse.up(); await p.waitForTimeout(6000); console.log('SAID let go',await P(),await who())
+await p.click('.play'); await p.waitForTimeout(600); console.log('SAID play',await P()); await p.click('[data-l=card]'); await p.waitForTimeout(500); console.log('SAID card',await P()); await p.screenshot({path:'out/card.png'}); await p.click('[data-l=full]'); await p.waitForTimeout(800); await p.$eval('.scroll',e=>e.scrollTop=9999); await p.waitForTimeout(900); await p.screenshot({path:'out/end.png'})
 process.exit()
