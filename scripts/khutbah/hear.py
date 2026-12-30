@@ -31,8 +31,11 @@ if __name__ == '__main__':
                 break
         else:
             failed.append(i)
-            print(f'NOT HEARD {i}: {pulled.stderr[-300:]}', flush=True)
-            continue
+            # Some of the site's files are damaged part way: what can be read before that is still heard.
+            sound = len(pulled.stdout) // 64000
+            print(f'NOT HEARD WHOLE {i}: {sound} s can be read; {pulled.stderr[-300:]}', flush=True)
+            if sound < 60:
+                continue
         raw = pulled.stdout
         # Without the text before it: a loop in one window would otherwise carry on to the end.
         parts, about = model.transcribe(np.frombuffer(raw, np.float32), language='ar', word_timestamps=True, condition_on_previous_text=False, vad_filter=True)
