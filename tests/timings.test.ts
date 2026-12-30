@@ -41,7 +41,7 @@ describe('who the app can actually follow word by word', () => {
   })
 
   it('claims nothing for a Taraweeh year not heard through, or an unknown reciter', () => {
-    expect(hasTimings('haram-1443')).toBe(false)
+    expect(hasTimings('haram-1420')).toBe(false)
     expect(hasTimings('nobody')).toBe(false)
   })
 
