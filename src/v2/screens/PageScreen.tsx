@@ -585,10 +585,10 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   }, [detached, followKey, keys])
   // Opened on a page of the reader's choosing while a recitation plays elsewhere: they stay on it, with the way back to the
   // voice offered. The Mushaf button (the page last read) and the player's Read (beside the voice at most) go with it.
-  const chosen = useRef(player.playing && (!!pointed || String(page) !== localStorage.getItem(LAST_READ_KEY)))
+  const picks = useRef(player.playing && (!!pointed || String(page) !== localStorage.getItem(LAST_READ_KEY)))
   useEffect(() => {
-    if (!chosen.current || !followKey || !layout || !keys.length) return
-    chosen.current = false
+    if (!picks.current || !followKey || !layout || !keys.length) return
+    picks.current = false
     const near = (pointed ? [page] : [page - 1, page, page + 1]).some((n) => layout.pages[n - 1]?.some((l) => l.w.some((w) => w[1] === followKey)))
     if (player.playing && !near) detach()
   }, [followKey, keys, layout])
