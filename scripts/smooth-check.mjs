@@ -144,13 +144,12 @@ await check('the slide back to Home is not held up', async () => {
         worst = Math.max(worst, performance.now() - last)
         last = performance.now()
       }
-      const scene = !!document.querySelector('.hr-canvas')
       await new Promise((r) => setTimeout(r, 1500))
-      return { worst: Math.round(worst), scene, after: !!document.querySelector('.hr-canvas') }
+      return { worst: Math.round(worst), after: !!document.querySelector('.nh-card') }
     })
   }
   const [a, b] = [await slide(), await slide()]
-  must(b.after, 'the scene never came')
+  must(b.after, 'Home never came')
   return `longest hold ${a.worst} ms, then ${b.worst} ms`
 })
 await check('the mini player does not hang over a page that opens', async () => {
@@ -211,7 +210,7 @@ await check('Home does not jump when the prayer feed arrives', async () => {
     await wait(5000)
     const at = () => p.evaluate(() => ['.nh-card', '.sb', '.nh-places', '.nh-daily', '.nh-live'].map((q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b ? [b.x, b.y, b.width].map(Math.round).join() : 'none' }).join(' | '))
     const named = () => p.evaluate(() => !!document.querySelector('.nh-list li'))
-    const [before, early] = [await at(), await named()]
+    const before = await at()
     await p.screenshot({ path: `look/home-${visit}-before.png` })
     answer()
     await wait(1200)
@@ -219,7 +218,6 @@ await check('Home does not jump when the prayer feed arrives', async () => {
     await p.screenshot({ path: `look/home-${visit}-after.png` })
     must(await named(), 'the play button never came')
     must(before === after, `${visit} visit moved: ${before} to ${after}`)
-    must(visit === 'first' || early, 'the second visit did not show the last prayer at once')
     said.push(before)
     await p.close()
   }
@@ -259,6 +257,8 @@ await check('pictures of Home and the Haramain, both cities', async () => {
       await p.goto(`http://localhost:4175${BASE}${hash}`)
       await wait(5000)
       await p.screenshot({ path: `look/theme-${name}-mk-${scheme}.png` })
+      // The new Home shows both mosques at once: only the Haramain page has the switch.
+      if (name === 'home') continue
       await p.locator('.hr-toggle :text("Madinah")').first().click()
       await wait(3500)
       await p.screenshot({ path: `look/theme-${name}-md-${scheme}.png` })

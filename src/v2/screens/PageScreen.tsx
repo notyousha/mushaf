@@ -24,7 +24,7 @@ import { OwnPage } from '../OwnPage'
 import { QfPage } from '../QfPage'
 import { usePrintWhole } from '../keepPrint'
 import { PAGES, drawnQf, indoOf, indoPage, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
-import { sameMark, toggleBookmark, useBookmarks } from '../bookmarks'
+import { sameMark, toggleBookmark, useBookmarks, usePointed } from '../bookmarks'
 import { TEST_KEY, TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice } from '../practice'
 import { GoTo } from './GoTo'
 import { notePage } from '../recent'
@@ -249,10 +249,13 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const ipPin = useRef<{ ed: Edition; page: number } | null>(null)
   const basmala = useMemo(() => layout?.pages[0].flatMap((l) => l.w).filter((w) => w[1]?.startsWith('1:1:')).map((w) => w[0]) ?? [], [layout])
   const topAyah = lines?.flatMap((l) => l.w).find((w) => w[1])?.[1]?.split(':').slice(0, 2).join(':') ?? null
+  // A bookmark's ayah may stand on another page of the IndoPak print than the one at the top of ours.
+  const pointed = usePointed()
+  const wanted = pointed && lines?.some((l) => l.w.some((w) => w[1]?.startsWith(`${pointed}:`))) ? pointed : null
   useEffect(() => {
-    if (!indo || !topAyah || (ipPin.current?.ed === indo && ipPin.current.page === page)) return
+    if (!indo || !topAyah || (!wanted && ipPin.current?.ed === indo && ipPin.current.page === page)) return
     let live = true
-    qfPageOf(indo, topAyah, Math.round((page * PAGES[indo]) / 604)).then(
+    qfPageOf(indo, wanted ?? topAyah, Math.round((page * PAGES[indo]) / 604)).then(
       (n) => {
         if (!live) return
         ipPin.current = { ed: indo, page }
@@ -263,7 +266,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     return () => {
       live = false
     }
-  }, [qfEd, topAyah, page])
+  }, [qfEd, topAyah, page, wanted])
   // The words on the page shown, line by line: the King Fahd print's own on its page (37 of its pages break differently
   // from our layout), so Recite, Hifz and following expect exactly the words in front of the reader.
   const [qfData, setQfData] = useState<QfData | null>(null)
@@ -351,6 +354,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     for (let i = 0; i < ayahStarts.length && ayahStarts[i].at <= fine; i++) ayahIdx = i
     if (ayahIdx >= 0) ayahNow = `${surah}:${ayahStarts[ayahIdx].a}`
   }
+  const ayahLit = current ? null : (ayahNow ?? pointed)
   // Repeat an ayah: back to its start each time the next one begins, so many times, then on as normal.
   const [repeat, setRepeat] = useReplay(ms, surah, player.seek, () => quiet.now(), playT.d * 1000)
   // Mistake replay: the ayah slipped on, in the playing reciter's voice where it is timed, else Budair's, else another's.
@@ -1089,7 +1093,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const sheet = PAPERS.find((x) => x.id === paper)!
   const { bg } = sheet
   const ink = inkOn(sheet, reader.ink)
-  const print = { ed: qfEd ?? 'v4', tajweed: script === 'tajweed', reciting: mic.on, tone: dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light', ink, bg, current, ayahNow, onFail: onQfFail, band: reader.band } as const
+  const print = { ed: qfEd ?? 'v4', tajweed: script === 'tajweed', reciting: mic.on, tone: dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light', ink, bg, current, ayahNow: ayahLit, onFail: onQfFail, band: reader.band } as const
   const heading = useCallback((n: number) => <SuraHead n={n} ink={ink} bg={bg} dim={dim} />, [ink, bg, dim])
   const drawWords = useCallback((n: number, now: string | null, ayah: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} ayahNow={ayah} reading={reading} lines={layout?.pages[n - 1]} />, [reader.verseSize, ink, bg, dim, script, reading, layout])
   /** The page can be browsed: held for an ayah's menu. While the reader recites, their fingers do not interrupt. */
@@ -1241,7 +1245,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
           </div>
         )}
         {tv && layout && (
-          <TranslationView layout={layout} page={page} jump={jump} bring={bring} size={reader.verseSize} meaning={translated ? meaning : ''} current={current} ayahNow={ayahNow} onPage={onScrolled} onMenu={onMenu} heading={heading} draw={wordy ? drawWords : undefined} />
+          <TranslationView layout={layout} page={page} jump={jump} bring={bring} size={reader.verseSize} meaning={translated ? meaning : ''} current={current} ayahNow={ayahLit} onPage={onScrolled} onMenu={onMenu} heading={heading} draw={wordy ? drawWords : undefined} />
         )}
         {verses && (
           <Verses
@@ -1251,7 +1255,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
             shown={peek ? null : shownAll}
             current={current}
             trail={trail}
-            ayahNow={ayahNow}
+            ayahNow={ayahLit}
             meaning={translated ? meaning : ''}
             // In Hifz the meaning is the cue the ayah is recalled from, so it stays while the words are hidden.
             cue={translated}
@@ -1260,7 +1264,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
           />
         )}
         {wordy && !tv && !large && qfN && (
-          <WordsPage n={qfN} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={current} ayahNow={ayahNow} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={onWord} />
+          <WordsPage n={qfN} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={current} ayahNow={ayahLit} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={onWord} />
         )}
         {/* With the pages either side of it, as the printed one has: a swipe brought in blank paper. */}
         {own &&
@@ -1271,7 +1275,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
             return side ? (
               <OwnPage key={n} n={n} side={side} page={l} basmala={basmala} shown={mode === 'hifz' ? COVERED : null} />
             ) : (
-              <OwnPage key={n} n={n} page={l} basmala={basmala} current={current} ayahNow={ayahNow} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={mode === 'read' ? undefined : onWord} quick={mode !== 'read'} />
+              <OwnPage key={n} n={n} page={l} basmala={basmala} current={current} ayahNow={ayahLit} trail={trail} marks={pageMarks} shown={peek ? null : shownAll} onWord={mode === 'read' ? undefined : onWord} quick={mode !== 'read'} />
             )
           })}
         {/* Keyed by page, so a page turned to, or across the spine, only changes its part and does not load again. */}

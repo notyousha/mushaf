@@ -4,7 +4,7 @@ import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import { haptic, isNativeShell } from '../../native/shell'
 import { juzOfPage, pagesOfJuz, surahOfPage, surahPage } from '../../mushaf/divisions'
-import { bookmarks, toggleBookmark, useBookmarks } from '../bookmarks'
+import { bookmarks, pointAt, toggleBookmark, useBookmarks } from '../bookmarks'
 import juzNames from '../../../data/juz-names.json'
 import { byNewest, CITY_NAME, CITY_PLACE, imamPhoto, shortName, useHaramain, type City, type Rec } from '../haramain'
 import { useHiddenPanels } from '../homePanels'
@@ -313,7 +313,7 @@ function Marks() {
                   <i />
                 </button>
               )}
-              <a href={`#/2/mushaf/${b.page}`}>
+              <a href={`#/2/mushaf/${b.page}`} onClick={() => pointAt(b.ayah)}>
                 <svg viewBox="0 0 16 22" aria-hidden="true">
                   <path d="M2.6 0h10.8A2.600 2.600 0 0 1 16 2.600V21a.9.9 0 0 1-1.500.7L8 16.200 1.500 21.700A.9.9 0 0 1 0 21V2.600A2.600 2.600 0 0 1 2.600 0z" />
                 </svg>
