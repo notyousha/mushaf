@@ -27,7 +27,7 @@ for (const none of [null, '', 'Bearer x', 'Bearer a.b.c']) assert.equal(await ma
 const store = new Map()
 const SOUND = {
   head: async (k) => store.get(k) ?? null,
-  get: async (k) => (store.has(k) ? { json: async () => JSON.parse(store.get(k)) } : null),
+  get: async (k) => (store.has(k) ? { body: store.get(k), json: async () => JSON.parse(store.get(k)) } : null),
   put: async (k, v) => void store.set(k, typeof v === 'string' ? v : 'sound'),
 }
 const live = Date.now() / 1000
@@ -47,5 +47,17 @@ store.set('sounds.json', '{"4-ur":9}')
 assert.equal(await put('/sound/5-ur.mp3?start=240.5', mp3, auth), 201)
 assert.deepEqual(JSON.parse(store.get('sounds.json')), { '4-ur': 9, '5-ur': 240.5 })
 assert.equal(await put('/sound/5-ur.mp3?start=1', mp3, auth), 409, 'one we hold is never replaced')
+// Texts: the same key, a sound shape, and one taken away is no longer served.
+const words = JSON.stringify({ en: 'A title', p: [{ w: [['a', 'b', 'c']], s: [[0, 'B', 'C']], t: [1.5] }] })
+const read = async (path) => (await feed.fetch(new Request(`https://x${path}`), { SOUND, REPO: '7' }, {})).status
+assert.equal(await put('/text/9.json', words), 403)
+assert.equal(await put('/text/9.json', '{"en":"x","p":[]}', auth), 400)
+assert.equal(await put('/text/9.json', words.replace('[1.5]', '[1.5,2]'), auth), 400, 'one time for each word')
+assert.equal(await read('/text/9.json'), 404)
+assert.equal(await put('/text/9.json', words, auth), 200)
+assert.equal(await read('/text/9.json'), 200)
+assert.deepEqual(JSON.parse(store.get('texts.json')), { 9: 'A title' })
+assert.equal(await put('/text/9.json', '{}', auth), 200)
+assert.equal(await read('/text/9.json'), 404, 'taken away')
 globalThis.fetch = real
 console.log('sender ok')
