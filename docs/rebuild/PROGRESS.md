@@ -1,5 +1,16 @@
 # Progress
 
+## 29 December 2026, late night: 2.0 is out to Play users (`master` = `rebuild` = 5f475adf)
+
+- Released once, on the owner's go-ahead of 26 and 29 December, with the known limits below told to them. `master` is closed again: the next release needs a new OK.
+- All twelve checks passed on that commit: check, look, new look (web and three iPhones), readers, break it, press everything, page fit, offline, freeze, Android build, Android app (with an upgrade from the old release), recite on real sound.
+- Mended on the way: a page or bookmark opened while a surah played elsewhere was pulled away to the page being recited; the note about the voice download could not be read over the ayahs; a note in Me ran off the screen in Arabic. The look check had been green while pictures failed: a missing picture now fails it.
+- Known limits: 33 khutbah words in eight places are 2 to 11 s off; about 28,000 of 109,083 timed words were not matched by both speech models; 2,761 written words the imam never says stay unlit; 23 translation questions wait for a scholar; 487 surahs in 38 recordings follow by the ayah, some seconds off.
+- The live app reads the daily prayers from the preview's `prayers/` folder: keep the preview site and its job alive.
+- The Android package on Play is still the old one. The signed 2.0.0 bundle of 24 December is older than the last Android changes (widget, tile); a new one must be built and signed before the owner uploads it.
+- Not tried on a real Android phone.
+- Going back: push a revert of 5f475adf to e0565403's tree on `master`, only with the owner's OK.
+
 ## 29 Dec 2026, evening: reciters by the word, other readings, khutbahs (branch `fath`; `rebuild` and preview at b6a0a45)
 
 - By the word after a full check against the sound: Al-Minshawi, Abdul Basit, As-Sudais (114 surahs each), Ash-Shuraim (90, the rest by the ayah), Al-Juhany in Ad-Duri (1 and 78-114 so far), seven Makkah years. Ids that passed stand in `HEARD` (`src/mushaf/data.ts`).

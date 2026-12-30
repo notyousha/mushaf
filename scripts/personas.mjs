@@ -1,6 +1,6 @@
 // Eight simulated readers (.github/workflows/personas.yml): scripts, not people. Each has a list of errands and does them by
 // what the screen says, the names of buttons and links, never by an address; an errand it cannot find the way to has failed.
-import { settled } from './lib/settled.mjs'
+import { settled as here } from './lib/settled.mjs'
 import { chromium } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -16,7 +16,10 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(4173, r))
 mkdirSync('personas', { recursive: true })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-const URL0 = 'http://localhost:4173' + BASE
+// SITE: the readers go to a site that is already out (https://notyousha.github.io/mushaf/), which keeps its things under another name.
+const URL0 = process.env.SITE || 'http://localhost:4173' + BASE
+const NS = new URL(URL0).pathname.replaceAll('/', '')
+const settled = JSON.parse(JSON.stringify(here).replaceAll('http://localhost:4173', new URL(URL0).origin).replaceAll('mushaf-preview:', `${NS}:`))
 const AUDIO = /archive\.org|quranicaudio\.com|mp3quran\.net|workers\.dev|islamhouse/
 
 
@@ -199,9 +202,9 @@ const PEOPLE = {
 async function ctxAudio() {
   await enter({ permissions: ['microphone'] })
   // Two mistakes of the days before, as the app itself keeps them: one mended, one not.
-  await page.evaluate((d) => {
-    localStorage.setItem('mushaf-preview:v2-mistakes', JSON.stringify({ '112:2': { page: 604, slips: [{ at: d - 2 * 864e5, w: [2], v: [] }], right: [d - 864e5], fixed: [] }, '113:1': { page: 604, slips: [{ at: d - 4 * 864e5, w: [1], v: [] }], right: [1, 2, 3], fixed: [d - 3 * 864e5] } }))
-  }, Date.now())
+  await page.evaluate(([d, ns]) => {
+    localStorage.setItem(ns + ':v2-mistakes', JSON.stringify({ '112:2': { page: 604, slips: [{ at: d - 2 * 864e5, w: [2], v: [] }], right: [d - 864e5], fixed: [] }, '113:1': { page: 604, slips: [{ at: d - 4 * 864e5, w: [1], v: [] }], right: [1, 2, 3], fixed: [d - 3 * 864e5] } }))
+  }, [Date.now(), NS])
   await page.reload()
   await wait(3000)
 }

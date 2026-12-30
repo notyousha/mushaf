@@ -3,6 +3,10 @@ name: Personas
 
 on:
   workflow_dispatch:
+    inputs:
+      site:
+        description: A site already out, instead of this build (https://notyousha.github.io/mushaf/)
+        default: ''
   push:
     branches: [rebuild]
     paths: ['scripts/personas.mjs', '.github/workflows/personas.yml']
@@ -47,6 +51,7 @@ jobs:
       - run: node scripts/personas.mjs
         env:
           PERSONA: ${{ matrix.what }}
+          SITE: ${{ inputs.site }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
