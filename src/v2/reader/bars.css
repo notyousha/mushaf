@@ -245,6 +245,10 @@ html.is-native .rd {
   text-wrap: balance;
   animation: rd-rise 420ms var(--spring-move) both;
 }
+/* It stands over the ayahs: on clear glass its words and theirs ran into each other. Apple's glass blurs them itself. */
+html:not(.is-native) .v2 .rd.pg .g.g.rd-g.rd-toast {
+  background: color-mix(in srgb, var(--paper) 94%, var(--paper-ink));
+}
 /* The shell's glass comes in by itself: measured on the way up, it stood on the bar beneath. */
 .is-native .rd-toast {
   animation: none;
@@ -1075,6 +1079,11 @@ a.rc-row {
   padding: 6px 4px;
   font-size: var(--vs);
   line-height: 1.75;
+}
+/* IndoPak ends an ayah with its pause signs. */
+.wv-n b {
+  font: 400 1em / 1 'qf-indopak';
+  color: var(--paper-ink);
 }
 
 /* A phone on its side: the bars stand at the two ends of one row, and leave the height to the page. */

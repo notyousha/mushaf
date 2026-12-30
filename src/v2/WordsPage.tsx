@@ -3,7 +3,7 @@ import type { Mark } from './ReadingPage'
 import { MARK_INK, readInkOf } from './QfPage'
 import { bringTo, Cursor, stagesFrom, useWordBox } from './Cursor'
 import { SuraHead } from './SuraHead'
-import { familyOf, loadWords, paletteOf, type GlossWord } from './qf'
+import { familyOf, indoAsked, indoOf, indoPage, indoWords, loadWords, paletteOf, useScript, type GlossWord } from './qf'
 import { meta } from './screens/common'
 import { readingFamily, readingWords } from '../mushaf/readings'
 import type { Line } from '../mushaf/data'
@@ -74,6 +74,18 @@ export const WordsPage = memo(function WordsPage({
       removeEventListener('online', again)
     }
   }, [words, failed])
+  // Read in IndoPak, its words are IndoPak too: an ayah at a time, so none is written in two hands (as Verses does).
+  const indo = !!indoOf(useScript()) && !reading
+  const [, setCome] = useState(0)
+  const come = !indo || indoAsked(n)
+  useEffect(() => {
+    if (come) return
+    let live = true
+    void indoPage(n).then(() => live && setCome((x) => x + 1))
+    return () => {
+      live = false
+    }
+  }, [come, n])
   // The word being read stays in the middle of the screen.
   const at = current ?? (ayahNow ? `${ayahNow}:1` : null)
   useEffect(() => {
@@ -83,9 +95,9 @@ export const WordsPage = memo(function WordsPage({
     const [r, b] = [el.getBoundingClientRect(), box.getBoundingClientRect()]
     if (r.top < b.top + b.height * 0.22 || r.bottom > b.top + b.height * 0.7)
       bringTo(box, r.top - b.top - b.height * 0.32)
-  }, [at, words])
-  const box = useWordBox(root, current ? `[data-k="${current}"] > b` : null, [words, size])
-  if (!words)
+  }, [at, words, come])
+  const box = useWordBox(root, current ? `[data-k="${current}"] > b` : null, [words, size, indo, come])
+  if (!words || !come)
     return failed > 2 || (failed && !navigator.onLine) ? (
       <p className="tv-missing" role="alert">
         {navigator.onLine ? t('The words of this page did not load.') : t('Words and their meanings need the internet.')}{' '}
@@ -106,6 +118,8 @@ export const WordsPage = memo(function WordsPage({
       <Cursor at={box} />
       {ayahs.map((ws) => {
         const { s, a } = ws[0]
+        const own = indo && ws.every((w) => !w.k || indoWords.has(w.k))
+        const pause = own && indoWords.get(`${s}:${a}`)
         return (
           <section key={`${s}:${a}`} data-ayah={`${s}:${a}`} aria-label={`${meta(s).nameEn} ${a}`}>
             {a === 1 && ws[0].k?.endsWith(':1') && <h2 className="vs-surah"><SuraHead n={s} ink={ink} bg={bg} dim={dim} /></h2>}
@@ -120,6 +134,7 @@ export const WordsPage = memo(function WordsPage({
                   return (
                     <span key={i} className="wv-n" role="img" aria-label={t('Ayah {n}', { n: a })} style={{ fontPalette: paletteOf(n, tajweed, tone, ink, bg) }}>
                       {w.g}
+                      {pause && <b aria-hidden="true">{pause}</b>}
                     </span>
                   )
                 const mark = marks[w.k]
@@ -137,8 +152,8 @@ export const WordsPage = memo(function WordsPage({
                     className={`wv-w${w.k === current ? ' on' : ''}${mark ? ` rp-${mark}` : ''}${hidden ? ' rp-hidden' : ''}${stage(w.k) === 'ahead' && !hidden ? ' wv-ahead' : ''}`}
                     onClick={onWord ? () => onWord(w.k!) : undefined}
                   >
-                    <b aria-label={w.t} style={{ ...(reading && { color: tint ?? ink }), fontPalette: paletteOf(n, (tajweed || on) && !markInk, tone, tint ?? ink, bg, on) }}>
-                      {w.g}
+                    <b aria-label={w.t} style={{ ...((reading || own) && { color: tint ?? ink }), ...(own && { fontFamily: "'qf-indopak'" }), fontPalette: paletteOf(n, (tajweed || on) && !markInk, tone, tint ?? ink, bg, on) }}>
+                      {own ? indoWords.get(w.k) : w.g}
                     </b>
                     {w.m && (
                       <small dir="auto" lang={w.lang}>

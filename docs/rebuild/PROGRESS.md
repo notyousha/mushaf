@@ -12,6 +12,9 @@
 
 - The owner confirmed that haramain.info's biographies, portraits and weekly list of imams may be used, and asked for the latest pictures at the highest resolution, Al-Dosari's excepted. Nine Makkah imams are now stills from this month's 4K prayers on the channel the owner named, @Emam_moathen (1000 to 1160 wide); the other 23 from haramain.info at its largest square (720). Nothing is enlarged by software. `scripts/imam-portraits.py` makes them again.
 - No source found has them at 8K.
+- Then, at the owner's word: a bookmark opens with its ayah lit for six seconds, the month bar in Me is the squared one, and word by word is IndoPak where IndoPak is chosen.
+- The owner's go-ahead for the Play update was given again on 29 December, and that the pictures of @Emam_moathen may be used.
+- `smooth-check.mjs` had failed since the new Home: it still asked for the old Home's drawn scene, its mosque switch and its play button. Those three are gone from it.
 
 ## 28 December 2026, night: the new look (branch `new-ui`, from `rebuild` at c9fe330)
 

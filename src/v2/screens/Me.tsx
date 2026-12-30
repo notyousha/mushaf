@@ -35,6 +35,7 @@ function Calendar({ days }: { days: string[] }) {
     const last = new Date(m.first.getFullYear(), m.first.getMonth() + 1, 0).getDate()
     return {
       key: `${m.key}/${m.read.size}`,
+      tick: m.first.getMonth() + 1,
       colour: '#2f4f78',
       name: `${name}, ${t('{n} days read', { n: m.read.size })}`,
       body: (
@@ -61,7 +62,7 @@ function Calendar({ days }: { days: string[] }) {
       ),
     }
   })
-  return <SlideBox className="me-cal" items={items} start={items.length - 1} label={t('Month')} />
+  return <SlideBox className="me-cal" items={items} start={items.length - 1} tape={SlideBox.TAPE} label={t('Month')} />
 }
 
 export function MePage() {

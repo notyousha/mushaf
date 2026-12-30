@@ -51,6 +51,24 @@ export function setNote(page: number, note: string, ayah?: string) {
   write(read().map((b) => (sameMark(b, page, ayah) ? { ...b, note } : b)))
 }
 
+/** The ayah of the bookmark just opened: the page shows it for a moment, as it shows one being recited. */
+let pointed: string | null = null
+let pointing = 0
+export function pointAt(ayah?: string) {
+  clearTimeout(pointing)
+  pointed = ayah ?? null
+  if (pointed) pointing = window.setTimeout(() => pointAt(), 6000)
+  listeners.forEach((f) => f())
+}
+export const usePointed = () =>
+  useSyncExternalStore(
+    (f) => {
+      listeners.add(f)
+      return () => listeners.delete(f)
+    },
+    () => pointed,
+  )
+
 export const useBookmarks = (): Bookmark[] =>
   JSON.parse(
     useSyncExternalStore(

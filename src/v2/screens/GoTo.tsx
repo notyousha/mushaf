@@ -3,7 +3,7 @@ import { surahMeta } from '../../catalog/load'
 import { juz, juzOfSurah, surahOfPage, surahPage } from '../../mushaf/divisions'
 import { Lens, LensOn } from '../Lens'
 import { Sheet } from '../Sheet'
-import { setNote, toggleBookmark, useBookmarks } from '../bookmarks'
+import { pointAt, setNote, toggleBookmark, useBookmarks } from '../bookmarks'
 import { Icon } from '../reader/Bars'
 import { Mushafs } from '../reader/Mushafs'
 import '../reader/goto.css'
@@ -32,7 +32,7 @@ function ago(at: number, lang: string) {
 }
 
 /** Go to any surah, juz, page or bookmark, or choose the mushaf to read from. */
-export function GoTo({ page, route, ink, bg, dim, onClose }: { page: number; route: string; ink: string; bg: string; dim: boolean; onClose: () => void }) {
+export function GoTo({ page, route, ink, bg, dim, onClose, onGo }: { page: number; route: string; ink: string; bg: string; dim: boolean; onClose: () => void; onGo: () => void }) {
   const [tab, setTab] = useState<Tab>('surah')
   const [typed, setTyped] = useState('')
   const [choosing, setChoosing] = useState(false)
@@ -41,6 +41,7 @@ export function GoTo({ page, route, ink, bg, dim, onClose }: { page: number; rou
   const marks = useBookmarks()
   const go = (p: number) => {
     onClose()
+    onGo()
     location.hash = `#/2/${route}/${Math.min(604, Math.max(1, p))}`
   }
   const here = surahOfPage(page)
@@ -67,7 +68,7 @@ export function GoTo({ page, route, ink, bg, dim, onClose }: { page: number; rou
   }
   const pageRow = (p: number, body?: ReactNode, ayah?: string) => (
     <li key={`p${p}-${ayah}`} className={body ? 'gt-mark' : undefined}>
-      <button className="gt-row press" onClick={() => go(p)}>
+      <button className="gt-row press" onClick={() => (pointAt(ayah), go(p))}>
         <span className="gt-name">
           <b>{ayah ? `Ayah ${ayah.split(':')[1]}` : `Page ${p}`}</b>
         </span>

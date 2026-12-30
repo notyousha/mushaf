@@ -106,7 +106,7 @@ const PEOPLE = {
       await sees(/Travel through decades/); await wait(3200); await page.screenshot({ path: 'personas/welcome-5.png' }); await tap(/^Continue$/)
       await sees(/A gift for the Ummah/); await page.screenshot({ path: 'personas/welcome-6.png' }); await tap(/^Enter Al Mau/); for (let i = 0; i < 12 && !/mushaf\/1/.test(page.url()); i++) await wait(1000); at(/mushaf\/1/)
     })
-    await errand('open the app and read what it is', async () => { await tap(/^Home$/); await sees(/Read, Recite and/) })
+    await errand('open the app and read what it is', async () => { await tap(/^Home$/); await sees(/Continue/); await sees(/Daily prayers/) })
     await errand('find Surah Al-Kahf', async () => { await tap(/^Mushaf/); await toSurah('kahf', /Kahf/); at(/mushaf\/29[34]/) })
     await errand('read on to the next page', async () => { await page.keyboard.press('ArrowLeft'); await wait(1200); at(/mushaf\/29[45]/) })
     await errand('find the translation', async () => { await tap(/Reading settings/); await tap(/^View/).catch(() => {}); await tap(/Translation/); await sees(/Praise|slave|servant|Allah/i) ; })
@@ -127,9 +127,9 @@ const PEOPLE = {
   },
   async arabic() {
     await enter()
-    await errand('set the app to Arabic', async () => { await tap(/Settings/); await page.getByRole('combobox').first().selectOption('ar'); taps++; await wait(900); await sees(/الإعدادات/); if ((await page.evaluate(() => document.documentElement.dir)) !== 'rtl') throw new Error('not right to left') })
+    await errand('set the app to Arabic', async () => { await tap(/^Me/); await tap(/Settings/); await page.getByRole('combobox').first().selectOption('ar'); taps++; await wait(900); await sees(/الإعدادات/); if ((await page.evaluate(() => document.documentElement.dir)) !== 'rtl') throw new Error('not right to left') })
     await errand('find a surah by its Arabic name', async () => { await tap(/رجوع/); await tap(/^المصحف/); await tap(/انتقل إلى سورة/); await tap(/ابحث في القائمة/); const f = page.locator('input').first(); await f.fill('الكهف'); taps++; await wait(900); await tap(/الكهف/); await wait(2000); at(/29[34]/) })
-    await errand('search for a reciter in Arabic', async () => { await tap(/^الرئيسية$/); await tap(/^بحث$/); await page.locator('input').first().fill('المعيقلي'); taps++; await wait(1200); await sees(/ماهر المعيقلي/) })
+    await errand('search for a reciter in Arabic', async () => { await tap(/^الرئيسية$/); await tap(/^استماع/); await tap(/قارئ أو سنة/); await page.locator('input').first().fill('المعيقلي'); taps++; await wait(1200); await sees(/ماهر .*المعيقلي/) })
     await errand('open a year of Taraweeh and play it', async () => { await tap(/^استماع/); await tap(/^المدينة$/); await tap(/افتح/); await tap(/^تشغيل/); await playing() })
     await errand('nothing left in English on the way', async () => {
       const left = await page.evaluate(() => { const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const p = w.currentNode.parentElement; if (!p.closest('[lang="en"], [translate="no"], script, style') && /[A-Za-z]{3}/.test(w.currentNode.data)) out.push(w.currentNode.data.trim()) } return out })
@@ -164,7 +164,7 @@ const PEOPLE = {
   },
   async listener() {
     await enter()
-    await errand('find Makkah and an old Ramadan', async () => { await tap(/^Listen/); await tap(/^Makkah$/); await page.getByRole('slider').first().focus(); for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowLeft'); taps++; await wait(1200); await tap(/Open Ramadan|Open/); await sees(/14[123]\d/) })
+    await errand('find Makkah and an old Ramadan', async () => { await tap(/^Listen/); await tap(/^Makkah$/); await page.getByRole('slider').first().focus(); for (let i = 0; i < 40 && !/14[123]\d/.test(await page.getByRole('slider').first().getAttribute('aria-valuetext')); i++) { await page.keyboard.press('ArrowDown'); await wait(350) } taps++; await wait(1200); await tap(/Open Ramadan|Open/); await sees(/14[123]\d/) })
     await errand('choose one imam', async () => { await tap(/Sudais|Shuraim|Juhany|Muaiqly/) })
     await errand('find a surah and play it', async () => { await tap(/Al-Kahf/); await playing() })
     await errand('put another surah next', async () => { if (!/player/.test(page.url())) await tap(/Open the player/); await tap(/Surahs and what plays next/); await tap(/Play .* next/); await sees(/Take .* off the list/) })
@@ -188,11 +188,11 @@ const PEOPLE = {
   },
   async returning() {
     await enter()
-    await errand('leave things as they stand', async () => { await tap(/^Mushaf/); await toSurah('18', /Kahf/); await tap(/^Home$/); await tap(/Settings/); await tap(/^Dark$/); await tap(/^Back$/); await tap(/^Listen/); await tap(/Open Ramadan|Open/); await tap(/^Play/); await playing(); await wait(7000) })
+    await errand('leave things as they stand', async () => { await tap(/^Mushaf/); await toSurah('18', /Kahf/); await tap(/^Home$/); await tap(/^Me/); await tap(/Settings/); await tap(/^Dark$/); await tap(/^Back$/); await tap(/^Listen/); await tap(/Open Ramadan|Open/); await tap(/Al-Baqara/); await playing(); await wait(45000) })
     await page.close()
     await come()
     await errand('the look is as it was', async () => { if ((await page.evaluate(() => document.documentElement.dataset.v2Theme)) !== 'dark') throw new Error('light again') })
-    await errand('the recitation is offered where it stopped', async () => { await tap(/^Makkah$/); await sees(/Al-Faatiha/); await sees(/Continue|Resume|left|Play/) })
+    await errand('the recitation is offered where it stopped', async () => { await sees(/Left half heard/); await sees(/Al-Baqara/) })
     await errand('the Mushaf opens where it was left', async () => { await tap(/^Mushaf/); at(/mushaf\/29[34]/) })
   },
 }
