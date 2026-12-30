@@ -228,26 +228,30 @@ function Line(cv) {
   const prof = (t) => pow(max(0, 1 - pow(t, 2.15)), .6) * (1 + .05 * sin(PI * min(1, t * 1.9)))
   // u runs along the line, k: 0 the upper edge, 1 the lower edge
   const belt = (u, k) => { const x = -20 + 442 * u, c = 118; return [x, (x < c ? 190 + (c - x) * .10 : 190 + (x - c) * .23) + k * (54 + (x < c ? 0 : (x - c) * .035))] }
-  const dome = (u, k) => { const v = 2 * u - 1, a = 1 - abs(v), t = sin(a * PI / 2), q = 1 - k * .055, R = 158 * q, H = 196 * q; return [201 + (v < 0 ? -1 : 1) * R * prof(t), 392 - H * t] }
+  const dome = (u, k) => { const v = 2 * u - 1, a = 1 - abs(v), t = sin(a * PI / 2), q = 1 - k * .07, R = 124 * q, H = 146 * q; return [201 + (v < 0 ? -1 : 1) * R * prof(t), 326 - H * t] }
   return (s) => {
     const d = min(devicePixelRatio || 1, 3), w = round(s.W * d), h = round(s.H * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h } const k = s.W / 402; g.setTransform(d * k, 0, 0, d * k, 0, 0); g.clearRect(0, 0, 402, s.H / k)
     const { p, t } = s, m = ez((p - .1) / .8), at = (u, e) => { const o = ez((p - .06 - .20 * abs(2 * u - 1)) / .68), a = belt(u, e), b = dome(u, e), lift = -26 * sin(PI * o) * (1 - abs(2 * u - 1)); return [mix(a[0], b[0], o), mix(a[1], b[1], o) + lift] }
     const L = [0, 1].map((e) => Array.from({ length: N + 1 }, (_, i) => at(i / N, e)))
     // the moon comes up behind
-    const mo = ez((p - .45) / .5); if (mo > 0) { g.globalAlpha = mo; g.fillStyle = '#e9e6da'; g.beginPath(); g.arc(278, 214 - 34 * mo, 21, 0, PI * 2); g.fill(); g.globalAlpha = 1 }
+    const mo = ez((p - .45) / .5); if (mo > 0) { g.globalAlpha = mo; g.fillStyle = '#e9e6da'; g.beginPath(); g.arc(292, 206 - 34 * mo, 17, 0, PI * 2); g.fill(); g.globalAlpha = 1 }
     // the body under the line: cloth, then the dome
     const body = g.createLinearGradient(0, 170, 0, 400); body.addColorStop(0, m > .5 ? '#1f6b4c' : '#050505'); const col = (a, b) => `rgb(${a.map((x, i) => round(mix(x, b[i], m)))})`
-    const f = g.createLinearGradient(60, 180, 330, 400); f.addColorStop(0, col([4, 4, 4], [44, 122, 88])); f.addColorStop(.55, col([4, 4, 4], [24, 84, 60])); f.addColorStop(1, col([4, 4, 4], [12, 48, 36])); g.fillStyle = f
-    g.beginPath(); L[0].forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.lineTo(mix(422, 359, m), 640); g.lineTo(mix(-20, 43, m), 640); g.closePath(); g.fill()
+    const f = g.createLinearGradient(mix(0, 90, m), 180, mix(402, 320, m), mix(230, 330, m)); f.addColorStop(0, col([17, 16, 15], [52, 128, 94])); f.addColorStop(.29, col([9, 9, 8], [36, 104, 75])); f.addColorStop(.31, col([2, 2, 2], [34, 101, 73])); f.addColorStop(1, col([10, 9, 9], [11, 48, 36])); g.fillStyle = f
+    g.beginPath(); L[0].forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.lineTo(mix(422, 325, m), mix(640, 326, m)); g.lineTo(mix(-20, 77, m), mix(640, 326, m)); g.closePath(); g.fill()
+    const dr = ez((p - .55) / .4); if (dr > 0) { g.globalAlpha = dr; const z = g.createLinearGradient(80, 0, 322, 0); z.addColorStop(0, '#cdbd9b'); z.addColorStop(.35, '#efe3c6'); z.addColorStop(1, '#7c6d52'); g.fillStyle = z; g.beginPath(); g.roundRect(79, 326, 244, 7, 2); g.fill(); const y = g.createLinearGradient(0, 333, 0, 420); y.addColorStop(0, '#a8997a80'); y.addColorStop(1, '#a8997a00'); g.fillStyle = y; g.fillRect(88, 333, 226, 87); g.globalAlpha = 1 }
+    // inside the belt: a woven field and two hairlines
+    const wv = 1 - ez((p - .02) / .4); if (wv > 0) { g.globalAlpha = wv; g.fillStyle = '#c89b4517'; g.beginPath(); L[0].forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); L[1].toReversed().forEach((q) => g.lineTo(...q)); g.closePath(); g.fill(); g.strokeStyle = '#c89b4570'; g.lineWidth = .8; for (const v of [.14, .86]) { g.beginPath(); L[0].forEach((q, i) => { const z = L[1][i], x = mix(q[0], z[0], v), y = mix(q[1], z[1], v); i ? g.lineTo(x, y) : g.moveTo(x, y) }); g.stroke() }
+      g.strokeStyle = '#dcb25f9c'; g.lineWidth = 1; g.beginPath(); for (let i = 6; i < N - 2; i += 8) { const a = L[0][i], z = L[1][i], y = L[0][i + 4], e = L[1][i + 4], P = (A, B, v) => [mix(A[0], B[0], v), mix(A[1], B[1], v)], b = [L[0][i - 4], L[1][i - 4]]; g.moveTo(...P(a, z, .26)); g.lineTo(...P(y, e, .5)); g.lineTo(...P(a, z, .74)); g.lineTo(...P(b[0], b[1], .5)); g.closePath() } g.stroke(); g.globalAlpha = 1 }
     // the dome's ribs
-    const r = ez((p - .62) / .34); if (r > 0) { g.strokeStyle = `rgba(255,255,255,${.10 * r})`; g.lineWidth = 1; for (let j = -5; j <= 5; j++) { g.beginPath(); for (let i = 0; i <= 40; i++) { const v = i / 40 * r; g[i ? 'lineTo' : 'moveTo'](201 + sin(j / 6 * PI / 2) * 158 * prof(v), 392 - 196 * v) } g.stroke() } }
+    const r = ez((p - .62) / .34); if (r > 0) { g.strokeStyle = `rgba(255,255,255,${.13 * r})`; g.lineWidth = 1; for (let j = -5; j <= 5; j++) { g.beginPath(); for (let i = 0; i <= 40; i++) { const v = i / 40 * r; g[i ? 'lineTo' : 'moveTo'](201 + sin(j / 6 * PI / 2) * 124 * prof(v), 326 - 146 * v) } g.stroke() } }
     // light that walks along the gold
     const go = ((t * (.16 + .1 * s.live)) % 1.5) * 500 - 60, gold = g.createLinearGradient(go - 110, 0, go + 110, 60); gold.addColorStop(0, '#c89b45'); gold.addColorStop(.5, '#fff0c4'); gold.addColorStop(1, '#c89b45'); g.strokeStyle = gold; g.lineCap = g.lineJoin = 'round'
-    L.forEach((l, e) => { g.globalAlpha = e ? 1 - .82 * m : 1; g.lineWidth = e ? mix(3, 1, m) : 3; g.beginPath(); l.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.stroke() })
+    L.forEach((l, e) => { g.globalAlpha = e ? 1 - .75 * m : 1; g.lineWidth = e ? mix(3, 1, m) : 3; g.beginPath(); l.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.stroke() })
     // the fold at the Kaaba's corner
     g.globalAlpha = .5 * (1 - ez(p / .3)); g.strokeStyle = '#ffffff40'; g.lineWidth = 1; g.beginPath(); g.moveTo(118, 248); g.lineTo(118, 520); g.stroke()
     // the finial, bead by bead
-    g.globalAlpha = 1; g.fillStyle = gold; for (const [y, q, a] of [[191, 5.5, .70], [180, 4, .74], [171, 3, .78]]) { const o = ez((p - a) / .2); g.beginPath(); g.arc(201, y + 12 * (1 - o), q * o, 0, PI * 2); g.fill() } const o = ez((p - .82) / .18); g.strokeStyle = gold; g.lineWidth = 2; if (o > 0) { g.beginPath(); g.moveTo(201, 169); g.lineTo(201, 169 - 17 * o); g.stroke() } }
+    g.globalAlpha = 1; g.fillStyle = gold; for (const [y, q, a] of [[175, 5, .70], [165.500, 3.6, .74], [158, 2.6, .78]]) { const o = ez((p - a) / .2); g.beginPath(); g.arc(201, y + 12 * (1 - o), q * o, 0, PI * 2); g.fill() } const o = ez((p - .82) / .18); g.strokeStyle = gold; g.lineWidth = 2; if (o > 0) { g.beginPath(); g.moveTo(201, 156); g.lineTo(201, 156 - 13 * o); g.stroke() } }
 }
 // Two photographs in two arches. The window moves with the finger and the place behind it moves less.
 function Arch(cv, ia, ib) {
@@ -255,9 +259,9 @@ function Arch(cv, ia, ib) {
   const arch = (x, y, w, h, i = 0) => { const l = x + i, r = x + w - i, c = x + w / 2, t = y + i * 1.1, b = y + h - i, q = 30 - i, s = y + 96; g.beginPath(); g.moveTo(l, s); g.bezierCurveTo(l, y + 52 + i, l + 74, y + 36 + i, c, t); g.bezierCurveTo(r - 74, y + 36 + i, r, y + 52 + i, r, s); g.lineTo(r, b - q); g.arcTo(r, b, r - q, b, q); g.lineTo(l + q, b); g.arcTo(l, b, l, b - q, q); g.closePath() }
   return (s) => {
     const d = min(devicePixelRatio || 1, 3), w = round(s.W * d), h = round(s.H * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h } const k = s.W / 402; g.setTransform(d * k, 0, 0, d * k, 0, 0); g.clearRect(0, 0, 402, s.H / k)
-    const W = 362, H = 216, Y = 134; for (const [im, at] of [[ia, 0], [ib, 1]]) { const o = at - s.p; if (Math.abs(o) > .999) continue; const e = 1 - .07 * Math.abs(o), x = 20 + o * 386
+    const W = 362, H = 204, Y = 136; for (const [im, at] of [[ia, 0], [ib, 1]]) { const o = at - s.p; if (Math.abs(o) > .999) continue; const e = 1 - .07 * Math.abs(o), x = 20 + o * 386
       g.save(); g.translate(x + W / 2, Y + H); g.scale(e, e); g.translate(-W / 2, -H); g.shadowColor = s.dark ? '#000a' : '#3a2c1433'; g.shadowBlur = 30 * d; g.shadowOffsetY = 14 * d; arch(0, 0, W, H); g.fillStyle = '#222'; g.fill(); g.shadowColor = '#0000'; g.clip()
-      const z = 1.16 + .012 * Math.sin(s.t * .25), iw = W * z, ih = iw * im.naturalHeight / im.naturalWidth; g.imageSmoothingQuality = 'high'; g.drawImage(im, (W - iw) / 2 - o * W * .30, (H - ih) / 2, iw, ih); g.restore()
+      const z = 1.09 + .012 * Math.sin(s.t * .25), iw = W * z, ih = iw * im.naturalHeight / im.naturalWidth; g.imageSmoothingQuality = 'high'; g.drawImage(im, (W - iw) / 2 - o * W * .30, min(0, (H - ih) / 2 + 7), iw, ih); g.restore()
       g.save(); g.translate(x + W / 2, Y + H); g.scale(e, e); g.translate(-W / 2, -H); arch(0, 0, W, H, 7); g.strokeStyle = '#f3d999b0'; g.lineWidth = 1.2; g.stroke(); g.restore() } }
 }
 </script>
