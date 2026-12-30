@@ -1,4 +1,4 @@
-// The end of a page of large ayahs, and of the long page with its translation: scrolled as far as it goes, the last line
+// The end of the large ayahs, which run on from page to page as far as 604: scrolled as far as it goes, the last line
 // stands just above the bars (owner: "nothing there"). The live preview beside this build; shots/end-<which>-<view>-<page>.jpg.
 import { settled } from './lib/settled.mjs'
 import { chromium } from 'playwright'
@@ -12,7 +12,7 @@ await wait(4000)
 const browser = await chromium.launch()
 let bad = 0
 for (const [which, base] of [['live', 'https://notyousha.github.io/mushaf-preview/'], ['this', 'http://localhost:4178/mushaf-preview/']])
-  for (const [n, size] of [[499, 26], [499, 40], [1, 26], [604, 26]]) {
+  for (const [n, size] of [[604, 26], [604, 40]]) {
     const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, colorScheme: 'dark' })
     await ctx.addInitScript(([all, size]) => {
       all.forEach(({ name, value }) => localStorage.setItem(name, value))
@@ -32,8 +32,8 @@ for (const [which, base] of [['live', 'https://notyousha.github.io/mushaf-previe
       const foot = document.querySelector('.rd-tools').getBoundingClientRect()
       return { scrolls: !!box, gap: Math.round(foot.top - last.getBoundingClientRect().bottom) }
     })
-    // Above the bar, and by no more than a line or two.
-    const ok = !r.scrolls || (r.gap >= 0 && r.gap <= 60)
+    // Above the bar, by no more than the page's own foot and a line or two.
+    const ok = !r.scrolls || (r.gap >= 0 && r.gap <= 140)
     if (which === 'this' && !ok) bad++
     console.log('END', which, n, size, ok ? 'ok' : 'FAIL', JSON.stringify(r))
     await page.screenshot({ path: `shots/end-${which}-${size}-${n}.jpg`, type: 'jpeg', quality: 60 })

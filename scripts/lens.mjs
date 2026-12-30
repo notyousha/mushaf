@@ -31,6 +31,7 @@ export async function films(page, go, dir, name, say) {
       await clip(sel, `${id}-travel`)
       say(name, id, `glass ${held}, chose ${done}`)
     } catch (e) {
+      process.exitCode = 1
       say('failed', name, id, String(e).slice(0, 200))
     }
   }
@@ -51,10 +52,11 @@ export async function films(page, go, dir, name, say) {
       await clip(sel, `${id}-done`)
       say(name, id, `glass ${on}, after ${await el.evaluate((e) => 'lens' in e.dataset)}, ${await el.locator('input').getAttribute('aria-valuetext')}`)
     } catch (e) {
+      process.exitCode = 1
       say('failed', name, id, String(e).slice(0, 200))
     }
   }
-  await go('#/2/haramain')
+  await go('#/2/haramain/imams')
   await run('mosque', '.hr-toggle', 1)
   // Listen: the Mushaf beside Home opens the reader, where the bar goes away.
   await run('dock', '.sh-dock', 2)
@@ -76,11 +78,11 @@ export async function films(page, go, dir, name, say) {
     const box = await page.locator('.sh-dock').boundingBox()
     say(name, 'dock drag', `opened ${await page.locator('.dock-tab.on').innerText()} ${await page.evaluate(() => location.hash)}, bar ${Math.round(box.y)}-${Math.round(box.y + box.height)} of ${page.viewportSize().height}`)
   } catch (e) {
+    process.exitCode = 1
     say('failed', name, 'dock drag', String(e).slice(0, 200))
   }
   await go('#/2/library/makkah')
   await run('listen', '.fd-seg', 1)
-  await hold('years', '.rg .gr')
   await go('#/2/settings')
   await run('setting', '.sh-seg2', 1)
   await hold('size', '.gr')

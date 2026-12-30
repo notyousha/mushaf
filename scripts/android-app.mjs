@@ -228,6 +228,10 @@ const parts = {
       ok(`Back closes "${label}" and stays on ${at}`, now === at && left === 0, `${now}, panels left ${left}`)
       if (now === 'left the app') await open(at), await wait(3000)
     }
+    // What plays is stopped first: the Mushaf goes with a recitation, and An-Naas would open its last page.
+    await go('#/2/player')
+    const pause = page.locator('[aria-label="Pause"]:visible').first()
+    if (await pause.count()) await tap(pause)
     // Several pages turned, then Back: the way the arrow on the page goes, not page by page.
     await go('#/2')
     await go('#/2/mushaf/50')

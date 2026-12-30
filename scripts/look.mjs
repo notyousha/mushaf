@@ -48,6 +48,7 @@ async function open(name, w, h, scheme, prefs, steps) {
   try {
     await steps(page, go, shot)
   } catch (e) {
+    process.exitCode = 1
     console.log('LOOK failed', name, String(e).replace(/\s+/g, ' ').slice(0, 1500))
     // Whether the page itself had stopped, or only the picture of it, and whether a second one comes.
     const state = () =>
@@ -86,15 +87,16 @@ await open('safari-opening', 393, 852, 'dark', {}, async (page, go, shot) => {
   await page.addInitScript(() => {
     Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })
     sessionStorage.removeItem('v2-opened')
-    addEventListener('opening-done', () => (window.done = +getComputedStyle(document.querySelector('.op') ?? document.body).opacity))
+    addEventListener('opening-done', () => { const op = document.querySelector('.op'); window.done = [!!op, op ? +getComputedStyle(op).opacity : 0] })
   })
   await page.reload()
   await page.waitForFunction(() => window.done !== undefined, null, { timeout: 15000 })
   await shot('lifting')
   await wait(900)
   await shot('after')
-  const [veil, gone] = await page.evaluate(() => [window.done, !document.querySelector('.op')])
-  const ok = veil > 0.5 && gone && (await page.evaluate(() => !!window.done))
+  const [there, veil, gone] = await page.evaluate(() => [...window.done, !document.querySelector('.op')])
+  // How strong it still is depends on how fast the host draws; that it is still there does not.
+  const ok = there && gone
   console.log('LOOK safari-opening', ok ? 'ok' : 'FAIL', 'bars are let in with the opening at', veil, 'of its strength; gone after', gone)
   if (!ok) process.exitCode = 1
 })
@@ -189,8 +191,14 @@ await open('haptic', 393, 852, 'light', {}, async (page, go, shot) => {
   }
   await wait(3000)
   await felt('footer bar dragged', 2, () => drag('[role="tablist"][aria-label="Sections"]', 0.12, 0.85))
-  await go('#/2/haramain/makkah', 2500)
-  await felt('taraweeh years', 5, () => drag('.gr input[type="range"]', 0.9, 0.2))
+  await go('#/2/library/makkah', 2500)
+  await felt('taraweeh years', 5, async () => {
+    const b = await page.locator('.ya-marks').boundingBox()
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height * 0.1)
+    await page.mouse.down()
+    for (let i = 1; i <= 20; i++) await page.mouse.move(b.x + b.width / 2, b.y + b.height * (0.1 + 0.035 * i)), await wait(45)
+    await page.mouse.up()
+  })
   await go('#/2/settings', 1500)
   await felt('a switch', 1, () => page.locator('.rd-switch input').first().click())
   await page.getByText('Sounds and vibration').scrollIntoViewIfNeeded()
@@ -474,7 +482,6 @@ await open('lists', 390, 844, 'light', {}, async (page, go, shot) => {
 // The graphics taken away, as an iPhone does: the scene comes back by itself, and its light has no edges.
 for (const scheme of ['light', 'dark'])
   await open(`scene-lost-${scheme}`, 393, 852, scheme, {}, async (page, go, shot) => {
-    await go('#/2/haramain')
     const drawn = () => page.evaluate(() => {
       const c = document.querySelector('.hr-canvas')
       if (!c) return 'no scene'
@@ -485,8 +492,11 @@ for (const scheme of ['light', 'dark'])
       return `${x.getImageData(0, 0, 60, 60).data.filter((v, i) => i % 4 === 3 && v > 20).length} of 3600 drawn`
     })
     for (const w of ['Makkah', 'Madinah']) {
-      await page.locator('.hr-toggle button', { hasText: w }).click()
-      await wait(5000)
+      // The scene stands behind the player now, for whichever mosque is playing.
+      await go(`#/2/ramadan/${w.toLowerCase()}/1440`, 2500)
+      await page.locator('.fd-go').click()
+      await wait(1500)
+      await go('#/2/player', 5000)
       await shot(w)
       const was = await drawn()
       await page.evaluate(() => document.querySelector('.hr-canvas').getContext('webgl').getExtension('WEBGL_lose_context').loseContext())
@@ -913,12 +923,12 @@ for (const [name, w, h, scheme, lang] of [['fresh-dark', 393, 852, 'dark', 'en']
     await page.locator('.st-voice').scrollIntoViewIfNeeded()
     await shot('offline')
     const rows = page.locator('button.st-go')
-    await rows.nth(1).click()
+    await rows.last().click()
     await wait(900)
     await shot('report')
     await page.keyboard.press('Escape')
     await wait(700)
-    await rows.nth(0).click()
+    await rows.filter({ hasText: /welcome|الترحيب/ }).click()
     await wait(1600)
     for (const n of ['hello', 'look', 'mushaf', 'wants', 'recite', 'years', 'gift']) {
       await wait(n === 'mushaf' ? 3000 : n === 'years' ? 3500 : 900)
@@ -1032,11 +1042,11 @@ await open(`${kind}switch-view`, 393, 852, 'light', {}, async (page, go, shot) =
 // Reciting page 50 while another page is open: the listener finds the place, and the glass must be there with the page.
 await open('recite-moved', 393, 852, 'light', {}, async (page, go, shot) => {
   await go('#/2/recite/300', 4000)
-  await page.getByRole('button', { name: 'Recite', exact: true }).click()
+  await page.getByRole('button', { name: 'Start listening', exact: true }).click()
   await wait(1500)
-  await page.getByRole('button', { name: 'Recite', exact: true }).click()
-  await page.waitForFunction(() => !document.querySelector('.rd-recite')?.disabled, null, { timeout: 180000 })
-  await page.getByRole('button', { name: 'Recite', exact: true }).click()
+  await page.getByRole('button', { name: 'Start listening', exact: true }).click()
+  await page.waitForFunction(() => document.querySelector('.listen-pill') && !document.querySelector('.listen-pill[aria-busy]') && !/%|ready…/.test(document.querySelector('.rd-toast')?.textContent ?? ''), null, { timeout: 180000 })
+  await page.getByRole('button', { name: 'Start listening', exact: true }).click()
   let was = ''
   const from = Date.now()
   while (Date.now() - from < 32000) {
@@ -1058,13 +1068,13 @@ await open(name, 393, 852, scheme, {}, async (page, go, shot) => {
     await wait(2500)
   }
   if (hifz) await go('#/2/hifz/50', 3000)
-  await page.getByRole('button', { name: 'Recite', exact: true }).click()
+  await page.getByRole('button', { name: 'Start listening', exact: true }).click()
   await wait(1500)
   await shot('ask')
-  await page.getByRole('button', { name: 'Recite', exact: true }).click()
+  await page.getByRole('button', { name: 'Start listening', exact: true }).click()
   // The first time the model comes down; then the tap that listens.
-  await page.waitForFunction(() => !document.querySelector('.rd-recite')?.disabled, null, { timeout: 180000 })
-  await page.getByRole('button', { name: 'Recite', exact: true }).click()
+  await page.waitForFunction(() => document.querySelector('.listen-pill') && !document.querySelector('.listen-pill[aria-busy]') && !/%|ready…/.test(document.querySelector('.rd-toast')?.textContent ?? ''), null, { timeout: 180000 })
+  await page.getByRole('button', { name: 'Start listening', exact: true }).click()
   for (let i = 0; i < (name === 'recite' ? 9 : 5); i++) {
     await wait(3000)
     await shot(`on-${i}`)

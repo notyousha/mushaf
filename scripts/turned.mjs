@@ -67,6 +67,24 @@ await Promise.all(['key', 'finger'].map(async (by) => {
   console.log('TURNED', by, ok && from > 2 ? 'ok' : 'FAIL', 'from', from, 'to', r.at, 'pill', r.pill)
   for (const l of r.log) console.log('TURNED', by, '|', l.join(' | ').slice(0, 700))
   await page.screenshot({ path: `turned-${by}.png` })
+  // A page opened from elsewhere, and a surah picked in the Mushaf, while the recitation is on another page: the reader stays there.
+  await go('#/2', 2500)
+  await go('#/2/mushaf/300', 9000)
+  const opened = await page.evaluate(() => [location.hash, !!document.querySelector('.rd-toast')])
+  await page.locator('.rd-toast button').click({ timeout: 5000 }).catch(() => {})
+  await wait(4000)
+  const back = await page.evaluate(() => location.hash)
+  await page.locator('.rd-where').click()
+  await wait(900)
+  await page.getByRole('button', { name: 'Search the list, or open a bookmark' }).click()
+  await wait(700)
+  await page.locator('.gt-row').nth(20).click()
+  await wait(9000)
+  const picked = await page.evaluate(() => [location.hash, !!document.querySelector('.rd-toast')])
+  const stays = opened[0] === '#/2/mushaf/300' && opened[1] && back !== opened[0] && picked[0] !== back && picked[1]
+  if (!stays) bad++
+  console.log('TURNED', by, stays ? 'ok' : 'FAIL', 'opened', opened, 'back to the voice', back, 'picked', picked)
+  await page.screenshot({ path: `turned-${by}-picked.png` })
 }))
 await browser.close()
 try { process.kill(-server.pid) } catch {}

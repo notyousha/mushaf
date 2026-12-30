@@ -18,7 +18,7 @@ for (const [which, base] of [['live', 'https://notyousha.github.io/mushaf-previe
   const page = await ctx.newPage()
   page.on('pageerror', (e) => (console.log('error', which, String(e).slice(0, 160)), which === 'this' && bad++))
   await page.goto(base + '#/2')
-  await page.waitForSelector('.hs-title', { timeout: 40000 })
+  await page.waitForSelector('.nh-card', { timeout: 40000 })
   await wait(9000)
   const cdp = await ctx.newCDPSession(page)
   for (const round of [1, 2]) {
@@ -42,7 +42,7 @@ for (const [which, base] of [['live', 'https://notyousha.github.io/mushaf-previe
             const now = performance.now()
             if (seen !== null) worst = Math.max(worst, now - last)
             last = now
-            const title = document.querySelector('.hs-title')
+            const title = document.querySelector('.nh-card')
             if (title && seen === null) seen = Math.round(now - t0)
             if (title) for (const a of document.querySelector('.sh-main').getAnimations({ subtree: true })) if (['hs-in', 'sh-enter'].includes(a.animationName) && a.playState === 'running') again.add(a.animationName + ' ' + a.effect.target.className)
             if (now - t0 < 2000) requestAnimationFrame(tick)

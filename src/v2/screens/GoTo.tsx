@@ -32,7 +32,7 @@ function ago(at: number, lang: string) {
 }
 
 /** Go to any surah, juz, page or bookmark, or choose the mushaf to read from. */
-export function GoTo({ page, route, ink, bg, dim, onClose }: { page: number; route: string; ink: string; bg: string; dim: boolean; onClose: () => void }) {
+export function GoTo({ page, route, ink, bg, dim, onClose, onGo }: { page: number; route: string; ink: string; bg: string; dim: boolean; onClose: () => void; onGo: () => void }) {
   const [tab, setTab] = useState<Tab>('surah')
   const [typed, setTyped] = useState('')
   const [choosing, setChoosing] = useState(false)
@@ -41,6 +41,7 @@ export function GoTo({ page, route, ink, bg, dim, onClose }: { page: number; rou
   const marks = useBookmarks()
   const go = (p: number) => {
     onClose()
+    onGo()
     location.hash = `#/2/${route}/${Math.min(604, Math.max(1, p))}`
   }
   const here = surahOfPage(page)
