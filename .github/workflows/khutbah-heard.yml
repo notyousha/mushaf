@@ -20,12 +20,12 @@ jobs:
       matrix:
         model: [large-v3-turbo, small]
         khutbahs:
-          - "138251=/media/uploads/prh/yt/9cmzquX_jdk.mp4 23582=/media/uploads/2026/02/440114ab-fdl-ywm-aljmah.mp3 138359=/media/uploads/prh/yt/lhk0lRG6A5k.mp4 23156=/media/uploads/2026/02/430618bd-alrfq-wallyn.mp3"
-          - "138173=/media/uploads/prh/yt/raioxj_yD-4.mp4 138371=/media/uploads/prh/yt/8GdqYbSyAt8.mp4 138335=/media/uploads/prh/yt/nt67j6VwVz0.mp4 23830=/media/uploads/2026/02/430611ka-hdy-alnby-alyh-alslah-walslam-ma-alsghar-walshbab.mp3"
-          - "23834=/media/uploads/2026/02/440220ka-aldaaa-brhan-alabwdyh.mp3 138281=/media/uploads/prh/yt/JahlwgD4UhA.mp4 138293=/media/uploads/prh/yt/p4Vt22Yfnw0.mp4 22932=/media/uploads/2026/02/430527al-kf-ala%D9%94dha-an-almslmyn.mp3"
-          - "138102=/media/uploads/prh/yt/0zbD5rhII8Y.mp4 138317=/media/uploads/prh/yt/WIFzkJKXemY.mp4 23450=/media/uploads/2026/02/430907th-shhr-rmdan-aldhy-a%D9%94nzl-fyh-alqra%D9%93n.mp3 24356=/media/uploads/2026/02/430520hu-br-alwaldyn.mp3"
-          - "138257=/media/uploads/prh/yt/lpB96ISKFx0.mp4 23580=/media/uploads/2026/02/431012ab-a%D9%95slah-alqlwb.mp3 138627=/media/uploads/prh/yt/If1-ot106zU.mp4 23447=/media/uploads/2026/02/430414th-tdkhlwa-aljnh-bslam.mp3"
-          - "138114=/media/uploads/prh/yt/LZC5WhjcZIQ.mp4 24400=/media/uploads/2026/02/27khtbh-ayd-alftr-almdynh-alshykh-aly-alhdhyfy-1-10-1443h%D9%80.mp3 23577=/media/uploads/2026/02/430625ab-ala%D9%95yman-balywm-ala%D9%93khr.mp3 22930=/media/uploads/2026/02/430224al-hsn-alkhlq.mp3"
+          - "23446=/media/uploads/2026/02/430217th-a%D9%94thr-ala%D9%95yman-balywm-ala%D9%93khr-fy-hyah-almslm.mp3 23827=/media/uploads/2026/02/421122ka-aly-bn-a%D9%94by-talb.mp3 24350=/media/uploads/2026/02/420911hu-mhasbh-alnfs-walajthad-fy-altaaat.mp3 24348=/media/uploads/2026/02/420616hu-shkr-aln%D9%90am.mp3"
+          - "24354=/media/uploads/2026/02/430210hu-krm-allh-wnamh-ala-abdh.mp3 23444=/media/uploads/2026/02/421108th-a%D9%93dab-alzynh-fy-ala%D9%95slam.mp3 23570=/media/uploads/2026/02/420827ab-astqbal-shhr-rmdan.mp3 22926=/media/uploads/2026/02/420602al-thrym-alghsh.mp3"
+          - "23574=/media/uploads/2026/02/430126ab-fdl-alalm-wa%D9%94hlh.mp3 24351=/media/uploads/2026/02/421101hu-alkwn-hkm-wa%D9%94hkam.mp3 22927=/media/uploads/2026/02/420806al-fdl-shhr-shaban.mp3 23568=/media/uploads/2026/02/420510ab-alshtaa-rbya-almw%D9%94mnyn.mp3"
+          - "24353=/media/uploads/2026/02/430112hu-fdl-dhkr-allh.mp3 23151=/media/uploads/2026/02/421016bd-a%D9%93fh-ala%D9%93fat-alkhmwr-walmkhdrat.mp3 24349=/media/uploads/2026/02/420721hu-namh-ala%D9%94mn.mp3 24347=/media/uploads/2026/02/420412hu-aldyn-alnsyhh.mp3"
+          - "24432=/media/uploads/2026/02/29khtbh-ayd-ala%D9%94dha-almdynh-alshykh-aly-alhdhyfy-1442h%D9%80.mp3 23826=/media/uploads/2026/02/421002ka-almdawmh-ala-alabadh-bad-rmdan.mp3 23441=/media/uploads/2026/02/420714th-a%D9%95ny-faal-dhlk-ghda%D9%8B.mp3 23567=/media/uploads/2026/02/420327ab-alhth-ala-tlb-alalm.mp3"
+          - "23152=/media/uploads/2026/02/421129bd-althdhyr-mn-dar-alghrwr.mp3 22928=/media/uploads/2026/02/420925al-mqasd-mshrwayh-alswm.mp3 23569=/media/uploads/2026/02/420707ab-tazym-ala%D9%94shhr-alhrm.mp3 23148=/media/uploads/2026/02/420320bd-a%D9%94shrat-alsaah.mp3"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
