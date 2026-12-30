@@ -1,6 +1,6 @@
 name: Older Witr heard
 
-# The older duas, by two models. Nothing is committed: it comes back as artifacts.
+# The older duas, by two models; a broken download is tried again. Nothing is committed: it comes back as artifacts.
 on:
   push:
     branches: [times]
