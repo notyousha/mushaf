@@ -1,0 +1,45 @@
+name: Older Witr heard by the strongest model
+
+# A third hearing of the older duas; a broken download is tried again. Nothing is committed: it comes back as artifacts.
+on:
+  push:
+    branches: [times]
+    paths: [.github/workflows/khutbah-older-third.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  hear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 13
+      matrix:
+        model: [large-v3]
+        khutbahs:
+          - "29752=/media/uploads/2026/03/daaa-khtm-alqran-llshykh-abd-alrhmn-alsdys.mp3 138583=/media/uploads/prh/yt/6WDcXQ_CnuY.mp4 138559=/media/uploads/prh/yt/btLe4gLJ9yw.mp4 138319=/media/uploads/prh/yt/wV4dTw_8CV4.mp4 138104=/media/uploads/prh/yt/1miV2b7cHUE.mp4 138253=/media/uploads/prh/yt/c_mc16nmIc0.mp4 138241=/media/uploads/prh/yt/Y04REKvuW6U.mp4 138098=/media/uploads/prh/yt/98g4FdMO1UM.mp4"
+          - "32393=/media/uploads/2026/04/115-duaa-daaa-khtm-alqran-cfde899a3bc7c986596b8785db563c5f.mp3 138391=/media/uploads/prh/yt/sL9cFhvDZpU.mp4 26463=/media/uploads/2026/02/duaa-aldaaa-507457.mp3 138433=/media/uploads/prh/yt/J63ljFtop04.mp4 138523=/media/uploads/prh/yt/QwHOdyCpBsg.mp4 138761=/media/uploads/prh/yt/hjcSqpl1RR0.mp4 138181=/media/uploads/prh/yt/JvmZ8DtuMf4.mp4 138122=/media/uploads/prh/yt/BfnYiTOkEXI.mp4 138289=/media/uploads/prh/yt/4yvJkU--BqY.mp4 138075=/media/uploads/prh/yt/6asFSF1LuF0.mp4"
+          - "138427=/media/uploads/prh/yt/OFIZRPJMrjM.mp4 136232=/media/uploads/prh/yt/LhssYd7UZao.mp4 138749=/media/uploads/prh/yt/QM-sbWovJ_M.mp4 138283=/media/uploads/prh/yt/O_K3HUQcDtE.mp4 136231=/media/uploads/prh/yt/IsEkkLmImXQ.mp4 138277=/media/uploads/prh/yt/tTgnJzS_SGU.mp4 138033=/media/uploads/prh/yt/I9i1VZzgGX8.mp4 138015=/media/uploads/prh/yt/U57JY6U0kR8.mp4 138708=/media/uploads/prh/yt/kwZMNbNDWQo.mp4 138337=/media/uploads/prh/yt/cMYkQdGXMH0.mp4"
+          - "30181=/media/uploads/2026/03/115-duaa-aldaaa.mp3 138139=/media/uploads/prh/yt/CJy-2odfOts.mp4 138403=/media/uploads/prh/yt/Z-XVVr4d1qY.mp4 138547=/media/uploads/prh/yt/B6u70xnAyJ0.mp4 138157=/media/uploads/prh/yt/zCadb4LqaPs.mp4 138355=/media/uploads/prh/yt/KbWHccz4Kmg.mp4 138630=/media/uploads/prh/yt/vKSdwjmvco0.mp4 138469=/media/uploads/prh/yt/OYQBhkgA3Tc.mp4 138642=/media/uploads/prh/yt/moQwZ92Ms4o.mp4 138696=/media/uploads/prh/yt/TJo7AavM9R8.mp4"
+          - "138151=/media/uploads/prh/yt/kRz98oRfLLY.mp4 26691=/media/uploads/2026/02/115-duaa-daaa-khtm-alqra%D9%93n-509509.mp3 138571=/media/uploads/prh/yt/KVboFGRwU7U.mp4 138259=/media/uploads/prh/yt/yt-wSJEdKAc.mp4 25550=/media/uploads/2026/02/115-duaa-aldaaa-499258.mp3 138133=/media/uploads/prh/yt/tJA57lOGA18.mp4 138223=/media/uploads/prh/yt/SUlmZ96PEqM.mp4 138169=/media/uploads/prh/yt/7y23YJQQltk.mp4 138457=/media/uploads/prh/yt/kBEDjDQJEcc.mp4 138307=/media/uploads/prh/yt/-CJUi3TY1qI.mp4"
+          - "138767=/media/uploads/prh/yt/ZqUVGT_I2JA.mp4 138755=/media/uploads/prh/yt/m9JTfpMf7O0.mp4 136238=/media/uploads/prh/yt/3-GRB2cAyNc.mp4 136230=/media/uploads/prh/yt/it1tL9rwkqA.mp4 138732=/media/uploads/prh/yt/5PqcehQBqtE.mp4 138235=/media/uploads/prh/yt/OVZ7JlBigYQ.mp4 138145=/media/uploads/prh/yt/g1UzAMyp3hU.mp4 138187=/media/uploads/prh/yt/s41tVTX2cDM.mp4 138057=/media/uploads/prh/yt/9NyE3qHS2Xk.mp4"
+          - "136236=/media/uploads/prh/yt/kSUri3wTzhY.mp4 24865=/media/uploads/2026/02/115-duaa-aldaaa-493102.mp3 138565=/media/uploads/prh/yt/y3Pjs8XMD7k.mp4 138451=/media/uploads/prh/yt/S7d20hJl_r4.mp4 138678=/media/uploads/prh/yt/9Jx4Q9oX8DM.mp4 138205=/media/uploads/prh/yt/aoiiO2fg3kQ.mp4 138624=/media/uploads/prh/yt/0kjWP2z3o7s.mp4 138385=/media/uploads/prh/yt/hKYxZY1bsS4.mp4 138301=/media/uploads/prh/yt/lUsIRGihuUs.mp4 138439=/media/uploads/prh/yt/1rbIMtXvOWc.mp4"
+          - "136239=/media/uploads/prh/yt/BZg5BG09LpA.mp4 26006=/media/uploads/2026/02/115-duaa-daaa-khtm-alqra%D9%93n-503353.mp3 138217=/media/uploads/prh/yt/PfkyLaFZjQQ.mp4 138743=/media/uploads/prh/yt/EaZMr7Jvp28.mp4 136235=/media/uploads/prh/yt/9TyvzwWEGpw.mp4 138193=/media/uploads/prh/yt/0AvOsnaLkw8.mp4 138027=/media/uploads/prh/yt/nwWAoUiXKwo.mp4 138116=/media/uploads/prh/yt/WgyOxR75oxc.mp4 138271=/media/uploads/prh/yt/4V274jCHBj8.mp4"
+          - "26805=/media/uploads/2026/02/115-duaa-daaa-khtm-alqra%D9%93n-510535.mp3 138415=/media/uploads/prh/yt/jSdv3HLuvyQ.mp4 138600=/media/uploads/prh/yt/MeGAzK8JBHU.mp4 138720=/media/uploads/prh/yt/kXKEQWxwW20.mp4 138211=/media/uploads/prh/yt/AvbwtcP_FTY.mp4 138110=/media/uploads/prh/yt/nb5AdHaRe84.mp4 138475=/media/uploads/prh/yt/yzo16oqya24.mp4 138690=/media/uploads/prh/yt/DwO1tviTBiU.mp4 138009=/media/uploads/prh/yt/sH6jmKcGIjU.mp4 138373=/media/uploads/prh/yt/PLMXMEO4DwQ.mp4"
+          - "26577=/media/uploads/2026/02/115-duaa-daaa-khtm-alqra%D9%93n-508483.mp3 27148=/media/uploads/2026/02/115-duaa-daaa-khtm-alqra%D9%93n-513613.mp3 138577=/media/uploads/prh/yt/V64FvZ4dAGk.mp4 138535=/media/uploads/prh/yt/_bRRwK14GZg.mp4 136233=/media/uploads/prh/yt/x5lvPd-cxgU.mp4 138247=/media/uploads/prh/yt/rautYp1Ro6I.mp4 138379=/media/uploads/prh/yt/uWRFY5QXyxU.mp4 147082=/media/uploads/prh/yt/Mb8qr6XgYmQ.mp4 138092=/media/uploads/prh/yt/9YiMVIPD7oM.mp4 138487=/media/uploads/prh/yt/-VKUPo2QAJM.mp4"
+          - "26120=/media/uploads/2026/02/115-duaa-daaa-khtm-alqra%D9%93n-504379.mp3 27262=/media/uploads/2026/02/115-duaa-daaa-khtm-alqra%D9%93n-514639.mp3 138589=/media/uploads/prh/yt/tu0T77GrTSs.mp4 138726=/media/uploads/prh/yt/cfg4LfBkfhA.mp4 138175=/media/uploads/prh/yt/bZQWcV9wEvA.mp4 138672=/media/uploads/prh/yt/kvhStR9kK6c.mp4 25093=/media/uploads/2026/02/115-duaa-aldaaa-495154.mp3 138081=/media/uploads/prh/yt/jxXKRDBPHfY.mp4 138361=/media/uploads/prh/yt/zt_p6_yGmio.mp4 138343=/media/uploads/prh/yt/PjhkU5wt3iQ.mp4"
+          - "26234=/media/uploads/2026/02/duaa-aldaaa-505405.mp3 25436=/media/uploads/2026/02/115-duaa-aldaaa-498232.mp3 136237=/media/uploads/prh/yt/Wjyy1peI2pU.mp4 138553=/media/uploads/prh/yt/nOg7N24DOWE.mp4 138738=/media/uploads/prh/yt/7xYsW5nv394.mp4 136234=/media/uploads/prh/yt/gZor0ya5zWM.mp4 138660=/media/uploads/prh/yt/smUg5E0xb2w.mp4 138325=/media/uploads/prh/yt/HhGTpGnJcJM.mp4 138612=/media/uploads/prh/yt/t-36WCRyI7Q.mp4 137991=/media/uploads/prh/yt/PPGUBfbgWSU.mp4"
+          - "26349=/media/uploads/2026/02/115-duaa-daaa-khtm-alqra%D9%93n-506431.mp3 138595=/media/uploads/prh/yt/5VHHhxc6UKo.mp4 24750=/media/uploads/2026/02/115-duaa-aldaaa-492076.mp3 138128=/media/uploads/prh/yt/0qeRPZdGr6E.mp4 138517=/media/uploads/prh/yt/yCFjiDIEk3Q.mp4 138648=/media/uploads/prh/yt/qDWwCbLR1e0.mp4 138397=/media/uploads/prh/yt/dVH_Nc_rv_Y.mp4 138045=/media/uploads/prh/yt/x8sVKtDyGt0.mp4 137997=/media/uploads/prh/yt/HySOp5svp6Y.mp4 138499=/media/uploads/prh/yt/J6Xzandm0Qs.mp4"
+          - "27034=/media/uploads/2026/02/115-duaa-daaa-khtm-alqra%D9%93n-512587.mp3 26920=/media/uploads/2026/02/115-duaa-daaa-khtm-alqra%D9%93n-511561.mp3 138606=/media/uploads/prh/yt/ohH1K443CDk.mp4 25207=/media/uploads/2026/02/115-duaa-aldaaa-496180.mp3 138409=/media/uploads/prh/yt/Zjf82Z-zsXU.mp4 138421=/media/uploads/prh/yt/o_O-eJzxwKY.mp4 138505=/media/uploads/prh/yt/qhgt8G9yq_o.mp4 136229=/media/uploads/prh/yt/Z62VTT60LKY.mp4 138063=/media/uploads/prh/yt/qELjCNXa99Q.mp4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q faster-whisper==1.2.1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: python scripts/khutbah/hear.py ${{ matrix.model }} out ${{ matrix.khutbahs }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'olderthird-${{ strategy.job-index }}', path: out }
