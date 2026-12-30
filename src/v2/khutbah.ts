@@ -15,7 +15,7 @@ export type Tongue = (typeof TONGUES)[number]
 export const tonguesOf = (all: Khutbahs, k: Khutbah) => TONGUES.filter((l) => `${k.id}-${l}` in all.sounds)
 /** Arabic, English, Urdu; or for a word of the Quran, only which one it is ("30:36:1"). */
 export type Word = [string, string, string, string?]
-export type Para = { w: Word[]; s: [number, string, string][]; t: number[] }
+export type Para = { w: Word[]; s: [number, string, string][]; t: (number | null)[] }
 /** `ai`: the Arabic too was written down by a model. `from`: whose Arabic it is, where it is not the Presidency's. */
 export type Text = { en: string; ai: boolean; from?: 'khutabaa'; p: Para[] }
 

@@ -61,11 +61,13 @@ describe('khutbah', () => {
     for (const k of texts) {
       const d = read(k.id) as Text
       let last = -1
+      expect(d.p.flatMap((p) => p.t).at(-1)).toBeTypeOf('number')
       for (const p of d.p) {
         expect(p.s[0][0]).toBe(0)
         if (!p.t.length) continue
         expect(p.t.length).toBe(p.w.length)
-        for (const x of p.t) (expect(x).toBeGreaterThan(last), (last = x))
+        // A word he does not say has no time, but the last one has: a tap on the others plays from the next one said.
+        for (const x of p.t) if (x !== null) (expect(x).toBeGreaterThan(last), (last = x))
         for (const w of p.w) expect(w[3] ? w[0] === '' && /^\d+:\d+:\d+$/.test(w[3]) : !!w[0]).toBe(true)
         for (const s of p.s) expect(s[1] && s[2]).toBeTruthy()
       }

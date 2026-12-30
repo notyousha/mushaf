@@ -40,8 +40,8 @@ describe('who the app can actually follow word by word', () => {
     expect(timedReciters()).toContain('burhaji-nabawi')
   })
 
-  it('claims nothing for a Taraweeh year or an unknown reciter', () => {
-    expect(hasTimings('haram-1447')).toBe(false)
+  it('claims nothing for a Taraweeh year not heard through, or an unknown reciter', () => {
+    expect(hasTimings('haram-1443')).toBe(false)
     expect(hasTimings('nobody')).toBe(false)
   })
 
