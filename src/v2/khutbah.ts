@@ -6,7 +6,8 @@ import { foldArabic } from '../catalog/search'
  */
 export const KHUTBAH_SITE = 'https://haramain.prh.gov.sa'
 export type Name = { n: string; e: string; p?: string }
-export type Khutbah = { id: string; title: string; en: string; date: string; place: 0 | 1; kind: number; who: number[]; about: number[]; sound: string; video: string; secs: number }
+/** `en`: its English title, only where its words are there to read. `far`: those words are on our server, not in the app. */
+export type Khutbah = { id: string; title: string; en: string; date: string; place: 0 | 1; kind: number; who: number[]; about: number[]; sound: string; video: string; secs: number; far?: true }
 /** `sounds`: the Presidency's interpreters, "146605-ur" to the second where the khutbah begins after the adhan (0: not known). */
 export type Khutbahs = { sheikhs: Name[]; topics: Name[]; items: Khutbah[]; sounds: Record<string, number> }
 /** The interpreters offered: the owner's two languages for now (29 Dec 2026). */
@@ -25,10 +26,10 @@ export const isDua = (k: Khutbah) => k.kind >= 4
 export const MOSQUES = ['Makkah', 'Madinah']
 
 const kept = new Map<string, Promise<unknown>>()
-function load<T>(name: string): Promise<T> {
+function load<T>(name: string, from = `${import.meta.env.BASE_URL}khutbah/`): Promise<T> {
   let p = kept.get(name) as Promise<T> | undefined
   if (!p) {
-    p = fetch(`${import.meta.env.BASE_URL}khutbah/${name}.json`).then((r) => {
+    p = fetch(`${from}${name}.json`).then((r) => {
       if (!r.ok) throw new Error(`khutbah ${name}: ${r.status}`)
       return r.json() as Promise<T>
     })
@@ -44,7 +45,8 @@ export const readList = (d: { sheikhs: Name[]; topics: Name[]; items: Row[]; sou
   topics: d.topics,
   items: d.items.map(([id, title, date, place, kind, who, about, sound, video, secs, en]) => ({ id, title, date, place, kind: kind === 4 && title.includes('ختم') ? 5 : kind, who, about, sound, video, secs, en: en ?? '' })),
 })
-type List = Parameters<typeof readList>[0]
+/** `texts`: khutbahs whose words were finished after the app was built, by their English titles. */
+type List = Parameters<typeof readList>[0] & { texts?: Record<string, string> }
 export const loadKhutbahs = () => load<List>('list').then(readList)
 
 /** The newest khutbahs, read from the Presidency's site minutes ago by our own server: those the app was not built with. */
@@ -64,9 +66,13 @@ export function withNewest(all: Khutbahs, feed: List): Khutbahs {
   const fresh = items
     .filter((k) => /^\d+$/.test(k.id) && !have.has(k.id) && /^\/media\//.test(k.sound || k.video))
     .map((k) => ({ ...k, who: k.who.map((i) => join(sheikhs, feed.sheikhs[i])), about: k.about.map((i) => join(topics, feed.topics[i])) }))
-  return { sheikhs, topics, items: fresh.length ? [...fresh, ...all.items] : all.items, sounds }
+  const texts = feed.texts ?? {}
+  // The app's own copy comes first: it was read again before it was packed.
+  const words = (k: Khutbah): Khutbah => (!k.en && Object.hasOwn(texts, k.id) && typeof texts[k.id] === 'string' && texts[k.id] ? { ...k, en: texts[k.id], far: true } : k)
+  const now = fresh.length ? [...fresh, ...all.items] : all.items
+  return { sheikhs, topics, items: Object.keys(texts).length ? now.map(words) : now, sounds }
 }
-export const loadText = (id: string) => load<Text>(id)
+export const loadText = (k: Khutbah) => load<Text>(k.id, k.far && `${SERVER}/text/`)
 
 const MONTHS: Record<string, string> = {
   محرم: 'Muharram', صفر: 'Safar', 'ربيع الأول': 'Rabi al-Awwal', 'ربيع الآخر': 'Rabi al-Thani', 'ربيع الثاني': 'Rabi al-Thani', 'جمادى الأولى': 'Jumada al-Ula',
