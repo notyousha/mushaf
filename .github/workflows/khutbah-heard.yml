@@ -20,7 +20,12 @@ jobs:
       matrix:
         model: [large-v3-turbo, small]
         khutbahs:
-          - "1881=/media/uploads/2026/09/%EF%B4%BFw%D9%8Ea%D9%8En%D9%8E%D9%91h%D9%8F-h%D9%8Fw%D9%8E-a%D9%8Edhk-w%D9%8Ea%D9%8Ebka%EF%B4%BE.mp4"
+          - "138066=/media/uploads/prh/yt/VynANNtHals.mp4 138245=/media/uploads/prh/yt/ROgu4qZgrY8.mp4 23586=/media/uploads/2026/02/440811ab-mn-fday%D9%94l-shhadh-a%D9%94n-la-a%D9%95lh-a%D9%95la-allh.mp3 22680=/media/uploads/2026/02/450110aa-hadthh-alhjrh-alnbwyh-almymwnh.mp3"
+          - "23837=/media/uploads/2026/02/440726ka-alyqyn-balywm-ala%D9%93khr.mp3 138239=/media/uploads/prh/yt/GJIHmdk4P3c.mp4 138156=/media/uploads/prh/yt/JI_P1Rftf4g.mp4 23454=/media/uploads/2026/02/440712th-aldhyn-a%D9%95dha-dhkr-allh-wjlt-qlwbhm.mp3"
+          - "138150=/media/uploads/prh/yt/JmZGocgA_0k.mp4 138227=/media/uploads/prh/yt/iAp7qjIrsXk.mp4 23452=/media/uploads/2026/02/440403th-a%D9%93dab-almjals-alaftradyh.mp3 23458=/media/uploads/2026/02/450124th-alqwamh-alzwjyh.mp3"
+          - "138168=/media/uploads/prh/yt/GDc3sr8IUBQ.mp4 138108=/media/uploads/prh/yt/0OEOQ3qUPSo.mp4 23587=/media/uploads/2026/02/441015ab-almkhdrat-a%D9%94m-alkhbay%D9%94th-walrjs.mp3 23453=/media/uploads/2026/02/440508th-mn-mqasd-qsh-a%D9%93dm-wa%D9%95blys.mp3"
+          - "138030=/media/uploads/prh/yt/_FdQ83Qhwvw.mp4 138592=/media/uploads/prh/yt/5I2qAijMsLA.mp4 23583=/media/uploads/2026/02/440304ab-br-alwaldyn.mp3 138138=/media/uploads/prh/yt/V_5MGrwCpqg.mp4"
+          - "138054=/media/uploads/prh/yt/0Iah1p8tqis.mp4 138048=/media/uploads/prh/yt/d72trHH_zf4.mp4 1816=/media/uploads/2025/10/440515KM-_%D9%85%D9%86-%D9%81%D8%B6%D8%A7%D8%A6%D9%84-%D8%A7%D9%84%D8%B0%D9%83%D8%B1-%D9%88%D8%A7%D9%84%D8%AA%D8%B3%D8%A8%D9%8A%D8%AD.mp3 138132=/media/uploads/prh/yt/22PkxlVtgJI.mp4"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
