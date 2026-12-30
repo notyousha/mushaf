@@ -16,16 +16,16 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 14
+      max-parallel: 6
       matrix:
-        model: [small]
+        model: [large-v3-turbo, small]
         khutbahs:
-          - "132236=/media/uploads/prh/yt/7N2bt2AGdK8.mp4 136488=/media/uploads/prh/yt/u77iBHdMQ70.mp4 132253=/media/uploads/prh/yt/SckeJph2FRU.mp4 132289=/media/uploads/prh/yt/hnkofmYr_hA.mp4"
-          - "132239=/media/uploads/prh/yt/c8R5djVd7vc.mp4 136485=/media/uploads/prh/yt/1XTGb15QhQw.mp4 132254=/media/uploads/prh/yt/ozuXrwJV1Wg.mp4 136476=/media/uploads/prh/yt/kfIsUTuOCck.mp4"
-          - "136491=/media/uploads/prh/yt/0hQKhtn1fQk.mp4 136484=/media/uploads/prh/yt/JF8I-Q6QknA.mp4 136480=/media/uploads/prh/yt/pU-yNMTjdN0.mp4 132292=/media/uploads/prh/yt/De6X7X6gshI.mp4"
-          - "136490=/media/uploads/prh/yt/lXqBHzFitn0.mp4 132248=/media/uploads/prh/yt/d785VRpaVDc.mp4 132256=/media/uploads/prh/yt/HN13nEPUJjI.mp4 137766=/media/uploads/prh/yt/CdY-zGfCex8.mp4"
-          - "132241=/media/uploads/prh/yt/kHPmK0Qh9AE.mp4 132250=/media/uploads/prh/yt/pXJjYXTqHA4.mp4 136479=/media/uploads/prh/yt/_jRYGMftiB8.mp4 136475=/media/uploads/prh/yt/Hn3ebmJgqjE.mp4"
-          - "132242=/media/uploads/prh/yt/bvDI3oKqvL4.mp4 136481=/media/uploads/prh/yt/7U5md83b9f4.mp4 132259=/media/uploads/prh/yt/GcKKLg3Qivw.mp4"
+          - "136212=/media/uploads/prh/yt/v67fDzKo1F4.mp4 136202=/media/uploads/prh/yt/Dy_bVjg8Bes.mp4 23467=/media/uploads/2026/02/460619th-a%D9%94hb-alnas-a%D9%95la-allh-a%D9%94nfahm.mp3 23171=/media/uploads/2026/02/460408bd-altwada.mp3 22685=/media/uploads/2026/02/460703aa-hb-allh-manah-wa%D9%93tharh-wntay%D9%94jh.mp3 1878=/media/uploads/2026/09/khtbh-aljmah-10-rjb-mn-alhrm-almky-lfdylh-alshykh-a.d.-abdallh-aljhny-1446h%D9%80.mp4 1867=/media/uploads/2026/09/khtbh-aljmah-mn-alhrm-almky-lfdylh-alshykh-d.-bndr-blylh-6-shwal-1446h%D9%80.mp4"
+          - "136226=/media/uploads/prh/yt/v-O5F5LODh8.mp4 1849=/media/uploads/2026/09/khtbh-aljmah-mn-alhrm-almky-lmaaly-alshykh-d.-salh-bn-hmyd-22-shaban-1446h%D9%80.mp4 24369=/media/uploads/2026/02/450820hu-shhr-rmdan-almbark.mp3 22964=/media/uploads/2026/02/461013km-althbat-hta-almmat.mp3 1869=/media/uploads/2026/09/khtbh-aljmah-26-sfr-1446h%D9%80-mn-alhrm-almky-lfdylh-alshykh-d.-mahr-almayqly-hfzh-allh.mp4 1879=/media/uploads/2026/09/khtbh-aljmah-%D9%A7-%D9%A9-%D9%A1%D9%A4%D9%A4%D9%A6h%D9%80-mn-mnbr-almsjd-alhramlfdylh-alshykh-a.-d.-abdallh-aljhny-hfzh-allh.mp4"
+          - "132430=/media/uploads/prh/yt/uuNCy7k7cUA.mp4 1883=/media/uploads/2026/09/asm-allh-alhlym.mp4 1873=/media/uploads/2026/09/khtbh-aljmah-mn-alhrm-almky-lfdylh-alshykh-d.-mahr-almayqly-13-shwal-1446h%D9%80.mp4 1857=/media/uploads/2026/09/khtbh-aljmah-20-mhrm-1446h%D9%80-mn-alhrm-almky-lmaaly-alshykh-a.d.-abdalrhmn-alsdys-hfzh-allh.mp4 1865=/media/uploads/2026/09/khtbh-aljmah-27-jmada-alawla-1446h%D9%80-mn-alhrm-almky-lfdylh-alshykh-d.-bndr-blylh-hfzh-allh.mp4 23470=/media/uploads/2026/02/460921th-hal-almw%D9%94mn-fy-astqbal-alashr-ala%D9%94wakhr.mp3 136203=/media/uploads/prh/yt/JGSH6s6bDEg.mp4"
+          - "1860=/media/uploads/2026/09/khtbh-aljmah-17-rjb-mn-alhrm-almky-lmaaly-alshykh-a.d.-abdalrhmn-alsdys-1446h%D9%80.mp4 1854=/media/uploads/2026/09/khtbh-aljmah-mn-alhrm-almky-lfdylh-alshykh-d.-asamh-khyat-29-shaban-1446h%D9%80.mp4 132426=/media/uploads/prh/yt/YxVwm8qa7rI.mp4 136216=/media/uploads/prh/yt/OIKGD3uHhME.mp4 1866=/media/uploads/2026/09/khtbh-aljmah-24-rjb-mn-alhrm-almky-lfdylh-alshykh-d.-bndr-blylh-1446h%D9%80.mp4 23466=/media/uploads/2026/02/460520th-hsn-alzn-ballh-taala.mp3"
+          - "136207=/media/uploads/prh/yt/DqfK_y0K31U.mp4 136199=/media/uploads/prh/yt/INIdqzeY6jI.mp4 23847=/media/uploads/2026/02/460801ka-allh-whdh-almsthq-llabadh.mp3 1852=/media/uploads/2026/09/khtbh-aljmah-6-jmada-alawla-1446h%D9%80-mn-alhrm-almky-lfdylh-alshykh-d.-asamh-khyat-hfzh-allh.mp4 1885=/media/uploads/2026/09/altbyan-fy-fdayl-alashr-alawakhr-mn-rmdan.mp4 1846=/media/uploads/2026/09/khtbh-aljmah-3-rbya-alawl-1446h%D9%80-mn-alhrm-almky-lmaaly-alshykh-d.-salh-bn-hmyd-hfzh-allh.mp4 22949=/media/uploads/2026/02/460710al-mn-a%D9%94hkam-shhr-rjb.mp3"
+          - "136217=/media/uploads/prh/yt/h7mhCYCffJg.mp4 136221=/media/uploads/prh/yt/o_avk8w5LgQ.mp4 23597=/media/uploads/2026/02/460612ab-mn-a%D9%94sbab-a%D9%95nshrah-alsdr.mp3 22686=/media/uploads/2026/02/460907aa-fday%D9%94l-rmdan.mp3 1853=/media/uploads/2026/09/khtbh-aljmah-3-rjb-mn-alhrm-almky-lfdylh-alshykh-d.-asamh-khyat-1446h%D9%80.mp4 1850=/media/uploads/2026/09/khtbh-aljmah-13-mhrm-1446h%D9%80-mn-alhrm-almky-lfdylh-alshykh-d.-asamh-khyat-hfzh-allh.mp4 1881=/media/uploads/2026/09/%EF%B4%BFw%D9%8Ea%D9%8En%D9%8E%D9%91h%D9%8F-h%D9%8Fw%D9%8E-a%D9%8Edhk-w%D9%8Ea%D9%8Ebka%EF%B4%BE.mp4"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

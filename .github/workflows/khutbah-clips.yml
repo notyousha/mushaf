@@ -1,0 +1,30 @@
+name: Khutbah clips
+
+# Unclear places in the hearings, heard again by the strongest model (scripts/khutbah/clip.py). Nothing is committed.
+on:
+  push:
+    branches: [times]
+    paths: [.github/workflows/khutbah-clips.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  clips:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        places:
+          - "138229@278-290=/media/uploads/prh/yt/3FAQnwLSXQs.mp4 138229@330-341=/media/uploads/prh/yt/3FAQnwLSXQs.mp4 138229@382-392=/media/uploads/prh/yt/3FAQnwLSXQs.mp4 138229@418-428=/media/uploads/prh/yt/3FAQnwLSXQs.mp4 138021@0-14=/media/uploads/prh/yt/qXMpN4uwBd4.mp4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q faster-whisper==1.2.1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: python scripts/khutbah/clip.py out ${{ matrix.places }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'clips-${{ strategy.job-index }}', path: out }
