@@ -253,7 +253,7 @@ for (const scheme of ['dark', 'light'])
 await check('pictures of Home and the Haramain, both cities', async () => {
   for (const scheme of ['dark', 'light']) {
     const p = await (await browser.newContext({ storageState: settled, viewport: { width: 390, height: 763 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: scheme, serviceWorkers: 'block' })).newPage()
-    for (const [name, hash] of [['home', '#/2'], ['haramain', '#/2/haramain']]) {
+    for (const [name, hash] of [['home', '#/2'], ['haramain', '#/2/haramain/imams']]) {
       await p.goto(`http://localhost:4175${BASE}${hash}`)
       await wait(5000)
       await p.screenshot({ path: `look/theme-${name}-mk-${scheme}.png` })
