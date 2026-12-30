@@ -1,0 +1,43 @@
+name: Witr heard by the strongest model
+
+# A third hearing of the duas, so that no word rests on a guess. Nothing is committed: it comes back as artifacts.
+on:
+  push:
+    branches: [times]
+    paths: [.github/workflows/khutbah-third.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  hear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        model: [large-v3]
+        khutbahs:
+          - "134756=/media/uploads/prh/yt/W8sykIoYDFA.mp4 132381=/media/uploads/prh/yt/EHvLsIiyElY.mp4 132378=/media/uploads/prh/yt/suZ6zpQmfEY.mp4 132397=/media/uploads/prh/yt/DBXna10LFP8.mp4 132352=/media/uploads/prh/yt/YI3TeiZnqIk.mp4 138511=/media/uploads/prh/yt/BQOYNGtbZoI.mp4 2002=/media/uploads/2026/09/daaa-fdylh-alshykh-d.%E2%81%A7-mahr-almayqly-mn-slah-altrawyh-%E2%81%A7b%D9%80-almsjd-alhram%E2%81%A9-lylh-2-rmdan-1446h%D9%80.mp4 132373=/media/uploads/prh/yt/oOZ2L1UYR20.mp4 138069=/media/uploads/prh/yt/iKVNQGIffmY.mp4"
+          - "132317=/media/uploads/prh/yt/s6_1p8WJ_9g.mp4 132380=/media/uploads/prh/yt/22_N2sl51-4.mp4 132344=/media/uploads/prh/yt/-4kmQjZsCHc.mp4 132368=/media/uploads/prh/yt/vsQCcsgHq0M.mp4 134765=/media/uploads/prh/yt/WUZv4rYFkGA.mp4 1999=/media/uploads/2026/09/daaa-fdylh-alshykh-d.%E2%81%A7-mahr-almayqly-mn-slah-altrawyh-%E2%81%A7b%D9%80-almsjd-alhram%E2%81%A9-lylh-14-rmdan-1446h%D9%80.mp4 132398=/media/uploads/prh/yt/zWzAJp06E58.mp4 132382=/media/uploads/prh/yt/ZcE5lYRSFuw.mp4 132385=/media/uploads/prh/yt/w6CzQ66_Vcw.mp4 132383=/media/uploads/prh/yt/4VCrfD6Pzfw.mp4"
+          - "132318=/media/uploads/prh/yt/ciYS-ogG8bE.mp4 132391=/media/uploads/prh/yt/EJx0Bggm17Y.mp4 132402=/media/uploads/prh/yt/0hQ5y3xIv4k.mp4 132340=/media/uploads/prh/yt/A1RT8mO_2dM.mp4 138003=/media/uploads/prh/yt/WSRSmlSdMEQ.mp4 1998=/media/uploads/2026/09/daaa-fdylh-alshykh-a.d.%E2%81%A7-yasr-aldwsry-mn-slah-altrawyh-%E2%81%A7b%D9%80-almsjd-alhram%E2%81%A9-lylh-5-rmdan-1446h%D9%80.mp4 2001=/media/uploads/2026/09/daaa-fdylh-alshykh-d.%E2%81%A7-bndr-blylh-mn-slah-altrawyh-%E2%81%A7b%D9%80-almsjd-alhram%E2%81%A9-lylh-3-rmdan-1446h%D9%80.mp4 132369=/media/uploads/prh/yt/eODh2FjH9fY.mp4 138463=/media/uploads/prh/yt/wNfc08lxerc.mp4 138295=/media/uploads/prh/yt/0wq0vtZQYcc.mp4"
+          - "1995=/media/uploads/2026/09/daaa-maaly-alshykh-a.d.abdalrhmn-alsdys-mn-slah-althjd-%E2%81%A7b%D9%80-almsjd-alhram%E2%81%A9-lylh-27-rmdan-1446h%D9%80.mp4 132345=/media/uploads/prh/yt/ELhy__ofFUs.mp4 132370=/media/uploads/prh/yt/KFuUhpjSm_k.mp4 138229=/media/uploads/prh/yt/3FAQnwLSXQs.mp4 132393=/media/uploads/prh/yt/oW9e5M85eh8.mp4 132355=/media/uploads/prh/yt/XrHCPBOm8Rg.mp4 134759=/media/uploads/prh/yt/2PYcnG2cIxM.mp4 132359=/media/uploads/prh/yt/uBkOh2sSLbo.mp4 132356=/media/uploads/prh/yt/Q5MDDBaDFLo.mp4 138021=/media/uploads/prh/yt/qXMpN4uwBd4.mp4"
+          - "134758=/media/uploads/prh/yt/fQI_jJj8D_U.mp4 132343=/media/uploads/prh/yt/G5PQWwoGr70.mp4 132351=/media/uploads/prh/yt/IF4BuGaxMDA.mp4 132390=/media/uploads/prh/yt/uGWaglUhwTg.mp4 132363=/media/uploads/prh/yt/S053JJpzSKo.mp4 132367=/media/uploads/prh/yt/4G8uV8wsEsQ.mp4 132375=/media/uploads/prh/yt/CmTFhnYvMNU.mp4 134763=/media/uploads/prh/yt/TnTT_3UKATg.mp4 132400=/media/uploads/prh/yt/Ynt2fZKdDm4.mp4 132379=/media/uploads/prh/yt/EPeoOlpnKA8.mp4 138039=/media/uploads/prh/yt/4n75c-3QFMA.mp4"
+          - "132342=/media/uploads/prh/yt/RNJvS4ePOOQ.mp4 134762=/media/uploads/prh/yt/6bp2T2t5Klc.mp4 132341=/media/uploads/prh/yt/RwQvpnwucYM.mp4 132389=/media/uploads/prh/yt/5wkoEHbdUDM.mp4 138087=/media/uploads/prh/yt/xWem-yuCrto.mp4 132364=/media/uploads/prh/yt/GuoxY8O6XkY.mp4 132384=/media/uploads/prh/yt/IzAW40L45vs.mp4 132365=/media/uploads/prh/yt/U7BHkmatui0.mp4 138636=/media/uploads/prh/yt/_ZilSwFqvv4.mp4 132403=/media/uploads/prh/yt/PvqiKPuR3L4.mp4 132361=/media/uploads/prh/yt/UKgDA-8UiFM.mp4"
+          - "134760=/media/uploads/prh/yt/9fYoroBKQ78.mp4 132348=/media/uploads/prh/yt/Oe7dCidyQLY.mp4 2003=/media/uploads/2026/09/daaa-fdylh-alshykh-d.%E2%81%A7-bndr-blylh-mn-slah-althjd-%E2%81%A7b%D9%80-almsjd-alhram%E2%81%A9-lylh-26-rmdan-1446h%D9%80.mp4 138367=/media/uploads/prh/yt/7fy6IEATiNo.mp4 134772=/media/uploads/prh/yt/qz91zo7IQ2c.mp4 134767=/media/uploads/prh/yt/OUU9sRITPbE.mp4 138666=/media/uploads/prh/yt/OoJ3MvEj-PQ.mp4 132387=/media/uploads/prh/yt/k8zm5eBUPQg.mp4 132366=/media/uploads/prh/yt/AP8q4Ry5-6c.mp4 138349=/media/uploads/prh/yt/qXhxVwvW8YI.mp4 138684=/media/uploads/prh/yt/GnysguKKGTI.mp4"
+          - "132337=/media/uploads/prh/yt/3bxCw8JIa5I.mp4 132392=/media/uploads/prh/yt/nGrNpNHDyQA.mp4 132372=/media/uploads/prh/yt/brxSRegME5M.mp4 134768=/media/uploads/prh/yt/hqale88kmdg.mp4 132360=/media/uploads/prh/yt/RUtKBmncLX0.mp4 1997=/media/uploads/2026/09/daaa-maaly-alshykh-a.d.%E2%81%A7-abdalrhmn-alsdys-mn-slah-altrawyh-%E2%81%A7b%D9%80-almsjd-alhram%E2%81%A9-lylh-19-rmdan-1446h%D9%80.mp4 134769=/media/uploads/prh/yt/EG-kwebRDgY.mp4 2004=/media/uploads/2026/09/daaa-fdylh-alshykh-a.d.%E2%81%A7-yasr-aldwsry-mn-slah-altrawyh-%E2%81%A7b%D9%80-almsjd-alhram%E2%81%A9-lylh-17-rmdan-1446h%D9%80.mp4 132401=/media/uploads/prh/yt/vWbMB9GNaww.mp4 134773=/media/uploads/prh/yt/Crz6ijLed-o.mp4 132358=/media/uploads/prh/yt/0lvrrGDtl9s.mp4"
+          - "132353=/media/uploads/prh/yt/dmS2cl2_RtY.mp4 132349=/media/uploads/prh/yt/y-5NAertlzY.mp4 138265=/media/uploads/prh/yt/2oyQpnFi3K4.mp4 2000=/media/uploads/2026/09/daaa-maaly-alshykh-a.d.%E2%81%A7-abdalrhmn-alsdys-mn-slah-altrawyh-%E2%81%A7b%D9%80-almsjd-alhram%E2%81%A9-lylh-7-rmdan-1446h%D9%80.mp4 134774=/media/uploads/prh/yt/OUUxhSvsj2c.mp4 132350=/media/uploads/prh/yt/yzXsGxOq6yo.mp4 134770=/media/uploads/prh/yt/2fZ8fgXsOFY.mp4 138529=/media/uploads/prh/yt/fb1HboJjjps.mp4 132362=/media/uploads/prh/yt/zPrBok62iUw.mp4 138313=/media/uploads/prh/yt/7pMPr2QPzBI.mp4 138493=/media/uploads/prh/yt/Jk1Fo56YtkI.mp4 138331=/media/uploads/prh/yt/GYT-rhGyP7I.mp4"
+          - "132346=/media/uploads/prh/yt/keZCAZT-hOM.mp4 2006=/media/uploads/2026/09/daaa-fdylh-alshykh-d.-alwlyd-alshmsan-mn-slah-althjd-%E2%81%A7b%D9%80-almsjd-alhram%E2%81%A9-lylh-23-rmdan-1446h%D9%80.mp4 134775=/media/uploads/prh/yt/T_zFm9wwxSA.mp4 138481=/media/uploads/prh/yt/3_dq6fKp944.mp4 138445=/media/uploads/prh/yt/DiD8BioyBKI.mp4 134757=/media/uploads/prh/yt/s_RhN9X301w.mp4 138163=/media/uploads/prh/yt/EqpLvYW9H7A.mp4 132386=/media/uploads/prh/yt/XZIb_4nlrFo.mp4 134761=/media/uploads/prh/yt/thJ4SI82Mfk.mp4 138618=/media/uploads/prh/yt/kMHNfZrUhRs.mp4 132357=/media/uploads/prh/yt/zJC_STptxQs.mp4 132395=/media/uploads/prh/yt/WfgVw-ZtBvU.mp4"
+          - "132347=/media/uploads/prh/yt/poDyVqdn6Vk.mp4 132339=/media/uploads/prh/yt/DCSBJdBBvnM.mp4 1996=/media/uploads/2026/09/daaa-maaly-alshykh-a.d.abdalrhmn-alsdys-mn-slah-althjd-%E2%81%A7b%D9%80-almsjd-alhram%E2%81%A9-lylh-21-rmdan-1446h%D9%80.mp4 138714=/media/uploads/prh/yt/j9blC4PFzhs.mp4 138702=/media/uploads/prh/yt/Sxzcyy0-7_8.mp4 132404=/media/uploads/prh/yt/P3Hk82zPHQg.mp4 134766=/media/uploads/prh/yt/x8Ht9gdf2Zw.mp4 132388=/media/uploads/prh/yt/EjAbhZB9FJc.mp4 138199=/media/uploads/prh/yt/K8OmpjA-hDQ.mp4 138654=/media/uploads/prh/yt/LIQHOlVcSjE.mp4 132377=/media/uploads/prh/yt/ykVm2i4fOFE.mp4"
+          - "132354=/media/uploads/prh/yt/p_zaTVw51hw.mp4 134764=/media/uploads/prh/yt/2BxzurY4d4A.mp4 138541=/media/uploads/prh/yt/vgNvuGeKkoc.mp4 132371=/media/uploads/prh/yt/yX6vHGuSuQQ.mp4 132394=/media/uploads/prh/yt/CVhtTWOGhqU.mp4 132399=/media/uploads/prh/yt/Arinh-p9qQE.mp4 2005=/media/uploads/2026/09/daaa-fdylh-alshykh-bdr-altrky-mn-slah-altrawyh-%E2%81%A7b%D9%80-almsjd-alhram%E2%81%A9-lylh-12-rmdan-1446h%D9%80.mp4 132376=/media/uploads/prh/yt/1uLiggD_2X4.mp4 138051=/media/uploads/prh/yt/RYgAEQwUKnI.mp4 134771=/media/uploads/prh/yt/3_6HZtUmecM.mp4 132396=/media/uploads/prh/yt/K1FKHiX8L4I.mp4 132338=/media/uploads/prh/yt/YjB7OVRt4AY.mp4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q faster-whisper==1.2.1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: python scripts/khutbah/hear.py ${{ matrix.model }} out ${{ matrix.khutbahs }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'third-${{ strategy.job-index }}', path: out }
