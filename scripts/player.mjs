@@ -77,6 +77,7 @@ const run = [
     say(found > at && (await ayah()) === found && (await page.locator('.pl-body h1').textContent()) === 'Al-Mulk', 'held and drawn round it finds an ayah, and plays from it:', found, await ayah())
     await page.mouse.click(x, y)
     await wait(900)
+    await page.locator('.pl-play').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
     say(await page.locator('.pl-play').isHidden(), 'a tap in the middle leaves the picture and the words')
     await shot('full')
     await page.mouse.click(30, 830)

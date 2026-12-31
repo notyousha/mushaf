@@ -4,7 +4,7 @@ import { mix } from './spring'
 /**
  * "Above" (the owner's pick, 30 December 2026): the two mosques drawn from straight above. The rows round the Kaaba
  * become the ribs and hems of the Madinah umbrellas, the Kaaba itself the Green Dome, under the real sun, answering
- * the reciter. North is up. Lengths are in pixels of a 402 px wide phone, from the middle.
+ * the reciter. One camera, straight above, for everything; what is tall leans with the phone. North is up. Lengths are in pixels of a 402 px wide phone, from the middle.
  *
  * The hour changes the light, never the theme: the ground stays light in Light and dark in Dark at every hour.
  */
@@ -69,10 +69,20 @@ const DARK = {
   blue: [[54, 78, 138], [62, 52, 120], [66, 94, 152]],
   shade: [[4, 5, 9], [24, 14, 40], [2, 3, 6]],
   marble: [[150, 143, 130], [206, 176, 172], [204, 196, 182]],
-  roof: [[70, 70, 84], [220, 186, 186], [206, 204, 200]],
-  pearl: [[126, 126, 140], [255, 222, 204], [246, 244, 238]],
-  low: [[48, 50, 66], [128, 98, 134], [130, 129, 134]],
+  low: [[44, 46, 62], [122, 94, 132], [118, 117, 124]],
   rib: [[150, 128, 92], [240, 190, 140], [150, 118, 68]],
+  white: [[64, 66, 80], [214, 184, 190], [198, 195, 190]],
+  sand: [[92, 74, 62], [214, 150, 120], [186, 156, 124]],
+  stone: [[72, 70, 78], [206, 170, 176], [204, 199, 189]],
+  brick: [[112, 72, 58], [196, 116, 98], [156, 90, 68]],
+  pave: [[58, 62, 80], [96, 82, 112], [70, 76, 92]],
+  cream: [[104, 96, 90], [232, 186, 164], [226, 216, 198]],
+  shady: [[50, 46, 58], [122, 82, 116], [118, 106, 98]],
+  band: [[84, 66, 60], [176, 112, 96], [176, 140, 108]],
+  leaf: [[22, 78, 58], [40, 100, 78], [32, 114, 82]],
+  leafDim: [[8, 34, 28], [30, 52, 62], [10, 52, 40]],
+  dome: [[34, 104, 76], [62, 128, 92], [52, 146, 104]],
+  domeDim: [[6, 28, 22], [16, 44, 44], [8, 44, 32]],
 } satisfies Record<string, Tone>
 type Colours = Record<keyof typeof DARK, RGB>
 const LIGHT: Record<keyof typeof DARK, Tone> = {
@@ -86,10 +96,20 @@ const LIGHT: Record<keyof typeof DARK, Tone> = {
   blue: [[72, 92, 150], [92, 78, 150], [70, 100, 158]],
   shade: [[60, 62, 90], [96, 52, 70], [70, 46, 34]],
   marble: [[196, 196, 202], [222, 196, 186], [214, 205, 190]],
-  roof: [[240, 241, 247], [255, 241, 235], [255, 255, 253]],
-  pearl: [[246, 246, 251], [255, 236, 224], [255, 254, 250]],
-  low: [[170, 175, 196], [198, 160, 170], [196, 190, 180]],
+  low: [[170, 175, 196], [198, 160, 170], [198, 193, 184]],
   rib: [[160, 134, 92], [186, 134, 98], [182, 152, 98]],
+  white: [[244, 245, 250], [255, 243, 237], [255, 254, 250]],
+  sand: [[222, 206, 194], [242, 200, 172], [232, 200, 164]],
+  stone: [[230, 229, 233], [250, 230, 220], [247, 242, 232]],
+  brick: [[178, 120, 104], [204, 124, 98], [186, 104, 78]],
+  pave: [[138, 144, 168], [168, 144, 156], [150, 156, 162]],
+  cream: [[238, 231, 222], [252, 230, 210], [250, 241, 222]],
+  shady: [[156, 148, 160], [184, 146, 148], [176, 160, 146]],
+  band: [[196, 166, 142], [210, 152, 122], [206, 168, 132]],
+  leaf: [[40, 114, 86], [46, 118, 86], [34, 124, 88]],
+  leafDim: [[14, 62, 52], [26, 64, 58], [10, 62, 46]],
+  dome: [[52, 138, 102], [64, 146, 104], [58, 158, 112]],
+  domeDim: [[12, 52, 44], [18, 54, 48], [8, 50, 36]],
 }
 
 /** The light of the hour in the reader's own theme. `el` is the sun's height in degrees. */
@@ -103,22 +123,39 @@ export function lightAt(el: number, light: boolean) {
 
 // ——— What stands there ———
 
-const GRID = 88
 const HALF = 37
 /** How far a folded umbrella still stands open. */
 const SHUT = 0.24
-type Umbrella = { x: number; y: number; d: number; n: number; open: number; speed: number; on: number; voice: number; size: number; full: number }
-type End = { x: number; y: number; a: number; l: number; u: Umbrella }
+/** How high an umbrella's cloth stands. */
+const LIFT = 1.5
+/** What a stroke belongs to in Madinah: an umbrella, or something that lies still. */
+type Part = { x: number; y: number; full: number; open: number; still?: boolean }
+type Umbrella = Part & { d: number; n: number; court: boolean; speed: number; on: number; voice: number; size: number }
+type End = { x: number; y: number; a: number; l: number; u: Part; z?: number }
 type Seat = { r: number; a: number; i: number }
+type XY = [number, number]
+
+// Madinah as it lies, north up, from the owner's photographs: the old hall with its small domes, the Green Dome in its
+// south-east corner, the silver dome west of it; behind it a white roof with two courts of umbrellas; on either side the
+// wings with their large domes, then more umbrellas; in front the arcade, two minarets and the paved plaza with its
+// lamps. Drawn closer together than life, so that it can all be seen.
+const [WEST, HALL, EAST, SOUTH] = [-190, -72, 70, 58]
+const NORTH = -290
+const COURTS = [-121, -226]
+const SILVER = { x: -93, y: 21, r: 19 }
+const LAMPS: XY[] = [[-102, 122], [-18, 122], [66, 122], [-186, 122]]
+const MINARETS: [number, number, boolean][] = [[EAST + 5, SOUTH + 5, false], [WEST - 5, SOUTH + 5, true]]
+const BRICKS: XY[] = [[-27, 0], [-18, -9], [-9, -18], [0, -9], [9, 0], [18, 9], [27, 18], [-18, 9], [-9, 18], [0, 9], [18, -9], [27, -18]]
 
 const EMBER: RGB = [224, 138, 90]
-const GREEN: [RGB, RGB] = [[20, 78, 56], [30, 104, 74]]
+const SNOW: RGB = [255, 255, 255]
+const GLOW: RGB = [255, 208, 132]
 
 /** The convex outline of some points. */
-function hull(points: [number, number][]) {
+function hull(points: XY[]) {
   const P = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1])
-  const half = (Q: [number, number][]) => {
-    const h: [number, number][] = []
+  const half = (Q: XY[]) => {
+    const h: XY[] = []
     for (const q of Q) {
       while (h.length > 1) {
         const [a, b] = [h[h.length - 2], h[h.length - 1]]
@@ -133,7 +170,7 @@ function hull(points: [number, number][]) {
   return [...half(P), ...half([...P].reverse())]
 }
 
-const rim = (k: number, o: number): [number, number] => {
+const rim = (k: number, o: number): XY => {
   const L = (k % 2 ? HALF * 1.27 : HALF) * o
   return [cos((k * PI) / 4) * L, sin((k * PI) / 4) * L]
 }
@@ -214,27 +251,54 @@ export type Moment = {
   hear: (ago: number, band: number) => number
   /** The middle of the drawing and its scale, where they are not Home's. */
   mid?: { x: number; y: number; k: number }
+  /** The opening: the logo's outline drawn so far (`trace`), and how far its strokes have gone to their places (`e`), 0 to 1. */
+  intro?: { lines: readonly (readonly number[])[]; trace: number; e: number } | null
 }
 
 /** How wide the drawing is against its 402 px: no larger than this on a wide page. */
 export const scaleOf = (w: number) => min(1.1, w / 402)
 
+/** How wide a dome is at `t` of its height; `tall` 0 is a round one, 1 a pointed one. */
+const domeAt = (t: number, tall: number) => (1 - t ** mix(2, 2.15, tall)) ** mix(0.5, 0.62, tall)
+/** How much that part of it faces outwards, and upwards. */
+const facing = (t: number, R: number, H: number, tall: number): XY => {
+  const [a, b] = [max(0, t - 0.01), min(0.999, t + 0.01)]
+  const dr = (domeAt(b, tall) - domeAt(a, tall)) * R
+  const dw = (b - a) * H * 9.7
+  const l = hypot(dr, dw)
+  return [dw / l, -dr / l]
+}
+
 /** Draws on `cv`; each call gives back the colours of the page behind it. */
 export function above(cv: HTMLCanvasElement) {
   // Chromium's `willReadFrequently` draws on the processor: 1,500 short strokes a frame are light work there and very heavy for a weak
   // graphics chip (1 frame a second against 61, measured 31 December 2026). WebKit is left to its own way.
-  const g = cv.getContext('2d', { willReadFrequently: !/Apple/.test(navigator.vendor) })!
+  // The pictures kept are made the same way, or each would be fetched back from the graphics chip to be drawn.
+  const brush = (c: HTMLCanvasElement) => c.getContext('2d', { willReadFrequently: !/Apple/.test(navigator.vendor) })!
+  const main = brush(cv)
+  /** What is drawn on now: the canvas, or a picture being made to keep. */
+  let g = main
 
   const roofs: Umbrella[] = []
-  for (let j = -2; j <= 2; j++)
-    for (let i = -2; i <= 2; i++)
-      if (i || j) roofs.push({ x: i * GRID + Math.sign(i) * 18, y: j * GRID + Math.sign(j) * 18, d: hypot(i, j), n: ((i * 7 + j * 13 + 40) % 10) / 10, open: SHUT, speed: 0, on: 0, voice: 0, size: 0, full: 1 })
-  const domes: { x: number; y: number; r: number }[] = []
-  for (let k = 0; k < 4; k++)
-    for (const [x, y, r] of [[50.5, 50.5, 11.5], [56, 18, 8.2], [56, -18, 8.2]]) {
-      const [c, s] = [round(cos((k * PI) / 2)), round(sin((k * PI) / 2))]
-      domes.push({ x: c * x - s * y, y: s * x + c * y, r })
+  const wings: Part[] = []
+  const floors: Part[] = []
+  const roof = (x: number, y: number, court: boolean) => roofs.push({ x, y, court, d: hypot(x, y) / 88, n: (abs(x * 7 + y * 13) % 10) / 10, open: SHUT, speed: 0, on: 0, voice: 0, size: 0, full: 1 })
+  const lies = (x: number, y: number): Part => ({ x, y, full: 1, open: 1, still: true })
+  for (const y of COURTS) for (const x of [-144, -60, 24]) roof(x, y, true)
+  for (const x of [-238, 118, 202]) {
+    for (const y of [-57, 27, 111]) roof(x, y, false)
+    for (const y of [-141, -226]) wings.push(lies(x, y))
+  }
+  for (const x of [-144, -60, 24]) floors.push(lies(x, 126))
+  const domes: { x: number; y: number; r: number; big: boolean; d: number }[] = []
+  for (let j = 0; j < 7; j++)
+    for (let i = 0; i < 14; i++) {
+      const [x, y, big] = [-180 + i * 18.4, -61 + j * 18.2, (i + j) % 2 === 0]
+      const d = hypot(x, y)
+      if (d <= (big ? 64 : 60) || hypot(x - SILVER.x, y - SILVER.y) <= (big ? 30 : 27) || (y > 30 && (x > 52 || x < -170))) continue
+      domes.push({ x, y, r: big ? 7.9 : 4.9, big, d })
     }
+
   const ends: End[] = []
   for (const u of roofs) {
     const add = (x: number, y: number, a: number, l: number) => ends.push({ x: u.x + x, y: u.y + y, a, l, u })
@@ -253,6 +317,31 @@ export function above(cv: HTMLCanvasElement) {
         add(c * HALF - s * q, s * HALF + c * q, (k * PI) / 2 + PI / 2, (2 * HALF - 14) / 6 + 0.6)
       }
   }
+  // The wings' domes: sixteen ribs and a hem.
+  for (const u of wings)
+    for (let i = 0; i < 16; i++) {
+      const a = (i * PI) / 8
+      for (const q of [11, 17, 23]) ends.push({ x: u.x + cos(a) * q, y: u.y + sin(a) * q, a, l: 4.6, u, z: 1.2 * Math.sqrt(1 - (q / 30) ** 2) })
+      const b = a + PI / 16
+      ends.push({ x: u.x + cos(b) * 29, y: u.y + sin(b) * 29, a: b + PI / 2, l: 9.5, u })
+    }
+  // The plaza's paving: a frame, and in it the interlaced lozenges of the marble.
+  for (const u of floors) {
+    const line = (x0: number, y0: number, x1: number, y1: number, n: number) => {
+      const l = hypot(x1 - x0, y1 - y0) / n
+      for (let i = 0; i < n; i++) ends.push({ x: u.x + mix(x0, x1, (i + 0.5) / n), y: u.y + mix(y0, y1, (i + 0.5) / n), a: atan2(y1 - y0, x1 - x0), l: l * 0.78, u })
+    }
+    line(-36, -31, 36, -31, 8)
+    line(36, -31, 36, 31, 8)
+    line(36, 31, -36, 31, 8)
+    line(-36, 31, -36, -31, 8)
+    for (const z of [18, -18]) {
+      line(-27, 0, -9, -z, 4)
+      line(-9, -z, 9, 0, 4)
+      line(-9, z, 9, 0, 4)
+      line(9, 0, 27, z, 4)
+    }
+  }
   const seats: Seat[] = []
   for (let i = 0; seats.length < ends.length; i++) {
     const r = 86 + i * 14.5
@@ -264,14 +353,44 @@ export function above(cv: HTMLCanvasElement) {
     const L = [...list].sort((a, b) => far(a) - far(b))
     return Array.from({ length: 12 }, (_, k) => L.slice(floor((L.length * k) / 12), floor((L.length * (k + 1)) / 12)).sort((a, b) => turn(a) - turn(b))).flat()
   }
+  const bearing = (e: { x: number; y: number }) => (atan2(e.y, e.x) + TAU) % TAU
   const last = seats[seats.length - 1]
   const RINGS = last.i + 1
   const FAR = last.r
   const from = sorted(seats, (s) => s.r, (s) => s.a)
-  const into = sorted(ends, (e) => hypot(e.x, e.y), (e) => (atan2(e.y, e.x) + TAU) % TAU)
+  const into = sorted(ends, (e) => hypot(e.x, e.y), bearing)
   const spin = new Float64Array(RINGS)
 
-  const poly = (P: [number, number][]) => {
+  /** The logo's own outline in as many strokes as the scene has; each knows how far down the logo it lies (`u`). */
+  type Traced = { x: number; y: number; a: number; u: number }
+  let contour: Traced[] | null = null
+  const traced = (lines: readonly (readonly number[])[]) => {
+    const step = (l: readonly number[], i: number) => hypot(l[i] - l[i - 2], l[i + 1] - l[i - 1])
+    const long = lines.map((l) => {
+      let q = 0
+      for (let i = 2; i < l.length; i += 2) q += step(l, i)
+      return q
+    })
+    const all = long.reduce((a, b) => a + b, 0)
+    const out: Traced[] = []
+    lines.forEach((l, j) => {
+      const n = j === lines.length - 1 ? from.length - out.length : round((from.length * long[j]) / all)
+      let [i, q] = [2, 0]
+      for (let z = 0; z < n; z++) {
+        const want = ((z + 0.5) / n) * long[j]
+        while (q + step(l, i) < want && i < l.length - 2) {
+          q += step(l, i)
+          i += 2
+        }
+        const f = (want - q) / (step(l, i) || 1)
+        const [x, y] = [mix(l[i - 2], l[i], f) / 10, mix(l[i - 1], l[i + 1], f) / 10]
+        out.push({ x, y, a: atan2(l[i + 1] - l[i - 1], l[i] - l[i - 2]), u: (y / 100 + 0.73) / 1.46 })
+      }
+    })
+    return sorted(out, (e) => hypot(e.x, e.y), bearing)
+  }
+
+  const poly = (P: XY[]) => {
     g.beginPath()
     P.forEach((q, i) => (i ? g.lineTo(...q) : g.moveTo(...q)))
     g.closePath()
@@ -280,13 +399,19 @@ export function above(cv: HTMLCanvasElement) {
     g.beginPath()
     g.arc(x, y, max(0, r), 0, TAU)
   }
+  const segment = (a: number, b: number, c: number, d: number) => {
+    g.beginPath()
+    g.moveTo(a, b)
+    g.lineTo(c, d)
+    g.stroke()
+  }
 
-  const stamp = document.createElement('canvas')
-  const sg = stamp.getContext('2d')!
-  const lamp = document.createElement('canvas')
+  const sheet = () => document.createElement('canvas')
+  const stamp = sheet()
+  const lamp = sheet()
   lamp.width = lamp.height = 128
   {
-    const q = lamp.getContext('2d')!
+    const q = brush(lamp)
     const l = q.createRadialGradient(64, 64, 0, 64, 64, 64)
     l.addColorStop(0, 'rgba(255,214,140,1)')
     l.addColorStop(0.25, 'rgba(255,196,110,.38)')
@@ -294,49 +419,131 @@ export function above(cv: HTMLCanvasElement) {
     q.fillStyle = l
     q.fillRect(0, 0, 128, 128)
   }
+  /** Small domes with ribs and without, and the parts of Madinah that stand still, each kept as a picture. */
+  const small = [sheet(), sheet()]
+  const kept = [sheet(), sheet(), sheet(), sheet()].map((c) => ({ c, key: '' }))
   let stamped = ''
+  let domed = ''
   let then: number | null = null
-  let lean: [number, number] = [0, 0]
+  let lean: XY = [0, 0]
   let turnedAt = -9
   let wasOpen = false
+  let resting = ''
+  let page = { top: '', ground: '' }
 
   return (s: Moment): { top: string; ground: string } => {
-    const { p, t, still, light, pray, hear } = s
+    const { p, t, still, light, pray, hear, intro } = s
     const [w, h] = [round(s.w * s.dpr), round(s.h * s.dpr)]
+    const dt = then === null ? 0 : min(0.05, max(0, t - then))
+    then = t
+    const far = mix(1, 0.8, soft((p - 0.08) / 0.84))
+    const k = (s.mid?.k ?? scaleOf(s.w)) * far
+    const { x: midX, y: midY } = s.mid ?? { x: s.w / 2, y: 246 * k / far }
+    const px = s.dpr * k
+
+    // The umbrellas open from the dome outwards and fold the same way, at any hour. While folded, a finger opens those near it.
+    const want = s.open && p > 0.6
+    if (wasOpen !== want) {
+      wasOpen = want
+      turnedAt = t
+    }
+    const finger = [(s.touch.x - midX) / k, (s.touch.y - midY) / k]
+    let settled = p >= 1
+    for (const r of roofs) {
+      const waits = !still && t - turnedAt < (want ? 0.35 : 0.1) + r.d * 0.34 + r.n * 0.25
+      const near = s.touch.on * (1 - ramp(40, 95, hypot(r.x - finger[0], r.y - finger[1])))
+      const aim = want !== waits ? 1 : max(SHUT, near)
+      if (still) r.open = aim
+      else {
+        const q = aim > r.open ? 2.7 : 3.2
+        r.speed += ((aim - r.open) * q * q - 1.62 * q * r.speed) * dt
+        r.open = max(0.2, r.open + r.speed * dt)
+        if (abs(r.speed) < 0.003 && abs(aim - r.open) < 0.003) r.open = aim
+        else settled = false
+      }
+      const on = soft((p - 0.55 - r.d * 0.045) / 0.31)
+      r.on = on
+      r.voice = p > 0.5 ? hear(0.03 + r.d * 0.11, floor(r.n * 15)) : 0
+      r.full = r.open * (1 + 0.055 * r.voice)
+      r.size = over(on) * on ** 0.3 * (0.15 + 0.85 * on) * r.full
+    }
+
+    // The phone's tilt leans everything that stands up; at rest it leans a little, so that the belt is seen.
+    const ease = still ? 1 : min(1, dt * 7)
+    lean = [mix(lean[0], s.tilt[0], ease), mix(lean[1], s.tilt[1], ease)]
+    // In steps too small to see, so that a phone held in a hand does not have everything drawn again at each frame.
+    const [lx, ly] = lean.map((x) => round(x * 40) / 40)
+    const v = [-1.6 + lx * 8, -6.5 + ly * 8]
+    /** One unit of height, on the page. */
+    const E = [-0.16 + lx * 1.5, -0.52 + ly * 1.5]
+
+    const { el } = s.sun
+    const light_ = [light, round(el * 2), round(s.sun.az / 3), px]
+    const stood = [...light_, lx, ly, midX, midY, w, h].join()
+    // Madinah at rest, with nobody reciting, is the picture already there.
+    const rest = settled && s.live <= 0.01 && !intro ? `${stood},${roofs.map((r) => r.open)}` : ''
+    if (rest && rest === resting) return page
+    resting = rest
+
     if (cv.width !== w || cv.height !== h) {
       cv.width = w
       cv.height = h
     }
-    g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0)
+    const frame = () => g.setTransform(px, 0, 0, px, midX * s.dpr, midY * s.dpr)
+    /** In Madinah a part that stands still is drawn once, and again only when the light or the lean has changed. */
+    const keep = (n: number, draw: () => void) => {
+      if (p < 1) return draw()
+      const it = kept[n]
+      if (it.key !== stood) {
+        it.key = stood
+        it.c.width = w
+        it.c.height = h
+        g = brush(it.c)
+        frame()
+        draw()
+        g = main
+      }
+      g.save()
+      g.setTransform(1, 0, 0, 1, 0, 0)
+      g.globalAlpha = 1
+      g.drawImage(it.c, 0, 0)
+      g.restore()
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0)
     g.globalAlpha = 1
-    g.clearRect(0, 0, s.w, s.h)
-    const dt = then === null ? 0 : min(0.05, max(0, t - then))
-    then = t
-    const k = s.mid?.k ?? scaleOf(s.w)
-    const { x: midX, y: midY } = s.mid ?? { x: s.w / 2, y: 246 * k }
-    g.translate(midX, midY)
-    g.scale(k, k)
+    g.clearRect(0, 0, w, h)
+    frame()
 
     // The light
-    const { el } = s.sun
     const { c, dusk, day: bright } = lightAt(el, light)
     const az = s.sun.az * RAD
     const day = ramp(-8, 2.5, el)
-    const warm = ramp(-9, 1, el) * (1 - ramp(7, 26, el))
     const night = 1 - day
-    const up = [sin(az), -cos(az)]
+    const up: XY = [sin(az), -cos(az)]
     const long = min(1 / tan(max(el, 1) * RAD), 2.5)
+    /** Where the shadow of something `z` high falls. */
+    const cast = (z: number): XY => [-up[0] * z * long, -up[1] * z * long]
     const dark = 0.23 * ramp(0, 3.2, el)
+    const shaded = dark > 0.004
     const ember = dusk * ramp(-7, 1, el)
+    /** Lamps and lit windows. */
+    const lit = max(night, 0.8 * dusk)
     const look: Look = { c, side: mix(mix(0.3, 0.8, ember), 0.95, bright), from: atan2(up[1], up[0]) }
     const shade = css(c.shade, dark * (1 + 0.9 * dusk) * (light ? 1 : 2.2))
-
-    // The phone's tilt leans everything that stands up; at rest it leans a little, so that the belt is seen.
-    const ease = still ? 1 : min(1, dt * 7)
-    lean = [lean[0] + (s.tilt[0] - lean[0]) * ease, lean[1] + (s.tilt[1] - lean[1]) * ease]
-    const v = [-1.6 + lean[0] * 8, -6.5 + lean[1] * 8]
+    const gold = css(c.gold)
     const m = soft((p - 0.18) / 0.56)
     const away = 1 - soft((p - 0.02) / 0.3)
+    const landed = intro ? soft(intro.e) : 1
+    /** Makkah's own things come up in the opening, once the logo has begun to break. */
+    const rise = intro && landed < 1 ? max(0.001, over((intro.e - 0.2) / 0.7)) : 1
+    const glow = (x: number, y: number, q: number, a: number) => {
+      g.globalAlpha = a
+      // Light added to a light ground is only white.
+      if (!light) g.globalCompositeOperation = 'lighter'
+      g.drawImage(lamp, x - q, y - q, 2 * q, 2 * q)
+      g.globalCompositeOperation = 'source-over'
+      g.globalAlpha = 1
+    }
 
     // The last light comes in from where the sun is going down.
     if (ember > 0.01) {
@@ -357,149 +564,313 @@ export function above(cv: HTMLCanvasElement) {
       g.fillRect(-215, -260, 430, 480)
     }
 
-    // The umbrellas open from the dome outwards and fold the same way, at any hour. While folded, a finger opens those near it.
-    const want = s.open && p > 0.6
-    if (wasOpen !== want) {
-      wasOpen = want
-      turnedAt = t
-    }
-    const finger = [(s.touch.x - midX) / k, (s.touch.y - midY) / k]
-    for (const r of roofs) {
-      const waits = !still && t - turnedAt < (want ? 0.35 : 0.1) + r.d * 0.34 + r.n * 0.25
-      const near = s.touch.on * (1 - ramp(40, 95, hypot(r.x - finger[0], r.y - finger[1])))
-      const aim = want !== waits ? 1 : max(SHUT, near)
-      if (still) r.open = aim
-      else {
-        const q = aim > r.open ? 2.7 : 3.2
-        r.speed += ((aim - r.open) * q * q - 1.62 * q * r.speed) * dt
-        r.open = max(0.2, r.open + r.speed * dt)
+    // ——— Solid things ———
+
+    /** A dome: rings from its foot to its point, each lit by how that part faces the sun. `H` is its height. */
+    const bulb = (x: number, y: number, R: number, H: number, a: RGB, b: RGB, ribs: number, n: number, tall = 0) => {
+      for (let i = 0; i <= n; i++) {
+        const z = (i / n) * 0.995
+        const q = R * domeAt(z, tall)
+        const [out, top] = facing(z, R, H, tall)
+        const [X, Y] = [x + E[0] * H * z, y + E[1] * H * z]
+        const at = (f: number) => css(blend(b, a, min(1, max(0, 0.1 + 0.95 * (f * out * 0.78 + top * mix(0.45, 0.7, day))))))
+        const l = g.createLinearGradient(X - up[0] * q, Y - up[1] * q, X + up[0] * q, Y + up[1] * q)
+        l.addColorStop(0, at(-1))
+        l.addColorStop(0.5, at(0))
+        l.addColorStop(1, at(1))
+        g.fillStyle = l
+        disc(X, Y, q)
+        g.fill()
       }
-      const on = soft((p - 0.55 - r.d * 0.045) / 0.31)
-      r.on = on
-      r.voice = p > 0.5 ? hear(0.03 + r.d * 0.11, floor(r.n * 15)) : 0
-      r.full = r.open * (1 + 0.055 * r.voice)
-      r.size = over(on) * on ** 0.3 * (0.15 + 0.85 * on) * r.full
+      if (ribs) ribLines(x, y, R, H, ribs, tall)
+    }
+    const ribLines = (x: number, y: number, R: number, H: number, n: number, tall: number) => {
+      const q = Array.from({ length: 13 }, (_, j) => (j / 12) * 0.97).map((z) => [R * domeAt(z, tall), x + E[0] * H * z, y + E[1] * H * z])
+      g.beginPath()
+      for (let i = 0; i < n; i++) {
+        const [a, b] = [cos(((i + 0.5) * TAU) / n), sin(((i + 0.5) * TAU) / n)]
+        q.forEach(([r, X, Y], j) => (j ? g.lineTo(X + a * r, Y + b * r) : g.moveTo(X + a * r, Y + b * r)))
+      }
+      g.stroke()
+    }
+    const finial = (x: number, y: number, z: number) => {
+      const [X, Y] = [x + E[0] * 1.6 * z, y + E[1] * 1.6 * z]
+      g.strokeStyle = gold
+      g.lineCap = 'round'
+      g.lineWidth = 1.3 * z
+      disc(x, y, 3.1 * z)
+      g.stroke()
+      g.lineWidth = 2 * z
+      segment(x, y, X, Y)
+      g.fillStyle = css(blend(c.gold, [255, 246, 214], 0.35))
+      disc(X, Y, 1.7 * z)
+      g.fill()
     }
 
-    // Shadows, all falling away from the sun
-    if (dark > 0.004) {
-      const cast = (z: number) => [-up[0] * z * long, -up[1] * z * long]
+    // ——— Madinah's ground and roofs ———
+
+    if (shaded && m < 1) {
+      const q = cast(40 * rise)
+      const [a, b] = [cos(-0.61) * rise, sin(-0.61) * rise]
+      const P = [[-40, -45], [40, -45], [40, 45], [-40, 45]].map(([x, y]): XY => [a * x - b * y, b * x + a * y])
+      g.globalAlpha = 1 - m
       g.fillStyle = shade
-      for (const r of roofs) {
-        if (r.on <= 0.01) continue
-        const q = cast(8.5)
-        g.globalAlpha = r.on
-        g.save()
-        g.translate(r.x + q[0], r.y + q[1])
-        g.beginPath()
-        g.moveTo(...rim(0, r.size))
-        for (let j = 0; j < 8; j++) hem(g, j, r.size, 0.97 - 0.3 * (1 - min(1, r.size)))
-        g.fill()
-        g.restore()
-      }
-      if (m < 1) {
-        const q = cast(40)
-        const [a, b] = [cos(-0.61), sin(-0.61)]
-        const P = [[-40, -45], [40, -45], [40, 45], [-40, 45]].map(([x, y]): [number, number] => [a * x - b * y, b * x + a * y])
-        g.globalAlpha = 1 - m
-        poly(hull([...P, ...P.map(([x, y]): [number, number] => [x + q[0], y + q[1]])]))
-        g.fill()
-      }
+      poly(hull([...P, ...P.map(([x, y]): XY => [x + q[0], y + q[1]])]))
+      g.fill()
       g.globalAlpha = 1
     }
-
-    // The roof the dome stands on, with its small domes, coming up one after another
     const slab = soft((p - 0.44) / 0.34)
+    const wide = EAST - WEST
+    const alabaster = blend(c.white, SNOW, light ? 0.6 : 0.15)
     if (slab > 0) {
-      const q = 67 * (0.72 + 0.28 * slab)
       g.globalAlpha = slab
-      if (dark > 0.004) {
-        g.fillStyle = shade
-        g.beginPath()
-        g.roundRect(-q - up[0] * 5 * long, -q - up[1] * 5 * long, 2 * q, 2 * q, 5)
-        g.fill()
-      }
-      g.fillStyle = css(blend(c.ground, [255, 255, 255], 0.1 + 0.28 * day))
-      g.strokeStyle = css(c.gold, 0.45)
-      g.lineWidth = 0.8
-      g.beginPath()
-      g.roundRect(-q, -q, 2 * q, 2 * q, 5)
-      g.fill()
-      g.stroke()
-      poly(Array.from({ length: 16 }, (_, i): [number, number] => [cos(((i + 0.5) * PI) / 8) * 51 * slab, sin(((i + 0.5) * PI) / 8) * 51 * slab]))
-      g.fillStyle = css(c.roof)
-      g.fill()
-      g.strokeStyle = css(c.gold, 0.9)
-      g.lineWidth = 1
-      g.stroke()
-      domes.forEach((b, i) => {
-        const o = over((p - 0.6 - (i % 3) * 0.03 - floor(i / 3) * 0.016) / 0.22)
-        if (o <= 0) return
-        const r = b.r * o * (1 + (p > 0.5 ? 0.05 * hear(0.02, i % 16) : 0))
-        if (dark > 0.004) {
-          g.strokeStyle = shade
-          g.lineCap = 'round'
-          g.lineWidth = 2 * r
-          g.beginPath()
-          g.moveTo(b.x, b.y)
-          g.lineTo(b.x - up[0] * 3.4 * long, b.y - up[1] * 3.4 * long)
-          g.stroke()
-        }
-        g.fillStyle = css(blend(c.low, c.pearl, 0.55))
-        disc(b.x, b.y, r * 1.16)
-        g.fill()
-        const l = g.createRadialGradient(b.x + up[0] * r * 0.5, b.y + up[1] * r * 0.5, 0, b.x, b.y, r * 1.12)
-        l.addColorStop(0, css(c.pearl))
-        l.addColorStop(0.5, css(blend(c.pearl, c.low, 0.3)))
-        l.addColorStop(1, css(c.low))
+      keep(0, () => {
+        const plain = blend(c.ground, c.pave, 0.13)
+        const l = g.createLinearGradient(0, SOUTH + 110, 0, SOUTH + 230)
+        l.addColorStop(0, css(plain))
+        l.addColorStop(1, css(plain, 0))
         g.fillStyle = l
-        disc(b.x, b.y, r)
-        g.fill()
-        g.strokeStyle = css(blend(c.low, [60, 50, 50], 0.35), 0.5)
-        g.lineWidth = 0.5
+        g.fillRect(-300, SOUTH + 17.5, 600, 214.5)
+        // The wings: a sand roof, and on it the large domes.
+        for (const [a, b] of [[-300, WEST - 5], [EAST + 5, 300]]) {
+          g.fillStyle = css(blend(c.sand, c.white, 0.55))
+          g.fillRect(a, NORTH, b - a, HALL - 26 - NORTH)
+          g.fillStyle = css(c.sand)
+          g.fillRect(a, HALL - 26, b - a, 4)
+        }
+        for (const f of wings) {
+          g.fillStyle = css(blend(c.white, c.low, 0.3))
+          g.fillRect(f.x - 36, f.y - 36, 72, 72)
+          if (shaded) {
+            const q = cast(6)
+            g.fillStyle = shade
+            disc(f.x + q[0], f.y + q[1], 30)
+            g.fill()
+          }
+          bulb(f.x, f.y, 30, 1.2, blend(c.stone, SNOW, (light ? 0.5 : 0.2) * day), blend(c.stone, c.low, 0.9), 0, 8)
+          g.fillStyle = css(c.blue, 0.75)
+          for (let i = 0; i < 16; i++) {
+            const a = ((i + 0.5) * PI) / 8
+            disc(f.x + cos(a) * 18 + E[0] * 0.96, f.y + sin(a) * 18 + E[1] * 0.96, 1.5)
+            g.fill()
+          }
+          finial(f.x + E[0] * 1.2, f.y + E[1] * 1.2, 0.7)
+        }
+        for (const f of floors) {
+          g.fillStyle = css(blend(c.ground, c.pave, 0.2))
+          g.fillRect(f.x - 36, f.y - 31, 72, 62)
+          g.fillStyle = css(c.brick, 0.85)
+          for (const [a, b] of BRICKS) g.fillRect(f.x + a - 1.9, f.y + b - 1.9, 3.8, 3.8)
+          g.strokeStyle = css(blend(c.ink, c.ground, 0.25), 0.8)
+          g.lineWidth = 1.3
+          g.strokeRect(f.x - 13, f.y - 4, 8, 8)
+        }
+        if (shaded) {
+          // The hall's shadow, and those of the minarets, which narrow as they go.
+          const q = cast(9)
+          g.fillStyle = shade
+          poly(hull(([[WEST, NORTH], [EAST, NORTH], [EAST, SOUTH], [WEST, SOUTH]] as XY[]).flatMap((a): XY[] => [a, [a[0] + q[0], a[1] + q[1]]])))
+          g.fill()
+          for (const [a, b] of [[EAST + 3, SOUTH + 4], [WEST - 3, SOUTH + 4]]) {
+            const across = (half: number, z: number): XY => [a - up[1] * half + cast(z)[0], b + up[0] * half + cast(z)[1]]
+            for (const [half, z0, z1] of [[8.5, 0, 22], [5.5, 22, 42]]) {
+              poly([across(-half, z0), across(half, z0), across(half, z1), across(-half, z1)])
+              g.fill()
+            }
+            poly([across(-3.5, 42), across(3.5, 42), across(0, 66)])
+            g.fill()
+          }
+        }
+        // The arcade in front: its sand roof, then its face with the arches, lamplit after sunset.
+        g.fillStyle = css(c.sand)
+        g.fillRect(WEST + 6, SOUTH + 3, wide - 12, 13)
+        g.fillStyle = css(blend(c.sand, c.stone, 0.5))
+        g.fillRect(WEST + 6, SOUTH + 14.5, wide - 12, 3)
+        g.strokeStyle = css(c.gold, 0.7)
+        g.lineWidth = 0.7
+        g.strokeRect(WEST + 6, SOUTH + 3, wide - 12, 14.5)
+        const arch = (wide - 16) / 17
+        g.strokeStyle = css(blend(c.sand, c.low, 0.55), 0.7)
         g.beginPath()
-        for (let n = 0; n < 16; n++) {
-          const [x, y] = [cos((n * PI) / 8) * r, sin((n * PI) / 8) * r]
-          g.moveTo(b.x + x * 0.24, b.y + y * 0.24)
-          g.lineTo(b.x + x * 0.97, b.y + y * 0.97)
+        for (let i = 1; i < 17; i++) {
+          g.moveTo(WEST + 8 + arch * i, SOUTH + 4)
+          g.lineTo(WEST + 8 + arch * i, SOUTH + 14)
         }
         g.stroke()
-        g.fillStyle = css(c.gold)
-        disc(b.x, b.y, r * 0.15 + 0.3)
-        g.fill()
+        if (lit > 0.03)
+          for (let i = 0; i < 17; i++) {
+            const x = WEST + 8 + arch * (i + 0.5)
+            const l = g.createRadialGradient(x, SOUTH + 18, 0, x, SOUTH + 18, 13)
+            l.addColorStop(0, css(GLOW, 0.55 * lit))
+            l.addColorStop(1, css(GLOW, 0))
+            g.fillStyle = l
+            g.beginPath()
+            g.arc(x, SOUTH + 17.8, 13, 0, PI)
+            g.fill()
+          }
+        // The parapet, then the white roof behind the domes and the two courts let into it.
+        const box = (e: number, colour: RGB) => {
+          g.fillStyle = css(colour)
+          g.fillRect(WEST - e, NORTH - e, wide + 2 * e, SOUTH - NORTH + 2 * e)
+        }
+        box(3.5, blend(c.white, c.low, 0.18))
+        g.strokeStyle = css(c.gold, 0.8)
+        g.lineWidth = 0.8
+        g.strokeRect(WEST - 3.5, NORTH - 3.5, wide + 7, SOUTH - NORTH + 7)
+        g.setLineDash([2.4, 2.4])
+        g.strokeStyle = css(blend(c.white, c.low, 0.75))
+        g.lineWidth = 1.6
+        g.strokeRect(WEST - 1.2, NORTH - 1.2, wide + 2.4, SOUTH - NORTH + 2.4)
+        g.setLineDash([])
+        box(-1.5, blend(c.white, c.low, 0.34))
+        g.fillStyle = css(blend(c.white, c.low, 0.1))
+        g.fillRect(WEST + 1.5, NORTH, wide - 3, HALL - NORTH)
+        g.fillStyle = css(blend(c.white, c.low, 0.5))
+        g.fillRect(WEST + 1.5, HALL - 1, wide - 3, 1.6)
+        for (const y of COURTS) {
+          g.fillStyle = css(blend(blend(c.ground, c.low, 0.55), c.ink, 0.06))
+          g.fillRect(WEST + 4, y - 41, wide - 8, 82)
+          g.strokeStyle = css(c.gold, 0.75)
+          g.lineWidth = 0.9
+          g.strokeRect(WEST + 4, y - 41, wide - 8, 82)
+        }
+        g.strokeStyle = css(c.white, 0.55)
+        g.lineWidth = 1
+        for (let y = HALL + 2; y < SOUTH; y += 18.2) segment(WEST + 2, y, EAST - 2, y)
       })
       g.globalAlpha = 1
     }
+    // The umbrellas' shadows: those in a court stay in it, and the others keep off the roofs beside them.
+    if (shaded && p > 0.5)
+      for (const court of [true, false]) {
+        g.save()
+        g.beginPath()
+        if (court) for (const y of COURTS) g.rect(WEST + 4.5, y - 40.5, wide - 9, 81)
+        else {
+          g.rect(-900, HALL - 22, 1800, 900)
+          g.rect(WEST - 4, HALL - 22, wide + 8, SOUTH + 17.5 - HALL + 22)
+        }
+        g.clip('evenodd')
+        const q = cast(8.5)
+        g.fillStyle = shade
+        for (const r of roofs) {
+          if (r.court !== court || r.on <= 0.01) continue
+          g.save()
+          g.globalAlpha = r.on
+          g.translate(r.x + q[0], r.y + q[1])
+          g.beginPath()
+          g.moveTo(...rim(0, r.size))
+          for (let j = 0; j < 8; j++) hem(g, j, r.size, 0.97 - 0.3 * (1 - min(1, r.size)))
+          g.fill()
+          g.restore()
+        }
+        g.restore()
+      }
+
+    // ——— The hall's domes, coming up outwards from the Green Dome ———
+
+    if (slab > 0) {
+      const now = [...light_, lx, ly].join()
+      if (now !== domed) {
+        domed = now
+        const z = 4 * px
+        small.forEach((pic, plain) => {
+          pic.width = pic.height = ceil(40 * z)
+          g = brush(pic)
+          g.setTransform(z, 0, 0, z, pic.width / 2, pic.height * 0.6)
+          if (shaded) {
+            g.strokeStyle = shade
+            g.lineCap = 'round'
+            g.lineWidth = 20
+            segment(0, 0, ...cast(2.1))
+          }
+          g.fillStyle = css(blend(c.white, c.low, 0.55))
+          disc(0, 0, 11.4)
+          g.fill()
+          g.strokeStyle = css(blend(c.low, c.shade, 0.25), 0.4)
+          g.lineWidth = 0.42
+          bulb(0, 0, 10, 1.05, alabaster, blend(c.low, c.shade, 0.12), plain ? 0 : 24, 14, 0.5)
+          if (!plain) {
+            g.fillStyle = gold
+            disc(E[0] * 1.05, E[1] * 1.05 - 0.6, 1.1)
+            g.fill()
+          }
+        })
+        g = main
+      }
+      domes.forEach((b, i) => {
+        const o = over((p - 0.6 - b.d * 0.0011) / 0.2)
+        if (o <= 0) return
+        const r = b.r * o * (1 + 0.1 * hear(0.04 + b.d * 0.0022, i % 16))
+        g.drawImage(small[b.big ? 0 : 1], b.x - 2 * r, b.y - 2.4 * r, 4 * r, 4 * r)
+      })
+      // The two great domes stand on drums with windows in them.
+      keep(1, () => {
+        const drum = (x: number, y: number, R: number, high: number) => {
+          for (let i = 0; i < 16; i++) {
+            const a = ((i + 0.5) * TAU) / 16
+            const z = a + TAU / 32
+            if (sin(z) < -0.1) continue
+            const f = 0.5 + 0.5 * (cos(z) * up[0] + sin(z) * up[1])
+            const P = (turn: number, u: number): XY => [x + cos(turn) * R + E[0] * u, y + sin(turn) * R + E[1] * u]
+            g.fillStyle = g.strokeStyle = css(blend(blend(c.low, c.shade, 0.08), alabaster, 0.2 + 0.8 * f))
+            g.lineWidth = 0.4
+            poly([P(a, 0), P(a + TAU / 16, 0), P(a + TAU / 16, high), P(a, high)])
+            g.fill()
+            g.stroke()
+            g.fillStyle = css(blend(blend(c.low, [50, 40, 46], 0.6), GLOW, 0.92 * lit))
+            poly([P(z - 0.055, high * 0.2), P(z + 0.055, high * 0.2), P(z + 0.055, high * 0.6), P(z, high * 0.82), P(z - 0.055, high * 0.6)])
+            g.fill()
+          }
+          poly(Array.from({ length: 16 }, (_, i): XY => [x + cos(((i + 0.5) * TAU) / 16) * R + E[0] * high, y + sin(((i + 0.5) * TAU) / 16) * R + E[1] * high]))
+          g.fillStyle = css(blend(c.white, c.low, 0.15))
+          g.fill()
+          g.strokeStyle = css(c.gold, 0.85)
+          g.lineWidth = 1
+          g.stroke()
+        }
+        const o = over((p - 0.66) / 0.24)
+        if (o > 0) {
+          drum(SILVER.x, SILVER.y, SILVER.r * 1.12 * o, o)
+          const [x, y] = [SILVER.x + E[0] * o, SILVER.y + E[1] * o]
+          g.strokeStyle = css(blend(c.low, c.shade, 0.3), 0.5)
+          g.lineWidth = 0.5
+          bulb(x, y, SILVER.r * o, 2.3 * o, alabaster, blend(c.low, c.shade, 0.14), 28, 18, 0.7)
+          finial(x + E[0] * 2.3 * o, y + E[1] * 2.3 * o, 0.7 * o)
+        }
+        g.globalAlpha = slab
+        drum(0, 0, 50 * slab, 1.7 * slab)
+        g.globalAlpha = 1
+      })
+    }
 
     // The umbrellas: the ribs land first, then the cloth fills them and settles. An open one at rest is a picture kept.
-    const px = s.dpr * k
     const side = HALF * 2.7
-    const key = [light, round(el * 2), round(s.sun.az / 3), px].join()
+    const key = light_.join()
     if (p > 0.5 && key !== stamped) {
       stamped = key
       stamp.width = stamp.height = ceil(side * px)
+      const sg = brush(stamp)
       sg.setTransform(px, 0, 0, px, stamp.width / 2, stamp.height / 2)
       umbrella(sg, 1, look, 1)
     }
     for (const r of roofs) {
       if (r.on < 0.01) continue
+      const seen = min(1, r.on * 2.5)
+      const [x, y] = [r.x + E[0] * LIFT * r.on, r.y + E[1] * LIFT * r.on]
       g.save()
-      g.translate(r.x + v[0] * 0.55 * r.on, r.y + v[1] * 0.55 * r.on)
-      g.globalAlpha = min(1, r.on * 2.5)
+      g.globalAlpha = seen
+      g.strokeStyle = css(blend(c.gold, c.dim, 0.5))
+      g.lineWidth = 2
+      segment(r.x, r.y, x, y)
+      g.translate(x, y)
       if (r.on > 0.999 && r.open > 0.98) {
         const q = side * r.size
         g.drawImage(stamp, -q / 2, -q / 2, q, q)
       } else umbrella(g, r.size, look, soft((min(r.on, r.open) - 0.5) / 0.5))
-      if (night > 0.05) {
-        const q = 24 + 6 * r.voice
-        g.globalAlpha = night * r.on * (0.62 + 0.3 * r.voice)
-        // Light added to a light ground is only white.
-        if (!light) g.globalCompositeOperation = 'lighter'
-        g.drawImage(lamp, -q, -q, 2 * q, 2 * q)
-        g.globalCompositeOperation = 'source-over'
-      }
+      if (night > 0.05) glow(0, 0, 24 + 6 * r.voice, night * r.on * (0.62 + 0.3 * r.voice))
       g.globalAlpha = 1
-      g.fillStyle = css(c.gold)
+      g.fillStyle = gold
       disc(0, 0, 2.7 * r.on)
       g.fill()
       g.restore()
@@ -516,6 +887,10 @@ export function above(cv: HTMLCanvasElement) {
     const paths = () => Array.from({ length: 10 }, () => new Path2D())
     const [early, late] = [paths(), paths()]
     const rows: (Path2D | null)[] = Array(RINGS).fill(null)
+    const logo = intro && landed < 1 ? (contour ??= traced(intro.lines)) : null
+    /** The nearest way round from one bearing to another, and the least turn that lays a stroke along another. */
+    const round_ = (a: number) => a - TAU * round(a / TAU)
+    const along = (a: number) => a - PI * round(a / PI)
     for (let i = 0; i < from.length; i++) {
       const a = from[i]
       const b = into[i]
@@ -523,7 +898,7 @@ export function above(cv: HTMLCanvasElement) {
       const th = a.a - spin[a.i]
       const vo = voice[a.i]
       const ar = a.r + 4.5 * vo * (1 - e)
-      if (e <= 0) {
+      if (e <= 0 && !logo) {
         const l = (5.2 + 2.2 * pray + 2.4 * vo) / 2
         const [x, y, dx, dy] = [cos(th) * ar, sin(th) * ar, -sin(th) * l, cos(th) * l]
         const row = (rows[a.i] ??= new Path2D())
@@ -533,23 +908,32 @@ export function above(cv: HTMLCanvasElement) {
       }
       // Still going round while it closes in on its place.
       const f = mix(1, b.u.full, e)
-      const bx = b.u.x + (b.x - b.u.x) * f + v[0] * 0.55 * e
-      const by = b.u.y + (b.y - b.u.y) * f + v[1] * 0.55 * e
-      let da = (atan2(by, bx) - th) % TAU
-      if (da > PI) da -= TAU
-      if (da < -PI) da += TAU
-      const pa = th + da * e
+      const lift = (b.z ?? (b.u.still ? 0 : LIFT)) * e
+      const bx = b.u.x + (b.x - b.u.x) * f + E[0] * lift
+      const by = b.u.y + (b.y - b.u.y) * f + E[1] * lift
+      const pa = th + round_(atan2(by, bx) - th) * e
       const pr = mix(ar, hypot(bx, by), e)
-      const [x, y] = [cos(pa) * pr, sin(pa) * pr]
-      let turn = (b.a - (pa + PI / 2)) % PI
-      if (turn > PI / 2) turn -= PI
-      if (turn < -PI / 2) turn += PI
-      const an = pa + PI / 2 + turn * e
-      const l = (mix(5.2, b.l * f, e) * (1 - 0.82 * sin(PI * min(1, e)))) / 2
-      const seen = mix(1 - 0.55 * min(1, (a.r - 86) / 170), b.u.open < 0.6 ? 0.4 : 1, e)
-      const path = (e > 0.5 ? late : early)[min(9, floor(seen * 10))]
-      path.moveTo(x - cos(an) * l, y - sin(an) * l)
-      path.lineTo(x + cos(an) * l, y + sin(an) * l)
+      let [x, y] = [cos(pa) * pr, sin(pa) * pr]
+      let an = pa + PI / 2 + along(b.a - (pa + PI / 2)) * e
+      let l = mix(5.2, b.l * f, e) * (1 - 0.82 * sin(PI * min(1, e)))
+      let seen = mix(1 - 0.55 * min(1, (a.r - 86) / 170), b.u.open < 0.6 ? 0.4 : 1, e)
+      if (logo) {
+        // On its way from the logo's outline, going round as it goes.
+        const o = logo[i]
+        if (1 - o.u > intro!.trace * 1.02) continue
+        const q = soft(intro!.e * 1.4 - (0.4 * a.r) / FAR)
+        const a0 = atan2(o.y, o.x)
+        const turn = a0 + round_(atan2(y, x) - a0) * q - 0.55 * sin(PI * q)
+        const r = mix(hypot(o.x, o.y), hypot(x, y), q)
+        x = mix(o.x, cos(turn) * r, min(1, q * 6))
+        y = mix(o.y, sin(turn) * r, min(1, q * 6))
+        an = o.a + along(an - o.a) * q
+        l = mix(1.8, l, q)
+        seen = mix(0.98, seen, q)
+      }
+      const path = (e > 0.5 && !logo ? late : early)[min(9, floor(seen * 10))]
+      path.moveTo(x - (cos(an) * l) / 2, y - (sin(an) * l) / 2)
+      path.lineTo(x + (cos(an) * l) / 2, y + (sin(an) * l) / 2)
     }
     g.lineCap = 'round'
     const cloth = soft((p - 0.25) / 0.5)
@@ -561,9 +945,9 @@ export function above(cv: HTMLCanvasElement) {
       g.lineWidth = 2.5 + 1.1 * vo
       g.stroke(path)
     })
-    g.strokeStyle = css(blend(c.ink, c.rib, cloth))
-    g.lineWidth = mix(2.5, 1.05, cloth)
-    if (p > 0.06)
+    g.strokeStyle = css(blend(c.gold, blend(c.ink, c.rib, cloth), logo ? soft((intro!.e - 0.3) / 0.6) : 1))
+    g.lineWidth = logo ? mix(mix(1.5, 2.5, landed), 1.05, cloth * landed) : mix(2.5, 1.05, cloth)
+    if (p > 0.06 || logo)
       for (const set of [early, late])
         set.forEach((path, n) => {
           g.globalAlpha = ((n + 0.6) / 10) * mix(0.74, 0.9, cloth)
@@ -571,8 +955,150 @@ export function above(cv: HTMLCanvasElement) {
         })
     g.globalAlpha = 1
 
-    // Makkah's own things, which withdraw first: the Hijr with its three lamps, the golden spout above it, and Maqam Ibrahim before the door
+    // ——— What stands tall in the plaza: its gold lamps, then the two southern minarets, the western one with a green spire ———
+
+    if (p > 0.7)
+      keep(2, () => {
+        const o = over((p - 0.7) / 0.24)
+        for (const [x, y] of LAMPS) {
+          const [a, b] = [x + E[0] * 2.6 * o, y + E[1] * 2.6 * o]
+          g.lineCap = 'round'
+          if (shaded) {
+            const q = cast(17 * o)
+            g.strokeStyle = shade
+            g.lineWidth = 2.6
+            segment(x, y, x + q[0], y + q[1])
+          }
+          g.strokeStyle = css(blend(c.cream, c.low, 0.62))
+          g.lineWidth = 2.2
+          segment(x, y, a, b)
+          g.fillStyle = gold
+          disc(a, b, 3.1)
+          g.fill()
+          g.fillStyle = css(blend(c.gold, [255, 246, 214], 0.6))
+          disc(a, b, 1.3)
+          g.fill()
+        }
+        const high = over((p - 0.72) / 0.24)
+        if (high > 0) for (const [x, y, green] of MINARETS) tower(x, y, high, green)
+      })
+    /** A minaret: rings of a square, an octagon or a circle stood on one another along the lean. Only the faces turned to us are drawn, each lit by how it faces the sun. */
+    function tower(X: number, Y: number, o: number, green: boolean) {
+      const sunny = blend(c.cream, [255, 250, 236], (light ? 0.5 : 0.2) * day)
+      const { shady, band } = c
+      const at = (z: number): XY => [X + E[0] * z * o, Y + E[1] * z * o]
+      const tall = hypot(E[0], E[1])
+      const [nx, ny] = [-E[0] / tall, -E[1] / tall]
+      const pt = (n: number, r: number, z: number, i: number, turn: number): XY => {
+        const q = at(z)
+        const a = ((i + turn) * TAU) / n
+        return [q[0] + cos(a) * r, q[1] + sin(a) * r]
+      }
+      const ring = (n: number, r: number, z: number, turn: number) => Array.from({ length: n }, (_, i) => pt(n, r, z, i, turn))
+      const lid = (n: number, r: number, z: number, turn: number, colour: RGB) => {
+        g.fillStyle = css(colour)
+        poly(ring(n, r, z, turn))
+        g.fill()
+      }
+      // One length of it: n sides, radius and height at foot and head, its two colours, and how dark it is under what overhangs it.
+      const part = (n: number, r0: number, r1: number, z0: number, z1: number, a = sunny, b: RGB = shady, under = 0.3) => {
+        const turn = n <= 8 ? 0.5 : 0
+        for (let i = 0; i < n; i++) {
+          const z = ((i + 0.5 + turn) * TAU) / n
+          if (cos(z) * nx + sin(z) * ny <= -0.02) continue
+          const f = 0.5 + 0.5 * (cos(z) * up[0] + sin(z) * up[1])
+          const lights = ramp(0.08, 0.92, f) * mix(0.55, 1, max(day, 0.75)) + 0.06 * sin(z)
+          g.fillStyle = g.strokeStyle = css(blend(b, a, min(1, max(0, lights))))
+          g.lineWidth = 0.35
+          poly([pt(n, r0, z0, i, turn), pt(n, r0, z0, i + 1, turn), pt(n, r1, z1, i + 1, turn), pt(n, r1, z1, i, turn)])
+          g.fill()
+          g.stroke()
+        }
+        const [A, B] = [at(z0), at(z1)]
+        const l = g.createLinearGradient(B[0], B[1] + r1, A[0], A[1] + r0)
+        l.addColorStop(0, `rgba(30,18,26,${under})`)
+        l.addColorStop(min(0.9, 3.4 / max(1, (z1 - z0) * tall * o)), 'rgba(30,18,26,0)')
+        l.addColorStop(1, lit > 0.03 ? `rgba(255,196,110,${0.42 * lit})` : 'rgba(30,18,26,0)')
+        g.fillStyle = l
+        poly(hull([...ring(n, r0, z0, turn), ...ring(n, r1, z1, turn)]))
+        g.fill()
+      }
+      /** The shade thrown on a floor by what stands on it. */
+      const foot = (z: number, r: number, off: number) => {
+        const q = at(z)
+        g.fillStyle = 'rgba(40,24,30,.25)'
+        disc(q[0] - up[0] * off, q[1] - up[1] * off, r)
+        g.fill()
+      }
+      // A balcony flares out of the shaft on its corbels, and has a floor and a rail with gold on it.
+      const balcony = (r: number, R: number, z: number, next: number) => {
+        part(16, r, R, z - 0.62, z, blend(sunny, band, 0.35), blend(shady, [60, 40, 40], 0.3), 0.45)
+        part(16, R, R, z, z + 0.42, sunny, shady, 0)
+        lid(16, R, z + 0.42, 0, blend(sunny, shady, 0.12))
+        foot(z + 0.42, next * 1.18, 1.5)
+        g.strokeStyle = css(c.gold, 0.95)
+        g.lineWidth = 0.75
+        disc(...at(z + 0.42), R)
+        g.stroke()
+        g.strokeStyle = css(blend(c.gold, shady, 0.45), 0.8)
+        g.lineWidth = 0.4
+        for (let i = 0; i < 24; i++) if (sin((i * TAU) / 24) > -0.1) segment(...pt(24, R, z, i, 0), ...pt(24, R, z + 0.42, i, 0))
+      }
+      // A pointed window on its southern face.
+      const pane = (r: number, z: number, wide: number, high: number) => {
+        const q = at(z)
+        const f = (a: number, b: number): XY => [q[0] - a - nx * b, q[1] + r - ny * b]
+        for (const [e, colour] of [[1.35, blend(sunny, c.gold, 0.5)], [1, blend(blend(shady, [40, 28, 34], 0.55), GLOW, 0.92 * lit)]] as [number, RGB][]) {
+          const [a, b] = [wide * e, (high * e * tall) / 8.8]
+          g.fillStyle = css(colour)
+          poly([f(-a, -b), f(-a, b * 0.35), f(-a * 0.6, b * 0.85), f(0, b * 1.2), f(a * 0.6, b * 0.85), f(a, b * 0.35), f(a, -b)])
+          g.fill()
+        }
+      }
+      part(4, 14.6, 14.2, -2.4, -1.8, blend(sunny, band, 0.4), shady, 0)
+      part(4, 13, 12.4, -1.8, 5.2)
+      pane(9, 1.9, 1.7, 3.6)
+      pane(8.9, 4, 1.5, 2.6)
+      part(4, 12.4, 14.4, 5.2, 5.6, sunny, shady, 0.4)
+      part(4, 14.4, 14.4, 5.6, 6)
+      lid(4, 14.4, 6, 0.5, blend(sunny, shady, 0.14))
+      foot(6, 9.4, 2)
+      g.strokeStyle = css(c.gold, 0.95)
+      g.lineWidth = 0.8
+      poly(ring(4, 14.4, 6, 0.5))
+      g.stroke()
+      for (let i = 0; i < 9; i++) part(8, 8.3 - i * 0.06, 8.24 - i * 0.06, 6 + i * 0.36, 6.36 + i * 0.36, i % 2 ? blend(sunny, band, 0.8) : sunny, i % 2 ? blend(shady, band, 0.3) : shady, i === 8 ? 0.4 : 0)
+      pane(7.7, 7.2, 1.2, 2.3)
+      balcony(7.8, 11, 9.8, 6.2)
+      part(20, 6.1, 5.7, 10.22, 12.6)
+      pane(5.9, 11.1, 0.95, 2)
+      balcony(5.7, 8.4, 13.2, 4.2)
+      if (green) {
+        part(20, 4.2, 4, 13.62, 14.8)
+        part(20, 4, 5.2, 14.8, 15)
+        part(24, 5.2, 0.25, 15, 19.4, c.leaf, c.leafDim, 0)
+      } else {
+        g.lineWidth = 1.2
+        for (let i = 0; i < 8; i++) {
+          g.strokeStyle = css(i < 4 ? sunny : shady)
+          segment(...pt(8, 3.7, 13.62, i, 0.5), ...pt(8, 3.7, 15, i, 0.5))
+        }
+        part(20, 3.6, 5, 15, 15.25, sunny, shady, 0.2)
+        const R = [4.4, 4.9, 4.7, 3.9, 2.6, 1.3, 0.5, 0.2]
+        for (let i = 1; i < R.length; i++) part(20, R[i - 1], R[i], 15.25 + (i - 1) * 0.38, 15.25 + i * 0.38, sunny, shady, 0)
+      }
+      finial(...at(green ? 19.4 : 17.9), 0.85)
+    }
+    if (night > 0.05 && p > 0.72) {
+      const o = min(1, over((p - 0.72) / 0.24))
+      for (const [x, y] of LAMPS) glow(x + E[0] * 2.6 * o, y + E[1] * 2.6 * o, 20, 0.8 * night * o)
+      for (const [x, y] of MINARETS) for (const z of [6.3, 10.4, 13.8]) glow(x + E[0] * z * o, y + E[1] * z * o, 20, 0.17 * night * o)
+    }
+
+    // ——— Makkah's own things, which withdraw first: the Hijr with its three lamps, the golden spout above it, and Maqam Ibrahim before the door ———
+
     g.save()
+    g.scale(rise, rise)
     const an = mix(-0.61, 0, m)
     g.rotate(an)
     const marble = css(c.marble)
@@ -589,7 +1115,7 @@ export function above(cv: HTMLCanvasElement) {
       }
       wall(marble, 5)
       wall(css(c.gold, 0.7), 0.7)
-      g.fillStyle = css(c.gold)
+      g.fillStyle = gold
       for (const a of [1.1, 1.5, 1.9]) {
         disc(cos(a * PI) * 33, y + sin(a * PI) * 27, 1.9)
         g.fill()
@@ -599,7 +1125,7 @@ export function above(cv: HTMLCanvasElement) {
       g.fill()
       const l = g.createRadialGradient(112, 12, 0, 113, 14, 5.5)
       l.addColorStop(0, '#fff0c0')
-      l.addColorStop(1, css(c.gold))
+      l.addColorStop(1, gold)
       g.fillStyle = l
       disc(113, 14, 5.2)
       g.fill()
@@ -612,87 +1138,121 @@ export function above(cv: HTMLCanvasElement) {
 
     // The Kaaba becomes the dome: one shape, whose corners round and whose black turns green.
     const [ca, sa] = [cos(-an), sin(-an)]
-    const own = (x: number, y: number) => [ca * x - sa * y, sa * x + ca * y]
-    const sunward = own(up[0], up[1])
-    const [vx, vy] = own(v[0], v[1]).map((x) => x * (1 - 0.5 * m))
-    const hw = mix(40, 46, m)
-    const hh = mix(45, 46, m)
+    const own = ([x, y]: number[]): XY => [ca * x - sa * y, sa * x + ca * y]
+    const sunward = own(up)
+    const [vx, vy] = own(v).map((x) => x * (1 - 0.5 * m))
+    /** The dome's radius and height, the height of the drum under it, and one unit of height in its own turned space. */
+    const [RD, DH, DR] = [46, 5.3, 1.7]
+    const [ex, ey] = own(E)
+    const hw = mix(40, RD, m)
+    const hh = mix(45, RD, m)
     const box = (o: number, x: number, y: number, q = 0) => {
       g.beginPath()
-      g.roundRect(-hw * o + x + q, -hh * o + y + q, 2 * (hw * o - q), 2 * (hh * o - q), max(0, min(mix(2, 46, m), hw - q)))
+      g.roundRect(-hw * o + x + q, -hh * o + y + q, 2 * (hw * o - q), 2 * (hh * o - q), max(0, min(mix(2, RD, m), hw - q)))
     }
-    if (m > 0 && dark > 0.004) {
-      g.globalAlpha = m
-      g.strokeStyle = shade
-      g.lineCap = 'round'
-      g.lineWidth = 92
-      g.beginPath()
-      g.moveTo(0, 0)
-      g.lineTo(-sunward[0] * 11 * long, -sunward[1] * 11 * long)
-      g.stroke()
+    keep(3, () => {
+      // Kept as a picture this is Madinah's, where the turn above is nothing.
+      if (m > 0 && shaded) {
+        g.globalAlpha = m
+        g.strokeStyle = shade
+        g.lineCap = 'round'
+        g.lineWidth = 92
+        segment(0, 0, -sunward[0] * 11 * long, -sunward[1] * 11 * long)
+      }
+      if (m < 1) {
+        g.globalAlpha = 1 - m
+        g.fillStyle = marble
+        box(1.055, 0, 0)
+        g.fill()
+      }
+      g.globalAlpha = 1
+      const n = m > 0 ? 34 : 12
+      for (let i = 0; i <= n; i++) {
+        const z = i / n
+        const belt = z > 0.55 && z < 0.7
+        const black = blend([6, 6, 7], [22, 20, 19], z * day)
+        const t = z * 0.995
+        const o = mix(1, domeAt(t, 1), m)
+        if (m > 0) {
+          const [out, top] = facing(t, RD, DH, 1)
+          const at = (f: number) => css(blend(belt ? blend(c.gold, black, m) : black, blend(c.domeDim, c.dome, min(1, max(0, 0.08 + 0.95 * (f * out * 0.78 + top * mix(0.45, 0.7, day))))), m))
+          const [X, Y, q] = [ex * (DR + DH * t), ey * (DR + DH * t), hw * o]
+          const l = g.createLinearGradient(X - sunward[0] * q, Y - sunward[1] * q, X + sunward[0] * q, Y + sunward[1] * q)
+          l.addColorStop(0, at(-1))
+          l.addColorStop(0.5, at(0))
+          l.addColorStop(1, at(1))
+          g.fillStyle = l
+        } else g.fillStyle = belt ? gold : css(black)
+        box(o, mix(vx * z, ex * (DR + DH * t), m), mix(vy * z, ey * (DR + DH * t), m))
+        g.fill()
+      }
+    })
+    if (m > 0.55) {
+      g.globalAlpha = soft((m - 0.55) / 0.45)
+      g.strokeStyle = `rgba(255,255,255,${0.16 + 0.3 * (p > 0.5 ? hear(0, 4) : 0)})`
+      g.lineWidth = 0.7
+      ribLines(E[0] * DR, E[1] * DR, RD, DH, 36, 1)
+      g.globalAlpha = 1
     }
+    g.translate(mix(vx, ex * (DR + DH), m), mix(vy, ey * (DR + DH), m))
     if (m < 1) {
       g.globalAlpha = 1 - m
-      g.fillStyle = marble
-      box(1.055, 0, 0)
+      g.fillStyle = css(blend([12, 12, 14], [27, 25, 24], day))
+      box(mix(1, 0.06, m), 0, 0)
       g.fill()
-    }
-    g.globalAlpha = 1
-    for (let i = 0; i <= 12; i++) {
-      const z = i / 12
-      g.fillStyle = css(i === 7 || i === 8 ? blend(c.gold, [24, 80, 58], m) : blend(blend([6, 6, 7], [22, 20, 19], z * day), [18, 70, 50], m))
-      box(1, vx * z, vy * z)
-      g.fill()
-    }
-    g.translate(vx, vy)
-    g.fillStyle = css(blend(blend([12, 12, 14], [27, 25, 24], day), blend(GREEN[0], GREEN[1], day), m))
-    box(1, 0, 0)
-    g.fill()
-    if (m < 1) {
-      g.globalAlpha = 1 - m
       g.strokeStyle = css(blend([60, 58, 60], [58, 54, 50], day))
       g.lineWidth = 1
       box(1, 0, 0, 1)
       g.stroke()
-      g.fillStyle = css(c.gold)
+      g.fillStyle = gold
       g.fillRect(-2.2, -hh - 7, 4.4, 13)
-      g.fillStyle = '#d9dde2'
-      g.beginPath()
-      g.ellipse(hw - 1, hh - 1, 3.4, 2.4, -PI / 4, 0, TAU)
-      g.fill()
-      g.globalAlpha = 1
-    }
-    if (m > 0) {
-      const l = g.createRadialGradient(sunward[0] * 20 * day, sunward[1] * 20 * day, 2, 0, 0, 50)
-      l.addColorStop(0, `rgba(${warm > 0.4 ? '255,226,180' : '255,255,255'},${mix(0.16, 0.34, day) * m})`)
-      l.addColorStop(1, `rgba(0,0,0,${0.3 * m})`)
-      g.fillStyle = l
-      box(1, 0, 0)
-      g.fill()
-      g.strokeStyle = `rgba(255,255,255,${(0.17 + (p > 0.5 ? 0.25 * hear(0, 4) : 0)) * soft((m - 0.45) / 0.55)})`
-      g.lineWidth = 0.8
-      g.beginPath()
-      const r = mix(11, 45, soft((m - 0.4) / 0.6))
-      for (let i = 0; i < 36; i++) {
-        const a = (i / 36) * TAU
-        g.moveTo(cos(a) * 10, sin(a) * 10)
-        g.lineTo(cos(a) * r, sin(a) * r)
+      // The Black Stone: dark, in its thick oval frame of silver, low in the eastern corner.
+      const [x, y] = [hw - vx * 0.55 + 0.6, hh - vy * 0.55 + 0.6]
+      const silver = (a: RGB, b: RGB) => css(blend(a, b, max(day, 0.45)))
+      const l = g.createLinearGradient(x - 5, y - 5, x + 5, y + 5)
+      l.addColorStop(0, silver([120, 126, 138], [250, 251, 253]))
+      l.addColorStop(0.5, silver([84, 90, 102], [176, 182, 192]))
+      l.addColorStop(1, silver([110, 116, 128], [232, 235, 240]))
+      const oval = (a: number, b: number, from = 0, to = TAU) => {
+        g.beginPath()
+        g.ellipse(x, y, a, b, -PI / 4, from, to)
       }
+      g.fillStyle = l
+      g.strokeStyle = 'rgba(40,42,50,.55)'
+      g.lineWidth = 0.5
+      oval(6.6, 5.2)
+      g.fill()
+      g.stroke()
+      g.fillStyle = '#0d0b0c'
+      oval(3.7, 2.7)
+      g.fill()
+      g.strokeStyle = 'rgba(255,255,255,.7)'
+      oval(5.2, 3.9, PI * 0.95, PI * 1.6)
+      g.stroke()
+      // The belt's gold closes into the finial.
+      const [a, b] = [mix(32, 2, m), mix(37, 2, m)]
+      g.globalAlpha = 1
+      g.strokeStyle = gold
+      g.lineWidth = 1.6
+      g.beginPath()
+      g.roundRect(-a, -b, 2 * a, 2 * b, mix(1.5, a, m))
       g.stroke()
     }
-    // The belt's gold closes into the finial.
-    const [bw, bh] = [mix(32, 6.5, m), mix(37, 6.5, m)]
-    g.strokeStyle = css(c.gold)
-    g.lineWidth = mix(1.6, 2.1, m)
-    g.beginPath()
-    g.roundRect(-bw, -bh, 2 * bw, 2 * bh, mix(1.5, bw, m))
-    g.stroke()
-    g.globalAlpha = m
-    g.fillStyle = css(c.gold)
-    disc(0, 0, 3)
-    g.fill()
+    if (m > 0.6) finial(0, 0, 1.35 * soft((m - 0.6) / 0.4))
     g.restore()
-    g.globalAlpha = 1
-    return { top: css(c.top), ground: css(c.ground) }
+
+    // On a wide page the mosque ends before the page does: its sides fade out.
+    const half = 300 * k
+    if (slab > 0 && (midX > half || s.w - midX > half)) {
+      g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0)
+      const l = g.createLinearGradient(midX - half, 0, midX + half, 0)
+      for (const [at, a] of [[0, 1 - slab], [0.16, 1], [0.84, 1], [1, 1 - slab]]) l.addColorStop(at, `rgba(0,0,0,${a})`)
+      g.globalCompositeOperation = 'destination-in'
+      g.fillStyle = l
+      g.fillRect(0, 0, s.w, s.h)
+      g.globalCompositeOperation = 'source-over'
+    }
+    page = { top: css(c.top), ground: css(c.ground) }
+    return page
   }
 }

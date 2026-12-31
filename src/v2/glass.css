@@ -100,7 +100,7 @@ html[data-v2-theme='light'] .v2 .g::before,
 html[data-v2-theme] .v2 .g-main:is(.g-A, .g-B, .g-C) {
   --g-tint: color-mix(in srgb, var(--ink) 90%, transparent);
 }
-.g-main > button {
+.v2 .g-main > button {
   color: var(--bg);
 }
 
