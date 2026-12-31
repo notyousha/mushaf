@@ -1,11 +1,11 @@
 name: New screens
 on: { push: { branches: [ig-posts], paths: ['app2/**', '.github/workflows/app2.yml'] } }
-concurrency: { group: app2, cancel-in-progress: true }
+concurrency: { group: 'app2-${{ github.sha }}', cancel-in-progress: true }
 jobs:
   iphone:
     runs-on: macos-26
     timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { g: ['dark-home2 light-home2', 'dark-player', 'light-player', 'dark-read dark-taj dark-words', 'light-rose dark-violet'] } }
+    strategy: { fail-fast: false, matrix: { g: ['dark-ayah2 light-ayah2'] } }
     steps:
       - uses: actions/checkout@v4
         with: { ref: b4476ef9f6a2d572108ff72cea152bea3fb02b2a, path: app }

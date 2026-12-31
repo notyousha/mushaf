@@ -76,6 +76,7 @@
     rose: async () => part('card', async () => { await go('#/2/mushaf/604', 8000); await tap($('[aria-label="Reading settings"]'), 1500); await shot('settings'); await tap($('.rc-theme:not([style])'), 2000); await shot('card') }),
   }
   S.violet = S.rose
+  S.ayah2 = async () => part('ayah', async () => { await go('#/2/ayah/55/13', 7000); await tap($('.oa-foot .rd-main'), 3000); await shot('ayah') })
   S.home2 = async () => {
     await part('makkah', async () => { await go('#/2', 6000); await tap(text('Makkah'), 5000); scrollTo(0, 0); await wait(500); await shot('makkah') })
     await part('madinah', async () => { await tap(text('Madinah'), 6000); await shot('madinah') })
