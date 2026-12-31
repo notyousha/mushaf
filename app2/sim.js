@@ -25,7 +25,7 @@
   const text = (s, q = 'button, a') => $$(q).find((e) => e.textContent.trim() === s && e.getClientRects().length)
   const tap = async (e, ms = 1500) => { if (!e) throw Error('nothing to tap'); e.click(); await wait(ms) }
   let k = 0
-  const shot = async (n) => { say('SHOT', G + '-' + n); await wait(3200) }
+  const shot = async (n) => { say('SHOT', G + '-' + n); await wait(14000) }
   const part = async (n, f) => { try { await f() } catch (e) { say('MISS', G + '-' + n, String(e).slice(0, 160)); await shot('x-' + n) } }
   const scrub = async (x, ms) => { const r = $('.pl-scrub input'); if (!r) throw Error('no scrub'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(r, String(Number(r.max) * x)); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); r.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); await wait(ms) }
   const S = {
@@ -76,6 +76,11 @@
     rose: async () => part('card', async () => { await go('#/2/mushaf/604', 8000); await tap($('[aria-label="Reading settings"]'), 1500); await shot('settings'); await tap($('.rc-theme:not([style])'), 2000); await shot('card') }),
   }
   S.violet = S.rose
+  S.home2 = async () => {
+    await part('makkah', async () => { await go('#/2', 6000); await tap(text('Makkah'), 5000); scrollTo(0, 0); await wait(500); await shot('makkah') })
+    await part('madinah', async () => { await tap(text('Madinah'), 6000); await shot('madinah') })
+    await part('mistakes', async () => { await go('#/2/mistakes', 4000); await shot('mistakes') })
+  }
   await wait(1500)
   await S[set]()
   say('END')
