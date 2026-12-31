@@ -122,8 +122,9 @@ export function Above({ player, open }: { player: Player; open?: City }) {
         slow = 0.016
       }
       // People walking are as smooth at half the frames; a finger, a voice or the change of place gets them all.
+      // On a slow phone they get fewer still, so that the page itself is never kept waiting.
       waited += dt
-      if (held >= 0 || !place.rests() || playing > 0.01 || touch.on > 0.01 || waited > 0.03) {
+      if (held >= 0 || !place.rests() || playing > 0.01 || touch.on > 0.01 || waited > Math.max(0.03, slow * 2.5)) {
         waited = 0
         draw()
       }

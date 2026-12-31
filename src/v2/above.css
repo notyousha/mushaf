@@ -33,6 +33,15 @@
   -webkit-mask: linear-gradient(#0000 calc(40px * var(--edge)), #000 calc(170px * var(--edge)), #000 calc(300px * var(--edge)), #0000 calc(392px * var(--edge)));
   mask: linear-gradient(#0000 calc(40px * var(--edge)), #000 calc(170px * var(--edge)), #000 calc(300px * var(--edge)), #0000 calc(392px * var(--edge)));
 }
+/* Wider than the drawing: its sides go as softly as its top. */
+@media (min-width: 480px) {
+  .ab canvas {
+    mask:
+      linear-gradient(#0000 calc(40px * var(--edge)), #000 calc(170px * var(--edge)), #000 calc(300px * var(--edge)), #0000 calc(392px * var(--edge))),
+      linear-gradient(90deg, #0000, #000 22%, #000 78%, #0000);
+    mask-composite: intersect;
+  }
+}
 .ab header {
   height: 48px;
 }
