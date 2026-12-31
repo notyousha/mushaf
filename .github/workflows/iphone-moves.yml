@@ -106,7 +106,7 @@ jobs:
           xcrun simctl launch "$U" com.almauiza.quran; sleep 40
           xcrun simctl terminate "$U" com.almauiza.quran
           xcrun simctl launch --stdout="$PWD/sim/listen.txt" "$U" com.almauiza.quran
-          for i in $(seq 1 150); do grep -q END sim/listen.txt 2>/dev/null && break; sleep 1; done
+          for i in $(seq 1 260); do grep -q END sim/listen.txt 2>/dev/null && break; sleep 1; done
           grep "SAY listen" sim/listen.txt
           grep -q END sim/listen.txt
       - name: Film

@@ -32,20 +32,32 @@ addEventListener('error', (e) => say('ERROR', e.message))
     return `${Math.round(most)}@${Math.round(at)} js ${js()} frames ${n}`
   }
 
-  const still = `*, *::before, *::after { animation: none !important; transition: none !important }`
-  // As it was up to 25 December: every row slid in, and the turning ring lay among the others.
-  const was = `.fd-tab :is(.fd-grid, .fd-strip) > * { animation: sh-enter 480ms calc(60ms + var(--k, 9) * 34ms) var(--spring-glide) backwards !important }
-    .rg-rings, .rg-lit { will-change: auto !important }
-    .rg-rings ellipse:nth-last-child(2) { animation: rg-spin 40s linear infinite !important }`
-  const ways = { was, now: '', 'all still': still }
-  const frames = { idle: [], was: [], now: [], 'all still': [] }
-  const waits = { was: [], now: [], 'all still': [] }
+  // Parts of the page left out in turns, to see what a switch costs: the flowers, all the rows, the slide in, and the
+  // reciters in place of the surahs (`side`).
+  const ways = {
+    now: '',
+    'no flowers': '.sh-mark { display: none !important }',
+    'no rows': '.fl-list { display: none !important }',
+    'all still': '*, *::before, *::after { animation: none !important; transition: none !important }',
+    reciters: '',
+  }
+  const frames = { idle: [] }, waits = {}
+  for (const k of Object.keys(ways)) (frames[k] = []), (waits[k] = [])
+  const side = async (n) => {
+    document.querySelectorAll('.fd-seg button')[2].click()
+    await wait(500)
+    document.querySelectorAll('.fl-words button')[n]?.click()
+    await wait(500)
+    document.querySelectorAll('.fd-seg button')[0].click()
+    await wait(900)
+  }
   const middle = (a) => [...a].sort((x, y) => x - y)[a.length >> 1]
   // In turns, not one after the other: a Mac that chokes for ten seconds then harms all alike.
-  for (let round = 0; round < 4; round++) {
+  for (let round = 0; round < 3; round++) {
     const order = Object.keys(ways)
     for (const name of [...order.slice(round % 3), ...order.slice(0, round % 3)]) {
       css.textContent = ways[name]
+      await side(name === 'reciters' ? 1 : 0)
       for (const i of [1, 2, 0]) {
         const r = await one(i)
         frames[name].push(+r.split('frames ')[1])
