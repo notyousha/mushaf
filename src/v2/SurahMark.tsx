@@ -22,6 +22,20 @@ async function roseFor(reciter: string, surah: number): Promise<Rose> {
   return rose
 }
 
+/** Finished drawings, to be laid down again when a list is come back to; the oldest goes first. */
+const done = new Map<string, HTMLCanvasElement>()
+/** Those still to be drawn, one in a frame: a screenful at once would hold up the slide it comes in with. */
+const queue = new Set<() => void>()
+let going = 0
+function next() {
+  going = 0
+  const [job] = queue
+  if (!job) return
+  queue.delete(job)
+  job()
+  if (queue.size) going = requestAnimationFrame(next)
+}
+
 /** The surah as the player draws it: a petal for each ayah, gold as far as he has been heard (`heard`, 0 to 1), an outline beyond. Drawn once it comes near the screen. */
 export function SurahMark({ reciter, surah, heard = 0, className = '' }: { reciter: string; surah: number; heard?: number; className?: string }) {
   const cv = useRef<HTMLCanvasElement>(null)
@@ -29,22 +43,37 @@ export function SurahMark({ reciter, surah, heard = 0, className = '' }: { recit
   useEffect(() => {
     const canvas = cv.current
     if (!canvas || typeof IntersectionObserver === 'undefined') return
+    let job: (() => void) | null = null
     let live = true
+    const show = (rose: Rose) => {
+      if (!live || !canvas.clientWidth) return
+      const size = Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 3))
+      const key = [reciter, surah, light, heard, size, className].join()
+      canvas.width = canvas.height = size
+      const g = canvas.getContext('2d')
+      if (!g) return
+      const had = done.get(key)
+      if (had) return g.drawImage(had, 0, 0)
+      // A petal of the outer ring stands a little past RMAX.
+      const z = size / 296
+      const [at, part] = heard ? reached(rose, heard) : [-1, 0]
+      g.setTransform(z, 0, 0, z, size / 2, size / 2)
+      drawRose(g, rose, lightAt(sunAt(Date.now(), MAKKAH[0], MAKKAH[1]).el, light), light, at, part, -1, () => 0, className ? 1.5 : 2.2)
+      const copy = document.createElement('canvas')
+      copy.width = copy.height = size
+      copy.getContext('2d')?.drawImage(canvas, 0, 0)
+      done.set(key, copy)
+      if (done.size > 60) done.delete(done.keys().next().value!)
+    }
     const seen = new IntersectionObserver(
       ([x]) => {
         if (!x.isIntersecting) return
         seen.disconnect()
         void roseFor(reciter, surah).then(
           (rose) => {
-            const g = live && canvas.getContext('2d')
-            if (!g) return
-            const size = canvas.clientWidth * Math.min(devicePixelRatio || 1, 3)
-            canvas.width = canvas.height = Math.round(size)
-            // A petal of the outer ring stands a little past RMAX.
-            const z = size / 296
-            const [at, part] = heard ? reached(rose, heard) : [-1, 0]
-            g.setTransform(z, 0, 0, z, size / 2, size / 2)
-            drawRose(g, rose, lightAt(sunAt(Date.now(), MAKKAH[0], MAKKAH[1]).el, light), light, at, part, -1, () => 0, className ? 1.5 : 2.2)
+            if (!live) return
+            queue.add((job = () => show(rose)))
+            going ||= requestAnimationFrame(next)
           },
           () => {},
         )
@@ -55,6 +84,7 @@ export function SurahMark({ reciter, surah, heard = 0, className = '' }: { recit
     return () => {
       live = false
       seen.disconnect()
+      if (job) queue.delete(job)
     }
   }, [reciter, surah, light, heard, className])
   return <canvas ref={cv} className={`sh-mark ${className}`} aria-hidden="true" />

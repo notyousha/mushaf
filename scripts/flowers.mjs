@@ -55,6 +55,7 @@ async function look(name, theme, lang, heard, [width, height] = [390, 844]) {
   await wait(700)
   await shot('top')
   say((await page.locator('.fl-go').count()) === (heard ? 1 : 0) && (await page.locator('.fl-card').count()) === (heard ? 3 : 0), name, 'tells only of what was heard')
+  await page.waitForFunction(() => document.querySelectorAll('.fl-list > li').length === 114, null, { timeout: 10000 }).catch(() => {})
   say((await page.locator('.fl-list > li').count()) === 114, name, 'all 114')
   // Each card holds what is in it.
   const out = await page.evaluate(() => [...document.querySelectorAll('.fl-go, .fl-card')].flatMap((c) => {

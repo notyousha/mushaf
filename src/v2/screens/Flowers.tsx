@@ -77,11 +77,13 @@ export function Lately({ left, yours, start, part, byId }: Flowers) {
 export function AllSurahs({ voice, start, part, player, onVoice }: Flowers & { player: Player; onVoice: () => void }) {
   const [set, setSet] = useState(0)
   // What lies below the screen is built after the first picture, and is whole at once when come back to.
-  const [whole, setWhole] = useState(() => document.documentElement.hasAttribute('data-back'))
+  const [rows, setRows] = useState(() => (document.documentElement.hasAttribute('data-back') ? 114 : 10))
   useEffect(() => {
-    const at = requestAnimationFrame(() => startTransition(() => setWhole(true)))
-    return () => cancelAnimationFrame(at)
-  }, [])
+    if (rows >= 114) return
+    // After the tab has come in, and a few at a time.
+    const at = setTimeout(() => startTransition(() => setRows(rows + 21)), rows === 10 ? 350 : 60)
+    return () => clearTimeout(at)
+  }, [rows])
   if (!voice) return null
   const list = surahMeta.filter((m) => SETS[set][1](m.surah, m.ayahs))
   return (
@@ -101,7 +103,7 @@ export function AllSurahs({ voice, start, part, player, onVoice }: Flowers & { p
         ))}
       </div>
       <ul className="sh-list fl-list">
-        {(whole ? list : list.slice(0, 10)).map((m) => {
+        {list.slice(0, rows).map((m) => {
           const on = player.now?.reciter.id === voice.id && player.now.view.surah === m.surah
           return (
             <li key={m.surah}>

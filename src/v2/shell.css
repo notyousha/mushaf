@@ -4401,6 +4401,10 @@ html.is-native .h-actions {
 .fl-list {
   margin-top: 12px;
 }
+.fl-list > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
 .fl-list .sh-mark {
   width: 56px;
   height: 56px;
