@@ -48,7 +48,8 @@ export function SurahMark({ reciter, surah, heard = 0, className = '' }: { recit
     const show = (rose: Rose) => {
       if (!live || !canvas.clientWidth) return
       const size = Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 3))
-      const key = [reciter, surah, light, heard, size, className].join()
+      const { el } = sunAt(Date.now(), MAKKAH[0], MAKKAH[1])
+      const key = [reciter, surah, light, heard, size, className, Math.round(el / 6)].join()
       canvas.width = canvas.height = size
       const g = canvas.getContext('2d')
       if (!g) return
@@ -58,7 +59,7 @@ export function SurahMark({ reciter, surah, heard = 0, className = '' }: { recit
       const z = size / 296
       const [at, part] = heard ? reached(rose, heard) : [-1, 0]
       g.setTransform(z, 0, 0, z, size / 2, size / 2)
-      drawRose(g, rose, lightAt(sunAt(Date.now(), MAKKAH[0], MAKKAH[1]).el, light), light, at, part, -1, () => 0, className ? 1.5 : 2.2)
+      drawRose(g, rose, lightAt(el, light), light, at, part, -1, () => 0, className ? 1.5 : 2.2)
       const copy = document.createElement('canvas')
       copy.width = copy.height = size
       copy.getContext('2d')?.drawImage(canvas, 0, 0)
