@@ -906,3 +906,10 @@ Each has my recommendation first.
 - Running on GitHub: `align-queue.yml` (the remaining recordings, two at a time) and `times.yml` (the other Taraweeh years). Finished runs are taken in with `scripts/align/accept.py`.
 - khutabaa.com: 888 khutbahs match one of its texts by imam, date and title. Each is held against its recording before it is translated; `scripts/khutbah/own/` holds those being timed.
 - Not seen on a real iPhone. No scholar has checked the khutbah translations.
+
+### 31 Dec, speed (branch `speed`, from `listen-player` aa99823a; not on `rebuild`, the preview or `master`)
+
+- **Mended:** the rules for all 604 page fonts were written out for every line and tinted word, then thrown away (`qf.ts`); 20 s of sound was measured in one hold of the page, 125 ms on the laptop (`listen.ts`); the list of reciters was built twice at the start (`load.ts`); a scroll on Home restyled the whole page; the reader drew itself again at each tick of the clock; six portraits of the old home were fetched before the app's code (`index.html`).
+- **Measured** (`perf.yml`, 4x slower, two machines, the live version against b77642ce): opening the Mushaf again holds the page 485 and 331 ms before, 269 and 170 now; turning a page 182 and 121, now 86 and 53; first paint 1224 and 1264, now 1124 and 1040; 1219 KB fetched at first, now 1043. Listen, Me, Settings and search: no clear change.
+- `perf.yml` compares with `origin/master` now: the old tag can no longer be built. Its "next page" time before this entry stopped at the page turned from.
+- Not seen on a real phone. Home's scene still keeps the browser drawing while nothing is touched.

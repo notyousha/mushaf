@@ -100,7 +100,8 @@ const vitals = (page) => page.evaluate(() => ({ fcp: performance.getEntriesByNam
   const LEGS = [
     ['Listen', to('#/2/library/makkah'), '.ya-stage'],
     ['Mushaf page', to('#/2/mushaf/50'), '.pg-page .qf, .pg-page .rp'],
-    ['next page', to('#/2/mushaf/51'), '.pg-page .qf, .pg-page .rp'],
+    // The page turned from is marked: it is still there when the turn begins, and was taken for the new one.
+    ['next page', `document.querySelectorAll('.pg-page .qf:not(.pg-side):not(.pg-held)').forEach((x) => x.setAttribute('data-was', ''));${to('#/2/mushaf/51')}`, '.pg-page .qf:not(.pg-side):not(.pg-held):not(.qf-loading):not([data-was])'],
     ['Me', to('#/2/me'), '.me, .me-top'],
     ['Settings', to('#/2/settings'), '.st-group'],
     ['an archive year', to('#/2/ramadan/makkah/1440'), '.sh-surah'],
