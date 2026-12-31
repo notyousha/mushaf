@@ -430,9 +430,19 @@ export function above(cv: HTMLCanvasElement) {
   let wasOpen = false
   let resting = ''
   let page = { top: '', ground: '' }
+  /** A phone short of memory takes pictures away while the app is out of sight: back from there, all is drawn afresh. */
+  let awake = 0
+  const forget = () => {
+    stamped = domed = resting = ''
+    for (const it of kept) it.key = ''
+  }
+  cv.addEventListener('contextrestored', forget)
 
   return (s: Moment): { top: string; ground: string } => {
     const { t, still, light, pray, hear, intro } = s
+    const now = performance.now()
+    if (now - awake > 1500) forget()
+    awake = now
     // Arrived is arrived: a hair short of it nothing could be kept.
     const p = s.p > 0.9995 ? 1 : s.p
     const [w, h] = [round(s.w * s.dpr), round(s.h * s.dpr)]

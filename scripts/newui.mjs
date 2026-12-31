@@ -80,8 +80,8 @@ for (const scheme of ['light', 'dark'])
         await wait(300)
       }
     const fits = await page.evaluate(() => {
-      const wide = [...document.querySelectorAll('.nh *')].filter((e) => !e.closest('.nh-mosques, .sb-in, .sb-rail, .nh-ayah') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className)
-      return { wide, scroll: document.documentElement.scrollWidth - innerWidth, words: [...document.querySelectorAll('.nh-ayah > span')].filter((e) => e.style.visibility !== 'hidden').length, link: document.querySelector('.sb-in').getAttribute('href') }
+      const wide = [...document.querySelectorAll('.nh *')].filter((e) => !e.closest('.nh-mosques, .sb-in, .sb-rail, .nh-rows, .nh-before') && e.getBoundingClientRect().right > innerWidth + 1).map((e) => e.className)
+      return { wide, scroll: document.documentElement.scrollWidth - innerWidth, words: [...document.querySelectorAll('.nh-w[data-mine]')].length, link: document.querySelector('.sb-in').getAttribute('href') }
     })
     say(!fits.wide.length && fits.scroll <= 0, `home-${scheme}`, 'nothing past the edge', JSON.stringify(fits))
     say(fits.words > 2, `home-${scheme}`, 'the ayah is on the card')

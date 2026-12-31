@@ -130,10 +130,10 @@ const CASES = {
     await whole(page, 'storage full, every screen')
     await play(page)
     is((await page.locator('.pl-play').getAttribute('aria-label')) === 'Pause', 'storage full: still plays')
-    await page.locator('.pl-save').click()
+    await page.locator('.pl-save button').click()
     await wait(15000)
     await shot(page, 'full-save')
-    const l = await page.locator('.pl-save').getAttribute('aria-label')
+    const l = await page.locator('.pl-save button').getAttribute('aria-label')
     // Said to be saved: then all of it is there. (A browser may give a little more room than it was told to.)
     const kept = await page.evaluate(async () => {
       for (const { name } of await indexedDB.databases()) {
@@ -171,9 +171,9 @@ const CASES = {
   async closed() {
     const { ctx, page } = await open()
     await play(page)
-    await page.locator('.pl-save').click()
+    await page.locator('.pl-save button').click()
     await wait(2500)
-    is(/Saving|Saved/.test((await page.locator('.pl-save').getAttribute('aria-label')) ?? ''), 'saving has begun')
+    is(/Saving|Saved/.test((await page.locator('.pl-save button').getAttribute('aria-label')) ?? ''), 'saving has begun')
     await page.close({ runBeforeUnload: false })
     const again = await start(ctx, '#/2/settings')
     await again.locator('text=/Downloads/').first().scrollIntoViewIfNeeded().catch(() => {})

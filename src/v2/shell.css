@@ -3252,7 +3252,7 @@ html[data-v2-theme='light'] .v2 .pl-empty {
 .pl-save.failed {
   color: var(--red, #e5484d);
 }
-.pl-save:disabled {
+.pl-save:has(:disabled) {
   opacity: 0.35;
 }
 .pl-voices-h {

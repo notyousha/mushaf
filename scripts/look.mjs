@@ -92,7 +92,7 @@ await open('safari-opening', 393, 852, 'dark', {}, async (page, go, shot) => {
   await page.reload()
   await page.waitForFunction(() => window.done !== undefined, null, { timeout: 15000 })
   await shot('lifting')
-  await wait(900)
+  await page.waitForFunction(() => !document.querySelector('.op'), null, { timeout: 20000 }).catch(() => {})
   await shot('after')
   const [there, veil, gone] = await page.evaluate(() => [...window.done, !document.querySelector('.op')])
   // How strong it still is depends on how fast the host draws; that it is still there does not.
@@ -254,7 +254,10 @@ for (const [w, h, scheme] of [[390, 844, 'light'], [375, 620, 'dark'], [320, 568
     for (const [n, want] of [[1, 1], [1, 7], [2, 282], [63, 4], [79, 10], [26, 5]]) {
       await go('#/2/reciter/qdc-afasy', 1200)
       await page.locator('.sh-surah').nth(n - 1).click()
-      await go('#/2/player', 3500)
+      await go('#/2/player', 1000)
+      // A long surah on a wide window takes this machine a while.
+      await page.waitForSelector('.pl-scrub input', { timeout: 30000 })
+      await wait(2500)
       let lo = 0
       let hi = 1
       for (let i = 0; i < 14; i++) {
@@ -483,7 +486,7 @@ await open('lists', 390, 844, 'light', {}, async (page, go, shot) => {
 for (const scheme of ['light', 'dark'])
   await open(`scene-lost-${scheme}`, 393, 852, scheme, {}, async (page, go, shot) => {
     const drawn = () => page.evaluate(() => {
-      const c = document.querySelector('.hr-canvas')
+      const c = document.querySelector('.ab canvas')
       if (!c) return 'no scene'
       const d = document.createElement('canvas')
       d.width = d.height = 60
@@ -491,20 +494,19 @@ for (const scheme of ['light', 'dark'])
       x.drawImage(c, 0, 0, 60, 60)
       return `${x.getImageData(0, 0, 60, 60).data.filter((v, i) => i % 4 === 3 && v > 20).length} of 3600 drawn`
     })
-    for (const w of ['Makkah', 'Madinah']) {
-      // The scene stands behind the player now, for whichever mosque is playing.
-      await go(`#/2/ramadan/${w.toLowerCase()}/1440`, 2500)
-      await page.locator('.fd-go').click()
-      await wait(1500)
-      await go('#/2/player', 5000)
-      await shot(w)
-      const was = await drawn()
-      await page.evaluate(() => document.querySelector('.hr-canvas').getContext('webgl').getExtension('WEBGL_lose_context').loseContext())
-      await wait(100)
-      const gone = await drawn()
-      await shot(`${w}-gone`)
+    for (const [i, w] of ['Makkah', 'Madinah'].entries()) {
+      await go('#/2', 2500)
+      await page.locator('.ab-sw button').nth(i).click()
+      await page.waitForFunction((i) => +document.querySelector('.ab').style.getPropertyValue('--p') === i, i, { timeout: 40000 })
       await wait(6000)
-      console.log('LOOK scene lost', scheme, w, was, '| taken:', gone, '| after 6 s:', await drawn(), '| still picture', await page.locator('.hr-scene-still').count())
+      const was = await drawn()
+      // As a phone does it: the picture is taken, then the canvas told that it may draw again.
+      await page.evaluate(() => { const c = document.querySelector('.ab canvas'); c.width = c.width; c.dispatchEvent(new Event('contextrestored')) })
+      await wait(3000)
+      const back = await drawn()
+      const ok = parseInt(back) > parseInt(was) * 0.9 && parseInt(was) > 200
+      console.log('LOOK scene lost', scheme, w, ok ? 'ok' : 'FAIL', was, '| after 3 s:', back)
+      if (!ok) process.exitCode = 1
       await shot(`${w}-back`)
     }
   })
