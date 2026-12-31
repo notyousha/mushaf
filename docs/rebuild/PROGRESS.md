@@ -1,6 +1,6 @@
 # Progress
 
-## 30 Dec 2026, night: the approved Home, the player and glass (branch `listen-player`, on top of `home-above`, not merged)
+## 30 Dec 2026, night: the approved Home, the player and glass (branch `listen-player`, with `home-above` in it; released 31 Dec 2026, see the end of this section)
 
 The owner approved the other session's Home ("give all this design to the other agent making it into the real app"). Built from `~/mauiza-ig/handoff-2026-12-30`.
 
@@ -11,6 +11,9 @@ The owner approved the other session's Home ("give all this design to the other 
 - **Player** (`PlayerArt.tsx`, `rose.ts`): a petal for each ayah, as wide as its length in that recording; hold a petal and go round to find an ayah.
 - **Glass**: the player's and Home's controls are in `HOSTS` (`native/glass.ts`), so Apple draws them on iPhone; the app's own glass elsewhere.
 - Checked by `scripts/above.mjs`, `player.mjs`, `opening.mjs` in the Above workflow, in Chromium and WebKit.
+- **Found by the wider checks before release and mended**: in Arabic and Urdu menus the last ayah's words stood in reverse (each line now has its own `dir`); Home's kept pictures are drawn again after the app has been out of sight; Next showed as Previous in Apple's glass; tab names were cut in dark on iPhone (`TabIcon.swift`).
+- **Release**: the owner's words of 30 December, "Please complete all the work and push it to test flight and Play Store", are the OK for this one release of `master`. The next one needs a new OK.
+- **Known**: on the macOS 26 simulator the screen can stand still for some seconds; seen on 26 December already, before this work.
 
 Open: never tried on a real phone. The Presidency's recordings send no CORS header, so the picture cannot move with those voices. A studio reciter's list has the surah drawings too (`SurahMark.tsx`), from the one timing file the app keeps for him, never asked for surah by surah.
 
