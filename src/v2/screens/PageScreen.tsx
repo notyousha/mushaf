@@ -45,7 +45,7 @@ import { juzOfPage, surahOfPage } from '../../mushaf/divisions'
 import '../reader.css'
 import '../reader/bars.css'
 import { t, useLang } from '../words'
-import { quiet, usePlayTime } from '../playTime'
+import { quiet, usePlayLength, useSecondsWhile } from '../playTime'
 import { wrongSound } from '../sounds'
 import { haptic } from '../../native/shell'
 
@@ -108,9 +108,11 @@ function useBoundaryClock(bounds: number[], player: Player): number {
       setAt(-1)
     }
   }, [playing, bounds, clock])
-  const time = usePlayTime()
-  // Paused, or before the first frame: the coarse time is exact enough (pause and seek both report it).
-  return playing && at >= 0 ? bounds[at] : time.t * 1000
+  // Paused, or before the first frame: the coarse time is exact enough (pause and seek both report it). While the frames
+  // say where it is, it is not listened to: each tick drew this whole screen again, four times a second.
+  const followed = playing && at >= 0
+  const seconds = useSecondsWhile(!followed)
+  return followed ? bounds[at] : seconds * 1000
 }
 
 /**
@@ -330,8 +332,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const surah = player.now?.view.surah ?? null
   const follows = mode === 'read' && !!rid && !!timings && timingGranularity(rid, surah) === 'word'
   const schedule = useMemo(() => (follows ? wordSchedule(timings, surah) : []), [follows, timings, surah])
-  const playT = usePlayTime()
-  const ms = playT.t * 1000
+  const long = usePlayLength()
   // When words and ayahs change, read off the audio every frame (as lyric and Quran players do) rather than the
   // ~4 Hz timeupdate, which left the bubble up to a quarter second behind before it even began to glide.
   const ayahStarts = useMemo(() => {
@@ -362,7 +363,10 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     if (lastAyah) lsPut(LAST_AYAH_KEY, lastAyah)
   }, [lastAyah])
   // Repeat an ayah: back to its start each time the next one begins, so many times, then on as normal.
-  const [repeat, setRepeat] = useReplay(ms, surah, player.seek, () => quiet.now(), playT.d * 1000)
+  // The clock is listened to only while something is repeated.
+  const [repeating, setRepeating] = useState(false)
+  const [repeat, setRepeat] = useReplay(useSecondsWhile(repeating) * 1000, surah, player.seek, () => quiet.now(), long * 1000)
+  useEffect(() => setRepeating(!!repeat), [repeat])
   // Mistake replay: the ayah slipped on, in the playing reciter's voice where it is timed, else Budair's, else another's.
   // With `words` (first and last), only those, from the word before them, by the first reciter whose words are timed there.
   const hear = async (ref: string, words?: [number, number]) => {
@@ -1437,7 +1441,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
                   const i = ayahStarts.findIndex((x) => x.a === ayah.a)
                   if (i < 0) return null
                   const from = ayahStarts[i].at
-                  const to = ayahStarts[i + 1]?.at ?? playT.d * 1000 - 250
+                  const to = ayahStarts[i + 1]?.at ?? long * 1000 - 250
                   return (
                     <>
                       <button

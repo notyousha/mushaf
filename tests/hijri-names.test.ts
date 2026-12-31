@@ -11,7 +11,10 @@ it('names every month as a full browser does', () => {
   }
 })
 
-it('never asks the browser for a month name: Chrome on Android wrote "16 July 1448 BC"', () => {
+it('never asks the browser for a month name: Chrome on Android wrote "16 July 1448 BC"', async () => {
+  // The calendar is made once and kept: a fresh copy of the code, so that its making is seen.
+  vi.resetModules()
+  const { hijriLabel } = await import('../src/v2/haramain')
   const Real = Intl.DateTimeFormat
   const asked: unknown[] = []
   vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(function (l?: Intl.LocalesArgument, o?: Intl.DateTimeFormatOptions) {

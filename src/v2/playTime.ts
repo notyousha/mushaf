@@ -16,6 +16,10 @@ export function setPlayTime(t: number, d: number) {
 }
 const subscribe = (f: () => void) => (subs.add(f), () => void subs.delete(f))
 export const usePlayTime = () => useSyncExternalStore(subscribe, playTime)
+/** The seconds alone, and only while `wanted`: otherwise not a number (nought would be a place), and its ticks redraw nothing. */
+export const useSecondsWhile = (wanted: boolean) => useSyncExternalStore(subscribe, () => (wanted ? now.t : NaN))
+/** How long the recording is, for what does not show where it has got to. */
+export const usePlayLength = () => useSyncExternalStore(subscribe, () => now.d)
 
 /** Pauses the recitation, for whatever else is about to sound or listen: a video, the live stream, the microphone. Set by the shell. */
 export const quiet = { now: () => {} }
