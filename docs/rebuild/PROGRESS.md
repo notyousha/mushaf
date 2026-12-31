@@ -5,6 +5,7 @@
 - The owner's pick is in the app: `src/v2/above.ts` (the drawing, the sun, the colours), `AboveScene.tsx` (the switch, the pull, the last three recorded prayers), `above.css`. Continue and everything below it are as before.
 - The owner's rule: the hour never changes light or dark. The page keeps the reader's setting (Auto, Light or Dark); the hour changes only the light, shadows, lamps and umbrellas. `tests/v2-above.test.ts` holds this at every height of the sun.
 - `scripts/above.mjs` (workflow Above) takes both mosques at five hours in both themes, with the phone set to the opposite theme.
+- In Chromium the drawing is made on the processor: with a graphics chip made in software it ran at 1 frame a second, now 61. Not yet looked at on a real phone; the iPhone simulator shows it right in both themes.
 - Open: the Presidency's host sends no CORS header, so its recordings cannot be measured in the app and the drawing stays calm while they play. It answers recordings whose host allows it. The levels would have to be made on a server.
 
 ## 29 Dec 2026, evening: reciters by the word, other readings, khutbahs (branch `fath`; `rebuild` and preview at b6a0a45)
