@@ -194,10 +194,11 @@ export function SurahPage({ n, reciters, now, onPlay }: { n: number; reciters: R
   const has = (r: Reciter) => r.surahs.some((s) => s.surah === n && s.url)
   const mosque = reciters.filter((r) => placeOf(r.id) && has(r)).sort((a, b) => (yearOf(b.id) ?? 0) - (yearOf(a.id) ?? 0))
   const studio = reciters.filter((r) => !placeOf(r.id) && has(r))
-  const Row = ({ r }: { r: Reciter }) => {
+  // Not a component: one made here would be a new kind at every drawing, and the whole list thrown away for it.
+  const row = (r: Reciter) => {
     const on = now?.reciter.id === r.id && now.view.surah === n
     return (
-      <li>
+      <li key={r.id}>
         <button className={`sh-item press${on ? ' on' : ''}`} data-warm={r.surahs.find((x) => x.surah === n)?.url ?? undefined} onClick={() => onPlay(r)}>
           <b>{placeOf(r.id) ? `${PLACE_NAME[placeOf(r.id)!]} · ${yearOf(r.id)}` : r.nameEn}</b>
           <span className="sh-sub">{placeOf(r.id) ? 'Taraweeh' : (r.tagEn ?? r.mushafEn ?? '')}</span>
@@ -226,17 +227,13 @@ export function SurahPage({ n, reciters, now, onPlay }: { n: number; reciters: R
         <>
           <h2 className="sh-h2">In the Haramain · {mosque.length}</h2>
           <ul className="sh-list">
-            {mosque.map((r) => (
-              <Row key={r.id} r={r} />
-            ))}
+            {mosque.map(row)}
           </ul>
         </>
       )}
       <h2 className="sh-h2">Studio · {studio.length}</h2>
       <ul className="sh-list">
-        {studio.map((r) => (
-          <Row key={r.id} r={r} />
-        ))}
+        {studio.map(row)}
       </ul>
     </>
   )

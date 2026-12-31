@@ -6,7 +6,8 @@ import { Sheet } from '../Sheet'
 const DAY = 86400e3
 const iso = (t: number) => new Date(t).toLocaleDateString('en-CA')
 /** Hijri day of the month alone, for the calendar's cells. */
-const hDay = (t: number) => new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso(t)}T12:00:00Z`))
+let hijriDay: Intl.DateTimeFormat | undefined
+const hDay = (t: number) => (hijriDay ??= new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', timeZone: 'UTC' })).format(new Date(`${iso(t)}T12:00:00Z`))
 
 /**
  * Every page of the Mushaf as a square, juz by juz: gold where it was last recited without a slip,
