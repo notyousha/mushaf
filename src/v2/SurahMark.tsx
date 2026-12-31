@@ -51,7 +51,8 @@ export function SurahMark({ reciter, surah, heard = 0, className = '' }: { recit
       const { el } = sunAt(Date.now(), MAKKAH[0], MAKKAH[1])
       const key = [reciter, surah, light, heard, size, className, Math.round(el / 6)].join()
       canvas.width = canvas.height = size
-      const g = canvas.getContext('2d')
+      // Kept off the graphics chip: there every canvas is a layer of its own, and a list of them slows the whole page.
+      const g = canvas.getContext('2d', { willReadFrequently: true })
       if (!g) return
       const had = done.get(key)
       if (had) return g.drawImage(had, 0, 0)
@@ -62,7 +63,7 @@ export function SurahMark({ reciter, surah, heard = 0, className = '' }: { recit
       drawRose(g, rose, lightAt(el, light), light, at, part, -1, () => 0, className ? 1.5 : 2.2)
       const copy = document.createElement('canvas')
       copy.width = copy.height = size
-      copy.getContext('2d')?.drawImage(canvas, 0, 0)
+      copy.getContext('2d', { willReadFrequently: true })?.drawImage(canvas, 0, 0)
       done.set(key, copy)
       if (done.size > 60) done.delete(done.keys().next().value!)
     }

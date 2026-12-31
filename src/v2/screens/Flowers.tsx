@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import { HOME_RECITERS } from '../../catalog/home'
 import { surahMeta } from '../../catalog/load'
 import type { Reciter } from '../../catalog/types'
@@ -76,14 +76,15 @@ export function Lately({ left, yours, start, part, byId }: Flowers) {
 
 export function AllSurahs({ voice, start, part, player, onVoice }: Flowers & { player: Player; onVoice: () => void }) {
   const [set, setSet] = useState(0)
-  // What lies below the screen is built after the first picture, and is whole at once when come back to.
+  // Rows are built as they are scrolled towards, a blank as tall as the rest standing under them; come back to, the list is whole at once.
+  const rest = useRef<HTMLLIElement>(null)
   const [rows, setRows] = useState(() => (document.documentElement.hasAttribute('data-back') ? 114 : 10))
   useEffect(() => {
     if (rows >= 114) return
-    // After the tab has come in, and a few at a time.
-    const at = setTimeout(() => startTransition(() => setRows(rows + 21)), rows === 10 ? 350 : 60)
-    return () => clearTimeout(at)
-  }, [rows])
+    const near = new IntersectionObserver(([x]) => x.isIntersecting && startTransition(() => setRows(rows + 21)), { rootMargin: '900px' })
+    if (rest.current) near.observe(rest.current)
+    return () => near.disconnect()
+  }, [rows, set])
   if (!voice) return null
   const list = surahMeta.filter((m) => SETS[set][1](m.surah, m.ayahs))
   return (
@@ -123,6 +124,7 @@ export function AllSurahs({ voice, start, part, player, onVoice }: Flowers & { p
             </li>
           )
         })}
+        {rows < list.length && <li ref={rest} className="fl-rest" aria-hidden="true" style={{ height: (list.length - rows) * 72 }} />}
       </ul>
     </>
   )

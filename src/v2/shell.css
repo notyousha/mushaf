@@ -4401,7 +4401,7 @@ html.is-native .h-actions {
 .fl-list {
   margin-top: 12px;
 }
-.fl-list > li {
+.fl-list > li:not(.fl-rest) {
   content-visibility: auto;
   contain-intrinsic-size: auto 72px;
   /* Nothing is drawn past a row's edge now: room for the pressed shade. */
