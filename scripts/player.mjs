@@ -43,6 +43,13 @@ async function open(name, theme, [width, height], from, surah, more = {}) {
   say(Math.abs(fits.art[0] - fits.art[1]) < 2 && fits.bar >= 0 && fits.scrolls <= 0 && fits.wide <= 0 && !(fits.overlap > 0), name, 'all on one screen')
   return { ctx, page, shot: (n) => page.screenshot({ path: `above/${which}-${name}-${n}.png` }) }
 }
+const still = async (...a) => {
+  const { ctx, page, shot } = await open(...a)
+  await page.waitForSelector('.pl-play[aria-label=Pause]', { timeout: 15000 }).catch(() => console.log('NOTE', a[0], 'has not started'))
+  await wait(2500)
+  await shot('playing')
+  await ctx.close()
+}
 const PHONE = [393, 852]
 const run = [
   // A surah: the petals fill, a tap on one plays from it, a tap beside hides the controls, a pull is for the next surah.
@@ -73,12 +80,6 @@ const run = [
     for (const ms of [250, 500, 900]) await wait(ms).then(() => shot(`next-${ms}`))
     say((await page.locator('.pl-body h1').textContent()) === 'Al-Qalam', 'a pull goes to the next surah:', await page.locator('.pl-body h1').textContent())
     say(await page.locator('.pl-play').isVisible(), 'and the pull was not a tap')
-    const rate = await page.evaluate(() => new Promise((done) => {
-      let [n, t0] = [0, performance.now()]
-      const tick = () => (n++, performance.now() - t0 < 2000 ? requestAnimationFrame(tick) : done(Math.round(n / 2)))
-      requestAnimationFrame(tick)
-    }))
-    console.log('RATE', which, 'a surah playing', rate)
     await ctx.close()
   },
   // Madinah: open while it plays, folded when it is stopped.
@@ -101,7 +102,7 @@ const run = [
       ['makkah-light', 'light', PHONE, 'haram-1447', 67],
       ['makkah-dark', 'dark', PHONE, 'haram-1447', 67],
       ['short-dark', 'dark', [375, 620], 'dosari', 108],
-    ]) await open(name, theme, size, from, n, more).then(({ ctx, shot }) => shot('playing').then(() => ctx.close()))
+    ]) await still(name, theme, size, from, n, more)
   },
   async () => {
     for (const [name, theme, size, from, n, more] of [
@@ -109,10 +110,20 @@ const run = [
       ['wide-light', 'light', [1366, 768], 'dosari', 36],
       ['wide-dark', 'dark', [1366, 768], 'nabawi-1447', 36],
       ['still-light', 'light', PHONE, 'dosari', 1, { reducedMotion: 'reduce' }],
-    ]) await open(name, theme, size, from, n, more).then(({ ctx, shot }) => shot('playing').then(() => ctx.close()))
+    ]) await still(name, theme, size, from, n, more)
   },
 ]
 await Promise.all(run.map((f) => f().catch((e) => say(false, String(e).slice(0, 300)))))
+// Frames a second, one page at a time, on a machine without a graphics card.
+for (const [from, n] of [['dosari', 67], ['dosari', 2], ['nabawi-1447', 50]]) {
+  const { ctx, page } = await open(`rate-${from}-${n}`, 'dark', PHONE, from, n)
+  console.log('RATE', which, from, n, await page.evaluate(() => new Promise((done) => {
+    let [n, t0] = [0, performance.now()]
+    const tick = () => (n++, performance.now() - t0 < 2000 ? requestAnimationFrame(tick) : done(Math.round(n / 2)))
+    requestAnimationFrame(tick)
+  })))
+  await ctx.close()
+}
 await browser.close()
 server.close()
 process.exit(bad ? 1 : 0)

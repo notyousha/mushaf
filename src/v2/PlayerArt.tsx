@@ -65,7 +65,7 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, dr
       if (!w || !h) return
       if (still) place.set(city === 'md' ? 1 : 0)
       // Under a finger the picture goes with the name.
-      const to = { x: want.x + (parseFloat(art.style.translate) || 0), y: want.y + (bare ? 24 : 0), z: want.z * (bare ? 1.18 : 1) }
+      const to = { x: want.x + (parseFloat(art.style.translate) || 0), y: want.y + (bare ? 10 : 0), z: want.z * (bare ? 1.12 : 1) }
       const k = eye && !still ? Math.min(1, dt * 11) : 1
       eye = eye ? { x: mix(eye.x, to.x, k), y: mix(eye.y, to.y, k), z: mix(eye.z, to.z, k) } : to
       if (Date.now() - sky.at > 1000) {
@@ -124,7 +124,7 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, dr
         slow = 0.016
       }
       waited += dt
-      const moving = loud > 0.01 || !place.rests() || (r && r.p < 1) || !!art.style.translate || (eye && Math.abs(eye.x - want.x) + Math.abs(eye.z - want.z * (live.current.bare ? 1.18 : 1)) * 100 > 0.3)
+      const moving = loud > 0.01 || !place.rests() || (r && r.p < 1) || !!art.style.translate || (eye && Math.abs(eye.x - want.x) + Math.abs(eye.z - want.z * (live.current.bare ? 1.12 : 1)) * 100 > 0.3)
       if (moving || waited > Math.max(0.03, slow * 2.5)) {
         draw(waited)
         waited = 0

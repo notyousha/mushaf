@@ -17,7 +17,7 @@ import { qfPageOf } from '../qf'
 import { PlayerArt } from '../PlayerArt'
 import { lengthsOf } from '../rose'
 import { isPrayer, prayerName } from '../salah'
-import { Chevron, FitAr, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, plainAr, PLACE_NAME, yearOf, type Now, type Player, type Sleep } from './common'
+import { Chevron, FitAr, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, plainAr, yearOf, type Now, type Player, type Sleep } from './common'
 import { usePhotos } from './Find'
 import { Sheet } from '../Sheet'
 import { grabRange, usePullDown, useSwipe } from '../swipe'
@@ -127,7 +127,7 @@ function haramainOf(now: Now) {
   return {
     place,
     city: place === 'makkah' ? ('mk' as const) : ('md' as const),
-    label: m ? `${prayerName(m[2])} · ${date} · ${PLACE_NAME[place]}` : `Ramadan ${yearOf(id)} · ${PLACE_NAME[place]}`,
+    label: m ? `${prayerName(m[2])} · ${date}` : `Ramadan ${yearOf(id)}`,
     photo: slug ? imamFile(slug) : m ? (now.reciter.photo ?? null) : now.view.voicePhoto,
   }
 }
@@ -271,7 +271,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
   const dragA = drag !== null && verses ? ayahAt(verses, drag * 1000) : 0
   const dragText = dragA && layout ? ayahsOfSurah(layout, now.view.surah).find((x) => x.ayah === dragA)?.text : null
   return (
-    <div className={`pl${bare ? ' bare' : ''}`} {...pull}>
+    <div className={`pl${verses && layout ? ' timed' : ''}${bare ? ' bare' : ''}`} {...pull}>
       <div className="pl-top">
         <button className="pl-close press" onClick={close} aria-label="Close player">
           <Chevron dir="down" />
