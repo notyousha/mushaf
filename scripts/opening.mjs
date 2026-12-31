@@ -111,6 +111,21 @@ const jobs = [
     await shot('page')
     await ctx.close()
   }),
+  // The words stand in their order, from the right, whatever the language of the menus.
+  ...['en', 'ar', 'ur'].map((lang) => async () => {
+    const { ctx, page, shot } = await open(`order-${lang}`, 'light', { keep: { 'v2-lang': lang, 'v2-last-read': '300', 'v2-last-ayah': '18:57' } })
+    await page.waitForSelector('.nh-w[data-mine]', { timeout: 40000 })
+    await page.evaluate(() => document.fonts.ready)
+    await wait(1200)
+    await page.evaluate(() => scrollTo(0, 420))
+    const wrong = await page.evaluate(() => [...document.querySelectorAll('.nh-rows p')].flatMap((p) => {
+      const at = [...p.children].map((e) => e.getBoundingClientRect()).filter((r) => r.width)
+      return at.slice(1).filter((r, i) => Math.abs(r.top - at[i].top) < 4 ? r.left >= at[i].left : r.top < at[i].top)
+    }).length)
+    say(wrong === 0, 'order', lang, 'every word follows the one before it, from the right; out of place:', wrong)
+    await shot('card')
+    await ctx.close()
+  }),
   // Nobody has read yet: no last ayah is made up.
   async () => {
     const { ctx, page, shot } = await open('new', 'light')

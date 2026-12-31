@@ -295,12 +295,13 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
       <a className="nh-open" href={`#/2/mushaf/${page}`} onClick={open} aria-label={last ? t('Continue reading') : t('Open the Mushaf')} />
       <div className="nh-paper" dir="rtl" lang="ar" translate="no" aria-hidden="true" style={{ background: paper.bg, color: ink, ['--paper' as string]: paper.bg }}>
         <div className="nh-rows" ref={rows} style={{ fontFamily: `'${familyOf('v4', page)}'`, ['fontPalette' as string]: palette(ink) }}>
+          {/* Each line says its own way: in Arabic menus one that does not runs from the left, its words in reverse (tokens.css). */}
           {at > 0 && (
-            <p className="nh-before" ref={before}>
+            <p className="nh-before" dir="rtl" ref={before}>
               {said.slice(Math.max(0, at - 16), at).map(print)}
             </p>
           )}
-          <p>{said.slice(at).map((x, i) => print(x, at + i))}</p>
+          <p dir="rtl">{said.slice(at).map((x, i) => print(x, at + i))}</p>
         </div>
       </div>
       <div className="nh-foot">
