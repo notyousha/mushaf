@@ -78,6 +78,17 @@ export function between(A: Rose, B: Rose, p: number): Rose {
 }
 
 /** The petal under a point of the drawing, or -1. */
+/** The petal reached once `part` of the whole has been heard, and how far through it; past the last one when all has. */
+export function reached({ petals }: Rose, part: number): [number, number] {
+  const wide = petals.map((q) => (q.a1 - q.a0) * q.r)
+  let left = clamp(part, 0, 1) * wide.reduce((a, b) => a + b, 0)
+  for (let i = 0; i < petals.length; i++) {
+    if (left < wide[i] - 1e-6) return [i, left / wide[i]]
+    left -= wide[i]
+  }
+  return [petals.length, 0]
+}
+
 export function petalAt({ petals }: Rose, x: number, y: number): number {
   const r = hypot(x, y)
   const a = (((-PI / 2 - atan2(y, x)) % TAU) + TAU) % TAU
@@ -142,9 +153,9 @@ export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, {
     g.strokeStyle = now || i === touch ? bright : done ? past : line
     g.lineWidth = ((i === touch ? 2.6 : now ? 1.9 : 1.05) + v * 0.5) * thick
     g.stroke()
-    if (thick === 1 && q.h > 13 && (q.a1 - q.a0) * q.r > 9) {
+    if (thick < 2 && q.h > 13 && (q.a1 - q.a0) * q.r > 9) {
       path(q, 1, 0.56, 3)
-      g.lineWidth = 0.6
+      g.lineWidth = 0.6 * thick
       g.globalAlpha = q.on * 0.6
       g.strokeStyle = done || now ? under : line
       g.stroke()

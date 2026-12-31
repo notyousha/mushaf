@@ -23,7 +23,7 @@ const browser = await (which === 'webkit' ? webkit : chromium).launch()
 
 
 const at = Date.now()
-const HEARD = JSON.stringify({ open: [{ r: 'qdc-afasy', s: 67, t: 200, d: 480, at }, { r: 'qdc-husary', s: 36, t: 300, d: 1200, at }], log: [{ r: 'qdc-afasy', s: 108, at }, { r: 'qdc-afasy', s: 55, at }], by: {} })
+const HEARD = JSON.stringify({ open: [{ r: 'qdc-afasy', s: 67, t: 200, d: 480, at }, { r: 'qdc-husary', s: 36, t: 300, d: 1200, at }], log: [{ r: 'qdc-afasy', s: 108, at }, { r: 'qdc-afasy', s: 55, at }], by: { 'qdc-afasy': [1, 55, 108] } })
 async function look(name, theme, lang, heard, [width, height] = [390, 844]) {
   const ctx = await browser.newContext({ storageState: settled, viewport: { width, height }, deviceScaleFactor: 2, colorScheme: theme, serviceWorkers: 'block', hasTouch: true })
   const page = await ctx.newPage()
@@ -56,6 +56,14 @@ async function look(name, theme, lang, heard, [width, height] = [390, 844]) {
   await shot('top')
   say((await page.locator('.fl-go').count()) === (heard ? 1 : 0) && (await page.locator('.fl-card').count()) === (heard ? 3 : 0), name, 'tells only of what was heard')
   say((await page.locator('.fl-list > li').count()) === 114, name, 'all 114')
+  // Each card holds what is in it.
+  const out = await page.evaluate(() => [...document.querySelectorAll('.fl-go, .fl-card')].flatMap((c) => {
+    const a = c.getBoundingClientRect()
+    return [...c.querySelectorAll('*')].filter((e) => { const b = e.getBoundingClientRect(); return b.right > a.right + 1 || b.left < a.left - 1 }).map((e) => e.tagName)
+  }))
+  const cards = await page.evaluate(() => [...document.querySelectorAll('.fl-card')].map((c) => c.getBoundingClientRect()).filter((r, i, a) => i && a[i - 1].top === r.top && !(r.left >= a[i - 1].right || r.right <= a[i - 1].left)).length)
+  say(!out.length && !cards, name, 'cards hold their contents and stand apart', out.join())
+  if (heard) await page.evaluate(() => document.querySelector('.fl-list').scrollIntoView()), await wait(900), await shot('all')
   await page.evaluate(() => scrollTo(0, 1500))
   await all('further down')
   await shot('list')

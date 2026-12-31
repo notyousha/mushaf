@@ -18,7 +18,7 @@ const SETS: [string, (n: number, ayahs: number) => boolean][] = [
 
 /** Listen's surahs as flowers, a petal for each ayah: the one left off, those heard lately, and all 114 in one voice. */
 export function useFlowers(player: Player, byId: Map<string, Reciter>, played: string[]) {
-  const { open, log } = useHistory()
+  const { open, log, by } = useHistory()
   /** The one playing, or played last, or else the first the app offers. */
   const voice = [player.now?.reciter, ...played.map((id) => byId.get(id)), ...HOME_RECITERS.map((id) => byId.get(id))].find(studio)
   const start = (r: Reciter, surah: number, at = 0) => {
@@ -29,16 +29,18 @@ export function useFlowers(player: Player, byId: Map<string, Reciter>, played: s
   }
   const left = open.find((x) => studio(byId.get(x.r)))
   const yours = [...open, ...log].filter((x, i, a) => studio(byId.get(x.r)) && x !== left && a.findIndex((y) => y.s === x.s) === i).slice(0, 10)
-  return { voice, start, left, yours, byId }
+  /** How much of it has been heard: all, or as far as where it was left. */
+  const part = (r: string, s: number) => (by[r]?.includes(s) ? 1 : (([x]) => (x ? x.t / x.d : 0))(open.filter((x) => x.r === r && x.s === s)))
+  return { voice, start, left, yours, part, byId }
 }
 type Flowers = ReturnType<typeof useFlowers>
 
-export function Lately({ left, yours, start, byId }: Flowers) {
+export function Lately({ left, yours, start, part, byId }: Flowers) {
   return (
     <>
       {left && (
         <button className="fl-go sq press" onClick={() => start(byId.get(left.r)!, left.s, left.t)}>
-          <SurahMark reciter={left.r} surah={left.s} seconds={left.t} className="fl-big" />
+          <SurahMark reciter={left.r} surah={left.s} heard={left.t / left.d} className="fl-big" />
           <span>
             <small>Left half heard</small>
             <b>{meta(left.s).nameEn}</b>
@@ -55,10 +57,10 @@ export function Lately({ left, yours, start, byId }: Flowers) {
       {yours.length > 0 && (
         <>
           <h2 className="sh-h2">Your surahs</h2>
-          <div className="fd-strip">
+          <div className="fd-strip fl-strip">
             {yours.map((x) => (
               <button key={x.s} className="fl-card sq press" onClick={() => start(byId.get(x.r)!, x.s, 't' in x ? (x.t as number) : 0)}>
-                <SurahMark reciter={x.r} surah={x.s} className="fl-mid" />
+                <SurahMark reciter={x.r} surah={x.s} heard={part(x.r, x.s)} className="fl-mid" />
                 <b>{meta(x.s).nameEn}</b>
                 <small>
                   <Name text={byId.get(x.r)!.nameEn} />
@@ -72,7 +74,7 @@ export function Lately({ left, yours, start, byId }: Flowers) {
   )
 }
 
-export function AllSurahs({ voice, start, player, onVoice }: Flowers & { player: Player; onVoice: () => void }) {
+export function AllSurahs({ voice, start, part, player, onVoice }: Flowers & { player: Player; onVoice: () => void }) {
   const [set, setSet] = useState(0)
   // What lies below the screen is built after the first picture, and is whole at once when come back to.
   const [whole, setWhole] = useState(() => document.documentElement.hasAttribute('data-back'))
@@ -104,7 +106,7 @@ export function AllSurahs({ voice, start, player, onVoice }: Flowers & { player:
           return (
             <li key={m.surah}>
               <button className={`sh-item sh-surah press${on ? ' on' : ''}`} disabled={!has(voice, m.surah)} onClick={() => start(voice, m.surah)}>
-                <SurahMark reciter={voice.id} surah={m.surah} />
+                <SurahMark reciter={voice.id} surah={m.surah} heard={part(voice.id, m.surah)} />
                 <span className="sh-surah-text">
                   <b>{m.nameEn}</b>
                   <span className="sh-sub">
