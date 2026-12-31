@@ -27,7 +27,7 @@ const over = (x: number) => {
   x = min(1, max(0, x))
   return 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2
 }
-const blend = (a: RGB, b: RGB, k: number): RGB => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)]
+export const blend = (a: RGB, b: RGB, k: number): RGB => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)]
 export const css = (c: RGB, o = 1) => `rgba(${c.map((x) => round(min(255, max(0, x)))).join()},${o})`
 
 // ——— The sun, and the prayer ———
@@ -105,7 +105,9 @@ export function lightAt(el: number, light: boolean) {
 
 const GRID = 88
 const HALF = 37
-type Umbrella = { x: number; y: number; d: number; n: number; open: number; on: number; voice: number; size: number; full: number }
+/** How far a folded umbrella still stands open. */
+const SHUT = 0.24
+type Umbrella = { x: number; y: number; d: number; n: number; open: number; speed: number; on: number; voice: number; size: number; full: number }
 type End = { x: number; y: number; a: number; l: number; u: Umbrella }
 type Seat = { r: number; a: number; i: number }
 
@@ -201,13 +203,17 @@ export type Moment = {
   pray: number
   /** 0 to 1: a recitation is playing. */
   live: number
-  /** A finger on the drawing, in its own pixels, and how firmly: at night it opens the umbrellas near it. */
+  /** The umbrellas are open: they open from the dome outwards, and fold the same way. */
+  open: boolean
+  /** A finger on the drawing, in its own pixels, and how firmly: it opens the folded umbrellas near it. */
   touch: { x: number; y: number; on: number }
   tilt: readonly [number, number]
   /** No motion. */
   still: boolean
   /** The voice, 0 to 1, so many seconds ago in one of 16 pitch bands. */
   hear: (ago: number, band: number) => number
+  /** The middle of the drawing and its scale, where they are not Home's. */
+  mid?: { x: number; y: number; k: number }
 }
 
 /** How wide the drawing is against its 402 px: no larger than this on a wide page. */
@@ -222,7 +228,7 @@ export function above(cv: HTMLCanvasElement) {
   const roofs: Umbrella[] = []
   for (let j = -2; j <= 2; j++)
     for (let i = -2; i <= 2; i++)
-      if (i || j) roofs.push({ x: i * GRID + Math.sign(i) * 18, y: j * GRID + Math.sign(j) * 18, d: hypot(i, j), n: ((i * 7 + j * 13 + 40) % 10) / 10, open: 1, on: 0, voice: 0, size: 0, full: 1 })
+      if (i || j) roofs.push({ x: i * GRID + Math.sign(i) * 18, y: j * GRID + Math.sign(j) * 18, d: hypot(i, j), n: ((i * 7 + j * 13 + 40) % 10) / 10, open: SHUT, speed: 0, on: 0, voice: 0, size: 0, full: 1 })
   const domes: { x: number; y: number; r: number }[] = []
   for (let k = 0; k < 4; k++)
     for (const [x, y, r] of [[50.5, 50.5, 11.5], [56, 18, 8.2], [56, -18, 8.2]]) {
@@ -291,8 +297,8 @@ export function above(cv: HTMLCanvasElement) {
   let stamped = ''
   let then: number | null = null
   let lean: [number, number] = [0, 0]
-  let shutAt = 0
-  let wasOpen = true
+  let turnedAt = -9
+  let wasOpen = false
 
   return (s: Moment): { top: string; ground: string } => {
     const { p, t, still, light, pray, hear } = s
@@ -306,8 +312,9 @@ export function above(cv: HTMLCanvasElement) {
     g.clearRect(0, 0, s.w, s.h)
     const dt = then === null ? 0 : min(0.05, max(0, t - then))
     then = t
-    const k = scaleOf(s.w)
-    g.translate(s.w / 2, 246 * k)
+    const k = s.mid?.k ?? scaleOf(s.w)
+    const { x: midX, y: midY } = s.mid ?? { x: s.w / 2, y: 246 * k }
+    g.translate(midX, midY)
     g.scale(k, k)
 
     // The light
@@ -339,7 +346,7 @@ export function above(cv: HTMLCanvasElement) {
       l.addColorStop(0.45, css(EMBER, (light ? 0.17 : 0.26) * ember))
       l.addColorStop(1, css(EMBER, 0))
       g.fillStyle = l
-      g.fillRect(-300, -260, 600, 480)
+      g.fillRect(-midX / k, -midY / k, s.w / k, s.h / k)
     }
     // Lamps on the marble at night
     if (night > 0.02) {
@@ -350,19 +357,23 @@ export function above(cv: HTMLCanvasElement) {
       g.fillRect(-215, -260, 430, 480)
     }
 
-    // By day the umbrellas are open; at night they fold one after another, and a finger opens those near it.
-    const want = el > -1.5
+    // The umbrellas open from the dome outwards and fold the same way, at any hour. While folded, a finger opens those near it.
+    const want = s.open && p > 0.6
     if (wasOpen !== want) {
       wasOpen = want
-      shutAt = t
+      turnedAt = t
     }
-    if (p < 0.5) shutAt = t
-    const finger = [(s.touch.x - s.w / 2) / k, s.touch.y / k - 246]
+    const finger = [(s.touch.x - midX) / k, (s.touch.y - midY) / k]
     for (const r of roofs) {
-      const wait = (want ? 0.1 : 4.2) + r.d * 0.28 + r.n * 0.5
+      const waits = !still && t - turnedAt < (want ? 0.35 : 0.1) + r.d * 0.34 + r.n * 0.25
       const near = s.touch.on * (1 - ramp(40, 95, hypot(r.x - finger[0], r.y - finger[1])))
-      const aim = want || p < 0.5 || (!still && t - shutAt < wait) ? 1 : max(0.17, near)
-      r.open += still ? aim - r.open : (aim - r.open) * min(1, dt * (aim > r.open ? 2.6 : 1.7))
+      const aim = want !== waits ? 1 : max(SHUT, near)
+      if (still) r.open = aim
+      else {
+        const q = aim > r.open ? 2.7 : 3.2
+        r.speed += ((aim - r.open) * q * q - 1.62 * q * r.speed) * dt
+        r.open = max(0.2, r.open + r.speed * dt)
+      }
       const on = soft((p - 0.55 - r.d * 0.045) / 0.31)
       r.on = on
       r.voice = p > 0.5 ? hear(0.03 + r.d * 0.11, floor(r.n * 15)) : 0

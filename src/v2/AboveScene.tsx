@@ -2,8 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { haptic } from '../native/shell'
 import { above, praying, scaleOf, sunAt } from './above'
 import { CITY_NAME, hijriLabel, imamPhoto, latestOf, MOSQUE_NAME, recPrayers, remembered, saudiNow, shortName, byNewest, useHaramain, useMinute, type City, type Rec } from './haramain'
-import { listener } from './listen'
-import { playTime } from './playTime'
+import { voice } from './listen'
 import { prayerName } from './salah'
 import { PauseIcon, PlayIcon, type Player } from './screens/common'
 import { usePhotos } from './screens/Find'
@@ -58,14 +57,13 @@ export function Above({ player, open }: { player: Player; open?: City }) {
       return
     }
     const still = calm()
-    const ear = still ? null : listener()
+    const talk = voice()
     const place = spring(live.current.city === 'md' ? 1 : 0, 2.7)
     const touch = { x: 0, y: 0, on: 0, held: false }
     let dpr = Math.min(devicePixelRatio || 1, 2)
     let slow = 0.016
     let time = 0
     let waited = 0
-    let playing = 0
     let held = -1
     let sky = { at: 0, p: -1, sun: sunAt(Date.now(), MK[0], MK[1]), pray: 0 }
     let shown = ''
@@ -78,16 +76,7 @@ export function Above({ player, open }: { player: Player; open?: City }) {
         const now = Date.now()
         sky = { at: now, p, sun: sunAt(now, MK[0] + (MD[0] - MK[0]) * p, MK[1] + (MD[1] - MK[1]) * p), pray: praying(now) }
       }
-      const { player } = live.current
-      const url = player.now?.view.url
-      const second = player.playing ? player.clock() : 0
-      const long = playTime().d || 0
-      const hear = (ago: number, band: number) => {
-        if (!ear || playing < 0.01 || second < ago) return 0
-        const h = ear.read(url, player.playing, second - ago, long)
-        return h.bands ? (0.4 * (h.level ?? 0) + 0.6 * h.bands[band]) ** 1.7 * playing : 0
-      }
-      const { top, ground } = paint({ w, h: canvas.clientHeight, dpr, p, t: time, light: live.current.light, sun: sky.sun, pray: sky.pray, live: playing, touch, tilt: still ? [0, 0] : tiltNow(), still, hear })
+      const { top, ground } = paint({ w, h: canvas.clientHeight, dpr, p, t: time, light: live.current.light, sun: sky.sun, pray: sky.pray, live: talk.live(), open: true, touch, tilt: still ? [0, 0] : tiltNow(), still, hear: talk.hear })
       if (top + ground !== shown) {
         shown = top + ground
         wash.current?.style.setProperty('--top', top)
@@ -112,8 +101,7 @@ export function Above({ player, open }: { player: Player; open?: City }) {
         place.step(dt)
         if (place.x < 0 || place.x > 1) place.set(clamp(place.x, 0, 1))
       }
-      const want = live.current.player.playing ? 1 : 0
-      playing += (want - playing) * Math.min(1, dt * 3)
+      const playing = talk.tick(live.current.player, dt)
       touch.on += ((touch.held ? 1 : 0) - touch.on) * Math.min(1, dt * (touch.held ? 7 : 1.5))
       time += dt
       slow = slow * 0.95 + dt * 0.05
@@ -185,7 +173,7 @@ export function Above({ player, open }: { player: Player; open?: City }) {
       seen.disconnect()
       size.disconnect()
       clearInterval(clock)
-      ear?.close()
+      talk.close()
       box.removeEventListener('pointerdown', finger)
       box.removeEventListener('pointermove', finger)
       removeEventListener('pointerup', lift)

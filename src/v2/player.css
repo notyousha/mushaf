@@ -1,0 +1,138 @@
+/* The full player (PlayerScreen.tsx, PlayerArt.tsx): no cover and no card. The picture runs to every edge behind the words. */
+.pl:not(.pl-empty) {
+  isolation: isolate;
+  background: linear-gradient(var(--top, var(--bg)), var(--ground, var(--bg)) 46%);
+}
+/* It ends under the first line of the ayahs. Laid over the ground, so what is written keeps its contrast. */
+.pl-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  width: 100%;
+  height: var(--end, 50%);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#0000, #000 72px, #000 calc(100% - 104px), #0000 calc(100% - 12px));
+  mask-image: linear-gradient(#0000, #000 72px, #000 calc(100% - 104px), #0000 calc(100% - 12px));
+}
+/* The middle of the picture: a tap on a petal plays from that ayah, elsewhere it hides the controls; a pull is for the surah before or after. */
+.pl > .pl-art {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  height: min(330px, 80vw, 36svh);
+  aspect-ratio: 1;
+  margin: 16px auto 0;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  transition: translate 575ms var(--spring-sheet);
+}
+.pl-art.dragging {
+  cursor: grabbing;
+  transition: none;
+}
+.pl:has(.pl-ayah) .pl-art {
+  height: min(280px, 68vw, 30svh);
+}
+.pl-face {
+  position: absolute;
+  inset: -12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: inherit;
+}
+.pl-face:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.pl-art-ar {
+  width: calc(var(--core, 0.26) * 100%);
+  color: var(--ink);
+  font: 600 30px/1.7 var(--font-ar);
+  text-align: center;
+  pointer-events: none;
+  transition: transform 0.42s var(--spring-sheet), opacity 0.2s;
+}
+.pl-where {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+}
+.pl-where small {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pl-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pl-id .hr-arch {
+  --ground: #0a0c10;
+  --glow: #c9a35c;
+  flex: none;
+  width: 44px;
+}
+
+/* Full screen: the picture and the words, nothing else. */
+.pl :is(.pl-top, .pl-body, .pl-bar) {
+  transition: opacity 0.25s, visibility 0s;
+}
+.pl.bare :is(.pl-top, .pl-body, .pl-bar) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0s 0.25s;
+}
+.pl-ayah {
+  transition: transform 0.42s var(--spring-sheet);
+}
+.pl.bare .pl-ayah {
+  transform: translateY(min(96px, 11svh));
+}
+.pl.bare .pl-art-ar {
+  transform: translateY(24px) scale(1.18);
+}
+/* A tap anywhere brings the controls back. */
+.pl.bare .pl-face {
+  position: fixed;
+  inset: 0;
+  border-radius: 0;
+}
+.pl-hint {
+  position: absolute;
+  inset: auto 0 calc(env(safe-area-inset-bottom) + 26px);
+  color: var(--ink-2);
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+
+@media (max-height: 780px) {
+  .pl:has(.pl-ayah) .pl-art {
+    height: min(200px, 27svh);
+    margin-top: 2px;
+  }
+}
+@media (min-width: 1100px) and (min-height: 560px) {
+  .pl:not(.pl-empty) > .pl-art {
+    grid-area: 2 / 1 / -1 / 2;
+    place-self: center;
+    height: min(38vw, 64svh);
+    margin: 0;
+  }
+  .pl-art-ar {
+    font-size: 64px;
+  }
+  .pl-sky {
+    height: 100%;
+    mask-image: linear-gradient(90deg, #000 42%, #0000 56%);
+    -webkit-mask-image: linear-gradient(90deg, #000 42%, #0000 56%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl :is(.pl-art, .pl-art-ar, .pl-ayah, .pl-top, .pl-body, .pl-bar) {
+    transition: none !important;
+  }
+}

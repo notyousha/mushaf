@@ -885,43 +885,6 @@ html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.gt):not(.g-C) {
 .pl-spacer {
   width: 44px;
 }
-.pl-art {
-  margin: 26px auto 0;
-  /* Shrinks on a short screen so the controls stay above the bar without scrolling. */
-  height: min(310px, 80vw, 34svh);
-  flex: 0 1 auto;
-  min-height: 0;
-  box-sizing: border-box;
-  aspect-ratio: 1;
-  border-radius: 36px;
-  background: radial-gradient(120% 100% at 30% 15%, #4a3d27, #1c1810 70%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  transition: transform 600ms var(--spring-move);
-}
-.pl-art.paused {
-  transform: scale(0.9);
-}
-.pl-art-ar {
-  /* Arabic needs a tall line box: at 1.1 the kasra under the name ran into "Surah 3". */
-  font: 72px/1.6 var(--font-ar);
-  color: #e5d3ac;
-  text-align: center;
-  /* The tile's width, never the name's own: FitAr shrinks the name to this. */
-  box-sizing: border-box;
-  width: 100%;
-  padding: 0 9%;
-}
-.pl-art-sub {
-  margin-top: 6px;
-  font-size: 12px;
-  letter-spacing: 0.2em;
-  color: #bfae8a;
-}
 .pl-body {
   width: 100%;
   box-sizing: border-box;
@@ -3099,7 +3062,7 @@ html .shell.shell .sh-main:is(:has(> .pl:not(.pl-empty)), :has(> .rd)) {
   }
 }
 /* Paper versions of the player's and the Challenge's night glow. */
-html[data-v2-theme='light'] .v2 .pl {
+html[data-v2-theme='light'] .v2 .pl-empty {
   background: radial-gradient(120% 70% at 50% 18%, #ead8b0 0%, #f0e6d2 55%, var(--bg) 100%);
 }
 
@@ -3134,19 +3097,7 @@ html[data-v2-theme='light'] .v2 .pl {
   opacity: 1;
 }
 
-/* Player, Round 5: the artwork follows a horizontal drag, the next surah's name peeking at the edge. */
-.pl-art {
-  position: relative;
-  touch-action: pan-y;
-  cursor: grab;
-  transition:
-    transform 600ms var(--spring-move),
-    translate 575ms var(--spring-sheet);
-}
-.pl-art.dragging {
-  cursor: grabbing;
-  transition: transform 600ms var(--spring-move);
-}
+/* Pulled aside, the next surah's name peeks at the edge. */
 .pl-peek {
   position: absolute;
   top: 50%;
@@ -3293,50 +3244,6 @@ html[data-v2-theme='light'] .v2 .pl {
   .sh-mini, .sh-mini.leaving, .sh-mini-text, :is(.sh-mini-btn, .pl-play) > svg { animation-duration: 1ms; }
 }
 
-/* Player, Round 5 rest. A Haramain recording's artwork: the mosque at that prayer's hour, who led it, when. */
-.pl-art-hr {
-  justify-content: flex-end;
-  padding-bottom: 16px;
-  background: #07100d;
-}
-.pl-art-scene {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: inherit;
-  overflow: hidden;
-}
-.pl-art-scene .hr-scene-card {
-  inset: 0;
-  -webkit-mask-image: linear-gradient(#000 55%, transparent);
-  mask-image: linear-gradient(#000 55%, transparent);
-}
-.pl-art-hr > span:not(.pl-peek) {
-  position: relative;
-}
-.pl-art-hr .pl-art-ar {
-  font-size: 46px;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
-}
-.pl-art-cap {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  width: 100%;
-  padding: 0 18px;
-  color: #efe4c9;
-  font: 600 12.5px/1.35 var(--font-ui);
-  text-align: start;
-}
-.pl-art-cap .hr-arch {
-  --ground: #0a0c10;
-  --glow: #c9a35c;
-  width: 46px;
-  flex: none;
-}
-.pl-art-hr[data-city='md'] .pl-art-cap .hr-arch {
-  --glow: #4a9f7b;
-}
 .pl-save.loading,
 .pl-save.saved {
   color: var(--accent);
@@ -3512,20 +3419,6 @@ html[data-v2-theme='light'] .v2 .pl {
   flex: none;
   color: var(--bg);
 }
-.pl-art-cap {
-  box-sizing: border-box;
-}
-.pl-art-hr {
-  background: radial-gradient(110% 90% at 50% 20%, #2a2410, #07100d 72%);
-}
-.pl-art-hr[data-city='md'] {
-  background: radial-gradient(110% 90% at 50% 20%, #12301f, #07100d 72%);
-}
-/* With the ayah stage the artwork gives up height, so the controls stay above the bar on a phone. */
-.pl:has(.pl-ayah) .pl-art {
-  height: min(230px, 58vw, 24svh);
-  margin-top: 16px;
-}
 /* Memory calendar, Round 7: the last four weeks by Hijri day, then the 604 pages; due pages carry a ring. */
 .mm-cal {
   display: grid;
@@ -3550,27 +3443,9 @@ html[data-v2-theme='light'] .v2 .pl {
 .mm-cell.due {
   box-shadow: inset 0 0 0 1.5px var(--ink);
 }
-/* A phone with the ayah stage (iPhone 14 in Safari is about 390 x 660): the artwork becomes a small tile, the
-   stage keeps the sounding ayah (two lines) and the next, so play, the arrows and the scrubber stay above the bar. */
+/* A phone with the ayah stage (iPhone 14 in Safari is about 390 x 660): the stage keeps the sounding ayah (two lines)
+   and the next, so play, the arrows and the scrubber stay above the bar. */
 @media (max-height: 780px) {
-  .pl:has(.pl-ayah) .pl-art {
-    height: min(150px, 21svh);
-    margin-top: 6px;
-    border-radius: 26px;
-  }
-  .pl:has(.pl-ayah) .pl-art-ar {
-    font-size: 30px;
-  }
-  .pl:has(.pl-ayah) .pl-art-cap > span:last-child,
-  .pl:has(.pl-ayah) .pl-art-sub {
-    display: none;
-  }
-  .pl:has(.pl-ayah) .pl-art-cap .hr-arch {
-    width: 30px;
-  }
-  .pl:has(.pl-ayah) .pl-art-hr {
-    padding-bottom: 10px;
-  }
   .pl-ayah {
     margin-top: 8px;
     gap: 2px;
@@ -3620,28 +3495,6 @@ html[data-v2-theme='light'] .v2 .pl {
   }
   .h-actions {
     gap: 0;
-  }
-}
-
-/* A Haramain recording's cover: the mosque keeps the top of the tile and the surah's name sits on the plain
-   ground below it, so the Kaaba or the dome never runs into the name. */
-.pl-art-hr .pl-art-scene {
-  inset: 0 0 auto;
-  height: 56%;
-}
-.pl-art-hr .pl-art-ar {
-  line-height: 1.3;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (max-height: 780px) {
-  .pl:has(.pl-ayah) .pl-art-hr .pl-art-scene {
-    height: 62%;
-  }
-  .pl:has(.pl-ayah) .pl-art-hr .pl-art-cap {
-    display: none;
   }
 }
 
@@ -4077,20 +3930,6 @@ html[data-v2-theme='light'] .v2 .pl {
   }
   .pl-top {
     grid-column: 1 / -1;
-  }
-  .pl:not(.pl-empty) > .pl-art {
-    grid-area: 2 / 1 / -1 / 2;
-    place-self: center;
-    height: min(38vw, 64svh);
-    margin: 0;
-    border-radius: 36px;
-  }
-  /* A big tile again: the phone's small-tile name was a speck in it. */
-  .pl:not(.pl-empty) > .pl-art .pl-art-ar {
-    font-size: 72px;
-  }
-  .pl:not(.pl-empty) > .pl-art .pl-art-sub {
-    display: block;
   }
   .pl > .pl-ayah {
     grid-area: 2 / 2;

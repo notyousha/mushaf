@@ -1,7 +1,7 @@
 import { t } from '../words'
 import { ScrubLens } from '../Lens'
 import { playTime, usePlayTime } from '../playTime'
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { haptic } from '../../native/shell'
 import { PLACES, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
@@ -14,12 +14,14 @@ import { Glass } from '../glass'
 import { profileOf } from '../haramain'
 import { imamFile } from '../salah'
 import { qfPageOf } from '../qf'
-import { HaramainScene } from '../HaramainScene'
+import { PlayerArt } from '../PlayerArt'
+import { lengthsOf } from '../rose'
 import { isPrayer, prayerName } from '../salah'
 import { Chevron, FitAr, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, plainAr, PLACE_NAME, yearOf, type Now, type Player, type Sleep } from './common'
 import { usePhotos } from './Find'
 import { Sheet } from '../Sheet'
 import { grabRange, usePullDown, useSwipe } from '../swipe'
+import '../player.css'
 
 const RATES = [1, 1.25, 1.5, 0.75]
 
@@ -111,10 +113,8 @@ function AyahStage({ verses, layout, surah, t, onSeek }: { verses: Verses; layou
   )
 }
 
-/** Prayed in daylight: the scene behind these is lit by day, the rest by night. */
-const SUN = new Set(['dhuhr', 'asr', 'jumuah', 'eid', 'istisqa', 'eclipse'])
 /**
- * A Haramain recording's own artwork: the mosque, lit for when that prayer is prayed, who led it, and when.
+ * A Haramain recording's own picture: the mosque, who led it, and when.
  * A daily prayer's id carries its mosque, prayer and date; a Ramadan's id its mosque and year (night prayers).
  */
 function haramainOf(now: Now) {
@@ -127,7 +127,6 @@ function haramainOf(now: Now) {
   return {
     place,
     city: place === 'makkah' ? ('mk' as const) : ('md' as const),
-    day: !!m && SUN.has(m[2]),
     label: m ? `${prayerName(m[2])} · ${date} · ${PLACE_NAME[place]}` : `Ramadan ${yearOf(id)} · ${PLACE_NAME[place]}`,
     photo: slug ? imamFile(slug) : m ? (now.reciter.photo ?? null) : now.view.voicePhoto,
   }
@@ -260,53 +259,57 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
     if (to) void player.play(now.reciter, to.surah)
     return !!to
   })
+  // A studio surah is drawn from its ayahs. With its times known, each is as wide as it is long in this recording.
+  const whole = Math.round(time.d)
+  const long = useMemo(() => {
+    const texts = hp || !layout ? [] : ayahsOfSurah(layout, now.view.surah).map((x) => x.text)
+    return lengthsOf(texts, verses, whole)
+  }, [!hp, layout, now.view.surah, verses, whole])
+  const [bare, setBare] = useState(false)
   const close = () => (history.length > 1 ? history.back() : go(''))
   const pull = usePullDown(close)
   const dragA = drag !== null && verses ? ayahAt(verses, drag * 1000) : 0
   const dragText = dragA && layout ? ayahsOfSurah(layout, now.view.surah).find((x) => x.ayah === dragA)?.text : null
   return (
-    <div className="pl" {...pull}>
+    <div className={`pl${bare ? ' bare' : ''}`} {...pull}>
       <div className="pl-top">
         <button className="pl-close press" onClick={close} aria-label="Close player">
           <Chevron dir="down" />
         </button>
-        <span className="pl-where">{hp ? (hp.place === 'makkah' ? 'Masjid Al Haram' : 'Masjid An Nabawi') : (now.reciter.tagEn ?? 'Studio')}</span>
+        <span className="pl-where">
+          {hp ? (hp.place === 'makkah' ? 'Masjid Al Haram' : 'Masjid An Nabawi') : (now.reciter.tagEn ?? 'Studio')}
+          <small>{hp ? hp.label : `Surah ${now.view.surah}`}</small>
+        </span>
         {isPrayer(now.reciter.id) ? <span className="pl-spacer" /> : <SaveButton now={now} />}
       </div>
-      <div className={`pl-art${playing ? '' : ' paused'}${swipe.dir ? ' dragging' : ''}${hp ? ' pl-art-hr' : ''}`} data-city={hp?.city} {...swipe.handlers}>
-        {hp && (
-          <div className="pl-art-scene">
-            <HaramainScene key={hp.city + hp.day} world={hp.city} place="card" day={hp.day} player={player} />
-          </div>
-        )}
+      <PlayerArt player={player} city={hp?.city ?? null} long={long} verses={verses} bare={bare} onSeek={player.seek} onBare={() => setBare(!bare)} dragging={swipe.dir !== 0} pull={swipe.handlers}>
         {swipe.dir !== 0 && (
           <span className={`pl-peek ${swipe.dir < 0 ? 'next' : 'prev'}`} aria-hidden="true">
             {(swipe.dir < 0 ? player.near.next : player.near.prev)?.name ?? (swipe.dir < 0 ? 'Last surah' : 'First surah')}
           </span>
         )}
-        <span className="pl-art-ar" dir="rtl">
-          <FitAr text={plainAr(now.view.name)} />
-        </span>
-        {hp ? (
-          <span className="pl-art-cap">
-            {hp.photo && photos && (
-              <span className="hr-arch" aria-hidden="true">
-                <img src={import.meta.env.BASE_URL + hp.photo} alt="" decoding="async" />
-              </span>
-            )}
-            <span>{hp.label}</span>
+        {!hp && (
+          <span className="pl-art-ar" dir="rtl">
+            <FitAr text={plainAr(now.view.name)} />
           </span>
-        ) : (
-          <span className="pl-art-sub">SURAH {now.view.surah}</span>
         )}
-      </div>
+      </PlayerArt>
       {verses && layout && <AyahStage verses={verses} layout={layout} surah={now.view.surah} t={time.t} onSeek={player.seek} />}
       <div className="pl-body">
-        <h1>{now.view.nameEn}</h1>
-        <p>
-          {place ? (now.view.voiceEn ?? PLACES.find((x) => x.place === place)!.en) : now.reciter.nameEn}
-          {place && ce ? ` · Ramadan ${ce}` : ''}
-        </p>
+        <div className="pl-id">
+          {hp?.photo && photos && (
+            <span className="hr-arch" aria-hidden="true">
+              <img src={import.meta.env.BASE_URL + hp.photo} alt="" decoding="async" />
+            </span>
+          )}
+          <div>
+            <h1>{now.view.nameEn}</h1>
+            <p>
+              {place ? (now.view.voiceEn ?? PLACES.find((x) => x.place === place)!.en) : now.reciter.nameEn}
+              {place && ce ? ` · Ramadan ${ce}` : ''}
+            </p>
+          </div>
+        </div>
         {player.error && <p className="pl-error">{player.error}</p>}
         <label className="pl-scrub" style={{ ['--p' as string]: along }} onPointerDown={(e) => grabRange(e.nativeEvent, e.currentTarget, () => setDrag(Math.floor(time.t)), () => setDrag(null))}>
           <span className="pl-track" data-track="" aria-hidden="true">
@@ -421,6 +424,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           </button>
         )}
       </Glass>
+      {bare && <p className="pl-hint">Tap for the controls</p>}
       {voices && <Voices now={now} reciters={reciters} ayah={cur} onClose={() => setVoices(false)} onPick={(r, at) => void player.play(r, now.view.surah, at)} />}
       {queue && <Queue player={player} place={!!place} onClose={() => setQueue(false)} />}
     </div>

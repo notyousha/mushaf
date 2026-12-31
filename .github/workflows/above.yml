@@ -1,10 +1,10 @@
 name: Above
 
-# The top of Home at five hours of the day in both themes, and the change of place (scripts/above.mjs).
+# The top of Home at five hours of the day in both themes, and the change of place (scripts/above.mjs); the player's picture (scripts/player.mjs).
 on:
   push:
-    branches: [home-above]
-    paths: ['src/v2/**', 'scripts/above.mjs', '.github/workflows/above.yml']
+    branches: [home-above, listen-player]
+    paths: ['src/v2/**', 'scripts/above.mjs', 'scripts/player.mjs', '.github/workflows/above.yml']
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -17,6 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
+        script: [above, player]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,12 +30,12 @@ jobs:
           BASE_PATH: /mushaf-preview/
           VITE_STORAGE_NS: mushaf-preview
       - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.browser }}
-      - run: node scripts/above.mjs
+      - run: node scripts/${{ matrix.script }}.mjs
         env:
           BROWSER: ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: above-${{ matrix.browser }}
+          name: ${{ matrix.script }}-${{ matrix.browser }}
           path: above/
           retention-days: 14

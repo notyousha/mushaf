@@ -12,6 +12,8 @@
  * a variable one; upgrade by serving the levels from the Worker.
  */
 
+import { playTime } from './playTime'
+
 export type Heard = { level: number | null; bands: Float32Array | null }
 const NOTHING: Heard = { level: null, bands: null }
 
@@ -165,4 +167,28 @@ export function listener() {
   }
 
   return { read, close: () => reset('') }
+}
+
+/** What the player is playing, for a drawing that moves with it: `tick` once a frame, then `hear` as often as it likes. */
+export function voice() {
+  const ear = listener()
+  let live = 0
+  let [url, playing, second, long]: [string | null | undefined, boolean, number, number] = [null, false, 0, 0]
+  return {
+    /** How far it is on, 0 to 1, coming and going softly. */
+    tick(player: { now: { view: { url: string | null } } | null; playing: boolean; clock: () => number }, dt: number) {
+      live += ((player.playing ? 1 : 0) - live) * Math.min(1, dt * 3)
+      ;[url, playing, second, long] = [player.now?.view.url, player.playing, player.playing ? player.clock() : 0, playTime().d || 0]
+      return live
+    },
+    live: () => live,
+    seconds: () => playTime().d || 0,
+    /** The voice, 0 to 1, so many seconds ago in one of 16 pitch bands. */
+    hear(ago: number, band: number) {
+      if (live < 0.01 || second < ago) return 0
+      const h = ear.read(url, playing, second - ago, long)
+      return h.bands ? (0.4 * (h.level ?? 0) + 0.6 * h.bands[band]) ** 1.7 * live : 0
+    },
+    close: ear.close,
+  }
 }
