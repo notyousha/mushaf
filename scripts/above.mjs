@@ -61,7 +61,8 @@ for (const theme of ['light', 'dark']) {
       say(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), theme, hour, 'no sideways scroll')
       await shot('makkah')
       await page.locator('.ab-sw button').nth(1).click()
-      await wait(hour === 'night' ? 11000 : 5000)
+      await page.waitForFunction(() => document.querySelector('.ab').style.getPropertyValue('--p') === '1.0000', null, { timeout: 40000 })
+      await wait(hour === 'night' ? 9000 : 1500)
       say((await page.locator('.ab-sw [aria-pressed=true]').textContent()) === 'Madinah', theme, hour, 'Madinah is reached')
       await shot('madinah')
       await ctx.close()
@@ -72,6 +73,19 @@ for (const theme of ['light', 'dark']) {
 // The change of place under a finger, held half way and let go, and what it costs.
 {
   const { ctx, page, shot } = await open('dark', 'afternoon')
+  // Frames a second at rest and between the two places, on a machine without a graphics card.
+  const rate = (ms) => page.evaluate((ms) => new Promise((done) => {
+    let [n, t0] = [0, performance.now()]
+    const tick = () => (n++, performance.now() - t0 < ms ? requestAnimationFrame(tick) : done(Math.round((n * 1000) / (performance.now() - t0))))
+    requestAnimationFrame(tick)
+  }), ms)
+  console.log('RATE', which, 'Makkah at rest', await rate(2000))
+  await page.locator('.ab-sw button').nth(1).click()
+  console.log('RATE', which, 'on the way', await rate(1500))
+  await wait(4000)
+  console.log('RATE', which, 'Madinah at rest', await rate(2000))
+  await page.locator('.ab-sw button').nth(0).click()
+  await page.waitForFunction(() => document.querySelector('.ab').style.getPropertyValue('--p') === '0.0000', null, { timeout: 40000 })
   await page.mouse.move(340, 260)
   await page.mouse.down()
   for (let i = 1; i <= 24; i++) {
@@ -83,12 +97,12 @@ for (const theme of ['light', 'dark']) {
   say(p > 0.3 && p < 0.7, 'the finger holds it between the two:', p)
   await page.mouse.move(130, 260)
   await page.mouse.up()
-  await wait(4000)
+  await wait(6000)
   say((await page.evaluate(() => document.querySelector('.ab').style.getPropertyValue('--p'))) === '1.0000', 'let go, it goes on to Madinah')
   const row = await page.locator('.ab-row button').count()
   say(row > 0, 'prayers to play:', row)
   await page.locator('.ab-play').click()
-  await wait(1500)
+  await page.waitForFunction(() => /^Pause/.test(document.querySelector('.ab-play').ariaLabel), null, { timeout: 20000 }).catch(() => {})
   say(/^Pause/.test(await page.locator('.ab-play').getAttribute('aria-label')), 'play answers', await page.locator('.ab-play').getAttribute('aria-label'))
   await shot('playing')
   await page.evaluate(() => scrollTo(0, 420))

@@ -7,7 +7,7 @@
   --ab-gold: #8a641c;
   --ab-pane: #ffffffb0;
   --ab-line: #fff;
-  --ab-track: #2a21141a;
+  --ab-track: #e2ddd6e0;
   --ab-soft: #57524b;
   position: relative;
   padding-bottom: 14px;
@@ -19,7 +19,7 @@
   --ab-gold: #e2bd66;
   --ab-pane: #ffffff17;
   --ab-line: #ffffff26;
-  --ab-track: #ffffff1f;
+  --ab-track: #20242ee0;
   --ab-soft: #ffffffc4;
 }
 .ab canvas {
@@ -74,11 +74,13 @@
   min-height: 44px;
   font-size: 16px;
   font-weight: 600;
-  color: var(--ab-soft);
-  transition: color 200ms;
 }
-.nh .ab-sw [aria-pressed='true'] {
-  color: #111;
+/* Each name darkens as the white of the switch comes under it, and pales as it leaves, under the finger too. */
+.nh .ab-sw button:first-child {
+  color: color-mix(in srgb, #111 clamp(0%, 200% - var(--p, 0) * 400%, 100%), var(--ab-soft));
+}
+.nh .ab-sw button:last-child {
+  color: color-mix(in srgb, #111 clamp(0%, var(--p, 0) * 400% - 200%, 100%), var(--ab-soft));
 }
 .ab-now {
   display: flex;
