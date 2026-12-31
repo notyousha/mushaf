@@ -27,6 +27,14 @@ const real = () => {
 async function open(name, theme, { opening = false, film = false, more = {}, keep = {}, hash = '#/2' } = {}) {
   const ctx = await browser.newContext({ storageState: settled, serviceWorkers: 'block', ...(film && { recordVideo: { dir: `above/film-${which}-${name}`, size: { width: 402, height: 874 } } }), viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, colorScheme: theme, ...more })
   if (opening) await ctx.addInitScript(real)
+  // What the sound itself is doing, for when no word lights.
+  await ctx.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      window.sound = this
+      return play.call(this)
+    }
+  })
   await ctx.addInitScript(([theme, keep]) => {
     const all = { 'v2-theme': theme, ...keep }
     for (const [k, v] of Object.entries(all)) localStorage.setItem(`mushaf-preview:${k}`, v)
@@ -80,6 +88,7 @@ const jobs = [
     say(colour === (paper === 'green' ? 'rgb(228, 236, 223)' : 'rgb(0, 0, 0)'), theme, 'in the reader\'s own paper:', colour)
     await page.locator('.nh-say button').click()
     await page.waitForSelector('.nh-w[data-now]', { timeout: 20000 }).catch(() => {})
+    console.log('NOTE sound', theme, await page.evaluate(() => { const a = window.sound; return a ? JSON.stringify({ t: a.currentTime, d: a.duration, ready: a.readyState, net: a.networkState, paused: a.paused, seeking: a.seeking, err: a.error?.message, src: a.currentSrc.slice(0, 110) }) : 'never asked to play' }))
     const first = await page.locator('.nh-w[data-now]').first().getAttribute('data-k').catch(() => null)
     say(first?.startsWith('18:57:'), theme, 'played, it lights the word recited:', first)
     await wait(3500)

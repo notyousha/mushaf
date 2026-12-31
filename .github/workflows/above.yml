@@ -11,13 +11,18 @@ concurrency:
   cancel-in-progress: true
 jobs:
   above:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
         script: [above, player, opening]
+        on: [ubuntu-24.04]
+        include:
+          # Apple's own type and sound: Linux WebKit draws no font palettes.
+          - { browser: webkit, script: opening, on: macos-15 }
+          - { browser: webkit, script: player, on: macos-15 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,6 +41,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ matrix.script }}-${{ matrix.browser }}
+          name: ${{ matrix.script }}-${{ matrix.browser }}${{ matrix.on != 'ubuntu-24.04' && '-mac' || '' }}
           path: above/
           retention-days: 14
