@@ -47,6 +47,7 @@ async function run(name, on, { w = 393, h = 852, scheme = 'dark', prefs = {}, to
 }
 /** A finger pulled across, in steps, as Chromium's mouse: pointer events are the same to the app. */
 async function pull(page, q, dx) {
+  await page.locator(q).first().scrollIntoViewIfNeeded()
   const b = await page.locator(q).first().boundingBox()
   const [x, y] = [b.x + b.width / 2, b.y + b.height / 2]
   await page.mouse.move(x, y)

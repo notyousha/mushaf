@@ -6,6 +6,7 @@ import { haptic, isNativeShell } from '../../native/shell'
 import { juzOfPage, pagesOfJuz, surahOfPage, surahPage } from '../../mushaf/divisions'
 import { bookmarks, pointAt, toggleBookmark, useBookmarks } from '../bookmarks'
 import juzNames from '../../../data/juz-names.json'
+import { Above } from '../AboveScene'
 import { byNewest, CITY_NAME, CITY_PLACE, imamPhoto, shortName, useHaramain, type City, type Rec } from '../haramain'
 import { useHiddenPanels } from '../homePanels'
 import { replaceHash } from '../nav'
@@ -122,7 +123,8 @@ function Continue() {
     let gone = false
     const move = () => {
       const y = Math.max(0, scrollY)
-      const g = clamp(y / 240, 0, 1)
+      // From where it reaches the top of the screen.
+      const g = clamp((y - el.offsetTop + 60) / 240, 0, 1)
       root.style.setProperty('--nh-far', String(clamp(y / 320, 0, 1)))
       if (!isNativeShell()) {
         el.style.transform = g ? `scale(${1 - g * 0.12})` : ''
@@ -391,7 +393,7 @@ export function Home({
   const friday = new Date().getDay() === 5
   return (
     <div className="nh">
-      <div className="nh-tint" aria-hidden="true" />
+      <Above player={player} open={open} />
       <Continue />
       <div className="nh-words" role="group" aria-label={t('Choose by')}>
         <button aria-pressed={by === 'surah'} onClick={() => setBy('surah')}>

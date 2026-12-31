@@ -1,0 +1,188 @@
+/* The top of Home (AboveScene.tsx). Its colours are the hour's, worked out in above.ts for the theme that is on; everything else is the theme's own. */
+.nh-tint.ab-wash {
+  height: 88vh;
+  background: linear-gradient(var(--top, transparent), var(--ground, transparent) 34%, var(--ground, transparent) 48%, transparent);
+}
+.ab {
+  --ab-gold: #8a641c;
+  --ab-pane: #ffffffb0;
+  --ab-line: #fff;
+  --ab-track: #2a21141a;
+  --ab-soft: #57524b;
+  position: relative;
+  padding-bottom: 14px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:root[data-v2-theme='dark'] .ab {
+  --ab-gold: #e2bd66;
+  --ab-pane: #ffffff17;
+  --ab-line: #ffffff26;
+  --ab-track: #ffffff1f;
+  --ab-soft: #ffffffc4;
+}
+.ab canvas {
+  --edge: 1;
+  position: absolute;
+  inset: -16px -24px auto;
+  z-index: -1;
+  width: calc(100% + 48px);
+  height: 440px;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#0000 calc(40px * var(--edge)), #000 calc(170px * var(--edge)), #000 calc(300px * var(--edge)), #0000 calc(392px * var(--edge)));
+  mask: linear-gradient(#0000 calc(40px * var(--edge)), #000 calc(170px * var(--edge)), #000 calc(300px * var(--edge)), #0000 calc(392px * var(--edge)));
+}
+.ab header {
+  height: 48px;
+}
+.ab header :is(b, small) {
+  display: block;
+}
+.ab header b {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 650;
+}
+.ab header small {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ab-soft);
+}
+.ab-sw {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 50px;
+  margin-top: 12px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 25px;
+  background: var(--ab-track);
+}
+.ab-sw::before {
+  content: '';
+  position: absolute;
+  inset: 3px 50% 3px 3px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 1px 5px #0000001f;
+  transform: translateX(calc(var(--p, 0) * 100%));
+}
+.nh .ab-sw button {
+  position: relative;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ab-soft);
+  transition: color 200ms;
+}
+.nh .ab-sw [aria-pressed='true'] {
+  color: #111;
+}
+.ab-now {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  height: 118px;
+  margin: 214px 0 20px;
+}
+.ab-now > div {
+  min-width: 0;
+}
+.ab-now > *,
+.ab-row > * {
+  opacity: var(--m, 1);
+}
+.ab-now em {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  font-style: normal;
+  color: #161005;
+  background: #e2bd66;
+}
+.ab-now h1 {
+  margin: 0;
+  font-size: 46px;
+  line-height: 50px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+.ab-now p {
+  margin: 4px 0 0;
+  font-size: 17px;
+  line-height: 24px;
+  color: var(--ab-soft);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nh .ab-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  color: #fff;
+  background: #1b1916;
+  transition: scale 200ms;
+}
+:root[data-v2-theme='dark'] .nh .ab-play {
+  color: #0b0b0b;
+  background: #fff;
+}
+.ab-play:active {
+  scale: 0.93;
+}
+/* Its height is kept while the prayers are fetched, so nothing beneath it moves. */
+.ab-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: 146px;
+  padding: 16px 6px 0;
+  box-sizing: border-box;
+  border-radius: 30px;
+  background: var(--ab-pane);
+  box-shadow: inset 0 0 0 0.75px var(--ab-line);
+}
+.nh .ab-row button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  height: 118px;
+}
+.ab-row :is(img, i) {
+  width: 66px;
+  height: 66px;
+  margin-bottom: 7px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  background: color-mix(in srgb, var(--nh-ink) 12%, transparent);
+}
+.ab-row [aria-pressed='true'] :is(img, i) {
+  outline: 2.5px solid var(--ab-gold);
+  outline-offset: 2.5px;
+}
+.ab-row b {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.ab-row small {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ab-soft);
+}
