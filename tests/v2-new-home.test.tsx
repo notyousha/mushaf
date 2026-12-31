@@ -6,7 +6,7 @@ import { ListenPill } from '../src/v2/ListenPill'
 import juzNames from '../data/juz-names.json'
 import quran from '../data/quran-text.json'
 import { bookmarks, toggleBookmark } from '../src/v2/bookmarks'
-import { ayahOn } from '../src/v2/screens/Home'
+import { ayahOn, saidOn } from '../src/v2/screens/Home'
 import { monthsOf } from '../src/v2/screens/Me'
 import { between, SlideBox } from '../src/v2/SlideBox'
 import { dragX, spring } from '../src/v2/spring'
@@ -153,4 +153,9 @@ it('gives the shell the number its glass stands on, and only to a shell that has
   expect(islandOf(knob)).toMatchObject({ kind: 'lens', pieces: [{ title: '18' }] })
   delete window.MushafNative
   act(() => root.unmount())
+})
+
+it('gives the number that ends an ayah to that ayah', () => {
+  const said = saidOn([{ k: '18:57:20', g: 'a', t: '' }, { g: '57', t: '' }, { k: '18:58:1', g: 'b', t: '' }])
+  expect(said.map((x) => x.ref)).toEqual(['18:57', '18:57', '18:58'])
 })

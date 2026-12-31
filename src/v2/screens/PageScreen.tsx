@@ -56,6 +56,8 @@ const COLOURS_KEY = lsKey('v2-mistake-colours')
 export const LAST_PRACTICE_KEY = lsKey('v2-last-practice')
 /** The last page opened to read, for Home's Continue reading. */
 export const LAST_READ_KEY = lsKey('v2-last-read')
+/** The ayah last followed or pointed at while reading ("18:57"), for the card on Home. */
+export const LAST_AYAH_KEY = lsKey('v2-last-ayah')
 /** This session's recitation, page by page: words recited and mistakes, for the counts under the page. In memory only. */
 const SESSION = new Map<string, { words: number; mistakes: number }>()
 /** Pages finished this session, so a finished page is counted (and buzzes) once. */
@@ -355,6 +357,10 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     if (ayahIdx >= 0) ayahNow = `${surah}:${ayahStarts[ayahIdx].a}`
   }
   const ayahLit = current ? null : (ayahNow ?? pointed)
+  const lastAyah = mode === 'read' ? (current ?? ayahNow ?? pointed)?.split(':').slice(0, 2).join(':') : undefined
+  useEffect(() => {
+    if (lastAyah) lsPut(LAST_AYAH_KEY, lastAyah)
+  }, [lastAyah])
   // Repeat an ayah: back to its start each time the next one begins, so many times, then on as normal.
   const [repeat, setRepeat] = useReplay(ms, surah, player.seek, () => quiet.now(), playT.d * 1000)
   // Mistake replay: the ayah slipped on, in the playing reciter's voice where it is timed, else Budair's, else another's.

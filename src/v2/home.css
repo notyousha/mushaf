@@ -85,7 +85,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   --track: #1b1a1a1a;
   --gold: linear-gradient(#dcb65c, #b98f35);
   position: relative;
-  height: 208px;
+  height: 220px;
   border-radius: 40px;
   overflow: hidden;
   color: var(--tx);
@@ -127,19 +127,69 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   outline: 2px solid #6ea2ff;
   outline-offset: 3px;
 }
-.nh-ayah {
-  position: absolute;
-  inset: 20px 20px auto;
-  display: flex;
-  height: 80px;
+/* The paper and the ink are the reader's own (readerPrefs.ts): nothing is laid over them. */
+.nh-paper {
+  position: relative;
+  height: 132px;
   overflow: hidden;
-  font-size: 27px;
-  line-height: 80px;
-  white-space: nowrap;
   pointer-events: none;
 }
-.nh-ayah > span {
-  flex: none;
+.nh-paper::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 40px;
+  background: linear-gradient(transparent, var(--paper));
+}
+.nh-rows {
+  position: absolute;
+  inset: 9px 16px auto;
+  isolation: isolate;
+  font-size: 27px;
+  line-height: 47px;
+  text-align: center;
+  transform: translateY(calc(var(--up, 0) * -47px));
+  transition: transform 0.7s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.nh-rows p {
+  margin: 0;
+}
+.nh-rows .nh-before {
+  height: 47px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.nh-w {
+  position: relative;
+  display: inline-block;
+  transition: opacity 0.4s;
+}
+.nh-w[data-dim] {
+  opacity: 0.36;
+}
+.nh-w[data-now]::before {
+  content: '';
+  position: absolute;
+  inset: 16% -2% 8%;
+  z-index: -1;
+  border-radius: 9px;
+  background: color-mix(in srgb, #e8b84a 34%, transparent);
+}
+.nh-say {
+  width: 44px;
+  height: 44px;
+  pointer-events: auto;
+}
+.nh-spread {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nh-rows,
+  .nh-w {
+    transition: none;
+  }
 }
 .nh-foot {
   position: absolute;
@@ -147,8 +197,8 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 96px;
-  padding: 20px 20px 0 24px;
+  height: 88px;
+  padding: 3px 18px 0 24px;
   box-sizing: border-box;
   pointer-events: none;
 }
@@ -178,9 +228,8 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 }
 .nh-done {
   position: absolute;
-  inset: 0 24px auto;
-  height: 5px;
-  border-radius: 3px;
+  inset: 0 0 auto;
+  height: 3px;
   background: var(--track);
   overflow: hidden;
 }
@@ -193,15 +242,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   min-width: 5px;
   border-radius: 3px;
   background: var(--gold);
-}
-.nh-mark {
-  flex: none;
-  width: 15px;
-  height: 21px;
-  fill: #bf963c;
-}
-:root[data-v2-theme='dark'] .nh-mark {
-  fill: #e6c679;
 }
 .nh-go {
   flex: none;

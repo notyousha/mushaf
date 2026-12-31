@@ -1,28 +1,32 @@
 import { Glass } from '../glass'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import type { Reciter } from '../../catalog/types'
 import type { Position } from '../../db/prefs'
 import { haptic, isNativeShell } from '../../native/shell'
+import { timedReader } from '../../mushaf/data'
 import { juzOfPage, pagesOfJuz, surahOfPage, surahPage } from '../../mushaf/divisions'
+import { lightPage, runLight } from '../ayahLight'
 import { bookmarks, pointAt, toggleBookmark, useBookmarks } from '../bookmarks'
 import juzNames from '../../../data/juz-names.json'
 import { Above } from '../AboveScene'
 import { byNewest, CITY_NAME, CITY_PLACE, imamPhoto, shortName, useHaramain, type City, type Rec } from '../haramain'
 import { useHiddenPanels } from '../homePanels'
-import { replaceHash } from '../nav'
+import { lastAtOrBefore, seekFor } from '../follow'
+import { replaceHash, slid } from '../nav'
 import type { Person } from '../people'
 import { resetKhatm, usePractice } from '../practice'
-import { drawnQf, familyOf, paletteOf, readyQf, type QfWord } from '../qf'
+import { drawnQf, familyOf, paletteOf, readyQf, useScript, type QfWord } from '../qf'
+import { inkOn, paperNow, useReader } from '../readerPrefs'
 import { prayerName } from '../salah'
 import { SlideBox, type Slide } from '../SlideBox'
-import { clamp } from '../spring'
+import { calm, clamp } from '../spring'
 import { useTheme } from '../theme'
 import { t } from '../words'
 import { usePhotos } from './Find'
 import { Published, useCity } from './Haramain'
 import { KeptSurahs, RamadanNights } from './HomePanels'
-import { LAST_PRACTICE_KEY, LAST_READ_KEY } from './PageScreen'
-import { meta, plainAr, PlayIcon, type Player } from './common'
+import { LAST_AYAH_KEY, LAST_PRACTICE_KEY, LAST_READ_KEY } from './PageScreen'
+import { meta, PauseIcon, plainAr, PlayIcon, type Player } from './common'
 import '../home.css'
 
 const CITIES: City[] = ['mk', 'md']
@@ -87,14 +91,31 @@ export function ayahOn(words: QfWord[], want?: string): { s: number; a: number; 
   return k ? { s: k[0], a: k[1], words: words.slice(at, at + 18) } : null
 }
 
-/** Where the reader stopped, on the ayah they marked there if they did: glass over the evening light, with the ayah itself in the print's own letters. */
-function Continue() {
-  const page = clamp(Number(localStorage.getItem(LAST_READ_KEY)) || 1, 1, 604)
-  const mark = bookmarks().find((b) => b.ayah && b.page === page)?.ayah
+/** The page's words, each with the ayah it is of ("18:57"): the number that ends an ayah has no key of its own. */
+type Said = { w: QfWord; ref: string }
+export function saidOn(words: QfWord[]): Said[] {
+  let ref = ''
+  return words.map((w) => ({ w, ref: (ref = w.k?.split(':').slice(0, 2).join(':') ?? ref) }))
+}
+
+/**
+ * Where the reader stopped: a window on the real page, in their own paper and ink, on the ayah last followed or marked there, else the
+ * first that begins on it. Light runs through it as it comes into view. It opens into the whole page, and can be heard, each
+ * word lit as it is recited where the reciter's words are timed.
+ */
+function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
+  const last = Number(localStorage.getItem(LAST_READ_KEY))
+  const page = clamp(last || 1, 1, 604)
+  const [asked] = useState(() => [localStorage.getItem(LAST_AYAH_KEY), bookmarks().find((b) => b.ayah && b.page === page)?.ayah])
   const dark = useTheme() === 'dark'
+  const paper = paperNow(dark)
+  const ink = inkOn(paper, useReader().ink)
+  const tajweed = useScript() === 'tajweed'
+  const palette = (colour: string) => paletteOf(page, tajweed, paper.dim ? 'dark' : 'light', colour, paper.bg)
   const [data, setData] = useState(() => drawnQf('v4', page))
   const card = useRef<HTMLDivElement>(null)
-  const line = useRef<HTMLSpanElement>(null)
+  const rows = useRef<HTMLDivElement>(null)
+  const before = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     let live = true
     readyQf('v4', page).then((d) => live && setData(d), () => {})
@@ -102,20 +123,121 @@ function Continue() {
       live = false
     }
   }, [page])
-  const ayah = useMemo(() => ayahOn((data?.page.rows ?? []).flatMap((r) => (r.kind === 'words' ? r.words : [])), mark), [data, mark])
-  // Whole words only: those past the end of the line are left out, not cut through.
-  useEffect(() => {
-    const el = line.current
+  const { ayah, said, at } = useMemo(() => {
+    const words = (data?.page.rows ?? []).flatMap((r) => (r.kind === 'words' ? r.words : []))
+    const ayah = ayahOn(words, asked.find((k) => k && words.some((w) => w.k?.startsWith(`${k}:`))) ?? undefined)
+    const said = saidOn(words)
+    return { ayah, said, at: Math.max(0, said.findIndex((x) => x.ref === `${ayah?.s}:${ayah?.a}`)) }
+  }, [data, asked])
+  const ref = ayah ? `${ayah.s}:${ayah.a}` : ''
+
+  // The end of the ayah before it, as many whole words as a line holds.
+  useLayoutEffect(() => {
+    const el = before.current
     if (!el) return
     const fit = () => {
-      const edge = el.getBoundingClientRect().left
-      for (const w of el.children as HTMLCollectionOf<HTMLElement>) w.style.visibility = w.getBoundingClientRect().left < edge - 1 ? 'hidden' : ''
+      let room = el.clientWidth
+      const words = [...el.children] as HTMLElement[]
+      for (const w of words) w.style.display = ''
+      const wide = words.map((w) => w.offsetWidth)
+      for (let i = words.length - 1; i >= 0; i--) {
+        room -= wide[i]
+        if (room < 0) words[i].style.display = 'none'
+      }
     }
     fit()
     void document.fonts?.ready.then(fit)
     addEventListener('resize', fit)
     return () => removeEventListener('resize', fit)
+  }, [said, at])
+
+  // The reciter who is on, where this surah is timed for them; the words follow the sound itself.
+  const now = player.now
+  const here = !!now && now.view.surah === ayah?.s
+  const [timed, setTimed] = useState<{ id: string; rows: [number, number[]][] } | null>(null)
+  useEffect(() => {
+    if (!here || !ayah) return
+    let live = true
+    void timedReader([now.reciter.id], ayah.s, ayah.a).then((x) => live && setTimed(x))
+    return () => {
+      live = false
+    }
+  }, [here, now?.reciter.id, ayah])
+  const [word, setWord] = useState('')
+  const on = here && player.playing
+  useEffect(() => {
+    if (!here) return setWord('')
+    if (!on || !timed || timed.id !== now.reciter.id) return
+    const marks = timed.rows.flatMap(([a, starts]) => starts.map((ms, i) => ({ ms, key: starts.length > 1 ? `${ayah!.s}:${a}:${i + 1}` : `${ayah!.s}:${a}` })))
+    const starts = marks.map((x) => x.ms)
+    let raf = 0
+    const tick = () => {
+      setWord(marks[lastAtOrBefore(starts, player.clock() * 1000)]?.key ?? '')
+      raf = requestAnimationFrame(tick)
+    }
+    tick()
+    return () => cancelAnimationFrame(raf)
+  }, [here, on, timed, player.clock])
+  const saying = said.some((x) => x.ref === word || x.w.k === word) ? word : ''
+  const spot = said.findIndex((x) => x.ref === saying || x.w.k === saying)
+  useLayoutEffect(() => {
+    const el = rows.current?.querySelector<HTMLElement>('[data-now]')
+    rows.current?.style.setProperty('--up', String(el ? Math.max(0, Math.round((el.offsetTop - 9) / 47) - 1) : 0))
+  }, [saying])
+  const play = async () => {
+    if (!ayah) return
+    if (on || (here && saying)) return player.toggle()
+    const words = said.filter((x) => x.ref === ref && x.w.k).length
+    const who = [...(now ? [now.reciter] : []), ...readers]
+    const found = await timedReader(who.map((r) => r.id), ayah.s, ayah.a, words)
+    const r = found && who.find((x) => x.id === found.id)
+    // Nobody is timed there: the page itself, rather than the wrong ayah.
+    if (!found || !r) return open()
+    await player.play(r, ayah.s, seekFor(found.rows.find(([a]) => a === ayah.a)![1][0]))
+  }
+
+  const lit = useRef(false)
+  const dim = paper.dim
+  useEffect(() => {
+    const el = rows.current
+    if (!el || !ayah || lit.current) return
+    const seen = new IntersectionObserver(
+      ([x]) => {
+        if (!x.isIntersecting || document.documentElement.dataset.opening !== undefined) return
+        seen.disconnect()
+        lit.current = true
+        const all = [...el.querySelectorAll<HTMLElement>('.nh-w')]
+        const mine = all.filter((w) => w.dataset.mine !== undefined)
+        if (last) runLight(mine.filter((w) => w.dataset.k), mine.find((w) => !w.dataset.k) ?? null, [], dim, palette)
+      },
+      { threshold: [0.7, 0.9, 1] },
+    )
+    seen.observe(el.parentElement!)
+    return () => seen.disconnect()
   }, [ayah])
+
+  // The card's paper spreads to the edges of the screen, and is the page.
+  const open = (e?: MouseEvent) => {
+    if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return
+    e?.preventDefault()
+    const to = `#/2/mushaf/${page}`
+    if (calm()) return void (location.hash = to)
+    const r = rows.current!.parentElement!.getBoundingClientRect()
+    const sheet = document.createElement('div')
+    sheet.className = 'nh-spread'
+    sheet.style.background = paper.bg
+    document.body.append(sheet)
+    haptic('light')
+    const gone = () => void sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }).finished.then(() => sheet.remove())
+    void sheet
+      .animate([{ clipPath: `inset(${Math.max(0, r.top)}px ${innerWidth - r.right}px ${Math.max(0, innerHeight - r.bottom)}px ${r.left}px round 40px)` }, { clipPath: 'inset(0 0 0 0 round 0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' })
+      .finished.then(() => {
+        slid()
+        location.hash = to
+        if (last && ref) lightPage(ref, dim, palette, gone)
+        else setTimeout(gone, 120)
+      })
+  }
   // It sinks as Home scrolls. In the iPhone app its button is Apple's glass, which stands where the page has it: there it only scrolls.
   useEffect(() => {
     const el = card.current!
@@ -143,7 +265,15 @@ function Continue() {
   }, [])
   const s = ayah?.s ?? surahOfPage(page)
   const m = meta(s)
-  const ink = dark ? '#fbf7ee' : '#1b1a1a'
+  const print = (x: Said, i: number) => {
+    const mine = x.ref === ref
+    const n = said.indexOf(x)
+    return (
+      <span key={i} className="nh-w" data-k={x.w.k} data-mine={mine ? '' : undefined} data-now={saying && (x.w.k === saying || (x.ref === saying && x.w.k)) ? '' : undefined} data-dim={(saying ? n > spot && x.ref !== saying : !mine) ? '' : undefined}>
+        {x.w.g}
+      </span>
+    )
+  }
   return (
     <div
       className="nh-card sq"
@@ -154,23 +284,34 @@ function Continue() {
       }}
       onPointerLeave={(e) => e.currentTarget.style.removeProperty('--lean')}
     >
-      <a className="nh-open" href={`#/2/mushaf/${page}`} aria-label={t('Continue reading')} />
-      <span className="nh-ayah" dir="rtl" lang="ar" translate="no" aria-hidden="true" ref={line} style={{ fontFamily: `'${familyOf('v4', page)}'`, ['fontPalette' as string]: paletteOf(page, false, dark ? 'dark' : 'light', ink, dark ? '#1a2438' : '#ffffff') }}>
-        {ayah?.words.map((w, i) => <span key={i}>{w.g}</span>)}
-      </span>
+      <a className="nh-open" href={`#/2/mushaf/${page}`} onClick={open} aria-label={last ? t('Continue reading') : t('Open the Mushaf')} />
+      <div className="nh-paper" dir="rtl" lang="ar" translate="no" aria-hidden="true" style={{ background: paper.bg, color: ink, ['--paper' as string]: paper.bg }}>
+        <div className="nh-rows" ref={rows} style={{ fontFamily: `'${familyOf('v4', page)}'`, ['fontPalette' as string]: palette(ink) }}>
+          {at > 0 && (
+            <p className="nh-before" ref={before}>
+              {said.slice(Math.max(0, at - 16), at).map(print)}
+            </p>
+          )}
+          <p>{said.slice(at).map((x, i) => print(x, at + i))}</p>
+        </div>
+      </div>
       <div className="nh-foot">
-        <i className="nh-done" style={{ ['--read' as string]: `${ayah ? (100 * ayah.a) / m.ayahs : 0}%` }} />
-        <svg className="nh-mark" viewBox="0 0 16 22" aria-hidden="true">
-          <path d="M2.6 0h10.800A2.600 2.600 0 0 1 16 2.600V21a.9.9 0 0 1-1.500.7L8 16.200 1.500 21.700A.9.9 0 0 1 0 21V2.600A2.600 2.600 0 0 1 2.600 0z" />
-        </svg>
+        {!!last && <i className="nh-done" style={{ ['--read' as string]: `${ayah ? (100 * ayah.a) / m.ayahs : 0}%` }} />}
         <div>
           <b>{m.nameEn}</b>
-          <small>{ayah ? `Ayah ${ayah.a} · Page ${page}` : `Page ${page}`}</small>
+          <small>{last && ayah ? `Ayah ${ayah.a} · Page ${page}` : `Page ${page}`}</small>
         </div>
+        {ayah && (
+          <Glass className="g-round nh-say">
+            <button className="press" onClick={() => void play()} aria-label={`${t(on ? 'Pause' : 'Play')}: ${m.nameEn}, ${ayah.a}`}>
+              {on ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+            </button>
+          </Glass>
+        )}
         <span className="nh-go">
           <Glass className="fill" radius={22} aria-hidden="true" />
-          <a href={`#/2/mushaf/${page}`} aria-hidden="true" tabIndex={-1}>
-            {t('Continue')}
+          <a href={`#/2/mushaf/${page}`} onClick={open} aria-hidden="true" tabIndex={-1}>
+            {last ? t('Continue') : t('Read')}
             <Arrow />
           </a>
         </span>
@@ -374,6 +515,7 @@ function Practice() {
 
 export function Home({
   byId,
+  resume,
   onResume,
   player,
   open,
@@ -388,13 +530,15 @@ export function Home({
   open?: City
 }) {
   const hidden = useHiddenPanels()
+  // Who may read the last ayah out: the reciter last heard, then those timed word by word.
+  const readers = useMemo(() => [resume?.reciterId, 'budair', 'qdc-husary', 'qdc-minshawi', 'qdc-afasy', 'qdc-sudais'].flatMap((id) => (id && byId.get(id)) || []), [byId, resume?.reciterId])
   const [by, setBy] = useState<'surah' | 'juz'>('surah')
   const items = useMemo(() => (by === 'surah' ? surahs() : juz()), [by])
   const friday = new Date().getDay() === 5
   return (
     <div className="nh">
       <Above player={player} open={open} />
-      <Continue />
+      <Continue player={player} readers={readers} />
       <div className="nh-words" role="group" aria-label={t('Choose by')}>
         <button aria-pressed={by === 'surah'} onClick={() => setBy('surah')}>
           {t('Surah')}

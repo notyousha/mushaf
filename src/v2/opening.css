@@ -1,211 +1,60 @@
-/* The opening veil (opening.ts). Only transform and opacity animate, so it holds 60 fps on a phone. */
+/* The opening (opening.ts): the ground over the loading app, and the logo's own picture between its outline and the mosque. */
 .op {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: grid;
-  place-items: center;
   background: #000;
-  overflow: hidden;
-  direction: ltr;
 }
-.op.day {
+html[data-v2-theme='light'] .op {
   background: #f2f2f3;
 }
-.op:has(.op-name) {
-  animation: op-lift 480ms cubic-bezier(0.5, 0, 0.3, 1) 2420ms both;
-}
-/* Lifting: a touch, and the look for what is in view (native/glass.ts), go through to the app. */
 .op.going {
   pointer-events: none;
 }
-.op i,
-.op-book > span {
-  position: absolute;
-  display: block;
-}
-/* Home's own light (home.css, .nh-tint): it stays put as the ground lifts. */
-.op-tint {
-  --a: #21419a;
-  --b: #564a80;
-  inset: 0 0 auto;
-  height: 62vh;
-  background:
-    radial-gradient(90% 62% at 88% 0, color-mix(in srgb, var(--b) 72%, transparent), transparent),
-    radial-gradient(150% 100% at 18% 0, var(--a), color-mix(in srgb, var(--a) 62%, transparent) 32%, color-mix(in srgb, var(--a) 22%, transparent) 66%, transparent);
-  transform-origin: 50% 0;
-  animation: op-dusk 1300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.day .op-tint {
-  --a: #a9c4ff;
-  --b: #d9c8f7;
-}
-/* The line of the voice, in the middle of the book that comes out of it. */
-.op-voice {
-  position: absolute;
+.op-mark {
+  position: fixed;
   left: 50%;
-  top: calc(50% - 12vh);
-  width: min(72vw, 380px);
-  height: 96px;
-  margin: -48px 0 0 calc(min(72vw, 380px) / -2);
-  animation: op-gather 320ms cubic-bezier(0.6, 0, 0.8, 0.4) 740ms both;
+  top: 46%;
+  z-index: 1001;
+  width: min(49.75vw, 220px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
 }
-.op-line {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: #fff;
-  stroke: #fff;
-  stroke-width: 1.4;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 5px #ffffffd9) drop-shadow(0 0 18px #7db4ff99);
-  animation: op-voice 760ms cubic-bezier(0.3, 0.6, 0.3, 1) both;
+.op-mark.alone {
+  opacity: 1;
+  transition: opacity 0.25s;
 }
-.day .op-line {
-  fill: #111;
-  stroke: #111;
-  filter: drop-shadow(0 0 6px #5a7fd066);
+/* Home behind it: only its picture shows, over the whole height; then its parts come up from the top down. */
+html[data-opening] .ab canvas {
+  top: calc(-16px - env(safe-area-inset-top));
+  height: 100lvh;
 }
-.op-name {
-  --w: min(94vw, 480px, 90vh);
-  position: relative;
-  width: var(--w);
-  aspect-ratio: 1200 / 224;
-  margin-top: -24vh;
+html[data-opening=''] :is(.ab > :not(canvas), .nh > :not(.ab, .ab-wash)) {
+  opacity: 0;
 }
-/* Each its own layer from first to last: WebKit rebuilt them as one motion ended and drew the book out of place for a frame. */
-.op-name i,
-.op-book,
-.op-ar,
-.op-voice,
-.op-line,
-.op-tint {
-  will-change: transform, opacity;
+html[data-opening='in'] :is(.ab > :not(canvas), .nh > :not(.ab, .ab-wash)) {
+  animation: op-up 0.48s calc(var(--n, 5) * 38ms) cubic-bezier(0.23, 1, 0.32, 1) backwards;
 }
-.op-book {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 63%;
-  aspect-ratio: 780 / 569;
-  perspective: 900px;
-  animation: op-hold 2400ms cubic-bezier(0.2, 0.6, 0.3, 1) both;
+.ab > header {
+  --n: 0;
 }
-.op-half {
-  top: 0;
-  left: 0;
-  width: 50%;
-  height: 100%;
-  background: var(--mark) 0 0 / 200% 100% no-repeat;
-  transform-origin: 100% 50%;
-  animation: op-open-l 760ms cubic-bezier(0.4, 0, 0.12, 1) 980ms both;
+.ab > .ab-sw {
+  --n: 1;
 }
-.op-half.right {
-  left: 50%;
-  background-position: 100% 0;
-  transform-origin: 0 50%;
-  animation-name: op-open-r;
+.ab > .ab-now {
+  --n: 2;
 }
-/* The artwork in one piece, over the two halves once they lie flat, so no join shows. */
-.op-whole {
-  inset: 0;
-  background: var(--mark) center / 100% 100% no-repeat;
-  animation: op-show 120ms linear 1690ms both;
+.ab > .ab-row {
+  --n: 3;
 }
-.op-seam {
-  inset: 2% 0;
-  background: linear-gradient(transparent, #fff 25%, #ffe9b4 75%, transparent) center / 2px 100% no-repeat;
-  animation: op-seam 640ms ease-out 860ms both;
+.nh > .nh-card {
+  --n: 4;
 }
-.day .op-seam {
-  background-image: linear-gradient(transparent, #111 25%, #b98425 75%, transparent);
-}
-.op-glow {
-  inset: -55%;
-  background: radial-gradient(closest-side, rgba(240, 190, 90, 0.38), rgba(214, 150, 50, 0.12) 52%, transparent);
-  animation: op-glow 1300ms ease-out 1080ms both;
-}
-.day .op-glow {
-  background: radial-gradient(closest-side, rgba(226, 172, 74, 0.42), rgba(226, 172, 74, 0.13) 52%, transparent);
-}
-/* A bright band crossing, seen only where the artwork is. */
-.op-book > .op-shine {
-  inset: 0;
-  overflow: hidden;
-  -webkit-mask: var(--mark) center / 100% 100% no-repeat;
-  mask: var(--mark) center / 100% 100% no-repeat;
-}
-.op .op-shine i {
-  inset: -20% 0;
-  background: linear-gradient(105deg, transparent 36%, rgba(255, 250, 235, 0.8) 50%, transparent 64%);
-  animation: op-shine 800ms cubic-bezier(0.4, 0, 0.3, 1) 1520ms both;
-}
-.op-ar {
-  position: absolute;
-  left: 50%;
-  top: 182%;
-  width: 54%;
-  animation: op-ar 560ms cubic-bezier(0.2, 0.7, 0.2, 1) 1500ms both;
-}
-@keyframes op-dusk {
-  from { opacity: 0; transform: scaleY(0.6); }
-}
-@keyframes op-voice {
-  0% { opacity: 0; transform: scale(0, 0.04); }
-  30% { opacity: 1; transform: scale(1, 0.06); }
-  62% { transform: scale(1, 1); }
-  100% { transform: scale(1, 0.12); }
-}
-@keyframes op-gather {
-  to { opacity: 0; transform: scaleX(0); }
-}
-@keyframes op-open-l {
-  from { transform: rotateY(89.9deg); }
-  to { transform: rotateY(0deg); }
-}
-@keyframes op-open-r {
-  from { transform: rotateY(-89.9deg); }
-  to { transform: rotateY(0deg); }
-}
-@keyframes op-seam {
-  0% { opacity: 0; transform: scaleY(0); }
-  35% { opacity: 1; transform: scaleY(1); }
-  100% { opacity: 0; transform: scaleY(1); }
-}
-@keyframes op-show {
-  from { opacity: 0; }
-}
-@keyframes op-glow {
-  0% { opacity: 0; transform: scale(0.5); }
-  35% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0.35; transform: scale(1.08); }
-}
-@keyframes op-shine {
-  from { transform: translateX(-70%); }
-  to { transform: translateX(70%); }
-}
-@keyframes op-hold {
-  from { transform: translate(-50%, -50%) scale(0.95); }
-  to { transform: translate(-50%, -50%) scale(1.03); }
-}
-@keyframes op-ar {
-  from { opacity: 0; transform: translate(-50%, 24%); }
-  to { opacity: 1; transform: translate(-50%, 0); }
-}
-@keyframes op-lift {
-  to { opacity: 0; visibility: hidden; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .op :is(i, div, svg, span, img) {
-    animation-duration: 1ms !important;
-    animation-delay: 0ms !important;
-  }
-  .op-voice,
-  .op-seam,
-  .op-shine {
-    display: none !important;
-  }
-  .op:has(.op-name) {
-    animation: op-lift 300ms ease 800ms both;
+@keyframes op-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }

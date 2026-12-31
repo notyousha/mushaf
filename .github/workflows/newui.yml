@@ -1,6 +1,6 @@
 name: New look
 
-# Pictures of the new Home, Me, recording pill and opening, and what they claim measured (scripts/newui.mjs).
+# Pictures of the new Home, Me, recording pill, and what they claim measured (scripts/newui.mjs).
 on:
   push:
     branches: [new-ui, rebuild]

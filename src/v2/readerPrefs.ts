@@ -71,6 +71,8 @@ export const INKS = [
   { id: 'warm', label: 'Warm', light: '#5a3b1c', dark: '#f0dfb4' },
 ] as const
 export type InkId = (typeof INKS)[number]['id']
+/** The reader's paper. Never chosen, or Automatic: cream by day, black where the app is dark. */
+export const paperNow = (dark: boolean) => PAPERS.find((x) => x.id === localStorage.getItem(PAPER_KEY)) ?? PAPERS.find((x) => x.id === (dark ? 'black' : 'cream'))!
 export const inkOn = (paper: (typeof PAPERS)[number], ink: InkId) => INKS.find((x) => x.id === ink)![paper.dim ? 'dark' : 'light'] || paper.ink
 
 const KEY = lsKey('v2-reader')

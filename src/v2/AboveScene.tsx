@@ -5,6 +5,7 @@ import { CITY_NAME, hijriLabel, imamPhoto, latestOf, MOSQUE_NAME, recPrayers, re
 import { Glass } from './glass'
 import { Lens, LensOn } from './Lens'
 import { voice } from './listen'
+import { takeOpening } from './opening'
 import { prayerName } from './salah'
 import { PauseIcon, PlayIcon, type Player } from './screens/common'
 import { usePhotos } from './screens/Find'
@@ -60,7 +61,9 @@ export function Above({ player, open }: { player: Player; open?: City }) {
     }
     const still = calm()
     const talk = voice()
-    const place = spring(live.current.city === 'md' ? 1 : 0, 2.7)
+    let opening = takeOpening(canvas)
+    // The opening goes to Madinah by way of the logo's own strokes: from the middle of the change.
+    const place = spring(live.current.city === 'md' ? (opening ? 0.4 : 1) : 0, 2.7)
     const touch = { x: 0, y: 0, on: 0, held: false }
     let dpr = Math.min(devicePixelRatio || 1, 2)
     let slow = 0.016
@@ -70,15 +73,24 @@ export function Above({ player, open }: { player: Player; open?: City }) {
     let sky = { at: 0, p: -1, sun: sunAt(Date.now(), MK[0], MK[1]), pray: 0 }
     let shown = ''
 
-    const draw = () => {
+    const draw = (dt = 0) => {
       const w = canvas.clientWidth
       if (!w) return
+      const h = canvas.clientHeight
+      const k = scaleOf(w)
+      const intro = opening?.step(dt, { x: canvas.getBoundingClientRect().left + w / 2, y: box.offsetTop - 16 + 246 * k, k, h }) ?? null
+      if (opening && !intro) {
+        opening = null
+        place.to = live.current.city === 'md' ? 1 : 0
+        return draw()
+      }
+      if (intro?.go && live.current.city === 'md') place.to = 1
       const p = clamp(place.x, 0, 1)
       if (Math.abs(Date.now() - sky.at) > 1000 || p !== sky.p) {
         const now = Date.now()
         sky = { at: now, p, sun: sunAt(now, MK[0] + (MD[0] - MK[0]) * p, MK[1] + (MD[1] - MK[1]) * p), pray: praying(now) }
       }
-      const { top, ground } = paint({ w, h: canvas.clientHeight, dpr, p, t: time, light: live.current.light, sun: sky.sun, pray: sky.pray, live: talk.live(), open: true, touch, tilt: still ? [0, 0] : tiltNow(), still, hear: talk.hear })
+      const { top, ground } = paint({ w, h, dpr, p, t: time, light: live.current.light, sun: sky.sun, pray: sky.pray, live: talk.live(), open: true, touch, tilt: still ? [0, 0] : tiltNow(), still, hear: talk.hear, intro, mid: intro ? { x: w / 2, y: intro.y, k } : undefined })
       if (top + ground !== shown) {
         shown = top + ground
         wash.current?.style.setProperty('--top', top)
@@ -90,7 +102,7 @@ export function Above({ player, open }: { player: Player; open?: City }) {
       box.style.setProperty('--m', (e * e * (3 - 2 * e)).toFixed(3))
       canvas.style.setProperty('--edge', String(scaleOf(w)))
       const now: City = p > 0.5 ? 'md' : 'mk'
-      if (now !== live.current.city) {
+      if (!opening && now !== live.current.city) {
         haptic('selection')
         live.current.setCity(now)
       }
@@ -114,9 +126,9 @@ export function Above({ player, open }: { player: Player; open?: City }) {
       // People walking are as smooth at half the frames; a finger, a voice or the change of place gets them all.
       // On a slow phone they get fewer still, so that the page itself is never kept waiting.
       waited += dt
-      if (held >= 0 || !place.rests() || playing > 0.01 || touch.on > 0.01 || waited > Math.max(0.03, slow * 2.5)) {
+      if (opening || held >= 0 || !place.rests() || playing > 0.01 || touch.on > 0.01 || waited > Math.max(0.03, slow * 2.5)) {
         waited = 0
-        draw()
+        draw(dt)
       }
       return true
     })
@@ -165,9 +177,9 @@ export function Above({ player, open }: { player: Player; open?: City }) {
     // Nothing is drawn once it has scrolled away.
     const seen = new IntersectionObserver(([x]) => (x.isIntersecting ? start() : loop.stop()))
     seen.observe(canvas)
-    const size = new ResizeObserver(draw)
+    const size = new ResizeObserver(() => draw())
     size.observe(canvas)
-    const clock = still ? setInterval(draw, 60_000) : 0
+    const clock = still ? setInterval(() => draw(), 60_000) : 0
     return () => {
       scene.current = null
       loop.stop()

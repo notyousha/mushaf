@@ -282,7 +282,7 @@ export function above(cv: HTMLCanvasElement) {
   const roofs: Umbrella[] = []
   const wings: Part[] = []
   const floors: Part[] = []
-  const roof = (x: number, y: number, court: boolean) => roofs.push({ x, y, court, d: hypot(x, y) / 88, n: (abs(x * 7 + y * 13) % 10) / 10, open: SHUT, speed: 0, on: 0, voice: 0, size: 0, full: 1 })
+  const roof = (x: number, y: number, court: boolean) => roofs.push({ x, y, court, d: hypot(x, y) / 88 - 1.3, n: (abs(x * 7 + y * 13) % 10) / 10, open: SHUT, speed: 0, on: 0, voice: 0, size: 0, full: 1 })
   const lies = (x: number, y: number): Part => ({ x, y, full: 1, open: 1, still: true })
   for (const y of COURTS) for (const x of [-144, -60, 24]) roof(x, y, true)
   for (const x of [-238, 118, 202]) {
@@ -432,7 +432,9 @@ export function above(cv: HTMLCanvasElement) {
   let page = { top: '', ground: '' }
 
   return (s: Moment): { top: string; ground: string } => {
-    const { p, t, still, light, pray, hear, intro } = s
+    const { t, still, light, pray, hear, intro } = s
+    // Arrived is arrived: a hair short of it nothing could be kept.
+    const p = s.p > 0.9995 ? 1 : s.p
     const [w, h] = [round(s.w * s.dpr), round(s.h * s.dpr)]
     const dt = then === null ? 0 : min(0.05, max(0, t - then))
     then = t

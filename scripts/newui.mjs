@@ -317,16 +317,6 @@ await run('safari', safari, { prefs: read }, async (page, { shot, go }) => {
   await go('#/2/mushaf/300', 5000)
   await shot('reader')
 })
-for (const scheme of ['light', 'dark'])
-  await run(`opening-${scheme}`, chrome, { scheme, prefs: read, fresh: true }, async (page) => {
-    await page.waitForSelector('.op-name', { state: 'attached' })
-    // Held still at each moment, so a slow machine shows what a phone shows; its own timers wait too, or it would close meanwhile.
-    await page.clock.pauseAt(new Date(Date.now() + 1000))
-    for (const t of [150, 330, 480, 700, 900, 1050, 1250, 1500, 1750, 2100, 2550, 2750]) {
-      await page.evaluate((ms) => document.getAnimations().filter((a) => a.effect?.target?.closest?.('.op')).forEach((a) => (a.pause(), (a.currentTime = ms))), t)
-      await page.screenshot({ path: `newui/opening-${scheme}-${String(t).padStart(4, '0')}.png` })
-    }
-  })
 await chrome.close()
 await safari.close()
 server.close()

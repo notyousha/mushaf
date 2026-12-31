@@ -4,7 +4,7 @@ name: Above
 on:
   push:
     branches: [home-above, listen-player]
-    paths: ['src/v2/**', 'scripts/above.mjs', 'scripts/player.mjs', '.github/workflows/above.yml']
+    paths: ['src/v2/**', 'scripts/above.mjs', 'scripts/player.mjs', 'scripts/opening.mjs', '.github/workflows/above.yml']
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
-        script: [above, player]
+        script: [above, player, opening]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

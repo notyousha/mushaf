@@ -1,28 +1,26 @@
 import './opening.css'
-import { haptic, isNativeShell } from '../native/shell'
-import { calm } from './spring'
-import { currentTheme, veilEdge } from './theme'
+import { haptic } from '../native/shell'
+import { MARK_LINES } from './markLines'
+import { calm, clamp, mix } from './spring'
+import { veilEdge } from './theme'
 
 /**
- * The opening, once per launch, in Home's own look. Home's evening light comes up on plain black or white; the line of the
- * recording pill is drawn across it and swells once, as with a voice; it gathers into a spine of light, and the logo's book
- * swings open on it with the Arabic name beneath. The ground then lifts, and the same light is already standing on Home.
- * Under three seconds, over the loading app; a tap does nothing to it (owner, 26 December), nor to what lies under it. Reduce
- * Motion gets the finished name and a short fade. The beats are in opening.css; in the iPhone app each is felt as well.
+ * The opening, once per launch (the owner's pick, 30 December 2026): the logo's outline is drawn, the logo itself comes up on it,
+ * and its line breaks into the rows round the Kaaba, or into Madinah. It ends on Home, whose own picture has drawn it all
+ * along (above.ts), so nothing is swapped at the end. 1.75 s, no sound; a touch ends it and does nothing else. Anywhere but on
+ * Home, and with Reduce Motion, the logo stands a moment and fades.
  *
- * Plain elements, outside the app's tree: inside it, each time the app drew itself again while loading the opening's
- * clock was worked out anew and it jumped ahead, a flicker. Its end comes from its own animation.
+ * The veil lies over the app while it loads, outside the app's tree, on the ground index.html paints.
  */
 const KEY = 'v2-opened'
-const file = (name: string) => `${import.meta.env.BASE_URL}${name}`
-const LINE = '<svg class="op-line" viewBox="0 0 300 80" preserveAspectRatio="none"><path d="M0 40C30 40 44 14 74 14S118 66 150 66S196 22 224 22S268 40 300 40C268 40 252 34 224 34S184 52 150 52S104 28 74 28S30 40 0 40Z"/></svg>'
-const PIECES = `<i class="op-tint"></i><div class="op-voice">${LINE}</div><div class="op-name"><div class="op-book"><i class="op-glow"></i><i class="op-half"></i><i class="op-half right"></i><i class="op-whole"></i><i class="op-seam"></i><span class="op-shine"><i></i></span></div></div>`
-/** The voice at its height, the book opening, the book flat: ms from the start, as in opening.css. */
-const FELT = [[430, 'light'], [1000, 'medium'], [1640, 'light']] as const
+const LONG = 1.75
+const ramp = (a: number, b: number, x: number) => clamp((x - a) / (b - a), 0, 1)
+const both = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2)
+const quint = (x: number) => x * x * x * (x * (x * 6 - 15) + 10)
 
 function first() {
   try {
-    // Not under automation (the CI screenshots), which would capture the veil instead of the page.
+    // Not under automation (the CI screenshots), which would capture the opening instead of the page.
     const yes = !navigator.webdriver && !sessionStorage.getItem(KEY)
     sessionStorage.setItem(KEY, '1')
     return yes
@@ -31,44 +29,120 @@ function first() {
   }
 }
 
+let veil: HTMLElement | null = null
+let mark: HTMLImageElement | null = null
+let late = 0
+/** Home's picture has taken the opening over. */
+let taken = false
+
+const lift = () => {
+  if (!veil || veil.classList.contains('going')) return
+  veil.classList.add('going')
+  dispatchEvent(new Event('opening-done'))
+}
+function close() {
+  clearTimeout(late)
+  lift()
+  veil?.remove()
+  mark?.remove()
+  veil = mark = null
+  delete document.documentElement.dataset.opening
+  veilEdge(false)
+}
+
 /** Call once, as the app's code arrives and before it draws. */
 export function playOpening() {
   if (!first()) return
-  const day = currentTheme() === 'light' ? '-day' : ''
-  const veil = document.createElement('div')
-  veil.className = `op${day && ' day'}`
+  veil = document.createElement('div')
+  veil.className = 'op'
   veil.setAttribute('aria-hidden', 'true')
-  document.body.append(veil)
+  mark = Object.assign(new Image(), { src: `${import.meta.env.BASE_URL}mauiza-mark.webp`, alt: '', className: 'op-mark' })
+  mark.setAttribute('aria-hidden', 'true')
+  document.body.append(veil, mark)
   veilEdge(true)
-  let last = 0
-  /** As it begins to lift, not once it has gone: the bars come up with the app, and what their coming moves, moves unseen. */
-  const lift = () => {
-    if (veil.classList.contains('going')) return
-    veil.classList.add('going')
-    dispatchEvent(new Event('opening-done'))
-  }
-  const close = () => {
-    clearTimeout(last)
-    lift()
-    veil.remove()
-    veilEdge(false)
-  }
-  veil.addEventListener('animationstart', (e) => {
-    if (e.target === veil) lift()
-  })
-  veil.addEventListener('animationend', (e) => {
-    if (e.target === veil) close()
-  })
+  const home = /^(#\/2\/?)?$/.test(location.hash)
+  if (home && !calm()) document.documentElement.dataset.opening = ''
+  // Not on Home, or Home never came: the logo alone, then the app.
+  late = window.setTimeout(
+    () => {
+      if (taken || !veil) return
+      delete document.documentElement.dataset.opening
+      mark!.classList.add('alone')
+      late = window.setTimeout(() => {
+        lift()
+        for (const x of [veil!, mark!]) x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' })
+        late = window.setTimeout(close, 300)
+      }, 700)
+    },
+    home && !calm() ? 3500 : 0,
+  )
+}
 
-  const [mark, arabic] = ['mauiza-mark.webp', `mauiza-arabic${day}.webp`].map((n) => Object.assign(new Image(), { src: file(n), alt: '' }))
-  arabic.className = 'op-ar'
-  veil.style.setProperty('--mark', `url(${mark.src})`)
-  // The book never opens half painted; after a moment it goes on without its pictures.
-  void Promise.race([Promise.all([mark, arabic].map((i) => i.decode?.().catch(() => {}))), new Promise((r) => setTimeout(r, 900))]).then(() => {
-    veil.innerHTML = PIECES
-    veil.querySelector('.op-name')!.append(arabic)
-    if (isNativeShell() && !calm()) for (const [at, kind] of FELT) setTimeout(() => haptic(kind), at)
-    // Should the browser never play it, the app still shows.
-    last = window.setTimeout(close, 5000)
-  })
+export type Opening = {
+  /** Moves on by `dt` seconds: what Home's picture draws now, or null once it is over. `x`, `y`: the logo's middle, `half` its half width. */
+  step: (dt: number, from: { x: number; y: number; k: number; h: number }) => { lines: number[][]; trace: number; e: number; y: number; go: boolean } | null
+}
+/** Home's picture asks for the opening as it is first drawn: null when there is none to play. */
+export function takeOpening(canvas: HTMLCanvasElement): Opening | null {
+  if (!veil || taken || document.documentElement.dataset.opening === undefined) return null
+  taken = true
+  clearTimeout(late)
+  let t = 0
+  let begun = false
+  let ready = false
+  const picture = mark!
+  // Without its picture, after a moment, it goes on with the line alone.
+  void Promise.race([picture.decode?.().catch(() => {}), new Promise((r) => setTimeout(r, 900))]).then(() => (ready = true))
+  let over = false
+  const end = () => {
+    if (over) return
+    over = true
+    for (const s of ['mask', 'webkitMask'] as const) canvas.style[s] = ''
+    removeEventListener('pointerdown', touch, true)
+    close()
+  }
+  let ate = -Infinity
+  const touch = (e: Event) => {
+    e.stopPropagation()
+    ate = e.timeStamp
+    end()
+  }
+  addEventListener('pointerdown', touch, true)
+  // The click of the touch that ended it.
+  const eat = (e: Event) => {
+    removeEventListener('click', eat, true)
+    if (e.timeStamp - ate > 700) return
+    e.stopPropagation()
+    e.preventDefault()
+  }
+  addEventListener('click', eat, true)
+  const felt: [number, 'light' | 'medium'][] = [[0.95, 'light'], [1.65, 'medium']]
+  return {
+    step(dt, at) {
+      if (over) return null
+      if (ready) t += dt
+      if (ready && !begun) {
+        begun = true
+        veil!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' })
+        picture.animate([{ opacity: 0 }, { opacity: 1, offset: 0.42 }, { opacity: 1, offset: 0.76 }, { opacity: 0 }], { duration: 740, delay: 280, fill: 'both' })
+      }
+      if (t >= LONG) {
+        end()
+        return null
+      }
+      if (felt.length && t > felt[0][0]) haptic(felt.shift()![1])
+      // Home's own parts come up after the scene, from the top down.
+      if (t > 1.2 && document.documentElement.dataset.opening === '') {
+        document.documentElement.dataset.opening = 'in'
+        lift()
+      }
+      const wide = 1 - quint(ramp(0.98, 1.7, t))
+      const y = mix(at.y, at.h * 0.46, wide)
+      Object.assign(picture.style, { left: `${at.x}px`, top: `${y}px`, width: `${200 * at.k}px` })
+      // The whole height shows while it plays, and closes in on the picture's own band.
+      const q = (a: number, b: number) => `${at.y + (mix(a, b, wide) - 246) * at.k}px`
+      canvas.style.mask = canvas.style.webkitMask = `linear-gradient(#0000 ${q(40, -200)},#000 ${q(170, -90)},#000 ${q(300, 1000)},#0000 ${q(392, 1200)})`
+      return { lines: MARK_LINES, trace: both(ramp(0, 0.5, t)), e: ramp(0.9, 1.74, t), y, go: t > 0.9 }
+    },
+  }
 }
