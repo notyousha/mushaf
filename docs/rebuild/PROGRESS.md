@@ -1,5 +1,12 @@
 # Progress
 
+## 30 Dec 2026: the top of Home is "Above" (branch `home-above`, not merged)
+
+- The owner's pick is in the app: `src/v2/above.ts` (the drawing, the sun, the colours), `AboveScene.tsx` (the switch, the pull, the last three recorded prayers), `above.css`. Continue and everything below it are as before.
+- The owner's rule: the hour never changes light or dark. The page keeps the reader's setting (Auto, Light or Dark); the hour changes only the light, shadows, lamps and umbrellas. `tests/v2-above.test.ts` holds this at every height of the sun.
+- `scripts/above.mjs` (workflow Above) takes both mosques at five hours in both themes, with the phone set to the opposite theme.
+- Open: the Presidency's host sends no CORS header, so its recordings cannot be measured in the app and the drawing stays calm while they play. It answers recordings whose host allows it. The levels would have to be made on a server.
+
 ## 29 Dec 2026, evening: reciters by the word, other readings, khutbahs (branch `fath`; `rebuild` and preview at b6a0a45)
 
 - By the word after a full check against the sound: Al-Minshawi, Abdul Basit, As-Sudais (114 surahs each), Ash-Shuraim (90, the rest by the ayah), Al-Juhany in Ad-Duri (1 and 78-114 so far), seven Makkah years. Ids that passed stand in `HEARD` (`src/mushaf/data.ts`).
