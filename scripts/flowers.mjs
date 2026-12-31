@@ -59,7 +59,8 @@ async function look(name, theme, lang, heard, [width, height] = [390, 844]) {
   // Each card holds what is in it.
   const out = await page.evaluate(() => [...document.querySelectorAll('.fl-go, .fl-card')].flatMap((c) => {
     const a = c.getBoundingClientRect()
-    return [...c.querySelectorAll('*')].filter((e) => { const b = e.getBoundingClientRect(); return b.right > a.right + 1 || b.left < a.left - 1 }).map((e) => e.tagName)
+    // A long name is cut with dots inside its line, which is itself measured.
+    return [...c.querySelectorAll('*')].filter((e) => !e.parentElement.closest('.fl-card small') && (() => { const b = e.getBoundingClientRect(); return b.right > a.right + 1 || b.left < a.left - 1 })()).map((e) => e.tagName)
   }))
   const cards = await page.evaluate(() => [...document.querySelectorAll('.fl-card')].map((c) => c.getBoundingClientRect()).filter((r, i, a) => i && a[i - 1].top === r.top && !(r.left >= a[i - 1].right || r.right <= a[i - 1].left)).length)
   say(!out.length && !cards, name, 'cards hold their contents and stand apart', out.join())

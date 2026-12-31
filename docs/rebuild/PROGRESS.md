@@ -1,5 +1,13 @@
 # Progress
 
+## 31 Dec 2026: Listen opens on the flowers (branch `listen-player`, not merged, not released)
+
+The owner looked for the sample's flower Listen page in the release; it had not been built. Now `src/v2/screens/Flowers.tsx`, under Studio: the surah left half heard, those heard lately, and all 114 in the voice playing or played last. A flower is gold as far as that surah has been heard in that voice (`v2-history`), an outline beyond; nothing is shown that was not heard. Surahs / Reciters is a switch; Reciters is the old page whole, with its filters. A tap on a flower plays it and opens the player.
+
+- Listen opens at Studio the first time (new key `v2-listen-tab`; `v2-lib-tab` is left where it is, unread), then where it was left.
+- A studio reciter's photograph is as wide as the phone.
+- Checked by `scripts/flowers.mjs` in the Above workflow. Release needs the owner's OK.
+
 ## 30 Dec 2026, night: the approved Home, the player and glass (branch `listen-player`, with `home-above` in it; released 31 Dec 2026, see the end of this section)
 
 The owner approved the other session's Home ("give all this design to the other agent making it into the real app"). Built from `~/mauiza-ig/handoff-2026-12-30`.
