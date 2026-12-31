@@ -24,8 +24,8 @@ const real = () => {
   Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false })
   addEventListener('opening-done', () => (window.lifted = performance.now()))
 }
-async function open(name, theme, { opening = false, more = {}, keep = {}, hash = '#/2' } = {}) {
-  const ctx = await browser.newContext({ storageState: settled, serviceWorkers: 'block', viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, colorScheme: theme, ...more })
+async function open(name, theme, { opening = false, film = false, more = {}, keep = {}, hash = '#/2' } = {}) {
+  const ctx = await browser.newContext({ storageState: settled, serviceWorkers: 'block', ...(film && { recordVideo: { dir: `above/film-${which}-${name}`, size: { width: 402, height: 874 } } }), viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, colorScheme: theme, ...more })
   if (opening) await ctx.addInitScript(real)
   await ctx.addInitScript(([theme, keep]) => {
     const all = { 'v2-theme': theme, ...keep }
@@ -42,11 +42,8 @@ const gone = (page) => page.waitForFunction(() => window.lifted && !document.que
 const jobs = [
   // Every picture is taken as the opening runs: how many there are depends on the host.
   ...[['light', {}], ['dark', { 'v2-haramain-city': 'md' }]].map(([theme, keep]) => async () => {
-    const { ctx, page, shot } = await open(`opening-${theme}`, theme, { opening: true, keep })
-    let over = false
-    const done = gone(page).then((x) => ((over = true), x))
-    for (let i = 0; i < 40 && !over; i++) await shot(String(i).padStart(2, '0'))
-    say(await done, theme, 'the opening ends by itself')
+    const { ctx, page, shot } = await open(`opening-${theme}`, theme, { opening: true, film: true, keep })
+    say(await gone(page), theme, 'the opening ends by itself')
     await wait(900)
     await shot('after')
     say(await page.locator('.ab-now h1').isVisible(), theme, 'and Home is there')
@@ -72,7 +69,7 @@ const jobs = [
   }),
   // The card, on the ayah last followed, in the reader's own paper.
   ...[['light', 'green'], ['dark', 'auto']].map(([theme, paper]) => async () => {
-    const { ctx, page, shot } = await open(`card-${theme}`, theme, { keep: { 'v2-last-read': '300', 'v2-last-ayah': '18:57', 'v2-paper': paper } })
+    const { ctx, page, shot } = await open(`card-${theme}`, theme, { film: true, keep: { 'v2-last-read': '300', 'v2-last-ayah': '18:57', 'v2-paper': paper } })
     await page.waitForSelector('.nh-w[data-mine]', { timeout: 40000 })
     await page.evaluate(() => document.fonts.ready)
     await wait(800)
@@ -93,7 +90,7 @@ const jobs = [
     await wait(400)
     await page.locator('.nh-open').click({ position: { x: 120, y: 60 } })
     for (const ms of [130, 150, 200]) await wait(ms).then(() => shot(`opens-${ms}`))
-    await page.waitForSelector('.rd .qf-w', { timeout: 20000 })
+    await page.waitForSelector('.rd .qf-w', { state: 'attached', timeout: 20000 })
     for (const ms of [500, 700, 900]) await wait(ms).then(() => shot(`page-${ms}`))
     await wait(3500)
     say((await page.evaluate(() => location.hash)).startsWith('#/2/mushaf/300') && !(await page.locator('.nh-spread').count()), theme, 'it opens into its page')

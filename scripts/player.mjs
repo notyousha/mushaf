@@ -56,6 +56,8 @@ const run = [
   async () => {
     const { ctx, page, shot } = await open('mulk-dark', 'dark', PHONE, 'dosari', 67)
     const ayah = () => page.evaluate(() => Number(document.querySelector('.pl-ayah-n')?.textContent.replace(/\D/g, '') ?? 0))
+    await page.waitForSelector('.pl.timed', { timeout: 15000 }).catch(() => console.log('NOTE no timings yet'))
+    await wait(2500)
     await shot('playing')
     const c = await page.locator('.pl-art').boundingBox()
     const [x, y] = [c.x + c.width / 2, c.y + c.height / 2]

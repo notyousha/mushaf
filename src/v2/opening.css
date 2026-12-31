@@ -58,3 +58,15 @@ html[data-opening='in'] :is(.ab > :not(canvas), .nh > :not(.ab, .ab-wash)) {
     transform: translateY(16px);
   }
 }
+/* The bars come in with the rest of Home, not over the logo. */
+html[data-opening=''] :is(.sh-dock, .sh-mini) {
+  opacity: 0;
+}
+html[data-opening='in'] :is(.sh-dock, .sh-mini) {
+  animation: op-bar 0.48s 0.2s ease-out backwards;
+}
+@keyframes op-bar {
+  from {
+    opacity: 0;
+  }
+}

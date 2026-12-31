@@ -52,9 +52,12 @@ async function open(theme, hour, more = {}) {
   return { ctx, page, shot: (n, o) => page.screenshot({ path: `above/${which}-${theme}-${hour}-${n}.png`, ...o }) }
 }
 
-for (const theme of ['light', 'dark']) {
+// WebKit has no graphics chip here: two pages at a time, or none of them moves.
+const together = which === 'webkit' ? 2 : 5
+for (const theme of ['light', 'dark'])
+ for (let i = 0; i < 5; i += together) {
   await Promise.all(
-    Object.keys(HOURS).map(async (hour) => {
+    Object.keys(HOURS).slice(i, i + together).map(async (hour) => {
       const { ctx, page, shot } = await open(theme, hour)
       const lum = await page.evaluate(grounds)
       say(theme === 'light' ? Math.min(...lum) > 0.8 : Math.max(...lum) < 0.25, theme, hour, 'the ground keeps the theme:', lum.map((x) => x.toFixed(2)).join(' '))

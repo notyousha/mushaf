@@ -202,7 +202,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   box-sizing: border-box;
   pointer-events: none;
 }
-.nh-foot > div {
+.nh-foot > div:first-of-type {
   flex: 1;
   min-width: 0;
 }

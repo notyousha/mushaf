@@ -442,6 +442,8 @@ export function above(cv: HTMLCanvasElement) {
     const k = (s.mid?.k ?? scaleOf(s.w)) * far
     const { x: midX, y: midY } = s.mid ?? { x: s.w / 2, y: 246 * k / far }
     const px = s.dpr * k
+    /** The same once Madinah is reached: what is kept is drawn at that size. */
+    const there = (px / far) * 0.8
 
     // The umbrellas open from the dome outwards and fold the same way, at any hour. While folded, a finger opens those near it.
     const want = s.open && p > 0.6
@@ -481,7 +483,7 @@ export function above(cv: HTMLCanvasElement) {
 
     const { el } = s.sun
     const light_ = [light, round(el * 2), round(s.sun.az / 3), px]
-    const stood = [...light_, lx, ly, midX, midY, w, h].join()
+    const stood = [light, round(el * 2), round(s.sun.az / 3), there, lx, ly, midX, midY, w, h].join()
     // Madinah at rest, with nobody reciting, is the picture already there.
     const rest = settled && s.live <= 0.01 && !intro ? `${stood},${roofs.map((r) => r.open)}` : ''
     if (rest && rest === resting) return page
@@ -491,23 +493,24 @@ export function above(cv: HTMLCanvasElement) {
       cv.width = w
       cv.height = h
     }
-    const frame = () => g.setTransform(px, 0, 0, px, midX * s.dpr, midY * s.dpr)
-    /** In Madinah a part that stands still is drawn once, and again only when the light or the lean has changed. */
-    const keep = (n: number, draw: () => void) => {
-      if (p < 1) return draw()
+    const frame = (size = px) => g.setTransform(size, 0, 0, size, midX * s.dpr, midY * s.dpr)
+    /** In Madinah a part that stands still is drawn once, and again only when the light or the lean has changed; with `alpha`, on the way there too. */
+    const keep = (n: number, draw: () => void, alpha?: number) => {
+      if (p < 1 && alpha === undefined) return draw()
       const it = kept[n]
       if (it.key !== stood) {
         it.key = stood
         it.c.width = w
         it.c.height = h
         g = brush(it.c)
-        frame()
+        frame(there)
         draw()
         g = main
       }
       g.save()
-      g.setTransform(1, 0, 0, 1, 0, 0)
-      g.globalAlpha = 1
+      const r = px / there
+      g.setTransform(r, 0, 0, r, midX * s.dpr * (1 - r), midY * s.dpr * (1 - r))
+      g.globalAlpha = alpha ?? 1
       g.drawImage(it.c, 0, 0)
       g.restore()
     }
@@ -624,8 +627,7 @@ export function above(cv: HTMLCanvasElement) {
     const slab = soft((p - 0.44) / 0.34)
     const wide = EAST - WEST
     const alabaster = blend(c.white, SNOW, light ? 0.6 : 0.15)
-    if (slab > 0) {
-      g.globalAlpha = slab
+    if (slab > 0)
       keep(0, () => {
         const plain = blend(c.ground, c.pave, 0.13)
         const l = g.createLinearGradient(0, SOUTH + 110, 0, SOUTH + 230)
@@ -739,9 +741,7 @@ export function above(cv: HTMLCanvasElement) {
         g.strokeStyle = css(c.white, 0.55)
         g.lineWidth = 1
         for (let y = HALL + 2; y < SOUTH; y += 18.2) segment(WEST + 2, y, EAST - 2, y)
-      })
-      g.globalAlpha = 1
-    }
+      }, slab)
     // The umbrellas' shadows: those in a court stay in it, and the others keep off the roofs beside them.
     if (shaded && p > 0.5)
       for (const court of [true, false]) {

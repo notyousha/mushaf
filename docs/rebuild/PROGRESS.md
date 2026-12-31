@@ -1,5 +1,19 @@
 # Progress
 
+## 30 Dec 2026, night: the approved Home, the player and glass (branch `listen-player`, on top of `home-above`, not merged)
+
+The owner approved the other session's Home ("give all this design to the other agent making it into the real app"). Built from `~/mauiza-ig/handoff-2026-12-30`.
+
+- **Madinah as it lies** (`src/v2/above.ts`): one camera, straight above. The theme is always the reader's; the hour only moves the light. What stands still is kept as pictures, and Madinah at rest with nobody reciting is not drawn again.
+- **Umbrellas**: on Home they open on arrival and stay open; in the player they open with the sound and fold on pause.
+- **Opening** (`opening.ts`, `markLines.ts`): the logo's line becomes the mosque, 1.75 s. A touch ends it (this replaces the rule of 26 December that a tap does nothing). Off Home, and with Reduce Motion, the logo shows and fades.
+- **Last ayah** (`Continue` in `Home.tsx`, `ayahLight.ts`): the reader's paper and ink, the ayah last followed or pointed at (new key `v2-last-ayah`), else the bookmark on that page, else the first ayah that begins there. A new reader is told of none.
+- **Player** (`PlayerArt.tsx`, `rose.ts`): a petal for each ayah, as wide as its length in that recording; hold a petal and go round to find an ayah.
+- **Glass**: the player's and Home's controls are in `HOSTS` (`native/glass.ts`), so Apple draws them on iPhone; the app's own glass elsewhere.
+- Checked by `scripts/above.mjs`, `player.mjs`, `opening.mjs` in the Above workflow, in Chromium and WebKit.
+
+Open: never tried on a real phone. The Presidency's recordings send no CORS header, so the picture cannot move with those voices. Listen's lists and reciter page do not have the surah drawings yet.
+
 ## 30 Dec 2026: the top of Home is "Above" (branch `home-above`, not merged)
 
 - The owner's pick is in the app: `src/v2/above.ts` (the drawing, the sun, the colours), `AboveScene.tsx` (the switch, the pull, the last three recorded prayers), `above.css`. Continue and everything below it are as before.

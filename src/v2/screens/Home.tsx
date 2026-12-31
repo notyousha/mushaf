@@ -210,7 +210,8 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
         const mine = all.filter((w) => w.dataset.mine !== undefined)
         if (last) runLight(mine.filter((w) => w.dataset.k), mine.find((w) => !w.dataset.k) ?? null, [], dim, palette)
       },
-      { threshold: [0.7, 0.9, 1] },
+      // Seen is seen above the tab bar.
+      { threshold: [0.7, 0.9, 1], rootMargin: '0px 0px -110px' },
     )
     seen.observe(el.parentElement!)
     return () => seen.disconnect()

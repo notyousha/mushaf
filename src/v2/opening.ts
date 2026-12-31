@@ -34,6 +34,9 @@ let mark: HTMLImageElement | null = null
 let late = 0
 /** Home's picture has taken the opening over. */
 let taken = false
+/** Touched while the app still loaded: Home comes without it. */
+let unwanted = false
+const early = () => (unwanted = true)
 
 const lift = () => {
   if (!veil || veil.classList.contains('going')) return
@@ -42,6 +45,7 @@ const lift = () => {
 }
 function close() {
   clearTimeout(late)
+  removeEventListener('pointerdown', early, true)
   lift()
   veil?.remove()
   mark?.remove()
@@ -60,6 +64,7 @@ export function playOpening() {
   mark.setAttribute('aria-hidden', 'true')
   document.body.append(veil, mark)
   veilEdge(true)
+  addEventListener('pointerdown', early, true)
   const home = /^(#\/2\/?)?$/.test(location.hash)
   if (home && !calm()) document.documentElement.dataset.opening = ''
   // Not on Home, or Home never came: the logo alone, then the app.
@@ -86,6 +91,10 @@ export type Opening = {
 export function takeOpening(canvas: HTMLCanvasElement): Opening | null {
   if (!veil || taken || document.documentElement.dataset.opening === undefined) return null
   taken = true
+  if (unwanted) {
+    close()
+    return null
+  }
   clearTimeout(late)
   let t = 0
   let begun = false
