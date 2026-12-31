@@ -423,7 +423,7 @@ export function above(cv: HTMLCanvasElement) {
   }
   /** Small domes with ribs and without, and the parts of Madinah that stand still, each kept as a picture. */
   const small = [sheet(), sheet()]
-  const kept = [sheet(), sheet(), sheet(), sheet(), sheet(), sheet()].map((c) => ({ c, key: '' }))
+  const kept = [sheet(), sheet(), sheet(), sheet(), sheet(), sheet()].map((c) => ({ c, key: '', asked: '' }))
   let stamped = ''
   let domed = ''
   let then: number | null = null
@@ -436,7 +436,7 @@ export function above(cv: HTMLCanvasElement) {
   let awake = 0
   const forget = () => {
     stamped = domed = resting = ''
-    for (const it of kept) it.key = ''
+    for (const it of kept) it.key = it.asked = ''
   }
   cv.addEventListener('contextrestored', forget)
 
@@ -538,6 +538,11 @@ export function above(cv: HTMLCanvasElement) {
       const [W, H] = [min(w, ceil(midX * s.dpr + area[2] * px)) - x, min(h, ceil(midY * s.dpr + area[3] * px)) - y]
       if (W <= 0 || H <= 0) return
       if (it.key !== key) {
+        // Still changing, as when the phone moves in the hand: a picture used once costs more than none.
+        if (it.asked !== key) {
+          it.asked = key
+          return draw()
+        }
         it.key = key
         // Setting a size, even the same one, empties it too.
         it.c.width = W
@@ -995,7 +1000,11 @@ export function above(cv: HTMLCanvasElement) {
             r.path.lineTo(x + dx, y + dy)
           }
         }
-        rows[i] = r.path
+        // The strokes are turned, not the canvas: their edges come out the same as ever.
+        const [cs, sn] = [cos(spin[i]), sin(spin[i])]
+        const turned = new Path2D()
+        turned.addPath(r.path, { a: cs, b: -sn, c: sn, d: cs, e: 0, f: 0 })
+        rows[i] = turned
       })
     rows.forEach((path, i) => {
       if (!path) return
@@ -1003,9 +1012,7 @@ export function above(cv: HTMLCanvasElement) {
       g.globalAlpha = min(1, (1 - 0.55 * min(1, (i * 14.5) / 170)) * 0.74 * (1 + 0.45 * vo))
       g.strokeStyle = css(blend(c.ink, c.gold, 0.85 * vo))
       g.lineWidth = 2.5 + 1.1 * vo
-      if (makkah) g.rotate(-spin[i])
       g.stroke(path)
-      if (makkah) frame()
     })
     g.strokeStyle = css(blend(c.gold, blend(c.ink, c.rib, cloth), logo ? soft((intro!.e - 0.3) / 0.6) : 1))
     g.lineWidth = logo ? mix(mix(1.5, 2.5, landed), 1.05, cloth * landed) : mix(2.5, 1.05, cloth)
