@@ -184,12 +184,17 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
     const el = rows.current?.querySelector<HTMLElement>('[data-now]')
     rows.current?.style.setProperty('--up', String(el ? Math.max(0, Math.round((el.offsetTop - 9) / 47) - 1) : 0))
   }, [saying])
+  const who = [...(now ? [now.reciter] : []), ...readers]
+  const find = async () => ayah && timedReader(who.map((r) => r.id), ayah.s, ayah.a, said.filter((x) => x.ref === ref && x.w.k).length)
+  /** Looked for once the card is seen, so that a tap is answered at once. */
+  const ready = useRef(find)
+  ready.current = find
+  const [finding, setFinding] = useState(false)
   const play = async () => {
-    if (!ayah) return
+    if (!ayah || finding) return
     if (on || (here && saying)) return player.toggle()
-    const words = said.filter((x) => x.ref === ref && x.w.k).length
-    const who = [...(now ? [now.reciter] : []), ...readers]
-    const found = await timedReader(who.map((r) => r.id), ayah.s, ayah.a, words)
+    setFinding(true)
+    const found = await find().finally(() => setFinding(false))
     const r = found && who.find((x) => x.id === found.id)
     // Nobody is timed there: the page itself, rather than the wrong ayah.
     if (!found || !r) return open()
@@ -206,6 +211,8 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
         if (!x.isIntersecting || document.documentElement.dataset.opening !== undefined) return
         seen.disconnect()
         lit.current = true
+        // After the light has run: reading the times takes a moment of its own.
+        setTimeout(() => void ready.current().catch(() => {}), 1600)
         const all = [...el.querySelectorAll<HTMLElement>('.nh-w')]
         const mine = all.filter((w) => w.dataset.mine !== undefined)
         if (last) runLight(mine.filter((w) => w.dataset.k), mine.find((w) => !w.dataset.k) ?? null, [], dim, palette)
@@ -304,7 +311,7 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
         </div>
         {ayah && (
           <Glass className="g-round nh-say">
-            <button className="press" onClick={() => void play()} aria-label={`${t(on ? 'Pause' : 'Play')}: ${m.nameEn}, ${ayah.a}`}>
+            <button className="press" onClick={() => void play()} aria-busy={finding} aria-label={`${t(on ? 'Pause' : 'Play')}: ${m.nameEn}, ${ayah.a}`}>
               {on ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
             </button>
           </Glass>

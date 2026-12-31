@@ -87,8 +87,10 @@ const jobs = [
     for (const ms of [450, 700, 1000, 2500]) await wait(ms).then(() => shot(`light-${ms}`))
     const colour = await page.locator('.nh-paper').evaluate((e) => getComputedStyle(e).backgroundColor)
     say(colour === (paper === 'green' ? 'rgb(228, 236, 223)' : 'rgb(0, 0, 0)'), theme, 'in the reader\'s own paper:', colour)
+    const tapped = Date.now()
     await page.locator('.nh-say button').click()
     await page.waitForSelector('.nh-w[data-now]', { timeout: 20000 }).catch(() => {})
+    console.log('NOTE from the tap to the first word', theme, Date.now() - tapped, 'ms')
     console.log('NOTE sound', theme, await page.evaluate(() => { const a = window.sound; return a ? JSON.stringify({ t: a.currentTime, d: a.duration, ready: a.readyState, net: a.networkState, paused: a.paused, seeking: a.seeking, err: a.error?.message, src: a.currentSrc.slice(0, 110) }) : 'never asked to play' }))
     // Linux WebKit reads this MP3 as a thousandth of a second long: the Mac answers for WebKit's sound.
     const deaf = which === 'webkit' && process.platform === 'linux'

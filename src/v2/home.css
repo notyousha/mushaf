@@ -180,6 +180,14 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   height: 44px;
   pointer-events: auto;
 }
+.nh-say [aria-busy='true'] svg {
+  animation: nh-wait 0.9s ease-in-out infinite alternate;
+}
+@keyframes nh-wait {
+  to {
+    opacity: 0.3;
+  }
+}
 .nh-spread {
   position: fixed;
   inset: 0;
