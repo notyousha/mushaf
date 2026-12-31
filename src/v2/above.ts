@@ -215,7 +215,9 @@ export const scaleOf = (w: number) => min(1.1, w / 402)
 
 /** Draws on `cv`; each call gives back the colours of the page behind it. */
 export function above(cv: HTMLCanvasElement) {
-  const g = cv.getContext('2d')!
+  // Chromium's `willReadFrequently` draws on the processor: 1,500 short strokes a frame are light work there and very heavy for a weak
+  // graphics chip (1 frame a second against 61, measured 31 December 2026). WebKit is left to its own way.
+  const g = cv.getContext('2d', { willReadFrequently: !/Apple/.test(navigator.vendor) })!
 
   const roofs: Umbrella[] = []
   for (let j = -2; j <= 2; j++)
