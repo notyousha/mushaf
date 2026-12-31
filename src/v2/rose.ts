@@ -89,8 +89,8 @@ export function petalAt({ petals }: Rose, x: number, y: number): number {
 type Hear = (ago: number, band: number) => number
 const edge = (t: number) => 0.66 * t ** 0.42 + 0.34 * t * t * t
 
-/** `at` is the petal being recited (-1 for none), `part` how far through it, `touch` the one under a finger. */
-export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, { c }: ReturnType<typeof lightAt>, light: boolean, at: number, part: number, touch: number, hear: Hear) {
+/** `at` is the petal being recited (-1 for none), `part` how far through it, `touch` the one under a finger; `thick` keeps the lines of a small one seen, without the finest. */
+export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, { c }: ReturnType<typeof lightAt>, light: boolean, at: number, part: number, touch: number, hear: Hear, thick = 1) {
   const gold = css(c.gold)
   const line = css(c.gold, light ? 0.75 : 0.62)
   const past = css(blend(c.gold, [255, 244, 214], light ? 0.25 : 0.45))
@@ -137,9 +137,9 @@ export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, {
       path(q)
     }
     g.strokeStyle = now || i === touch ? bright : done ? past : line
-    g.lineWidth = (i === touch ? 2.6 : now ? 1.9 : 1.05) + v * 0.5
+    g.lineWidth = ((i === touch ? 2.6 : now ? 1.9 : 1.05) + v * 0.5) * thick
     g.stroke()
-    if (q.h > 13 && (q.a1 - q.a0) * q.r > 9) {
+    if (thick === 1 && q.h > 13 && (q.a1 - q.a0) * q.r > 9) {
       path(q, 1, 0.56, 3)
       g.lineWidth = 0.6
       g.globalAlpha = q.on * 0.6
@@ -154,8 +154,9 @@ export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, {
   g.fillStyle = css(blend(c.ground, [255, 255, 255], light ? 0.6 : 0.04))
   g.fill()
   g.strokeStyle = gold
-  g.lineWidth = 1.2 + 1.6 * hear(0, 3)
+  g.lineWidth = (1.2 + 1.6 * hear(0, 3)) * thick
   g.stroke()
+  if (thick > 1) return
   g.lineWidth = 0.6
   g.globalAlpha = 0.6
   g.beginPath()

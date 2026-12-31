@@ -12,7 +12,7 @@ The owner approved the other session's Home ("give all this design to the other 
 - **Glass**: the player's and Home's controls are in `HOSTS` (`native/glass.ts`), so Apple draws them on iPhone; the app's own glass elsewhere.
 - Checked by `scripts/above.mjs`, `player.mjs`, `opening.mjs` in the Above workflow, in Chromium and WebKit.
 
-Open: never tried on a real phone. The Presidency's recordings send no CORS header, so the picture cannot move with those voices. Listen's lists and reciter page do not have the surah drawings yet.
+Open: never tried on a real phone. The Presidency's recordings send no CORS header, so the picture cannot move with those voices. A studio reciter's list has the surah drawings too (`SurahMark.tsx`), from the one timing file the app keeps for him, never asked for surah by surah.
 
 ## 30 Dec 2026: the top of Home is "Above" (branch `home-above`, not merged)
 

@@ -128,6 +128,28 @@ const run = [
 ]
 await Promise.all(run.map((f) => f().catch((e) => say(false, String(e).slice(0, 300)))))
 // Frames a second, one page at a time, on a machine without a graphics card.
+// The drawings beside the surahs on a reciter's page.
+for (const [theme, width] of [['light', 402], ['dark', 402], ['dark', 320]]) {
+  const ctx = await browser.newContext({ storageState: settled, serviceWorkers: 'block', viewport: { width, height: 874 }, deviceScaleFactor: 2, colorScheme: theme })
+  await ctx.addInitScript((t) => localStorage.setItem('mushaf-preview:v2-theme', t), theme)
+  const page = await ctx.newPage()
+  page.on('pageerror', (e) => say(false, 'the list', 'error:', e.message))
+  await page.goto('http://localhost:4173' + BASE + '#/2/reciter/dosari')
+  await page.waitForSelector('.sh-mark')
+  for (const [n, y] of [[1, 500], [67, 0]]) {
+    if (n === 1) await page.evaluate((y) => scrollTo(0, y), y)
+    else await page.locator('.sv-row').nth(66).scrollIntoViewIfNeeded()
+    const drawn = await page.waitForFunction((n) => {
+      const c = document.querySelectorAll('.sv-row')[n - 1].querySelector('canvas')
+      return c.width === c.height && c.width > 60 && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v)
+    }, n, { timeout: 15000 }).then(() => true, () => false)
+    say(drawn, 'list', theme, width, 'surah', n, 'is drawn')
+    await wait(500)
+    await page.screenshot({ path: `above/${which}-list-${theme}-${width}-${n}.png` })
+  }
+  say(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'list', theme, width, 'no sideways scroll')
+  await ctx.close()
+}
 for (const [from, n] of [['dosari', 67], ['dosari', 2], ['nabawi-1447', 50]]) {
   const { ctx, page } = await open(`rate-${from}-${n}`, 'dark', PHONE, from, n)
   console.log('RATE', which, from, n, await page.evaluate(() => new Promise((done) => {

@@ -1243,6 +1243,12 @@ button.sh-link:disabled {
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
+.sh-mark {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  margin-block: -4px;
+}
 .sh-surah-text {
   flex: 1;
   min-width: 0;

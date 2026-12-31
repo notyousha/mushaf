@@ -8,6 +8,7 @@ import { Avatar, photoVt } from './Find'
 import { aboutOf, type About } from '../bios'
 import { useSaved } from '../downloads'
 import { SaveAll, SaveOne } from '../SaveAll'
+import { SurahMark } from '../SurahMark'
 import { Sheet } from '../Sheet'
 import { t, useLang } from '../words'
 
@@ -168,6 +169,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
             <li key={v.surah} className="sv-row">
               <button className={`sh-item sh-surah press${on ? ' on' : ''}`} disabled={!v.released} data-warm={v.url ?? undefined} onClick={() => onPlay(v.surah)}>
                 <span className="sh-num">{v.surah}</span>
+                {v.released && !placeOf(reciter.id) && <SurahMark reciter={reciter.id} surah={v.surah} />}
                 <span className="sh-surah-text">
                   <b>{v.nameEn}</b>
                   <span className="sh-sub">{v.released ? (v.voiceEn ?? glossOf(surahMeta[v.surah - 1])) : 'Not recorded yet'}</span>
