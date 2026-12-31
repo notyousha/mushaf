@@ -1,8 +1,12 @@
 name: Speed
 
-# The same steps measured on the version before the final cycle (tag before-final-cycle) and on this one.
+# The same steps measured on the version readers have now (master, or another commit asked for) and on this one.
 on:
   workflow_dispatch:
+    inputs:
+      before:
+        description: The version to compare with
+        default: origin/master
   push:
     branches: [rebuild]
     paths: ['scripts/perf.mjs', '.github/workflows/perf.yml']
@@ -29,7 +33,7 @@ jobs:
           BASE_PATH: /mushaf-preview/
           VITE_STORAGE_NS: mushaf-preview
         run: |
-          git worktree add -q ../before before-final-cycle
+          git worktree add -q --detach ../before "${{ inputs.before || 'origin/master' }}"
           (cd ../before && npm ci && npx vite build) &
           npm ci && npx vite build; wait $!
           mv ../before/dist dist-before

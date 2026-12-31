@@ -39,29 +39,11 @@ describe('the home screen row', () => {
     expect(reciters.length).toBeGreaterThan(HOME_RECITERS.length)
   })
 
-  /**
-   * Every home portrait is preloaded, and only those.
-   *
-   * They are painted as background images, so nothing asks for them until the
-   * grid renders — which on a slow connection put the last face nearly four
-   * seconds in, queued behind the bundle, the fonts and the resume artwork.
-   * The preloads in index.html fix that, and they are a second copy of this
-   * list: when it grew from five to six mid-session, nothing would have said
-   * the newcomer had been left out.
-   */
-  it('is preloaded, every one of them', () => {
+  // The app opens on the rebuild, which shows none of these faces first: only its own logo is asked for early.
+  it('does not hold up the opening', () => {
     const html = readFileSync('index.html', 'utf8')
-    const preloaded = [...html.matchAll(/rel="preload"[^>]*href="([^"]+)"/g)]
-      .map((m) => m[1].split('/').pop())
-    const photos = HOME_RECITERS.map(
-      (id) => reciters.find((r) => r.id === id)?.photo,
-    ).filter(Boolean)
-
-    expect(photos).toHaveLength(HOME_RECITERS.length)
-    for (const photo of photos) expect(preloaded, photo).toContain(photo)
-    // And nothing else: a preload for a face that is no longer on the home
-    // screen is bytes spent on the critical path for nobody.
-    for (const p of preloaded) expect(photos, p).toContain(p)
+    const preloaded = [...html.matchAll(/rel="preload"[^>]*href="([^"]+)"/g)].map((m) => m[1])
+    expect(preloaded).toEqual(['/mauiza-mark.webp'])
   })
 
   it('lists each one once', () => {

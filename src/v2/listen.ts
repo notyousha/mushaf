@@ -64,8 +64,9 @@ const EDGES = Array.from({ length: 17 }, (_, i) => Math.round((110 * (4200 / 110
 const HANN = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N))
 const db = (v: number) => 20 * Math.log10(v + 1e-6)
 
-/** Loudness and 16 pitch bands (110 Hz to 4.2 kHz) from 0 to 1, FPS times a second: 17 numbers to a frame. */
-export function measure(x: Float32Array, rate = RATE): Float32Array {
+const STEP = 10
+/** Loudness and 16 pitch bands (110 Hz to 4.2 kHz) from 0 to 1, FPS times a second: 17 numbers to a frame. Pauses after every `STEP` frames. */
+function* measuring(x: Float32Array, rate: number): Generator<void, Float32Array> {
   const frames = Math.floor((x.length / rate) * FPS)
   const out = new Float32Array(frames * 17)
   const re = new Float32Array(N)
@@ -86,14 +87,36 @@ export function measure(x: Float32Array, rate = RATE): Float32Array {
       out[f * 17 + 1 + b] = db(Math.sqrt(top))
     }
     out[f * 17] = db(Math.sqrt(sum))
+    if (f % STEP === STEP - 1) yield
   }
   // Each against its own loud moments, so a quiet recording moves the scene as much as a loud one. True silence stays dark.
   for (let c = 0; c < 17 && frames; c++) {
     const all = Array.from({ length: frames }, (_, f) => out[f * 17 + c]).sort((a, b) => a - b)
     const loud = Math.max(-20, all[Math.floor(frames * 0.97)])
     for (let f = 0; f < frames; f++) out[f * 17 + c] = Math.max(0, Math.min(1, (out[f * 17 + c] - loud + 27) / 27)) ** 1.35
+    yield
   }
   return out
+}
+export function measure(x: Float32Array, rate = RATE): Float32Array {
+  const work = measuring(x, rate)
+  for (;;) {
+    const step = work.next()
+    if (step.done) return step.value
+  }
+}
+/** The same numbers, a few milliseconds at a time: all at once it held the page for a tenth of a second on a laptop, every 20 s of sound. Null once `signal` has stopped it. */
+export async function measureGently(x: Float32Array, signal?: AbortSignal, rate = RATE): Promise<Float32Array | null> {
+  const work = measuring(x, rate)
+  for (;;) {
+    const until = performance.now() + 4
+    do {
+      const step = work.next()
+      if (step.done) return step.value
+    } while (performance.now() < until)
+    await new Promise((r) => setTimeout(r))
+    if (signal?.aborted) return null
+  }
 }
 
 /** The byte range that holds seconds `from` to `to` of a file: the audio starts after its tag (`head` bytes). */
@@ -147,7 +170,7 @@ export function listener() {
       const audio = await (await part(a, b, signal)).arrayBuffer()
       // Decoding in an offline context needs no tap and makes no sound.
       const heard = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(audio)
-      mine.set(k, measure(heard.getChannelData(0)))
+      mine.set(k, await measureGently(heard.getChannelData(0), signal))
     } catch {
       // Not readable: this stretch stays null, and the scene keeps its calm.
     }

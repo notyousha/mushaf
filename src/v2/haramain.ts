@@ -86,11 +86,18 @@ function sun(jd: number): [decl: number, eqt: number] {
   return [deg(Math.asin(Math.sin(rad(e)) * Math.sin(rad(L)))), q / 15 - fix(ra, 24)]
 }
 
-/** Hijri [year, month, day] of a Gregorian day, by the Umm al-Qura calendar. */
-export function hijriOf(date: string): [number, number, number] {
-  const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }).formatToParts(new Date(`${date}T12:00:00Z`))
+let hijri: Intl.DateTimeFormat | undefined
+const hijriDays = new Map<string, readonly [number, number, number]>()
+/** Hijri [year, month, day] of a Gregorian day, by the Umm al-Qura calendar. Making the calendar is slow, so it is made once and each day kept. */
+export function hijriOf(date: string): readonly [number, number, number] {
+  const had = hijriDays.get(date)
+  if (had) return had
+  hijri ??= new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  const parts = hijri.formatToParts(new Date(`${date}T12:00:00Z`))
   const n = (t: string) => Number(parts.find((x) => x.type === t)?.value)
-  return [n('year'), n('month'), n('day')]
+  const day = [n('year'), n('month'), n('day')] as const
+  hijriDays.set(date, day)
+  return day
 }
 /** Written here: Chrome on Android has the calendar without its names, and wrote "16 July 1448 BC". */
 const HIJRI_MONTHS = ['Muharram', 'Safar', 'Rabiʻ I', 'Rabiʻ II', 'Jumada I', 'Jumada II', 'Rajab', 'Shaʻban', 'Ramadan', 'Shawwal', 'Dhuʻl-Qiʻdah', 'Dhuʻl-Hijjah']

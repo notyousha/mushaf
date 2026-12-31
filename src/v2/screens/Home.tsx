@@ -249,13 +249,15 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
   // It sinks as Home scrolls. In the iPhone app its button is Apple's glass, which stands where the page has it: there it only scrolls.
   useEffect(() => {
     const el = card.current!
-    const root = document.documentElement
     let gone = false
+    let far = ''
     const move = () => {
       const y = Math.max(0, scrollY)
       // From where it reaches the top of the screen.
       const g = clamp((y - el.offsetTop + 60) / 240, 0, 1)
-      root.style.setProperty('--nh-far', String(clamp(y / 320, 0, 1)))
+      // On the wash alone: set on the page's root it had every element's style worked out again at each step of a scroll.
+      const f = String(clamp(y / 320, 0, 1))
+      if (f !== far) document.querySelector<HTMLElement>('.nh-tint')?.style.setProperty('--nh-far', (far = f))
       if (!isNativeShell()) {
         el.style.transform = g ? `scale(${1 - g * 0.12})` : ''
         el.style.opacity = g ? String(1 - g) : ''
@@ -266,10 +268,7 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
       }
     }
     addEventListener('scroll', move, { passive: true })
-    return () => {
-      removeEventListener('scroll', move)
-      root.style.removeProperty('--nh-far')
-    }
+    return () => removeEventListener('scroll', move)
   }, [])
   const s = ayah?.s ?? surahOfPage(page)
   const m = meta(s)

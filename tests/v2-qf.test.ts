@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { indoAsked, indoPage, indoWords, loadQf, qfPageOf, rowsOf, type QfWord } from '../src/v2/qf'
+import { indoAsked, indoPage, indoWords, loadQf, paletteOf, qfPageOf, rowsOf, type QfWord } from '../src/v2/qf'
 
 const w = (k: string): QfWord => ({ k, g: 'x', t: 'x' })
 
@@ -72,4 +72,23 @@ it('keeps the IndoPak words of a page by word, and an ayah\'s pause signs withou
   expect(indoAsked(3)).toBe(true)
   expect(indoWords.get('2:6:1')).toBe('one')
   expect(indoWords.get('2:6')).toBe(code(0x6da))
+})
+
+describe('the rules for all 604 pages', () => {
+  // Written out for every line and every tinted word, they took a third of a second of each page opened on a slow phone.
+  it('are written once for a colour, not at each asking', () => {
+    const ask = (n: number) => paletteOf(n, false, 'light', '#123456', '#fedcba')
+    const sheets = document.head.querySelectorAll('style').length
+    const first = ask(1)
+    expect(document.head.querySelectorAll('style').length).toBe(sheets + 1)
+    const from = vi.spyOn(Array, 'from')
+    const names = [1, 2, 604].map(ask)
+    const written = from.mock.calls.length
+    from.mockRestore()
+    expect(written).toBe(0)
+    expect(names[0]).toBe(first)
+    expect(new Set(names).size).toBe(3)
+    expect(document.head.querySelectorAll('style').length).toBe(sheets + 1)
+    expect([...document.head.querySelectorAll('style')].at(-1)!.textContent).toContain(`@font-palette-values ${names[2]}{`)
+  })
 })

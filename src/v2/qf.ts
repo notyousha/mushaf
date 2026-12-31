@@ -209,17 +209,18 @@ export function loadWords(n: number, lang: string): Promise<GlossWord[]> {
 
 // Fonts: one face per page for V4 (each page's glyphs are its own), one for IndoPak, one for surah names.
 const injected = new Set<string>()
-function css(id: string, text: string) {
+/** `text` is made only when the sheet is not in yet: this is asked for every line and every tinted word, and 604 rules were written out each time to be thrown away. */
+function css(id: string, text: () => string) {
   if (injected.has(id)) return
   injected.add(id)
   const s = document.createElement('style')
-  s.textContent = text
+  s.textContent = text()
   document.head.append(s)
 }
 const every = (rule: (n: number) => string) => Array.from({ length: PAGES.v4 }, (_, i) => rule(i + 1)).join('')
 export function familyOf(ed: Edition, n: number) {
   if (ed !== 'v4') {
-    css('qf-indopak', `@font-face{font-family:'qf-indopak';src:url('${FONTS}/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2') format('woff2');font-display:block}`)
+    css('qf-indopak', () => `@font-face{font-family:'qf-indopak';src:url('${FONTS}/hafs/nastaleeq/indopak/indopak-nastaleeq-waqf-lazim-v4.2.1.woff2') format('woff2');font-display:block}`)
     return 'qf-indopak'
   }
   if (paletteCrash) {
@@ -228,12 +229,12 @@ export function familyOf(ed: Edition, n: number) {
   }
   // All 604 at once, each still loading only when used: a sheet added for every page turned made Safari drop the
   // loaded ones for a moment, and the page in front of the reader flickered.
-  css('qf4', every((k) => `@font-face{font-family:'qf4-${k}';src:url('${fontUrl(k)}') format('woff2');font-display:block}`))
+  css('qf4', () => every((k) => `@font-face{font-family:'qf4-${k}';src:url('${fontUrl(k)}') format('woff2');font-display:block}`))
   return `qf4-${n}`
 }
 export const NAMES = 'qf-names'
 export function namesFont() {
-  css(NAMES, `@font-face{font-family:'${NAMES}';src:url('${NAMES_URL}') format('woff2');font-display:block}`)
+  css(NAMES, () => `@font-face{font-family:'${NAMES}';src:url('${NAMES_URL}') format('woff2');font-display:block}`)
   return NAMES
 }
 
@@ -253,12 +254,12 @@ export function paletteOf(n: number, tajweed: boolean, tone: 'light' | 'dark' | 
   if (paletteCrash) {
     const colours: [number, string][] = [...letters.map((i): [number, string] => [i, ink]), [14, ''], ...(tajweed && calm ? [3, 4, 9].map((i, k): [number, string] => [i, CALM[tone === 'dark' ? 'dark' : 'light'][k]]) : []), ...(tajweed ? [] : ([[10, ink], [11, ink], [12, bg]] as [number, string][]))]
     const p = paletteNumber(`qf4-${n}`, 6, { base, colours })
-    css(`--qf4-1-own${p}`, every((k) => `@font-palette-values --qf4-${k}-own${p}{font-family:'qf4-${k}';base-palette:${p}}`))
+    css(`--qf4-1-own${p}`, () => every((k) => `@font-palette-values --qf4-${k}-own${p}{font-family:'qf4-${k}';base-palette:${p}}`))
     return `--qf4-${n}-own${p}`
   }
   const over = [...letters.map((i) => `${i} ${ink}`), '14 rgba(0,0,0,0)', ...(tajweed && calm ? [3, 4, 9].map((i, k) => `${i} ${CALM[tone === 'dark' ? 'dark' : 'light'][k]}`) : []), ...(tajweed ? [] : [`10 ${ink}`, `11 ${ink}`, `12 ${bg}`])].join(',')
   const name = (k: number) => `--qf4-${k}-${base}-${ink.slice(1)}-${bg.slice(1)}${calm ? '-calm' : ''}`
-  css(name(0), every((k) => `@font-palette-values ${name(k)}{font-family:'qf4-${k}';base-palette:${base};override-colors:${over}}`))
+  css(name(0), () => every((k) => `@font-palette-values ${name(k)}{font-family:'qf4-${k}';base-palette:${base};override-colors:${over}}`))
   return name(n)
 }
 

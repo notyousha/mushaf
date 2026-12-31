@@ -141,6 +141,10 @@ describe('catalog view', () => {
     vi.unstubAllGlobals()
   })
 
+  it('is one list however often it is asked for, so the screens are not drawn twice at the start', async () => {
+    expect(await loadCatalog()).toBe(await loadCatalog())
+  })
+
   it('keeps each reciter separate', async () => {
     const rs = await loadCatalog()
     expect(rs.find((r) => r.id === 'burhaji-nabawi')!.surahs.length).toBeGreaterThan(100)

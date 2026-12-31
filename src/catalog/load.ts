@@ -27,10 +27,9 @@ const framed = (r: Reciter): Reciter =>
  * src/catalog/mosques.ts for why — but from this point on they are ordinary
  * reciters and nothing downstream treats them differently.
  */
-const allReciters = (): Reciter[] => [
-  ...catalog.reciters.map(framed),
-  ...mosqueReciters(),
-]
+let built: Reciter[] | null = null
+/** Built once: some eight thousand entries, and the same list each time, so setting it again redraws nothing. Never changed in place. */
+const allReciters = (): Reciter[] => (built ??= [...catalog.reciters.map(framed), ...mosqueReciters()])
 
 export function getReciters(): Reciter[] {
   return allReciters()

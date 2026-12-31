@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FPS, bytesFor, fft, measure, tagLength } from '../src/v2/listen'
+import { FPS, bytesFor, fft, measure, measureGently, tagLength } from '../src/v2/listen'
 import { localTime, secondsTo, skyOf } from '../src/v2/haramain'
 import { DOMEP, G, STRIDE, body, buildWorld, prayerPulse, type World } from '../src/v2/sceneGeometry'
 import { MID, SIZE, buildMark, markBody } from '../src/v2/mark'
@@ -175,5 +175,23 @@ describe('the sky of 114 stars', () => {
     m.tick(113, 9.8)
     m.end(113, 10)
     expect(done).toEqual([112])
+  })
+})
+
+describe('listening without holding the page', () => {
+  const sound = Float32Array.from({ length: 16000 * 6 }, (_, i) => 0.4 * Math.sin(i / 9) * Math.sin(i / 4000))
+  it('gives the very same numbers a little at a time, and lets the page draw in between', async () => {
+    let turns = 0
+    const id = setInterval(() => turns++, 0)
+    const gentle = await measureGently(sound)
+    clearInterval(id)
+    expect(gentle).toEqual(measure(sound))
+    expect(turns).toBeGreaterThan(0)
+  })
+  it('stops when another recording is chosen', async () => {
+    const stop = new AbortController()
+    const work = measureGently(sound, stop.signal)
+    stop.abort()
+    expect(await work).toBeNull()
   })
 })

@@ -72,6 +72,11 @@ export function Above({ player, open }: { player: Player; open?: City }) {
     let held = -1
     let sky = { at: 0, p: -1, sun: sunAt(Date.now(), MK[0], MK[1]), pray: 0 }
     let shown = ''
+    /** Told only when it changes: this runs at every frame, and mostly nothing has moved. */
+    const told: Record<string, string> = {}
+    const tell = (el: HTMLElement, k: string, v: string) => {
+      if (told[k] !== v) el.style.setProperty(k, (told[k] = v))
+    }
 
     const draw = (dt = 0) => {
       const w = canvas.clientWidth
@@ -98,9 +103,9 @@ export function Above({ player, open }: { player: Player; open?: City }) {
       }
       // The words give way while one mosque becomes the other.
       const e = clamp((Math.abs(2 * p - 1) - 0.12) / 0.55, 0, 1)
-      box.style.setProperty('--p', p.toFixed(4))
-      box.style.setProperty('--m', (e * e * (3 - 2 * e)).toFixed(3))
-      canvas.style.setProperty('--edge', String(scaleOf(w)))
+      tell(box, '--p', p.toFixed(4))
+      tell(box, '--m', (e * e * (3 - 2 * e)).toFixed(3))
+      tell(canvas, '--edge', String(scaleOf(w)))
       const now: City = p > 0.5 ? 'md' : 'mk'
       if (!opening && now !== live.current.city) {
         haptic('selection')
