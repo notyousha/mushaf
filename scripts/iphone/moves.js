@@ -12,23 +12,42 @@ addEventListener('error', (e) => say('ERROR', e.message))
   const skip = all('.hi button').find((b) => b.textContent.trim() === 'Skip')
   if (skip) (skip.click(), await wait(2500))
   if ($('.hi')) return say('FAIL the welcome covers everything END')
-  let moved = 0
-  const animate = Element.prototype.animate
-  Element.prototype.animate = function (...a) {
-    if (this.closest('.hs') && !this.closest('.hs-stage')) moved++
-    return animate.apply(this, a)
-  }
   await go('#/2', 2500)
-  for (const [i, name] of [[1, 'Makkah'], [2, 'Madinah'], [1, 'Makkah again']]) {
-    moved = 0
-    all('.hs-toggle button')[i].click()
-    await wait(1800)
-    const first = moved
-    for (let y = 300; y <= 2400; y += 300) (scrollTo({ top: y, behavior: 'smooth' }), await wait(450))
-    say(moved > 5 ? 'ok' : 'FAIL', name, 'panels that slid in:', first, 'at once,', moved, 'in all')
-    scrollTo(0, 0)
-    await wait(500)
+  for (const [i, name] of [[1, 'Madinah'], [0, 'Makkah']]) {
+    all('.ab-sw button')[i].click()
+    let there = 0
+    const t0 = performance.now()
+    while (!there && performance.now() - t0 < 6000) (await wait(100), (there = +$('.ab').style.getPropertyValue('--p') === i && performance.now() - t0))
+    say(there ? 'ok' : 'FAIL', name, 'reached in', Math.round(there))
+    await wait(1200)
   }
+  // What it costs on Apple's own drawing: frames a second at rest.
+  const rate = () => new Promise((done) => {
+    let [n, t0] = [0, performance.now()]
+    const tick = () => (n++, performance.now() - t0 < 2000 ? requestAnimationFrame(tick) : done(Math.round(n / 2)))
+    requestAnimationFrame(tick)
+  })
+  say('frames a second on Home', await rate())
+  // The last ayah: heard on its card, then opened into its page; and the player, whose buttons Apple draws.
+  scrollTo({ top: 420, behavior: 'smooth' })
+  await wait(2500)
+  $('.nh-say button').click()
+  for (let i = 0; i < 80 && !$('.nh-w[data-now]'); i++) await wait(150)
+  say($('.nh-w[data-now]') ? 'ok' : 'FAIL', 'the card lights the word recited')
+  await wait(2500)
+  await go('#/2/player', 3500)
+  const own = all('.pl .g-round, .pl .pl-pair')
+  say(own.length && own.every((x) => x.hasAttribute('data-native')) ? 'ok' : 'FAIL', "the player's buttons are Apple's glass", own.length)
+  say('frames a second in the player', await rate())
+  $('.pl-play').click()
+  await wait(1500)
+  await go('#/2', 1500)
+  scrollTo(0, 420)
+  await wait(800)
+  $('.nh-open').click()
+  await wait(4000)
+  say(location.hash.startsWith('#/2/mushaf/') ? 'ok' : 'FAIL', 'the card opens its page')
+  await go('#/2', 1500)
   // Listen's switch and the sliders among the settings stand still from their first frame: Apple's glass is laid on them.
   const steady = async (h, q) => {
     location.hash = h

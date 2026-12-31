@@ -91,7 +91,7 @@ const jobs = [
     await page.waitForSelector('.nh-w[data-now]', { timeout: 20000 }).catch(() => {})
     console.log('NOTE sound', theme, await page.evaluate(() => { const a = window.sound; return a ? JSON.stringify({ t: a.currentTime, d: a.duration, ready: a.readyState, net: a.networkState, paused: a.paused, seeking: a.seeking, err: a.error?.message, src: a.currentSrc.slice(0, 110) }) : 'never asked to play' }))
     // Linux WebKit reads this MP3 as a thousandth of a second long: the Mac answers for WebKit's sound.
-    const deaf = await page.evaluate(() => window.sound?.duration < 1)
+    const deaf = which === 'webkit' && process.platform === 'linux'
     const first = await page.locator('.nh-w[data-now]').first().getAttribute('data-k').catch(() => null)
     say(deaf || first?.startsWith('18:57:'), theme, 'played, it lights the word recited:', first)
     await wait(3500)

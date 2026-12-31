@@ -129,7 +129,7 @@ const run = [
 await Promise.all(run.map((f) => f().catch((e) => say(false, String(e).slice(0, 300)))))
 // Frames a second, one page at a time, on a machine without a graphics card.
 // The drawings beside the surahs on a reciter's page.
-for (const [theme, width] of [['light', 402], ['dark', 402], ['dark', 320]]) {
+for (const [theme, width] of [['light', 402], ['dark', 402], ['dark', 360]]) {
   const ctx = await browser.newContext({ storageState: settled, serviceWorkers: 'block', viewport: { width, height: 874 }, deviceScaleFactor: 2, colorScheme: theme })
   await ctx.addInitScript((t) => localStorage.setItem('mushaf-preview:v2-theme', t), theme)
   const page = await ctx.newPage()

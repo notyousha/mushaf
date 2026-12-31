@@ -92,7 +92,7 @@ const edge = (t: number) => 0.66 * t ** 0.42 + 0.34 * t * t * t
 /** `at` is the petal being recited (-1 for none), `part` how far through it, `touch` the one under a finger; `thick` keeps the lines of a small one seen, without the finest. */
 export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, { c }: ReturnType<typeof lightAt>, light: boolean, at: number, part: number, touch: number, hear: Hear, thick = 1) {
   const gold = css(c.gold)
-  const line = css(c.gold, light ? 0.75 : 0.62)
+  const line = css(c.gold, thick > 1 ? 1 : light ? 0.75 : 0.62)
   const past = css(blend(c.gold, [255, 244, 214], light ? 0.25 : 0.45))
   const full = css(c.gold, 0.8)
   const faint = css(c.gold, 0.07)
@@ -126,8 +126,11 @@ export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, {
     g.scale(z, z)
     g.globalAlpha = q.on
     path(q)
+    // A small one stands on any ground: what a petal lies over is rubbed out, not painted.
+    if (thick > 1) g.globalCompositeOperation = 'destination-out'
     g.fillStyle = under
     g.fill()
+    g.globalCompositeOperation = 'source-over'
     g.fillStyle = done ? full : faint
     g.fill()
     if (now) {
@@ -151,8 +154,10 @@ export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, {
   const r = rings === 1 ? 44 : 36
   g.beginPath()
   g.arc(0, 0, r, 0, TAU)
-  g.fillStyle = css(blend(c.ground, [255, 255, 255], light ? 0.6 : 0.04))
-  g.fill()
+  if (thick === 1) {
+    g.fillStyle = css(blend(c.ground, [255, 255, 255], light ? 0.6 : 0.04))
+    g.fill()
+  }
   g.strokeStyle = gold
   g.lineWidth = (1.2 + 1.6 * hear(0, 3)) * thick
   g.stroke()

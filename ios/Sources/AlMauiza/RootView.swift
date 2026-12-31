@@ -74,7 +74,8 @@ private struct Tabs: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UITabBarController {
         let tabs = UITabBarController()
         tabs.viewControllers = AppTab.allCases.map { WebHolder(web: model.webView, tab: $0) }
-        AppTab.dress(tabs)
+        // Not in a window yet, the bar itself does not know the look: a dark phone gave it light icons, then dark ones, and its names were cut.
+        AppTab.dress(tabs, dark: context.environment.colorScheme == .dark)
         tabs.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (tabs: UITabBarController, _: UITraitCollection) in AppTab.dress(tabs) }
         tabs.delegate = context.coordinator
         tabs.tabBar.tintColor = .label

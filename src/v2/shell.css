@@ -1249,6 +1249,12 @@ button.sh-link:disabled {
   flex: none;
   margin-block: -4px;
 }
+/* The names come first where there is no room for both. */
+@media (max-width: 359px) {
+  .sh-mark {
+    display: none;
+  }
+}
 .sh-surah-text {
   flex: 1;
   min-width: 0;
