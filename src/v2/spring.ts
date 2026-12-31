@@ -66,7 +66,8 @@ export function dragX(el: HTMLElement, on: { start?: (p: Pull) => void; move: (p
     return { x: e.clientX - el.getBoundingClientRect().left, dx: e.clientX - from, vx: ((b[1] - a[1]) / Math.max(8, b[0] - a[0])) * 1000 }
   }
   const down = (e: PointerEvent) => {
-    if (e.button || !e.isPrimary) return
+    // A glass switch on it is dragged for itself.
+    if (e.button || !e.isPrimary || (e.target as Element).closest?.('[data-glass-host]')) return
     id = e.pointerId
     from = e.clientX
     top = e.clientY

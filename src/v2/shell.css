@@ -1025,17 +1025,6 @@ html.is-native .pl-track i {
   color: var(--ink);
   cursor: pointer;
 }
-.pl-play {
-  width: 80px;
-  height: 80px;
-  border-radius: 40px;
-  border: 0;
-  background: var(--ink);
-  color: var(--on-ink, #15120c);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
 .pl-bar {
   box-sizing: border-box;
   width: calc(100% - 32px);

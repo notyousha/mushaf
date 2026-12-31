@@ -89,8 +89,8 @@ export function petalAt({ petals }: Rose, x: number, y: number): number {
 type Hear = (ago: number, band: number) => number
 const edge = (t: number) => 0.66 * t ** 0.42 + 0.34 * t * t * t
 
-/** `at` is the petal being recited (-1 for none), `part` how far through it. */
-export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, { c }: ReturnType<typeof lightAt>, light: boolean, at: number, part: number, hear: Hear) {
+/** `at` is the petal being recited (-1 for none), `part` how far through it, `touch` the one under a finger. */
+export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, { c }: ReturnType<typeof lightAt>, light: boolean, at: number, part: number, touch: number, hear: Hear) {
   const gold = css(c.gold)
   const line = css(c.gold, light ? 0.75 : 0.62)
   const past = css(blend(c.gold, [255, 244, 214], light ? 0.25 : 0.45))
@@ -136,8 +136,8 @@ export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, {
       g.fill()
       path(q)
     }
-    g.strokeStyle = now ? bright : done ? past : line
-    g.lineWidth = (now ? 1.9 : 1.05) + v * 0.5
+    g.strokeStyle = now || i === touch ? bright : done ? past : line
+    g.lineWidth = (i === touch ? 2.6 : now ? 1.9 : 1.05) + v * 0.5
     g.stroke()
     if (q.h > 13 && (q.a1 - q.a0) * q.r > 9) {
       path(q, 1, 0.56, 3)

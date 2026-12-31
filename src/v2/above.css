@@ -60,6 +60,7 @@
 }
 .ab-sw {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 1fr 1fr;
   height: 50px;
@@ -69,27 +70,22 @@
   border-radius: 25px;
   background: var(--ab-track);
 }
-.ab-sw::before {
-  content: '';
-  position: absolute;
-  inset: 3px 50% 3px 3px;
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 1px 5px #0000001f;
-  transform: translateX(calc(var(--p, 0) * 100%));
-}
 .nh .ab-sw button {
   position: relative;
+  z-index: 1;
   min-height: 44px;
+  border-radius: 22px;
   font-size: 16px;
   font-weight: 600;
+  color: var(--ab-soft);
+  transition: color 0.3s;
 }
-/* Each name darkens as the white of the switch comes under it, and pales as it leaves, under the finger too. */
-.nh .ab-sw button:first-child {
-  color: color-mix(in srgb, #111 clamp(0%, 200% - var(--p, 0) * 400%, 100%), var(--ab-soft));
+.nh .ab-sw [aria-pressed='true'] {
+  color: #111;
 }
-.nh .ab-sw button:last-child {
-  color: color-mix(in srgb, #111 clamp(0%, var(--p, 0) * 400% - 200%, 100%), var(--ab-soft));
+.ab-sw .lens-on {
+  background: #fff;
+  box-shadow: 0 1px 5px #0000001f;
 }
 .ab-now {
   display: flex;
@@ -134,23 +130,9 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.nh .ab-play {
-  flex: none;
-  display: grid;
-  place-items: center;
+.ab-go {
   width: 68px;
   height: 68px;
-  border-radius: 50%;
-  color: #fff;
-  background: #1b1916;
-  transition: scale 200ms;
-}
-:root[data-v2-theme='dark'] .nh .ab-play {
-  color: #0b0b0b;
-  background: #fff;
-}
-.ab-play:active {
-  scale: 0.93;
 }
 /* Its height is kept while the prayers are fetched, so nothing beneath it moves. */
 .ab-row {

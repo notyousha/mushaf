@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { haptic } from '../native/shell'
 import { above, praying, scaleOf, sunAt } from './above'
 import { CITY_NAME, hijriLabel, imamPhoto, latestOf, MOSQUE_NAME, recPrayers, remembered, saudiNow, shortName, byNewest, useHaramain, useMinute, type City, type Rec } from './haramain'
+import { Glass } from './glass'
+import { Lens, LensOn } from './Lens'
 import { voice } from './listen'
 import { prayerName } from './salah'
 import { PauseIcon, PlayIcon, type Player } from './screens/common'
@@ -195,9 +197,11 @@ export function Above({ player, open }: { player: Player; open?: City }) {
           <b>{hijriLabel(date)}</b>
           <small>{day(date, { weekday: 'long', day: 'numeric', month: 'long' })}</small>
         </header>
-        <div className="ab-sw" role="group" aria-label={t('Mosque')} dir="ltr">
+        <div className="ab-sw" data-glass-host="" role="group" aria-label={t('Mosque')} dir="ltr">
+          <Lens value={city} />
           {CITIES.map((c) => (
-            <button key={c} aria-pressed={city === c} onClick={() => (scene.current ? scene.current.go(c) : setCity(c))}>
+            <button key={c} data-glass-option="" aria-pressed={city === c} onClick={() => (scene.current ? scene.current.go(c) : setCity(c))}>
+              {city === c && <LensOn />}
               {t(CITY_NAME[c])}
             </button>
           ))}
@@ -209,9 +213,11 @@ export function Above({ player, open }: { player: Player; open?: City }) {
             <p>{at ? `${imam(at)} · ${day(at.d, { day: 'numeric', month: 'short' })}` : t(MOSQUE_NAME[city])}</p>
           </div>
           {at && (
-            <button className="ab-play" onClick={() => rp.play(at)} aria-label={`${t(on ? 'Pause' : 'Play')}: ${prayerName(at.p)}, ${imam(at)}`}>
-              {on ? <PauseIcon size={26} /> : <PlayIcon size={26} />}
-            </button>
+            <Glass className="g-round g-main ab-go">
+              <button className="ab-play press" onClick={() => rp.play(at)} aria-label={`${t(on ? 'Pause' : 'Play')}: ${prayerName(at.p)}, ${imam(at)}`}>
+                {on ? <PauseIcon size={26} /> : <PlayIcon size={26} />}
+              </button>
+            </Glass>
           )}
         </div>
         <div className="ab-row">

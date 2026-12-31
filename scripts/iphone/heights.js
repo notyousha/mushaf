@@ -40,6 +40,7 @@ addEventListener('error', (e) => say('ERROR', e.message))
   const p = $('.pl'), d = document.scrollingElement
   say(d.scrollHeight - innerHeight <= 0 && p.scrollHeight - p.clientHeight <= 0 ? 'ok' : 'FAIL', 'the player does not scroll', d.scrollHeight - innerHeight, p.scrollHeight - p.clientHeight)
   say($('.pl-bar')?.hasAttribute('data-native') && $('.pl-scrub')?.hasAttribute('data-native') ? 'ok' : 'FAIL', "the player's bar and slider are Apple's")
+  say(all('.pl .g-round, .pl .pl-pair').every((x) => x.hasAttribute('data-native')) ? 'ok' : 'FAIL', 'its buttons are Apple glass', all('.pl .g-round, .pl .pl-pair').length)
   const art = $('.pl-art').getBoundingClientRect(), bar = $('.pl-bar').getBoundingClientRect()
   say(Math.abs(art.width - art.height) < 2 && bar.bottom <= innerHeight ? 'ok' : 'FAIL', 'the cover is square and the bar on the screen', Math.round(art.width), Math.round(art.height), Math.round(bar.bottom), innerHeight)
   await go('#/2/mushaf/1', 4000)

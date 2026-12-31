@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode } from 'react'
 import { above, css, lightAt, sunAt } from './above'
+import { haptic } from '../native/shell'
 import type { City } from './haramain'
 import { voice } from './listen'
 import { between, coreOf, drawRose, drawRows, petalAt, roseOf, type Rose } from './rose'
@@ -16,12 +17,13 @@ const PLACE = { mk: [21.4225, 39.8262], md: [24.4672, 39.6111] }
  * there (in Madinah the umbrellas open when the sound starts and fold when it stops), and for any other the surah itself.
  * It keeps the theme the reader chose; the hour only changes the light.
  */
-export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, dragging, pull, children }: { player: Player; city: City | null; long: number[]; verses: Verses | null; bare: boolean; onSeek: (s: number) => void; onBare: () => void; dragging: boolean; pull: HTMLAttributes<HTMLDivElement>; children: ReactNode }) {
+export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, onFind, dragging, pull, children }: { player: Player; city: City | null; long: number[]; verses: Verses | null; bare: boolean; onSeek: (s: number) => void; onBare: () => void; onFind: (ayah: number) => void; dragging: boolean; pull: HTMLAttributes<HTMLDivElement>; children: ReactNode }) {
   const cv = useRef<HTMLCanvasElement>(null)
   const light = useTheme() === 'light'
   const live = useRef({ player, city, verses, bare, light })
   live.current = { player, city, verses, bare, light }
   const roses = useRef<{ from: Rose; to: Rose; p: number } | null>(null)
+  const touch = useRef(-1)
   const key = long.join()
   const scene = useRef<{ draw: () => void; at: (x: number, y: number) => number } | null>(null)
   useTilting()
@@ -98,7 +100,7 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, dr
             if (s > ms && s < end) end = s
           }
           if (end === Infinity) end = talk.seconds() * 1000
-          drawRose(g, between(r.from, r.to, r.p), tone, light, at < 0 ? -1 : at - 1, end > start ? (ms - start) / (end - start) : 0, talk.hear)
+          drawRose(g, between(r.from, r.to, r.p), tone, light, at < 0 ? -1 : at - 1, end > start ? (ms - start) / (end - start) : 0, touch.current, talk.hear)
         }
       }
       const ground = css(tone.c.top) + css(tone.c.ground)
@@ -159,7 +161,26 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, dr
   const second = calm() ? Math.floor(player.clock()) : 0
   useLayoutEffect(() => scene.current?.draw(), [light, city, key, verses, player.playing, bare, second])
 
-  const down = useRef([0, 0])
+  const down = useRef<{ x: number; y: number; held: boolean; timer: number }>({ x: 0, y: 0, held: false, timer: 0 })
+  const startOf = (n: number) => verses?.find(([a]) => a === n)?.[1][0]
+  /** Held on a petal, the finger goes round the surah to look for an ayah, with a tick for each; let go, it plays from there. */
+  const look = (n: number) => {
+    if (n < 0 || n === touch.current) return
+    touch.current = n
+    haptic('selection')
+    onFind(n + 1)
+    scene.current?.draw()
+  }
+  const drop = (play: boolean) => {
+    clearTimeout(down.current.timer)
+    if (!down.current.held) return
+    const s = startOf(touch.current + 1)
+    touch.current = -1
+    onFind(0)
+    scene.current?.draw()
+    if (play && s !== undefined) onSeek(s / 1000 + 0.02)
+  }
+  useEffect(() => () => clearTimeout(down.current.timer), [])
   return (
     <>
       <canvas className="pl-sky" ref={cv} aria-hidden="true" />
@@ -168,13 +189,36 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, dr
           className="pl-face"
           aria-label={bare ? 'Show the controls' : 'Full screen'}
           aria-pressed={bare}
-          onPointerDown={(e) => (down.current = [e.clientX, e.clientY])}
+          onPointerDown={(e) => {
+            const { clientX: x, clientY: y, pointerId, currentTarget } = e
+            if (!e.isPrimary) return
+            clearTimeout(down.current.timer)
+            const n = bare || !verses ? -1 : (scene.current?.at(x, y) ?? -1)
+            down.current = { x, y, held: false, timer: 0 }
+            if (n >= 0)
+              down.current.timer = window.setTimeout(() => {
+                down.current.held = true
+                currentTarget.setPointerCapture(pointerId)
+                look(n)
+              }, 190)
+          }}
+          onPointerMove={(e) => {
+            const d = down.current
+            // While it looks for an ayah it neither pulls the surah aside nor closes the screen.
+            if (d.held) {
+              e.stopPropagation()
+              if (touch.current >= 0) look(scene.current?.at(e.clientX, e.clientY) ?? -1)
+            } else if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9) clearTimeout(d.timer)
+          }}
+          onPointerUp={() => drop(true)}
+          onPointerCancel={() => drop(false)}
+          onContextMenu={(e) => e.preventDefault()}
           onKeyDown={(e) => e.key === 'Escape' && bare && onBare()}
           onClick={(e) => {
             // A pull that ended here is not a tap. From the keyboard there is no place, so no petal either.
-            if (e.detail && Math.hypot(e.clientX - down.current[0], e.clientY - down.current[1]) > 9) return
+            if (e.detail && (down.current.held || Math.hypot(e.clientX - down.current.x, e.clientY - down.current.y) > 9)) return
             const n = e.detail && !bare ? (scene.current?.at(e.clientX, e.clientY) ?? -1) + 1 : 0
-            const s = n ? verses?.find(([a]) => a === n)?.[1][0] : undefined
+            const s = n ? startOf(n) : undefined
             if (s === undefined) onBare()
             else onSeek(s / 1000 + 0.02)
           }}

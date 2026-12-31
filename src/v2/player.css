@@ -54,6 +54,33 @@
   pointer-events: none;
   transition: transform 0.42s var(--spring-sheet), opacity 0.2s;
 }
+/* The controls, on glass: two pairs and the play button between them. */
+.pl .pl-controls {
+  gap: 12px;
+}
+.pl-round {
+  width: 44px;
+  height: 44px;
+}
+.pl-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 0 1 116px;
+  height: 56px;
+}
+.pl-pair > button {
+  width: 100%;
+  height: 100%;
+  border-radius: 28px;
+}
+.pl-go {
+  width: 76px;
+  height: 76px;
+}
+.pl-where .on {
+  color: var(--accent);
+  font-weight: 650;
+}
 .pl-where {
   display: grid;
   gap: 2px;

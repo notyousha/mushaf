@@ -80,6 +80,30 @@ html[data-v2-theme='light'] .v2 .g::before,
   background: linear-gradient(140deg, #fff, rgba(255, 255, 255, 0.3) 35%, rgba(120, 100, 70, 0.1) 70%, rgba(120, 100, 70, 0.22));
 }
 
+/* One control on glass: Apple's own in the iPhone app (native/glass.ts), this one everywhere else. */
+.g-round {
+  flex: none;
+}
+.g-round > button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+/* The one that matters most on its screen: glass filled with ink. */
+html[data-v2-theme] .v2 .g-main:is(.g-A, .g-B, .g-C) {
+  --g-tint: color-mix(in srgb, var(--ink) 90%, transparent);
+}
+.g-main > button {
+  color: var(--bg);
+}
+
 .press {
   transition: transform var(--dur-press) var(--spring-press);
 }

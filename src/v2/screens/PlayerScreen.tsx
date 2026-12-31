@@ -266,6 +266,8 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
     return lengthsOf(texts, verses, whole)
   }, [!hp, layout, now.view.surah, verses, whole])
   const [bare, setBare] = useState(false)
+  /** The ayah under a finger that goes round the drawing. */
+  const [find, setFind] = useState(0)
   const close = () => (history.length > 1 ? history.back() : go(''))
   const pull = usePullDown(close)
   const dragA = drag !== null && verses ? ayahAt(verses, drag * 1000) : 0
@@ -273,16 +275,18 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
   return (
     <div className={`pl${verses && layout ? ' timed' : ''}${bare ? ' bare' : ''}`} {...pull}>
       <div className="pl-top">
-        <button className="pl-close press" onClick={close} aria-label="Close player">
-          <Chevron dir="down" />
-        </button>
+        <Glass className="g-round pl-round">
+          <button className="press" onClick={close} aria-label="Close player">
+            <Chevron dir="down" />
+          </button>
+        </Glass>
         <span className="pl-where">
           {hp ? (hp.place === 'makkah' ? 'Masjid Al Haram' : 'Masjid An Nabawi') : (now.reciter.tagEn ?? 'Studio')}
-          <small>{hp ? hp.label : `Surah ${now.view.surah}`}</small>
+          <small className={find ? 'on' : ''}>{find ? `Ayah ${find}` : hp ? hp.label : `Surah ${now.view.surah}`}</small>
         </span>
         {isPrayer(now.reciter.id) ? <span className="pl-spacer" /> : <SaveButton now={now} />}
       </div>
-      <PlayerArt player={player} city={hp?.city ?? null} long={long} verses={verses} bare={bare} onSeek={player.seek} onBare={() => setBare(!bare)} dragging={swipe.dir !== 0} pull={swipe.handlers}>
+      <PlayerArt player={player} city={hp?.city ?? null} long={long} verses={verses} bare={bare} onSeek={player.seek} onBare={() => setBare(!bare)} onFind={setFind} dragging={swipe.dir !== 0} pull={swipe.handlers}>
         {swipe.dir !== 0 && (
           <span className={`pl-peek ${swipe.dir < 0 ? 'next' : 'prev'}`} aria-hidden="true">
             {(swipe.dir < 0 ? player.near.next : player.near.prev)?.name ?? (swipe.dir < 0 ? 'Last surah' : 'First surah')}
@@ -358,21 +362,27 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           <span>−{fmt(time.d - time.t)}</span>
         </div>
         <div className="pl-controls">
-          <SurahArrow dir="prev" to={player.near.prev} onGo={(n) => void player.play(now.reciter, n)} />
-          <button className="pl-skip press" onClick={() => player.seek(Math.max(0, time.t - 10))} aria-label="Back 10 seconds">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />
-            </svg>
-          </button>
-          <button className="pl-play press" onClick={player.toggle} aria-label={playing ? 'Pause' : 'Play'}>
-            {playing ? <PauseIcon size={30} w={4.2} /> : <PlayIcon size={30} />}
-          </button>
-          <button className="pl-skip press" onClick={() => player.seek(Math.min(time.d, time.t + 10))} aria-label="Forward 10 seconds">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4" />
-            </svg>
-          </button>
-          <SurahArrow dir="next" to={player.near.next} onGo={(n) => void player.play(now.reciter, n)} />
+          <Glass className="pl-pair">
+            <SurahArrow dir="prev" to={player.near.prev} onGo={(n) => void player.play(now.reciter, n)} />
+            <button className="pl-skip press" onClick={() => player.seek(Math.max(0, time.t - 10))} aria-label="Back 10 seconds">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />
+              </svg>
+            </button>
+          </Glass>
+          <Glass className="g-round g-main pl-go">
+            <button className="pl-play press" onClick={player.toggle} aria-label={playing ? 'Pause' : 'Play'}>
+              {playing ? <PauseIcon size={30} w={4.2} /> : <PlayIcon size={30} />}
+            </button>
+          </Glass>
+          <Glass className="pl-pair">
+            <button className="pl-skip press" onClick={() => player.seek(Math.min(time.d, time.t + 10))} aria-label="Forward 10 seconds">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4" />
+              </svg>
+            </button>
+            <SurahArrow dir="next" to={player.near.next} onGo={(n) => void player.play(now.reciter, n)} />
+          </Glass>
         </div>
       </div>
       <Glass radius={30} className="pl-bar">
@@ -577,12 +587,14 @@ function SaveButton({ now }: { now: Now }) {
     else if (entry?.url) startDownload(id, n, entry.url, entry.bytes)
   }
   return (
-    <button className={`pl-close pl-save press ${dl.kind}`} onClick={on} disabled={dl.kind === 'checking' || !entry?.url} aria-label={label} title={label}>
-      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {dl.kind === 'loading' && <circle cx="13" cy="13" r="11" opacity="0.25" />}
-        {dl.kind === 'loading' && <circle cx="13" cy="13" r="11" pathLength="1" strokeDasharray={`${dl.p} 1`} transform="rotate(-90 13 13)" />}
-        {dl.kind === 'saved' ? <path d="M7.5 13.5l3.5 3.5 7.5-8" /> : dl.kind === 'loading' ? <rect x="10" y="10" width="6" height="6" rx="1" fill="currentColor" stroke="none" /> : <path d="M13 6v11M8.5 12.5 13 17l4.5-4.5M7 20.5h12" />}
-      </svg>
-    </button>
+    <Glass className={`g-round pl-round pl-save ${dl.kind}`}>
+      <button className="press" onClick={on} disabled={dl.kind === 'checking' || !entry?.url} aria-label={label} title={label}>
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {dl.kind === 'loading' && <circle cx="13" cy="13" r="11" opacity="0.25" />}
+          {dl.kind === 'loading' && <circle cx="13" cy="13" r="11" pathLength="1" strokeDasharray={`${dl.p} 1`} transform="rotate(-90 13 13)" />}
+          {dl.kind === 'saved' ? <path d="M7.5 13.5l3.5 3.5 7.5-8" /> : dl.kind === 'loading' ? <rect x="10" y="10" width="6" height="6" rx="1" fill="currentColor" stroke="none" /> : <path d="M13 6v11M8.5 12.5 13 17l4.5-4.5M7 20.5h12" />}
+        </svg>
+      </button>
+    </Glass>
   )
 }

@@ -33,7 +33,7 @@ export type Island = {
 }
 
 /** The bars and groups drawn by the shell. The tab bar and the mini player are its own already. */
-const HOSTS = '.rd-g, .pl-bar, .h-actions, .me-top, [data-glass-host]:not(.sh-dock), .gr, .pl-scrub, .nh-go, .listen-pill, .sb-rail[data-steps], .sb-rail u.mid'
+const HOSTS = '.rd-g, .g-round, .pl-pair, .pl-bar, .h-actions, .me-top, [data-glass-host]:not(.sh-dock), .gr, .pl-scrub, .nh-go, .listen-pill, .sb-rail[data-steps], .sb-rail u.mid'
 const PRESS = 'button, a[href]'
 /** The controls on a bar; the recording pill is its own. */
 const controls = (el: Element) => (el.matches(PRESS) ? [el as HTMLElement] : [...el.querySelectorAll<HTMLElement>(PRESS)])
