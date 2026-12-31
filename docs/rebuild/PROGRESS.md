@@ -7,6 +7,7 @@ The owner looked for the sample's flower Listen page in the release; it had not 
 - Listen opens at Studio the first time (new key `v2-listen-tab`; `v2-lib-tab` is left where it is, unread), then where it was left.
 - A studio reciter's photograph is as wide as the phone.
 - Checked by `scripts/flowers.mjs` in the Above workflow. Release needs the owner's OK.
+- Speed of Listen's switch on the simulator (`iphone-moves.yml`, `listen`): the released app gave 6, 38, 45 and 46 frames a second on macos-15, this one 12 to 50. One run proves nothing there; compare several of each.
 
 ## 30 Dec 2026, night: the approved Home, the player and glass (branch `listen-player`, with `home-above` in it; released 31 Dec 2026, see the end of this section)
 
