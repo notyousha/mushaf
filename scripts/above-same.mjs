@@ -8,7 +8,9 @@ const pack = async (file, name) => (await build({ entryPoints: [file], bundle: t
 const browser = await pw[which].launch()
 const page = await (await browser.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2 })).newPage()
 page.on('pageerror', (e) => (console.log('FAIL', String(e)), process.exit(1)))
-await page.goto('about:blank')
+// A page with an address of its own: a blank one may not read what is stored.
+await page.route('http://scene.test/', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body style="margin:0">' }))
+await page.goto('http://scene.test/')
 for (const [f, n] of [[before, 'Was'], ['src/v2/above.ts', 'Now']]) await page.addScriptTag({ content: await pack(f, n) })
 const CASES = []
 for (const light of [true, false])
