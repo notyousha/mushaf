@@ -58,6 +58,8 @@ function iconOf(svg: SVGElement): string {
   const w = parseFloat(width) || 24
   const h = parseFloat(height) || 24
   const copy = svg.cloneNode(true) as SVGElement
+  // Written on the icon itself it is sent, and would turn it back: the player's Next stood as Previous.
+  copy.style.removeProperty('transform')
   copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
   copy.setAttribute('width', String(w * 3))
   copy.setAttribute('height', String(h * 3))

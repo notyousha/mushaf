@@ -14,12 +14,11 @@ extension AppTab {
     }
 
     /// Puts the icons of the look the bar now has on its tabs.
-    @MainActor static func dress(_ tabs: UITabBarController, dark known: Bool? = nil) {
-        let dark = known ?? (tabs.traitCollection.userInterfaceStyle == .dark)
-        // Only when they differ: given its icons a second time before it was laid out, the bar cut its names short.
+    @MainActor static func dress(_ tabs: UITabBarController) {
+        let dark = tabs.traitCollection.userInterfaceStyle == .dark
+        // A new item, and only when they differ: where an item's own icon was changed the bar cut its name short, on every dark phone.
         for (tab, page) in zip(allCases, tabs.viewControllers ?? []) where page.tabBarItem.image !== tab.icon(open: false, dark: dark) {
-            page.tabBarItem.image = tab.icon(open: false, dark: dark)
-            page.tabBarItem.selectedImage = tab.icon(open: true, dark: dark)
+            page.tabBarItem = UITabBarItem(title: page.tabBarItem.title, image: tab.icon(open: false, dark: dark), selectedImage: tab.icon(open: true, dark: dark))
         }
     }
 

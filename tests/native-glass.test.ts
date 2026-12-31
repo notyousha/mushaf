@@ -148,3 +148,14 @@ it("lets the reader's title go before Home is drawn", async () => {
   expect(told).toHaveLength(1)
   expect((told[0][1] as { y: number }[]).map((i) => i.y)).toEqual([innerHeight - 60])
 })
+
+it('sends an icon mirrored on itself once, not turned back again', () => {
+  const sent: string[] = []
+  vi.stubGlobal('Image', class { set src(v: string) { sent.push(decodeURIComponent(v)) } })
+  document.body.innerHTML = '<button aria-label="Next"><svg style="transform: matrix(-1, 0, 0, 1, 0, 0)" viewBox="0 0 24 24"><path d="M6 5h2v14H6z"/></svg></button>'
+  document.querySelector('svg')!.getBoundingClientRect = () => ({ width: 30, height: 30 }) as DOMRect
+  pieceOf(document.querySelector('button')!)
+  vi.unstubAllGlobals()
+  expect(sent).toHaveLength(1)
+  expect(sent[0]).not.toContain('matrix')
+})
