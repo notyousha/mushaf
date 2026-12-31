@@ -28,6 +28,20 @@ it('comes back to full sharpness once it is smooth again', () => {
   run(s, 5, 1 / 60)
   run(s, 10, 0.05)
   expect(s.at).toBe(2)
-  run(s, 45, 1 / 60)
+  run(s, 5, 1 / 60)
   expect(s.at).toBe(3)
+})
+
+it('does not go up and down for ever on a phone that is smooth only at two', () => {
+  const s = sharpness(3)
+  let changes = 0
+  let was = s.at
+  for (let t = 0; t < 600; ) {
+    const frame = s.at > 2 ? 0.04 : 1 / 60
+    s.step(frame)
+    t += frame
+    if (s.at !== was) changes++
+    was = s.at
+  }
+  expect(changes).toBeLessThan(35)
 })
