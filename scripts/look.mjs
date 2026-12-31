@@ -119,6 +119,7 @@ for (const scheme of ['light', 'dark'])
       }
     }
     await go('#/2/library/studio')
+    await page.locator('.fl-words button').nth(1).click()
     await page.locator('.sh-main a[href^="#/2/r"], .sh-main a[href*="reciter"]').first().click({ timeout: 4000 }).catch(() => {})
     await wait(2500)
     await shot('reciter-0')

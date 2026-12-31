@@ -213,6 +213,7 @@ const CASES = {
     is((await pull(60)).endsWith('/player'), 'pulled a little, the player stays')
     is(!(await pull(400)).endsWith('/player'), 'pulled down, the player closes')
     await go(page, '#/2/library/studio', 2500)
+    await page.locator('.fl-words button').nth(1).click()
     await page.locator('a[href*="/person/"], a[href*="/reciter/"]').first().click()
     await wait(2000)
     await page.locator('.sh-surah, .sh-item button, button.sh-item').first().click()

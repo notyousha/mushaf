@@ -1251,7 +1251,7 @@ button.sh-link:disabled {
 }
 /* The names come first where there is no room for both. */
 @media (max-width: 359px) {
-  .sh-mark {
+  .sv-row .sh-mark {
     display: none;
   }
 }
@@ -4263,5 +4263,145 @@ html.is-native .h-actions {
   .sh-dock a,
   .sh-dock button {
     font-size: 9.5px;
+  }
+}
+
+/* ——— Listen: the surahs as flowers (Flowers.tsx) ——— */
+.fl-go {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px;
+  border: 0;
+  border-radius: 32px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+}
+.fl-go > span {
+  min-width: 0;
+}
+.fl-go b {
+  display: block;
+  font: 700 24px/1.2 var(--font-ui);
+}
+.fl-go small,
+.fl-card small {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-sub);
+}
+.fl-go i {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  margin-top: 12px;
+  padding: 0 16px 0 13px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 600 14px var(--font-ui);
+  white-space: nowrap;
+}
+.sh-mark.fl-big {
+  width: 128px;
+  height: 128px;
+  margin: 0;
+}
+.sh-mark.fl-mid {
+  width: 122px;
+  height: 122px;
+  margin: 0 0 8px;
+}
+.fl-card {
+  flex: none;
+  width: 146px;
+  padding: 12px 12px 14px;
+  border: 0;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  scroll-snap-align: start;
+}
+.fl-card b,
+.fl-card small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fl-words {
+  display: flex;
+  gap: 18px;
+  margin: 22px 0 0;
+}
+.fl-words button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 28px/1.2 var(--font-ui);
+  letter-spacing: -0.03em;
+  color: var(--ink-sub);
+  opacity: 0.6;
+  transition: opacity 250ms, color 250ms;
+}
+.fl-words [aria-pressed='true'] {
+  color: var(--ink);
+  opacity: 1;
+}
+.fl-voice {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-sub);
+  font: 400 15px var(--font-ui);
+  white-space: nowrap;
+}
+.fl-voice b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  font-weight: 600;
+}
+.fl-voice em {
+  margin-inline-start: 6px;
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 600;
+}
+.fl-voice + .fd-chips {
+  margin-top: 2px;
+}
+.fl-list {
+  margin-top: 12px;
+}
+.fl-list .sh-mark {
+  width: 56px;
+  height: 56px;
+}
+/* His photograph as wide as the phone, fading into the page; without one, or on a wide window, the tile stays. */
+@media (max-width: 699px) {
+  .rc-hero:has(.fd-av:not(.fd-av-ar)) {
+    margin: 0 -20px 6px;
+  }
+  .rc-hero .fd-av:not(.fd-av-ar) {
+    display: block;
+    width: 100% !important;
+    height: min(86vw, 350px) !important;
+    border-radius: 0 !important;
+    -webkit-mask-image: linear-gradient(#0000, #000 14%, #000 52%, #0000 98%);
+    mask-image: linear-gradient(#0000, #000 14%, #000 52%, #0000 98%);
   }
 }

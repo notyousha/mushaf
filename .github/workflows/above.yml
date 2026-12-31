@@ -4,7 +4,7 @@ name: Above
 on:
   push:
     branches: [home-above, listen-player]
-    paths: ['src/v2/**', 'scripts/above.mjs', 'scripts/player.mjs', 'scripts/opening.mjs', '.github/workflows/above.yml']
+    paths: ['src/v2/**', 'scripts/above.mjs', 'scripts/player.mjs', 'scripts/opening.mjs', 'scripts/flowers.mjs', '.github/workflows/above.yml']
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -17,12 +17,13 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
-        script: [above, player, opening]
+        script: [above, player, opening, flowers]
         on: [ubuntu-24.04]
         include:
           # Apple's own type and sound: Linux WebKit draws no font palettes.
           - { browser: webkit, script: opening, on: macos-15 }
           - { browser: webkit, script: player, on: macos-15 }
+          - { browser: webkit, script: flowers, on: macos-15 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

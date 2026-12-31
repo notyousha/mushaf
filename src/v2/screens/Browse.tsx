@@ -150,7 +150,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
   return (
     <>
       {!placeOf(reciter.id) && (
-        <div className="rc-photo">
+        <div className="rc-photo rc-hero">
           <Avatar person={{ id: reciter.id, name: reciter.name, photo: reciter.photo ?? null, frame: reciter.frames?.card ?? null }} size={112} round={false} vt={photoVt(reciter.id)} />
         </div>
       )}

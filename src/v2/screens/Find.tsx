@@ -17,6 +17,7 @@ import { CITY_NAME, IMAMS, MOSQUE_NAME, imamPhoto, profileOf, profileOfReciter, 
 import { PRAYER_NAME } from '../salah'
 import { YearScroll } from './YearScroll'
 import { WhoLed } from './WhoLed'
+import { AllSurahs, Lately, useFlowers } from './Flowers'
 import '../haramain.css'
 import { imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
 import { Back, FitAr, glossOf, Name, PauseIcon, PlayIcon, plainAr, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
@@ -99,10 +100,11 @@ export const ramadanHref = (place: Place, year: number, q: { imam?: string; s?: 
 
 const TABS = ['makkah', 'madinah', 'studio'] as const
 export type LibTab = (typeof TABS)[number]
-const TAB_KEY = lsKey('v2-lib-tab')
+// Not 'v2-lib-tab', which holds Makkah for everyone who only opened Listen: the flowers are met first, then the tab chosen is kept.
+const TAB_KEY = lsKey('v2-listen-tab')
 export const lastLibTab = (): LibTab => {
   const t = localStorage.getItem(TAB_KEY)
-  return (TABS as readonly string[]).includes(t ?? '') ? (t as LibTab) : 'makkah'
+  return (TABS as readonly string[]).includes(t ?? '') ? (t as LibTab) : 'studio'
 }
 
 // ——— Library: Makkah | Madinah | Studio ———
@@ -129,7 +131,7 @@ export function LibraryHub({ tab, imam, people, byId, player }: { tab: LibTab; i
         ))}
       </Glass>
       <div key={tab} className="fd-tab">
-        {tab === 'studio' ? <Studio people={people} /> : <Mosque key={tab} place={tab} imam={imam} people={people} byId={byId} player={player} />}
+        {tab === 'studio' ? <Studio people={people} byId={byId} player={player} /> : <Mosque key={tab} place={tab} imam={imam} people={people} byId={byId} player={player} />}
       </div>
     </div>
   )
@@ -265,7 +267,13 @@ export const styleOf = (r: Pick<Reciter, 'tagEn' | 'mushafEn'>) => {
   return /mujawwad/.test(n) ? 'mujawwad' : /mu'allim|teaching/.test(n) ? 'teaching' : 'murattal'
 }
 
-function Studio({ people }: { people: Person[] }) {
+/** Surahs or reciters: the side last chosen is there when come back to. */
+let side: 'surahs' | 'reciters' = 'surahs'
+
+function Studio({ people, byId, player }: { people: Person[]; byId: Map<string, Reciter>; player: Player }) {
+  const [by, setBy] = useState(side)
+  const choose = (x: typeof side) => setBy((side = x))
+  const flowers = useFlowers(player, byId, readPlayed())
   const later = useLater()
   const [f, setF] = useState<Filter>('all')
   const gen = useDownloads()
@@ -288,8 +296,23 @@ function Studio({ people }: { people: Person[] }) {
     (f === 'murattal' || f === 'mujawwad' || f === 'teaching' ? p.studio.some((r) => styleOf(r) === f) : false) || (f === 'haramain' ? p.seasons.length > 0 || !!profileOf(p.id) : f === 'complete' ? count(p) >= 114 : !!saved?.size && p.studio.some((r) => saved.has(r.id)))
   const list = all.filter(keep)
   const recent = f === 'all' ? [...new Set(readPlayed().map((id) => all.find((p) => p.studio.some((r) => r.id === id))).filter((p): p is Person => !!p))].slice(0, 8) : []
+  const words = (
+    <div className="fl-words" role="group" aria-label="Choose by">
+      <button aria-pressed={by === 'surahs'} onClick={() => choose('surahs')}>Surahs</button>
+      <button aria-pressed={by === 'reciters'} onClick={() => choose('reciters')}>Reciters</button>
+    </div>
+  )
+  if (by === 'surahs')
+    return (
+      <>
+        <Lately {...flowers} />
+        {words}
+        <AllSurahs {...flowers} player={player} onVoice={() => choose('reciters')} />
+      </>
+    )
   return (
     <>
+      {words}
       <div className="fd-chips" role="group" aria-label="Show">
         {FILTERS.map(([k, label]) => (
           <button key={k} className={`fd-chip press${f === k ? ' on' : ''}`} aria-pressed={f === k} onClick={() => setF(k)}>
