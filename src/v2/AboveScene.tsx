@@ -10,6 +10,7 @@ import { prayerName } from './salah'
 import { PauseIcon, PlayIcon, type Player } from './screens/common'
 import { usePhotos } from './screens/Find'
 import { useCity, usePlayRec } from './screens/Haramain'
+import { sharpness } from './sharp'
 import { calm, clamp, dragX, frames, spring } from './spring'
 import { useTheme } from './theme'
 import { tiltNow, useTilting } from './tilt'
@@ -65,8 +66,7 @@ export function Above({ player, open }: { player: Player; open?: City }) {
     // The opening goes to Madinah by way of the logo's own strokes: from the middle of the change.
     const place = spring(live.current.city === 'md' ? (opening ? 0.4 : 1) : 0, 2.7)
     const touch = { x: 0, y: 0, on: 0, held: false }
-    let dpr = Math.min(devicePixelRatio || 1, 2)
-    let slow = 0.016
+    const fine = sharpness()
     let time = 0
     let waited = 0
     let held = -1
@@ -95,7 +95,7 @@ export function Above({ player, open }: { player: Player; open?: City }) {
         const now = Date.now()
         sky = { at: now, p, sun: sunAt(now, MK[0] + (MD[0] - MK[0]) * p, MK[1] + (MD[1] - MK[1]) * p), pray: praying(now) }
       }
-      const { top, ground } = paint({ w, h, dpr, p, t: time, light: live.current.light, sun: sky.sun, pray: sky.pray, live: talk.live(), open: true, touch, tilt: still ? [0, 0] : tiltNow(), still, hear: talk.hear, intro, mid: intro ? { x: w / 2, y: intro.y, k } : undefined })
+      const { top, ground } = paint({ w, h, dpr: fine.at, p, t: time, light: live.current.light, sun: sky.sun, pray: sky.pray, live: talk.live(), open: true, touch, tilt: still ? [0, 0] : tiltNow(), still, hear: talk.hear, intro, mid: intro ? { x: w / 2, y: intro.y, k } : undefined })
       if (top + ground !== shown) {
         shown = top + ground
         wash.current?.style.setProperty('--top', top)
@@ -123,15 +123,11 @@ export function Above({ player, open }: { player: Player; open?: City }) {
       const playing = talk.tick(live.current.player, dt)
       touch.on += ((touch.held ? 1 : 0) - touch.on) * Math.min(1, dt * (touch.held ? 7 : 1.5))
       time += dt
-      slow = slow * 0.95 + dt * 0.05
-      if (slow > 0.026 && dpr > 1) {
-        dpr = Math.max(1, dpr - 0.25)
-        slow = 0.016
-      }
+      fine.step(dt)
       // People walking are as smooth at half the frames; a finger, a voice or the change of place gets them all.
       // On a slow phone they get fewer still, so that the page itself is never kept waiting.
       waited += dt
-      if (opening || held >= 0 || !place.rests() || playing > 0.01 || touch.on > 0.01 || waited > Math.max(0.03, slow * 2.5)) {
+      if (opening || held >= 0 || !place.rests() || playing > 0.01 || touch.on > 0.01 || waited > Math.max(0.03, fine.slow * 2.5)) {
         waited = 0
         draw(dt)
       }

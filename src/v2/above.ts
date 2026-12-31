@@ -361,7 +361,7 @@ export function above(cv: HTMLCanvasElement) {
   const into = sorted(ends, (e) => hypot(e.x, e.y), bearing)
   const spin = new Float64Array(RINGS)
   /** Makkah's rings as they lie before they have turned: each turns whole, so its strokes are laid again only when they change. */
-  const rings = Array.from({ length: RINGS }, (_, i) => ({ seats: from.filter((a) => a.i === i), vo: -1, pray: -1, path: new Path2D() }))
+  const rings = Array.from({ length: RINGS }, (_, i) => ({ seats: from.filter((a) => a.i === i), pray: -1, path: new Path2D() }))
 
   /** The logo's own outline in as many strokes as the scene has; each knows how far down the logo it lies (`u`). */
   type Traced = { x: number; y: number; a: number; u: number }
@@ -509,17 +509,20 @@ export function above(cv: HTMLCanvasElement) {
       cv.width = w
       cv.height = h
     }
-    const frame = (size = px) => g.setTransform(size, 0, 0, size, midX * s.dpr, midY * s.dpr)
+    const frame = () => g.setTransform(px, 0, 0, px, midX * s.dpr, midY * s.dpr)
     /** In Madinah a part that stands still is drawn once, and again only when the light or the lean has changed; with `alpha`, on the way there too. */
-    const keep = (n: number, draw: () => void, alpha?: number) => {
+    const keep = (n: number, area: number[], draw: () => void, alpha?: number) => {
       if (p < 1 && alpha === undefined) return draw()
       const it = kept[n]
+      const [x, y] = [max(0, floor(midX * s.dpr + area[0] * there)), max(0, floor(midY * s.dpr + area[1] * there))]
+      const [W, H] = [min(w, ceil(midX * s.dpr + area[2] * there)) - x, min(h, ceil(midY * s.dpr + area[3] * there)) - y]
+      if (W <= 0 || H <= 0) return
       if (it.key !== stood) {
         it.key = stood
-        it.c.width = w
-        it.c.height = h
+        it.c.width = W
+        it.c.height = H
         g = brush(it.c)
-        frame(there)
+        g.setTransform(there, 0, 0, there, midX * s.dpr - x, midY * s.dpr - y)
         draw()
         g = main
       }
@@ -527,7 +530,7 @@ export function above(cv: HTMLCanvasElement) {
       const r = px / there
       g.setTransform(r, 0, 0, r, midX * s.dpr * (1 - r), midY * s.dpr * (1 - r))
       g.globalAlpha = alpha ?? 1
-      g.drawImage(it.c, 0, 0)
+      g.drawImage(it.c, x, y)
       g.restore()
     }
     /** In Makkah only the rows move: what lies under and over them is drawn once, on whole pixels, and again when `key` changes. `area` is left, top, right and bottom. */
@@ -677,7 +680,7 @@ export function above(cv: HTMLCanvasElement) {
     const wide = EAST - WEST
     const alabaster = blend(c.white, SNOW, light ? 0.6 : 0.15)
     if (slab > 0)
-      keep(0, () => {
+      keep(0, [-1e4, -1e4, 1e4, 1e4], () => {
         const plain = blend(c.ground, c.pave, 0.13)
         const l = g.createLinearGradient(0, SOUTH + 110, 0, SOUTH + 230)
         l.addColorStop(0, css(plain))
@@ -856,7 +859,7 @@ export function above(cv: HTMLCanvasElement) {
         g.drawImage(small[b.big ? 0 : 1], b.x - 2 * r, b.y - 2.4 * r, 4 * r, 4 * r)
       })
       // The two great domes stand on drums with windows in them.
-      keep(1, () => {
+      keep(1, [-135, -70, 70, 70], () => {
         const drum = (x: number, y: number, R: number, high: number) => {
           for (let i = 0; i < 16; i++) {
             const a = ((i + 0.5) * TAU) / 16
@@ -991,15 +994,19 @@ export function above(cv: HTMLCanvasElement) {
     if (makkah)
       rings.forEach((r, i) => {
         const vo = voice[i]
-        if (r.vo !== vo || r.pray !== pray) {
-          Object.assign(r, { vo, pray, path: new Path2D() })
+        const lay = (path: Path2D, back: number) => {
           const l = (5.2 + 2.2 * pray + 2.4 * vo) / 2
           for (const a of r.seats) {
-            const [x, y, dx, dy] = [cos(a.a) * (a.r + 4.5 * vo), sin(a.a) * (a.r + 4.5 * vo), -sin(a.a) * l, cos(a.a) * l]
-            r.path.moveTo(x - dx, y - dy)
-            r.path.lineTo(x + dx, y + dy)
+            const [c, n] = [cos(a.a - back), sin(a.a - back)]
+            const far = a.r + 4.5 * vo
+            path.moveTo(c * far + n * l, n * far - c * l)
+            path.lineTo(c * far - n * l, n * far + c * l)
           }
+          return path
         }
+        // A ring that answers the voice is another at every frame: laid straight where it is.
+        if (vo) return void (rows[i] = lay(new Path2D(), spin[i]))
+        if (r.pray !== pray) Object.assign(r, { pray, path: lay(new Path2D(), 0) })
         // The strokes are turned, not the canvas: their edges come out the same as ever.
         const [cs, sn] = [cos(spin[i]), sin(spin[i])]
         const turned = new Path2D()
@@ -1027,7 +1034,7 @@ export function above(cv: HTMLCanvasElement) {
     // ——— What stands tall in the plaza: its gold lamps, then the two southern minarets, the western one with a green spire ———
 
     if (p > 0.7)
-      keep(2, () => {
+      keep(2, [-255, 0, 145, 185], () => {
         const o = over((p - 0.7) / 0.24)
         for (const [x, y] of LAMPS) {
           const [a, b] = [x + E[0] * 2.6 * o, y + E[1] * 2.6 * o]
@@ -1220,7 +1227,7 @@ export function above(cv: HTMLCanvasElement) {
         g.beginPath()
         g.roundRect(-hw * o + x + q, -hh * o + y + q, 2 * (hw * o - q), 2 * (hh * o - q), max(0, min(mix(2, RD, m), hw - q)))
       }
-      keep(3, () => {
+      keep(3, [-95, -95, 95, 95], () => {
         // Kept as a picture this is Madinah's, where the turn above is nothing.
         if (m > 0 && shaded) {
           g.globalAlpha = m

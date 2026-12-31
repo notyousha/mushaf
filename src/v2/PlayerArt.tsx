@@ -4,6 +4,7 @@ import { haptic } from '../native/shell'
 import type { City } from './haramain'
 import { voice } from './listen'
 import { between, coreOf, drawRose, drawRows, petalAt, roseOf, type Rose } from './rose'
+import { sharpness } from './sharp'
 import { calm, clamp, frames, mix, spring } from './spring'
 import { useTheme } from './theme'
 import { tiltNow, useTilting } from './tilt'
@@ -46,8 +47,8 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, on
     const talk = voice()
     const place = spring(live.current.city === 'md' ? 1 : 0, 1.6)
     let mosque: ReturnType<typeof above> | null = null
-    let dpr = Math.min(devicePixelRatio || 1, 2)
-    let [slow, time, waited, turn] = [0.016, 0, 0, 0]
+    const fine = sharpness()
+    let [time, waited, turn] = [0, 0, 0]
     /** The middle of the picture and the size of a 252 px drawing, as measured, and as drawn on the way there. */
     let want = { x: 0, y: 0, z: 1 }
     let eye: typeof want | null = null
@@ -77,8 +78,9 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, on
       const tone = lightAt(sky.sun.el, light)
       if (city) {
         mosque ??= above(canvas)
-        mosque({ w, h, dpr, p: clamp(place.x, 0, 1), t: time, light, sun: sky.sun, pray: talk.live(), live: talk.live(), open: player.playing, touch: { x: 0, y: 0, on: 0 }, tilt: still ? [0, 0] : tiltNow(), still, hear: talk.hear, mid: { x: eye.x, y: eye.y, k: clamp(eye.z, 0.6, 1.6) } })
+        mosque({ w, h, dpr: fine.at, p: clamp(place.x, 0, 1), t: time, light, sun: sky.sun, pray: talk.live(), live: talk.live(), open: player.playing, touch: { x: 0, y: 0, on: 0 }, tilt: still ? [0, 0] : tiltNow(), still, hear: talk.hear, mid: { x: eye.x, y: eye.y, k: clamp(eye.z, 0.6, 1.6) } })
       } else {
+        const dpr = fine.at
         const [W, H] = [Math.round(w * dpr), Math.round(h * dpr)]
         if (canvas.width !== W || canvas.height !== H) {
           canvas.width = W
@@ -120,14 +122,10 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, on
       turn += dt * loud * 0.5
       const r = roses.current
       if (r && r.p < 1) r.p = Math.min(1, r.p + dt / 1.15)
-      slow = slow * 0.95 + dt * 0.05
-      if (slow > 0.026 && dpr > 1) {
-        dpr = Math.max(1, dpr - 0.25)
-        slow = 0.016
-      }
+      fine.step(dt)
       waited += dt
       const moving = loud > 0.01 || !place.rests() || (r && r.p < 1) || !!art.style.translate || (eye && Math.abs(eye.x - want.x) + Math.abs(eye.z - want.z * (live.current.bare ? 1.12 : 1)) * 100 > 0.3)
-      if (moving || waited > Math.max(0.03, slow * 2.5)) {
+      if (moving || waited > Math.max(0.03, fine.slow * 2.5)) {
         draw(waited)
         waited = 0
       }
