@@ -105,7 +105,8 @@
 
 /* Full screen: the picture and the words, nothing else. */
 .pl :is(.pl-top, .pl-body, .pl-bar) {
-  transition: opacity 0.25s, visibility 0s;
+  /* Coming back, they wait until the words have gone up out of their place. */
+  transition: opacity 0.2s 0.24s, visibility 0s;
 }
 .pl.bare :is(.pl-top, .pl-body, .pl-bar) {
   opacity: 0;

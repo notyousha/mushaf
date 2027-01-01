@@ -155,6 +155,20 @@ const run = [
       await wait(900)
       await shot('bare')
       say(await page.evaluate(() => { const e = document.querySelector('.pl-ayah'); return e.scrollHeight <= e.clientHeight + 1 }), name, 'the whole ayah shows with the controls away')
+      // Back again: at every frame the words are clear of whatever can be seen of the controls.
+      const met = page.evaluate(() => new Promise((done) => {
+        const t = performance.now(), hits = []
+        const look = () => {
+          const body = document.querySelector('.pl-body'), top = body.getBoundingClientRect().top, seen = Number(getComputedStyle(body).opacity)
+          const low = Math.max(...[...document.querySelectorAll('.pl-ayah .cur .pl-ayah-text, .pl-said')].map((e) => e.getBoundingClientRect().bottom))
+          if (seen > 0.15 && low > top + 6) hits.push(`${Math.round(performance.now() - t)}ms ${Math.round(low - top)}px at ${seen.toFixed(2)}`)
+          performance.now() - t < 1400 ? requestAnimationFrame(look) : done(hits)
+        }
+        document.querySelector('.pl-face').click()
+        look()
+      }))
+      const hits = await met
+      say(!hits.length, name, 'the words are clear of the controls as they come back', hits.slice(0, 4).join(', '))
       await ctx.close()
     }
   },
