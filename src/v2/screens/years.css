@@ -57,7 +57,7 @@
 /* By the edge itself: its figures run left to right, so "start" is the left for it in Arabic too, and the years stood ragged. */
 [dir='rtl'] .ya-y {
   inset-inline-start: auto;
-  right: -4px;
+  right: 6px;
   transform-origin: 100% 0;
 }
 .ya-lit {

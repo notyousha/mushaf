@@ -161,6 +161,8 @@ it('sends an icon mirrored on itself once, not turned back again', () => {
 })
 
 it("tells the bar's last place when a fold settles after the page has gone quiet", async () => {
+  // The test before may have left a real timer waiting, which no false clock would ever ring.
+  await new Promise((r) => setTimeout(r, 800))
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
   document.body.innerHTML = '<div class="h-actions"><button>Search</button></div>'
   const bar = document.querySelector<HTMLElement>('.h-actions')!

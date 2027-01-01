@@ -1234,7 +1234,6 @@ button.sh-link:disabled {
 }
 /* Long names ("Abdurrahman As-Sudais") ran off a 375 px iPhone SE: scale with the screen, and break only as a last resort. */
 .fd-hero .sh-h1 {
-  font-size: clamp(19px, 6.4vw, 30px);
   margin: 0;
   overflow-wrap: anywhere;
 }
