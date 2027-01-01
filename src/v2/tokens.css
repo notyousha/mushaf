@@ -51,14 +51,20 @@
  */
 .v2 {
   /* Night (default) */
-  --bg: #0a0c10;
-  --bg-raised: #13161c;
-  --ink: #f3eee6;
-  --ink-2: #bdb6ab;
-  --ink-3: #8e887f;
-  --ink-sub: #a39e96;
+  --bg: #000;
+  --bg-raised: #1c1c1e;
+  --ink: #f5f5f7;
+  --ink-2: #c7c7cc;
+  --ink-3: #98989f;
+  --ink-sub: #a1a1a8;
   --rule: rgba(255, 255, 255, 0.09);
   --accent: #d8c59e;
+  /* The light at the top of a screen, and the glass its groups stand on (look.css). */
+  --wash-a: #21419a;
+  --wash-b: #564a80;
+  --pane: rgba(255, 255, 255, 0.085);
+  --rim: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  --lift: 0 0 0 transparent;
   --on-accent: #17140e;
 
   /* Paper, for the Mushaf page in any theme */
@@ -77,7 +83,7 @@
   --unsure: #9a938a;
 
   /* Type. UI Latin is the system face (SF on Apple, Roboto on Android): no download, no licence. */
-  --font-ui: 'Figtree', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Figtree', system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Newsreader', Georgia, serif;
   /* Arabic names and headings only; Quran text is --font-quran. */
   --font-ar: 'Cairo', 'Amiri', 'Traditional Arabic', sans-serif;
@@ -131,20 +137,25 @@
 
 /* Light, "Mushaf paper": warm off-white, ink text, the same gold and green deepened to read on paper. */
 html[data-v2-theme='light'] .v2 {
-  --bg: #f4eee2;
-  --bg-raised: #fffaf1;
-  --ink: #1e1912;
-  --ink-2: #4a4136;
-  --ink-3: #6a5f51;
-  --ink-sub: #5c5246;
-  --rule: rgba(40, 30, 18, 0.13);
+  --bg: #f2f2f3;
+  --bg-raised: #fff;
+  --ink: #111114;
+  --ink-2: #3c3c41;
+  --ink-3: #66666b;
+  --ink-sub: #5a5a60;
+  --rule: rgba(0, 0, 0, 0.1);
   --accent: #7a5a22;
-  --on-accent: #fffaf1;
-  --on-ink: #fffaf1;
-  --fg-rgb: 40, 30, 18;
-  --e-1: 0 1px 2px rgba(60, 44, 20, 0.12);
-  --e-2: 0 8px 24px rgba(60, 44, 20, 0.12);
-  --e-3: 0 18px 40px rgba(60, 44, 20, 0.16);
+  --wash-a: #a9c4ff;
+  --wash-b: #d9c8f7;
+  --pane: rgba(255, 255, 255, 0.72);
+  --rim: inset 0 1px 0 #fff, inset 0 0 0 0.5px rgba(255, 255, 255, 0.9);
+  --lift: 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 12px 32px -14px rgba(30, 40, 80, 0.16);
+  --on-accent: #fff;
+  --on-ink: #fff;
+  --fg-rgb: 0, 0, 0;
+  --e-1: 0 1px 2px rgba(0, 0, 0, 0.12);
+  --e-2: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --e-3: 0 18px 40px rgba(0, 0, 0, 0.16);
   color-scheme: only light;
 }
 html[data-v2-theme='light'] :where(.v2) ::selection {

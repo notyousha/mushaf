@@ -1,9 +1,11 @@
 import { t } from '../words'
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { PLACES, ceOf, type Place } from '../../catalog/mosques'
 import { surahMeta } from '../../catalog/load'
 import type { Reciter, SurahView } from '../../catalog/types'
 import { goBack } from '../nav'
+import { Glass } from '../glass'
+import { calm } from '../spring'
 
 export type Now = { reciter: Reciter; view: SurahView }
 
@@ -116,12 +118,40 @@ export const Beta = () => (
   </span>
 )
 /** The way back at the top of a screen: to the screen before, or to `to` when this one was opened first. */
-export const Back = ({ to = '#/2' }: { to?: string }) => (
-  <a className="tm-back press" href={to} onClick={goBack}>
-    <Chevron />
-    Back
-  </a>
-)
+export function Back({ to = '#/2' }: { to?: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const title = useRef<HTMLButtonElement>(null)
+  // The screen's own title goes up under the glass and stands beside it, small; a tap on it goes back to the top.
+  useEffect(() => {
+    const b = box.current!
+    let h: HTMLElement | null = null
+    let on = false
+    const see = () => {
+      if (!h?.isConnected) h = b.closest('.sh-main')?.querySelector('h1') ?? null
+      const now = scrollY > 8 && !!h && h.getBoundingClientRect().bottom < b.getBoundingClientRect().height + 12
+      if (now === on) return
+      on = now
+      if (now) title.current!.textContent = h!.firstChild?.textContent?.trim() ?? ''
+      title.current!.tabIndex = now ? 0 : -1
+      b.toggleAttribute('data-on', now)
+    }
+    addEventListener('scroll', see, { passive: true })
+    see()
+    return () => removeEventListener('scroll', see)
+  }, [])
+  return (
+    <div className="bk" ref={box}>
+      <div className="bk-bar">
+        <Glass className="g-round bk-go" radius={22}>
+          <a href={to} onClick={goBack} aria-label={t('Back')}>
+            <Chevron />
+          </a>
+        </Glass>
+        <button ref={title} className="bk-title" tabIndex={-1} onClick={() => scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' })} />
+      </div>
+    </div>
+  )
+}
 export const PlayIcon = ({ size = 22 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.6A1 1 0 0 0 8 5.5z" />

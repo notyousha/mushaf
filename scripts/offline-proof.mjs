@@ -133,9 +133,9 @@ if (QUARTER === 1) {
   page = ctx.pages()[0] ?? (await ctx.newPage())
   try {
     await page.goto(origin + '#/2/challenge')
-    await page.locator('.ex-opts [role="radio"]').first().click()
+    await page.locator('.ex-from [role="radio"]').first().click()
     await page.locator('.ex-select').selectOption('112')
-    for (const g of ['ex-count', 'ex-follow']) await page.locator(`[aria-labelledby="${g}"] [role="radio"]`).first().click()
+    for (const i of [0, 1]) await page.locator('.ex-set [role="group"]').nth(i).locator('button').first().click()
     await page.locator('.rd-main').click()
     await until(page, () => document.querySelector('.listen-pill') && !document.querySelector('.listen-pill.busy') && !/ready…/.test(document.querySelector('.rd-foot')?.textContent ?? '…'), 60000, 'the exam listens')
     await page.locator('.listen-pill').click()

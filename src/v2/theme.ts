@@ -41,7 +41,7 @@ const paint = () => {
 function tint() {
   if (!has) return
   document.documentElement.style.background = paper ?? ''
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', veiled ? (shown === 'dark' ? '#000000' : '#f2f2f3') : paper ?? (shown === 'dark' ? '#0a0c10' : '#f4eee2'))
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', veiled ? (shown === 'dark' ? '#000000' : '#f2f2f3') : paper ?? (shown === 'dark' ? '#000000' : '#f2f2f3'))
 }
 /** The opening's ground runs up behind the phone's clock while it shows. */
 export function veilEdge(on: boolean) {

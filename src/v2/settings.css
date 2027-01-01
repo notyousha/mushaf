@@ -202,7 +202,7 @@
     columns: 2;
     column-gap: 40px;
   }
-  .st-page > :is(h1, .tm-back) {
+  .st-page > :is(h1, .bk) {
     column-span: all;
   }
   /* WebKit draws a moving group in the wrong column, or not at all. */

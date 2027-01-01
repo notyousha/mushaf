@@ -1,6 +1,9 @@
 import { lsPut } from '../../storage/ns'
 import { SizeRange } from '../GlassRange'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { loadLayout } from '../../mushaf/data'
+import { useTheme } from '../theme'
+import { Verses, versesOf, type VerseAyah } from '../Verses'
 import { haptic, hapticsOn, isNativeShell, setHaptics } from '../../native/shell'
 import type { Reciter } from '../../catalog/types'
 import { offered } from '../../mushaf/translations'
@@ -12,7 +15,7 @@ import { useGlass } from '../glass'
 import { dropAllVoice, keepsVoice, setKeepsVoice } from '../myVoice'
 import { setDailyGoal, usePractice } from '../practice'
 import { SCRIPTS, setScript, useScript } from '../qf'
-import { MEANING_SIZES, PAPERS, PAPER_KEY, VERSE_SIZES, setReader, useReader } from '../readerPrefs'
+import { MEANING_SIZES, PAPERS, PAPER_KEY, VERSE_SIZES, inkOn, paperNow, setReader, useReader } from '../readerPrefs'
 import { Switch as Knob } from '../Switch'
 import { setSounds, soundsOn, wrongSound } from '../sounds'
 import { setThemePref, useThemePref } from '../theme'
@@ -23,6 +26,7 @@ import { useCity } from './Haramain'
 import { inAndroidApp, reminderAt, setReminder } from '../../native/android'
 import { Back } from './common'
 import { Downloads, Group, OfflineReading, Seg } from './settingsParts'
+import '../reader.css'
 import '../settings.css'
 
 const BY_SA_3 = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'] as const
@@ -56,6 +60,32 @@ function Switch({ label, on, onChange }: { label: string; on: boolean; onChange:
 /** Each opens from a row of the first page, which says what is chosen there now. */
 const SECTIONS = { look: 'Appearance', reading: 'Reading', practice: 'Practice', sound: 'Sounds and vibration', offline: 'Downloads' } as const
 type Section = keyof typeof SECTIONS
+const ICONS: Record<Section, string> = {
+  look: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 4v16M12 8h3.6M12 12h4M12 16h3.6',
+  reading: 'M12 7c-2-1.5-4.600-2-8-2v13c3.400 0 6 .5 8 2 2-1.500 4.600-2 8-2V5c-3.400 0-6 .5-8 2zM12 7v13',
+  practice: 'M12 4a3 3 0 0 0-3 3v4a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v3',
+  sound: 'M5 10v4h3l4 3.500V6.500L8 10zM15.500 9.500a3.500 3.500 0 0 1 0 5M18 7a7 7 0 0 1 0 10',
+  offline: 'M12 4v10m-4-3.800 4 4 4-4M5 19h14',
+}
+
+/** Two ayahs of al-Ikhlas as the Mushaf would show them now: paper, ink, script, cursor and size change here as they are chosen. */
+function Sample({ paperId }: { paperId: string }) {
+  const [ayahs, setAyahs] = useState<VerseAyah[]>([])
+  const paper = paperNow(useTheme() === 'dark')
+  const { ink, verseSize } = useReader()
+  useEffect(() => {
+    let live = true
+    void loadLayout().then((l) => live && setAyahs(versesOf(l.pages[603]).filter((x) => x.s === 112 && x.a <= 2)), () => {})
+    return () => {
+      live = false
+    }
+  }, [])
+  return (
+    <div className="st-sample sq" data-paper={paperId} aria-hidden="true" style={{ background: paper.bg, ['--paper' as string]: paper.bg, ['--paper-ink' as string]: inkOn(paper, ink) }}>
+      <Verses ayahs={ayahs} size={verseSize} current="112:1:4" />
+    </div>
+  )
+}
 const VIEWS = { page: 'Printed page', verses: 'Large ayahs', translation: 'Translation', words: 'Words' } as const
 
 export function SettingsPage({ byId, at: asked }: { byId: Map<string, Reciter>; at?: string }) {
@@ -89,6 +119,7 @@ export function SettingsPage({ byId, at: asked }: { byId: Map<string, Reciter>; 
     <div className="sh-pad st-page">
       <Back to={at ? '#/2/settings' : '#/2/me'} />
       <h1>{t(at ? SECTIONS[at] : 'Settings')}</h1>
+      {(at === 'look' || at === 'reading') && <Sample paperId={paper} />}
 
       {!at && (<>
       <Group title={t('Language')}>
@@ -124,7 +155,12 @@ export function SettingsPage({ byId, at: asked }: { byId: Map<string, Reciter>; 
       <Group>
         {(Object.keys(SECTIONS) as Section[]).map((k) => (
           <a key={k} className="st-row st-line st-go press" href={`#/2/settings/${k}`}>
-            <span className="st-label">{t(SECTIONS[k])}</span>
+            <span className="st-label st-with">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={ICONS[k]} />
+              </svg>
+              {t(SECTIONS[k])}
+            </span>
             <span className="st-now">
               {chosen[k]} <span aria-hidden="true">›</span>
             </span>

@@ -25,13 +25,13 @@
 }
 
 .hr {
-  --ground: #0a0c10;
+  --ground: #000;
   --raise: #15181f;
   --raise-2: #1f232c;
-  --ink: #f3eee6;
-  --ink-2: #bdb6ab;
+  --ink: #f5f5f7;
+  --ink-2: #c7c7cc;
   --ink-3: #9a948a;
-  --on-ink: #0a0c10;
+  --on-ink: #000;
   --line: #f3eee61c;
   --line-2: #f3eee638;
   --live: #ff6b5e;
@@ -109,20 +109,20 @@
 
 /* Light ("Mushaf paper"): parchment ground, ink type, the city colours deepened so they read as text. */
 html[data-v2-theme='light'] .hr {
-  --ground: #f4eee2;
-  --raise: #fffaf1;
+  --ground: #f2f2f3;
+  --raise: #fff;
   --raise-2: #ece3d1;
   --ink: #1b1810;
   --ink-2: #4a4538;
   --ink-3: #686253;
-  --on-ink: #f4eee2;
+  --on-ink: #f2f2f3;
   --line: #2a22141f;
   --line-2: #2a22143d;
   --live: #c23b2e;
   --tint: #85610f;
   --glow: #d9a43a;
   --wash: #efe2bf;
-  --on-tint: #fffaf1;
+  --on-tint: #fff;
 }
 /* By day the sky behind the scene dawns: a pale gold (or green) light low on the city's side. */
 html[data-v2-theme='light'] .hr-glow {
@@ -1153,13 +1153,13 @@ a.hs-go,
   background: linear-gradient(color-mix(in oklab, var(--glow) 16%, var(--ground)), color-mix(in oklab, var(--glow) 36%, var(--ground)) 62%, transparent);
 }
 .hs-sky[data-sky='dawn'] {
-  background: linear-gradient(#16233a, color-mix(in oklab, var(--glow) 46%, #0a0c10) 62%, transparent);
+  background: linear-gradient(#16233a, color-mix(in oklab, var(--glow) 46%, #000) 62%, transparent);
 }
 .hs-sky[data-sky='day'] {
-  background: linear-gradient(#143444, color-mix(in oklab, var(--glow) 38%, #0a0c10) 60%, transparent);
+  background: linear-gradient(#143444, color-mix(in oklab, var(--glow) 38%, #000) 60%, transparent);
 }
 .hs-sky[data-sky='dusk'] {
-  background: linear-gradient(#1b1f40, color-mix(in oklab, var(--glow) 46%, #0a0c10) 62%, transparent);
+  background: linear-gradient(#1b1f40, color-mix(in oklab, var(--glow) 46%, #000) 62%, transparent);
 }
 html[data-v2-theme='light'] .hs-sky[data-sky='dawn'] {
   background: linear-gradient(#e6e3e4, color-mix(in oklab, var(--glow) 40%, var(--ground)) 62%, transparent);
@@ -1818,10 +1818,10 @@ html[dir='rtl'] .hs-latest img {
    wide window shows no bars beside the column: the window itself takes the ground's colour, .hr is
    see-through and clips only top and bottom, and the glow spans the full width. */
 html:has(.v2 .hr) {
-  background: #0a0c10;
+  background: #000;
 }
 html[data-v2-theme='light']:has(.v2 .hr) {
-  background: #f4eee2;
+  background: #f2f2f3;
 }
 html[data-v2-theme='light']:has(.v2 .hr[data-city='md']) {
   background: #eef0e4;

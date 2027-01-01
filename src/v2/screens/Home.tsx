@@ -39,12 +39,12 @@ const COLOURS = ['#2f4f78', '#4b4d52', '#5b1225', '#6a4818', '#74402f', '#1f5c68
 const OFTEN = [67, 18, 36, 56, 32, 55]
 
 /* Made as Home opens, not with the module: the words come in the language of the menus. */
-const surahs = (): Slide[] => OFTEN.map((n, i) => {
+export const surahs = (of = OFTEN): Slide[] => of.map((n, i) => {
   const m = meta(n)
   return {
     key: n,
     tick: n,
-    colour: COLOURS[i],
+    colour: COLOURS[i % COLOURS.length],
     name: m.nameEn,
     href: `#/2/mushaf/${surahPage(n)}`,
     body: (
@@ -60,7 +60,7 @@ const surahs = (): Slide[] => OFTEN.map((n, i) => {
     ),
   }
 })
-const juz = (): Slide[] => Array.from({ length: 30 }, (_, i) => {
+export const juz = (): Slide[] => Array.from({ length: 30 }, (_, i) => {
   const page = pagesOfJuz(i + 1)[0]
   const name = meta(surahOfPage(page)).nameEn
   return {

@@ -1,0 +1,223 @@
+/* One look for every screen: light at the top, one large title, groups on panes of glass, a round glass way back. */
+
+/* The light. Part of the ground, so it goes up with the page and costs nothing to scroll. Home and the two mosques have their own. */
+.shell.docked:not(:has(.nh, .hr)),
+.v2 .ex:has(.ex-body) {
+  background:
+    radial-gradient(90% 300px at 88% 0, color-mix(in srgb, var(--wash-b) 62%, transparent), transparent) no-repeat,
+    radial-gradient(150% 480px at 18% 0, color-mix(in srgb, var(--wash-a) 88%, transparent), color-mix(in srgb, var(--wash-a) 52%, transparent) 34%, color-mix(in srgb, var(--wash-a) 18%, transparent) 68%, transparent) no-repeat,
+    var(--bg);
+}
+
+/* The way back: it keeps its place as the page goes by. */
+.bk {
+  height: 44px;
+  margin-bottom: 14px;
+  animation: none !important;
+}
+.bk-bar {
+  position: fixed;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) 20px 0;
+  pointer-events: none;
+}
+.bk-bar > * {
+  pointer-events: auto;
+}
+.bk-bar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -50vw -34px;
+  background: linear-gradient(var(--bg) 46%, color-mix(in srgb, var(--bg) 72%, transparent) 70%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
+}
+.bk[data-on] .bk-bar::before {
+  opacity: 1;
+}
+.bk-go > a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  color: var(--ink);
+}
+.bk-title {
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 17px/44px var(--font-ui);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 200ms ease-out, transform 320ms var(--spring-move, ease-out), visibility 0s 200ms;
+}
+.bk[data-on] .bk-title {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* One large title. */
+.v2 :is(.sh-h1, .h-h1, .me-h1, .hr-title, .st-page > h1, .tm-title h1, .ex-body > h1) {
+  margin: 0 0 6px;
+  font: 700 clamp(32px, 9.6vw, 40px)/1.06 var(--font-ui);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.v2 .sh-h2 {
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+/* Groups stand on glass: light from above on its edge, the page's own colour through it. No blur: dozens of them scroll. */
+.v2 :is(.st-list, .me-card, .rc-bio, .st-rec, .fd-one, .sl-cal, .h-khatm, .h-today, .h-practice, .ex-pane) {
+  border: 0;
+  border-radius: 26px;
+  background: var(--pane);
+  box-shadow: var(--rim), var(--lift);
+}
+@supports (corner-shape: squircle) {
+  .v2 :is(.st-list, .me-card, .rc-bio, .st-rec, .fd-one, .sl-cal, .h-khatm, .h-today, .h-practice, .ex-pane) {
+    corner-shape: squircle;
+    border-radius: 36px;
+  }
+}
+.v2 :is(.fd-search, .fd-chip:not(.on), .sh-input) {
+  border: 0;
+  background: var(--pane);
+  box-shadow: var(--rim), var(--lift);
+}
+/* Rows of a group: room for a finger, and a line that begins with the words. */
+.v2 .st-row {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 56px;
+  align-content: center;
+  padding: 13px 18px;
+}
+.v2 .st-row + .st-row {
+  border-top: 0;
+}
+.v2 .st-row + .st-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 18px 0;
+  height: 0.5px;
+  background: rgba(var(--fg-rgb), 0.16);
+}
+.v2 .st-row:has(> .st-with)::before {
+  inset-inline-start: 56px;
+}
+.v2 .st-label {
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.v2 .st-sub {
+  margin-top: 1px;
+  font-size: 14px;
+}
+.v2 .st-h {
+  margin: 28px 18px 8px;
+  font: 600 15px var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-sub);
+}
+.v2 .st-with {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.v2 .st-with svg {
+  flex: none;
+  color: var(--accent);
+}
+.v2 .st-go:active {
+  transform: none;
+  background: rgba(var(--fg-rgb), 0.07);
+}
+.v2 .st-select {
+  border: 0;
+  background-color: rgba(var(--fg-rgb), 0.07);
+}
+
+/* The page being chosen for, in sight while the rows under it go by. */
+.st-sample {
+  position: sticky;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top) + 64px);
+  display: grid;
+  align-items: center;
+  height: 168px;
+  margin: 12px 0 20px;
+  border-radius: 40px;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: 0 0 0 0.5px rgba(var(--fg-rgb), 0.1), 0 18px 40px -20px rgba(0, 0, 0, 0.4);
+  transition: background-color 320ms ease;
+  animation: none !important;
+}
+.st-sample .vs {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 22px;
+}
+.st-sample .vs-ayah {
+  padding: 0;
+  border: 0;
+}
+.st-sample .vs-ar {
+  text-align: center;
+  line-height: 1.9;
+}
+.st-sample .vs :is(.vs-num, .vs-head, .vs-menu) {
+  display: none;
+}
+
+/* The one thing to do on a screen. */
+.v2 .rd-main {
+  height: 54px;
+  border-radius: 27px;
+  font-size: 17px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 26px -12px rgba(0, 0, 0, 0.45);
+}
+/* A window out of sight needs no layer of its own. */
+.sb-it[style*='hidden'] {
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-title,
+  .bk-bar::before {
+    transition: none;
+  }
+}
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  html[data-v2-theme] .v2 {
+    --pane: var(--bg-raised);
+  }
+}

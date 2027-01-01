@@ -123,12 +123,6 @@
 .ex .rd-main:disabled {
   opacity: 0.4;
 }
-.ex-past {
-  margin: 14px 0 0;
-  text-align: center;
-  font: 400 15px var(--font-ui);
-  color: var(--ink-sub);
-}
 .ex-page {
   container-type: size;
   width: 100%;
@@ -191,12 +185,103 @@
 }
 .ex-end { text-align: center; }
 .ex-total {
-  margin: 10px 0 0;
-  font: 600 84px/1 var(--font-ui);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 216px;
+  height: 216px;
+  margin: 18px auto 10px;
+  font: 700 76px/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
 }
-.ex-total small { font-size: 0.42em; }
+.ex-total svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  fill: none;
+  stroke: rgba(var(--fg-rgb), 0.09);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.ex-total circle + circle {
+  stroke: var(--accent);
+  stroke-dasharray: var(--p) 2;
+  animation: ex-ring 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ex-ring {
+  from { stroke-dasharray: 0 2; }
+}
+.ex-total small { font-size: 0.42em; letter-spacing: 0; }
+/* Where the questions come from */
+.ex-body { --nh-ink: var(--ink); --nh-mut: var(--ink-sub); --nh-far-ink: var(--ink-3); --nh-knob: var(--bg-raised); }
+.ex-body.ex-body button:where(.ex-from > *) { border: 0; }
+.ex-from {
+  margin: 22px -20px 8px;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ex-from::-webkit-scrollbar { display: none; }
+.ex-from button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-ui);
+  cursor: pointer;
+}
+.ex-from button[aria-checked='true'] { color: var(--ink); }
+.ex-from button:disabled { opacity: 0.4; }
+.ex-whole { display: block; }
+.ex-many {
+  font: 700 72px/1.1 var(--font-ui);
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.ex-far {
+  position: relative;
+  display: block;
+  width: fit-content;
+  margin: 4px auto 0;
+  padding: 0 12px;
+  font: 500 15px/44px var(--font-ui);
+  color: var(--ink-sub);
+}
+.ex-far .ex-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  /* Under 16 px an iPhone zooms the page to it. */
+  font-size: 16px;
+}
+.ex-far:focus-within { outline: 2px solid var(--accent); border-radius: 22px; }
+.ex-set { margin-top: 14px; }
+.ex-past {
+  margin: 0;
+  list-style: none;
+}
+.ex-past li {
+  display: grid;
+  grid-template-columns: 1fr 72px 48px;
+  align-items: center;
+  gap: 14px;
+}
+.ex-past b { display: block; font: 600 16px/1.3 var(--font-ui); }
+.ex-past small { font: 400 14px/1.3 var(--font-ui); color: var(--ink-sub); }
+.ex-past i {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(var(--accent), var(--accent)) 0 / calc(var(--p) * 100%) 100% no-repeat rgba(var(--fg-rgb), 0.1);
+}
+.ex-past strong {
+  text-align: end;
+  font: 600 16px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
 .ex-list {
   margin: 20px 0 0;
   padding: 0;
@@ -227,5 +312,5 @@
 }
 .ex-end .ex-word { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) {
-  .ex-score { animation: none; }
+  .ex-score, .ex-total circle + circle { animation: none; }
 }
