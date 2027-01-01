@@ -1,5 +1,15 @@
 # Progress
 
+## 1 Jan 2027, evening: your turn, and a recording timed over a part (branch `words-player`; NOT released)
+
+The branch holds the released look (5aef1f2e) too.
+
+- **Repeating goes on outside the player** (`src/v2/again.ts`): it ended as soon as the player was left, so nobody could repeat ayahs over the Mushaf. A tick that comes late (screen off, a busy phone) is told from a reader who goes elsewhere.
+- **"Your turn after each"** in the player's sheet, under Repeat: after the reciter the same ayahs run once more in silence, the words still lit. The old app had it; the rebuild had dropped it. The player and the Mushaf's bar say whose turn it is. Checks: `tests/v2-again.test.ts`, `scripts/player.mjs`, `iphone-moves.yml -f words=true`.
+- **Al-Husary's teaching recording was wrong in 44 surahs, in the released app too:** the aligner had read only the first part of each file (Al-Kahf: 7 minutes of 57). Taken out; being aligned again. `build.py` now decodes the whole file for every voice, and `whole.py` holds each timing to its file's length: nothing else is short (Makkah 1432 and 1435 are named because the prayer goes on after the surah).
+- **`odd.py`** lists ayahs far longer or shorter than with every other voice (134 in some 230,000) and hears them: a repeat by the reciter, or times gone astray.
+- `accept.py parts` lost the `byAyah` list; new surahs now go by the ayah until they are heard.
+
 ## 1 Jan 2027, afternoon: the words again, closer (branch `words-player`, after the release; NOT on `rebuild` or `master`)
 
 The owner: "continue, find things that need work". Only timings, their loader and the tools; no screen changed, so it merges into `speed` without trouble.
