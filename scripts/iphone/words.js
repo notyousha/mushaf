@@ -80,7 +80,8 @@
   await wait(900)
   press('5×')
   await wait(700)
-  $('.pb-turn input')?.click()
+  // It is kept from one launch to the next: after a second launch it is on already, and a tap would put it off.
+  if (!$('.pb-turn input')?.checked) $('.pb-turn input')?.click()
   await wait(1500)
   press('Done') || press('Close')
   say((await until(() => au.muted, 30000)) ? 'ok' : 'FAIL', 'again: silent for the reader')
