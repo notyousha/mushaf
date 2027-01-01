@@ -119,6 +119,13 @@ export function Mistakes() {
         ) : (
           <p className="mk-none">{all.length ? t('All corrected. Your history keeps what you have worked on.') : t('Nothing to correct. Slips you make while reciting will be kept here.')}</p>
         ))}
+      {!past && !open.length && (
+        <div className="mk-do">
+          <a className="press" href="#/2/recite">
+            {t('Recite')}
+          </a>
+        </div>
+      )}
       {past &&
         (events.length ? (
           <ol className="mk-past">

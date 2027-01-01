@@ -25,14 +25,18 @@ async function roseFor(reciter: string, surah: number): Promise<Rose> {
 /** Finished drawings, to be laid down again when a list is come back to; the oldest goes first. All 114 of one reciter stay, and some. */
 const done = new Map<string, HTMLCanvasElement>()
 const KEEP = 150
-/** Those still to be drawn, in the order of the list: as many in a frame as fit in `SLICE` ms, so the slide and the scroll keep their own time. */
-const queue = new Set<() => void>()
+/** Those still to be drawn, what is on the screen first: as many in a frame as fit in `SLICE` ms, so the slide and the scroll keep their own time. */
+const queue = new Map<() => void, HTMLCanvasElement>()
 const SLICE = 6
 let going = 0
 function next() {
   going = 0
   const from = performance.now()
-  for (const job of queue) {
+  const seen = [...queue].filter(([, c]) => {
+    const r = c.getBoundingClientRect()
+    return r.bottom > 0 && r.top < innerHeight
+  })
+  for (const [job] of seen.length ? seen : queue) {
     queue.delete(job)
     job()
     if (performance.now() - from > SLICE) break
@@ -65,7 +69,7 @@ export function SurahMark({ reciter, surah, heard = 0, className = '', size: wid
     void roseFor(reciter, surah).then(
       (rose) => {
         if (!live) return
-        queue.add(
+        queue.set(
           (job = () => {
             const g = sheet(canvas)
             if (!g) return
@@ -79,6 +83,7 @@ export function SurahMark({ reciter, surah, heard = 0, className = '', size: wid
             done.set(key, copy)
             if (done.size > KEEP) done.delete(done.keys().next().value!)
           }),
+          canvas,
         )
         going ||= requestAnimationFrame(next)
       },

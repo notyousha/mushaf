@@ -403,7 +403,7 @@ const parts = {
     ok('it goes on', await till(async () => (await kept()) > n2, 40_000), `${await kept()}`)
     await tap(page.locator('section.sv button.sv-quiet').first())
     await wait(3000)
-    await go('#/2/settings', 3000)
+    await go('#/2/settings/offline', 3000)
     const wipe = () => page.locator('button.st-remove:not(.st-do)')
     await tap(wipe().first())
     await wait(1200)
@@ -1024,7 +1024,7 @@ const parts = {
     await shot('returned')
     ok('the app comes back', inFront())
     // The reminder, from its own setting.
-    await go('#/2/settings', 3000)
+    await go('#/2/settings/practice', 3000)
     const set = page.getByRole('button', { name: 'Set the reminder' })
     await set.scrollIntoViewIfNeeded().catch(() => {})
     await shot('reminder')

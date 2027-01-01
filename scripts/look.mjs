@@ -200,7 +200,7 @@ await open('haptic', 393, 852, 'light', {}, async (page, go, shot) => {
     for (let i = 1; i <= 20; i++) await page.mouse.move(b.x + b.width / 2, b.y + b.height * (0.1 + 0.035 * i)), await wait(45)
     await page.mouse.up()
   })
-  await go('#/2/settings', 1500)
+  await go('#/2/settings/sound', 1500)
   await felt('a switch', 1, () => page.locator('.rd-switch input').first().click())
   await page.getByText('Sounds and vibration').scrollIntoViewIfNeeded()
   await wait(400)
@@ -922,9 +922,10 @@ for (const [name, scheme, lang] of [['sheet-dark', 'dark', 'en'], ['sheet-light'
 // The welcome from Settings, the note on Hifz, the report, what is ready offline; on an ordinary phone and the smallest.
 for (const [name, w, h, scheme, lang] of [['fresh-dark', 393, 852, 'dark', 'en'], ['fresh-ar', 393, 852, 'light', 'ar'], ['fresh-ar-small', 320, 568, 'dark', 'ar'], ['safari-fresh', 375, 667, 'light', 'en']])
   await open(name, w, h, scheme, { [key('v2-lang')]: lang, [key('v2-hifz-beta-seen')]: '' }, async (page, go, shot) => {
-    await go('#/2/settings', 2000)
+    await go('#/2/settings/offline', 2000)
     await page.locator('.st-voice').scrollIntoViewIfNeeded()
     await shot('offline')
+    await go('#/2/settings', 1500)
     const rows = page.locator('button.st-go')
     await rows.last().click()
     await wait(900)

@@ -83,8 +83,9 @@ export async function films(page, go, dir, name, say) {
   }
   await go('#/2/library/makkah')
   await run('listen', '.fd-seg', 1)
-  await go('#/2/settings')
+  await go('#/2/settings/look')
   await run('setting', '.sh-seg2', 1)
+  await go('#/2/settings/reading')
   await hold('size', '.gr')
   await go('#/2/mushaf/6')
   await page.locator('.rd-where').click()

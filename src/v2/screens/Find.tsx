@@ -345,7 +345,7 @@ function Studio({ people, byId, player }: { people: Person[]; byId: Map<string, 
           ))}
         </select>
       </label>
-      <div className="fd-chips" role="group" aria-label="Show">
+      <div className="fd-chips fd-line" role="group" aria-label="Show">
         {FILTERS.map(([k, label]) => (
           <button key={k} className={`fd-chip press${f === k ? ' on' : ''}`} aria-pressed={f === k} onClick={() => setF(k)}>
             {label}
@@ -432,12 +432,11 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
     <div className="fd">
       <div className="tm-head">
         <Back to={`#/2/library/${place}`} />
-        <span className="h-eyebrow">{PLACE_NAME[place]}</span>
         <h1 className="sh-h1">
           Ramadan {row.ce ?? year}
         </h1>
         <p className="sh-sub">
-          {year} AH · {views.length} of 114 surahs{imams.length ? ` · ${imams.length} ${imams.length === 1 ? 'imam' : 'imams'}` : ''}
+          {PLACE_NAME[place]} · {year} AH · {views.length} of 114 surahs{imams.length ? ` · ${imams.length} ${imams.length === 1 ? 'imam' : 'imams'}` : ''}
         </p>
         <div className="fd-acts">
           {views[0] && (
@@ -662,7 +661,7 @@ function NextImams() {
         {next.map((x) => (
           <li key={x.c}>
             <a className="sh-item fd-person press" href={`#/2/imam/${x.imam}`}>
-              <Avatar person={{ id: x.imam!, name: IMAMS[x.imam!].nameAr, photo: null, frame: null }} size={64} />
+              <Avatar person={{ id: IMAMS[x.imam!].roster ?? x.imam!, name: IMAMS[x.imam!].nameAr, photo: null, frame: null }} size={64} />
               <span className="sh-surah-text">
                 <b>{IMAMS[x.imam!].title}</b>
                 <span className="sh-sub">

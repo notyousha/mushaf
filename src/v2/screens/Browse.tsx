@@ -3,7 +3,7 @@ import { replaceHash } from '../nav'
 import { useId, useState } from 'react'
 import { buildView, surahMeta } from '../../catalog/load'
 import type { Reciter } from '../../catalog/types'
-import { Back, glossOf, PLACE_NAME, placeOf, plainAr, yearOf, type Now } from './common'
+import { Back, glossOf, PauseIcon, PlayIcon, PLACE_NAME, placeOf, plainAr, yearOf, type Now } from './common'
 import { Avatar, photoVt } from './Find'
 import { aboutOf, type About } from '../bios'
 import { useSaved } from '../downloads'
@@ -143,6 +143,7 @@ function Takes({ all, current }: { all: Reciter[]; current: Reciter }) {
 export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { reciter: Reciter; siblings?: Reciter[]; now: Now | null; playing: boolean; onPlay: (s: number) => void }) {
   const views = buildView(reciter, surahMeta)
   const released = views.filter((v) => v.released)
+  const mine = now?.reciter.id === reciter.id
   // A studio reciter who also leads prayer in the Haramain gets the same photo and biography as there.
   const about = placeOf(reciter.id) ? null : aboutOf(reciter.id, reciter.name)
   const saved = useSaved(reciter.id)
@@ -159,6 +160,14 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
         {placeOf(reciter.id) && `${subtitle(reciter)} · `}{released.length} of 114 surahs
       </p>
       {reciter.riwayah && <p className="rc-riwayah">{t(readingOf(reciter) ? 'Recited in {riwayah}. While it plays, the Mushaf shows the words of this reading.' : "Recited in {riwayah}. The app's pages are Hafs from Asim, so some words differ from what you hear.", { riwayah: (/^(ar|ur)$/.test(lang) && reciter.tag) || reciter.riwayahEn || reciter.riwayah })}</p>}
+      {released.length > 0 && (
+        <div className="fd-acts">
+          <button className="fd-go press" data-warm={released[0].url ?? undefined} onClick={() => onPlay(mine ? now.view.surah : released[0].surah)}>
+            {mine && playing ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+            {t(mine && playing ? 'Pause' : 'Play')}
+          </button>
+        </div>
+      )}
       {about && <AboutReciter about={about} name={reciter.nameEn} />}
       {siblings.length > 1 && <Takes key={reciter.id} all={siblings} current={reciter} />}
       <SaveAll reciter={reciter} />
@@ -199,9 +208,13 @@ export function SurahPage({ n, reciters, now, onPlay }: { n: number; reciters: R
     const on = now?.reciter.id === r.id && now.view.surah === n
     return (
       <li key={r.id}>
-        <button className={`sh-item press${on ? ' on' : ''}`} data-warm={r.surahs.find((x) => x.surah === n)?.url ?? undefined} onClick={() => onPlay(r)}>
+        <button className={`sh-item sh-surah sh-take press${on ? ' on' : ''}`} data-warm={r.surahs.find((x) => x.surah === n)?.url ?? undefined} onClick={() => onPlay(r)}>
+          {!placeOf(r.id) && <Avatar person={{ id: r.id, name: r.name, photo: r.photo ?? null, frame: r.frames?.card ?? null }} size={44} />}
+          <span className="sh-surah-text">
           <b>{placeOf(r.id) ? `${PLACE_NAME[placeOf(r.id)!]} · ${yearOf(r.id)}` : r.nameEn}</b>
           <span className="sh-sub">{placeOf(r.id) ? 'Taraweeh' : (r.tagEn ?? r.mushafEn ?? '')}</span>
+          </span>
+          {on ? <span className="sh-eq" data-on="true" aria-hidden="true" /> : <PlayIcon size={16} />}
         </button>
       </li>
     )
@@ -210,10 +223,9 @@ export function SurahPage({ n, reciters, now, onPlay }: { n: number; reciters: R
     <>
       <div className="sh-surah-head">
         <div>
-          <span className="sh-eyebrow">SURAH {n}</span>
           <h1 className="sh-h1">{meta.nameEn}</h1>
           <p className="sh-sub">
-            {glossOf(meta)} · {meta.ayahs} ayahs
+            Surah {n} · {glossOf(meta)} · {meta.ayahs} ayahs
           </p>
         </div>
         <span className="sh-surah-ar" dir="rtl">
