@@ -208,14 +208,16 @@ html.is-native .rd {
 .rd-tools > button {
   display: grid;
   place-items: center;
-  flex: 0 0 50px;
+  /* A width, not a flex-basis: Safari measures the pill by what is in its buttons and leaves the basis out. */
+  flex: none;
+  width: 50px;
   height: 40px;
   padding: 0;
   border-radius: 20px;
   transition: background-color 220ms ease, scale var(--dur-press) var(--spring-press);
 }
 .rd-tools:has(.rd-list) > button {
-  flex-basis: 42px;
+  width: 42px;
 }
 .rd-tools svg {
   width: 24px;
@@ -1181,7 +1183,7 @@ a.rc-row {
     padding-inline: 8px;
   }
   .rd-tools:has(.rd-list) > button {
-    flex-basis: 38px;
+    width: 38px;
   }
   .rd-bar .listen-pill {
     min-width: 64px;
@@ -1192,6 +1194,6 @@ a.rc-row {
     padding: 0 2px;
   }
   .rd-tools:has(.rd-list) > button {
-    flex-basis: 30px;
+    width: 30px;
   }
 }

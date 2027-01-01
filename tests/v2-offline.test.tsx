@@ -81,7 +81,12 @@ describe('the translation view', () => {
     const root = createRoot(div)
     const onMenu = vi.fn()
     await act(async () => root.render(<TranslationView layout={layout} page={5} jump={0} size={30} meaning="en-sahih" current={null} ayahNow={null} onPage={() => {}} onMenu={onMenu} heading={(n) => `Surah ${n}`} />))
-    expect([...div.querySelectorAll<HTMLElement>('[data-page]')].map((e) => e.dataset.page)).toEqual(['4', '5', '6'])
+    const pages = () => [...div.querySelectorAll<HTMLElement>('[data-page]')].map((e) => e.dataset.page)
+    // The page asked for is there at once; those beside it follow when it has settled.
+    expect(pages()).toEqual(['5'])
+    await act(async () => new Promise((r) => setTimeout(r, 300)))
+    await act(async () => new Promise((r) => setTimeout(r, 300)))
+    expect(pages()).toEqual(['4', '5', '6'])
     expect(div.querySelector('[data-page="5"] .vs-ref')?.textContent).toBe('5:1')
     expect(div.querySelector('[data-page="5"] .tv-foot b')?.textContent).toBe('Page 5')
     await act(async () => div.querySelector<HTMLElement>('[data-page="5"] .vs-more')!.click())

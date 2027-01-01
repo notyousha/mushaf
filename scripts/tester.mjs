@@ -19,8 +19,10 @@ let bad = 0
 const say = (ok, ...x) => (ok || bad++, console.log(ok ? 'ok  ' : 'FAIL', ...x))
 const browser = await webkit.launch()
 
-async function open(name, hash, { theme = 'light', view = 'page', script = 'kfgqpc', width = 393 } = {}) {
+async function open(name, hash, { theme = 'light', view = 'page', script = 'kfgqpc', width = 393, alone = false } = {}) {
   const ctx = await browser.newContext({ storageState: settled, viewport: { width, height: 852 }, deviceScaleFactor: 3, colorScheme: theme, serviceWorkers: 'block', hasTouch: true, isMobile: true })
+  // The server adds words to khutbahs the app came without: without it, one shows its portrait.
+  if (alone) await ctx.route((u) => u.hostname !== 'localhost', (x) => x.abort())
   const page = await ctx.newPage()
   page.on('pageerror', (e) => say(false, name, String(e).slice(0, 240)))
   await page.addInitScript(([theme, view, script]) => {
@@ -122,9 +124,12 @@ const PARTS = {
           }),
       )
       say(ms[0] === 114 && ms[1] < 4000, 'all flowers drawn', ms.join(' in '), 'ms')
-      await page.evaluate(() => scrollTo(0, 3200))
-      await page.waitForTimeout(60)
+      // As a fast finger goes: 60 px a frame, photographed on the way, and the longest wait between two frames.
+      const worst = page.evaluate(() => new Promise((done) => { let [last, most, y] = [performance.now(), 0, 0]; const f = () => { const now = performance.now(); most = Math.max(most, now - last); last = now; scrollTo(0, (y += 60)); if (y < 5400) requestAnimationFrame(f); else done(Math.round(most)) }; requestAnimationFrame(f) }))
+      say((await worst) < 60, 'scrolling the surahs, longest wait', await worst, 'ms')
       await shot('scrolled')
+      await page.waitForTimeout(400)
+      await shot('scrolled-settled')
       await page.evaluate(() => scrollTo(0, 0))
       await page.waitForTimeout(300)
       await page.click('.fl-words button:last-child')
@@ -163,7 +168,7 @@ const PARTS = {
       const list = JSON.parse(readFileSync('dist/khutbah/list.json', 'utf8')).items
       for (const [name, x] of [['words', list.find((x) => x[10])], ['portrait', list.find((x) => !x[10] && !x[8] && x[5].length)]]) {
         if (!x) continue
-        const { page, shot, close } = await open(`khutbah-${theme}-${name}`, `#/2/khutbah/${x[0]}`, { theme })
+        const { page, shot, close } = await open(`khutbah-${theme}-${name}`, `#/2/khutbah/${x[0]}`, { theme, alone: name === 'portrait' })
         await page.waitForSelector('.kh-play', { timeout: 15000 })
         await page.waitForTimeout(2000)
         await shot('1')

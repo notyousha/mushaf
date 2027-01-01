@@ -76,7 +76,8 @@ it('sizes, line spacing and the meanings chosen in the card are kept and reach t
   expect(kept().gap).toBe('wide')
   const tap = (name: string) => act(async () => [...box.querySelectorAll<HTMLElement>('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent!).startsWith(name))!.click())
   await tap('Back')
-  await tap('Theme')
+  // The papers lie on the card itself, one tap each.
+  expect(box.querySelectorAll('.rc-papers button').length).toBeGreaterThan(3)
   await tap('Colours')
   await act(async () => box.querySelector<HTMLElement>('[aria-label="Recording button colour"] [aria-label="Night blue"]')!.click())
   expect(kept().silk).toBe('night')
