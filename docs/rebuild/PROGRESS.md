@@ -1,5 +1,15 @@
 # Progress
 
+## 31 Dec 2026, night: words everywhere they can be, and the full player (branch `words-player`, with `speed` in it)
+
+Owner, 31 Dec: word by word for every reciter, each page and feature looked at, above all the full-screen player; and "once all done push to play store, link and TestFlight", which is the OK for ONE release of this work once it is finished, checked and filmed.
+
+- **Player** (`AyahStage.tsx`, `Playback.tsx`, `PlayerScreen.tsx`): the word being said is lit, from the audio clock at each frame; a tap on a word plays from it. Where only ayahs are timed no word is lit. Another reading (Warsh, Qalun...) is shown in its own verified words and font; before, the player showed Hafs under it. One ayah back or on. One sheet sets the speed (0.5 to 2), the repeat (surah, this ayah, a range; 2 to 10 times or until stopped), the sleep timer and a translation under the ayah (new key `v2-player-meaning`). The phone stays lit while it is followed, unless a sleep timer is set.
+- **Words**: nine readings by Al-Husary and Al-Maasrawi taken in from `fath`. Al-Juhany's Hafs recording is aligned inside its published ayah starts (`scripts/align/inside.py`, workflow Words inside ayahs).
+- **Cannot be done yet**: eleven of Al-Maasrawi's readings have no verified text here; no word is shown for them.
+- **Found and mended**: in new Chrome a scroll gives a promise, which React took for a clean-up: the player fell at the next ayah (new code), and so would leaving "Find a date" in the daily prayers (live since before). My mistakes had lost its styles in 7f2d2ac4. Home's "Left half heard" stood half off the side in Safari (`hs-lift`). Surahs left half heard kept English names in Arabic.
+- `scripts/gallery.mjs` on Linux WebKit draws no font palettes: the dark printed page looks as if its black letters were missing there; on iPhone they are not.
+
 ## 31 Dec 2026, night: the iPhone tester's list (branch `speed`, NOT on `rebuild` or `master`)
 
 `rebuild` and the TestFlight build of 03:45 UTC stand at 798e2c5e, without any of this.
