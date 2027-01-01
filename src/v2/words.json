@@ -1248,6 +1248,18 @@
   "Aller à",
   "यहाँ जाएँ"
  ],
+ "I stopped here": [
+  "توقفت هنا",
+  "میں یہاں رکا",
+  "Je me suis arrêté ici",
+  "मैं यहाँ रुका"
+ ],
+ "Next time you start from {ref}": [
+  "تبدأ المرة القادمة من {ref}",
+  "اگلی بار {ref} سے شروع ہوگا",
+  "La prochaine fois, vous reprendrez à {ref}",
+  "अगली बार {ref} से शुरू होगा"
+ ],
  "Remove bookmark": [
   "إزالة العلامة",
   "نشان ہٹائیں",

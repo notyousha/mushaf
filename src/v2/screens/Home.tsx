@@ -27,7 +27,8 @@ import { t, useLang } from '../words'
 import { usePhotos } from './Find'
 import { useCity, usePlayRec } from './Haramain'
 import { KeptSurahs, RamadanNights } from './HomePanels'
-import { LAST_AYAH_KEY, LAST_PRACTICE_KEY, LAST_READ_KEY } from './PageScreen'
+import { LAST_PRACTICE_KEY } from './PageScreen'
+import { LAST_AYAH_KEY, LAST_READ_KEY } from '../stopped'
 import { meta, PauseIcon, plainAr, PlayIcon, type Player } from './common'
 import '../home.css'
 
@@ -101,7 +102,7 @@ export function saidOn(words: QfWord[]): Said[] {
 }
 
 /**
- * Where the reader stopped: a window on the real page, in their own paper and ink, on the ayah last followed or marked there, else the
+ * Where the reader goes on: a window on the real page, in their own paper and ink, on the ayah after the one they stopped at, else the
  * first that begins on it. Light runs through it as it comes into view. It opens into the whole page, and can be heard, each
  * word lit as it is recited where the reciter's words are timed.
  */

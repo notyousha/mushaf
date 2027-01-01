@@ -25,7 +25,7 @@ import { OwnPage } from '../OwnPage'
 import { QfPage } from '../QfPage'
 import { usePrintWhole } from '../keepPrint'
 import { PAGES, drawnQf, indoOf, indoPage, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
-import { sameMark, toggleBookmark, useBookmarks, usePointed } from '../bookmarks'
+import { sameMark, toggleBookmark, useBookmarks, usePointed, pointAt } from '../bookmarks'
 import { TEST_KEY, TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice } from '../practice'
 import { GoTo } from './GoTo'
 import { notePage } from '../recent'
@@ -34,6 +34,7 @@ import { awayFrom, passedOver, vowelSlip, voiceMarks } from '../voiceMarks'
 import { replaceHash, replaceQuietly, slid } from '../nav'
 import { usePageTurn } from '../pageTurn'
 import { useReplay } from '../replay'
+import { LAST_AYAH_KEY, LAST_READ_KEY, stoppedAt } from '../stopped'
 import { Beta, PauseIcon, PlayIcon, meta, plainAr, type Player } from './common'
 import { usePinch } from '../pinch'
 import { PAPERS, PAPER_KEY, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
@@ -56,9 +57,6 @@ const COLOURS_KEY = lsKey('v2-mistake-colours')
 /** Where the reader last recited or practised, for Home's "Continue reciting". */
 export const LAST_PRACTICE_KEY = lsKey('v2-last-practice')
 /** The last page opened to read, for Home's Continue reading. */
-export const LAST_READ_KEY = lsKey('v2-last-read')
-/** The ayah last followed or pointed at while reading ("18:57"), for the card on Home. */
-export const LAST_AYAH_KEY = lsKey('v2-last-ayah')
 /** This session's recitation, page by page: words recited and mistakes, for the counts under the page. In memory only. */
 const SESSION = new Map<string, { words: number; mistakes: number }>()
 /** Pages finished this session, so a finished page is counted (and buzzes) once. */
@@ -359,10 +357,14 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     if (ayahIdx >= 0) ayahNow = `${surah}:${ayahStarts[ayahIdx].a}`
   }
   const ayahLit = current ? null : (ayahNow ?? pointed)
-  const lastAyah = mode === 'read' ? (current ?? ayahNow ?? pointed)?.split(':').slice(0, 2).join(':') : undefined
+  // Where the next reading begins: after the ayah last heard, or on the one they were shown.
+  const heard = mode === 'read' ? (current ?? ayahNow)?.split(':').slice(0, 2).join(':') : undefined
   useEffect(() => {
-    if (lastAyah) lsPut(LAST_AYAH_KEY, lastAyah)
-  }, [lastAyah])
+    if (heard) void stoppedAt(heard).catch(() => {})
+    else if (mode === 'read' && pointed) lsPut(LAST_AYAH_KEY, pointed)
+  }, [heard, mode, pointed])
+  const modeNow = useRef(mode)
+  modeNow.current = mode
   // Repeat an ayah: back to its start each time the next one begins, so many times, then on as normal.
   // The clock is listened to only while something is repeated.
   const [repeating, setRepeating] = useState(false)
@@ -393,15 +395,17 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const openedAt = useRef(Date.now())
   // A whole ayah was read. Slips are kept until it is read rightly three times; each such reading is told, softly.
   const [mended, setMended] = useState('')
-  const noted = useRef((ref: string, words: number[], vowels: number[]) =>
+  const noted = useRef((ref: string, words: number[], vowels: number[]) => {
+    // Read aloud from the page: the next ayah is where they go on. Tested from memory, their place in the reading stays.
+    if (modeNow.current === 'recite') void stoppedAt(ref).catch(() => {})
     void pageForKey(`${ref}:1`).then((at) => {
       if (words.length || vowels.length) return recordSlip(ref, at, words, vowels)
       const n = recordRight(ref)
       if (!n) return
       setMended(n >= TIMES ? t('{ref} corrected', { ref }) : t('{ref} read correctly, {n} of {of}', { ref, n, of: TIMES }))
       if (n >= TIMES) haptic('success')
-    }),
-  )
+    })
+  })
   useEffect(() => {
     if (!mended) return
     const id = setTimeout(() => setMended(''), 5000)
@@ -1143,7 +1147,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     return {
       name: s ? meta(s).nameEn : '',
       ar: reader.arabic && s ? plainAr(meta(s).name) : undefined,
-      sub: mode !== 'read' && (listening || recited > 0) ? <>{mended || sub} <Beta /></> : sub,
+      sub: mode !== 'read' && (listening || recited > 0) ? <>{mended || sub} <Beta /></> : mended || sub,
       n: facing ? `${first}–${first + 1}` : first,
     }
   }
@@ -1409,6 +1413,21 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
                 >
                   {marked.some((b) => sameMark(b, page, `${ayah.s}:${ayah.a}`)) ? t('Remove bookmark') : t('Bookmark')}
                 </button>
+                {mode === 'read' && (
+                  <button
+                    className="press"
+                    onClick={() => {
+                      void stoppedAt(`${ayah.s}:${ayah.a}`).then((next) => {
+                        pointAt(next)
+                        setMended(t('Next time you start from {ref}', { ref: next }))
+                        haptic('success')
+                      })
+                      setAyah(null)
+                    }}
+                  >
+                    {t('I stopped here')}
+                  </button>
+                )}
                 <button
                   className="press"
                   onClick={() => {
