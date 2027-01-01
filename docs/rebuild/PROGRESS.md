@@ -1018,3 +1018,11 @@ Each has my recommendation first.
 - **Makkah** keeps the Kaaba, the Hijr and the light on the marble as pictures and lays only the rows at each frame. `scripts/above-same.mjs` compares two versions of `above.ts`, 84 cases in two engines: a third to two fifths less time a frame while the phone is steady, no less while it moves. In Chromium some 14 pixels of 800,000 are rounded differently while the rows turn.
 - **Checks on 4f3a1062:** all ten pass, two after a rerun of one part each: the player on a Mac was never started, and a Safari part of Press spent 35 of its 40 minutes installing the browser. `perf.yml`, live against it: next page 386 and 378 ms, now 245 and 259; 32 screen changes hold the page 2543 and 2568 ms, now 1245 and 1383; coming back to Home holds it 34 and 41 ms, was 22.
 - **Tools tried:** React Compiler gave nothing and added 34 KB, so it is not in the app. React Doctor 0.9.23 (must be run without `alexa.html`, which is not UTF-8: with it there it scans nothing and still says ok) gave 399 notes, two worth mending: the recordings of a surah were rebuilt at every play, and the map's Hijri formatter. Chrome DevTools for agents found no leak of note.
+
+## App Store: prepared, not submitted (1 January 2027)
+
+- `WebModel.startURL` is the live site. `src/storage/fromPreview.ts` copies a tester's bookmarks, settings, mistakes and voice clips from the preview's names once, in the iPhone app only. Downloads are fetched again. Tried in WebKit and Chromium: 12 of 12.
+- `scripts/app-store.py` fills the draft page from `docs/release/STORE_LISTING_*.md` (sections "App Store ..."): texts in English and Arabic, categories, age rating, countries (all but mainland China), content rights, review contact (repository secrets `REVIEW_*`). It never submits. Run it from a job with the `ASC_*` secrets.
+- Order: `master` first (live copying, `support.html`, corrected `privacy.html`), then the TestFlight build, then attach that build. Each needs the owner's yes, and so does submitting.
+- By hand only: the App Privacy answers and the EU trader question (Apple's API has neither). Pictures: another session, at the owner's wish.
+- Risks at review: "Beta" labels inside the app (guideline 2.2), web wrapper (4.2), saving recordings from other sites (5.2.3).

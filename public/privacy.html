@@ -133,7 +133,7 @@
         ask for the microphone when you first tap to begin, and listen only
         until you stop or leave the page. The listening is done by a model that
         runs on your own device, downloaded once from this site. Your voice is
-        never sent to us or to anybody. While you recite, the last half minute
+        never sent to us or to anybody, with the one exception below. While you recite, the last half minute
         is held in memory. A few seconds around each mistake, for up to a
         hundred words, are saved on your device so that you can hear them again.
         Settings has a switch to stop keeping them, and a button to delete them. You can refuse, and everything else in the app
@@ -153,7 +153,8 @@
         publishes it. Most of it comes straight from
         <code>archive.org</code>, which redirects to its own storage nodes,
         with names like <code>ia601504.us.archive.org</code>, and some from
-        <code>download.quranicaudio.com</code> or
+        <code>download.quranicaudio.com</code>,
+        <code>mirrors.quranicaudio.com</code> or
         <code>server8.mp3quran.net</code> (which redirects to
         <code>cdn.mp3quran.net</code>). Usamah Abu Zaid's comes from
         <code>d1.islamhouse.com</code>.
@@ -196,12 +197,11 @@
         screens ask our audio proxy for the week's imams, which it reads from
         haramain.info. The requests name only the
         day and the recording. A few recordings come from
-        <code>storage.cms.itqan.dev</code>.
-        Recordings of the daily prayers of the two mosques also come from
-        <code>mirrors.quranicaudio.com</code>. The Friday khutbahs, the list of new ones and their
-        interpreted sound come from <code>mauiza-khutbah.mushaftarteel.workers.dev</code>, a second
-        server run by the developer on Cloudflare, with the same kind of short-lived logs as the
-        audio proxy above.
+        <code>storage.cms.itqan.dev</code>. The Friday khutbahs, their list and
+        their translations come from
+        <code>mauiza-khutbah.mushaftarteel.workers.dev</code>, a second service
+        run by the developer on Cloudflare Workers in the same way. The requests
+        say nothing about you.
       </p>
       <p>
         The live channels play in YouTube's own player from

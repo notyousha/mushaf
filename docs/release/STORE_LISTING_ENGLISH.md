@@ -9,10 +9,16 @@ ships. Numbers are counted from `data/catalog.json` on 24 December 2026.
 Al Mau'iza: Quran
 ```
 
-## Subtitle (App Store, 30): 22 used
+## App Store name (30): 10 used
 
 ```
-Read, recite, memorise
+Al Mau'iza
+```
+
+## Subtitle (App Store, 30): 29 used
+
+```
+Quran: read, recite, memorise
 ```
 
 ## Short description (Play, 80): 76 used
@@ -37,6 +43,51 @@ mushaf,tajweed,hifz,tilawah,taraweeh,makkah,madinah,surah,tafsir,recitation,juz,
 
 ```
 A new app: a new Home, the printed Mushaf with Tajweed and IndoPak pages, reciting and memorising with the page following your voice (Beta), the Taraweeh archive of both mosques, and full Arabic.
+```
+
+## App Store description (4000): 1758 used
+
+```
+Read, recite and memorise the Quran, and listen to Taraweeh from the two Holy Mosques, year by year. Free, with no adverts and no account.
+
+READ
+The Madinah mushaf as it is printed, a coloured Tajweed page, and the IndoPak script. Tap a verse for its meaning and tafsir, or to hear it. Go to any surah, juz or page from one row of small pages. Nine page colours, and larger text when you want it.
+
+RECITE
+Recite aloud and the page follows you, word by word. It can point out a word left out or changed. A mistake stays marked until you have read its verse correctly three times, and a history of your mistakes is kept for you alone. The listening is done on your phone and your voice is not sent to us. A few seconds around a mistake are kept on your phone so that you can hear them; you can turn that off. Only one short try in the welcome uses Apple's speech service, and you can skip it. Mistake detection can be wrong. It does not replace a teacher.
+
+MEMORISE
+Hide the words and recite from memory. Take an exam from the surahs you choose. See which pages need reading again.
+
+THE TWO HOLY MOSQUES
+Taraweeh recordings from Makkah since 1414 AH and from Madinah since 1416 AH, by year, by imam and by surah, with the live channels of both. The Friday khutbahs too, many of them with an English and Urdu translation. Translations made by AI are marked and are not official.
+
+STUDIO RECITATIONS
+44 reciters and 73 recordings, among them Al-Husary, Al-Minshawi, Abdul Basit, As-Sudais and Al-Muaiqly, in Hafs and in other riwayat.
+
+OFFLINE
+Save a surah or a whole recording and hear it with no internet.
+
+ENGLISH AND ARABIC
+Both throughout, with a full right-to-left layout in Arabic.
+
+Recordings of prayers are credited in the app to those who publish them.
+```
+
+## App Store review notes (4000): 852 used
+
+```
+No sign-in, no purchases, nothing is locked. Free, no adverts.
+
+To try Recite: open Mushaf, tap Recite, allow the microphone and read any verse on the page aloud. The first time, a 48 MB listening model is downloaded. After that listening works without internet, on the device.
+
+The welcome offers one short try with Apple's speech service (Surah Al-Ikhlas). The screen says so first, and it can be skipped.
+
+Background audio: a recitation goes on playing with the phone locked, with controls on the lock screen.
+
+Made for the iPhone and iPad: native Liquid Glass tab bar, panels and player controls, haptics, on-device listening while reciting, and saved recitations for use offline.
+
+Recordings stream from the sites that publish them, and the app credits them. Live channels use YouTube's own embedded player; nothing can be downloaded from YouTube.
 ```
 
 ## Full description (4000): 1489 used

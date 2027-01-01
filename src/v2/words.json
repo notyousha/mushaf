@@ -3120,6 +3120,15 @@
  "My mistakes": [
   "أخطائي"
  ],
+ "Can be wrong": [
+  "قد يخطئ"
+ ],
+ "Mistake detection can be wrong.": [
+  "قد يخطئ كشف الأخطاء."
+ ],
+ "Memorise can make mistakes": [
+  "قد تخطئ ميزة الحفظ"
+ ],
  "Beta": [
   "تجريبي"
  ],

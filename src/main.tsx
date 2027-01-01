@@ -2,6 +2,8 @@ import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { keepFresh } from './pwa'
+import { isNativeShell } from './native/shell'
+import { IS_PREVIEW } from './storage/ns'
 
 keepFresh()
 
@@ -26,10 +28,22 @@ addEventListener('hashchange', () => {
   if (surface() !== start) location.reload()
 })
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <Suspense fallback={null}>{start === 'app' ? <App /> : start === 'lab' ? <Lab /> : <Shell />}</Suspense>
-    </ErrorBoundary>
-  </StrictMode>,
-)
+/** An iPhone that used the preview brings its reader's things along once, then reads the page again with them. */
+const moved =
+  isNativeShell() && !IS_PREVIEW && localStorage.getItem('mushaf:from-preview') === null
+    ? Promise.all([import('./storage/fromPreview'), import('./db')])
+        .then(async ([m, d]) => m.carry(await d.getDB()))
+        .then((came) => (came ? (location.reload(), new Promise<void>(() => {})) : undefined))
+        .catch(() => undefined)
+    : null
+
+const open = () =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <ErrorBoundary>
+        <Suspense fallback={null}>{start === 'app' ? <App /> : start === 'lab' ? <Lab /> : <Shell />}</Suspense>
+      </ErrorBoundary>
+    </StrictMode>,
+  )
+if (moved) void moved.then(open)
+else open()

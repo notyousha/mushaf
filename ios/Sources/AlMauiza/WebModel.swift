@@ -11,10 +11,8 @@ import WebKit
 /// the native bar) is driven by setting `location.hash` on the web view.
 @MainActor
 final class WebModel: NSObject, ObservableObject {
-    /// Point this at the build that serves the v2 app. The preview carries it
-    /// today; change to the production app (https://notyousha.github.io/mushaf/#/2)
-    /// once v2 ships to master.
-    static let startURL = URL(string: "https://notyousha.github.io/mushaf-preview/#/2")!
+    /// The live app. What a tester kept under the preview is copied across by the page itself (src/storage/fromPreview.ts).
+    static let startURL = URL(string: "https://notyousha.github.io/mushaf/#/2")!
 
     @Published var selection: AppTab = .home
     @Published var now: NowPlaying?
