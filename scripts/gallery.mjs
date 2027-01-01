@@ -51,6 +51,12 @@ async function one([name, hash]) {
     if (name === 'cardmore') (await page.waitForTimeout(700), await page.locator('.rc-list.icons button').last().click())
     await page.waitForTimeout(1600)
     await page.screenshot({ path: `gallery/${part}-${name}-0.png` })
+    // Every flower in sight must be drawn by now.
+    const bare = await page.evaluate(() => [...document.querySelectorAll('canvas.sh-mark')].filter((c) => {
+      const r = c.getBoundingClientRect()
+      return r.width && r.bottom > 0 && r.top < innerHeight && r.left < innerWidth && !c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data.some((v) => v)
+    }).map((c) => `${c.className} ${c.width} ${c.parentElement.textContent.slice(0, 30)}`))
+    if (bare.length) console.log('BARE', name, bare.join(' | '))
     // What lies below, a screen at a time, as it is seen.
     const more = await page.evaluate(() => Math.min(3, Math.ceil((document.documentElement.scrollHeight - innerHeight - 60) / 700)))
     for (let i = 1; i <= more; i++) {
