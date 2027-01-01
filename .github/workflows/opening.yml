@@ -1,6 +1,6 @@
 name: Opening letters
 
-# The opening letters timed by their names (scripts/align/opening.py). Nothing is committed. Jobs are named here. Second measure: every variant.
+# The opening letters timed by their names (scripts/align/opening.py). Nothing is committed. Jobs are named here.
 on:
   push:
     branches: [words-player]
@@ -13,9 +13,17 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 6 # Leaves room for the tests.
+      max-parallel: 8 # Leaves room for the tests.
       matrix:
-        job: [score 0/5, score 1/5, score 2/5, score 3/5, score 4/5]
+        job:
+          - abdulbasit-mujawwad haram-1414 haram-1423 haram-1432 haram-1440 husary-duri maasrawi-qalun nabawi-1442 shuraim
+          - abdulbasit haram-1415 haram-1424 haram-1433 haram-1441 husary-muallim maasrawi-shubah nabawi-1444 sudais
+          - abu-zaid haram-1417 haram-1425 haram-1434 haram-1442 husary-qalun maasrawi-susi nabawi-1445 turki-abdulaziz
+          - afasy haram-1418 haram-1426 haram-1435 haram-1444 husary-warsh maasrawi-warsh nabawi-1446 turki
+          - baleela haram-1419 haram-1427 haram-1436 haram-1445 husary minshawi nabawi-1447
+          - buayjan haram-1420 haram-1428 haram-1437 haram-1446 juhany muaiqly qasim
+          - budair haram-1421 haram-1429 haram-1438 haram-1447 maasrawi-bazzi nabawi-1440 raad-kurdi
+          - dosari haram-1422 haram-1431 haram-1439 hudhaify maasrawi-duri nabawi-1441 shatri
     name: ${{ matrix.job }}
     steps:
       - uses: actions/checkout@v4
