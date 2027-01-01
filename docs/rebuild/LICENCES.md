@@ -65,6 +65,7 @@ Every third-party asset the rebuilt app ships, or might ship, and its terms. Sta
 | Cairo (Arabic names and headings, `src/v2/fonts/cairo-arabic.woff2`) | SIL OFL 1.1, The Cairo Project Authors; licence text beside the file | Google Fonts, 21 Dec | 2.0 Arabic names and headings, self-hosted, Arabic subset. Never Quran text |
 | Photographs of the Kaaba and the Green Dome on Wikimedia Commons, and of the Makkah Gate on marefa.org | Looked at only | 21 Dec | Proportions and colours of the drawn scene (`src/v2/sceneGeometry.ts`). No photograph is shipped |
 | UI Arabic: Amiri, IBM Plex Sans Arabic (already in `public/fonts/`) | SIL OFL 1.1 | Existing `OFL.txt` | Arabic labels |
+| iPhone widget: Amiri Quran (`ios/Widget/AmiriQuran.ttf`, made from `public/fonts/amiri-quran-400-arabic.woff2`, letters unchanged) | SIL OFL 1.1 | Existing `OFL.txt` | The ayah and the Arabic surah name on the widget; the ayah's text is `data/quran-text.json`, byte for byte |
 | Montreal Forced Aligner + `mfa-quran-hafs` | MFA MIT; model Apache-2.0 | Model card, 9 Dec | Offline alignment spike only, never shipped |
 
 ## Not usable
