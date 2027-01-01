@@ -180,7 +180,7 @@ export function KhutbahList({ duas = false }: { duas?: boolean }) {
                     <b dir="rtl" lang="ar">
                       {k.title}
                     </b>
-                    <Line k={k} all={all} arabic={lang === 'ar'} />
+                    <Line k={k} all={all} arabic={lang === 'ar' || lang === 'ur'} />
                   </span>
                 </a>
               ))}
@@ -228,7 +228,7 @@ export function KhutbahList({ duas = false }: { duas?: boolean }) {
               <span>{chosen.e}</span> <small>{list.length}</small> <i aria-hidden="true">×</i>
             </button>
           )}
-          {list.length ? <Drum key={Object.values(pick).join()} was={was} list={list} all={all} arabic={lang === 'ar'} /> : <Failed>There is nothing of this kind here.</Failed>}
+          {list.length ? <Drum key={Object.values(pick).join()} was={was} list={list} all={all} arabic={lang === 'ar' || lang === 'ur'} /> : <Failed>There is nothing of this kind here.</Failed>}
         </>
       )}
     </div>
@@ -499,7 +499,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
   const by = (
     <div className="kh-by">
       <h1>{k.en ? <span>{k.en}</span> : <span dir="rtl" lang="ar">{k.title}</span>}</h1>
-      <Line k={k} all={all} arabic={lang === 'ar'} brief />
+      <Line k={k} all={all} arabic={lang === 'ar' || lang === 'ur'} brief />
     </div>
   )
   return (

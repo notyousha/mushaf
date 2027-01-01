@@ -54,7 +54,7 @@ const SHOTS = [
 const kind = process.argv[3]
 const raw = !!kind
 const film = kind === 'film'
-const SIZE = { raw: [440, 956, 3], film: [440, 956, 2], fold: [672, 774, 3], tablet: [1280, 800, 2], desk: [1440, 900, 2] }[kind] ?? [412, 915, 2.5]
+const SIZE = { raw: [440, 956, 3], walk: [412, 915, 2], film: [440, 956, 2], fold: [672, 774, 3], tablet: [1280, 800, 2], desk: [1440, 900, 2] }[kind] ?? [412, 915, 2.5]
 /** Home, at the one mosque or the other. */
 const place = (n) => async (p) => {
   await go(p, '#/2', 5000)
@@ -88,7 +88,13 @@ if (raw) {
     ['page-dark', 'dark', '', '', (p) => go(p, '#/2/mushaf/106', 7000)],
     ['me', 'dark', '', '', (p) => go(p, '#/2/me', 4000)],
   )
-  const wanted = film ? process.argv[4] || 'recite makkah madinah studio archive' : kind === 'raw' ? '' : 'page recite mistakes home archive makkah madinah studio words player'
+  // Every screen once, to read a language of the menus through: node scripts/store-shots.mjs ur walk
+  if (kind === 'walk') {
+    for (const [name, at] of Object.entries({ salah: 'salah', imams: 'haramain/imams', khutbah: 'khutbah', duas: 'duas', exam: 'challenge', options: 'settings', fath: 'fath', live: 'live/makkah', reciter: 'reciter/dosari', search: 'search', who: 'who', muadhins: 'haramain/muadhins', ramadan: 'ramadan/makkah/1447', surah: 'surah/67' }))
+      SHOTS.push([name, 'dark', '', '', (p) => go(p, `#/2/${at}`, 6000)])
+    SHOTS.push(['home-foot', 'dark', '', '', async (p) => { await go(p, '#/2', 8000); await p.evaluate(() => document.querySelector('.nh-practice')?.scrollIntoView({ block: 'center' })); await wait(2000) }])
+  }
+  const wanted = film ? process.argv[4] || 'recite makkah madinah studio archive' : kind === 'raw' || kind === 'walk' ? '' : 'page recite mistakes home archive makkah madinah studio words player'
   if (wanted) SHOTS.splice(0, SHOTS.length, ...SHOTS.filter(([name]) => wanted.split(' ').includes(name)))
 }
 /** The picture under its caption, drawn on the app's own page so that its fonts are there. */

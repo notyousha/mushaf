@@ -86,3 +86,22 @@ it('says why nothing was loaded in Arabic, by itself and after what was loaded e
   setLang('ar')
   for (const line of [whyNot(), `Showing what was loaded earlier. ${whyNot()}`]) expect(t(line)).not.toMatch(/[A-Za-z]/)
 })
+
+it('has Urdu for every phrase, and builds its lines the Urdu way round', () => {
+  for (const [en, said] of Object.entries(table as Record<string, string[]>)) expect(said[1], en).toBeTruthy()
+  addNames([['Al-Anbiyaa', 'الأنبياء']])
+  setLang('ur')
+  const said = (s: string) => (told('p', { children: s }) as { children: string }).children
+  expect(said('Fajr, Wed 23 Dec')).toBe('فجر، بدھ 23 دسمبر')
+  expect(said('Wednesday, 23 December 2026')).toBe('بدھ 23 دسمبر 2026')
+  expect(said('14 Rajab 1448 AH · ')).toBe('14 رجب 1448 ہجری · ')
+  expect(said('Play Al-Anbiyaa next')).toBe('اس کے بعد الأنبياء چلائیں')
+  expect(said('Play Fajr, Wed, 23 Dec, Al-Anbiyaa')).toBe('فجر، بدھ، 23 دسمبر، الأنبياء چلائیں')
+  expect(said('5 of 114 surahs')).toBe('114 میں سے 5 سورتیں')
+  expect(said('Led 5 of the 10 Ramadans on record in Makkah')).toBe('مکہ کے 10 ریکارڈ شدہ رمضانوں میں سے 5 میں امامت کی')
+  expect(said('48.2 MB in 3 surahs')).toBe('3 سورتیں، 48.2 MB')
+  expect(said('Mishary Alafasy is a Kuwaiti reciter, and an imam')).toBe('Mishary Alafasy is a Kuwaiti reciter, and an imam')
+  // Every line that Arabic builds, Urdu builds too.
+  for (const s of ['Ramadan in Makkah', 'Watch Makkah live', '7 imams', 'Juz 3, page 42', 'Night 21 of Ramadan', 'Sleep timer: 10 min', '1 h 20 min', 'See all 12', 'Repeating ayahs 2 to 5', 'Imam of Madinah', 'Start, 12 questions', '3 Ramadan 1441', 'Fajr, Wed 23 Dec: 5 prayers'])
+    expect(said(s), s).not.toMatch(/[A-Za-z]/)
+})

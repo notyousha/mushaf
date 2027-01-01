@@ -7,6 +7,7 @@ on:
     paths: ['scripts/store-shots.mjs', '.github/workflows/store-shots.yml']
   workflow_dispatch:
     inputs:
+      langs: { description: 'Which languages, as a JSON list', default: '["en", "ar"]' }
       kinds: { description: 'Which kinds, as a JSON list', default: '["", "raw", "fold", "tablet", "desk", "film recite", "film makkah", "film madinah", "film studio", "film archive"]' }
 
 jobs:
@@ -16,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [en, ar]
+        lang: ${{ fromJSON(inputs.langs || '["en", "ar"]') }}
         kind: ${{ fromJSON(inputs.kinds || '["", "raw", "fold", "tablet", "desk", "film recite", "film makkah", "film madinah", "film studio", "film archive"]') }}
     steps:
       - uses: actions/checkout@v4

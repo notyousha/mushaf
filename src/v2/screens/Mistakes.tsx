@@ -8,7 +8,7 @@ import { Back, Beta, canBeWrong, meta } from './common'
 import { Keys } from './settingsParts'
 import '../me.css'
 
-const locale = () => (document.documentElement.dataset.v2Lang === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB')
+const locale = () => ({ ar: 'ar-u-nu-latn-ca-gregory', ur: 'ur-PK-u-nu-latn-ca-gregory' })[document.documentElement.dataset.v2Lang ?? ''] ?? 'en-GB'
 const day = (at: number) => new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
 const when = (x: Slip) => new Date(x.at).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })
 

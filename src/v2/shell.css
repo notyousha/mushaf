@@ -3643,7 +3643,7 @@ html[dir='rtl'] :is(.pl-scrub, .pl-times, .pl-controls, .gr-row, .roll, .hs-secs
   direction: ltr;
 }
 /* The name once: in Arabic the line itself is what this one repeats. */
-html[data-v2-lang='ar'] :is(.sh-item-ar, .gt-ar, .hr-full-ar, .hr-grid .hr-tint, .fd-hero-ar, .sh-surah-ar) {
+html:is([data-v2-lang='ar'], [data-v2-lang='ur']) :is(.sh-item-ar, .gt-ar, .hr-full-ar, .hr-grid .hr-tint, .fd-hero-ar, .sh-surah-ar) {
   display: none;
 }
 html[dir='rtl'] .st-select {

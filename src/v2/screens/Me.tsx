@@ -46,7 +46,7 @@ function Calendar({ days }: { days: string[] }) {
           <span className="cal-days">
             {/* 1 February 2026 was a Sunday. */}
             {Array.from({ length: 7 }, (_, i) => (
-              <em key={i}>{new Date(2026, 1, 1 + i).toLocaleDateString(isArabic() ? 'ar' : 'en-GB', { weekday: 'narrow' })}</em>
+              <em key={i}>{document.documentElement.dataset.v2Lang === 'ur' ? 'اپمبججہ'[i] : new Date(2026, 1, 1 + i).toLocaleDateString(isArabic() ? 'ar' : 'en-GB', { weekday: 'narrow' })}</em>
             ))}
             {Array.from({ length: m.first.getDay() }, (_, i) => (
               <i key={`b${i}`} />

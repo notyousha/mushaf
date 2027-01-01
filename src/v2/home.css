@@ -559,7 +559,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   letter-spacing: -0.025em;
 }
 /* In the Arabic menus it would say the name twice. */
-:root[data-v2-lang='ar'] .nh-places b {
+:root:is([data-v2-lang='ar'], [data-v2-lang='ur']) .nh-places b {
   display: none;
 }
 
