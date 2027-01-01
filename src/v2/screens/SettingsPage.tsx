@@ -186,7 +186,16 @@ export function SettingsPage({ byId, at: asked }: { byId: Map<string, Reciter>; 
       {at === 'reading' && (
       <Group>
         <Seg label={t('Open the page as')} value={reader.view} options={[['page', t('Printed page')], ['verses', t('Large ayahs')], ['translation', t('Translation')]] as const} onPick={(view) => setReader({ view })} />
-        <Seg label={t('Script')} value={script} options={SCRIPTS.map((x) => [x.id, x.label] as const)} onPick={setScript} />
+        <label className="st-row st-line">
+          <span className="st-label">{t('Script')}</span>
+          <select className="st-select" value={script} onChange={(e) => setScript(e.target.value as typeof script)}>
+            {SCRIPTS.map((x) => (
+              <option key={x.id} value={x.id}>
+                {t(x.label)}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="st-row">
           <span className="st-label">{t('Size of large ayahs')}</span>
           <SizeRange label={t('Size of large ayahs')} sizes={VERSE_SIZES} value={reader.verseSize} onChange={(verseSize) => setReader({ verseSize })} />

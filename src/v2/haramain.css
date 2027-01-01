@@ -329,8 +329,12 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 20px;
-  margin-top: 26px;
+  gap: 12px;
+  margin-top: 22px;
+}
+/* Two stand side by side on a phone. */
+.hr-actions > :is(.hr-btn, .hr-btn2) {
+  padding: 0 18px;
 }
 .hr-latest {
   display: flex;
