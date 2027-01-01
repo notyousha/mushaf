@@ -234,7 +234,7 @@ def objects():
     ribbon()
     # 00 the switch, on
     g = G('00'); iphone('p-recite.jpg', 4.2, (1.6, -4.25, 3.4), (-14, 20, -13), g, SILVER)
-    s = group('switch', (-1.45, .05, 5.6), (-10, 16, 14), g)
+    s = group('switch', (-1.85, .15, 5.6), (-10, 16, 14), g)
     solid(rr(4.8, 2.36, 1.179, 40), .95, .46, glass('blue', '#e3f0ff', spread=.06), s, res=16)
     solid(rr(4.3, 1.86, .929, 40), .06, .02, glow('on', '#1c86ff', k=.92), s, z=-.62)
     ball(.93, pbr('knob', '#ffffff', .16, 0, 1), s, (1.2, 0, .12), (1, 1, .62))
@@ -260,7 +260,7 @@ def objects():
     mark(5.1, g, (0, .1, 3.0))
     # 21 the two cities
     g = G('21')
-    if tile in ('21', '11', '20', '22'): iphone('n-madinahdark.jpg', 2.95, (1.72, 1.45, 2.8), (-6, -15, -5), g, DARK); iphone('p-makkah.jpg', 2.95, (-1.72, 1.75, 4.4), (-6, 15, 5), g, TITAN)
+    if tile in ('21', '11', '20', '22'): iphone('n-madinah.jpg', 2.95, (1.72, 1.45, 2.8), (-6, -15, -5), g, SILVER); iphone('p-makkah.jpg', 2.95, (-1.72, 1.75, 4.4), (-6, 15, 5), g, TITAN)
     # 02 the words under the glass
     g = G('02'); iphone('p-taj604.jpg', 4.4, (-.9, -4.3, 3.0), (-12, 18, -9), g, SILVER)
     loupe('taj.png', 5.6, (1.25, -2.6, 5.6), (-8, 12, -7), g)
@@ -299,8 +299,8 @@ def objects_c():
         o = solid(smooth([(-.5, .78), (-.62, .7), (-.62, -.7), (-.5, -.78), (.76, -.08), (.76, .08)], 3), .3, .09, gold(), s, z=.62); o.location.x = .06
         ending('d4', '#ffe9ea')
     if p == 'a':
-        g = G('a1'); iphone('p-offline.jpg', 4.2, (1.25, -3.95, 3.0), (-11, -16, 7), g, SILVER)
-        s = shape('cloud', 1.12, glass('cloud', '#dcebff', spread=.07), g, (-2.6, -1.05, 5.4), (-8, 18, 6), 1.3, .56); shape('down', .72, pbr('arrow', '#ffffff', .2, 0, 1), s, (0, -.12, .9), (0, 0, 0), .24, .07)
+        g = G('a1'); iphone('p-offline.jpg', 4.3, (1.6, -4.05, 3.0), (-11, -16, 7), g, SILVER)
+        s = shape('cloud', .92, glass('cloud', '#dcebff', spread=.07), g, (-2.95, -.95, 5.4), (-8, 18, 6), 1.3, .56); shape('down', .72, pbr('arrow', '#ffffff', .2, 0, 1), s, (0, -.12, .9), (0, 0, 0), .24, .07)
         g = G('a2'); iphone('p-words.jpg', 4.2, (-1.2, -3.95, 3.0), (-11, 16, -7), g, SILVER)
         s = shape('bubble', 1.02, glass('bub', '#bcd7ff', spread=.06, milk=.1), g, (2.1, -1.15, 5.4), (-8, -16, 7), .8, .24); words('Blessed is', 'fig600.ttf', .60, glow('bubt', '#0b2350'), s, (0, .23, .48), track=.98)
         g = G('a3'); iphone('p-player.jpg', 4.1, (1.2, -3.8, 3.0), (-11, -16, 6), g, DARK)
@@ -318,8 +318,8 @@ def objects_c():
         me = bpy.data.meshes.new('dome'); me.from_pydata(V, [], F); me.shade_smooth(); me.materials.append(glass('domeg', '#7fe0b8', spread=.06)); o = link(bpy.data.objects.new('dome', me)); o.parent = s
         tube([(0, 1.2), (0, 2.0)], .05, gold(), s); ball(.17, gold(), s, (0, 1.5, 0)); ball(.11, gold(), s, (0, 1.78, 0))
         shape('moon', 1, gold(), s, (0, 2.24, 0), (0, 0, 0), .1, .02)
-        g = G('m2'); iphone('p-reciters.jpg', 4.2, (-1.15, -3.95, 3.0), (-11, 16, -6), g, DARK)
-        s = group('phones', (2.05, -2.0, 5.3), (-8, -26, -8), g); b = glass('band', '#c9f2df', spread=.06)
+        g = G('m2'); iphone('p-reciters.jpg', 4.2, (-1.5, -3.95, 3.0), (-11, 16, -6), g, DARK)
+        s = group('phones', (2.75, -2.3, 5.3), (-8, -26, -8), g); b = glass('band', '#c9f2df', spread=.06)
         tube([(1.62*math.cos(t), 1.75*math.sin(t)) for t in [math.radians(-6+192*i/60) for i in range(61)]], .2, b, s)
         for x in (-1, 1): solid(rr(.86, 1.9, .429, 40), 1.5, .4, b, s, res=16).location = (x*1.52, -.75, 0); solid(rr(.34, 1.35, .169, 30), 1.0, .14, gold(), s).location = (x*.98, -.75, 0)
         g = G('m3'); iphone('p-who.jpg', 4.2, (1.2, -3.95, 3.0), (-11, -16, 6), g, DARK)
@@ -329,10 +329,10 @@ def objects_c():
     if p == 'h':
         g = G('h1'); iphone('p-exam.jpg', 4.2, (1.0, -3.95, 3.0), (-11, -16, 6), g, DARK); s = group('steps', (-.45, -3.68, 5.4), (-8, 14, 6), g); s.scale = (.92,)*3
         for i in range(5): solid(rr(1.32, .82, .375, 40), .7, .3, glass('st%d' % (i == 0), '#ffc65c' if i == 0 else '#d6f3e6', spread=.06), s, res=14).location.x = (i-2)*1.52
-        g = G('h2'); iphone('p-mistakes.jpg', 4.2, (-1.1, -3.95, 3.0), (-11, 16, -6), g, SILVER); shape('tick', 1.22, glass('tick', '#8fe6bd', spread=.07), g, (2.2, -1.6, 5.4), (-8, -20, 4), .95, .4)
-        g = G('h3'); iphone('p-fath.jpg', 4.1, (1.2, -3.8, 2.8), (-11, -16, 6), g, DARK)
-        s = shape('bubble', 1.0, glass('starg', '#ffe6b0', spread=.07), g, (-2.3, -1.45, 5.4), (-8, 18, -6), .8, .24)
-        for x in (-1, 0, 1): ball(.2, gold(), s, (x*.72, .4, .42))
+        g = G('h2'); iphone('p-me.jpg', 4.2, (-1.1, -3.95, 3.0), (-11, 16, -6), g, DARK); shape('tick', 1.22, glass('tick', '#8fe6bd', spread=.07), g, (2.2, -1.6, 5.4), (-8, -20, 4), .95, .4)
+        g = G('h3'); iphone('p-fath.jpg', 4.4, (1.35, -4.1, 2.8), (-11, -16, 6), g, DARK)
+        s = shape('bubble', .74, glass('starg', '#ffe6b0', spread=.07), g, (-3.0, -1.0, 5.4), (-8, 18, -6), .8, .24)
+        for x in (-1, 0, 1): ball(.15, gold(), s, (x*.55, 0, .42))
         ending('h4', '#fff2dc')
 def objects_b():
     ribbon()
@@ -378,7 +378,8 @@ def objects_w():
     if k == 'l2': ph('l2.jpg', SILVER, 0, -1)
     if k == 'r0': macbook('w/r0.jpg', 7.7, (.12, -3.95, 2.8), (8, -9, 1.5), g, 100)
     if k == 'r1': ph('r1.jpg', DARK, 0, -1)
-    if k in NEW: ph('n-'+NEW[k][0]+'.jpg', SILVER if NEW[k][1] else DARK, 0, 1 if int(k[1]) % 2 == 0 else -1)
+    if k in NEW and k[0] + k[1] not in ('z0', 'z1', 'z2'): t = 1 if int(k[1]) % 2 == 0 else -1; iphone('n-'+NEW[k][0]+'.jpg', 4.85, (0, -4.22, 3.0), (-7, 11*t, -3.5*t), g, SILVER if NEW[k][1] else DARK)
+    elif k in NEW: ph('n-'+NEW[k][0]+'.jpg', SILVER if NEW[k][1] else DARK, 0, 1 if int(k[1]) % 2 == 0 else -1)
     if int(k[1]) == WEB[k[0]][1]:      # a little lower and smaller than the nine's, to leave the Arabic line its air
         tn = {'x': '#e8f1ff', 'z': '#dff7ec'}.get(k[0], '#ffe9ea'); m = glass('clear', tn, spread=.07); solid(rr(5.2, 4.65, 1.3, 40), 1.0, .44, m, g, z=1.75, res=16).location.y = -1.55; mark(3.8, g, (0, -1.55, 3.0)); address(g, tn, k, -5.1)
 IVORY, DEEP = ('#F8EFE2', '#4B0B1C', '#8A5E22'), '#FFF8ED'
@@ -389,8 +390,8 @@ TEXT.update({'l0': ('Don\u2019t just watch.\nTry it.', ''), 'l1': ('Tajweed,\nun
 INK.update({'x0': ('#0A1B3A', DEEP, '#e9cb92'), 'x1': IVORY, 'x2': ('#0F2A5C', DEEP, '#e9cb92'), 'x3': (CREAM, *IVORY[1:]), 'x4': ('#0A1B3A', DEEP, '#e9cb92'),
   'y0': ('#1C1108', '#F6E4C0', '#e9cb92'), 'y1': IVORY, 'y2': ('#380816', DEEP, '#e9cb92'), 'y3': ('#E5C58A', '#3A0A18', '#6d1f2f'), 'y4': ('#500B20', DEEP, '#e9cb92'),
   'z0': ('#06382E', DEEP, '#e9cb92'), 'z1': IVORY, 'z2': ('#1C1108', '#F6E4C0', '#e9cb92'), 'z3': ('#0B3B31', DEEP, '#e9cb92'), 'z4': ('#0B4A3A', DEEP, '#e9cb92')})
-TEXT.update({'x0': ('Makkah,\nfrom above.', ''), 'x1': ('Madinah,\nfrom above.', ''), 'x2': ('The latest prayers.\nPress play.', ''), 'x3': ('Every surah,\none swipe away.', ''), 'x4': ('A new Home\nto open to.', ''),
-  'y0': ('Every ayah\nis a petal.', ''), 'y1': ('Follow the petals.\nFind your ayah.', ''), 'y2': ('114 surahs.\n114 flowers.', ''), 'y3': ('It turns gold\nas you listen.', ''), 'y4': ('Which surah\nwill you fill?', ''),
+TEXT.update({'x0': ('Makkah,\nfrom above.', ''), 'x1': ('Madinah,\nfrom above.', ''), 'x2': ('The latest prayers.\nPress play.', ''), 'x3': ('Every surah,\none swipe away.', ''), 'x4': ('One look.\nBoth mosques.', ''),
+  'y0': ('Every ayah\nis a petal.', ''), 'y1': ('Follow the petals.\nFind your ayah.', ''), 'y2': ('114 surahs.\n114 flowers.', ''), 'y3': ('It turns gold\nas you listen.', ''), 'y4': ('Which surah\nwill you choose?', ''),
   'z0': ('Understand\nthe khutbah.', ''), 'z1': ('Word by word,\nor by sentence.', ''), 'z2': ('In English.\nOr in Urdu.', ''), 'z3': ('Witr duas,\nin one place.', ''), 'z4': ('This Friday,\nlisten closer.', '')})
 INK.update({'b0': ('#4B0B1C', '#ffffff', '#eac3c8'), 'b1': ('#F3E1DF', '#4B0B1C', '#8c5560'), 'b2': ('#331238', '#ffffff', '#d5bfe6'), 'b3': ('#F8F5F2', '#4B0B1C', '#85616a'), 'b4': ('#5A0F22', '#ffffff', '#eac3c8')})
 TEXT.update({'b0': ('The word you\u2019re on,\nunder glass.', 'It moves as you recite. Beta'), 'b1': ('Make it rose.', 'Pages and glass, matched.'), 'b2': ('Make it violet.', 'Eight glass colours to choose from.'),
@@ -402,7 +403,7 @@ INK.update({'d1': ('#F4E4D4', '#5A0F22', '#8c5560'), 'd2': ('#3A0915', '#ffffff'
 TEXT.update({'d1': ('Scroll back\nto 1414.', 'Pick the year. Hear that Ramadan.'), 'd2': ('One ayah.\nEvery Ramadan.', 'Ar-Rahman 55:13, year after year.'), 'd3': ('Hear it.\nFollow it.', 'The ayah moves with the recitation.'), 'd4': ('Go back.\nPress play.', 'Free for everyone.'),
   'a1': ('Save it once.\nTake it anywhere.', 'Pages, translations and voice following. Beta'), 'a2': ('Meaning,\nword by word.', 'English under the Arabic.'), 'a3': ('Download tonight.\nListen in the air.', 'One surah, or a whole Ramadan.'), 'a4': ('Wherever\nyou land.', 'Free for everyone.'),
   'm1': ('Madinah,\nyear by year.', 'Taraweeh from 1416 AH to 1447.'), 'm2': ('Voices\nyou know.', 'Full recitations, in one place.'), 'm3': ('Whose voice\nis that?', 'Hold up your phone and find out. Beta'), 'm4': ('Closer to\nboth mosques.', 'Free for everyone.'),
-  'h1': ('Could you\ncarry on?', 'It gives you an ayah. You recite the next.'), 'h2': ('Slipped?\nRead it again.', 'Three correct readings clear a mistake. Beta'), 'h3': ('Stuck? He says\nthe next word.', 'Fath, for reciting from memory. Beta'), 'h4': ('Keep it\nin your heart.', 'Free for everyone.')})
+  'h1': ('Could you\ncarry on?', 'It gives you an ayah. You recite the next.'), 'h2': ('Every day\nyou read.', 'Kept on your own calendar.'), 'h3': ('Stuck? He says\nthe next word.', 'Fath, for reciting from memory. Beta'), 'h4': ('Keep it\nin your heart.', 'Free for everyone.')})
 # where the light sits on each wall: x, y, radius, colour, strength
 HALO = {'00': (-1, 0, 7, '#ffffff', .12), '10': (0, 0, 7.5, '#c23a52', .55), '20': (-1, -.5, 7, '#fff4dc', .15), '01': (-.6, .8, 7, '#2f6fe0', .75), '11': (0, .1, 5.6, '#5a3c12', .22), '21': (0, 1, 8, '#12876b', .5),
   '02': (1, -2, 7, '#ffffff', .15), '12': (0, -2.4, 7, '#fff3d4', .4), '22': (0, -1, 8, '#ffffff', .2), 'b0': (-1, -1, 7.5, '#c23a52', .5), 'b1': (0, -2, 8, '#ffffff', .15), 'b2': (0, -1, 8, '#8a45c4', .5), 'b3': (0, -1, 8, '#ffffff', .1), 'b4': (0, -1.5, 7, '#d04a60', .6)}
