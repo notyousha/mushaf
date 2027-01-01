@@ -103,3 +103,11 @@ down**, so a new entry needs the test updated and the `source` field filled in
 honestly. And Taraweeh is a rotating imam: the timings belong to that year's
 recording and to nothing else, exactly as they belong to one reciter's
 recording elsewhere.
+
+## After an alignment
+
+1. `accept.py parts <id> <folder>`; commit.
+2. `opening.py <id>` (`opening.yml`), then `opening.py accept`: the letters that open 29 surahs, by their names.
+3. `times.yml`, then `accept.py ear <folder>`: takes in the moved starts and lists in `byAyah` what did not fit.
+4. `clips.yml` (jobs in `clips.txt`), then `clips.py accept <folder>`: a second listener clears those of `byAyah` whose words are where they should be.
+5. Name the id in `HEARD` (`src/mushaf/data.ts`).

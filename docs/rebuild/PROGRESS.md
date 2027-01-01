@@ -1,5 +1,16 @@
 # Progress
 
+## 1 Jan 2027, afternoon: the words again, closer (branch `words-player`, after the release; NOT on `rebuild` or `master`)
+
+The owner: "continue, find things that need work". Only timings, their loader and the tools; no screen changed, so it merges into `speed` without trouble.
+
+- **Ayahs lit in the breath before (in every released version):** the listening check first moves starts out of the breath (`snap.py`) and then listens, but only Al-Dosari's moved times had ever been taken in. 22,132 starts in 48 recordings are now the ones that were heard, and 1,134 more in the three years released this morning; mostly 0.1 to 0.7 s, at most 1.5 s. `accept.py ear` takes them from the check's own output from now on.
+- **Opening letters (Alif Lam Mim, Ha Mim...):** the aligner looked for the written letters, not their names, and left the ayah about a tenth of a second in a third of the recordings. `opening.py` aligns the names: against the published times of 25 others the start is a second or less off in 77% of such openings, before 15%. 473 mended, 99 still short (left as they were). New recordings need it run after `align.yml`.
+- **Published words (mp3quran):** one word without a time cost the whole surah. It now costs itself (`mp3quranWords`): 64 surahs back, Al-Hijr for nearly every voice ("لو ما" in 15:7 is one word of theirs, two of the page's).
+- **Our own words where the published ones part from the sound:** Baleelah 58 surahs, Al-Qarafi 39, Al-Qasim 16, and 1 to 4 each of fourteen more. A file of ours for such a voice holds only those surahs; named in `HEARD`, it is followed first.
+- Makkah 1420: 94 surahs by the word. Every Taraweeh year has now been heard.
+- **A second listener (`clips.py`, `clips.yml`):** cuts a surah at its word times into clips and has each written down by a Whisper model that is not the aligner. Times half a second late: 0 of 50 surahs pass; known good ones: 25 of 28. It can clear surahs that the check by loudness cannot judge (short ayahs, no breath between them).
+
 ## 31 Dec 2026, night: words everywhere they can be, and the full player (branch `words-player`, with `speed` in it)
 
 Owner, 31 Dec: word by word for every reciter, each page and feature looked at, above all the full-screen player; and "once all done push to play store, link and TestFlight", which is the OK for ONE release of this work once it is finished, checked and filmed.
