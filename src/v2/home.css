@@ -153,6 +153,14 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 .nh-rows p {
   margin: 0;
 }
+/* The app's own letters, where the printed page's cannot be had: smaller, and with the space that print has in the letters. */
+.nh-rows.is-plain {
+  font-family: var(--font-quran);
+  font-size: 22px;
+}
+.nh-rows.is-plain .nh-w {
+  margin-inline: 0.12em;
+}
 .nh-rows .nh-before {
   height: 47px;
   overflow: hidden;

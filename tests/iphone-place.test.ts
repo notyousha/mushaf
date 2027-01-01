@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { canRemind, placeNow, remindIphone } from '../src/native/iphone'
+import { plainQf } from '../src/v2/qf'
 import { LAST_AYAH_KEY, LAST_READ_KEY } from '../src/v2/stopped'
 
 const w = window as { MushafNative?: { ready: boolean; remind?: unknown; postMessage: (m: string) => void } }
@@ -39,3 +40,11 @@ it('a reminder is kept only once the iPhone allows it', async () => {
   delete w.MushafNative
   vi.restoreAllMocks()
 })
+
+it('without internet Home has its ayah from the text in the app, letter for letter', async () => {
+  const { page } = await plainQf(305)
+  expect([page.first.split(':').slice(0, 2).join(':'), page.n]).toEqual(['19:1', 305])
+  const all: Record<string, string[]> = JSON.parse(readFileSync('data/quran-text.json', 'utf8'))
+  const said = page.rows.flatMap((r) => (r.kind === 'words' ? r.words : [])).filter((w) => w.k?.startsWith('19:3:')).map((w) => w.t)
+  expect(said.join(' ')).toBe(all['19'][2])
+}, 30_000)

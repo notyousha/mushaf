@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { keepFresh } from './pwa'
 import { isNativeShell } from './native/shell'
+import { inOwnCopy, keepTelling, putBack } from './storage/ownCopy'
 import { IS_PREVIEW } from './storage/ns'
 
 keepFresh()
@@ -37,6 +38,19 @@ const moved =
         .catch(() => undefined)
     : null
 
+/** What was done in the app's own copy, without internet, is put back; and while in that copy, the app is told of it. */
+const back =
+  isNativeShell() && (window.MauizaKept || inOwnCopy())
+    ? Promise.resolve(moved)
+        .then(() => import('./db'))
+        .then(async ({ getDB }) => {
+          const db = await getDB()
+          await putBack(db)
+          if (inOwnCopy()) keepTelling(db)
+        })
+        .catch(() => undefined)
+    : moved
+
 const open = () =>
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
@@ -45,5 +59,5 @@ const open = () =>
       </ErrorBoundary>
     </StrictMode>,
   )
-if (moved) void moved.then(open)
+if (back) void back.then(open)
 else open()

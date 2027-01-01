@@ -18,9 +18,13 @@ final class WebModel: NSObject, ObservableObject {
 
     /// The app's own copy is showing, for want of internet (OwnCopy.swift).
     private var ownCopy = false
+    /// It was given to the page and is not there yet: it is not tried twice.
+    private var opening = false
     /// A screen asked for before there was a page to show it.
     private var wanted: String?
     private let line = NWPathMonitor()
+    /// What every page of the site is given before it begins.
+    private let scripts: [WKUserScript]
 
     @Published var selection: AppTab = .home
     @Published var now: NowPlaying?
@@ -93,6 +97,7 @@ final class WebModel: NSObject, ObservableObject {
         let old = false
         #endif
         if !old { controller.addUserScript(WKUserScript(source: leave, injectionTime: .atDocumentStart, forMainFrameOnly: true)) }
+        scripts = controller.userScripts
         config.userContentController = controller
 
         webView = WKWebView(frame: .zero, configuration: config)
@@ -154,14 +159,33 @@ final class WebModel: NSObject, ObservableObject {
 
     func open() {
         unreachable = false
+        opening = false
         ownCopy = false
+        ready()
         webView.load(URLRequest(url: Self.startURL))
+    }
+
+    /// The shell's scripts, and before them what the reader did in the app's own copy, until the live site has it (src/storage/ownCopy.ts).
+    private func ready() {
+        let all = webView.configuration.userContentController
+        all.removeAllUserScripts()
+        let own = ownCopy ? "window.MushafNative.own = true;" : ""
+        let kept = OwnCopy.kept().map { """
+        if (location.pathname.startsWith('/mushaf/')) {
+          const kept = window.MauizaKept = \($0);
+          for (const k in kept.ls) try { if (localStorage.getItem(k) === null) localStorage.setItem(k, kept.ls[k]) } catch {}
+        }
+        """ } ?? ""
+        scripts.forEach(all.addUserScript)
+        if !(own + kept).isEmpty { all.addUserScript(WKUserScript(source: "{\(own)\(kept)}", injectionTime: .atDocumentStart, forMainFrameOnly: true)) }
     }
 
     /// The live site cannot be had, and nothing of it is kept here yet: the app's own copy, or word that there is no internet.
     private func openOwnCopy() {
-        guard !ownCopy, let site = URL(string: "./", relativeTo: Self.startURL)?.absoluteURL, let all = OwnCopy.archive(under: site) else { return unreachable = true }
+        guard !opening, let site = URL(string: "./", relativeTo: Self.startURL)?.absoluteURL, let all = OwnCopy.archive(under: site) else { return unreachable = true }
         ownCopy = true
+        opening = true
+        ready()
         // The archive opens at the site's door: the screen is chosen once it is there.
         wanted = wanted ?? Self.startURL.fragment.map { "#" + $0 }
         webView.load(all, mimeType: "application/x-webarchive", characterEncodingName: "utf-8", baseURL: site)
@@ -190,6 +214,7 @@ final class WebModel: NSObject, ObservableObject {
 
     /// The page is there: what was asked for before it was.
     private func pageIsThere() {
+        opening = false
         if let hash = wanted { navigate(hash) }
         wanted = nil
     }
@@ -312,6 +337,12 @@ extension WebModel: WKScriptMessageHandler {
                   let p = try? JSONDecoder().decode(Told.self, from: data), (1 ... 604).contains(p.page), (1 ... 114).contains(p.surah), p.ayah > 0 else { return }
             let place = Place(page: p.page, surah: p.surah, ayah: p.ayah, name: p.name, nameAr: p.nameAr, arabic: arabic)
             if place != Place.read(), place.save() { WidgetCenter.shared.reloadAllTimelines() }
+        case "keep":
+            guard ownCopy, let all = obj["payload"] as? [String: Any], all["ls"] is [String: String], all["db"] is [String: Any] else { return }
+            OwnCopy.keep(all)
+        case "kept":
+            OwnCopy.keep(nil)
+            ready()
         case "remind":
             guard let minute = obj["payload"] as? Int else { return }
             Task {

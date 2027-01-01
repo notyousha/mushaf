@@ -15,7 +15,7 @@ import { lastAtOrBefore, seekFor } from '../follow'
 import { replaceHash, slid } from '../nav'
 import type { Person } from '../people'
 import { resetKhatm, usePractice } from '../practice'
-import { drawnQf, familyOf, paletteOf, readyQf, useScript, warmReader, type QfWord } from '../qf'
+import { drawnQf, familyOf, paletteOf, plainQf, readyQf, useScript, warmReader, type Drawn, type QfWord } from '../qf'
 import { loadTranslation } from '../../mushaf/translations'
 import { meaningOf } from '../offline'
 import { inkOn, paperNow, useReader } from '../readerPrefs'
@@ -120,12 +120,19 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
   const tajweed = useScript() === 'tajweed'
   const palette = (colour: string) => paletteOf(page, tajweed, paper.dim ? 'dark' : 'light', colour, paper.bg)
   const [data, setData] = useState(() => drawnQf('v4', page))
+  /** Drawn in the app's own letters, the printed page's not being had. */
+  const [plain, setPlain] = useState(false)
   const card = useRef<HTMLDivElement>(null)
   const rows = useRef<HTMLDivElement>(null)
   const before = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     let live = true
-    readyQf('v4', page).then((d) => live && setData(d), () => {})
+    const show = (own: boolean) => (d: Drawn) => {
+      if (!live) return
+      setPlain(own)
+      setData(d)
+    }
+    readyQf('v4', page).then(show(false), () => plainQf(page).then(show(true))).catch(() => {})
     return () => {
       live = false
     }
@@ -199,6 +206,7 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
       if (next.page === page && next.asked[0] === asked[0]) return
       void readyQf('v4', next.page).then((d) => {
         if (!live) return
+        setPlain(false)
         setData(d)
         setPlace(next)
       }, () => {})
@@ -320,7 +328,7 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
     >
       <a className="nh-open" href={`#/2/mushaf/${page}`} onClick={open} aria-label={last ? t('Continue reading') : t('Open the Mushaf')} />
       <div className="nh-paper" dir="rtl" lang="ar" translate="no" aria-hidden="true" style={{ background: paper.bg, color: ink, ['--paper' as string]: paper.bg }}>
-        <div className={`nh-rows word-glass ${paper.dim ? 'on-dark' : 'on-light'} is-${reader.cursor}`} ref={rows} style={{ fontFamily: `'${familyOf('v4', page)}'`, ['fontPalette' as string]: palette(ink) }}>
+        <div className={`nh-rows word-glass ${paper.dim ? 'on-dark' : 'on-light'} is-${reader.cursor}${plain ? ' is-plain' : ''}`} ref={rows} style={plain ? undefined : { fontFamily: `'${familyOf('v4', page)}'`, ['fontPalette' as string]: palette(ink) }}>
           {/* Each line says its own way: in Arabic menus one that does not runs from the left, its words in reverse (tokens.css). */}
           {at > 0 && (
             <p className="nh-before" dir="rtl" ref={before}>

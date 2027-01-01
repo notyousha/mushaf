@@ -11,8 +11,9 @@ state="setTimeout(()=>s(JSON.stringify({at:location.href,code:import.meta?'':'',
 state="${state/code:import.meta?\'\':\'\',/}"
 for h in $H; do echo "127.0.0.1 $h" | sudo tee -a /etc/hosts >/dev/null; done; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
 xcrun simctl install "$U" "$APP"
+state="{const q=indexedDB.open('mushaf');q.onsuccess=()=>{const g=q.result.transaction('prefs').objectStore('prefs').get('probe');g.onsuccess=()=>{window.held=g.result}}};${state/name:/held:window.held,name:}"
 run 1-first "" 20
-run 2-home "$say localStorage.setItem('mushaf:v2-welcome','1');localStorage.setItem('mushaf:v2-name','Offline');location.hash='#/2';$state" 40
+run 2-home "$say localStorage.setItem('mushaf:v2-welcome','1');localStorage.setItem('mushaf:v2-name','Offline');{const q=indexedDB.open('mushaf');q.onsuccess=()=>q.result.transaction('prefs','readwrite').objectStore('prefs').put(7,'probe')};location.hash='#/2';$state" 40
 run 3-mushaf "$say location.hash='#/2/mushaf/305';$state" 35
 run 4-listen "$say location.hash='#/2/library';$state" 30
 sudo sed -i '' '/^127.0.0.1 .*\./d' /etc/hosts; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
@@ -20,9 +21,10 @@ run 5-online "$say location.hash='#/2/me';$state" 45
 grep -h SAY sim/*.txt | tee sim/said.txt
 bad=0
 ok() { if grep -h SAY "sim/$1.txt" | grep -q "$2"; then echo "PASS $3"; else echo "FAIL $3"; bad=1; fi; }
-ok 2-home 'Home\|Continue\|Listen' "without internet the app's own screens open"
+ok 2-home 'Rajab\|Shaban\|Makkah' "without internet the app's own screens open"
+ok 3-mushaf '"held":7,"name":"Offline"' "closed and opened without internet, it remembers"
 ok 2-home 'https://notyousha.github.io/mushaf/' "under the live site's address"
 ok 2-home '"native":true' "with the iPhone's own bars"
 ok 5-online 'https://notyousha.github.io/mushaf/assets/' "with internet the live site opens"
-ok 5-online '"name":"Offline"' "with what was kept before"
+ok 5-online '"held":7,"name":"Offline"' "with what was done without internet"
 exit $bad
