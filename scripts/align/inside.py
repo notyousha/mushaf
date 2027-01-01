@@ -7,7 +7,8 @@ stretch of sound, so a slip cannot pass an ayah (the whole surah at once lost it
     python scripts/align/inside.py merge <id> <folder>              into data/timings-<id>.json
 
 The published start stays the ayah's start. What the aligner heard as the first word is held against it: a surah where
-the two part goes on being followed by the ayah, unless the check by ear (times.yml) finds that it fits.
+the two part goes on being followed by the ayah. (The check by ear cannot clear it: that hears where ayahs begin, and
+these begin where they were published to.)
 """
 import glob
 import json
@@ -107,7 +108,8 @@ if sys.argv[1:2] == ['merge']:
     for f in glob.glob(f'{folder}/**/{who}/*.json', recursive=True):
         s, row = re.search(r'(\d+)\.json$', f)[1], json.load(open(f))
         t['surahs'][s] = [[int(a), v] for a, v in sorted(row['times'].items(), key=lambda x: int(x[0]))]
-        # Where the two part, or nothing was published, it is followed by the ayah until the check by ear (accept.py ear).
+        if row['agrees'] is None:  # No published starts: nothing holds ours up.
+            continue
         by.discard(int(s)) if row['agrees'] else by.add(int(s))
     t.pop('granularity', None)
     t['byAyah'] = sorted(by)

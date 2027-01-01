@@ -365,7 +365,7 @@ final class IslandLayer {
             try? await Task.sleep(for: .seconds(1.2))
             guard let self else { return }
             let bars = self.drawn.values.filter { self.atFoot($0.island) }.map { d in
-                let at = d.view.layer.presentation()?.frame ?? .null
+                let at = d.view.layer.presentation()?.frame ?? d.view.frame
                 let off = abs(at.minX - d.island.frame.minX) + abs(at.width - d.island.frame.width)
                 let seen = d.view as? UIVisualEffectView
                 return "off \(Int(off)) of \(Int(d.island.frame.width)) icons \(seen?.contentView.subviews.map { $0.layer.presentation()?.opacity ?? -1 } ?? [])"

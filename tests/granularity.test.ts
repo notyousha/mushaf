@@ -31,10 +31,10 @@ describe('timing granularity', () => {
     expect(timingGranularity('juhany-hafs', 1)).toBe(null)
   })
 
-  it('reports the verse-timed reciters as verse-timed once loaded', async () => {
-    await loadTimings('juhany-hafs')
-    expect(timingGranularity('juhany-hafs', 1)).toBe('ayah')
-    expect(timingGranularity('juhany-hafs', 114)).toBe('ayah')
+  it("boxes the word in Al-Juhany's Hafs, but for the surahs whose words did not prove themselves", async () => {
+    const t = (await loadTimings('juhany-hafs'))!
+    expect(timingGranularity('juhany-hafs', 2)).toBe('word')
+    for (const s of t.byAyah ?? []) expect(timingGranularity('juhany-hafs', s), `surah ${s}`).toBe('ayah')
   })
 
   it('boxes the word in a Taraweeh year that was held against its sound, but for the surahs that parted from it', async () => {
@@ -90,13 +90,10 @@ describe('timing granularity', () => {
     expect(timingGranularity('burhaji-nabawi', null)).toBe(null)
   })
 
-  it('keeps Talqeen and the fork drill to word timings only', async () => {
-    // Both gate on hasTimings, and both need to know which word is being
-    // said. A verse-timed reciter must not open them.
-    await loadTimings('juhany-hafs')
-    expect(hasTimings('juhany-hafs')).toBe(false)
+  it('keeps Talqeen and the fork drill to word timings only', () => {
+    // Both gate on hasTimings, and both need to know which word is being said. One nobody has timed must not open them.
+    expect(hasTimings('nobody')).toBe(false)
     expect(hasTimings('burhaji-nabawi')).toBe(true)
-    expect(timedReciters()).not.toContain('juhany-hafs')
     expect(timedReciters()).toContain('burhaji-nabawi')
   })
 
@@ -186,7 +183,6 @@ describe('the shipped timing files', () => {
       const file = `data/timings-${id}.json`
       expect(existsSync(file), file).toBe(true)
       const t = read(file)
-      expect(t.granularity, id).toBe('ayah')
       /*
        * Provenance is not optional, and it must name a comparison made on
        * every surah rather than a sample.
@@ -200,7 +196,7 @@ describe('the shipped timing files', () => {
       expect(t.source, id).toMatch(/every surah|per surah|byte-identical/i)
       for (const [surah, verses] of Object.entries(t.surahs)) {
         for (const [ayah, starts] of verses) {
-          if (starts.length !== 1) wrong.push(`${id} ${surah}:${ayah} has ${starts.length}`)
+          if (starts.length !== words.get(`${surah}:${ayah}`)) wrong.push(`${id} ${surah}:${ayah} has ${starts.length}`)
         }
       }
     }
