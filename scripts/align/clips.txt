@@ -1,9 +1,87 @@
 # <id> <shard>/<of> [surahs or byAyah] [late seconds]
-fares 0/1 50,55,56,77,80,81,87,90,91,92,96,100
-fares 0/1 50,55,56,77,80,81,87,90,91,92,96,100 0.5
-dosari 0/1 50,55,78,77,80,87,90,91,92,93,96,107
-dosari 0/1 50,55,78,77,80,87,90,91,92,93,96,107 0.5
-haram-1438 0/1 50,55,78,77,80,87,90,91,92,93,96,107
-haram-1438 0/1 50,55,78,77,80,87,90,91,92,93,96,107 0.5
-sudais 0/1 50,55,78,77,80,87,90,91,92,93,96,107
-sudais 0/1 50,55,78,77,80,87,90,91,92,93,96,107 0.5
+husary-muallim 0/10
+husary-muallim 1/10
+husary-muallim 2/10
+husary-muallim 3/10
+husary-muallim 4/10
+husary-muallim 5/10
+husary-muallim 6/10
+husary-muallim 7/10
+husary-muallim 8/10
+husary-muallim 9/10
+juhany-hafs 0/7
+juhany-hafs 1/7
+juhany-hafs 2/7
+juhany-hafs 3/7
+juhany-hafs 4/7
+juhany-hafs 5/7
+juhany-hafs 6/7
+haram-1414 0/5
+haram-1414 1/5
+haram-1414 2/5
+haram-1414 3/5
+haram-1414 4/5
+haram-1431 0/4
+haram-1431 1/4
+haram-1431 2/4
+haram-1431 3/4
+haram-1419 0/3
+haram-1419 1/3
+haram-1419 2/3
+haram-1434 0/3
+haram-1434 1/3
+haram-1434 2/3
+haram-1435 0/2
+haram-1435 1/2
+shuraim 0/2
+shuraim 1/2
+haram-1429 0/2
+haram-1429 1/2
+haram-1420 0/1
+haram-1424 0/1
+haram-1427 0/1
+haram-1423 0/1
+haram-1447 0/1
+haram-1422 0/1
+haram-1436 0/1
+haram-1446 0/1
+haram-1441 0/1
+haram-1442 0/1
+haram-1444 0/1
+haram-1417 0/1
+nabawi-1446 0/1
+nabawi-1447 0/1
+haram-1440 0/1
+haram-1418 0/1
+haram-1428 0/1
+haram-1432 0/1
+raad-kurdi 0/1
+qasim 0/1
+haram-1421 0/1
+husary-warsh 0/1
+haram-1445 0/1
+haram-1425 0/1
+haram-1433 0/1
+haram-1415 0/1
+nabawi-1444 0/1
+jileel 0/1
+nabawi-1442 0/1
+maasrawi-shubah 0/1
+nabawi-1441 0/1
+haram-1439 0/1
+banna-mujawwad 0/1
+baleela 0/1
+minshawi-mujawwad 0/1
+jaber 0/1
+ayyub 0/1
+haram-1437 0/1
+haram-1426 0/1
+matroud 0/1
+qarafi 0/1
+bukhatir 0/1
+nabawi-1440 0/1
+zahrani 0/1
+ghamdi-saad 0/1
+haram-1438 0/1
+maasrawi-qalun 0/1
+maasrawi-bazzi 0/1

@@ -60,14 +60,16 @@ def judge(said, words, i, j):
 
 
 def right(c):
-    """A clip of a judge's answer: its own words, or so near them that the difference is a letter or two."""
-    return c[2] >= 0.6 and c[3] - c[2] <= 0.06
+    """A clip of a judge's answer: its own words, or so near them that the difference is a letter."""
+    return c[2] >= 0.5 and c[3] - c[2] <= 0.03
 
 
 def passes(clips):
-    """Nine clips in ten right, and never three wrong in a row: one stretch gone wrong is not hidden by the rest."""
+    """Three clips in four right, and never four wrong in a row. Measured on 1 Jan 2027: of Fares Abbad's and As-Sudais's
+    surahs, known to fit, 88% and 86% of clips were right and 25 of 28 surahs pass; with every time half a second late
+    26 to 40%, and not one of 50 surahs."""
     bad = ''.join('.' if right(c) else 'x' for c in clips)
-    return bool(clips) and bad.count('x') <= max(1, len(bad) * 0.1) and 'xxx' not in bad
+    return len(bad) >= 4 and bad.count('.') >= len(bad) * 0.75 and 'xxxx' not in bad
 
 
 def url_of(rid, surah):
@@ -175,7 +177,7 @@ if __name__ == '__main__':
         w = ['ابت', 'حخد', 'رزس', 'صضط', 'عغف']
         assert judge('حخدرزس', w, 1, 3)[2] == (0, 0) and judge('رزسصضط', w, 1, 3)[2] == (1, 1)
         assert cut([0, 1000, 2000, 5200, 6000, 7000, 10300, 10400]) == [[0, 3], [3, 8]]
-        assert not passes([[0, 3, 0.9, 0.9, 0]] * 40 + [[0, 3, 0.5, 0.9, 0]] * 3) and passes([[0, 3, 0.9, 0.9, 0]] * 40 + [[0, 3, 0.5, 0.9, 0]])
+        assert not passes([[0, 3, 0.9, 0.9, 0]] * 40 + [[0, 3, 0.5, 0.9, 0]] * 4) and passes([[0, 3, 0.9, 0.9, 0]] * 40 + [[0, 3, 0.5, 0.9, 0]])
         print('ok')
     else:
         main()

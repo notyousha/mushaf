@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 8 # Leaves room for the tests.
+      max-parallel: 10 # Leaves room for the tests.
       matrix:
         job: ${{ fromJSON(needs.plan.outputs.jobs) }}
     name: ${{ matrix.job }}
