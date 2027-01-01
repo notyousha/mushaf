@@ -97,7 +97,8 @@ final class WebModel: NSObject, ObservableObject {
         let old = false
         #endif
         if !old { controller.addUserScript(WKUserScript(source: leave, injectionTime: .atDocumentStart, forMainFrameOnly: true)) }
-        scripts = controller.userScripts
+        // A copy, one by one: the list itself is WebKit's own, and empties when its scripts are taken away (ready).
+        scripts = controller.userScripts.map { $0 }
         config.userContentController = controller
 
         webView = WKWebView(frame: .zero, configuration: config)

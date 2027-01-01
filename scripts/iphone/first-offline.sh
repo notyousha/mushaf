@@ -27,4 +27,5 @@ ok 2-home 'https://notyousha.github.io/mushaf/' "under the live site's address"
 ok 2-home '"native":true' "with the iPhone's own bars"
 ok 5-online 'https://notyousha.github.io/mushaf/assets/' "with internet the live site opens"
 ok 5-online '"held":7,"name":"Offline"' "with what was done without internet"
+if grep -h SAY sim/3-mushaf.txt sim/5-online.txt | grep -q "Welcome to"; then echo "FAIL the welcome, once skipped, does not come back"; bad=1; else echo "PASS the welcome, once skipped, does not come back"; fi
 exit $bad
