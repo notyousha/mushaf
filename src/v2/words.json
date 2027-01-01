@@ -26,6 +26,15 @@
  "Translation under the ayah": [
   "الترجمة تحت الآية"
  ],
+ "Looks": ["أنماط القراءة"],
+ "As printed": ["كالمطبوع"],
+ "Large": ["كبير"],
+ "Memorising": ["للحفظ"],
+ "Keep this": ["حفظ هذا"],
+ "Mine": ["نمطي"],
+ "Mine {n}": ["نمطي {n}"],
+ "Remove this look": ["إزالة هذا النمط"],
+ "More settings": ["إعدادات أخرى"],
  "Sort": ["الترتيب"],
  "By name": ["حسب الاسم"],
  "Makkah first": ["مكة أولًا"],

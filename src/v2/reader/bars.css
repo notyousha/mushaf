@@ -647,11 +647,120 @@ html:has(.sh-main .rd-page.rd-print) body {
     transition: none;
   }
 }
+/* The looks: small pages in a row. The card stays low, so the page above it shows each as it is put on. */
+.rc-looks {
+  display: flex;
+  gap: 12px;
+  margin: 14px -16px 0;
+  padding: 3px 16px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.rc-looks::-webkit-scrollbar {
+  display: none;
+}
+.rc-tile {
+  position: relative;
+  flex: none;
+}
+.rc-tile > button:first-child {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: 68px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper-ink-2);
+  font: 500 12px/1.2 var(--font-ui);
+  cursor: pointer;
+}
+.rc-tile > [aria-checked='true'] {
+  color: var(--paper-ink);
+  font-weight: 600;
+}
+.rc-mini {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-ink) 15%, transparent);
+  transition: box-shadow 160ms ease;
+}
+.rc-mini b {
+  font: 400 17px/1.5 'Amiri Quran', serif;
+}
+.rc-mini.is-verses b {
+  font-size: 30px;
+}
+.rc-mini.is-hifz i {
+  width: 38px;
+  height: 7px;
+  border-radius: 4px;
+  background: currentColor;
+  opacity: 0.2;
+}
+.rc-mini.is-hifz i:first-child {
+  opacity: 0.85;
+}
+.rc-mini em {
+  display: flex;
+  gap: 4px;
+}
+.rc-mini em i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2f9e44;
+}
+.rc-mini em i:nth-child(2) {
+  background: #e03131;
+}
+.rc-mini em i:nth-child(3) {
+  background: #3b5bdb;
+}
+.rc-mini.is-new {
+  background: var(--chip);
+  color: var(--paper-ink);
+  box-shadow: none;
+}
+.rc-tile > [aria-checked='true'] .rc-mini {
+  box-shadow: 0 0 0 2px var(--under), 0 0 0 4.5px var(--on);
+}
+.rc-drop {
+  position: absolute;
+  inset-inline-end: -14px;
+  top: -14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  cursor: pointer;
+}
+.rc-drop svg {
+  width: 20px;
+  height: 20px;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--paper-ink);
+  stroke-width: 3.2;
+}
 .rc-papers {
   display: flex;
   gap: 2px;
-  margin: 12px -16px 0;
-  padding: 0 12px;
+  margin: 10px -16px 0;
+  padding: 0 10px;
   overflow-x: auto;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
@@ -857,7 +966,7 @@ html:has(.sh-main .rd-page.rd-print) body {
   opacity: 0.45;
 }
 .rc-list {
-  margin-top: 12px;
+  margin-top: 10px;
   overflow: hidden;
   border-radius: 20px;
   background: var(--chip);

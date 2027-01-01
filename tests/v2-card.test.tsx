@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
 import { Card } from '../src/v2/reader/Card'
 import { scriptNow } from '../src/v2/qf'
+import { keptLooks } from '../src/v2/looks'
+import { readerNow } from '../src/v2/readerPrefs'
 
 it('a script or a translation chosen in the reading card is kept', async () => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -18,8 +20,10 @@ it('a script or a translation chosen in the reading card is kept', async () => {
   const tap = (text: string) =>
     act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent!.includes(text) || b.getAttribute('aria-label') === text)!.click())
   expect(box.textContent).not.toContain('Le Noble Coran')
+  await act(async () => [...box.querySelectorAll<HTMLElement>('.rc-row')].find((b) => b.textContent!.startsWith('Translation') && b.tagName === 'BUTTON')!.click())
   await tap('التفسير الميسر')
   expect(kept()).toContain('"meaning":"ar-muyassar"')
+  await tap('Back')
   await tap('Arabic font')
   await tap('IndoPak')
   expect(scriptNow()).toBe('indopak')
@@ -71,16 +75,42 @@ it('sizes, line spacing and the meanings chosen in the card are kept and reach t
   expect(kept().gloss).toBe(false)
   expect(document.documentElement.hasAttribute('data-no-gloss')).toBe(true)
   await act(async () => box.querySelector<HTMLElement>('[aria-label="Back"]')!.click())
+  await act(async () => [...box.querySelectorAll<HTMLElement>('.rc-row')].find((b) => b.textContent!.includes('More settings'))!.click())
   await act(async () => [...box.querySelectorAll<HTMLElement>('.rc-row')].find((b) => b.textContent!.includes('Line spacing'))!.click())
   await act(async () => [...box.querySelectorAll<HTMLElement>('[role=radio]')].find((b) => b.textContent === 'Wide')!.click())
   expect(kept().gap).toBe('wide')
   const tap = (name: string) => act(async () => [...box.querySelectorAll<HTMLElement>('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent!).startsWith(name))!.click())
   await tap('Back')
-  // The papers lie on the card itself, one tap each.
-  expect(box.querySelectorAll('.rc-papers button').length).toBeGreaterThan(3)
   await tap('Colours')
   await act(async () => box.querySelector<HTMLElement>('[aria-label="Recording button colour"] [aria-label="Night blue"]')!.click())
   expect(kept().silk).toBe('night')
   expect(document.documentElement.dataset.silk).toBe('night')
   expect(document.documentElement.dataset.gap).toBe('wide')
+})
+
+it('a look is put on with one tap, and the reader can keep and remove their own', async () => {
+  localStorage.clear()
+  const box = document.body.appendChild(document.createElement('div'))
+  const no = vi.fn()
+  const paper = vi.fn()
+  const hifz = vi.fn()
+  await act(async () =>
+    createRoot(box).render(<Card word="" paper="cream" auto={false} setPaper={paper} meaning="" colours setColours={no} hifz={false} setHifz={hifz} closing={false} onClose={no} onGone={no} />),
+  )
+  const tile = (name: string) => [...box.querySelectorAll<HTMLElement>('.rc-tile > button')].find((b) => b.textContent === name)
+  await act(async () => tile('Large')!.click())
+  expect(readerNow()).toMatchObject({ view: 'verses', verseSize: 40 })
+  expect(tile('Large')!.getAttribute('aria-checked')).toBe('true')
+  await act(async () => tile('Night')!.click())
+  expect(paper).toHaveBeenCalledWith('black')
+  expect(readerNow()).toMatchObject({ view: 'page', ink: 'warm' })
+  await act(async () => tile('Memorising')!.click())
+  expect(hifz).toHaveBeenCalledWith(true)
+  // Cream with warm ink is none of ours: it can be kept, worn and taken away.
+  await act(async () => tile('Keep this')!.click())
+  expect(keptLooks()).toMatchObject([{ paper: 'cream', ink: 'warm', view: 'page' }])
+  expect(tile('Keep this')).toBeUndefined()
+  expect(tile('Mine')!.getAttribute('aria-checked')).toBe('true')
+  await act(async () => box.querySelector<HTMLElement>('[aria-label="Remove this look"]')!.click())
+  expect(keptLooks()).toEqual([])
 })
