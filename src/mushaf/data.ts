@@ -273,27 +273,41 @@ for (const id of Object.keys(MP3QURAN_WORDS)) {
 /** Where mp3quran counts two words and our page prints one (بعد ما, إل ياسين): the second of the two, by its own count. */
 const JOINED: Record<string, number> = { '2:181': 4, '8:6': 5, '13:37': 9, '37:130': 4 }
 
+/** And where it counts one and our page prints two (لو ما): the second of the two, by our count. */
+const SPLIT: Record<string, number> = { '15:7': 2 }
+
 /**
- * One surah of API v4 word timings, [ayah, word, start, end, occurrence], as this app's rows; null unless every printed
- * word (`counts`, by ayah) has a time and they rise. A word gone back to keeps its first start, as in `qdcSurah`.
+ * One surah of API v4 word timings, [ayah, word, start, end, occurrence], as this app's rows; null unless the printed
+ * words (`counts`, by ayah) have their times and they rise. A word gone back to keeps its first start, as in `qdcSurah`.
+ * A word or two without a time, in no more than one in a hundred, is passed over: it takes the start of the word after
+ * it, so that the light goes from the one before to the one after. No time is guessed.
  */
 export function mp3quranWords(words: number[][], surah: number, counts: number[]): [number, number[]][] | null {
   const first = new Map<string, number>()
   for (const [a, w, at] of words) if (!first.has(`${a}:${w}`)) first.set(`${a}:${w}`, at)
-  let last = -1
-  const rows: [number, number[]][] = []
+  const ours: { a: number; at: number | undefined }[] = []
   for (const [i, n] of counts.entries()) {
     const join = JOINED[`${surah}:${i + 1}`]
-    const theirs = n + (join ? 1 : 0)
+    const split = SPLIT[`${surah}:${i + 1}`]
+    const theirs = n + (join ? 1 : 0) - (split ? 1 : 0)
     if (first.has(`${i + 1}:${theirs + 1}`)) return null
-    const starts: number[] = []
     for (let w = 1; w <= theirs; w++) {
-      if (w === join) continue
-      const t = first.get(`${i + 1}:${w}`)
-      if (t === undefined || t < last) return null
-      starts.push((last = t))
+      if (w === split) ours.push({ a: i + 1, at: undefined })
+      if (w !== join) ours.push({ a: i + 1, at: first.get(`${i + 1}:${w}`) })
     }
-    rows.push([i + 1, starts])
+  }
+  let last = -1
+  for (const w of ours) {
+    if (w.at !== undefined && w.at < last) w.at = undefined
+    last = w.at ?? last
+  }
+  const without = ours.filter((w) => w.at === undefined).length
+  if (without > ours.length / 100 || ours.at(-1)?.at === undefined) return null
+  const rows: [number, number[]][] = counts.map((_, i) => [i + 1, []])
+  for (const [i, w] of ours.entries()) {
+    const at = w.at ?? ours[i + 1].at ?? ours[i + 2]?.at
+    if (at === undefined) return null // Three running.
+    rows[w.a - 1][1].push(at)
   }
   return rows.length ? rows : null
 }
