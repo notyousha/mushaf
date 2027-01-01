@@ -1,5 +1,15 @@
 # Progress
 
+## 1 Jan 2027, later: the owner's phone faults (branch `speed`, NOT released; needs a new yes)
+
+- Listening: a recogniser that fails is replaced with the microphone kept open; the cause is noted on the phone. Why it stopped on the owner's phone is not proven.
+- Large ayahs: the voice turns the page in place, with no whole-screen slide (the page cut in half).
+- The place kept follows recitation and listening to the last ayah, and goes on to the next surah (18:110 then 19:1).
+- Home: the glass under the lit word goes by the paper, not the phone's theme.
+- IndoPak on Apple: the space before a pause sign took over two spaces of room, and stacked signs scattered. `Indo` in `QfPage.tsx` and `.ip-stop` in `reading.css`; about 5,000 words. Chrome was right already and is unchanged.
+- iPhone: the microphone pill was empty on the owner's phone. Not reproduced in the simulator; it is now drawn as it is laid out, and again when the app comes back or light turns to dark.
+- New check: job `voice` in `fit.yml` (`scripts/voice.mjs`).
+
 ## 1 Jan 2027: one look for every page (branch `speed`)
 
 **Released 1 January 2027, `master` = `rebuild` = 5aef1f2e; rollback point f5c49dab.** The deploy was started by hand: a last commit with [skip ci] stops it. Left: the Mushaf's first opening is empty for about 0.8 s in the simulator; the fold itself has no usable film.
