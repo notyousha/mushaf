@@ -142,13 +142,14 @@ def accept(folder):
         print(rid, 'by the ayah', len(was), '->', len(t['byAyah']), t['byAyah'])
 
 
-if sys.argv[1:2] == ['accept']:
-    accept(sys.argv[2])
-elif sys.argv[1:2] == ['test']:
-    w = ['ابت', 'حخد', 'رزس', 'صضط', 'عغف']
-    assert judge('حخدرزس', w, 1, 3)[2] == (0, 0) and judge('رزسصضط', w, 1, 3)[2] == (1, 1)
-    assert cut([0, 1000, 2000, 5200, 6000, 7000, 10300, 10400]) == [[0, 3], [3, 8]]
-    assert not passes([[0, 3, 0.9, 0.9, 0]] * 40 + [[0, 3, 0.5, 0.9, 0]] * 3) and passes([[0, 3, 0.9, 0.9, 0]] * 40 + [[0, 3, 0.5, 0.9, 0]])
-    print('ok')
-else:
-    main()
+if __name__ == '__main__':
+    if sys.argv[1:2] == ['accept']:
+        accept(sys.argv[2])
+    elif sys.argv[1:2] == ['test']:
+        w = ['ابت', 'حخد', 'رزس', 'صضط', 'عغف']
+        assert judge('حخدرزس', w, 1, 3)[2] == (0, 0) and judge('رزسصضط', w, 1, 3)[2] == (1, 1)
+        assert cut([0, 1000, 2000, 5200, 6000, 7000, 10300, 10400]) == [[0, 3], [3, 8]]
+        assert not passes([[0, 3, 0.9, 0.9, 0]] * 40 + [[0, 3, 0.5, 0.9, 0]] * 3) and passes([[0, 3, 0.9, 0.9, 0]] * 40 + [[0, 3, 0.5, 0.9, 0]])
+        print('ok')
+    else:
+        main()
