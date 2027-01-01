@@ -145,7 +145,8 @@ def usual():
 
 
 def accept(folder):
-    """An opening is changed only where it lasted nothing like the usual, and its new length does. Against published times
+    """An opening is changed only where it was far shorter than usual and its new length is not (a slow reading's long one is
+    right). Against published times
     of 25 others (1 Jan 2027) such openings were a second or less off in 77%, and in 15% as they had been."""
     most = usual()
     like = lambda s, rows, n=1.6: 0.6 * most[s] <= rows[1][1][0] - rows[0][1][0] <= n * most[s]
@@ -156,7 +157,7 @@ def accept(folder):
         for s, d in json.load(open(f, encoding='utf8')).items():
             rows = t['surahs'][s]
             # A word of letters alone: in Sad, Qaf and Nun the ayah goes on after it.
-            if int(s) in (38, 50, 68) or any(abs(a[1][0] - b[1][0]) > 1300 for a, b in zip(rows, d['was'])) or like(int(s), rows):
+            if int(s) in (38, 50, 68) or any(abs(a[1][0] - b[1][0]) > 1300 for a, b in zip(rows, d['was'])) or rows[1][1][0] - rows[0][1][0] >= 0.6 * most[int(s)]:
                 continue
             new = next((d['now'][k] for k in ('names+basmala', 'names') if like(int(s), d['now'][k]) and d['now'][k][-1][1][-1] <= rows[len(d['was'])][1][0]), None)
             if new and all(len(a[1]) == len(b[1]) for a, b in zip(new, d['was'])):
