@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import type { Mark } from './ReadingPage'
-import { MARK_INK, readInkOf } from './QfPage'
+import { Indo, MARK_INK, readInkOf } from './QfPage'
 import { bringTo, Cursor, stagesFrom, useWordBox } from './Cursor'
 import { SuraHead } from './SuraHead'
 import { familyOf, indoAsked, indoOf, indoPage, indoWords, loadWords, paletteOf, useScript, type GlossWord } from './qf'
@@ -153,7 +153,7 @@ export const WordsPage = memo(function WordsPage({
                     onClick={onWord ? () => onWord(w.k!) : undefined}
                   >
                     <b aria-label={w.t} style={{ ...((reading || own) && { color: tint ?? ink }), ...(own && { fontFamily: "'qf-indopak'" }), fontPalette: paletteOf(n, (tajweed || on) && !markInk, tone, tint ?? ink, bg, on) }}>
-                      {own ? indoWords.get(w.k) : w.g}
+                      {own ? <Indo g={indoWords.get(w.k) ?? ''} /> : w.g}
                     </b>
                     {w.m && (
                       <small dir="auto" lang={w.lang}>

@@ -51,7 +51,7 @@ export function Indo({ g }: { g: string }) {
   return (
     <>
       {g.slice(0, at)}
-      <b className="ip-stop">{g.slice(at)}</b>
+      <span className="ip-stop">{g.slice(at)}</span>
     </>
   )
 }
