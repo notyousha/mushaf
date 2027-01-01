@@ -23,3 +23,9 @@ export function lastAtOrBefore(sorted: number[], ms: number): number {
  * put the bubble on the word before.
  */
 export const seekFor = (startMs: number) => (startMs + 20) / 1000
+
+/** A surah's times: each ayah, and when each of its words begins (ms). */
+export type Verses = [number, number[]][]
+export const startOf = (verses: Verses, a: number) => verses.find(([n]) => n === a)?.[1][0] ?? null
+/** A recording opens up to a quarter of a second before the place asked for (exact.ts): until then, it is at the word asked for. */
+export const settled = (ms: number, asked: number) => (ms < asked && asked - ms < 400 ? asked : ms)

@@ -223,12 +223,15 @@ const again = async () => {
   await page.keyboard.press('Escape')
   const watch = (ms) => page.evaluate((ms) => new Promise((done) => {
     const out = [], t = performance.now()
+    let [lit, dark] = [false, 0]
     const id = setInterval(() => {
       const a = window.__au
+      if (document.querySelector('.pg-page')?.dataset.said) lit = true
+      else if (lit) dark++
       const last = out.at(-1)
       if (!last || last.muted !== a.muted || a.currentTime < last.to - 0.3) out.push({ muted: a.muted, from: +a.currentTime.toFixed(2), to: a.currentTime })
       else last.to = a.currentTime
-      if (performance.now() - t > ms) (clearInterval(id), done({ out, paused: a.paused, label: document.querySelector('.pl-where small')?.textContent }))
+      if (performance.now() - t > ms) (clearInterval(id), done({ out, unlit: lit ? dark : -1, paused: a.paused, label: document.querySelector('.pl-where small')?.textContent }))
     }, 40)
   }), ms)
   const mine = page.waitForFunction(() => window.__au?.muted, null, { timeout: 30000 }).then(() => wait(700)).then(() => shot('turn')).then(() => page.locator('.pl-where small').textContent())
@@ -236,7 +239,9 @@ const again = async () => {
   await page.evaluate(() => (location.hash = '#/2/mushaf/604'))
   say(await page.waitForFunction(() => window.__au.muted && /Your turn/.test(document.body.innerText), null, { timeout: 20000 }).then(() => true, () => false), name, 'the Mushaf says whose turn it is')
   await shot('mushaf-turn')
-  const { out, paused } = await watch(26000)
+  const { out, paused, unlit } = await watch(26000)
+  // On the way back to the ayah none was, and the whole page flashed.
+  say(unlit === 0, name, 'a word is lit at every moment; looks without one:', unlit)
   const whole = out.slice(1, -1)
   say(!paused && whole.length >= 2 && whole.some((x) => x.muted) && whole.some((x) => !x.muted), name, 'over the Mushaf it goes on, he and then the reader:', JSON.stringify(out.map((x) => [x.muted ? 'turn' : 'he', x.from, +x.to.toFixed(2)])))
   say(whole.every((x) => Math.abs(x.from - whole[0].from) < 0.5 && Math.abs(x.to - whole[0].to) < 0.5), name, 'the same ayah each time, whole')

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { lsKey, lsPut } from '../storage/ns'
-import { startOf, type Verses } from './AyahStage'
+import { startOf, type Verses } from './follow'
 import { onPlayTime, playTime, quiet } from './playTime'
 
 /**
