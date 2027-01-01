@@ -101,10 +101,10 @@ const run = [
       const { ctx, page, shot } = await open(name, theme, PHONE, from, n)
       const lit = () => page.evaluate(() => {
         const on = [...document.querySelectorAll('.pl-ayah .cur [data-is=on]')]
-        return { on: on.length, w: on[0] && `${document.querySelector('.pl-ayah-n').textContent}:${on[0].dataset.w}`, font: on[0] && getComputedStyle(on[0]).fontFamily }
+        return { on: on.length, w: on[0] && `${document.querySelector('.pl-ayah-n')?.textContent}:${on[0].dataset.w}`, font: on[0] && getComputedStyle(on[0]).fontFamily }
       })
-      const at = () => page.evaluate(() => Number(document.querySelector('.pl-ayah-n').textContent.replace(/\D/g, '')))
-      await page.waitForSelector('.pl-ayah .cur [data-is=on]', { timeout: 30000 }).catch(() => {})
+      const at = () => page.evaluate(() => Number(document.querySelector('.pl-ayah-n')?.textContent.replace(/\D/g, '')))
+      await page.waitForSelector('.pl-ayah .cur [data-is=on]', { timeout: 60000 }).catch(async () => console.log('NOTE', name, JSON.stringify(await page.evaluate(() => ({ cls: document.querySelector('.pl')?.className, times: document.querySelector('.pl-times')?.textContent, play: document.querySelector('.pl-play')?.ariaLabel, error: document.querySelector('.pl-error')?.textContent, files: performance.getEntriesByType('resource').filter((r) => /timings-|warsh|layout/.test(r.name)).map((r) => `${r.name.split('/').pop()} ${Math.round(r.duration)}ms ${r.responseStatus}`) })))))
       const seen = new Set()
       let most = 0
       for (let i = 0; i < 40; i++) {

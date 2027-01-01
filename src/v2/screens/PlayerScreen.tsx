@@ -31,6 +31,24 @@ import { Sheet } from '../Sheet'
 import { grabRange, usePullDown, useSwipe } from '../swipe'
 import '../player.css'
 
+/** Asked until it comes: a slip of the network left the player without its words for the whole surah. */
+function untilHad<T>(get: () => Promise<T>, got: (x: T) => void): () => void {
+  let live = true
+  let wait = 1000
+  let id = 0
+  const ask = () => {
+    get().then(
+      (x) => void (live && got(x)),
+      () => void (live && ((id = window.setTimeout(ask, wait)), (wait = Math.min(30000, wait * 2)))),
+    )
+  }
+  ask()
+  return () => {
+    live = false
+    clearTimeout(id)
+  }
+}
+
 /**
  * This recording's times for the surah (ms), where it is timed, whether they are of its words, and the words it recites: the
  * page's own, or those of its reading (Warsh, Qalun...), never Hafs under another reading.
@@ -43,16 +61,12 @@ function useVerses(reciter: Reciter, surah: number) {
   const [words, setWords] = useState<string[][] | null>(null)
   useEffect(() => {
     setTimings(null)
-    let live = true
-    void loadSurahTimings(id, surah).then((x) => live && setTimings(x), () => {})
-    return () => void (live = false)
+    return untilHad(() => loadSurahTimings(id, surah), setTimings)
   }, [id, surah])
   useEffect(() => {
     setWords(null)
     if (!surah) return
-    let live = true
-    void (reading ? readingSurah(reading, surah) : loadLayout().then((l) => wordsOfSurah(l, surah))).then((x) => live && setWords(x), () => {})
-    return () => void (live = false)
+    return untilHad(() => (reading ? readingSurah(reading, surah) : loadLayout().then((l) => wordsOfSurah(l, surah))), setWords)
   }, [reading, surah])
   return {
     verses: (timings?.surahs[String(surah)] as Verses | undefined) ?? null,
