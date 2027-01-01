@@ -1,6 +1,6 @@
 # Progress
 
-## 1 Jan 2027, later: the owner's phone faults (branch `speed`, NOT released; needs a new yes)
+## 1 Jan 2027, later: the owner's phone faults (released 1 January 2027, `master` = `rebuild` = c173df42; rollback point 5aef1f2e)
 
 - Listening: a recogniser that fails is replaced with the microphone kept open; the cause is noted on the phone. Why it stopped on the owner's phone is not proven.
 - Large ayahs: the voice turns the page in place, with no whole-screen slide (the page cut in half).
