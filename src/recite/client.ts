@@ -123,7 +123,7 @@ export function createRecognizer(onEvent: (e: ReciteEvent) => void) {
           if (mine === turn) onEvent({ type: 'error', stage: 'microphone', message: 'The microphone was taken away' })
         }
         track.onended = lost
-        clock.onstatechange = () => clock.state !== 'running' && mine === turn && void runs(clock).then((ok) => ok || lost())
+        clock.onstatechange = () => clock.state !== 'running' && mine === turn && void runs(clock).then((ok) => (ok ? undefined : lost()))
         teardown = () => {
           live = null
           src.disconnect()

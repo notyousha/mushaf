@@ -67,6 +67,9 @@ const page = await open({ 'v2-reader': JSON.stringify({ view: 'verses', verseSiz
 await page.goto(`${at}#/2/hifz/299`)
 await page.waitForSelector('.vs [data-k]', { state: 'attached', timeout: 30000 })
 await wait(1500)
+const beta = page.locator('[role=dialog][aria-label*="beta"] button')
+if (await beta.count()) await beta.last().click()
+await wait(700)
 await page.locator('.listen-pill').first().click()
 await wait(800)
 for (const w of [1, 2, 3, 4]) {

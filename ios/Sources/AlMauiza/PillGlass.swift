@@ -57,6 +57,7 @@ final class PillGlass: UIVisualEffectView, UIGestureRecognizerDelegate {
         addGestureRecognizer(pull)
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
         isAccessibilityElement = true
+        NotificationCenter.default.addObserver(self, selector: #selector(again), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
 
     @available(*, unavailable)
@@ -132,9 +133,19 @@ final class PillGlass: UIVisualEffectView, UIGestureRecognizerDelegate {
         }
     }
 
+    /// Drawn here and now, not at the next frame: a phone that gave it none showed an empty glass.
     override func layoutSubviews() {
         super.layoutSubviews()
+        if link == nil { x = on ? 1 : 0 }
+        draw(at: 1, lift: 0)
         wake()
+    }
+
+    /// Back from another app, the frames it was waiting for may never come.
+    @objc private func again() {
+        link?.invalidate()
+        link = nil
+        setNeedsLayout()
     }
 
     @objc private func frame(_ l: CADisplayLink) {
