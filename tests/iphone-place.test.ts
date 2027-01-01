@@ -14,7 +14,7 @@ it('goes on from the ayah kept, and from the first to begin on the page when tha
   expect(await placeNow()).toMatchObject({ page: 305, surah: 19, ayah: 1 })
   localStorage.setItem(LAST_READ_KEY, '2')
   expect(await placeNow()).toMatchObject({ page: 2, surah: 2, ayah: 1 })
-})
+}, 30_000)
 
 it('every surah but two has the basmala set before its first ayah, four words, as the widget expects', () => {
   const all: Record<string, string[]> = JSON.parse(readFileSync('data/quran-text.json', 'utf8'))

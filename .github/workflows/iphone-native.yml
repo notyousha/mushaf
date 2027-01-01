@@ -1,7 +1,7 @@
 name: iPhone native
 
 # What the iPhone app does outside its page (Home Screen widget, daily reminder, Siri) and its first opening with no internet,
-# in Apple's simulator. "sign" asks Apple to sign it as for the store and sends nothing.
+# in Apple's simulator.
 on:
   workflow_dispatch:
   push:
@@ -22,25 +22,6 @@ jobs:
       - run: BASE_PATH=/mushaf/ npx vite build | tail -3
       - uses: actions/upload-artifact@v4
         with: { name: web, path: "ios/Web\ndist" }
-
-  sign:
-    needs: web
-    runs-on: ${{ matrix.on }}
-    strategy: { fail-fast: false, matrix: { on: [macos-26] } }
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: web, path: . }
-      - run: bash scripts/iphone/archive.sh 1
-      - env:
-          KEY: ${{ secrets.ASC_KEY_P8 }}
-          KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
-        run: |
-          bash scripts/iphone/sign.sh export
-          cd ios/build/out && unzip -q *.ipa -d x && for b in x/Payload/AlMauiza.app x/Payload/AlMauiza.app/PlugIns/*.appex; do echo "$b"; codesign -d --entitlements - --xml "$b" 2>/dev/null | plutil -p - | grep -A2 -E "application-groups|application-identifier"; done
-          du -sh x/Payload/AlMauiza.app
 
   sim:
     needs: web

@@ -1,0 +1,54 @@
+name: iPhone signing
+
+# Asks Apple to sign the iPhone app and its widget as for the store. Sends nothing to TestFlight.
+on:
+  workflow_dispatch:
+  push:
+    branches: [iphone-sign]
+permissions: { contents: read }
+
+jobs:
+  # What the developer account holds. Reads only.
+  account:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: pip install -q pyjwt cryptography
+      - env:
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python - <<'P'
+          import json, os, time, urllib.error, urllib.request, jwt
+          now = int(time.time())
+          T = jwt.encode({'iss': os.environ['ISSUER'], 'iat': now, 'exp': now + 600, 'aud': 'appstoreconnect-v1'}, os.environ['KEY'], algorithm='ES256', headers={'kid': os.environ['KEY_ID']})
+          for p in ('bundleIds?include=bundleIdCapabilities', 'profiles', 'certificates'):
+              try:
+                  d = json.load(urllib.request.urlopen(urllib.request.Request('https://api.appstoreconnect.apple.com/v1/' + p, headers={'Authorization': 'Bearer ' + T}), timeout=30))
+                  print(p, len(d['data']))
+                  for x in d['data'] + d.get('included', []):
+                      a = x['attributes']; print('  ', x['type'], a.get('identifier') or a.get('capabilityType') or a.get('profileType') or a.get('certificateType'), a.get('profileState') or '')
+              except urllib.error.HTTPError as e:
+                  print(p, e.code, [(x.get('code'), x.get('detail')) for x in json.load(e).get('errors', [])])
+          P
+
+  sign:
+    runs-on: ${{ matrix.on }}
+    strategy: { fail-fast: false, matrix: { on: [macos-26, xcode-27] } }
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund && BASE_PATH=mauizaweb://app/ VITE_IN_APP=1 npx vite build | tail -3 && node scripts/inapp.mjs
+      - run: bash scripts/iphone/archive.sh 1
+      - env:
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          bash scripts/iphone/sign.sh export
+          cd ios/build/out && unzip -q *.ipa -d x
+          for b in x/Payload/AlMauiza.app x/Payload/AlMauiza.app/PlugIns/*.appex; do echo "$b"; codesign -d --entitlements - --xml "$b" 2>/dev/null | plutil -p - | grep -A2 -E "application-groups|application-identifier"; done
+          du -sh x/Payload/AlMauiza.app
