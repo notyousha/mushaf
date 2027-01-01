@@ -16,6 +16,8 @@ struct RootView: View {
         .tint(Color.mauizaGold)
         .preferredColorScheme(model.look)
         .environment(\.layoutDirection, model.arabic ? .rightToLeft : .leftToRight)
+        .onOpenURL { if let door = Door(url: $0) { WebModel.go(door) } }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in model.cameBack() }
     }
 }
 

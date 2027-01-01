@@ -139,6 +139,8 @@ export default defineConfig({
     devJsx(),
     reciteAssets(),
     VitePWA({
+      // The copy inside the iPhone app has no address of its own to keep a service worker at (scripts/inapp.mjs).
+      disable: !!process.env.VITE_IN_APP,
       /*
        * 'prompt', not 'autoUpdate' — and the app is the thing prompted.
        *

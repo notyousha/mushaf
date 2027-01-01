@@ -1,6 +1,8 @@
+import Network
 import SafariServices
 import SwiftUI
 import WebKit
+import WidgetKit
 
 /// Owns the one web view, speaks the bridge, and holds the state the native
 /// chrome renders: which tab is active and what is playing.
@@ -13,6 +15,12 @@ import WebKit
 final class WebModel: NSObject, ObservableObject {
     /// The live app. What a tester kept under the preview is copied across by the page itself (src/storage/fromPreview.ts).
     static let startURL = URL(string: "https://notyousha.github.io/mushaf/#/2")!
+
+    /// The app's own copy is showing, for want of internet (OwnCopy.swift).
+    private var ownCopy = false
+    /// A screen asked for before there was a page to show it.
+    private var wanted: String?
+    private let line = NWPathMonitor()
 
     @Published var selection: AppTab = .home
     @Published var now: NowPlaying?
@@ -66,7 +74,7 @@ final class WebModel: NSObject, ObservableObject {
         let controller = WKUserContentController()
         // Declare the native shell before the app boots, so the web dock stands
         // down from the first frame. insetBottom clears the floating chrome.
-        let boot = "window.MushafNative = { ready: true, glass: true, slides: true, sheets: true, lens: true, ear: true, hold: true, insetBottom: 160 };"
+        let boot = "window.MushafNative = { ready: true, glass: true, slides: true, sheets: true, lens: true, ear: true, hold: true, remind: true, insetBottom: 160 };"
         controller.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // A link to another site is handed over before the web view sets out for it. Once it had, even though it was turned
         // back, the view no longer counted as on its own site, and iOS kept every word of the shell from the page: the tabs
@@ -86,10 +94,15 @@ final class WebModel: NSObject, ObservableObject {
         #endif
         if !old { controller.addUserScript(WKUserScript(source: leave, injectionTime: .atDocumentStart, forMainFrameOnly: true)) }
         config.userContentController = controller
+        config.setURLSchemeHandler(OwnCopy(), forURLScheme: OwnCopy.scheme)
 
         webView = WKWebView(frame: .zero, configuration: config)
         islands = IslandLayer(scroll: webView.scrollView)
         super.init()
+        line.start(queue: .main)
+        Self.running = self
+        if let door = Self.early { wanted = door.hash }
+        Self.early = nil
         ear.tell = { [weak self] kind, value in
             guard let raw = try? JSONSerialization.data(withJSONObject: [kind, value]), let list = String(data: raw, encoding: .utf8) else { return }
             self?.call("ear(...\(list))")
@@ -142,7 +155,42 @@ final class WebModel: NSObject, ObservableObject {
 
     func open() {
         unreachable = false
+        ownCopy = false
         webView.load(URLRequest(url: Self.startURL))
+    }
+
+    /// The live site cannot be had, and nothing of it is kept here yet: the app's own copy, or word that there is no internet.
+    private func openOwnCopy() {
+        guard let page = OwnCopy.page else { return unreachable = true }
+        ownCopy = true
+        webView.loadSimulatedRequest(URLRequest(url: Self.startURL), responseHTML: page)
+    }
+
+    /// Back in the app with the internet there again: the live site takes its copy's place, where the reader was.
+    func cameBack() {
+        guard ownCopy, line.currentPath.status == .satisfied else { return }
+        wanted = webView.url?.fragment.map { "#" + $0 }
+        open()
+    }
+
+    /// The running app, for Siri and the reminder, which have no view to ask.
+    private static weak var running: WebModel?
+    private static var early: Door?
+
+    /// Opens one of the app's doors: at once, or as soon as there is a page to open it in.
+    static func go(_ door: Door) {
+        guard let running else { return early = door }
+        running.go(door.hash)
+    }
+
+    private func go(_ hash: String) {
+        if webView.isLoading || webView.url == nil { wanted = hash } else { navigate(hash) }
+    }
+
+    /// The page is there: what was asked for before it was.
+    private func pageIsThere() {
+        if let hash = wanted { navigate(hash) }
+        wanted = nil
     }
 
     /// A tap on the native dock.
@@ -179,6 +227,12 @@ final class WebModel: NSObject, ObservableObject {
         let safe = hash.replacingOccurrences(of: "'", with: "")
         webView.evaluateJavaScript("location.hash = '\(safe)'")
     }
+}
+
+/// The place as the page tells it (src/native/iphone.ts).
+private struct Told: Decodable {
+    let page, surah, ayah: Int
+    let name, nameAr: String
 }
 
 extension WebModel: WKScriptMessageHandler {
@@ -252,6 +306,17 @@ extension WebModel: WKScriptMessageHandler {
             }
         case "lang":
             arabic = obj["payload"] as? String == "ar"
+        case "place":
+            guard let raw = obj["payload"], JSONSerialization.isValidJSONObject(raw), let data = try? JSONSerialization.data(withJSONObject: raw),
+                  let p = try? JSONDecoder().decode(Told.self, from: data), (1 ... 604).contains(p.page), (1 ... 114).contains(p.surah), p.ayah > 0 else { return }
+            let place = Place(page: p.page, surah: p.surah, ayah: p.ayah, name: p.name, nameAr: p.nameAr, arabic: arabic)
+            if place != Place.read(), place.save() { WidgetCenter.shared.reloadAllTimelines() }
+        case "remind":
+            guard let minute = obj["payload"] as? Int else { return }
+            Task {
+                let allowed = await Reminder.set(minute, arabic: arabic)
+                call("remind(\(allowed))")
+            }
         case "chrome":
             chromeHidden = obj["payload"] as? Bool ?? false
             if chromeHidden { barLeaves() }
@@ -302,8 +367,10 @@ extension WebModel: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         // A link handed to another app also ends here, under WebKit's own domain: that is no lost connection.
         let e = error as NSError
-        if e.domain == NSURLErrorDomain && e.code != NSURLErrorCancelled { unreachable = true }
+        if e.domain == NSURLErrorDomain && e.code != NSURLErrorCancelled { openOwnCopy() }
     }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { pageIsThere() }
 
     /// The system took the page's memory back while the app was away: without this it returns to an empty screen.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {

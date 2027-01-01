@@ -42,6 +42,7 @@ import { surahArtwork } from './nowPlayingArt'
 import { installFeel, installTaps } from './feel'
 import { useTight } from './tight'
 import { glassNow, glassOff, glassWhenDrawn, installNativeGlass, titleOff } from '../native/glass'
+import { tellPlace } from '../native/iphone'
 import { applyNativeInsets, haptic, isNativeShell, publishChrome, publishNowPlaying, publishTab, publishTight } from '../native/shell'
 import { Home } from './screens/Home'
 import { Library } from './screens/Library'
@@ -765,6 +766,7 @@ function ShellInner() {
   // A native wrapper (ios/) draws the dock and the now-playing bar in real Liquid Glass; the web side stands down.
   const native = isNativeShell()
   useEffect(() => applyNativeInsets(), [])
+  useEffect(() => (native ? tellPlace() : undefined), [])
   // Before the bars come or go (publishChrome): the shell asks which tab it is going to.
   useEffect(() => {
     if (isNativeShell()) publishTab(tabs[active].id)
