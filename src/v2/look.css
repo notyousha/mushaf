@@ -316,3 +316,10 @@ main[lang='ar'] .sb-ar + b {
     --pane: var(--bg-raised);
   }
 }
+
+/* Start is at hand on every phone, however long the choices above it. */
+.v2 .ex-body > .rd-main {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+}

@@ -112,7 +112,7 @@ const PEOPLE = {
     await errand('find the translation', async () => { await tap(/Reading settings/); await tap(/^View/).catch(() => {}); await tap(/Translation/); await sees(/Praise|slave|servant|Allah/i) ; })
     await errand('keep a bookmark', async () => { await tap(/^Close$/); await tap(/Go to another surah/); await tap(/Bookmark this page/); await sees(/Remove bookmark/) })
     await errand('come back to the bookmark from Home', async () => { await tap(/^Home$/); await tap(/^Mushaf/); await tap(/Go to another surah/); await tap(/Search the list/); await tap(/^Bookmarks$/); await tap(/^Page 29[345]/); await wait(1500); at(/29[345]/) })
-    await errand('listen to a reciter', async () => { await tap(/^Home$/); await tap(/^Listen/); await tap(/^Studio$/); await tap(/Abdul Basit|Husary|Afasy/); await tap(/Faatiha|Play/); await playing() })
+    await errand('listen to a reciter', async () => { await tap(/^Home$/); await tap(/^Listen/); await tap(/^Studio$/); await tap(/^Reciters$/); await tap(/Abdul Basit|Husary|Afasy/); await tap(/Faatiha|Play/); await playing() })
   },
   async older() {
     await enter({ viewport: { width: 393, height: 852 }, reducedMotion: 'reduce', contrast: 'more' })
@@ -123,7 +123,7 @@ const PEOPLE = {
     await errand('play a recording', async () => { await tap(/^Listen/); await tap(/^Makkah$/); await tap(/Open Ramadan|Open/); await tap(/^Play/); await playing() })
     await errand('open the player and slow it down', async () => { await tap(/Open the player/); await tap(/Playback speed/); await sees(/[\d.]+×/) })
     await errand('go back ten seconds, then stop it', async () => { await tap(/Back 10 seconds/); await tap(/^Pause$/); await sees(/Play/) })
-    await errand('change to the dark look', async () => { await tap(/Close player/); await tap(/^Me/); await tap(/Settings/); await tap(/^Dark$/); if ((await page.evaluate(() => document.documentElement.dataset.v2Theme)) !== 'dark') throw new Error('still light') })
+    await errand('change to the dark look', async () => { await tap(/Close player/); await tap(/^Me/); await tap(/Settings/); await tap(/^Appearance/); await tap(/^Dark$/); if ((await page.evaluate(() => document.documentElement.dataset.v2Theme)) !== 'dark') throw new Error('still light') })
   },
   async arabic() {
     await enter()
@@ -138,11 +138,11 @@ const PEOPLE = {
   },
   async hifz() {
     await ctxAudio()
-    await errand('begin to memorise a short surah', async () => { await tap(/^Mushaf/); await toSurah('112', /Ikhlaa?s/); await tap(/Reading settings/); await tap(/Memorisation Mode/); await wait(1500); at(/hifz\/604/) })
+    await errand('begin to memorise a short surah', async () => { await tap(/^Mushaf/); await toSurah('112', /Ikhlaa?s/); await tap(/Reading settings/); await tap(/^More settings/); await tap(/Memorisation Mode/); await wait(1500); at(/hifz\/604/) })
     await errand('see that the words are hidden, and look at one', async () => { await page.keyboard.press('Escape'); await wait(600); if (!(await page.locator('.rp-hidden').count())) throw new Error('nothing hidden'); const n = await page.locator('.rp-hidden').count(); await page.locator('.pg-page').click({ position: { x: 200, y: 300 } }).catch(() => {}); await page.keyboard.press('Space'); await wait(600); console.log('PERSONA note hidden', n, await page.locator('.rp-hidden').count()) })
     await errand('review my mistakes', async () => { await page.evaluate(() => 0); await tap(/^Home$/); await tap(/^Me/); await tap(/My mistakes/); await sees(/Al-Ikhlaa?s 112:2/); await sees(/Read correctly 1 of 3/) })
     await errand('see the history of them', async () => { await tap(/^History$/); await sees(/2026/); await sees(/Corrected/) })
-    await errand('take an exam on one surah', async () => { await tap(/^Back$/); await tap(/Settings|My mistakes/).catch(() => {}); await page.evaluate(() => (location.hash = '#/2/challenge')); await wait(1500); await tap(/One surah/); await tap(/Start|Begin/); await sees(/1\/\d/) })
+    await errand('take an exam on one surah', async () => { await tap(/^Back$/); await tap(/Settings|My mistakes/).catch(() => {}); await page.evaluate(() => (location.hash = '#/2/challenge')); await wait(1500); await tap(/^Surah$/); await tap(/Start|Begin/); await sees(/1\/\d/) })
     await errand('come back the next day: the place and the mistakes are still there', async () => {
       await page.close()
       await ctx.clock.install({ time: Date.now() + 864e5 })
@@ -157,8 +157,8 @@ const PEOPLE = {
     await cdp.send('Network.enable')
     await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 600, downloadThroughput: 50e3, uploadThroughput: 20e3 })
     await errand('open a page of the Mushaf on a slow line', async () => { await tap(/^Mushaf/); await page.waitForFunction(() => document.querySelector('.pg-page [data-k]'), null, { timeout: 45000 }) })
-    await errand('open the archive on a slow line', async () => { await tap(/^Home$/); await tap(/^Listen/); await sees(/14\d\d/, 30000) })
-    await errand('the recordings refuse, and the app says so', async () => { await ctx.route(AUDIO, (r) => r.abort()); await tap(/^Makkah$/); await tap(/Open Ramadan|Open/); await tap(/^Play/); await sees(/try again|could not|internet|connection/i, 30000) })
+    await errand('open the archive on a slow line', async () => { await tap(/^Home$/); await tap(/^Listen/); await tap(/^Makkah$/); await sees(/14\d\d/, 30000) })
+    await errand('the recordings refuse, and the app says so', async () => { await ctx.route(AUDIO, (r) => r.abort()); await tap(/Open Ramadan|Open/); await tap(/^Play/); await sees(/try again|could not|internet|connection/i, 30000) })
     await errand('it plays once they answer', async () => { await ctx.unroute(AUDIO); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 100, downloadThroughput: 1e6, uploadThroughput: 1e6 }); await tap(/^Play/); await playing() })
     await errand('the app opens again with no internet', async () => { await wait(9000); await ctx.setOffline(true); await page.reload(); await wait(4000); await sees(/Listen/); await tap(/^Mushaf/); await wait(2500); await sees(/Al-|page/) })
   },
@@ -188,11 +188,11 @@ const PEOPLE = {
   },
   async returning() {
     await enter()
-    await errand('leave things as they stand', async () => { await tap(/^Mushaf/); await toSurah('18', /Kahf/); await tap(/^Home$/); await tap(/^Me/); await tap(/Settings/); await tap(/^Dark$/); await tap(/^Back$/); await tap(/^Listen/); await tap(/Open Ramadan|Open/); await tap(/Al-Baqara/); await playing(); await wait(45000) })
+    await errand('leave things as they stand', async () => { await tap(/^Mushaf/); await toSurah('18', /Kahf/); await tap(/^Home$/); await tap(/^Me/); await tap(/Settings/); await tap(/^Appearance/); await tap(/^Dark$/); await tap(/^Listen/); await tap(/^Makkah$/); await tap(/Open Ramadan|Open/); await tap(/Al-Baqara/); await playing(); await wait(45000) })
     await page.close()
     await come()
     await errand('the look is as it was', async () => { if ((await page.evaluate(() => document.documentElement.dataset.v2Theme)) !== 'dark') throw new Error('light again') })
-    await errand('the recitation is offered where it stopped', async () => { await sees(/Left half heard/); await sees(/Al-Baqara/) })
+    await errand('the recitation is offered where it stopped', async () => { await tap(/^Listen/); await sees(/Left half heard/); await sees(/Al-Baqara/) })
     await errand('the Mushaf opens where it was left', async () => { await tap(/^Mushaf/); at(/mushaf\/29[34]/) })
   },
 }

@@ -30,6 +30,8 @@ const roll = async (to, ms = 900) => {
     if (back) say(back.closest('[data-native]') || back.hasAttribute('data-native') ? 'ok' : 'FAIL', h, "the back button is Apple's glass")
     say('ok', h, 'longest wait scrolling', await longest(async () => (await roll(500), await wait(500), await roll(0), await wait(300))), 'ms')
   }
+  await go('#/2', 3000)
+  for (const n of ['first', 'second', 'third']) say('ok', 'Home,', n, 'time down and up', await longest(async () => (await roll(900), await wait(600), await roll(0), await wait(400))), 'ms')
   await go('#/2/settings/look', 2500)
   for (const i of [2, 1, 0]) say('ok', 'longest wait, a choice', await longest(async () => ($('.sh-seg2').querySelectorAll('button')[i]?.click(), await wait(900))), 'ms')
   await go('#/2/challenge', 3500)
@@ -37,9 +39,9 @@ const roll = async (to, ms = 900) => {
   say(tape ? 'ok' : 'FAIL', 'the row of surahs')
   const far = (share) => { const r = tape.getBoundingClientRect(); tape.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1, clientX: r.left + r.width * share, clientY: r.top + 20 })) }
   say('ok', 'longest wait, across the surahs', await longest(async () => { for (const x of [0.95, 0.95, 0.95, 0.05, 0.05]) (far(x), await wait(800)) }), 'ms')
-  for (const b of all('.ex-from button')) if (!b.disabled) (b.click(), await wait(1500))
   const r = all('.ex .rd-main').pop()?.getBoundingClientRect()
   say(r && r.bottom <= innerHeight ? 'ok' : 'FAIL', 'Start is whole in the window', r && Math.round(r.bottom), 'of', innerHeight)
+  for (const b of all('.ex-from button')) if (!b.disabled) (b.click(), await wait(1500))
   await go('#/2/fath', 3000)
   // Where the reader stopped at the fifth ayah of Al-Mulk, Home begins from the sixth.
   localStorage.setItem('mushaf-preview:v2-last-ayah', '67:6')
