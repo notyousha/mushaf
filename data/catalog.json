@@ -6519,807 +6519,807 @@
    "mushafEn": "Complete murattal mushaf · Hafs from Asim",
    "tag": "حفص",
    "tagEn": "Hafs",
-   "source": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/{surah}.mp3",
+   "source": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/{surah}.mp3",
    "photo": "juhany.webp",
    "released": 114,
    "total": 114,
    "surahs": [
     {
      "surah": 1,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/001.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/001.mp3",
      "fallbackUrl": null,
-     "bytes": 710784,
+     "bytes": 704485,
      "verified": true
     },
     {
      "surah": 2,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/002.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/002.mp3",
      "fallbackUrl": null,
-     "bytes": 95574144,
+     "bytes": 95427205,
      "verified": true
     },
     {
      "surah": 3,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/003.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/003.mp3",
      "fallbackUrl": null,
-     "bytes": 50083968,
+     "bytes": 50207169,
      "verified": true
     },
     {
      "surah": 4,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/004.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/004.mp3",
      "fallbackUrl": null,
-     "bytes": 59955328,
+     "bytes": 64883361,
      "verified": true
     },
     {
      "surah": 5,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/005.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/005.mp3",
      "fallbackUrl": null,
-     "bytes": 46362752,
+     "bytes": 46368901,
      "verified": true
     },
     {
      "surah": 6,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/006.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/006.mp3",
      "fallbackUrl": null,
-     "bytes": 43442304,
+     "bytes": 43470657,
      "verified": true
     },
     {
      "surah": 7,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/007.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/007.mp3",
      "fallbackUrl": null,
-     "bytes": 54974592,
+     "bytes": 55032513,
      "verified": true
     },
     {
      "surah": 8,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/008.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/008.mp3",
      "fallbackUrl": null,
-     "bytes": 19835008,
+     "bytes": 19841313,
      "verified": true
     },
     {
      "surah": 9,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/009.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/009.mp3",
      "fallbackUrl": null,
-     "bytes": 38056064,
+     "bytes": 38059331,
      "verified": true
     },
     {
      "surah": 10,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/010.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/010.mp3",
      "fallbackUrl": null,
-     "bytes": 25733248,
+     "bytes": 25735803,
      "verified": true
     },
     {
      "surah": 11,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/011.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/011.mp3",
      "fallbackUrl": null,
-     "bytes": 27103360,
+     "bytes": 27101497,
      "verified": true
     },
     {
      "surah": 12,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/012.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/012.mp3",
      "fallbackUrl": null,
-     "bytes": 25245824,
+     "bytes": 25249083,
      "verified": true
     },
     {
      "surah": 13,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/013.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/013.mp3",
      "fallbackUrl": null,
-     "bytes": 13303936,
+     "bytes": 13305535,
      "verified": true
     },
     {
      "surah": 14,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/014.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/014.mp3",
      "fallbackUrl": null,
-     "bytes": 10199168,
+     "bytes": 10203103,
      "verified": true
     },
     {
      "surah": 15,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/015.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/015.mp3",
      "fallbackUrl": null,
-     "bytes": 9830528,
+     "bytes": 9824383,
      "verified": true
     },
     {
      "surah": 16,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/016.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/016.mp3",
      "fallbackUrl": null,
-     "bytes": 24987776,
+     "bytes": 24994303,
      "verified": true
     },
     {
      "surah": 17,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/017.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/017.mp3",
      "fallbackUrl": null,
-     "bytes": 20719744,
+     "bytes": 20722207,
      "verified": true
     },
     {
      "surah": 18,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/018.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/018.mp3",
      "fallbackUrl": null,
-     "bytes": 20347008,
+     "bytes": 20350975,
      "verified": true
     },
     {
      "surah": 19,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/019.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/019.mp3",
      "fallbackUrl": null,
-     "bytes": 14454912,
+     "bytes": 14449126,
      "verified": true
     },
     {
      "surah": 20,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/020.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/020.mp3",
      "fallbackUrl": null,
-     "bytes": 19843200,
+     "bytes": 19853595,
      "verified": true
     },
     {
      "surah": 21,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/021.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/021.mp3",
      "fallbackUrl": null,
-     "bytes": 16644224,
+     "bytes": 16646437,
      "verified": true
     },
     {
      "surah": 22,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/022.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/022.mp3",
      "fallbackUrl": null,
-     "bytes": 20070528,
+     "bytes": 20085247,
      "verified": true
     },
     {
      "surah": 23,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/023.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/023.mp3",
      "fallbackUrl": null,
-     "bytes": 16382080,
+     "bytes": 16378023,
      "verified": true
     },
     {
      "surah": 24,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/024.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/024.mp3",
      "fallbackUrl": null,
-     "bytes": 20680832,
+     "bytes": 20684957,
      "verified": true
     },
     {
      "surah": 25,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/025.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/025.mp3",
      "fallbackUrl": null,
-     "bytes": 14205056,
+     "bytes": 14209571,
      "verified": true
     },
     {
      "surah": 26,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/026.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/026.mp3",
      "fallbackUrl": null,
-     "bytes": 19908736,
+     "bytes": 19912265,
      "verified": true
     },
     {
      "surah": 27,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/027.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/027.mp3",
      "fallbackUrl": null,
-     "bytes": 16806016,
+     "bytes": 16800415,
      "verified": true
     },
     {
      "surah": 28,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/028.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/028.mp3",
      "fallbackUrl": null,
-     "bytes": 21690496,
+     "bytes": 21693921,
      "verified": true
     },
     {
      "surah": 29,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/029.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/029.mp3",
      "fallbackUrl": null,
-     "bytes": 15362176,
+     "bytes": 15364743,
      "verified": true
     },
     {
      "surah": 30,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/030.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/030.mp3",
      "fallbackUrl": null,
-     "bytes": 11976832,
+     "bytes": 11979103,
      "verified": true
     },
     {
      "surah": 31,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/031.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/031.mp3",
      "fallbackUrl": null,
-     "bytes": 7604352,
+     "bytes": 7612157,
      "verified": true
     },
     {
      "surah": 32,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/032.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/032.mp3",
      "fallbackUrl": null,
-     "bytes": 4941952,
+     "bytes": 4948355,
      "verified": true
     },
     {
      "surah": 33,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/033.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/033.mp3",
      "fallbackUrl": null,
-     "bytes": 20476032,
+     "bytes": 20492001,
      "verified": true
     },
     {
      "surah": 34,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/034.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/034.mp3",
      "fallbackUrl": null,
-     "bytes": 13217920,
+     "bytes": 13221051,
      "verified": true
     },
     {
      "surah": 35,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/035.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/035.mp3",
      "fallbackUrl": null,
-     "bytes": 12634240,
+     "bytes": 12640731,
      "verified": true
     },
     {
      "surah": 36,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/036.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/036.mp3",
      "fallbackUrl": null,
-     "bytes": 11425920,
+     "bytes": 11430557,
      "verified": true
     },
     {
      "surah": 37,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/037.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/037.mp3",
      "fallbackUrl": null,
-     "bytes": 13357184,
+     "bytes": 13360547,
      "verified": true
     },
     {
      "surah": 38,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/038.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/038.mp3",
      "fallbackUrl": null,
-     "bytes": 10494080,
+     "bytes": 10489079,
      "verified": true
     },
     {
      "surah": 39,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/039.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/039.mp3",
      "fallbackUrl": null,
-     "bytes": 17270912,
+     "bytes": 17271873,
      "verified": true
     },
     {
      "surah": 40,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/040.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/040.mp3",
      "fallbackUrl": null,
-     "bytes": 18010240,
+     "bytes": 18016925,
      "verified": true
     },
     {
      "surah": 41,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/041.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/041.mp3",
      "fallbackUrl": null,
-     "bytes": 12740736,
+     "bytes": 12742689,
      "verified": true
     },
     {
      "surah": 42,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/042.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/042.mp3",
      "fallbackUrl": null,
-     "bytes": 13185152,
+     "bytes": 13187267,
      "verified": true
     },
     {
      "surah": 43,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/043.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/043.mp3",
      "fallbackUrl": null,
-     "bytes": 12763264,
+     "bytes": 12759973,
      "verified": true
     },
     {
      "surah": 44,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/044.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/044.mp3",
      "fallbackUrl": null,
-     "bytes": 5351552,
+     "bytes": 5352035,
      "verified": true
     },
     {
      "surah": 45,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/045.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/045.mp3",
      "fallbackUrl": null,
-     "bytes": 6625408,
+     "bytes": 6628357,
      "verified": true
     },
     {
      "surah": 46,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/046.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/046.mp3",
      "fallbackUrl": null,
-     "bytes": 9197696,
+     "bytes": 9203073,
      "verified": true
     },
     {
      "surah": 47,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/047.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/047.mp3",
      "fallbackUrl": null,
-     "bytes": 8292480,
+     "bytes": 8294529,
      "verified": true
     },
     {
      "surah": 48,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/048.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/048.mp3",
      "fallbackUrl": null,
-     "bytes": 8226944,
+     "bytes": 8229055,
      "verified": true
     },
     {
      "surah": 49,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/049.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/049.mp3",
      "fallbackUrl": null,
-     "bytes": 4698240,
+     "bytes": 4702501,
      "verified": true
     },
     {
      "surah": 50,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/050.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/050.mp3",
      "fallbackUrl": null,
-     "bytes": 5175424,
+     "bytes": 5176823,
      "verified": true
     },
     {
      "surah": 51,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/051.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/051.mp3",
      "fallbackUrl": null,
-     "bytes": 4993152,
+     "bytes": 4995397,
      "verified": true
     },
     {
      "surah": 52,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/052.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/052.mp3",
      "fallbackUrl": null,
-     "bytes": 4896896,
+     "bytes": 4899101,
      "verified": true
     },
     {
      "surah": 53,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/053.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/053.mp3",
      "fallbackUrl": null,
-     "bytes": 5275776,
+     "bytes": 5279071,
      "verified": true
     },
     {
      "surah": 54,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/054.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/054.mp3",
      "fallbackUrl": null,
-     "bytes": 5527680,
+     "bytes": 5520417,
      "verified": true
     },
     {
      "surah": 55,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/055.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/055.mp3",
      "fallbackUrl": null,
-     "bytes": 6312064,
+     "bytes": 6312323,
      "verified": true
     },
     {
      "surah": 56,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/056.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/056.mp3",
      "fallbackUrl": null,
-     "bytes": 6283392,
+     "bytes": 6286789,
      "verified": true
     },
     {
      "surah": 57,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/057.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/057.mp3",
      "fallbackUrl": null,
-     "bytes": 8308864,
+     "bytes": 8309985,
      "verified": true
     },
     {
      "surah": 58,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/058.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/058.mp3",
      "fallbackUrl": null,
-     "bytes": 7329920,
+     "bytes": 7335017,
      "verified": true
     },
     {
      "surah": 59,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/059.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/059.mp3",
      "fallbackUrl": null,
-     "bytes": 7229568,
+     "bytes": 7235457,
      "verified": true
     },
     {
      "surah": 60,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/060.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/060.mp3",
      "fallbackUrl": null,
-     "bytes": 5814400,
+     "bytes": 5818507,
      "verified": true
     },
     {
      "surah": 61,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/061.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/061.mp3",
      "fallbackUrl": null,
-     "bytes": 3844224,
+     "bytes": 3848287,
      "verified": true
     },
     {
      "surah": 62,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/062.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/062.mp3",
      "fallbackUrl": null,
-     "bytes": 2187392,
+     "bytes": 2191813,
      "verified": true
     },
     {
      "surah": 63,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/063.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/063.mp3",
      "fallbackUrl": null,
-     "bytes": 2463872,
+     "bytes": 2466569,
      "verified": true
     },
     {
      "surah": 64,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/064.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/064.mp3",
      "fallbackUrl": null,
-     "bytes": 3149952,
+     "bytes": 3153543,
      "verified": true
     },
     {
      "surah": 65,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/065.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/065.mp3",
      "fallbackUrl": null,
-     "bytes": 4161664,
+     "bytes": 4163457,
      "verified": true
     },
     {
      "surah": 66,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/066.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/066.mp3",
      "fallbackUrl": null,
-     "bytes": 3639424,
+     "bytes": 3640451,
      "verified": true
     },
     {
      "surah": 67,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/067.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/067.mp3",
      "fallbackUrl": null,
-     "bytes": 4812928,
+     "bytes": 4822015,
      "verified": true
     },
     {
      "surah": 68,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/068.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/068.mp3",
      "fallbackUrl": null,
-     "bytes": 4700288,
+     "bytes": 4710081,
      "verified": true
     },
     {
      "surah": 69,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/069.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/069.mp3",
      "fallbackUrl": null,
-     "bytes": 5118080,
+     "bytes": 5122211,
      "verified": true
     },
     {
      "surah": 70,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/070.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/070.mp3",
      "fallbackUrl": null,
-     "bytes": 3954816,
+     "bytes": 3960901,
      "verified": true
     },
     {
      "surah": 71,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/071.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/071.mp3",
      "fallbackUrl": null,
-     "bytes": 3764352,
+     "bytes": 3768793,
      "verified": true
     },
     {
      "surah": 72,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/072.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/072.mp3",
      "fallbackUrl": null,
-     "bytes": 4059264,
+     "bytes": 4063615,
      "verified": true
     },
     {
      "surah": 73,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/073.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/073.mp3",
      "fallbackUrl": null,
-     "bytes": 3129472,
+     "bytes": 3129833,
      "verified": true
     },
     {
      "surah": 74,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/074.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/074.mp3",
      "fallbackUrl": null,
-     "bytes": 3801216,
+     "bytes": 3801357,
      "verified": true
     },
     {
      "surah": 75,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/075.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/075.mp3",
      "fallbackUrl": null,
-     "bytes": 2347136,
+     "bytes": 2350789,
      "verified": true
     },
     {
      "surah": 76,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/076.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/076.mp3",
      "fallbackUrl": null,
-     "bytes": 4077696,
+     "bytes": 4080993,
      "verified": true
     },
     {
      "surah": 77,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/077.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/077.mp3",
      "fallbackUrl": null,
-     "bytes": 3223680,
+     "bytes": 3224487,
      "verified": true
     },
     {
      "surah": 78,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/078.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/078.mp3",
      "fallbackUrl": null,
-     "bytes": 2953344,
+     "bytes": 2952513,
      "verified": true
     },
     {
      "surah": 79,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/079.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/079.mp3",
      "fallbackUrl": null,
-     "bytes": 2814080,
+     "bytes": 2817349,
      "verified": true
     },
     {
      "surah": 80,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/080.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/080.mp3",
      "fallbackUrl": null,
-     "bytes": 2392192,
+     "bytes": 2394173,
      "verified": true
     },
     {
      "surah": 81,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/081.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/081.mp3",
      "fallbackUrl": null,
-     "bytes": 1503360,
+     "bytes": 1506563,
      "verified": true
     },
     {
      "surah": 82,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/082.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/082.mp3",
      "fallbackUrl": null,
-     "bytes": 1233024,
+     "bytes": 1235941,
      "verified": true
     },
     {
      "surah": 83,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/083.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/083.mp3",
      "fallbackUrl": null,
-     "bytes": 2451584,
+     "bytes": 2452651,
      "verified": true
     },
     {
      "surah": 84,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/084.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/084.mp3",
      "fallbackUrl": null,
-     "bytes": 1572992,
+     "bytes": 1575303,
      "verified": true
     },
     {
      "surah": 85,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/085.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/085.mp3",
      "fallbackUrl": null,
-     "bytes": 1634432,
+     "bytes": 1637121,
      "verified": true
     },
     {
      "surah": 86,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/086.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/086.mp3",
      "fallbackUrl": null,
-     "bytes": 1020032,
+     "bytes": 1023585,
      "verified": true
     },
     {
      "surah": 87,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/087.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/087.mp3",
      "fallbackUrl": null,
-     "bytes": 1384576,
+     "bytes": 1384159,
      "verified": true
     },
     {
      "surah": 88,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/088.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/088.mp3",
      "fallbackUrl": null,
-     "bytes": 1753216,
+     "bytes": 1753385,
      "verified": true
     },
     {
      "surah": 89,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/089.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/089.mp3",
      "fallbackUrl": null,
-     "bytes": 2277504,
+     "bytes": 2280223,
      "verified": true
     },
     {
      "surah": 90,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/090.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/090.mp3",
      "fallbackUrl": null,
-     "bytes": 1335424,
+     "bytes": 1340001,
      "verified": true
     },
     {
      "surah": 91,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/091.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/091.mp3",
      "fallbackUrl": null,
-     "bytes": 1001600,
+     "bytes": 1008323,
      "verified": true
     },
     {
      "surah": 92,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/092.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/092.mp3",
      "fallbackUrl": null,
-     "bytes": 1226880,
+     "bytes": 1235167,
      "verified": true
     },
     {
      "surah": 93,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/093.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/093.mp3",
      "fallbackUrl": null,
-     "bytes": 764032,
+     "bytes": 768895,
      "verified": true
     },
     {
      "surah": 94,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/094.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/094.mp3",
      "fallbackUrl": null,
-     "bytes": 403584,
+     "bytes": 408227,
      "verified": true
     },
     {
      "surah": 95,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/095.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/095.mp3",
      "fallbackUrl": null,
-     "bytes": 592000,
+     "bytes": 597341,
      "verified": true
     },
     {
      "surah": 96,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/096.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/096.mp3",
      "fallbackUrl": null,
-     "bytes": 1118336,
+     "bytes": 1122657,
      "verified": true
     },
     {
      "surah": 97,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/097.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/097.mp3",
      "fallbackUrl": null,
-     "bytes": 501888,
+     "bytes": 503167,
      "verified": true
     },
     {
      "surah": 98,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/098.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/098.mp3",
      "fallbackUrl": null,
-     "bytes": 1663104,
+     "bytes": 1665927,
      "verified": true
     },
     {
      "surah": 99,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/099.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/099.mp3",
      "fallbackUrl": null,
-     "bytes": 651392,
+     "bytes": 655623,
      "verified": true
     },
     {
      "surah": 100,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/100.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/100.mp3",
      "fallbackUrl": null,
-     "bytes": 741504,
+     "bytes": 744037,
      "verified": true
     },
     {
      "surah": 101,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/101.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/101.mp3",
      "fallbackUrl": null,
-     "bytes": 663680,
+     "bytes": 664165,
      "verified": true
     },
     {
      "surah": 102,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/102.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/102.mp3",
      "fallbackUrl": null,
-     "bytes": 608384,
+     "bytes": 611079,
      "verified": true
     },
     {
      "surah": 103,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/103.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/103.mp3",
      "fallbackUrl": null,
-     "bytes": 305280,
+     "bytes": 310015,
      "verified": true
     },
     {
      "surah": 104,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/104.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/104.mp3",
      "fallbackUrl": null,
-     "bytes": 579712,
+     "bytes": 581413,
      "verified": true
     },
     {
      "surah": 105,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/105.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/105.mp3",
      "fallbackUrl": null,
-     "bytes": 444544,
+     "bytes": 448829,
      "verified": true
     },
     {
      "surah": 106,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/106.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/106.mp3",
      "fallbackUrl": null,
-     "bytes": 376960,
+     "bytes": 376927,
      "verified": true
     },
     {
      "surah": 107,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/107.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/107.mp3",
      "fallbackUrl": null,
-     "bytes": 465024,
+     "bytes": 467457,
      "verified": true
     },
     {
      "surah": 108,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/108.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/108.mp3",
      "fallbackUrl": null,
-     "bytes": 215168,
+     "bytes": 215461,
      "verified": true
     },
     {
      "surah": 109,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/109.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/109.mp3",
      "fallbackUrl": null,
-     "bytes": 387200,
+     "bytes": 389125,
      "verified": true
     },
     {
      "surah": 110,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/110.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/110.mp3",
      "fallbackUrl": null,
-     "bytes": 346240,
+     "bytes": 350623,
      "verified": true
     },
     {
      "surah": 111,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/111.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/111.mp3",
      "fallbackUrl": null,
-     "bytes": 385152,
+     "bytes": 389601,
      "verified": true
     },
     {
      "surah": 112,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/112.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/112.mp3",
      "fallbackUrl": null,
-     "bytes": 221312,
+     "bytes": 224195,
      "verified": true
     },
     {
      "surah": 113,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/113.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/113.mp3",
      "fallbackUrl": null,
-     "bytes": 376960,
+     "bytes": 377793,
      "verified": true
     },
     {
      "surah": 114,
-     "url": "https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/114.mp3",
+     "url": "https://cdn.mp3quran.net/audio/abdullah-juhani/r1/114.mp3",
      "fallbackUrl": null,
-     "bytes": 446592,
+     "bytes": 452477,
      "verified": true
     }
    ]
