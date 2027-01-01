@@ -1,0 +1,24 @@
+name: Pack finals
+on: { push: { branches: [ig-posts], paths: [web/pack.txt] } }
+permissions: { contents: read, actions: read }
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip -q install pillow
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for r in $(cat web/pack.txt); do gh run download $r -D dl/$r; done
+          python - <<'P'
+          import glob,os
+          from PIL import Image,ImageCms
+          sr=ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes();os.makedirs('out')
+          for f in sorted(glob.glob('dl/**/*.png',recursive=True)):
+              a=Image.open(f).convert('RGB')
+              if a.size==(2160,2700): a.save('out/'+os.path.basename(f)[:-4]+'.jpg',quality=97,subsampling=0,icc_profile=sr)
+          print(len(os.listdir('out')))
+          P
+      - uses: actions/upload-artifact@v4
+        with: { name: finals, path: out, compression-level: 0 }
