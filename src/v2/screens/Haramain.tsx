@@ -9,7 +9,7 @@ import { lsKey, lsPut } from '../../storage/ns'
 import { CITY_NAME, CHANNEL, IMAMS, MOSQUE_AR, MOSQUE_NAME, MUADHINS, imamPhoto, liveEmbed, muadhinPhoto, passageOf, recPrayers, recsBy, until, useHaramain, type City, type Feed, type Rec } from '../haramain'
 import type { Person } from '../people'
 import { prayerName, prayerReciter } from '../salah'
-import { Back, Chevron, PauseIcon, PlayIcon, ramadans, type Player } from './common'
+import { Back, Chevron, isArabic, PauseIcon, PlayIcon, ramadans, type Player } from './common'
 import { fullest, ramadanHref, usePhotos } from './Find'
 import '../haramain.css'
 
@@ -447,7 +447,8 @@ export function MuadhinPage({ id }: { id: string }) {
           <h1 className="hr-name">{v.title}</h1>
         </div>
       </section>
-      <p className="hr-full">{v.fullName}</p>
+      {/* In Arabic it is the heading over again. */}
+      {!isArabic() && <p className="hr-full">{v.fullName}</p>}
       <p className="hr-full-ar" dir="rtl" lang="ar">
         {v.nameAr}
       </p>

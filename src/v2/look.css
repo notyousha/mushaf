@@ -269,6 +269,8 @@ html[data-v2-theme='dark'] .v2 .hr-hero-small .hr-toggle .lens-on {
 
 /* The choices of a group: a grey track and one pale key, the chosen word the darkest. */
 .v2 .sh-seg2.seg-app button {
+  padding-inline: 2px;
+  white-space: nowrap;
   font-weight: 500;
   font-size: 15px;
   color: var(--ink-2);
@@ -276,6 +278,10 @@ html[data-v2-theme='dark'] .v2 .hr-hero-small .hr-toggle .lens-on {
 .v2 .sh-seg2.seg-app button.on {
   font-weight: 600;
   color: var(--ink);
+}
+/* Longer words than the English: on one line, inside their key. */
+html[data-v2-lang]:not([data-v2-lang='en']) .v2 .sh-seg2.seg-app button {
+  font-size: 14px;
 }
 .v2 .sh-seg2.seg-app {
   background: rgba(var(--fg-rgb), 0.07);
