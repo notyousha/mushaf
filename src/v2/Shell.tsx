@@ -382,7 +382,8 @@ function ShellInner() {
           if (running === turn) running = null
           if (root.dataset.navId !== mine) return
           delete root.dataset.nav
-          glassNow()
+          // Sent at once, Home's glass stood over the page before while its slide was still being painted (filmed, 1 January 2027).
+          glassWhenDrawn()
         })
     }
     addEventListener('hashchange', on)

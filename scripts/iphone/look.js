@@ -30,10 +30,15 @@ const roll = async (to, ms = 900) => {
     if (back) say(back.closest('[data-native]') || back.hasAttribute('data-native') ? 'ok' : 'FAIL', h, "the back button is Apple's glass")
     say('ok', h, 'longest wait scrolling', await longest(async () => (await roll(500), await wait(500), await roll(0), await wait(300))), 'ms')
   }
+  const phone = document.documentElement.dataset.v2Theme
   await go('#/2', 3000)
   for (const n of ['first', 'second', 'third']) say('ok', 'Home,', n, 'time down and up', await longest(async () => (await roll(900), await wait(600), await roll(0), await wait(400))), 'ms')
   await go('#/2/settings/look', 2500)
   for (const i of [2, 1, 0]) say('ok', 'longest wait, a choice', await longest(async () => ($('.sh-seg2').querySelectorAll('button')[i]?.click(), await wait(900))), 'ms')
+  await wait(600)
+  // Dark, light, then Automatic: back to what the phone itself is, all of it.
+  const html = document.documentElement
+  say(html.dataset.v2Theme === phone && matchMedia('(prefers-color-scheme: dark)').matches === (phone === 'dark') ? 'ok' : 'FAIL', 'Automatic is the phone again:', html.dataset.v2Theme, 'phone', phone)
   await go('#/2/challenge', 3500)
   const tape = $('.ex .sb-rail')
   say(tape ? 'ok' : 'FAIL', 'the row of surahs')

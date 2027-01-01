@@ -94,6 +94,9 @@ export function setThemePref(p: ThemePref) {
   })
 }
 
+// The phone turns dark or light while the app is open.
+if (has) matchMedia(DARK_Q).addEventListener('change', () => pref === 'auto' && apply(() => {}))
+
 const subscribe = (f: () => void) => {
   subs.add(f)
   return () => subs.delete(f)
