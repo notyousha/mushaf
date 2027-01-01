@@ -26,7 +26,7 @@ import { QfPage } from '../QfPage'
 import { usePrintWhole } from '../keepPrint'
 import { PAGES, drawnQf, indoOf, indoPage, loadQf, loadWords, qfPageOf, readyQf, useScript, type Edition, type QfPage as QfData } from '../qf'
 import { sameMark, toggleBookmark, useBookmarks, usePointed, pointAt } from '../bookmarks'
-import { TEST_KEY, TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice } from '../practice'
+import { TIMES, corrected, mistakes, readInOrder, recordFinished, recordRight, recordSlip, takeBack, toMend, usePractice } from '../practice'
 import { GoTo } from './GoTo'
 import { notePage } from '../recent'
 import { mic, useRecitation } from '../useRecitation'
@@ -906,17 +906,8 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     }, 250)
     return () => clearTimeout(t)
   }, [listening, slipCount])
-  // "Test me" from Home: the text shows down to a random ayah on this page, and the reader carries on from it.
+  // The ayah to recite on from, after a page is begun again.
   const [testFrom, setTestFrom] = useState<string | null>(null)
-  useEffect(() => {
-    if (mode !== 'hifz' || !keys.length || localStorage.getItem(TEST_KEY) !== String(page)) return
-    localStorage.removeItem(TEST_KEY)
-    const ayahs = [...new Set(keys.map((k) => k.split(':').slice(0, 2).join(':')))]
-    const pick = ayahs[Math.floor(Math.random() * ayahs.length)]
-    const at = keys.findIndex((k) => k.startsWith(`${pick}:`))
-    setShown(new Set(keys.slice(0, at)))
-    setTestFrom(pick)
-  }, [mode, keys, page])
   // When the microphone stops after some recitation: a short summary of the session.
   const [summary, setSummary] = useState(false)
   const lastPhase = useRef(voice.phase)

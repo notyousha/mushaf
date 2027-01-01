@@ -66,18 +66,10 @@ body:has(.v2.shell) {
 }
 
 /* Home */
-.h-wrap {
-  padding: calc(env(safe-area-inset-top) + 18px) 20px 0;
-}
 .h-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-.h-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 .h-mark {
   /* A phone shows the book alone; a wide screen the whole name, English and Arabic, deeper gold on paper. */
@@ -129,86 +121,14 @@ body:has(.v2.shell) {
 .h-icon:hover {
   background: rgba(var(--fg-rgb), 0.08);
 }
-.h-greet {
-  margin: 22px 0 14px;
-  /* Said outright: Cairo's own line is 10px taller, and moved all of Home down in Arabic on a Friday. */
-  font-size: 15px;
-  line-height: 22px;
-  color: var(--ink-sub);
-}
 .h-sub {
   font-size: 15px;
   color: var(--ink-sub);
-}
-.h-eyebrow {
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--accent);
-}
-.h-resume {
-  width: 100%;
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  padding: 14px;
-  border-radius: 24px;
-  background: var(--bg-raised);
-  border: 1px solid rgba(var(--fg-rgb), 0.06);
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.h-resume-tile {
-  width: 84px;
-  height: 84px;
-  flex: none;
-  /* Concentric with the card: its 24 px radius less its 14 px padding. */
-  border-radius: 10px;
-  background: radial-gradient(120% 90% at 30% 20%, #2b2a25, #15140f);
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-  font: 30px var(--font-ar);
-}
-.h-resume-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.h-resume-title {
-  font: 600 23px/1.15 var(--font-ui);
-}
-.h-resume-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 6px;
-}
-.h-track {
-  flex: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: rgba(var(--fg-rgb), 0.1);
-}
-.h-track i {
-  display: block;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--accent);
 }
 .h-left {
   font-size: 12px;
   color: var(--ink-sub);
   font-variant-numeric: tabular-nums;
-}
-.h-h2row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 30px 0 12px;
 }
 .h-h2 {
   margin: 0;
@@ -244,55 +164,6 @@ a.h-count {
 }
 /* The real places behind the glass: the Kaaba centred in Makkah, the Prophet's Mosque at night in Madinah.
    A dark wash at the foot keeps the white text legible over the bright mataf. */
-.h-makkah,
-.h-madinah {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background: #16140f;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 12px 30px -12px rgba(0, 0, 0, 0.7);
-}
-.h-makkah {
-  border: 1px solid rgba(216, 197, 158, 0.28);
-}
-.h-madinah {
-  border: 1px solid rgba(158, 200, 180, 0.24);
-}
-.h-makkah .h-place-ar,
-.h-madinah .h-place-ar,
-.h-makkah .h-place-text,
-.h-madinah .h-place-text {
-  position: relative;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75);
-}
-.h-makkah .h-place-text span,
-.h-madinah .h-place-text span {
-  color: rgba(244, 238, 226, 0.82);
-}
-.h-place-ar {
-  font: 40px/1 var(--font-ar);
-  color: var(--accent);
-  align-self: flex-end;
-}
-.h-madinah .h-place-ar {
-  color: #b9d3c4;
-}
-.h-place-text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.h-place-text b {
-  font-size: 16px;
-  font-weight: 600;
-}
-.h-place-text span {
-  font-size: 13px;
-  color: var(--ink-sub);
-}
 .h-row {
   display: flex;
   gap: 12px;
@@ -308,38 +179,6 @@ a.h-count {
 }
 .h-row::-webkit-scrollbar {
   display: none;
-}
-.h-studio {
-  flex: none;
-  width: 136px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.h-studio-tile {
-  width: 136px;
-  height: 136px;
-  border-radius: 20px;
-  display: grid;
-  place-items: center;
-  color: #e9dfc9;
-  font: 23px/1.3 var(--font-ar);
-  text-align: center;
-  padding: 10px;
-  box-sizing: border-box;
-}
-.h-studio-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.h-studio-text b {
-  font-size: 15px;
-  font-weight: 500;
-}
-.h-studio-text span {
-  font-size: 12px;
-  color: var(--ink-sub);
 }
 
 /* Mini player, above the dock */
@@ -541,14 +380,6 @@ a.h-count {
 /* Library: the time machine */
 .tm-head {
   padding: calc(env(safe-area-inset-top) + 18px) 20px 0;
-}
-.tm-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 44px;
-  font-size: 15px;
-  color: var(--ink-2);
 }
 .tm-title {
   display: flex;
@@ -879,8 +710,7 @@ html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.gt):not(.g-C) {
   color: var(--ink);
   cursor: pointer;
 }
-.pl-where,
-.h-eyebrow {
+.pl-where {
   text-transform: uppercase;
 }
 .pl-where {
@@ -1730,9 +1560,6 @@ button.sh-link:disabled {
   font-size: 15px;
   color: var(--ink-sub);
 }
-.fd-note {
-  margin: calc(var(--s-3) * -1) 0 var(--s-3);
-}
 
 /*
  * Wide windows (a laptop or desktop browser). The phone layout is a single 560px column; here the
@@ -1744,8 +1571,7 @@ button.sh-link:disabled {
   .sh-main {
     max-width: 1120px;
   }
-  .sh-pad,
-  .h-wrap {
+  .sh-pad {
     padding-left: 40px;
     padding-right: 40px;
   }
@@ -1764,14 +1590,8 @@ button.sh-link:disabled {
     grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
     row-gap: 18px;
   }
-  .h-studio,
   .fd-face {
     width: auto;
-  }
-  .h-studio-tile {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
   }
   .fd-grid {
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -1804,8 +1624,7 @@ button.sh-link:disabled {
   .sh-main {
     max-width: 940px;
   }
-  .sh-pad,
-  .h-wrap {
+  .sh-pad {
     padding-left: 36px;
     padding-right: 36px;
   }
@@ -2004,15 +1823,14 @@ button.sh-link:disabled {
 
 /* Opening a screen: its sections slide in from the side reading starts at, one after another, once (enter.css has the
    distance and the rows). Backwards fill only, so nothing is left moved afterwards (that would trap fixed children). */
-.h-wrap > *,
 .sh-pad > * {
   animation: sh-enter 520ms var(--spring-glide) backwards;
 }
-.h-wrap > :nth-child(2), .sh-pad > :nth-child(2) { animation-delay: 40ms; }
-.h-wrap > :nth-child(3), .sh-pad > :nth-child(3) { animation-delay: 80ms; }
-.h-wrap > :nth-child(4), .sh-pad > :nth-child(4) { animation-delay: 120ms; }
-.h-wrap > :nth-child(5), .sh-pad > :nth-child(5) { animation-delay: 160ms; }
-.h-wrap > :nth-child(n + 6), .sh-pad > :nth-child(n + 6) { animation-delay: 200ms; }
+.sh-pad > :nth-child(2) { animation-delay: 40ms; }
+.sh-pad > :nth-child(3) { animation-delay: 80ms; }
+.sh-pad > :nth-child(4) { animation-delay: 120ms; }
+.sh-pad > :nth-child(5) { animation-delay: 160ms; }
+.sh-pad > :nth-child(n + 6) { animation-delay: 200ms; }
 @keyframes sh-enter {
   from { opacity: 0; translate: var(--from) 0; }
 }
@@ -2024,34 +1842,11 @@ button.sh-link:disabled {
   letter-spacing: -0.012em;
 }
 @media (prefers-reduced-motion: reduce) {
-  .h-wrap > *,
   .sh-pad > * { animation: none; }
 }
 
 /* The photo sits a little larger than its card on its own layer, so it can drift with the phone's tilt
    (--tx, --ty from src/v2/tilt.ts) without showing an edge; the legibility washes stay fixed above it. */
-.h-makkah::before,
-.h-madinah::before,
-.h-makkah::after,
-.h-madinah::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-}
-.h-makkah::before,
-.h-madinah::before {
-  inset: -12px;
-  background: var(--photo) center / cover no-repeat;
-  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0);
-}
-.h-makkah::after,
-.h-madinah::after {
-  inset: 0;
-  background:
-    linear-gradient(to top, rgba(8, 9, 12, 0.94) 0%, rgba(8, 9, 12, 0.72) 30%, rgba(8, 9, 12, 0.08) 62%),
-    linear-gradient(to bottom, rgba(8, 9, 12, 0.5) 0%, transparent 34%);
-}
 
 /* Reading: a long press on a word opens its ayah; the phone's own text selection would fight it. */
 @media (pointer: coarse) {
@@ -2153,35 +1948,6 @@ button.sh-link:disabled {
   color: inherit;
   text-decoration: none;
 }
-.h-practice-icon {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: rgba(var(--fg-rgb), 0.08);
-  color: var(--accent);
-}
-.h-practice-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.h-practice-text b {
-  font-size: 16px;
-  font-weight: 600;
-}
-.h-practice-text span {
-  font-size: 13px;
-  color: var(--ink-sub);
-}
-.h-practice-go {
-  font-size: 24px;
-  color: var(--ink-sub);
-}
 button.fd-clear {
   border: 0;
   background: none;
@@ -2232,51 +1998,8 @@ button.fd-clear {
   background: var(--bg-raised);
   border: 1px solid rgba(var(--fg-rgb), 0.06);
 }
-.h-ring {
-  flex: none;
-  display: grid;
-}
-.h-ring circle + circle {
-  transition: stroke-dasharray 700ms var(--spring-glide);
-}
-.h-today-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.h-today-text b {
-  font-size: 16px;
-  font-weight: 600;
-}
-.h-today-text span {
-  font-size: 13px;
-  color: var(--ink-sub);
-}
-.h-today-text a {
-  color: var(--accent);
-  text-decoration: none;
-}
-.h-test {
-  flex: none;
-  height: 40px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 20px;
-  background: var(--ink);
-  color: var(--on-ink, #15120c);
-  font: 600 15px var(--font-ui);
-  cursor: pointer;
-}
 
 /* The panel's Automatic paper: follows the phone, which turns dark at sunset when set to Automatic. */
-
-.h-season {
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 600;
-}
 /* While a page's layout loads: fifteen ruled lines, shimmering. */
 .pg-skel {
   display: flex;
@@ -2344,19 +2067,6 @@ button.fd-clear {
 }
 .mm-cell.slip {
   background: rgba(var(--fg-rgb), 0.2);
-}
-.h-maplink {
-  all: unset;
-  color: var(--accent);
-  font: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  pointer-events: auto;
-}
-.h-maplink:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 /* The book's edges at the sides of the screen, thicker on the side already read. */
@@ -2508,84 +2218,7 @@ button.fd-clear {
 }
 
 /* Home: the khatm, read in order. */
-.h-khatm {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 14px 16px;
-  border-radius: 22px;
-  background: var(--bg-raised);
-  border: 1px solid rgba(var(--fg-rgb), 0.06);
-}
-.h-khatm-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.h-khatm-text b {
-  font-size: 16px;
-  font-weight: 600;
-}
-.h-khatm-text span {
-  font-size: 13px;
-  color: var(--ink-sub);
-}
-.h-khatm-bar {
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(var(--fg-rgb), 0.08);
-  overflow: hidden;
-}
-.h-khatm-bar i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent);
-  transition: width 700ms var(--spring-glide);
-}
-.h-khatm-actions {
-  display: flex;
-  gap: 18px;
-  font-size: 14px;
-}
-.h-khatm-actions a {
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 600;
-}
-.h-khatm-actions button {
-  all: unset;
-  color: var(--ink-sub);
-  cursor: pointer;
-}
-.h-khatm-actions button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 /* The Haramain card, in the Haramain pages' own dark gold, with their live dot. */
-.h-haramain {
-  padding: 16px 18px;
-  border-radius: 20px;
-  background: radial-gradient(80% 120% at 85% 0%, color-mix(in oklab, #dcc18a 18%, transparent), transparent 70%), #000;
-  box-shadow: inset 0 0 0 1px #dcc18a40;
-  color: #f5f5f7;
-}
-.h-haramain {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 92px;
-}
-.h-haramain .h-day-text {
-  position: relative;
-  max-width: 70%;
-}
-.h-haramain .h-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #dcc18a;
-}
 
 /* Dragging the scrubber follows the finger exactly; the glide is only for playback. */
 .pl-scrub:active .pl-track i,
@@ -2600,9 +2233,7 @@ button.fd-clear {
 }
 
 /* Large surfaces give less under the finger than small buttons, as on iOS: a card that shrinks 5% looks dropped. */
-.h-resume,
 .h-practice,
-.h-studio,
 .h-place,
 .sh-mini {
   --press-scale: 0.975;
@@ -2887,11 +2518,6 @@ a.sh-item:not(:has(.sh-item-ar))::after {
   min-height: 48px;
   padding: 0 20px;
 }
-.sl-head .h-eyebrow,
-.tm-back + .h-eyebrow {
-  display: block;
-  margin-top: 6px;
-}
 
 /* A native wrapper (ios/) owns the dock and now-playing bar in real Liquid Glass; hide the web ones and
    pad the content to clear the floating native chrome (its height arrives as --native-bottom). */
@@ -3002,7 +2628,6 @@ html .shell.shell .sh-main:is(:has(> .pl:not(.pl-empty)), :has(> .rd)) {
   background: #e6ddcd;
 }
 
-
 /*
  * iPhone Duo (HIG, designing-for-iphone-duo: "Follow the system's vertical layout for toolbars, tab bars"):
  * where the screen is short and wide, the closed Duo, the open Duo on its side, any phone on its side,
@@ -3060,43 +2685,9 @@ html .shell.shell .sh-main:is(:has(> .pl:not(.pl-empty)), :has(> .rd)) {
   }
 }
 
-/* Theme button (ThemeButton.tsx): the moon's bite slides off and the rays turn in, 0.6 s. */
-.th-btn svg {
-  overflow: visible;
-}
-.th-core,
-.th-bite,
-.th-rays {
-  transform-box: view-box;
-  transform-origin: 12px 12px;
-  transition:
-    transform 0.6s cubic-bezier(0.5, 0.05, 0.2, 1),
-    opacity 0.45s ease;
-}
-.th-rays {
-  opacity: 0;
-  transform: rotate(-90deg) scale(0.5);
-}
-.th-day .th-core {
-  transform: scale(0.62);
-}
-.th-day .th-bite {
-  transform: translate(9px, -9px);
-}
-.th-day .th-rays {
-  opacity: 1;
-  transform: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .th-core,
-  .th-bite,
-  .th-rays {
-    transition: none;
-  }
-}
 /* Paper versions of the player's and the Challenge's night glow. */
 html[data-v2-theme='light'] .v2 .pl-empty {
-  background: radial-gradient(120% 70% at 50% 18%, #ead8b0 0%, #f0e6d2 55%, var(--bg) 100%);
+  background: radial-gradient(120% 70% at 50% 0, var(--wash-a), var(--bg) 100%);
 }
 
 /* Recite, Hifz and Challenge: one tab, three modes (ReciteModes.tsx). The current mode is a tinted pill. */
@@ -3513,17 +3104,10 @@ html[data-v2-theme='light'] .v2 .pl-empty {
   gap: 8px;
   min-width: 0;
 }
-.h-brand {
-  min-width: 0;
-}
 .h-actions {
   flex-shrink: 0;
 }
 @media (max-width: 300px) {
-  .h-wrap {
-    padding-left: 14px;
-    padding-right: 14px;
-  }
   .h-icon {
     width: 40px;
   }

@@ -14,7 +14,7 @@ import { fadeIn, fadeOut } from '../viewFade'
 import { Icon, RdGlass } from './Bars'
 import { keepLooks, keptLooks, LOOKS, MOST_KEPT, wears, type Look } from '../looks'
 
-type Sub = 'more' | 'marks' | 'screen' | 'script' | 'gap' | 'ink' | 'gloss' | 'source'
+type Sub = 'more' | 'screen' | 'script' | 'gap' | 'ink' | 'gloss' | 'source'
 const GAPS = [
   { id: 'close', label: 'Close together' },
   { id: 'normal', label: 'Normal' },
@@ -96,7 +96,7 @@ function Go({ icon, label, now, dot, onClick }: { icon?: ReactNode; label: React
 }
 
 /** Switches of the card: the label says it, the knob shows it. */
-function Row({ id, icon, label, note, on, set }: { id: string; icon?: ReactNode; label: string; note?: string; on: boolean; set: (on: boolean) => void }) {
+function Row({ id, icon, label, note, on, set }: { id: string; icon?: ReactNode; label: ReactNode; note?: string; on: boolean; set: (on: boolean) => void }) {
   return (
     <div className="rc-row">
       {icon}
@@ -396,14 +396,16 @@ export function Card({
           </div>
           <h3>{t('Recitation')}</h3>
           <div className="rc-list icons">
-            <Go
+            <Row
+              id="rc-mis"
               icon={Icon.marks}
               label={
                 <>
-                  {t('Mistakes and Tajweed')} <Beta />
+                  {t('Show mistakes')} <Beta />
                 </>
               }
-              onClick={() => setSub('marks')}
+              on={colours}
+              set={setColours}
             />
             <Row id="rc-hifz" icon={Icon.mind} label={t('Memorisation Mode')} on={hifz} set={setHifz} />
           </div>
@@ -429,24 +431,6 @@ export function Card({
           {/* The button as it will look, at the height of a speaking voice; only to be seen, so it opens no microphone. */}
           <div className="rc-try" aria-hidden="true" {...{ inert: '' }}>
             <ListenPill on onToggle={() => {}} flowRef={(el) => el?.style.setProperty('--lvl', '0.7')} />
-          </div>
-        </div>
-      )}
-      {sub === 'marks' && (
-        <div className="rc-page in" key="marks">
-          {head(t('Mistakes and Tajweed'), 'more')}
-          <div className="rc-list">
-            <Row id="rc-mis" label={t('Show mistakes')} on={colours} set={setColours} />
-            <Row id="rc-taj" label={t('Tajweed colours')} on={script === 'tajweed'} set={(on) => setScript(on ? 'tajweed' : 'kfgqpc')} />
-          </div>
-          <h3>{t('Practice')}</h3>
-          <div className="rc-list">
-            <a className="rc-row press" href="#/2/mistakes">
-              {t('My mistakes')} {Icon.on}
-            </a>
-            <a className="rc-row press" href="#/2/challenge">
-              {t('Exam')} {Icon.on}
-            </a>
           </div>
         </div>
       )}
