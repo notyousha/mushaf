@@ -20,3 +20,4 @@ __pycache__/
 
 # Rebuild reference frames: screenshots of other apps, kept local only
 docs/rebuild/glass-frames/
+play-api*.json
