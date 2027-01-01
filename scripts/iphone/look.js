@@ -19,6 +19,8 @@ const roll = async (to, ms = 900) => {
   for (let t = 0; t < 1; ) (await new Promise(requestAnimationFrame), (t = Math.min(1, (performance.now() - t0) / ms)), scrollTo(0, from + (to - from) * (1 - (1 - t) ** 3)))
 }
 ;(async () => {
+  // Kept for the second opening, which is the one filmed: the coloured letters, in light and in dark.
+  localStorage.setItem('mushaf-preview:v2-script', 'tajweed')
   await wait(5000)
   const skip = all('.hi button').find((b) => b.textContent.trim() === 'Skip')
   if (skip) (skip.click(), await wait(2500))
@@ -47,6 +49,8 @@ const roll = async (to, ms = 900) => {
   const r = all('.ex .rd-main').pop()?.getBoundingClientRect()
   say(r && r.bottom <= innerHeight ? 'ok' : 'FAIL', 'Start is whole in the window', r && Math.round(r.bottom), 'of', innerHeight)
   for (const b of all('.ex-from button')) if (!b.disabled) (b.click(), await wait(1500))
+  await go('#/2/mushaf/604', 3500)
+  await go('#/2', 2500)
   await go('#/2/fath', 3000)
   // Where the reader stopped at the fifth ayah of Al-Mulk, Home begins from the sixth.
   localStorage.setItem('mushaf-preview:v2-last-ayah', '67:6')

@@ -1,6 +1,6 @@
 // Every screen from top to bottom, for judging the design: PART=light|dark|ar (.github/workflows/gallery.yml). Pictures go to gallery/.
 import { settled } from './lib/settled.mjs'
-import { webkit } from 'playwright'
+import { chromium, webkit } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
@@ -23,7 +23,8 @@ const SCREENS = {
   mushaf: '#/2/mushaf/604', recite: '#/2/recite/604', hifz: '#/2/hifz/604', challenge: '#/2/challenge', mistakes: '#/2/mistakes', kept: '#/2/mistakes', search: '#/2/search', searched: '#/2/search', me: '#/2/me', settings: '#/2/settings', 'set-look': '#/2/settings/look', 'set-reading': '#/2/settings/reading', 'set-practice': '#/2/settings/practice', 'set-sound': '#/2/settings/sound', 'set-offline': '#/2/settings/offline', ayah: '#/2/ayah', fath: '#/2/fath',
   card: '#/2/mushaf/604', cardmore: '#/2/mushaf/604', khutbah: '#/2/khutbah', duas: '#/2/duas',
 }
-const browser = await webkit.launch()
+// Dark in Chrome, as Android is: Linux's WebKit knows no palettes and leaves most letters of a tajweed page black on black.
+const browser = await (process.env.PART?.startsWith('dark') ? chromium : webkit).launch()
 const at = Date.now()
 const HEARD = JSON.stringify({ open: [{ r: 'qdc-afasy', s: 67, t: 200, d: 480, at }, { r: 'qdc-husary', s: 36, t: 300, d: 1200, at }], log: [{ r: 'qdc-afasy', s: 108, at }, { r: 'qdc-afasy', s: 55, at: at - 86400000 }] })
 async function one([name, hash]) {

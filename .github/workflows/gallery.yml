@@ -27,7 +27,7 @@ jobs:
         env:
           BASE_PATH: /mushaf-preview/
           VITE_STORAGE_NS: mushaf-preview
-      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps webkit
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps webkit chromium
       - run: node scripts/gallery.mjs
         env: { PART: '${{ matrix.part }}', HALF: '${{ matrix.half }}' }
       - uses: actions/upload-artifact@v4
