@@ -1,6 +1,6 @@
 # Progress
 
-## 1 Jan 2027, evening: your turn, and a recording timed over a part (branch `words-player`; NOT released)
+## 1 Jan 2027, evening: your turn, and a recording timed over a part (released 1 January 2027, `master` = `rebuild`; rollback point c173df42)
 
 The branch holds all that is released (c173df42).
 
@@ -14,7 +14,7 @@ The branch holds all that is released (c173df42).
 - **Seen once, not explained:** in `pinched.mjs` (hurried) the page stopped answering to pinches after the last of 16; 0 of 48 runs since. The check now says what lay under the fingers.
 - `accept.py parts` lost the `byAyah` list; new surahs now go by the ayah until they are heard.
 
-## 1 Jan 2027, afternoon: the words again, closer (branch `words-player`, after the release; NOT on `rebuild` or `master`)
+## 1 Jan 2027, afternoon: the words again, closer (released the same evening)
 
 The owner: "continue, find things that need work". Only timings, their loader and the tools; no screen changed, so it merges into `speed` without trouble.
 
