@@ -17,7 +17,10 @@ jobs:
       max-parallel: 8 # Leaves room for the tests.
       matrix:
         job:
-          - budair 0/1 14 21
+          - juhany-hafs 0/4
+          - juhany-hafs 1/4
+          - juhany-hafs 2/4
+          - juhany-hafs 3/4
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,6 +35,8 @@ jobs:
           path: ~/.cache/huggingface
           key: align-model-HamzaSidhu786-wav2vec2-base-word-by-word-quran-asr
       - run: python scripts/align/inside.py ${{ matrix.job }}
+        env:
+          FIRST: '1' # The first ayahs alone; leave out for whole surahs.
       - uses: actions/upload-artifact@v4
         if: always() && !startsWith(matrix.job, 'score')
         with:

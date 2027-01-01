@@ -7,7 +7,7 @@ stretch of sound, so a slip cannot pass an ayah (the whole surah at once lost it
     python scripts/align/inside.py merge <id> <folder>              into data/timings-<id>.json
 
 The published start stays the ayah's start. What the aligner heard as the first word is held against it: a surah where
-the two part is not taken, and goes on being followed by the ayah.
+the two part goes on being followed by the ayah, unless the check by ear (times.yml) finds that it fits.
 """
 import glob
 import json
@@ -19,21 +19,23 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 LEAD, TAIL = 0.3, 0.15  # Seconds of sound before the ayah and after the next one begins.
 
 
-def inside(x, surah, starts, ayahs):
+def inside(x, surah, starts, ayahs, only=None):
     """({ayah: [ms of each word]}, [seconds between the first word as heard and as published]). `starts`: {ayah: ms}."""
     from ctc import SR, align_words
     from evaluate import BASMALA
 
     out, off = {}, []
     order = sorted(ayahs)
-    for a in order:
+    for a in only or order:
         words, at = ayahs[a], starts[a] / 1000
         end = starts[a + 1] / 1000 if a + 1 in starts else len(x) / SR
-        # The basmalah is said before the first ayah; some count it in, some do not.
-        lead = BASMALA.split() if a == order[0] and surah not in (1, 9) else []
+        # A first ayah published from the very beginning has the basmalah in it. One published later begins where it says:
+        # Al-Juhany's files open on the last second of it, and asked for all of it, the aligner put it over the ayah.
+        lead = BASMALA.split() if a == order[0] and at < 1 and surah not in (1, 9) else []
         t0 = 0 if lead else max(0, at - LEAD)
         t = [t0 + s for s in align_words(x[int(t0 * SR):int(min(len(x), (end + TAIL) * SR))], lead + words)[len(lead):]]
-        off.append(t[0] - at)
+        if not lead:
+            off.append(t[0] - at)
         if not lead or abs(t[0] - at) < 1:
             t[0] = at
         run = t[0]
@@ -45,7 +47,7 @@ def inside(x, surah, starts, ayahs):
 
 def agrees(off):
     """Nine ayahs in ten start where they are published to."""
-    off = [abs(o) for o in off[1:]] or [0]
+    off = [abs(o) for o in off] or [0]
     return sum(o <= 0.6 for o in off) >= 0.9 * len(off)
 
 
@@ -71,6 +73,7 @@ def main():
     who, part = sys.argv[1], sys.argv[2]
     shard, of = map(int, part.split('/'))
     size, words = sizes(who), words_of(who)
+    only = [1] if os.environ.get('FIRST') else None  # The first ayahs again, and nothing else.
     have = json.load(open(f'data/timings-{who}.json', encoding='utf-8'))['surahs']
     todo = sorted(map(int, sys.argv[3:]) if sys.argv[3:] else size, key=lambda s: -size[s])
     # Dealt out there and back, so the machines finish together.
@@ -84,8 +87,10 @@ def main():
             x = read_audio(whole(path))
         starts = {a: v[0] for a, v in have.get(str(s), [])}
         if set(starts) == set(words[s]):
-            times, off = inside(x, s, starts, words[s])
+            times, off = inside(x, s, starts, words[s], only)
             row = {'times': times, 'agrees': agrees(off), 'off': [round(o, 2) for o in off]}
+        elif only:
+            continue
         else:
             row = {'times': align_surah(path, s, words), 'agrees': None}
         json.dump(row, open(f'inside/{who}/{s}.json', 'w'))
@@ -101,11 +106,9 @@ if sys.argv[1:2] == ['merge']:
     by = set(t.get('byAyah', [])) if t.get('granularity') != 'ayah' else set(map(int, t['surahs']))
     for f in glob.glob(f'{folder}/**/{who}/*.json', recursive=True):
         s, row = re.search(r'(\d+)\.json$', f)[1], json.load(open(f))
-        if row['agrees'] is False:
-            continue
         t['surahs'][s] = [[int(a), v] for a, v in sorted(row['times'].items(), key=lambda x: int(x[0]))]
-        # One with no published starts waits for the check by ear.
-        by.add(int(s)) if row['agrees'] is None else by.discard(int(s))
+        # Where the two part, or nothing was published, it is followed by the ayah until the check by ear (accept.py ear).
+        by.discard(int(s)) if row['agrees'] else by.add(int(s))
     t.pop('granularity', None)
     t['byAyah'] = sorted(by)
     t['surahs'] = dict(sorted(t['surahs'].items(), key=lambda x: int(x[0])))

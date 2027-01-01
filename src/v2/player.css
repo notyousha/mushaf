@@ -112,7 +112,8 @@
   visibility: hidden;
   transition: opacity 0.25s, visibility 0s 0.25s;
 }
-.pl-ayah {
+/* The ayah and its translation go as one. */
+.pl > :is(.pl-ayah, .pl-said) {
   transition: transform 0.42s var(--spring-sheet);
 }
 .pl.bare .pl-ayah {
