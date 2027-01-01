@@ -1,10 +1,8 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
+import { setTurn, useTurn, type Again } from './again'
 import { Sheet } from './Sheet'
 import { Switch } from './Switch'
 import type { Player, Sleep } from './screens/common'
-
-/** Ayahs gone over again: from one to another, so many times (nought: until it is ended), and how many are done. */
-export type Again = { from: number; to: number; times: number; done: number }
 
 export const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2]
 const TIMES = [2, 3, 5, 10, 0]
@@ -23,6 +21,7 @@ export function Playback({ player, ayahs, ayah, again, setAgain, meaning, setMea
   const here = Math.max(1, ayah)
   const [from, setFrom] = useState(again?.from ?? here)
   const [to, setTo] = useState(again?.to ?? Math.min(ayahs || 1, here + 2))
+  const turn = useTurn()
   const ranged = !!again && again.to > again.from
   const go = (a: number, b: number, times = again?.times ?? 3) => {
     player.setLoop(false)
@@ -88,6 +87,15 @@ export function Playback({ player, ayahs, ayah, again, setAgain, meaning, setMea
               {n ? `${n}×` : '∞'}
             </Pick>
           ))}
+        </div>
+      )}
+      {again && (
+        <div className="pb-line pb-turn">
+          <span>
+            <b id="pb-turn">Your turn after each</b>
+            <small>The same again in silence, for you to recite</small>
+          </span>
+          <Switch aria-labelledby="pb-turn" on={turn} set={setTurn} />
         </div>
       )}
       <h2 className="h-h2">Sleep timer</h2>

@@ -35,6 +35,7 @@ import { Back, FitAr, SearchIcon, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon
 import { trouble } from './trouble'
 import { mic } from './useRecitation'
 import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from './playTime'
+import { only } from './again'
 import { surahArtwork } from './nowPlayingArt'
 import { installFeel, installTaps } from './feel'
 import { useTight } from './tight'
@@ -593,6 +594,8 @@ function ShellInner() {
     else void e.play()
   }
   quiet.now = () => engine.current?.el.paused === false && engine.current.pause()
+  quiet.mute = (on) => void (engine.current && (engine.current.el.muted = on))
+  useEffect(() => only(now ? `${now.reciter.id}:${now.view.surah}` : ''), [now])
   /** Tells the lock screen what is playing. */
   const announced = useRef<Now['view'] | null>(null)
   const announce = async (e: PlayerEngine, reciter: Reciter, view: Now['view']) => {
