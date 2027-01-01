@@ -1,4 +1,31 @@
 {
+ "Playback": [
+  "التشغيل"
+ ],
+ "Speed": [
+  "السرعة"
+ ],
+ "Sleep timer": [
+  "مؤقت النوم"
+ ],
+ "This ayah": [
+  "هذه الآية"
+ ],
+ "Ayahs": [
+  "آيات"
+ ],
+ "To ayah": [
+  "إلى الآية"
+ ],
+ "How many times": [
+  "عدد المرات"
+ ],
+ "Until I stop it": [
+  "حتى أوقفه"
+ ],
+ "Translation under the ayah": [
+  "الترجمة تحت الآية"
+ ],
  "Sort": ["الترتيب"],
  "By name": ["حسب الاسم"],
  "Makkah first": ["مكة أولًا"],

@@ -585,6 +585,18 @@ export function ayahsOfSurah(
   return out
 }
 
+/** A surah's words by ayah, as the page prints them: what word timings count. */
+export function wordsOfSurah(layout: Layout, surah: number): string[][] {
+  const out: string[][] = []
+  for (const lines of layout.pages)
+    for (const { w } of lines)
+      for (const [text, key] of w) {
+        if (!key?.startsWith(`${surah}:`)) continue
+        ;(out[Number(key.split(':')[1]) - 1] ??= []).push(text)
+      }
+  return out
+}
+
 /** Ayah start times in ms for a surah, or null if timings are not loaded. */
 export function ayahStartsFor(reciterId: string, surah: number): number[] | null {
   const t = loadedTimings.get(reciterId)
