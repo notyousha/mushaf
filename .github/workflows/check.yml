@@ -49,3 +49,18 @@ jobs:
         run: pip install -q fonttools==4.60.1 brotli uharfbuzz && python scripts/mend-amiri.py --check
       - name: Build
         run: npm run build
+  opens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vite build
+        env: { BASE_PATH: /mushaf-preview/, VITE_STORAGE_NS: mushaf-preview }
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
+      - name: The built app opens in every language
+        run: node scripts/opens.mjs
