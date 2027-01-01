@@ -199,6 +199,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
   // Ayahs gone over again (timed recordings only). Read from the audio clock every 50 ms, not the ~4 Hz time,
   // so the jump back lands before the next ayah's first word. Moving away (a seek, another surah) ends it.
   const [rep, setRep] = useState<Again | null>(null)
+  const moved = useRef(0)
   useEffect(() => setRep(null), [now.reciter.id, now.view.surah])
   const last = verses?.length ? verses[verses.length - 1][0] : 0
   useEffect(() => {
@@ -208,9 +209,12 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
     if (s === null || e === null) return
     const id = setInterval(() => {
       const ms = player.clock() * 1000
-      if (ms < s - 1500 || ms > e + 1500) return setRep(null)
-      if (ms < e - 60) return
+      // Just asked to go there, a slow recording still gives the place it was at.
+      if (ms < s - 1500 || ms > e + 1500) return Date.now() - moved.current > 4000 ? setRep(null) : undefined
+      // Nor is the same end counted twice while it goes back.
+      if (ms < e - 60 || Date.now() - moved.current < 400) return
       if (rep.times && rep.done + 1 >= rep.times) return setRep(null)
+      moved.current = Date.now()
       player.seek(s / 1000 + 0.02)
       setRep({ ...rep, done: rep.done + 1 })
     }, 50)
@@ -220,6 +224,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
   const again = (x: Again | null) => {
     if (x && verses && (cur < x.from || cur > x.to)) {
       const s = startOf(verses, x.from)
+      moved.current = Date.now()
       if (s !== null) player.seek(s / 1000 + 0.02)
     }
     setRep(x)
