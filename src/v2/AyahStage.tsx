@@ -23,7 +23,7 @@ export const wordAt = (starts: number[] | undefined, count: number, ms: number) 
  * large, the next waiting dimmed below. Where its words are timed each lights as it is recited, and a tap on a word plays
  * from it; else a tap plays from the ayah. `words` is the recited reading's own text by ayah, never typed.
  */
-export function AyahStage({ player, verses, byWord, words, family, meaning, onSeek }: { player: Pick<Player, 'clock' | 'playing'>; verses: Verses; byWord: boolean; words: string[][]; family?: string; meaning?: string[] | null; onSeek: (s: number) => void }) {
+export function AyahStage({ player, verses, byWord, words, family, meaning, bare, onSeek }: { player: Pick<Player, 'clock' | 'playing'>; verses: Verses; byWord: boolean; words: string[][]; family?: string; meaning?: string[] | null; bare?: boolean; onSeek: (s: number) => void }) {
   const { clock, playing } = player
   const [a, setA] = useState(() => ayahAt(verses, clock() * 1000))
   const stage = useRef<HTMLDivElement>(null)
@@ -50,7 +50,7 @@ export function AyahStage({ player, verses, byWord, words, family, meaning, onSe
       ro?.disconnect()
       document.fonts?.removeEventListener?.('loadingdone', fit)
     }
-  }, [a, words, family])
+  }, [a, words, family, bare])
   // The word is set on the page itself at each frame: a word a third of a second is no reason to draw the player again.
   useLayoutEffect(() => {
     const starts = byWord ? verses.find(([n]) => n === a)?.[1] : undefined

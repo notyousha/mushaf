@@ -127,7 +127,11 @@ jobs:
           bad=0
           for k in 1 2; do
             xcrun simctl launch --stdout="$PWD/sim/turns-$k.txt" --stderr="$PWD/sim/turns-$k-err.txt" "$U" com.almauiza.quran
-            sleep 4
+            sleep 2
+            # The debugger says what stopped it; Apple's own report does not always come in time.
+            P=$(pgrep -x AlMauiza | head -1)
+            (perl -e 'alarm 170; exec @ARGV' lldb -p "$P" --batch -o 'process handle SIGSTOP SIGCONT SIGUSR1 -s false -n true -p true' -o continue -o 'thread info' -o 'bt' -o 'register read x0 x1 x2 x16' -o 'process kill' > sim/lldb-$k.txt 2>&1 &)
+            sleep 2
             for i in $(seq 1 60); do
               P=$(pgrep -x AlMauiza | head -1); [ -z "$P" ] && { echo "SAY quit after about $((i * 2)) s"; bad=1; break; }
               [ $((i % 5)) = 0 ] && ps -Ao pid,rss,pcpu,comm | grep -E "AlMauiza|WebKit.WebContent|WebKit.GPU" | grep -v grep | sed "s/^/$i /" >> sim/memory-$k.txt
@@ -136,7 +140,10 @@ jobs:
             tail -3 sim/turns-$k.txt; tail -3 sim/memory-$k.txt || true
             xcrun simctl terminate "$U" com.almauiza.quran || true
           done
-          sleep 5
+          sleep 20
+          for k in 1 2; do grep -vE "^ *\(lldb\) *$" sim/lldb-$k.txt | tail -60 | cut -c1-300 || true; done
+          xcrun simctl spawn "$U" log show --last 8m --style compact --predicate 'process IN {"runningboardd","SpringBoard","launchd_sim"} AND eventMessage CONTAINS[c] "almauiza"' 2>/dev/null | grep -iE "exit|terminat|kill|crash|death|invalidat" | tail -60 > sim/system.txt || true
+          tail -12 sim/system.txt | cut -c1-400
           ls -t ~/Library/Logs/DiagnosticReports | head -20 || true
           cp ~/Library/Logs/DiagnosticReports/*.ips sim/ 2>/dev/null || true
           xcrun simctl spawn "$U" log show --last 6m --style compact --predicate 'process == "AlMauiza" AND (messageType == error OR messageType == fault)' 2>/dev/null | tail -150 > sim/log.txt || true

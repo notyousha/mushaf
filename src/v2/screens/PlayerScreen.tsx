@@ -294,7 +294,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           </span>
         )}
       </PlayerArt>
-      {verses && text && <AyahStage key={`${now.reciter.id}:${now.view.surah}`} player={{ clock, playing }} verses={verses} byWord={byWord} words={text} family={family} meaning={meaning.text} onSeek={seek} />}
+      {verses && text && <AyahStage key={`${now.reciter.id}:${now.view.surah}`} player={{ clock, playing }} verses={verses} byWord={byWord} words={text} family={family} meaning={meaning.text} bare={bare} onSeek={seek} />}
       <div className="pl-body">
         <div className="pl-id">
           {hp?.photo && photos && (
