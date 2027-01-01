@@ -1,5 +1,5 @@
 /** The Presidency's khutbahs and Qunut duas in the shape scripts/khutbah/list.py writes, which the app reads; `languages` comes after. */
-import { gregorian } from '../../worker/src/prayers.mjs'
+import { gregorian, isThere, onChannels } from '../../worker/src/prayers.mjs'
 
 export const SITE = 'https://haramain.prh.gov.sa'
 const PLACES = ['المسجد الحرام', 'المسجد النبوي']
@@ -61,6 +61,24 @@ export function compact(items, fetched, dua = false) {
     ])
   }
   return { fetched, places: PLACES, sheikhs, topics, items: rows }
+}
+
+/** A Friday on the Presidency's channels that its list does not have yet, as an item of that list. Its number is our own, made from the video's. */
+export async function withChannels(items, found, there = isThere) {
+  const last = newestDay(items)
+  const late = (found ?? (await onChannels())).filter((x) => x.prayer === 'khutbah' && x.date > last)
+  const on = await Promise.all(late.map((x) => there(x.url)))
+  const avatar = (ar) => items.flatMap((x) => x.scholars ?? []).find((s) => s.name?.replace(/\s+/g, ' ').endsWith(ar))?.avatar
+  const rows = late.filter((_, i) => on[i]).map((x) => ({
+    id: `9${[...x.id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 1e9, 7)}`,
+    title: 'خطبة الجمعة',
+    date: x.hijri.replace(/\d/g, (c) => String.fromCharCode(0x660 + Number(c))),
+    place: PLACES[x.place === 'makkah' ? 0 : 1],
+    kinds: ['الجمعة'],
+    scholars: [{ name: x.ar, avatar: avatar(x.ar) }],
+    videoUrl: x.url,
+  }))
+  return [...rows.sort((a, b) => gregorian(b.date).localeCompare(gregorian(a.date))), ...items]
 }
 
 /** Newest first by their own dates: a list that is not would hide a new khutbah. */

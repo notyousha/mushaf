@@ -6,7 +6,7 @@
  * /text/<id>.json   an approved khutbah word by word; `texts` in /khutbahs names them. PUT adds or mends one, `{}` takes it away
  * The two lists are kept five minutes; if the Presidency's site fails, the last good answer of up to a week is given.
  */
-import { compact, itemsIn, newestDay, SITE } from './list.mjs'
+import { compact, itemsIn, newestDay, SITE, withChannels } from './list.mjs'
 import { mayAdd } from './sender.mjs'
 
 const ORIGINS = ['https://notyousha.github.io', 'capacitor://localhost', 'https://localhost', 'http://localhost:5177', 'http://127.0.0.1:5177', 'http://localhost:4173']
@@ -40,8 +40,9 @@ async function newest(kind, env) {
     text += value
   }
   void reader.cancel().catch(() => {})
-  const items = itemsIn(text)
+  let items = itemsIn(text)
   if (items.length < 10 || !newestDay(items)) throw new Error('their list could not be read')
+  if (kind.name === 'speeches') items = await withChannels(items)
   // {"146605-ur": 240}: the recordings we hold, and the second the khutbah starts after the adhan.
   const held = kind.name === 'speeches' ? await env.SOUND.get('sounds.json') : null
   const texts = kind.name === 'speeches' ? await env.SOUND.get('texts.json') : null
