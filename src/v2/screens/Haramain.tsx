@@ -293,7 +293,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
         {latest && (
           <button className="hr-btn press" data-warm={rp.url(latest)} onClick={() => rp.play(latest)}>
             {rp.on(latest) && player.playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
-            {rp.on(latest) && player.playing ? 'Pause' : 'Play the Latest'}
+            {rp.on(latest) && player.playing ? 'Pause' : 'Play the latest'}
           </button>
         )}
         {studio && (
@@ -333,7 +333,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
       )}
 
       <section>
-        <h2 className="hr-h2">His Prayers This Week</h2>
+        <h2 className="hr-h2">His prayers this week</h2>
         <Status feed={feed} error={error} retry={retry} />
         {feed && !recs.length && <p className="hr-note">No prayer of his has been posted in the last nine days.</p>}
         <ul className="hr-list">
@@ -370,7 +370,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
 
       {person && person.seasons.length > 0 && (
         <section id="hr-ramadans">
-          <h2 className="hr-h2">Ramadans He Led</h2>
+          <h2 className="hr-h2">Ramadans he led</h2>
           {places.map((pl) => {
             const led = new Set(person.seasons.filter((s) => s.place === pl).map((s) => s.year))
             const rows = yearRows(pl)
@@ -403,7 +403,7 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
       )}
       {person && person.studio.length > 0 && (
         <section>
-          <h2 className="hr-h2">Studio Recordings</h2>
+          <h2 className="hr-h2">Studio recordings</h2>
           <ul className="hr-chips">
             {person.studio.map((r) => (
               <li key={r.id}>

@@ -237,8 +237,8 @@ export function SettingsPage({ byId, at: asked }: { byId: Map<string, Reciter>; 
           <SizeRange label={t('Size of large ayahs')} sizes={VERSE_SIZES} value={reader.verseSize} onChange={(verseSize) => setReader({ verseSize })} />
         </div>
         <div className="st-row">
-          <span className="st-label">{t('Translation and Tafsir Size')}</span>
-          <SizeRange label={t('Translation and Tafsir Size')} sizes={MEANING_SIZES} value={reader.meaningSize} onChange={(meaningSize) => setReader({ meaningSize })} />
+          <span className="st-label">{t('Translation and tafsir size')}</span>
+          <SizeRange label={t('Translation and tafsir size')} sizes={MEANING_SIZES} value={reader.meaningSize} onChange={(meaningSize) => setReader({ meaningSize })} />
         </div>
         <Switch label={t('Dim all but the line being read')} on={reader.focus} onChange={(focus) => setReader({ focus })} />
       </Group>

@@ -282,7 +282,7 @@ export function Fath({ surah }: { surah: number }) {
               <select className="st-select" value={from} onChange={(e) => setFrom(Number(e.target.value))} aria-label={t('From ayah')}>
                 {ayahs.map((x) => (
                   <option key={x.a} value={x.a}>
-                    {t('From ayah {n}', { n: x.a })}
+                    {t('Ayah {n}', { n: x.a })}
                   </option>
                 ))}
               </select>

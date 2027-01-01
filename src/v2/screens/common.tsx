@@ -131,7 +131,12 @@ export function Back({ to = '#/2' }: { to?: string }) {
       const now = scrollY > 8 && !!h && h.getBoundingClientRect().bottom < b.getBoundingClientRect().height + 12
       if (now === on) return
       on = now
-      if (now) title.current!.textContent = h!.firstChild?.textContent?.trim() ?? ''
+      if (now) {
+        // All of it but the badge, and of two names changing places the one that shows.
+        const words = h!.cloneNode(true) as HTMLElement
+        words.querySelectorAll('.beta, [aria-hidden="true"]').forEach((x) => x.remove())
+        title.current!.textContent = words.textContent!.replace(/\s+/g, ' ').trim()
+      }
       title.current!.tabIndex = now ? 0 : -1
       b.toggleAttribute('data-on', now)
     }

@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { fetchWantedVoice } from './offline'
 import { lsKey } from '../storage/ns'
 import { useSwipe } from './swipe'
@@ -311,8 +311,15 @@ function ShellInner() {
     let running: { finished: Promise<void>; skipTransition: () => void } | null = null
     // Every screen opens at its top (below); the browser putting an old position back as well only fought that.
     history.scrollRestoration = 'manual'
-    const on = () => {
+    const on = (_: unknown, waited = false) => {
       const next = location.hash
+      // Its code first, the old screen standing meanwhile: fetched during the change, an empty page flashed before the slide.
+      const missing = waited ? undefined : lateScreen(next)
+      if (missing) {
+        const go = () => location.hash === next && on(null, true)
+        void Promise.race([missing.get().catch(() => {}), new Promise((r) => setTimeout(r, 700))]).then(go)
+        return
+      }
       const dir = navDirection(prev, next)
       prev = next
       const back = cameBack()
@@ -346,12 +353,13 @@ function ShellInner() {
       if (rd) {
         const [colour, height] = [paperOf(rd) ?? '', rd.offsetHeight]
         rd.style.gridTemplateRows = getComputedStyle(rd).gridTemplateRows
-        // The iPhone's tab bar is asked back while the reader's own bar still stands, which grows in to it.
         glassNow()
         titleOff()
-        if (isNativeShell()) publishChrome(false)
         glassWhenDrawn(FADE)
         apply(true)
+        // The iPhone's tab bar is asked back while the reader's own bar still stands, which grows in to it. Not before the
+        // screen is built: on a slow phone the two bars lay over each other for all of that time (filmed, 1 January 2027).
+        if (isNativeShell()) publishChrome(false)
         fadeOut(rd, colour, height)
         return
       }
@@ -415,6 +423,8 @@ function ShellInner() {
       warm((e.target as Element | null)?.closest?.<HTMLElement>('[data-warm]')?.dataset.warm)
       const to = (e.target as Element | null)?.closest?.('a[href*="/mushaf/"], a[href*="/recite/"], a[href*="/hifz/"]')?.getAttribute('href')
       if (to) warmPage(pageIn(to))
+      const link = (e.target as Element | null)?.closest?.('a[href^="#/2/"]')?.getAttribute('href')
+      if (link) void lateScreen(link)?.get().catch(() => {})
       if ((e.target as Element | null)?.closest?.('a[href^="#/2/mushaf"], a[href^="#/2/recite"], a[href^="#/2/hifz"], .h-practice, .h-today')) void loadLayout()
     }
     addEventListener('pointerdown', intent, { capture: true, passive: true })
@@ -915,11 +925,29 @@ function ShellInner() {
  * plays, and without these every tick re-rendered Home's cards, the library and search as well.
  */
 const HomeM = memo(Home)
-const OneAyah = lazy(() => import('./screens/OneAyah').then((m) => ({ default: m.OneAyah })))
-const KhutbahList = lazy(() => import('./screens/Khutbah').then((m) => ({ default: m.KhutbahList })))
-const KhutbahPlayer = lazy(() => import('./screens/Khutbah').then((m) => ({ default: m.KhutbahPlayer })))
-const Who = lazy(() => import('./screens/Who').then((m) => ({ default: m.Who })))
-const Fath = lazy(() => import('./screens/Fath').then((m) => ({ default: m.Fath })))
+/** A screen whose code is fetched when it is first wanted. Once here it is drawn at once: `lazy` shows an empty page first even then. */
+function later<P extends object>(load: () => Promise<ComponentType<P>>) {
+  let here: ComponentType<P> | undefined
+  const get = () => load().then((c) => (here = c))
+  const Late = lazy(() => get().then((c) => ({ default: c }))) as unknown as ComponentType<P>
+  const Screen = (p: P) => {
+    // Kept for as long as it stands: changed for the other under it, the screen would begin again.
+    const [C] = useState<ComponentType<P>>(() => here ?? Late)
+    return <C {...(p as P & JSX.IntrinsicAttributes)} />
+  }
+  return Object.assign(Screen, { get, ready: () => !!here })
+}
+const OneAyah = later(() => import('./screens/OneAyah').then((m) => m.OneAyah))
+const KhutbahList = later(() => import('./screens/Khutbah').then((m) => m.KhutbahList))
+const KhutbahPlayer = later(() => import('./screens/Khutbah').then((m) => m.KhutbahPlayer))
+const Who = later(() => import('./screens/Who').then((m) => m.Who))
+const Fath = later(() => import('./screens/Fath').then((m) => m.Fath))
+/** The screen an address opens, if its code is not here yet. */
+function lateScreen(hash: string) {
+  const r = parse(hash, 1, 1)
+  const s = r.name === 'ayah' ? OneAyah : r.name === 'khutbah' ? (r.id ? KhutbahPlayer : KhutbahList) : r.name === 'who' ? Who : r.name === 'fath' ? Fath : undefined
+  return s && !s.ready() ? s : undefined
+}
 const Welcome = lazy(() => import('./screens/Welcome').then((m) => ({ default: m.Welcome })))
 const LibraryHubM = memo(LibraryHub)
 const PersonPageM = memo(PersonPage)

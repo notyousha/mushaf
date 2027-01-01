@@ -1205,13 +1205,13 @@
   "Plus de couleurs",
   "और रंग"
  ],
- "Translation and Tafsir Size": [
+ "Translation and tafsir size": [
   "حجم الترجمة والتفسير",
   "ترجمے اور تفسیر کا سائز",
   "Taille de la traduction et du tafsir",
   "अनुवाद और तफ़सीर का आकार"
  ],
- "Text Size": [
+ "Text size": [
   "حجم الخط",
   "متن کا سائز",
   "Taille du texte",
@@ -1229,13 +1229,13 @@
   "Erreurs et tajwid",
   "ग़लतियाँ और तजवीद"
  ],
- "Reading and Screen": [
+ "Reading and screen": [
   "القراءة والشاشة",
   "پڑھائی اور اسکرین",
   "Lecture et écran",
   "पढ़ना और स्क्रीन"
  ],
- "Memorisation Mode": [
+ "Memorisation mode": [
   "وضع الحفظ",
   "حفظ موڈ",
   "Mode mémorisation",
@@ -1866,7 +1866,7 @@
  "in the app": [
   "في التطبيق"
  ],
- "Play the Latest": [
+ "Play the latest": [
   "شغّل الأحدث"
  ],
  "Complete Quran": [
@@ -1878,7 +1878,7 @@
  "Biography": [
   "السيرة"
  ],
- "His Prayers This Week": [
+ "His prayers this week": [
   "صلواته هذا الأسبوع"
  ],
  "No prayer of his has been posted in the last nine days.": [
@@ -1890,7 +1890,7 @@
  "Close video": [
   "أغلق المرئي"
  ],
- "Ramadans He Led": [
+ "Ramadans he led": [
   "الرمضانات التي أمّ فيها"
  ],
  "Led": [
@@ -1901,9 +1901,6 @@
  ],
  "to": [
   "إلى"
- ],
- "Studio Recordings": [
-  "تسجيلات الاستوديو"
  ],
  "Other imams": [
   "أئمة آخرون"
@@ -3349,9 +3346,6 @@
   ],
   "Recite from memory. When you are stuck, the imam says the next word.": [
     "اقرأ من حفظك، فإذا توقفت قال لك الإمام الكلمة التالية."
-  ],
-  "From ayah {n}": [
-    "من الآية {n}"
   ],
   "How long he waits": [
     "كم ينتظر"

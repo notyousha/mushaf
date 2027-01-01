@@ -851,7 +851,7 @@ for (const [n, w, h, scheme] of [['reader', 393, 852, 'light'], ['reader-night',
     const back = async () => (await page.getByRole('button', { name: 'Back', exact: true }).last().click(), await wait(500))
     const more = async () => (await row('More settings'), await wait(500))
     await more()
-    await row('Reading and Screen')
+    await row('Reading and screen')
     await wait(600)
     await shot('card-screen')
     await page.getByRole('tab', { name: 'Glow' }).click()

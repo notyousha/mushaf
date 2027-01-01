@@ -48,7 +48,7 @@ export function TafsirSheet({ s, a: first, textOf, onClose }: { s: number; a: nu
         ))}
       </select>
       <div className="tf-size">
-        <SizeRange label={t('Translation and Tafsir Size')} sizes={MEANING_SIZES} value={meaningSize} onChange={(n) => setReader({ meaningSize: n })} />
+        <SizeRange label={t('Translation and tafsir size')} sizes={MEANING_SIZES} value={meaningSize} onChange={(n) => setReader({ meaningSize: n })} />
       </div>
       <div className="tf-text" lang={x.lang} dir={x.lang === 'ar' || x.lang === 'ur' ? 'rtl' : 'ltr'} aria-busy={!got}>
         {!got && <span className="st-skel" role="status" aria-label={t('Checking')} />}

@@ -600,10 +600,10 @@ html:has(.sh-main .rd-page.rd-print) body {
   color: var(--paper-ink-2);
 }
 .rd-card2 {
-  --on: #0a72f0;
+  --on: #8f6a24;
 }
 .pg-dim .rd-card2 {
-  --on: #2f8cff;
+  --on: #d8c59e;
 }
 .rd-card2 .rd-switch[data-on] {
   background: var(--on);
@@ -799,7 +799,7 @@ html:has(.sh-main .rd-page.rd-print) body {
 .rc-x {
   --bar: 44px;
 }
-/* The slider's line is the card's blue: the glass reads its colour from the filled part. */
+/* The slider's line is the card's gold: the glass reads its colour from the filled part. */
 .rc-slide {
   flex: none;
   width: 40%;

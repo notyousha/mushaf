@@ -268,7 +268,7 @@ export function Card({
     { id: 'off', label: t('Off') },
   ] as const
   const glossNow = glosses.find((x) => x.id === (reader.gloss ? reader.glossLang : 'off'))!.label
-  const textSize = (v: typeof view) => <Size live={landed === v} label={t('Text Size')} text={view === 'page' && !at ? t('Printed page') : undefined} at={at} of={steps.length} set={size} />
+  const textSize = (v: typeof view) => <Size live={landed === v} label={t('Text size')} text={view === 'page' && !at ? t('Printed page') : undefined} at={at} of={steps.length} set={size} />
   const meaningSize = (v: typeof view, label: string) => <Size live={landed === v} label={label} at={Math.max(0, MEANING_SIZES.indexOf(reader.meaningSize))} of={MEANING_SIZES.length} set={(n) => setReader({ meaningSize: MEANING_SIZES[n] })} />
   const [mine, setMine] = useState(keptLooks)
   const now: Look = { view: reader.view, verseSize: reader.verseSize, ink: reader.ink, cursor: reader.cursor, paper: auto ? 'auto' : paper, script, hifz }
@@ -392,7 +392,7 @@ export function Card({
           <div className="rc-list icons">
             <Go icon={Icon.palette} label={t('Colours')} dot={inkOn(sheet, reader.ink)} onClick={() => setSub('ink')} />
             <Go icon={Icon.gap} label={t('Line spacing')} now={t(GAPS.find((x) => x.id === reader.gap)!.label)} onClick={() => setSub('gap')} />
-            <Go icon={Icon.book} label={t('Reading and Screen')} onClick={() => setSub('screen')} />
+            <Go icon={Icon.book} label={t('Reading and screen')} onClick={() => setSub('screen')} />
           </div>
           <h3>{t('Recitation')}</h3>
           <div className="rc-list icons">
@@ -407,7 +407,7 @@ export function Card({
               on={colours}
               set={setColours}
             />
-            <Row id="rc-hifz" icon={Icon.mind} label={t('Memorisation Mode')} on={hifz} set={setHifz} />
+            <Row id="rc-hifz" icon={Icon.mind} label={t('Memorisation mode')} on={hifz} set={setHifz} />
           </div>
         </div>
       )}
@@ -436,7 +436,7 @@ export function Card({
       )}
       {sub === 'screen' && (
         <div className="rc-page in" key="screen">
-          {head(t('Reading and Screen'), 'more')}
+          {head(t('Reading and screen'), 'more')}
           <h3>{t('While you recite')}</h3>
           <div className="rc-list">
             <Row id="rc-follow" label={t('Follow my recitation')} note={t('Turns the page as you recite.')} on={reader.follow} set={(follow) => setReader({ follow })} />
