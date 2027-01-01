@@ -15,7 +15,7 @@ while dt.datetime.now()<dt.datetime.fromisoformat(end):
         if dry: log('dry run: would publish',draft,'live check said',repr(up)); break
         if up=='':
             draft=draft or swipe.make(cap,urls); d,draft=draft,''      # a draft is used once; after any failure a new one is made
-            log('publishing',d,swipe.post('media_publish',creation_id=d))
+            r=swipe.post('media_publish',creation_id=d); log('PUBLISHED',r,s.get(r['id'],fields='permalink').get('permalink')); break
     except (Exception,SystemExit) as e: log('failed',str(e)[:300])
-    time.sleep(60)
+    time.sleep(180)      # long enough for a post that did go up to show in the list
 else: log('GAVE UP: too late')
