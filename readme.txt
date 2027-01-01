@@ -5,12 +5,11 @@ BEFORE YOU POST
 Open www.almauiza.app on your phone first. Every post sends people there.
 
 ORDER
-Posts go up in groups of three, so the ribbon keeps lining up on your profile. Put nothing in between inside a group.
-1. Folder 8, the new features: post 1, then 2, then 3.
-2. Folder 2, the burgundy swipe post, then the two later posts in folder 5 (Turn the dial, Try it). Together they make three.
-3. Folder 1, all nine, in the order they are numbered: 1 first, 9 last. Instagram puts the newest at the top left.
-When Instagram asks for the crop, choose 4:5.
-For a swipe post, open its folder and choose slides 1 to 5 in order, as one post.
+Already up: folder 8, posts 1 and 2 (31 December 2026).
+Timed for 1 January 2027, 5:00 in the morning, Toronto time: folder 2, the colours post (Rose or Violet).
+Still to post: folder 8, post 3 (Makkah, from above), folder 1 (all nine, 1 first and 9 last, nothing in between), and the two later posts in folder 5.
+Posts sit in rows of three. Before the nine go up, the number of posts on your profile should be a multiple of three, or the ribbon will not line up.
+When Instagram asks for the crop, choose 4:5. For a swipe post, open its folder and choose slides 1 to 5 in order, as one post.
 
 8 - NEW FEATURES
 
@@ -67,9 +66,26 @@ www.almauiza.app
 Save it before you fly. The page follows your voice with no internet, after one download of about 48 MB. Beta.
 www.almauiza.app
 
-2 - BURGUNDY SWIPE POST (one post, slides 1 to 5)
-The word you are on, under glass. Pick from eight colours. Which one is yours?
-www.almauiza.app
+2 - COLOURS SWIPE POST, ROSE OR VIOLET (one post, slides 1 to 5)
+Rose or Violet? 👀
+
+What if your Qur’an app looked exactly the way you wanted it to?
+
+Customise your Mushaf page, choose from eight glass colours and watch every word light up as you recite.
+
+Your Qur’an. Your way.
+
+Completely free. No subscriptions. No paywalls.
+Built as Sadaqah Jariyah.
+
+Swipe through and tell us which colour you’re choosing. 🌷💜
+
+Follow @al.mauiza for the official release, إن شاء الله.
+
+#Quran #QuranApp #Hifz #Muslim #AlMauiza
+
+Pinned comment, added by hand:
+🌷 Rose or 💜 Violet? Or should we add another colour? Most liked suggestion might make it into the app.
 
 ALREADY ON INSTAGRAM
 The glass logo reel, the vintage radio reel, the website launch, the Quran comes alive and the khutbah reel. Do not post these again.
