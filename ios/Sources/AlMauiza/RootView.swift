@@ -260,7 +260,7 @@ private struct Tabs: UIViewControllerRepresentable {
                 // The bar itself grows out of the place of the reader's.
                 tabs.setTabBarHidden(false, animated: false)
                 tabs.view.layoutIfNeeded()
-                if let at = pill(tabs.tabBar) { model.nowFrame = above(at, in: tabs.view) }
+                if let at = pill(tabs.tabBar) { model.nowFrame = above(at, in: tabs) }
                 model.islands.giveWay()
                 if words != nil { stand(in: tabs, rising: false) }
                 let bar = tabs.tabBar
@@ -286,7 +286,7 @@ private struct Tabs: UIViewControllerRepresentable {
         /// Turned, opened or folded, the phone has its tabs elsewhere.
         func follow(_ tabs: UITabBarController, gliding: Bool = false) {
             guard !tabs.isTabBarHidden, tabs.tabBar.transform.isIdentity, let at = pill(tabs.tabBar) else { return }
-            let to = above(at, in: tabs.view)
+            let to = above(at, in: tabs)
             #if DEBUG
             if to != model.nowFrame { print("SAY tabs", at, "now", to, "in", tabs.tabBar.subviews.map { "\(type(of: $0)) \($0.frame) \($0.isHidden)" }); fflush(stdout) }
             #endif
@@ -298,7 +298,8 @@ private struct Tabs: UIViewControllerRepresentable {
 
         /// Its place: as wide as the tabs and just above them, where Apple puts its own. Where the tabs do not lie along the
         /// foot it lies there alone.
-        private func above(_ at: CGRect, in view: UIView) -> CGRect {
+        private func above(_ at: CGRect, in tabs: UITabBarController) -> CGRect {
+            let view: UIView = tabs.view
             let all = view.convert(view.bounds, to: nil)
             // Drawn in to one button, at whichever side the language begins: beside it, to the other edge.
             if max(at.width, at.height) < 120, at.midY > all.midY {
@@ -307,8 +308,11 @@ private struct Tabs: UIViewControllerRepresentable {
                 return CGRect(x: right ? all.minX + edge : at.maxX + 8, y: at.midY - 24, width: all.width - 2 * edge - at.width - 8, height: 48)
             }
             let along = at.width > at.height && at.midY > all.midY && at.maxY <= all.maxY
-            let width = min(max(along ? at.width : 0, 340), all.width - 42)
-            return CGRect(x: (along ? at.midX : all.midX) - width / 2, y: (along ? at.minY : all.maxY - view.safeAreaInsets.bottom) - 56, width: width, height: 48)
+            // Tabs standing at the side (iPhone Duo, closed) take their column from the page: the bar keeps to what they leave.
+            let side: UIEdgeInsets = along ? .zero : tabs.selectedViewController?.view.safeAreaInsets ?? .zero
+            let free = all.inset(by: UIEdgeInsets(top: 0, left: side.left, bottom: 0, right: side.right))
+            let width = min(max(along ? at.width : 0, 340), free.width - 42)
+            return CGRect(x: (along ? at.midX : free.midX) - width / 2, y: (along ? at.minY : all.maxY - view.safeAreaInsets.bottom) - 56, width: width, height: 48)
         }
 
         /// Where the bar's glass stands in the window: the bar itself is as wide as the screen.
