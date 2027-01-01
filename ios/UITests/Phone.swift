@@ -62,27 +62,52 @@ final class Phone: XCTestCase {
         XCUIDevice.shared.press(.home)
         sleep(3)
         keep("widget-3-on-the-home-screen")
-        let placed = home.icons.containing(NSPredicate(format: "label CONTAINS[c] %@", "Mau")).firstMatch
-        XCTAssert(placed.exists, "it stands on the Home Screen")
-        placed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        // The app's own icon has the same name, on another page: the widget is the large one.
+        let named = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Mau")).allElementsBoundByIndex
+        say("placed: " + named.map { "\($0.elementType.rawValue) \($0.label) \($0.frame)" }.joined(separator: " | "))
+        let screen = home.windows.firstMatch.frame
+        guard let placed = named.first(where: { $0.frame.width > 150 && $0.frame.height > 100 && $0.frame.height < 500 && screen.intersects($0.frame) }) else { return XCTFail("it stands on the Home Screen") }
+        placed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap()
         let app = XCUIApplication()
         XCTAssert(app.wait(for: .runningForeground, timeout: 20), "a tap opens the app")
         sleep(12)
         keep("widget-4-tapped")
     }
 
-    /// Siri is told the words in writing: the simulator has no voice to hear.
-    func testSiri() {
+    /// The simulator has no Siri to speak to. The same action, as the iPhone itself offers it to Siri: in Spotlight, or in Shortcuts.
+    func testShortcut() {
         let app = XCUIApplication()
         app.launchEnvironment = ["START_URL": ProcessInfo.processInfo.environment["SITE"]! + "#/2", "BOUND": "1"]
         app.launch()
         sleep(20)
         XCUIDevice.shared.press(.home)
         sleep(2)
-        XCUIDevice.shared.siriService.activate(voiceRecognitionText: "Continue my Quran in Al Mau'iza")
-        let opened = app.wait(for: .runningForeground, timeout: 30)
+        let named = NSPredicate(format: "label CONTAINS[c] %@", "Continue my Quran")
+        home.swipeDown()
+        let find = home.searchFields.firstMatch
+        if find.waitForExistence(timeout: 8) {
+            find.typeText("Continue my Quran")
+            sleep(6)
+            keep("shortcut-1-spotlight")
+        }
+        let shortcuts = XCUIApplication(bundleIdentifier: "com.apple.shortcuts")
+        shortcuts.launch()
         sleep(6)
-        keep("siri")
-        XCTAssert(opened, "Siri opens the app")
+        for name in ["Continue", "Not Now", "Get Started"] where shortcuts.buttons[name].exists { shortcuts.buttons[name].tap(); sleep(2) }
+        keep("shortcut-2-app")
+        let field = shortcuts.searchFields.firstMatch
+        if !shortcuts.descendants(matching: .any).matching(named).firstMatch.exists, field.waitForExistence(timeout: 5) {
+            field.tap()
+            field.typeText("Continue my")
+            sleep(4)
+        }
+        keep("shortcut-3-found")
+        say("shortcuts: " + shortcuts.descendants(matching: .any).allElementsBoundByIndex.map(\.label).filter { !$0.isEmpty }.prefix(40).joined(separator: " | "))
+        let ours = shortcuts.descendants(matching: .any).matching(named).allElementsBoundByIndex.last { $0.elementType != .searchField && $0.isHittable }
+        guard let ours else { return XCTFail("Shortcuts has ours") }
+        ours.tap()
+        XCTAssert(app.wait(for: .runningForeground, timeout: 25), "it opens the app")
+        sleep(12)
+        keep("shortcut-4-opened")
     }
 }

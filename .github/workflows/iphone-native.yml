@@ -60,6 +60,9 @@ jobs:
               sleep 12; xcrun simctl io "$U" screenshot "sim/bar-$look-${at%%/*}.png" >/dev/null 2>&1
             done
           done
+          # The widget's link, with the app closed (the live site) and with it open.
+          xcrun simctl terminate "$U" com.almauiza.quran; xcrun simctl openurl "$U" almauiza://continue; sleep 25; xcrun simctl io "$U" screenshot sim/link-closed.png >/dev/null 2>&1
+          xcrun simctl openurl "$U" almauiza://listen; sleep 6; xcrun simctl io "$U" screenshot sim/link-open.png >/dev/null 2>&1
           cd ios; set +e; export TEST_RUNNER_SITE=http://localhost:4173/mushaf/
           xcodebuild test-without-building -project AlMauiza.xcodeproj -scheme AlMauiza -destination "id=$U" -derivedDataPath build -only-testing:Taps/Phone -resultBundlePath ../sim/t.xcresult | grep -E "SAY|error:|Test Case.*(passed|failed)"; E=${PIPESTATUS[0]}
           xcrun xcresulttool export attachments --path ../sim/t.xcresult --output-path ../sim/shots; rm -rf ../sim/t.xcresult; exit $E
