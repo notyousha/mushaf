@@ -547,7 +547,7 @@ export function PersonPage({ person }: { person: Person }) {
           </p>
           {profileOf(person.id) && (
             <a className="fd-chip press" href={`#/2/imam/${profileOf(person.id)}`}>
-              Biography and this week's prayers
+              Biography and prayers
             </a>
           )}
         </div>
@@ -586,7 +586,7 @@ const readRecent = (): string[] => {
     return []
   }
 }
-const TRY = ['sudais', 'السديس', '2019', 'ramadan 1440 madinah', 'sudais 2019', 'mulk makkah']
+const TRY = ['Sudais', 'السديس', '2019', 'Ramadan 1440 Madinah', 'Sudais 2019', 'Mulk Makkah']
 
 const STOP = new Set(['the', 'and', 'for', 'who', 'you', 'are', 'his', 'was', 'with', 'that', 'this', 'from', 'they', 'them', 'not', 'but', 'have', 'has'])
 /** Words of an English search worth matching on: three letters or more, common ones dropped. */

@@ -16,7 +16,11 @@
   height: 100%;
   padding: 18px 16px 14px;
   box-sizing: border-box;
-  text-align: left;
+  text-align: start;
+}
+/* The window slides from left to right in every language; what is on it is read from its own side. */
+[dir='rtl'] .cal {
+  direction: rtl;
 }
 .sb-it .cal > b {
   padding-inline: 9px;

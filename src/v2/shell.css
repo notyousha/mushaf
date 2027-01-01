@@ -3357,6 +3357,7 @@ html[data-v2-theme='light'] .v2 .pl-empty {
   font-weight: 400;
 }
 .st-note {
+  margin: 0;
   font-size: 14px;
   line-height: 1.45;
   color: var(--ink-2);
@@ -4402,7 +4403,7 @@ html.is-native .h-actions {
   font: 700 28px/1.2 var(--font-ui);
   letter-spacing: -0.03em;
   color: var(--ink-sub);
-  opacity: 0.6;
+  opacity: 0.8;
   transition: opacity 250ms, color 250ms;
 }
 .fl-words [aria-pressed='true'] {

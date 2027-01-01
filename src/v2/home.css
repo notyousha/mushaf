@@ -3,7 +3,7 @@
   --nh-bg: #f2f2f3;
   --nh-ink: #000;
   --nh-mut: #66666b;
-  --nh-far-ink: #8e8e93;
+  --nh-far-ink: #7a7a80;
   --nh-knob: #fff;
   --nh-sheet: #fff;
   position: relative;
@@ -21,7 +21,7 @@
   --nh-bg: #000;
   --nh-ink: #fff;
   --nh-mut: #98989f;
-  --nh-far-ink: #6c6c72;
+  --nh-far-ink: #7c7c83;
   --nh-knob: #55555b;
   --nh-sheet: #1c1c1e;
 }
@@ -315,11 +315,12 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   margin: 2px 4px 6px;
 }
 .nh-words.small button {
+  color: var(--nh-mut);
   font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
-.nh-words [aria-pressed='true'] {
+.nh-words button[aria-pressed='true'] {
   color: var(--nh-ink);
 }
 
@@ -800,6 +801,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   flex: 0 1 auto;
   max-width: 55%;
   text-align: end;
+  text-wrap: balance;
   font-size: 16px;
   line-height: 1.25;
   font-weight: 400;
