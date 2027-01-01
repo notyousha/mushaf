@@ -1,7 +1,13 @@
 /* The top of Home (AboveScene.tsx). Its colours are the hour's, worked out in above.ts for the theme that is on; everything else is the theme's own. */
+/* Part of the page, and goes up with it. Pinned and faded at each step of a scroll, it cost the iPhone up to 0.4 s (film, 1 January 2027). */
 .nh-tint.ab-wash {
+  position: absolute;
+  inset: 0 -100vw auto;
   height: 88vh;
   background: linear-gradient(var(--top, transparent), var(--ground, transparent) 34%, var(--ground, transparent) 48%, transparent);
+}
+.shell:has(.ab-wash) {
+  overflow-x: clip;
 }
 .ab {
   --ab-gold: #8a641c;

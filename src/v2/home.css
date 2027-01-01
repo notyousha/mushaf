@@ -48,7 +48,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   outline: 2px solid #6ea2ff;
   outline-offset: 3px;
 }
-/* The evening light behind the top; it goes as the page scrolls. */
+/* The evening light behind the top. */
 .nh-tint {
   --a: #a9c4ff;
   --b: #d9c8f7;
@@ -57,7 +57,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   height: 62vh;
   z-index: -1;
   pointer-events: none;
-  opacity: calc(1 - var(--nh-far, 0));
   background:
     radial-gradient(90% 62% at 88% 0, color-mix(in srgb, var(--b) 72%, transparent), transparent),
     radial-gradient(150% 100% at 18% 0, var(--a), color-mix(in srgb, var(--a) 62%, transparent) 32%, color-mix(in srgb, var(--a) 22%, transparent) 66%, transparent);
