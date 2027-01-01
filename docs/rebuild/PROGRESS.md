@@ -1,5 +1,18 @@
 # Progress
 
+## 1 Jan 2027: one look for every page (branch `speed`)
+
+The owner: exam, settings "look like boring AI made web"; every page Apple level, glass wherever possible; "remove anything duplicate or useless".
+
+- **`look.css`, last in `Shell.tsx`, is the look:** neutral ground, blue and violet light at the top, one large title that folds into a fixed bar, a round glass way back, groups on panes, first action in ink, gold only for what is chosen or on.
+- **Choices:** `Keys` / `Seg` (`settingsParts.tsx`), one grey track and one pale key that slides. Exam, Fath, My mistakes and Settings share it.
+- **Exam:** the surah or juz is chosen on Home's own window and row (`SlideBox`). **Settings:** a live sample of the ayah in the chosen paper, ink, size and cursor.
+- **Where to start again (`stopped.ts`):** stop at ayah 5 and Home lights ayah 6. "I stopped here" in the ayah's card does the same by hand.
+- **Recordings and khutbahs of 29 to 31 December:** the Presidency's own list stopped at the 28th; `worker/src/prayers.mjs` now also reads the two mosques' channels. Live. The monthly job runs from `rebuild`, so that file must reach it.
+- **Flowers:** each is worked out in its turn, those in sight first (`SurahMark.tsx`); all 114 at once held the page up.
+- **Removed:** Home's old city section, the 3D scenes, their ten pictures, unused panels, buttons and about 400 style rules. Nothing of the reader's stored data.
+- Films: `iphone-moves.yml` with `look`. Pictures: `gallery.yml`, which now names any flower not drawn (`BARE`).
+
 ## 31 Dec 2026, night: the iPhone tester's list (branch `speed`, NOT on `rebuild` or `master`)
 
 `rebuild` and the TestFlight build of 03:45 UTC stand at 798e2c5e, without any of this.
