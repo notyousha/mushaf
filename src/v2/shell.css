@@ -66,120 +66,20 @@ body:has(.v2.shell) {
 }
 
 /* Home */
-.h-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.h-mark {
-  /* A phone shows the book alone; a wide screen the whole name, English and Arabic, deeper gold on paper. */
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-  height: 38px;
-  aspect-ratio: 780 / 569;
-  background: url('/mauiza-mark.webp') left center / contain no-repeat;
-}
-@media (min-width: 900px) {
-  .h-mark {
-    /* The Arabic name under the English one. */
-    display: grid;
-    place-items: end center;
-    width: 197px;
-    height: 78px;
-    aspect-ratio: auto;
-    background: url('/mauiza-logo.webp') center top / auto 36px no-repeat;
-  }
-  .h-mark::after {
-    content: '';
-    width: 112px;
-    height: 47px;
-    background: url('/mauiza-arabic.webp') center / contain no-repeat;
-  }
-  html[data-v2-theme='light'] .h-mark {
-    background-image: url('/mauiza-logo-day.webp');
-  }
-  html[data-v2-theme='light'] .h-mark::after {
-    background-image: url('/mauiza-arabic-day.webp');
-  }
-}
 .h-actions {
   display: flex;
   gap: 4px;
 }
-.h-icon {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 22px;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  cursor: pointer;
-}
-.h-icon:hover {
-  background: rgba(var(--fg-rgb), 0.08);
-}
 .h-sub {
   font-size: 15px;
   color: var(--ink-sub);
-}
-.h-left {
-  font-size: 12px;
-  color: var(--ink-sub);
-  font-variant-numeric: tabular-nums;
 }
 .h-h2 {
   margin: 0;
   font: 600 24px/1.2 var(--font-ui);
   letter-spacing: -0.01em;
 }
-.h-count {
-  font-size: 13px;
-  color: var(--ink-sub);
-}
-a.h-count {
-  min-height: 32px;
-  display: inline-flex;
-  align-items: center;
-}
-.h-places {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.h-place {
-  /* Always over a night photograph: night ink in either theme. */
-  --ink: #f5f5f7;
-  --ink-sub: #cfc8bd;
-  color: var(--ink);
-  height: 168px;
-  border-radius: 24px;
-  padding: 16px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
 /* The real places behind the glass: the Kaaba centred in Makkah, the Prophet's Mosque at night in Madinah.
-   A dark wash at the foot keeps the white text legible over the bright mataf. */
-.h-row {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  margin: 0 -20px;
-  padding: 0 20px;
-  scrollbar-width: none;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 20px;
-}
-.h-row > * {
-  scroll-snap-align: start;
-}
-.h-row::-webkit-scrollbar {
-  display: none;
-}
 
 /* Mini player, above the dock */
 .sh-mini {
@@ -483,8 +383,7 @@ html .v2 .sh-sheet.g::before {
   backdrop-filter: none !important;
 }
 /* All but the list of surahs: the owner wants it in glass (25 December). Frosted until no word of the page can be read
-   through it, and its small print a step stronger than on a solid panel. Reduce Transparency (.g-C) keeps it solid. */
-html .v2 .sh-sheet.g:has(.gt):not(.g-C) {
+   through it {
   --g-tint: linear-gradient(rgba(50, 50, 54, 0.7), rgba(40, 39, 44, 0.76));
   --ink-sub: #cfc8bd;
 }
@@ -968,11 +867,6 @@ html.is-native .pl-lit::before {
   font: 600 24px/1.2 var(--font-ui);
   letter-spacing: -0.01em;
 }
-.sh-h2row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-}
 .sh-link {
   color: var(--ink-2);
   font-size: var(--t-sm);
@@ -998,34 +892,6 @@ button.sh-link:disabled {
   display: block;
   font-size: var(--t-sm);
   color: var(--ink-2);
-}
-.sh-eyebrow {
-  font-size: var(--t-xs);
-  letter-spacing: 0.14em;
-  color: var(--accent);
-}
-.sh-seg {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  margin: var(--s-4) 0;
-  border-radius: var(--r-pill);
-  background: rgba(var(--fg-rgb), 0.06);
-}
-.sh-seg button {
-  min-height: 40px;
-  border: 0;
-  border-radius: var(--r-pill);
-  background: none;
-  color: var(--ink-2);
-  font: 500 var(--t-sm) var(--font-ui);
-  cursor: pointer;
-  transition: background-color 200ms ease, color 200ms ease;
-}
-.sh-seg button.on {
-  background: rgba(var(--fg-rgb), 0.14);
-  color: var(--ink);
 }
 .sh-list {
   list-style: none;
@@ -1575,10 +1441,6 @@ button.sh-link:disabled {
     padding-left: 40px;
     padding-right: 40px;
   }
-  .h-place {
-    height: 240px;
-  }
-  .h-row,
   .fd-strip {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
@@ -1603,7 +1465,6 @@ button.sh-link:disabled {
   .fd-search,
   .fd-seg,
   .tm-seg,
-  .sh-seg,
   .sh-seg2 {
     max-width: 560px;
   }
@@ -1767,16 +1628,11 @@ button.sh-link:disabled {
   to { opacity: 0; transform: translate(-50%, 14px); }
 }
 /* A count that changes pops once, in the mistake colour, and settles back. */
-.pg-tick {
-  display: inline-block;
-  animation: pg-tick 520ms var(--spring-move) both;
-}
 @keyframes pg-tick {
   from { transform: scale(1.4); color: var(--mistake); }
 }
 @media (prefers-reduced-motion: reduce) {
   .pg-why.out { animation: none; opacity: 0; }
-  .pg-tick { animation: none; }
 }
 
 /* The year that is playing: its timeline dot becomes three moving bars while the sound plays. */
@@ -2234,7 +2090,6 @@ button.fd-clear {
 
 /* Large surfaces give less under the finger than small buttons, as on iOS: a card that shrinks 5% looks dropped. */
 .h-practice,
-.h-place,
 .sh-mini {
   --press-scale: 0.975;
 }
@@ -2606,14 +2461,6 @@ html .shell.shell .sh-main:is(:has(> .pl:not(.pl-empty)), :has(> .rd)) {
 }
 
 /* On light paper the tab bar is light glass, as iOS draws it over a white page, with dark labels. */
-.shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock.g-A,
-.shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock.g-B {
-  --g-tint: rgba(252, 248, 240, 0.62);
-  box-shadow: 0 14px 34px rgba(60, 44, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-.shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock.g-C {
-  --g-tint: #fbf7ef;
-}
 .shell.on-page:has(.pg:not(.pg-dim):not(.pg-night)) .sh-dock::before {
   background: linear-gradient(140deg, #fff, rgba(255, 255, 255, 0.3) 35%, rgba(120, 100, 70, 0.1) 70%, rgba(120, 100, 70, 0.22));
 }
@@ -3100,17 +2947,10 @@ html[data-v2-theme='light'] .v2 .pl-empty {
 }
 
 /* Narrow phones (360 px and the flip phones' cover screens): the header keeps its icons on screen. */
-.h-top {
-  gap: 8px;
-  min-width: 0;
-}
 .h-actions {
   flex-shrink: 0;
 }
 @media (max-width: 300px) {
-  .h-icon {
-    width: 40px;
-  }
   .h-actions {
     gap: 0;
   }

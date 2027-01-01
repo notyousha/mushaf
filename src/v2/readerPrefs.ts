@@ -63,8 +63,6 @@ export const PAPERS = [
   { id: 'black', label: 'Black', bg: '#000000', ink: '#e3ded4', dim: true },
 ] as const
 export type PaperId = (typeof PAPERS)[number]['id']
-/** Papers that have a deeper colour at the foot to show (`--paper-edge` in shell.css). */
-export const EDGED: readonly PaperId[] = ['gold', 'green', 'rose', 'blue']
 export const INKS = [
   { id: 'std', label: 'Standard', light: '', dark: '' },
   { id: 'soft', label: 'Soft', light: '#55514a', dark: '#bfbec6' },

@@ -252,8 +252,6 @@ export default defineConfig({
         // if the reader never opened it while connected. Word timings and the other editions stay lazy: they are
         // fetched when used and cached at runtime.
         globIgnores: [
-          // Shown only where WebGL is missing; fetched there, kept by the image cache below.
-          'scene-*.webp',
           // The alternate editions' layouts, for the same reason: 2.6 MB
           // each, and a reader opens one. Precaching them would put the
           // IndoPak mushaf on the phone of somebody reading the Madani.

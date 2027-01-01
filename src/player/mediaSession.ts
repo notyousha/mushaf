@@ -75,17 +75,7 @@ export function noteFact(what: string, detail?: string) {
   note({ action: what, at: Math.round(performance.now()), detail })
 }
 
-export const remoteLog = (): RemoteEvent[] => [...log]
 export const registeredActions = (): string[] => [...registered].sort()
-
-export function clearRemoteLog() {
-  log.length = 0
-  try {
-    localStorage.removeItem(LOG_KEY)
-  } catch {
-    /* nothing to clear */
-  }
-}
 
 /**
  * Whether this system's Now Playing screen would hide the surah buttons.

@@ -101,9 +101,6 @@ export const surahsOfJuz = (n: number): number[] => {
  */
 export const juzOfSurah = (surah: number): number => juzOfPage(surahPage(surah))
 
-/** The page a verse key sits on, for jumping to a place named as `4:173`. */
-export const pageOfDivision = (d: Division): number => d.page
-
 /**
  * What this edition calls a juz.
  *
@@ -112,24 +109,6 @@ export const pageOfDivision = (d: Division): number => d.page
  * division is identical; only the word changes.
  */
 export type UnitWord = 'juz' | 'para'
-
-/**
- * Which quarter of its hizb a page falls in, 1–4.
- *
- * A printed mushaf marks the quarters rather than numbering them: the reader
- * is told they are a quarter, a half or three quarters of the way through
- * hizb 8, never that they are in rub' 31 of 240. Nobody says "quarter one
- * hundred and sixty-three".
- */
-export const rubInHizb = (page: number): number => {
-  const hizb = hizbOfPage(page)
-  const quarters = rubsOfHizb(hizb)
-  let found = 1
-  for (let i = 0; i < quarters.length; i++) {
-    if (quarters[i].page <= page) found = i + 1
-  }
-  return found
-}
 
 /**
  * "Juz' 4, ½ Hizb 8" — where you are, as a mushaf's margin says it.

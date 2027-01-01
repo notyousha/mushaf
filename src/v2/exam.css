@@ -70,14 +70,6 @@
   margin: 24px 0 10px;
   font: 600 16px var(--font-ui);
 }
-.ex-opts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.ex-opts.three { grid-template-columns: repeat(3, 1fr); }
-.ex-opts.four { grid-template-columns: repeat(4, 1fr); }
-.ex-opts button,
 .ex-self button {
   min-height: 50px;
   padding: 6px 10px;
@@ -87,15 +79,6 @@
   color: inherit;
   font: 500 16px/1.25 var(--font-ui);
   cursor: pointer;
-}
-.ex-opts button.on {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
-}
-.ex-opts button:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 .ex-select {
   width: 100%;
