@@ -3,6 +3,7 @@
     python scripts/play.py status                      what is on every track, and the languages of the page
     python scripts/play.py pictures <upload folder>    the pictures of the page, tried only: Google checks them, nothing is
                                                        kept. The name and the texts there are the owner's own: left alone
+    python scripts/play.py page <upload folder> ur     the texts of a language whose page is not there yet; one that is, is refused
     python scripts/play.py package <upload folder>     the package to the internal testers, tried only
     ... --send                                         the same, kept
 
@@ -12,7 +13,7 @@ import base64, glob, json, os, re, sys, time, urllib.error, urllib.parse, urllib
 APP = 'com.almauiza.quran'
 API = f'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{APP}'
 UP = f'https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/{APP}'
-LANGS = {'English (en-US, default)': 'en-US', 'Arabic (ar)': 'ar'}
+LANGS = {'English (en-US, default)': 'en-US', 'Arabic (ar)': 'ar', 'Urdu (ur)': 'ur'}
 # folder of pictures -> where the API puts them. It has no place for foldables: those go in by hand.
 KINDS = {'Phone': ['phoneScreenshots'], 'Tablet': ['sevenInchScreenshots', 'tenInchScreenshots']}
 # The package that opens the test site must never go out.
@@ -68,8 +69,22 @@ def status(at):
         print('page', x['language'], '|', x.get('title'), '|', x.get('shortDescription'))
 
 
+def page(at, folder, lang):
+    if lang in [x['language'] for x in call('GET', f'{at}/listings').get('listings', [])]:
+        sys.exit(f'{lang} has a page already: its texts are the owner\'s')
+    name = next(n for n, l in LANGS.items() if l == lang)
+    t, s, f = (text(folder, name, w) for w in ('name', 'short', 'full'))
+    if len(t) > 30 or len(s) > 80 or len(f) > 4000:
+        sys.exit('longer than Google Play allows')
+    call('PUT', f'{at}/listings/{lang}', {'language': lang, 'title': t, 'shortDescription': s, 'fullDescription': f})
+    print('ok', lang, t)
+
+
 def pictures(at, folder):
     for name, lang in LANGS.items():
+        if not os.path.isdir(os.path.join(folder, '3 Pictures', name)):
+            print(lang, 'has no pictures of its own: Google shows those of the default language')
+            continue
         pics = os.path.join(folder, '3 Pictures')
         sets = {k: sorted(glob.glob(os.path.join(glob.escape(os.path.join(pics, name, d)), '*.png'))) for d, ks in KINDS.items() for k in ks}
         sets['featureGraphic'] = glob.glob(os.path.join(glob.escape(os.path.join(pics, name)), 'Feature graphic*.png'))
@@ -100,7 +115,7 @@ if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf8')
     send = '--send' in sys.argv
     a = [x for x in sys.argv[1:] if x != '--send']
-    if not a or a[0] not in ('status', 'pictures', 'package') or (a[0] != 'status' and len(a) != 2):
+    if not a or a[0] not in ('status', 'page', 'pictures', 'package') or len(a) != {'status': 1, 'page': 3}.get(a[0], 2):
         sys.exit(__doc__)
     TOKEN = token()
     edit = call('POST', f'{API}/edits', {})['id']
@@ -109,7 +124,7 @@ if __name__ == '__main__':
         if a[0] == 'status':
             status(at)
         else:
-            {'pictures': pictures, 'package': package}[a[0]](at, a[1])
+            {'page': page, 'pictures': pictures, 'package': package}[a[0]](at, *a[1:])
             call('POST', f'{at}:validate')
             if send:
                 call('POST', f'{at}:commit')
