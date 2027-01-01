@@ -169,7 +169,7 @@ export function Face({ kind, id, name, size, arch, big }: { kind: 'imam' | 'muad
     )
   return (
     <span className={cls} style={style} aria-hidden="true">
-      <img src={kind === 'imam' ? imamPhoto(id, big) : muadhinPhoto(id)} alt="" loading="lazy" decoding="async" />
+      <img src={kind === 'imam' ? imamPhoto(id, big) : muadhinPhoto(id)} alt="" />
     </span>
   )
 }

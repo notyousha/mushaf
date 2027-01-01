@@ -203,8 +203,7 @@ let lang: string | undefined
 function look() {
   if (held) return
   // The choice, not what shows: told "dark" on a dark phone, the shell held the page dark for good.
-  // The khutbahs are black in either look: the phone's clock has to be white over them, and the choice is told again after.
-  const want = document.querySelector('.kh') ? 'dark' : themePref()
+  const want = themePref()
   if (theme !== want) send('theme', (theme = want))
   if (lang !== document.documentElement.dataset.v2Lang) send('lang', (lang = document.documentElement.dataset.v2Lang))
   const all: Island[] = []

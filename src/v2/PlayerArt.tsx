@@ -3,7 +3,7 @@ import { above, css, lightAt, sunAt } from './above'
 import { haptic } from '../native/shell'
 import type { City } from './haramain'
 import { voice } from './listen'
-import { between, coreOf, drawRose, drawRows, petalAt, roseOf, type Rose } from './rose'
+import { between, budOf, coreOf, drawRose, drawRows, movingRose, petalAt, roseOf, type Rose } from './rose'
 import { sharpness } from './sharp'
 import { calm, clamp, frames, mix, spring } from './spring'
 import { useTheme } from './theme'
@@ -33,7 +33,8 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, on
     if (city || !long.length) return
     const to = roseOf(long)
     const old = roses.current
-    roses.current = { from: old ? between(old.from, old.to, old.p) : to, to, p: old && !calm() ? 0 : 1 }
+    // It opens from the middle as the player comes up; from one surah to the next its petals go over into the new ones.
+    roses.current = { from: old ? between(old.from, old.to, old.p) : budOf(to), to, p: calm() ? 1 : 0 }
     cv.current!.parentElement!.style.setProperty('--core', String((coreOf(to) - 7) / 112))
   }, [key, city])
 
@@ -48,6 +49,7 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, on
     const place = spring(live.current.city === 'md' ? 1 : 0, 1.6)
     let mosque: ReturnType<typeof above> | null = null
     const fine = sharpness()
+    const flower = movingRose()
     let [time, waited, turn] = [0, 0, 0]
     /** The middle of the picture and the size of a 252 px drawing, as measured, and as drawn on the way there. */
     let want = { x: 0, y: 0, z: 1 }
@@ -80,7 +82,7 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, on
         mosque ??= above(canvas)
         mosque({ w, h, dpr: fine.at, p: clamp(place.x, 0, 1), t: time, light, sun: sky.sun, pray: talk.live(), live: talk.live(), open: player.playing, touch: { x: 0, y: 0, on: 0 }, tilt: still ? [0, 0] : tiltNow(), still, hear: talk.hear, mid: { x: eye.x, y: eye.y, k: clamp(eye.z, 0.6, 1.6) } })
       } else {
-        const dpr = fine.at
+        const dpr = Math.min(devicePixelRatio || 1, 3)
         const [W, H] = [Math.round(w * dpr), Math.round(h * dpr)]
         if (canvas.width !== W || canvas.height !== H) {
           canvas.width = W
@@ -102,7 +104,9 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, on
             if (s > ms && s < end) end = s
           }
           if (end === Infinity) end = talk.seconds() * 1000
-          drawRose(g, between(r.from, r.to, r.p), tone, light, at < 0 ? -1 : at - 1, end > start ? (ms - start) / (end - start) : 0, touch.current, talk.hear)
+          const [now, part] = [at < 0 ? -1 : at - 1, end > start ? (ms - start) / (end - start) : 0]
+          if (r.p < 1) drawRose(g, between(r.from, r.to, r.p), tone, light, now, part, touch.current, talk.hear)
+          else flower(g, r.to, tone, light, now, part, touch.current, talk.hear, eye.z * dpr, still ? 0 : dt, time, still ? 0 : talk.live(), still ? [0, 0] : tiltNow())
         }
       }
       const ground = css(tone.c.top) + css(tone.c.ground)
@@ -125,7 +129,9 @@ export function PlayerArt({ player, city, long, verses, bare, onSeek, onBare, on
       fine.step(dt)
       waited += dt
       const moving = loud > 0.01 || !place.rests() || (r && r.p < 1) || !!art.style.translate || (eye && Math.abs(eye.x - want.x) + Math.abs(eye.z - want.z * (live.current.bare ? 1.12 : 1)) * 100 > 0.3)
-      if (moving || waited > Math.max(0.03, fine.slow * 2.5)) {
+      // A flower at rest has nothing to redraw but the hour's light, unless the phone is tilted.
+      const rest = live.current.city || tiltNow().some((x) => Math.abs(x) > 0.01) ? Math.max(0.03, fine.slow * 2.5) : 0.5
+      if (moving || waited > rest) {
         draw(waited)
         waited = 0
       }

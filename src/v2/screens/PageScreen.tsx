@@ -11,6 +11,7 @@ import { WordsPage } from '../WordsPage'
 import { OwnVoice } from '../OwnVoice'
 import { dropVoice } from '../myVoice'
 import { useStay } from '../stay'
+import { swapView } from '../viewFade'
 import { loadThumbs } from '../thumbs'
 import { cloneElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { lsKey, lsPut } from '../../storage/ns'
@@ -1113,6 +1114,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const { bg } = sheet
   const ink = inkOn(sheet, reader.ink)
   const print = { ed: qfEd ?? 'v4', tajweed: script === 'tajweed', reciting: mic.on, tone: dim ? 'dark' : paper === 'gold' ? 'sepia' : 'light', ink, bg, current, ayahNow: ayahLit, onFail: onQfFail, band: reader.band } as const
+  const taj = useMemo(() => (script === 'tajweed' ? { tone: print.tone, ink, bg } : null), [script, print.tone, ink, bg])
   const heading = useCallback((n: number) => <SuraHead n={n} ink={ink} bg={bg} dim={dim} />, [ink, bg, dim])
   const drawWords = useCallback((n: number, now: string | null, ayah: string | null) => <WordsPage n={n} size={reader.verseSize} ink={ink} bg={bg} dim={dim} tajweed={script === 'tajweed'} current={now} ayahNow={ayah} reading={reading} lines={layout?.pages[n - 1]} />, [reader.verseSize, ink, bg, dim, script, reading, layout])
   /** The page can be browsed: held for an ayah's menu. While the reader recites, their fingers do not interrupt. */
@@ -1264,7 +1266,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
           </div>
         )}
         {tv && layout && (
-          <TranslationView layout={layout} page={page} jump={jump} bring={bring} size={reader.verseSize} meaning={translated ? meaning : ''} current={current} ayahNow={ayahLit} onPage={onScrolled} onMenu={onMenu} heading={heading} draw={wordy ? drawWords : undefined} />
+          <TranslationView key={wordy ? 'words' : 'ayahs'} layout={layout} page={page} jump={jump} bring={bring} size={reader.verseSize} meaning={translated ? meaning : ''} current={current} ayahNow={ayahLit} onPage={onScrolled} onMenu={onMenu} heading={heading} draw={wordy ? drawWords : undefined} taj={taj} />
         )}
         {verses && (
           <Verses
@@ -1278,6 +1280,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
             meaning={translated ? meaning : ''}
             // In Hifz the meaning is the cue the ayah is recalled from, so it stays while the words are hidden.
             cue={translated}
+            taj={taj}
             heading={heading}
             onWord={mode === 'read' ? undefined : onWord}
           />
@@ -1594,7 +1597,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
                   {Icon.eye}
                 </button>
               ) : reading ? null : (
-                <button aria-label={t('View: {name}. Change it', { name: t(translated ? 'Translation' : wordy ? 'Words' : 'Reading') })} onClick={() => setReader({ view: translated ? 'words' : wordy ? 'page' : 'translation' })}>
+                <button aria-label={t('View: {name}. Change it', { name: t(translated ? 'Translation' : wordy ? 'Words' : 'Reading') })} onClick={() => swapView(() => setReader({ view: translated ? 'words' : wordy ? 'page' : 'translation' }))}>
                   <span key={reader.view}>{translated ? Icon.translation : wordy ? Icon.words : Icon.page}</span>
                 </button>
               )}

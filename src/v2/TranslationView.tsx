@@ -1,11 +1,11 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { hizbOfPage, juzOfPage } from '../mushaf/divisions'
 import type { Layout } from '../mushaf/data'
 import { loadTranslation, translationById, type TranslationText } from '../mushaf/translations'
 import { bringTo, heardBy, movedAt } from './Cursor'
 import { stay } from './stay'
 import { indoAsked, indoOf, indoPage, scriptNow } from './qf'
-import { Verses, versesOf } from './Verses'
+import { Verses, versesOf, type Tint } from './Verses'
 import { t } from './words'
 
 const LAST = 604
@@ -30,6 +30,7 @@ export const TranslationView = memo(function TranslationView({
   onMenu,
   heading,
   draw,
+  taj = null,
 }: {
   layout: Layout
   /** The page to be at: follows the reader's own scrolling, or sends them somewhere. */
@@ -47,9 +48,10 @@ export const TranslationView = memo(function TranslationView({
   heading: (surah: number) => ReactNode
   /** Draws a page itself (word by word), in place of ayahs with their translation. */
   draw?: (page: number, current: string | null, ayahNow: string | null) => ReactNode
+  taj?: Tint | null
 }) {
   const root = useRef<HTMLDivElement>(null)
-  const [span, setSpan] = useState<[number, number]>([clamp(page - 1), clamp(page + 1)])
+  const [span, setSpan] = useState<[number, number]>([page, page])
   const ends = useRef(span)
   ends.current = span
   // The page the reader has scrolled to themselves, and whether the last move was theirs.
@@ -114,6 +116,22 @@ export const TranslationView = memo(function TranslationView({
   }, [bring])
 
   // Another view of the page: it opens at the ayah being recited, wherever the reader had scrolled to in the last one.
+  // It opens with its own page alone, so it is there at once; the pages below and above join when that one is on the screen.
+  useEffect(() => {
+    const ids = [
+      setTimeout(() => startTransition(() => setSpan(([x, y]) => [x, clamp(Math.max(y, page + 1))])), 260),
+      setTimeout(
+        () =>
+          setSpan(([x, y]) => {
+            if (x < page || x === 1) return [x, y]
+            before.current = box().scrollHeight
+            return [clamp(x - 1), y]
+          }),
+        520,
+      ),
+    ]
+    return () => ids.forEach(clearTimeout)
+  }, [])
   const wordy = !!draw
   useLayoutEffect(() => {
     hand.current = false
@@ -242,6 +260,7 @@ export const TranslationView = memo(function TranslationView({
             onMenu={onMenu}
             heading={heading}
             by={who?.name}
+            taj={taj}
           />}
           <p className="tv-foot">
             <b>{t('Page {n}', { n: p })}</b>
@@ -256,7 +275,7 @@ export const TranslationView = memo(function TranslationView({
 })
 
 const PageAyahs = memo(
-  function PageAyahs({ layout, page, current, ayahNow, ...rest }: { layout: Layout; page: number; size: number; meaning: string; text: TranslationText | null; current: string | null; ayahNow: string | null; onMenu: (s: number, a: number, low: boolean) => void; heading: (n: number) => ReactNode; by?: string }) {
+  function PageAyahs({ layout, page, current, ayahNow, ...rest }: { layout: Layout; page: number; size: number; meaning: string; text: TranslationText | null; current: string | null; ayahNow: string | null; onMenu: (s: number, a: number, low: boolean) => void; heading: (n: number) => ReactNode; taj?: Tint | null; by?: string }) {
     const ayahs = useMemo(() => versesOf(layout.pages[page - 1]), [layout, page])
     const here = (k: string | null) => (k && ayahs.some((x) => k === `${x.s}:${x.a}` || k.startsWith(`${x.s}:${x.a}:`)) ? k : null)
     return <Verses ayahs={ayahs} current={current} ayahNow={here(ayahNow)} {...rest} />

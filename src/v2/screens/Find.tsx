@@ -19,7 +19,9 @@ import { YearScroll } from './YearScroll'
 import { WhoLed } from './WhoLed'
 import { AllSurahs, Lately, useFlowers } from './Flowers'
 import '../haramain.css'
-import { imamName, placeRoute, searchAll, voicesOf, type Person } from '../people'
+import { countOf, imamName, inOrder, ORDERS, placeRoute, searchAll, voicesOf, type Order, type Person } from '../people'
+import { haptic } from '../../native/shell'
+import { t } from '../words'
 import { Back, FitAr, glossOf, Name, PauseIcon, PlayIcon, plainAr, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
 
 // ——— Photos: on unless the reader turns them off (Settings) ———
@@ -47,13 +49,17 @@ const tintOf = (id: string) => TINTS[[...id].reduce((a, c) => a + c.charCodeAt(0
 /** The view-transition name that carries a reciter's photo from a card to his page. */
 export const photoVt = (id: string) => `rc-${id.replace(/[^a-zA-Z0-9-]/g, '-')}`
 
-export function Avatar({ person, size, round = true, tint, vt }: { person: Pick<Person, 'id' | 'name' | 'photo' | 'frame'>; size: number; round?: boolean; tint?: string; vt?: string }) {
+/** Portraits wide enough to run across a phone without going soft; any other stands at a size its file can fill. */
+const WIDE = new Set(['baleelah', 'binhumaid', 'ghazzawi', 'juhany', 'khayyat-usama', 'muaiqly', 'shamsaan', 'sudais', 'turki'])
+
+/** `big`: shown large, at the head of his page. */
+export function Avatar({ person, size, round = true, tint, vt, big = false }: { person: Pick<Person, 'id' | 'name' | 'photo' | 'frame'>; size: number; round?: boolean; tint?: string; vt?: string; big?: boolean }) {
   const on = usePhotos()
   const style = { width: size, height: size, borderRadius: round ? '50%' : Math.round(size * 0.15), viewTransitionName: vt } as React.CSSProperties
   // The Haramain portrait wins wherever the person has one, so a studio reciter looks the same as in the Haramain pages.
   const prof = on ? profileOfReciter(person.id) : null
   if (prof)
-    return <span className="fd-av" aria-hidden="true" style={{ ...style, backgroundImage: `url(${imamPhoto(prof)})`, backgroundSize: 'cover', backgroundPosition: '50% 20%' }} />
+    return <span className="fd-av" data-wide={(big && WIDE.has(prof)) || undefined} aria-hidden="true" style={{ ...style, backgroundImage: `url(${imamPhoto(prof, big)})`, backgroundSize: 'cover', backgroundPosition: '50% 20%' }} />
   if (on && person.photo) {
     const f = person.frame
     return (
@@ -267,6 +273,9 @@ export const styleOf = (r: Pick<Reciter, 'tagEn' | 'mushafEn'>) => {
   return /mujawwad/.test(n) ? 'mujawwad' : /mu'allim|teaching/.test(n) ? 'teaching' : 'murattal'
 }
 
+const ORDER_KEY = lsKey('v2-reciter-order')
+const orderNow = (): Order => ORDERS.find(([k]) => k === localStorage.getItem(ORDER_KEY))?.[0] ?? 'name'
+
 /** Surahs or reciters: the side last chosen is there when come back to. */
 let side: 'surahs' | 'reciters' = 'surahs'
 
@@ -289,13 +298,15 @@ function Studio({ people, byId, player }: { people: Person[]; byId: Map<string, 
       on = false
     }
   }, [f, gen])
-  const all = people.filter((p) => p.studio.length).sort((a, b) => a.nameEn.localeCompare(b.nameEn))
-  const count = (p: Person) => Math.max(...p.studio.map((r) => r.surahs.filter((s) => s.url).length))
+  const [order, setOrder] = useState(orderNow)
+  const all = people.filter((p) => p.studio.length)
+  const count = countOf
   const keep = (p: Person) =>
     f === 'all' ||
     (f === 'murattal' || f === 'mujawwad' || f === 'teaching' ? p.studio.some((r) => styleOf(r) === f) : false) || (f === 'haramain' ? p.seasons.length > 0 || !!profileOf(p.id) : f === 'complete' ? count(p) >= 114 : !!saved?.size && p.studio.some((r) => saved.has(r.id)))
-  const list = all.filter(keep)
-  const recent = f === 'all' ? [...new Set(readPlayed().map((id) => all.find((p) => p.studio.some((r) => r.id === id))).filter((p): p is Person => !!p))].slice(0, 8) : []
+  const groups = inOrder(all.filter(keep), order, readPlayed())
+  const list = groups.flatMap((x) => x.people)
+  const recent = f === 'all' && order !== 'recent' ? [...new Set(readPlayed().map((id) => all.find((p) => p.studio.some((r) => r.id === id))).filter((p): p is Person => !!p))].slice(0, 8) : []
   const words = (
     <div className="fl-words" role="group" aria-label="Choose by">
       <button aria-pressed={by === 'surahs'} onClick={() => choose('surahs')}>Surahs</button>
@@ -313,6 +324,27 @@ function Studio({ people, byId, player }: { people: Person[]; byId: Map<string, 
   return (
     <>
       {words}
+      <label className="fl-voice fd-order press">
+        <span>Sort</span> <b>{ORDERS.find(([k]) => k === order)![1]}</b>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M7 9.500 12 4.500l5 5M7 14.500l5 5 5-5" />
+        </svg>
+        <select
+          aria-label={t('Sort')}
+          value={order}
+          onChange={(e) => {
+            lsPut(ORDER_KEY, e.target.value)
+            haptic('selection')
+            setOrder(e.target.value as Order)
+          }}
+        >
+          {ORDERS.map(([k, label]) => (
+            <option key={k} value={k}>
+              {t(label)}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="fd-chips" role="group" aria-label="Show">
         {FILTERS.map(([k, label]) => (
           <button key={k} className={`fd-chip press${f === k ? ' on' : ''}`} aria-pressed={f === k} onClick={() => setF(k)}>
@@ -333,7 +365,7 @@ function Studio({ people, byId, player }: { people: Person[]; byId: Map<string, 
               </a>
             ))}
           </div>
-          <h2 className="sh-h2">Every reciter</h2>
+          {groups.length < 2 && <h2 className="sh-h2">Every reciter</h2>}
         </>
       )}
       {f === 'saved' && saved === null ? (
@@ -343,20 +375,25 @@ function Studio({ people, byId, player }: { people: Person[]; byId: Map<string, 
           {f === 'saved' ? 'Nothing is downloaded on this device yet. In the player, the arrow at the top right saves a surah for offline listening.' : 'No reciter matches this filter.'}
         </p>
       ) : (
-        <div className="fd-grid">
-          {(later ? list : list.slice(0, firstFaces())).map((p) => {
-            const n = count(p)
-            return (
-              <a key={p.id} className="fd-card press" href={personLink(p)}>
-                <Avatar person={p} size={148} round={false} />
-                <b>
-                  <Name text={p.nameEn} />
-                </b>
-                <span>{p.studio.length > 1 ? `${p.studio.length} recordings` : n >= 114 ? 'Complete · 114' : `${n} of 114`}</span>
-              </a>
-            )
-          })}
-        </div>
+        groups.map((g) => (
+          <section key={g.title}>
+            {g.title && <h2 className="sh-h2">{t(g.title)}</h2>}
+            <div className="fd-grid">
+              {(later ? g.people : g.people.filter((p) => list.indexOf(p) < firstFaces())).map((p) => {
+                const n = count(p)
+                return (
+                  <a key={p.id} className="fd-card press" href={personLink(p)}>
+                    <Avatar person={p} size={148} round={false} />
+                    <b>
+                      <Name text={p.nameEn} />
+                    </b>
+                    <span>{p.studio.length > 1 ? `${p.studio.length} recordings` : n >= 114 ? 'Complete · 114' : `${n} of 114`}</span>
+                  </a>
+                )
+              })}
+            </div>
+          </section>
+        ))
       )}
     </>
   )

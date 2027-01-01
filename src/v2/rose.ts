@@ -100,8 +100,8 @@ export function petalAt({ petals }: Rose, x: number, y: number): number {
 type Hear = (ago: number, band: number) => number
 const edge = (t: number) => 0.66 * t ** 0.42 + 0.34 * t * t * t
 
-/** `at` is the petal being recited (-1 for none), `part` how far through it, `touch` the one under a finger; `thick` keeps the lines of a small one seen, without the finest. */
-export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, { c }: ReturnType<typeof lightAt>, light: boolean, at: number, part: number, touch: number, hear: Hear, thick = 1) {
+/** `at` is the petal being recited (-1 for none), `part` how far through it, `touch` the one under a finger; `thick` keeps the lines of a small one seen, without the finest; `pick` draws some of its petals, without the middle. */
+export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, { c }: ReturnType<typeof lightAt>, light: boolean, at: number, part: number, touch: number, hear: Hear, thick = 1, pick?: (i: number) => boolean) {
   const gold = css(c.gold)
   const line = css(c.gold, thick > 1 ? 1 : light ? 0.75 : 0.62)
   const past = css(blend(c.gold, [255, 244, 214], light ? 0.25 : 0.45))
@@ -129,7 +129,7 @@ export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, {
   g.lineJoin = 'round'
   for (let i = petals.length - 1; i >= 0; i--) {
     const q = petals[i]
-    if (q.on < 0.02) continue
+    if (q.on < 0.02 || (pick && !pick(i))) continue
     const [now, done] = [i === at, i < at]
     const v = hear(0.05 + (q.ring + 1) * 0.055, min(15, round(((q.ring + 0.5) * 14) / rings) + (i % 3)))
     const z = 1 + v * (now ? 0.1 : 0.045)
@@ -162,6 +162,7 @@ export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, {
     }
     g.restore()
   }
+  if (pick) return
   const r = rings === 1 ? 44 : 36
   g.beginPath()
   g.arc(0, 0, r, 0, TAU)
@@ -181,11 +182,74 @@ export function drawRose(g: CanvasRenderingContext2D, { petals, rings }: Rose, {
   g.globalAlpha = 1
 }
 
+/** The flower not open yet: every petal of it, short, close round the middle. */
+export const budOf = ({ petals, rings }: Rose): Rose => ({ rings, petals: petals.map((q) => ({ ...q, r: 34 + q.ring * 1.5, h: 1.5 })) })
+
+/** How far a ring still swings, `t` seconds after an ayah ended `apart` rings away: outward once, then to rest. */
+export const swing = (t: number, apart: number) => ((e) => (e <= 0 || e > 1.4 ? 0 : 0.035 * Math.exp(-4.2 * e) * sin(e * 11)))(t - apart * 0.07)
+
+/**
+ * The flower in motion, at the screen's full sharpness. Each ring is drawn once, a little finer than it is shown, and moved as a picture;
+ * only the ayah being recited is drawn in every frame. Drawn petal by petal, a long surah could not keep up, and was made coarser until it did.
+ */
+export function movingRose() {
+  const sheets: { cv: HTMLCanvasElement; key: string; rose: Rose | null }[] = []
+  const loud: number[] = []
+  let [last, ended, since] = [-1, -1, 9]
+  let of: Rose | null = null
+  /** `px`: device pixels to a unit of the drawing. `lean`: how the phone is tilted, -1 to 1. `live`: how far the sound is on. */
+  return (g: CanvasRenderingContext2D, rose: Rose, tone: ReturnType<typeof lightAt>, light: boolean, at: number, part: number, touch: number, hear: Hear, px: number, dt: number, time: number, live: number, lean: readonly number[]) => {
+    const { petals, rings } = rose
+    if (of !== rose) [of, last, ended, since] = [rose, at, -1, 9]
+    since += dt
+    // Recited to its end, not left by a seek.
+    if (at !== last) {
+      if (at === last + 1 && last >= 0) [ended, since] = [last, 0]
+      last = at
+    }
+    const fine = ceil(px * 1.06 * 4) / 4
+    const shade = css(tone.c.gold) + css(tone.c.ground) + css(tone.c.top)
+    const from = Array.from({ length: rings + 1 }, (_, k) => (k === rings ? petals.length : petals.findIndex((q) => q.ring === k)))
+    for (let k = rings - 1; k >= 0; k--) {
+      const [a, b] = [from[k], from[k + 1]]
+      const far = petals[a].r + petals.slice(a, b).reduce((m, q) => max(m, q.h), 0) + 2
+      const key = [fine, light, shade, clamp(at, a, b)].join()
+      const s = (sheets[k] ??= { cv: document.createElement('canvas'), key: '', rose: null })
+      if (s.key !== key || s.rose !== rose) {
+        ;[s.key, s.rose] = [key, rose]
+        s.cv.width = s.cv.height = ceil(far * 2 * fine)
+        const c = s.cv.getContext('2d')!
+        c.setTransform(fine, 0, 0, fine, s.cv.width / 2, s.cv.width / 2)
+        // Half a petal back: the one being recited is laid over its ring below, and here is like those to come.
+        drawRose(c, rose, tone, light, at - 0.5, 0, -1, () => 0, 1, (i) => i >= a && i < b)
+      }
+      const v = hear(0.05 + (k + 1) * 0.055, min(15, round(((k + 0.5) * 14) / rings)))
+      loud[k] = (loud[k] ?? 0) + (v - (loud[k] ?? 0)) * min(1, dt * (v > (loud[k] ?? 0) ? 20 : 7))
+      const z = 1 + loud[k] * 0.07 + live * 0.005 * sin(time * 1.5 - k * 0.55) + (ended >= 0 ? swing(since, abs(k - petals[ended].ring)) : 0)
+      const deep = ((k + 1) / rings) * 2.4
+      g.save()
+      g.translate(lean[0] * deep, lean[1] * deep)
+      g.scale(z, z)
+      const side = s.cv.width / fine
+      g.drawImage(s.cv, -side / 2, -side / 2, side, side)
+      const mine = (i: number) => i >= a && i < b
+      if (mine(at) || mine(touch)) drawRose(g, rose, tone, light, at, part, touch, () => loud[k], 1, (i) => mine(i) && (i === at || i === touch))
+      // The ayah just ended shines, and goes down to the gold of those heard.
+      if (mine(ended) && since < 0.9) {
+        g.globalAlpha = (1 - since / 0.9) ** 2
+        drawRose(g, { rings, petals: petals.map((q, i) => (i === ended ? { ...q, on: (1 - since / 0.9) ** 2 } : q)) }, tone, light, ended, 1, -1, () => 0, 1, (i) => i === ended)
+      }
+      g.restore()
+    }
+    drawRose(g, { petals: [], rings }, tone, light, -1, 0, -1, hear)
+  }
+}
+
 /** Rows beyond the drawing, as round the Kaaba, out past the edges of the screen. Each answers the voice a little after the one inside it. */
 export function drawRows(g: CanvasRenderingContext2D, colour: string, far: number, turn: number, hear: Hear) {
   g.lineCap = 'round'
   g.strokeStyle = colour
-  for (let r = RMAX + 15, n = 0; r < far; r += 11.5, n++) {
+  for (let r = RMAX + 15, n = 0; r < far && n < 17; r += 11.5, n++) {
     const v = hear(0.36 + n * 0.06, min(15, n * 2 + 1))
     g.globalAlpha = 0.5 * max(0, 1 - n / 17) ** 1.5 * (1 + 0.9 * v) + 0.03
     g.lineWidth = 1.5 + 1.3 * v

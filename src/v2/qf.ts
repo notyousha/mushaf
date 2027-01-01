@@ -147,6 +147,19 @@ export const drawnQf = (ed: Edition, n: number) => drawn.get(`${ed}/${n}`)
 /** A page of the app's 604 the reader is about to open: fetched while the finger is still on its way. IndoPak counts its own pages. */
 export const warmPage = (n: number) => void (!indoOf(scriptNow()) && n && readyQf('v4', n).catch(() => {}))
 
+/** All the page will draw in the view and writing it will open in, with the ayahs of our own layout: asked for while Home is looked at. */
+export async function warmReader(n: number, view: string, gloss: string, meaning: () => Promise<unknown>) {
+  const { pages } = await loadLayout()
+  const indo = indoOf(scriptNow())
+  const key = pages[n - 1]?.flatMap((l) => l.w).find(([, k]) => k)?.[1]
+  const wants: Promise<unknown>[] = []
+  if (view === 'page') wants.push(indo && key ? qfPageOf(indo, key, n).then((at) => readyQf(indo, at)) : readyQf('v4', n))
+  else if (view === 'words') wants.push(loadWords(n, gloss), readyQf('v4', n))
+  else wants.push(indo ? indoPage(n) : scriptNow() === 'tajweed' ? tajPage(n) : document.fonts.load("34px 'Amiri Quran'", '\u0628'))
+  if (view === 'translation') wants.push(meaning())
+  await Promise.allSettled(wants)
+}
+
 /** Fetches a page's words and its letters, side by side, so it is there the moment it is turned to. */
 export async function readyQf(ed: Edition, n: number): Promise<Drawn> {
   if (n < 1 || n > PAGES[ed]) throw new Error(`no page ${n}`)
@@ -261,6 +274,13 @@ export function paletteOf(n: number, tajweed: boolean, tone: 'light' | 'dark' | 
   const name = (k: number) => `--qf4-${k}-${base}-${ink.slice(1)}-${bg.slice(1)}${calm ? '-calm' : ''}`
   css(name(0), () => every((k) => `@font-palette-values ${name(k)}{font-family:'qf4-${k}';base-palette:${base};override-colors:${over}}`))
   return name(n)
+}
+
+/** The King Fahd letters for the large ayahs in tajweed, which go by the app's own pages: each word under its key, with the page whose font draws it. */
+export const tajWords = new Map<string, { n: number; g: string }>()
+export async function tajPage(n: number) {
+  const { page } = await readyQf('v4', n)
+  for (const r of page.rows) if (r.kind === 'words') for (const w of r.words) if (w.k) tajWords.set(w.k, { n, g: w.g })
 }
 
 /** Keys in reading order, for the page search; an ayah's own stands for its first word. */

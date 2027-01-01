@@ -192,31 +192,34 @@ html.is-native .rd {
   grid-area: 3 / 1;
   display: flex;
   justify-content: center;
-  gap: 9px;
-  padding: 6px 16px calc(var(--home-bar) + 4px);
+  gap: 7px;
+  padding: 6px 12px calc(var(--home-bar) + 4px);
   transition: opacity 220ms ease, translate var(--dur-sheet) var(--spring-sheet), visibility 0s;
 }
 .rd-tools {
   display: flex;
   align-items: center;
-  flex: 0 1 auto;
-  min-width: 0;
+  /* Its buttons keep their width and the recording pill gives way: squeezed, the last one lay on the glass's own edge. */
+  flex: none;
   height: var(--bar);
-  padding: 0 4px;
+  padding: 0 6px;
   box-sizing: border-box;
 }
 .rd-tools > button {
   display: grid;
   place-items: center;
-  flex: 0 1 52px;
-  min-width: 36px;
+  flex: 0 0 50px;
   height: 40px;
   padding: 0;
   border-radius: 20px;
   transition: background-color 220ms ease, scale var(--dur-press) var(--spring-press);
 }
 .rd-tools:has(.rd-list) > button {
-  flex-basis: 44px;
+  flex-basis: 42px;
+}
+.rd-tools svg {
+  width: 24px;
+  height: 24px;
 }
 .rd-tools > button > span {
   display: grid;
@@ -510,8 +513,7 @@ html:has(.sh-main .rd-page.rd-print) body {
   color: var(--paper-ink);
   font-weight: 600;
 }
-.rd-by .lens-on,
-.rc-seg .lens-on {
+.rd-by .lens-on {
   background: var(--bright);
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.13);
 }
@@ -614,6 +616,75 @@ html:has(.sh-main .rd-page.rd-print) body {
   border-radius: 18px;
   font-size: 14px;
 }
+.rc-seg {
+  position: relative;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+.rc-thumb {
+  position: absolute;
+  z-index: -1;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  width: calc((100% - 8px) / var(--n));
+  border-radius: 99px;
+  background: linear-gradient(color-mix(in srgb, var(--bright) 100%, transparent), color-mix(in srgb, var(--bright) 82%, transparent));
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.7), 0 1px 6px rgba(0, 0, 0, 0.16);
+  transform: translateX(calc(var(--i) * var(--way, 1) * 100%));
+  transition: transform 260ms cubic-bezier(0.3, 1.12, 0.5, 1);
+  will-change: transform;
+}
+[dir='rtl'] .rc-thumb {
+  --way: -1;
+}
+.rc-seg button {
+  transition: color 160ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-thumb {
+    transition: none;
+  }
+}
+.rc-papers {
+  display: flex;
+  gap: 2px;
+  margin: 12px -16px 0;
+  padding: 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.rc-papers::-webkit-scrollbar {
+  display: none;
+}
+.rc-papers button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.rc-papers span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font: 600 14px var(--font-ui);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-ink) 16%, transparent);
+  transition: box-shadow 160ms ease;
+}
+.rc-papers .auto span {
+  background: linear-gradient(115deg, #fff 50%, #17181b 50%);
+  color: #8a8a8f;
+}
+.rc-papers [aria-checked='true'] span {
+  box-shadow: 0 0 0 2px var(--under), 0 0 0 4.5px var(--on);
+}
 .rc-x {
   --bar: 44px;
 }
@@ -695,45 +766,7 @@ html:has(.sh-main .rd-page.rd-print) body {
   font-weight: 500;
 }
 /* The papers, each as a small page of itself. */
-.rc-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-.rc-tiles button {
-  position: relative;
-  display: grid;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--paper-ink);
-  font: 400 14px var(--font-ui);
-  text-align: center;
-  cursor: pointer;
-}
-.rc-tiles span {
-  display: grid;
-  place-items: center;
-  height: 64px;
-  border-radius: 16px;
-  font: italic 26px/1 Georgia, 'Times New Roman', serif;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-ink) 14%, transparent);
-}
-.rc-tiles [aria-checked='true'] span {
-  box-shadow: 0 0 0 2.5px var(--on);
-}
 /* A tick as well as the ring: colour alone does not say it. */
-.rc-tiles [aria-checked='true']::after {
-  content: '';
-  position: absolute;
-  top: 6px;
-  inset-inline-end: 6px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--on) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.500 10.300 8.700 13.500 14.500 7' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-}
 .rc-row[aria-checked='true'] > svg {
   color: var(--on);
 }
@@ -1142,17 +1175,23 @@ a.rc-row {
 }
 
 /* The narrowest screens: the bar keeps inside the window and */
-@media (max-width: 300px) {
+@media (max-width: 374px) {
   .rd-bar {
-    gap: 6px;
+    gap: 5px;
     padding-inline: 8px;
   }
-  .rd-tools {
-    width: auto;
-    min-width: 0;
-    flex: 0 1 auto;
+  .rd-tools:has(.rd-list) > button {
+    flex-basis: 38px;
   }
-  .rd-tools svg {
-    flex: none;
+  .rd-bar .listen-pill {
+    min-width: 64px;
+  }
+}
+@media (max-width: 300px) {
+  .rd-tools {
+    padding: 0 2px;
+  }
+  .rd-tools:has(.rd-list) > button {
+    flex-basis: 30px;
   }
 }

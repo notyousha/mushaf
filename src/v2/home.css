@@ -172,8 +172,17 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   position: absolute;
   inset: 16% -2% 8%;
   z-index: -1;
-  border-radius: 9px;
-  background: color-mix(in srgb, #e8b84a 34%, transparent);
+  border-radius: 99px;
+  background: var(--lens);
+  box-shadow: var(--lens-rim);
+}
+/* Glow: light behind the word and no glass, as the reader chose for the page itself. */
+.nh-rows.is-glow {
+  --lens: radial-gradient(closest-side, color-mix(in srgb, var(--glass-hue, #f3c65c) 62%, transparent), color-mix(in srgb, var(--glass-hue, #f3c65c) 26%, transparent) 62%, transparent);
+  --lens-rim: none;
+}
+.nh-rows.is-glow .nh-w[data-now]::before {
+  inset: -4% -14% -8%;
 }
 .nh-say {
   width: 44px;

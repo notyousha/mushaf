@@ -31,9 +31,10 @@ export function runLight(words: HTMLElement[], seal: HTMLElement | null, others:
 
 /** The page about to open is lit at this ayah ("18:57"), once, as soon as its words are there. */
 export function lightPage(ref: string, dim: boolean, palette: (ink: string) => string, shown: () => void) {
-  const until = performance.now() + 4000
+  const until = performance.now() + 1500
   const look = () => {
-    const all = [...document.querySelectorAll<HTMLElement>('.rd .qf-w')]
+    // In every view of the page, not the printed one alone: in the others the paper lay over the words until the time ran out.
+    const all = [...document.querySelectorAll<HTMLElement>('.rd .qf-w, .rd .rp-word, .rd .wv-w')]
     const words = all.filter((w) => w.dataset.k?.startsWith(`${ref}:`))
     if (!words.length && performance.now() < until) return void requestAnimationFrame(look)
     shown()

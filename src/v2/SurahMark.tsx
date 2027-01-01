@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { ayahsOfSurah, loadLayout, loadTimings } from '../mushaf/data'
 import { lightAt, sunAt } from './above'
 import { drawRose, lengthsOf, reached, roseOf, type Rose } from './rose'
@@ -22,72 +22,72 @@ async function roseFor(reciter: string, surah: number): Promise<Rose> {
   return rose
 }
 
-/** Finished drawings, to be laid down again when a list is come back to; the oldest goes first. */
+/** Finished drawings, to be laid down again when a list is come back to; the oldest goes first. All 114 of one reciter stay, and some. */
 const done = new Map<string, HTMLCanvasElement>()
-/** Those still to be drawn, one in a frame: a screenful at once would hold up the slide it comes in with. */
+const KEEP = 150
+/** Those still to be drawn, in the order of the list: as many in a frame as fit in `SLICE` ms, so the slide and the scroll keep their own time. */
 const queue = new Set<() => void>()
+const SLICE = 6
 let going = 0
 function next() {
   going = 0
-  const [job] = queue
-  if (!job) return
-  queue.delete(job)
-  job()
+  const from = performance.now()
+  for (const job of queue) {
+    queue.delete(job)
+    job()
+    if (performance.now() - from > SLICE) break
+  }
   if (queue.size) going = requestAnimationFrame(next)
 }
 
-/** The surah as the player draws it: a petal for each ayah, gold as far as he has been heard (`heard`, 0 to 1), an outline beyond. Drawn once it comes near the screen. */
-export function SurahMark({ reciter, surah, heard = 0, className = '' }: { reciter: string; surah: number; heard?: number; className?: string }) {
+/**
+ * The surah as the player draws it: a petal for each ayah, gold as far as he has been heard (`heard`, 0 to 1), an outline beyond.
+ * Drawn as soon as its row is there, not when it is scrolled to. `size` is its width in the styles, for a row not laid out yet.
+ */
+export function SurahMark({ reciter, surah, heard = 0, className = '', size: wide = 48 }: { reciter: string; surah: number; heard?: number; className?: string; size?: number }) {
   const cv = useRef<HTMLCanvasElement>(null)
   const light = useTheme() === 'light'
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = cv.current
     if (!canvas || typeof IntersectionObserver === 'undefined') return
-    let job: (() => void) | null = null
     let live = true
-    const show = (rose: Rose) => {
-      if (!live || !canvas.clientWidth) return
-      const size = Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 3))
-      const { el } = sunAt(Date.now(), MAKKAH[0], MAKKAH[1])
-      const key = [reciter, surah, light, heard, size, className, Math.round(el / 6)].join()
-      canvas.width = canvas.height = size
-      // Kept off the graphics chip: there every canvas is a layer of its own, and a list of them slows the whole page.
-      const g = canvas.getContext('2d', { willReadFrequently: true })
-      if (!g) return
-      const had = done.get(key)
-      if (had) return g.drawImage(had, 0, 0)
-      // A petal of the outer ring stands a little past RMAX.
-      const z = size / 296
-      const [at, part] = heard ? reached(rose, heard) : [-1, 0]
-      g.setTransform(z, 0, 0, z, size / 2, size / 2)
-      drawRose(g, rose, lightAt(el, light), light, at, part, -1, () => 0, className ? 1.5 : 2.2)
-      const copy = document.createElement('canvas')
-      copy.width = copy.height = size
-      copy.getContext('2d', { willReadFrequently: true })?.drawImage(canvas, 0, 0)
-      done.set(key, copy)
-      if (done.size > 60) done.delete(done.keys().next().value!)
+    const { el } = sunAt(Date.now(), MAKKAH[0], MAKKAH[1])
+    const size = Math.round(wide * Math.min(devicePixelRatio || 1, 3))
+    const key = [reciter, surah, light, heard, size, className, Math.round(el / 6)].join()
+    /** Kept off the graphics chip: there every canvas is a layer of its own, and a list of them slows the whole page. */
+    const sheet = (c: HTMLCanvasElement) => {
+      c.width = c.height = size
+      return c.getContext('2d', { willReadFrequently: true })
     }
-    const seen = new IntersectionObserver(
-      ([x]) => {
-        if (!x.isIntersecting) return
-        seen.disconnect()
-        void roseFor(reciter, surah).then(
-          (rose) => {
-            if (!live) return
-            queue.add((job = () => show(rose)))
-            going ||= requestAnimationFrame(next)
-          },
-          () => {},
+    const had = done.get(key)
+    if (had) return void sheet(canvas)?.drawImage(had, 0, 0)
+    let job: (() => void) | null = null
+    void roseFor(reciter, surah).then(
+      (rose) => {
+        if (!live) return
+        queue.add(
+          (job = () => {
+            const g = sheet(canvas)
+            if (!g) return
+            // A petal of the outer ring stands a little past RMAX.
+            const z = size / 296
+            const [at, part] = heard ? reached(rose, heard) : [-1, 0]
+            g.setTransform(z, 0, 0, z, size / 2, size / 2)
+            drawRose(g, rose, lightAt(el, light), light, at, part, -1, () => 0, className ? 1.5 : 2.2)
+            const copy = document.createElement('canvas')
+            sheet(copy)?.drawImage(canvas, 0, 0)
+            done.set(key, copy)
+            if (done.size > KEEP) done.delete(done.keys().next().value!)
+          }),
         )
+        going ||= requestAnimationFrame(next)
       },
-      { rootMargin: '200px' },
+      () => {},
     )
-    seen.observe(canvas)
     return () => {
       live = false
-      seen.disconnect()
       if (job) queue.delete(job)
     }
-  }, [reciter, surah, light, heard, className])
+  }, [reciter, surah, light, heard, className, wide])
   return <canvas ref={cv} className={`sh-mark ${className}`} aria-hidden="true" />
 }

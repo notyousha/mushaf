@@ -72,6 +72,38 @@ export function buildPeople(reciters: Reciter[]): Person[] {
   return out
 }
 
+/** The mosques he serves or served in, for putting the reciters of Makkah or Madinah first. */
+export const servedIn = (p: Pick<Person, 'id' | 'seasons'>): Place[] => (roster[p.id]?.serves as Place[] | undefined) ?? [...new Set(p.seasons.map((x) => x.place))]
+
+export const ORDERS = [
+  ['name', 'By name'],
+  ['makkah', 'Makkah first'],
+  ['madinah', 'Madinah first'],
+  ['recent', 'Played lately'],
+  ['most', 'Most surahs'],
+] as const
+export type Order = (typeof ORDERS)[number][0]
+export const countOf = (p: Person) => Math.max(...p.studio.map((r) => r.surahs.filter((s) => s.url).length))
+
+/** The reciters in the order chosen, in named groups where a mosque comes first. `played`: recording ids, the last one first. */
+export function inOrder(people: Person[], order: Order, played: string[]): { title: string; people: Person[] }[] {
+  const all = [...people].sort((a, b) => a.nameEn.localeCompare(b.nameEn))
+  if (order === 'makkah' || order === 'madinah') {
+    const other = order === 'makkah' ? 'madinah' : 'makkah'
+    const here = all.filter((p) => servedIn(p).includes(order))
+    const there = all.filter((p) => !here.includes(p) && servedIn(p).includes(other))
+    const rest = all.filter((p) => !here.includes(p) && !there.includes(p))
+    const name = { makkah: 'Makkah', madinah: 'Madinah' }
+    return [{ title: name[order], people: here }, { title: name[other], people: there }, { title: 'Other reciters', people: rest }].filter((x) => x.people.length)
+  }
+  if (order === 'recent') {
+    const at = (p: Person) => ((i) => (i < 0 ? Infinity : i))(played.findIndex((id) => p.studio.some((r) => r.id === id)))
+    all.sort((a, b) => (at(a) === at(b) ? 0 : at(a) - at(b)))
+  }
+  if (order === 'most') all.sort((a, b) => countOf(b) - countOf(a))
+  return [{ title: '', people: all }]
+}
+
 /** Who recited a surah in a given Ramadan, by roster id, where the year records it. */
 export const voicesOf = (place: Place, year: number, surah: number): string[] => voices[`${place}-${year}`]?.[String(surah)] ?? []
 export const imamName = (id: string) => roster[id]?.nameEn ?? null

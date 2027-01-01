@@ -5,6 +5,7 @@ import { lsKey } from '../../storage/ns'
 import { useAwake } from '../awake'
 import { bringTo, Cursor, movedAt, useWordBox } from '../Cursor'
 import { dateOf, isDua, interpreted, KHUTBAH_SITE, KINDS, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, tonguesOf, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Tongue, type Word } from '../khutbah'
+import { imamPhoto } from '../haramain'
 import { goBack, replaceHash } from '../nav'
 import { quiet } from '../playTime'
 import { loadWords } from '../qf'
@@ -18,7 +19,27 @@ import '../khutbah.css'
 
 const RING = ['#e0b252', '#46b98a']
 const site = (path: string) => KHUTBAH_SITE + encodeURI(decodeURI(path))
+/** His portrait as the Haramain pages have it, in the app and sharp: the Presidency's own, all there is for anyone new, is 192 px across. */
+const FACES: Record<string, string> = {
+  'Abdul Bari Ath-Thubaiti': 'thubaity', 'Usamah Khayyat': 'khayyat-usama', 'Saleh bin Humaid': 'binhumaid', 'Ali Al-Hudhaify': 'hudhaify', 'Ahmad Al-Hudhaify': 'hudhaify-ahmad',
+  'Abdullah Al-Juhany': 'juhany', 'Khalid Al-Muhanna': 'muhanna', 'Abdul Rahman As-Sudais': 'sudais', 'Abdullah Al-Buayjan': 'buayjan', 'Faisal Ghazzawi': 'ghazzawi', 'Salah Al-Budair': 'budair',
+  'Yasser Al-Dosari': 'dosari', 'Abdul Muhsin Al-Qasim': 'qasim', 'Bandar Baleelah': 'baleelah', 'Hussain Al Ash-Sheikh': 'alalsheikh', 'Maher Al-Muaiqly': 'muaiqly', 'Saleh Al-Maghamsi': 'maghamsi',
+  'Muhammad Burhaji': 'barhaji', 'Al-Waleed Ash-Shamsan': 'shamsaan', 'Badr At-Turki': 'turki', 'Abdullah Al-Qarafi': 'quraafi',
+}
+export const faceOf = (s: { e: string; p?: string }, big = false) => (FACES[s.e] ? imamPhoto(FACES[s.e], big) : site(s.p!))
 const ring = (k: Khutbah) => ({ '--ring': RING[k.place] }) as CSSProperties
+/** Fifteen seconds back, or on: an arrow round the number. */
+const Skip = ({ back }: { back?: boolean }) => (
+  <svg width="38" height="38" viewBox="0 0 38 38" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <g transform={back ? undefined : 'matrix(-1 0 0 1 38 0)'}>
+      <path d="M12.500 8.200A13 13 0 1 1 6.700 15" />
+      <path d="M17.500 3.700 12.300 8.300l5 4.600" />
+    </g>
+    <text x="19" y="24.300" textAnchor="middle" fontSize="11.500" fontWeight="700" fill="currentColor" stroke="none">
+      {'15'}
+    </text>
+  </svg>
+)
 const Arrow = () => (
   <svg className="chev-back" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M14.5 5.5 8 12l6.5 6.5" />
@@ -179,7 +200,7 @@ export function KhutbahList({ duas = false }: { duas?: boolean }) {
                   .sort((a, b) => b.n - a.n)
                   .map(({ s, i, n }) => (
                     <button key={i} className="press" onClick={() => from({ sheikh: i, topic: -1 })}>
-                      <img src={site(s.p!)} alt="" loading="lazy" />
+                      <img src={faceOf(s)} alt="" />
                       <b>{s.e}</b>
                       <small>{n}</small>
                     </button>
@@ -214,7 +235,7 @@ export function KhutbahList({ duas = false }: { duas?: boolean }) {
   )
 }
 
-const Face = ({ k, all }: { k: Khutbah; all: Khutbahs }) => <span className="kh-frame">{k.who.length > 0 && <img src={site(all.sheikhs[k.who[0]].p!)} alt="" />}</span>
+const Face = ({ k, all, big }: { k: Khutbah; all: Khutbahs; big?: boolean }) => <span className="kh-frame">{k.who.length > 0 && <img src={faceOf(all.sheikhs[k.who[0]], big)} alt="" />}</span>
 /** `brief`: at the head of the player, where the ring says the mosque and the bar the minutes. */
 const Line = ({ k, all, arabic, brief }: { k: Khutbah; all: Khutbahs; arabic: boolean; brief?: boolean }) => (
   <small>
@@ -440,7 +461,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
     const session = (navigator as { mediaSession?: MediaSession }).mediaSession
     const had = session?.metadata ?? null
     if (session && typeof MediaMetadata !== 'undefined')
-      session.metadata = new MediaMetadata({ title: k.title, artist: names, album: t(MOSQUES[k.place]), artwork: k.who.length ? [{ src: site(all.sheikhs[k.who[0]].p!) }] : [] })
+      session.metadata = new MediaMetadata({ title: k.title, artist: names, album: t(MOSQUES[k.place]), artwork: k.who.length ? [{ src: new URL(faceOf(all.sheikhs[k.who[0]], true), location.href).href }] : [] })
     return () => {
       loan.current = null
       if (session) session.metadata = had
@@ -475,17 +496,20 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
     const el = media.current!
     el.play().catch((e: Error) => e.name !== 'AbortError' && setBad(true))
   }
+  const by = (
+    <div className="kh-by">
+      <h1>{k.en ? <span>{k.en}</span> : <span dir="rtl" lang="ar">{k.title}</span>}</h1>
+      <Line k={k} all={all} arabic={lang === 'ar'} brief />
+    </div>
+  )
   return (
     <div className={`kh kh-play${film ? ' film' : ''}${worded ? '' : ' mute'}`} style={ring(k)} data-light={reader.cursor}>
-      {film || !worded ? null : <i className="kh-lamp" aria-hidden="true" />}
+      {film ? null : <i className="kh-lamp" aria-hidden="true" />}
       <header className="kh-top">
         <a className="kh-ico press" href={isDua(k) ? '#/2/duas' : '#/2/khutbah'} aria-label={t('Back')} onClick={goBack}>
           <Arrow />
         </a>
-        <div className="kh-by">
-          <h1>{k.en ? <span>{k.en}</span> : <span dir="rtl" lang="ar">{k.title}</span>}</h1>
-          <Line k={k} all={all} arabic={lang === 'ar'} brief />
-        </div>
+        {(film || worded) && by}
         {worded && (
           <button className="kh-aa press" aria-label={t('How the words light, and their language')} aria-expanded={sheet} onClick={() => setSheet((x) => !x)}>
             Aa
@@ -520,7 +544,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
         <video
           ref={media}
           src={src}
-          poster={film && k.who.length ? site(all.sheikhs[k.who[0]].p!) : undefined}
+          poster={film && k.who.length ? faceOf(all.sheikhs[k.who[0]], true) : undefined}
           preload="metadata"
           playsInline
           className={film ? '' : 'kh-sound'}
@@ -537,7 +561,12 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
           onDurationChange={(e) => Number.isFinite(e.currentTarget.duration) && setLen(e.currentTarget.duration)}
           onTimeUpdate={(e) => setPosition(e.currentTarget as unknown as HTMLAudioElement)}
         />
-        {!film && !worded && <Face k={k} all={all} />}
+        {!film && !worded && (
+          <>
+            <Face k={k} all={all} big />
+            {by}
+          </>
+        )}
       </div>
       {worded && (
         <nav className="kh-modes" aria-label={t('How to read it')}>
@@ -595,13 +624,13 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
         </div>
         <div className="kh-keys" dir="ltr">
           <button className="kh-15 press" aria-label={t('Back 15 seconds')} onClick={() => seek((media.current?.currentTime ?? 0) - 15)}>
-            {'15'}
+            <Skip back />
           </button>
           <button className={`kh-pp press${wait ? ' wait' : ''}`} aria-label={t(on ? 'Pause' : 'Play')} onClick={() => (on ? media.current?.pause() : play())}>
-            {on ? <PauseIcon size={44} /> : <PlayIcon size={44} />}
+            {on ? <PauseIcon size={34} /> : <PlayIcon size={34} />}
           </button>
           <button className="kh-15 press" aria-label={t('Forward 15 seconds')} onClick={() => seek((media.current?.currentTime ?? 0) + 15)}>
-            {'15'}
+            <Skip />
           </button>
         </div>
       </footer>

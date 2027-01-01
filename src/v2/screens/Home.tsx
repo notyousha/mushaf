@@ -15,13 +15,15 @@ import { lastAtOrBefore, seekFor } from '../follow'
 import { replaceHash, slid } from '../nav'
 import type { Person } from '../people'
 import { resetKhatm, usePractice } from '../practice'
-import { drawnQf, familyOf, paletteOf, readyQf, useScript, type QfWord } from '../qf'
+import { drawnQf, familyOf, paletteOf, readyQf, useScript, warmReader, type QfWord } from '../qf'
+import { loadTranslation } from '../../mushaf/translations'
+import { meaningOf } from '../offline'
 import { inkOn, paperNow, useReader } from '../readerPrefs'
 import { prayerName } from '../salah'
 import { SlideBox, type Slide } from '../SlideBox'
 import { calm, clamp } from '../spring'
 import { useTheme } from '../theme'
-import { t } from '../words'
+import { t, useLang } from '../words'
 import { usePhotos } from './Find'
 import { useCity, usePlayRec } from './Haramain'
 import { KeptSurahs, RamadanNights } from './HomePanels'
@@ -109,7 +111,8 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
   const [asked] = useState(() => [localStorage.getItem(LAST_AYAH_KEY), bookmarks().find((b) => b.ayah && b.page === page)?.ayah])
   const dark = useTheme() === 'dark'
   const paper = paperNow(dark)
-  const ink = inkOn(paper, useReader().ink)
+  const reader = useReader()
+  const ink = inkOn(paper, reader.ink)
   const tajweed = useScript() === 'tajweed'
   const palette = (colour: string) => paletteOf(page, tajweed, paper.dim ? 'dark' : 'light', colour, paper.bg)
   const [data, setData] = useState(() => drawnQf('v4', page))
@@ -123,6 +126,9 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
       live = false
     }
   }, [page])
+  // Continue opens on a page that is ready, not one that begins to load.
+  const lang = useLang()
+  useEffect(() => void warmReader(page, reader.view, reader.glossLang, () => loadTranslation(meaningOf(reader.meaning, lang))).catch(() => {}), [page, reader.view, reader.glossLang, reader.meaning, lang])
   const { ayah, said, at } = useMemo(() => {
     const words = (data?.page.rows ?? []).flatMap((r) => (r.kind === 'words' ? r.words : []))
     const ayah = ayahOn(words, asked.find((k) => k && words.some((w) => w.k?.startsWith(`${k}:`))) ?? undefined)
@@ -238,7 +244,7 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
     haptic('light')
     const gone = () => void sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }).finished.then(() => sheet.remove())
     void sheet
-      .animate([{ clipPath: `inset(${Math.max(0, r.top)}px ${innerWidth - r.right}px ${Math.max(0, innerHeight - r.bottom)}px ${r.left}px round 40px)` }, { clipPath: 'inset(0 0 0 0 round 0)' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' })
+      .animate([{ clipPath: `inset(${Math.max(0, r.top)}px ${innerWidth - r.right}px ${Math.max(0, innerHeight - r.bottom)}px ${r.left}px round 40px)` }, { clipPath: 'inset(0 0 0 0 round 0)' }], { duration: 260, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' })
       .finished.then(() => {
         slid()
         location.hash = to
@@ -293,7 +299,7 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
     >
       <a className="nh-open" href={`#/2/mushaf/${page}`} onClick={open} aria-label={last ? t('Continue reading') : t('Open the Mushaf')} />
       <div className="nh-paper" dir="rtl" lang="ar" translate="no" aria-hidden="true" style={{ background: paper.bg, color: ink, ['--paper' as string]: paper.bg }}>
-        <div className="nh-rows" ref={rows} style={{ fontFamily: `'${familyOf('v4', page)}'`, ['fontPalette' as string]: palette(ink) }}>
+        <div className={`nh-rows word-glass is-${reader.cursor}`} ref={rows} style={{ fontFamily: `'${familyOf('v4', page)}'`, ['fontPalette' as string]: palette(ink) }}>
           {/* Each line says its own way: in Arabic menus one that does not runs from the left, its words in reverse (tokens.css). */}
           {at > 0 && (
             <p className="nh-before" dir="rtl" ref={before}>
@@ -369,7 +375,7 @@ function Mosque({ city, recs, player }: { city: City; recs: Rec[]; player: Playe
                 return (
                   <li key={r.id}>
                     <button aria-pressed={on} onClick={() => rp.play(r)}>
-                      {photos && r.im[0] ? <img src={imamPhoto(r.im[0])} alt="" loading="lazy" draggable={false} /> : <i />}
+                      {photos && r.im[0] ? <img src={imamPhoto(r.im[0])} alt="" draggable={false} /> : <i />}
                       <span>
                         <b>{prayerName(r.p)}</b>
                         <small>{imam}</small>

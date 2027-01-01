@@ -11,24 +11,50 @@ import { Beta } from '../screens/common'
 import { GlassRange } from '../GlassRange'
 import { ListenPill } from '../ListenPill'
 import { fadeIn, fadeOut } from '../viewFade'
-import { Lens, LensOn } from '../Lens'
 import { Icon, RdGlass } from './Bars'
 
-type Sub = 'theme' | 'marks' | 'screen' | 'script' | 'gap' | 'ink' | 'gloss'
+type Sub = 'marks' | 'screen' | 'script' | 'gap' | 'ink' | 'gloss'
 const GAPS = [
   { id: 'close', label: 'Close together' },
   { id: 'normal', label: 'Normal' },
   { id: 'wide', label: 'Wide' },
 ] as const
 
-/** The app's glass switch: the lens slides under the finger and ticks as it passes a name. `live` is off on a page of the card that is not in view. */
-function Seg<T extends string>({ label, all, value, set, className = '', live = true }: { label: string; all: readonly { id: T; label: string }[]; value: T; set: (id: T) => void; className?: string; live?: boolean }) {
+/**
+ * The card's switch. Its glass is moved by the phone's compositor, not drawn anew in each frame: the page behind is rebuilt as it slides,
+ * and a drawn lens stood still until that was done. A finger can carry it, with a tick at each name.
+ */
+function Seg<T extends string>({ label, all, value, set, className = '' }: { label: string; all: readonly { id: T; label: string }[]; value: T; set: (id: T) => void; className?: string }) {
+  const [over, setOver] = useState<T | null>(null)
+  const from = useRef<number | null>(null)
+  const shown = over ?? value
+  const drop = (take: boolean) => {
+    from.current = null
+    if (take && over && over !== value) set(over)
+    setOver(null)
+  }
   return (
-    <div className={`rc-seg ${className}`} data-glass-host="" role="tablist" aria-label={label}>
-      {live && <Lens value={value} />}
+    <div
+      className={`rc-seg ${className}`}
+      role="tablist"
+      aria-label={label}
+      style={{ ['--n' as string]: all.length, ['--i' as string]: all.findIndex((x) => x.id === shown) }}
+      onPointerDown={(e) => void (from.current = e.isPrimary ? e.clientX : null)}
+      onPointerMove={(e) => {
+        if (from.current === null || (!over && Math.abs(e.clientX - from.current) < 8)) return
+        if (!over) e.currentTarget.setPointerCapture(e.pointerId)
+        const r = e.currentTarget.getBoundingClientRect()
+        const k = Math.min(all.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * all.length)))
+        const id = all[getComputedStyle(e.currentTarget).direction === 'rtl' ? all.length - 1 - k : k].id
+        if (id !== shown) haptic('selection')
+        setOver(id)
+      }}
+      onPointerUp={() => drop(true)}
+      onPointerCancel={() => drop(false)}
+    >
+      <i className="rc-thumb" aria-hidden="true" />
       {all.map((x) => (
-        <button key={x.id} role="tab" aria-selected={x.id === value} className={x.id === value ? 'on' : ''} onClick={() => set(x.id)}>
-          {x.id === value && <LensOn />}
+        <button key={x.id} role="tab" aria-selected={x.id === value} className={x.id === shown ? 'on' : ''} onClick={() => (x.id !== value && haptic('selection'), set(x.id))}>
           {t(x.label)}
         </button>
       ))}
@@ -118,7 +144,7 @@ function Choices<T extends string>({ label, all, value, set }: { label: string; 
 }
 
 /** How long the switch's pill takes to land, in ms. */
-const GLIDE = 360
+const GLIDE = 130
 
 /** How the page looks and what it is for: the reader's one panel, over the bar it opens from. */
 export function Card({
@@ -171,7 +197,7 @@ export function Card({
       fadeIn()
     }
     due.current = go
-    fadeOut(GLIDE - 60)
+    fadeOut(GLIDE - 20)
     const id = setTimeout(go, GLIDE)
     return () => clearTimeout(id)
   }, [next])
@@ -250,13 +276,24 @@ export function Card({
             />
             {shut}
           </div>
+          {/* The papers on the card itself, in every view: chosen with one tap, the page behind showing each. */}
+          <div className="rc-papers" role="radiogroup" aria-label={t('Theme')}>
+            <button role="radio" aria-checked={auto} aria-label={t('Match system')} className="press auto" onClick={() => setPaper('auto')}>
+              <span>A</span>
+            </button>
+            {PAPERS.map((p) => (
+              <button key={p.id} role="radio" aria-checked={!auto && p.id === paper} aria-label={t(p.label)} className="press" onClick={() => setPaper(p.id)}>
+                <span style={{ background: p.bg, color: p.ink }}>A</span>
+              </button>
+            ))}
+          </div>
           <div className="rc-panes">
             {pane(
               'page',
               <>
                 <h3>{t('Appearance')}</h3>
                 <div className="rc-list icons">
-                  <Go icon={Icon.palette} label={t('Theme')} now={t(sheet.label)} dot={sheet.bg} onClick={() => setSub('theme')} />
+                  <Row id="rc-taj-1" icon={Icon.palette} label={t('Tajweed colours')} on={script === 'tajweed'} set={(on) => setScript(on ? 'tajweed' : 'kfgqpc')} />
                   <Go icon={Icon.ain} label={t('Arabic font')} now={t(SCRIPTS.find((x) => x.id === script)!.label)} onClick={() => setSub('script')} />
                   {textSize('page')}
                 </div>
@@ -275,7 +312,7 @@ export function Card({
                 </div>
                 <h3>{t('Screen')}</h3>
                 <div className="rc-list icons">
-                  <Row id="rc-awake" icon={Icon.phone} label={t('Keep screen on')} on={reader.awake} set={(awake) => setReader({ awake })} />
+                  <Go icon={Icon.sliders} label={t('Colours')} dot={inkOn(sheet, reader.ink)} onClick={() => setSub('ink')} />
                   <Go icon={Icon.book} label={t('Reading and Screen')} onClick={() => setSub('screen')} />
                 </div>
               </>,
@@ -319,28 +356,9 @@ export function Card({
           )}
         </div>
       )}
-      {sub === 'theme' && (
-        <div className="rc-page in" key="theme">
-          {head(t('Theme'))}
-          <div className="rc-tiles" role="radiogroup" aria-label={t('Theme')}>
-            {PAPERS.map((p) => (
-              <button key={p.id} role="radio" aria-checked={p.id === paper} className="press" onClick={() => setPaper(p.id)}>
-                <span style={{ background: p.bg, color: p.ink }} aria-hidden="true">
-                  Aa
-                </span>
-                {t(p.label)}
-              </button>
-            ))}
-          </div>
-          <div className="rc-list">
-            <Row id="rc-auto" label={t('Match system')} on={auto} set={(on) => setPaper(on ? 'auto' : paper)} />
-            <Go label={t('Colours')} onClick={() => setSub('ink')} />
-          </div>
-        </div>
-      )}
       {sub === 'ink' && (
         <div className="rc-page in" key="ink">
-          {head(t('Colours'), 'theme')}
+          {head(t('Colours'))}
           <div className="rc-look" aria-hidden="true">
             <span dir="rtl" lang="ar">
               {word}

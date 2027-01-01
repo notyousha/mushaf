@@ -4412,12 +4412,34 @@ html.is-native .h-actions {
   width: 56px;
   height: 56px;
 }
-/* His photograph as wide as the phone, fading into the page; without one, or on a wide window, the tile stays. */
+/* The phone's own list opens from the words: nothing drawn twice. */
+.fd-order {
+  position: relative;
+  width: fit-content;
+}
+.fd-order svg {
+  flex: none;
+  color: var(--accent);
+}
+.fd-order select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.fd-order:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+/* His photograph as wide as the phone, fading into the page, where the file is that wide; without one, or on a wide window, the tile stays. */
 @media (max-width: 699px) {
-  .rc-hero:has(.fd-av:not(.fd-av-ar)) {
+  .rc-hero:has(.fd-av[data-wide]) {
     margin: 0 -20px 6px;
   }
-  .rc-hero .fd-av:not(.fd-av-ar) {
+  .rc-hero .fd-av[data-wide] {
     display: block;
     width: 100% !important;
     height: min(86vw, 350px) !important;

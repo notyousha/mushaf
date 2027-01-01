@@ -1,4 +1,11 @@
 {
+ "Sort": ["الترتيب"],
+ "By name": ["حسب الاسم"],
+ "Makkah first": ["مكة أولًا"],
+ "Madinah first": ["المدينة أولًا"],
+ "Played lately": ["المشغّل حديثًا"],
+ "Most surahs": ["الأكثر سورًا"],
+ "Other reciters": ["قرّاء آخرون"],
  "Makkah and Madinah": ["مكة والمدينة", "مکہ اور مدینہ", "La Mecque et Médine", "मक्का और मदीना"],
  "Khutbahs": ["الخطب", "خطبات", "Khoutbas", "ख़ुत्बे"],
  "Daily prayers": ["الصلوات اليومية"],

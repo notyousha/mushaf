@@ -5,7 +5,7 @@ import { pageForKey, type Line } from '../mushaf/data'
 import { arabicDigits } from '../catalog/mosques'
 import type { Mark } from './ReadingPage'
 import { MARK_INK, readInkOf } from './QfPage'
-import { familyOf, indoOf, indoPage, indoWords, paletteOf, readyQf, useScript } from './qf'
+import { familyOf, indoOf, indoPage, indoWords, paletteOf, readyQf, tajPage, tajWords, useScript } from './qf'
 import { t } from './words'
 import './reading.css'
 
@@ -55,6 +55,8 @@ export function versesOf(lines: Line[]): VerseAyah[] {
 
 /** The letters of a printed page by word, with how to ink them: Verses' `print`. */
 export type Print = { n: number; g: Map<string, string>; tone: 'light' | 'dark'; ink: string; bg: string }
+/** The paper and ink the tajweed colours are drawn on. */
+export type Tint = { tone: 'light' | 'dark' | 'sepia'; ink: string; bg: string }
 /** Loads a King Fahd page's letters; rejects without internet if they are not kept. */
 export const lettersOf = (n: number) =>
   readyQf('v4', n).then(({ page }) => new Map(page.rows.flatMap((r) => (r.kind === 'words' ? r.words.flatMap((w) => (w.k ? [[w.k, w.g] as [string, string]] : [])) : []))))
@@ -79,6 +81,7 @@ export const Verses = memo(function Verses({
   heading,
   by,
   print,
+  taj = null,
 }: {
   ayahs: VerseAyah[]
   size: number
@@ -102,6 +105,8 @@ export const Verses = memo(function Verses({
   by?: string
   /** The printed mushaf's own letters for these words, where they are at hand. */
   print?: Print | null
+  /** Tajweed is chosen: the words in the printed page's colours, once its letters are here. */
+  taj?: Tint | null
 }) {
   const root = useRef<HTMLDivElement>(null)
   const [own, setText] = useState<TranslationText | null>(null)
@@ -141,7 +146,24 @@ export const Verses = memo(function Verses({
       live = false
     }
   }, [indo, ayahs])
-  const box = useWordBox(root, current ? `[data-k="${current}"]` : null, [ayahs, size, text, indo, come])
+  const coloured = !!taj && !print && !indo
+  useEffect(() => {
+    const keys = ayahs.flatMap((x) => x.w.map((w) => w[1]))
+    const all = () => keys.every((k) => tajWords.has(k))
+    if (!coloured || !keys.length || all()) return
+    let live = true
+    const get = (from: number, to: number) => Promise.allSettled(Array.from({ length: to - from + 1 }, (_, i) => from + i).filter((n) => n >= 1 && n <= 604).map(tajPage))
+    void Promise.all([pageForKey(keys[0]), pageForKey(keys[keys.length - 1])]).then(async ([a, b]) => {
+      await get(a, b)
+      // The 1441 print has some ayahs a page earlier or later than ours.
+      if (!all()) await get(a - 1, b + 1)
+      if (live) setCome((n) => n + 1)
+    }, () => {})
+    return () => {
+      live = false
+    }
+  }, [coloured, ayahs])
+  const box = useWordBox(root, current ? `[data-k="${current}"]` : null, [ayahs, size, text, indo, come, coloured])
   const stageOf = stagesFrom(trail, current)
   const lang = meaning ? translationById(meaning)?.lang : undefined
   return (
@@ -150,7 +172,10 @@ export const Verses = memo(function Verses({
       ref={root}
       style={{ ['--vs' as string]: `${size}px` }}
       onCopy={(e) => {
-        const text = getSelection()?.toString() ?? ''
+        // The page fonts' letters are codes of their own: the words themselves are copied.
+        const sel = getSelection()
+        const words = coloured && sel ? [...e.currentTarget.querySelectorAll('.rp-word')].filter((w) => sel.containsNode(w, true)) : []
+        const text = words.some((w) => w.hasAttribute('aria-label')) ? words.map((w) => w.getAttribute('aria-label') ?? w.textContent).join(' ') + END : (sel?.toString() ?? '')
         if (!text.includes(END)) return
         e.preventDefault()
         e.clipboardData.setData('text/plain', text.replaceAll(END, ''))
@@ -159,6 +184,7 @@ export const Verses = memo(function Verses({
       <Cursor at={box} />
       {ayahs.map((x, i) => {
         const own = indo && x.w.every(([, k]) => indoWords.has(k))
+        const lit = coloured && x.w.every(([, k]) => tajWords.has(k))
         return (
         <section key={`${x.s}:${x.a}`} data-ayah={`${x.s}:${x.a}`} className={`vs-ayah${(current ? cs === x.s && ca === x.a : ayahNow === `${x.s}:${x.a}`) ? ' on' : ''}`}>
           {heading && x.a === 1 && (i === 0 || ayahs[i - 1].s !== x.s) && <h2 className="vs-surah">{heading(x.s)}</h2>}
@@ -183,8 +209,11 @@ export const Verses = memo(function Verses({
               const stop = word.search(STOP)
               const hidden = shown && !shown.has(k)
               const at = stageOf(k)
-              const glyph = own ? indoWords.get(k) : print?.g.get(k)
-              const ink = !glyph || !print ? '' : mark && mark !== 'next' ? MARK_INK[print.tone][mark] : at === 'read' ? readInkOf(print.tone) : print.ink
+              const page = lit ? { ...taj!, ...tajWords.get(k)! } : print
+              const glyph = own ? indoWords.get(k) : lit ? tajWords.get(k)!.g : print?.g.get(k)
+              const tone = page?.tone === 'dark' ? 'dark' : 'light'
+              const wrong = mark && mark !== 'next' ? MARK_INK[tone][mark] : null
+              const ink = !page ? '' : (wrong ?? (at === 'read' ? readInkOf(tone) : page.ink))
               const stage = !at || (at === 'ahead' && hidden) ? '' : ` rp-${at}`
               return (
                 <span key={k}>
@@ -194,7 +223,7 @@ export const Verses = memo(function Verses({
                     aria-hidden={hidden || undefined}
                     onClick={onWord ? () => onWord(k) : undefined}
                     aria-label={glyph ? word : undefined}
-                    style={glyph && print ? { fontFamily: `'${familyOf('v4', print.n)}'`, fontPalette: paletteOf(print.n, false, print.tone, ink, print.bg) } : undefined}
+                    style={glyph && page ? { fontFamily: `'${familyOf('v4', page.n)}'`, fontPalette: paletteOf(page.n, lit && !wrong, page.tone, ink, page.bg, lit && (!!current || !!ayahNow)) } : undefined}
                   >
                     {glyph ?? (stop < 0 ? word : word.slice(0, stop))}
                     {glyph || stop < 0 ? null : <span className="vs-stop">{word.slice(stop)}</span>}

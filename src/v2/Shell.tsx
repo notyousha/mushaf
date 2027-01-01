@@ -18,8 +18,10 @@ import { TabBar, TabIcon, type Tab } from './TabBar'
 import { Glass, GlassProvider } from './glass'
 import { ReciterPage, SurahPage } from './screens/Browse'
 import { installTaste } from './taste'
-import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, notePlayed, type LibTab } from './screens/Find'
+import { LibraryHub, PersonPage, RamadanPage, SearchAll, lastLibTab, notePlayed, photosOn, type LibTab } from './screens/Find'
 import { buildPeople } from './people'
+import { warmFaces } from './faces'
+import { IMAMS, imamPhoto } from './haramain'
 import { Exam } from './screens/Exam'
 import { MePage } from './screens/Me'
 import { Mistakes } from './screens/Mistakes'
@@ -435,6 +437,11 @@ function ShellInner() {
   useKeepReading()
   useKeepPrint()
   const people = useMemo(() => buildPeople(reciters), [reciters])
+  useEffect(() => {
+    if (!people.length || !photosOn()) return
+    const id = setTimeout(() => warmFaces([...Object.keys(IMAMS).map((x) => imamPhoto(x)), ...people.flatMap((p) => (p.studio.length && p.photo ? [import.meta.env.BASE_URL + p.photo] : []))]), 1500)
+    return () => clearTimeout(id)
+  }, [people])
   const lastSurah = now?.view.surah || (resume?.surah ?? 67)
   // The Mushaf opens where it was left; for a reader who has not opened it yet, at what he is listening to, or the beginning.
   const lastPage = Number(localStorage.getItem(lsKey('v2-last-read'))) || (now && firstPage.get(now.view.surah)) || 1

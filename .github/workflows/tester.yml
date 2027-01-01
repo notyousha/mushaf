@@ -1,0 +1,33 @@
+name: Tester list
+
+# The tester's list of 31 December, photographed and timed in Apple's WebKit (scripts/tester.mjs). Each part on its own machine, side by side.
+on:
+  push:
+    branches: [speed]
+    paths: ['src/**', 'scripts/tester.mjs', '.github/workflows/tester.yml']
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  see:
+    runs-on: macos-15
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [continue, reader, flowers, khutbah]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx vite build
+        env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install webkit
+      - run: node scripts/tester.mjs ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'tester-${{ matrix.part }}', path: tester/, retention-days: 14 }

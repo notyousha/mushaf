@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useRef, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 import { HOME_RECITERS } from '../../catalog/home'
 import { surahMeta } from '../../catalog/load'
 import type { Reciter } from '../../catalog/types'
@@ -40,7 +40,7 @@ export function Lately({ left, yours, start, part, byId }: Flowers) {
     <>
       {left && (
         <button className="fl-go sq press" onClick={() => start(byId.get(left.r)!, left.s, left.t)}>
-          <SurahMark reciter={left.r} surah={left.s} heard={left.t / left.d} className="fl-big" />
+          <SurahMark reciter={left.r} surah={left.s} heard={left.t / left.d} className="fl-big" size={128} />
           <span>
             <small>Left half heard</small>
             <b>{meta(left.s).nameEn}</b>
@@ -60,7 +60,7 @@ export function Lately({ left, yours, start, part, byId }: Flowers) {
           <div className="fd-strip fl-strip">
             {yours.map((x) => (
               <button key={x.s} className="fl-card sq press" onClick={() => start(byId.get(x.r)!, x.s, 't' in x ? (x.t as number) : 0)}>
-                <SurahMark reciter={x.r} surah={x.s} heard={part(x.r, x.s)} className="fl-mid" />
+                <SurahMark reciter={x.r} surah={x.s} heard={part(x.r, x.s)} className="fl-mid" size={122} />
                 <b>{meta(x.s).nameEn}</b>
                 <small>
                   <Name text={byId.get(x.r)!.nameEn} />
@@ -76,15 +76,14 @@ export function Lately({ left, yours, start, part, byId }: Flowers) {
 
 export function AllSurahs({ voice, start, part, player, onVoice }: Flowers & { player: Player; onVoice: () => void }) {
   const [set, setSet] = useState(0)
-  // Rows are built as they are scrolled towards, a blank as tall as the rest standing under them; come back to, the list is whole at once.
-  const rest = useRef<HTMLLIElement>(null)
+  // The first rows come with the screen and all the others right after it, before a finger can reach them: built as they were scrolled
+  // towards, they came in without their flowers. A blank as tall stands in meanwhile. Come back to, the list is whole at once.
   const [rows, setRows] = useState(() => (document.documentElement.hasAttribute('data-back') ? 114 : 10))
   useEffect(() => {
     if (rows >= 114) return
-    const near = new IntersectionObserver(([x]) => x.isIntersecting && startTransition(() => setRows(rows + 21)), { rootMargin: '900px' })
-    if (rest.current) near.observe(rest.current)
-    return () => near.disconnect()
-  }, [rows, set])
+    const id = setTimeout(() => startTransition(() => setRows(rows + 26)), rows > 10 ? 30 : 320)
+    return () => clearTimeout(id)
+  }, [rows])
   if (!voice) return null
   const list = surahMeta.filter((m) => SETS[set][1](m.surah, m.ayahs))
   return (
@@ -109,7 +108,7 @@ export function AllSurahs({ voice, start, part, player, onVoice }: Flowers & { p
           return (
             <li key={m.surah}>
               <button className={`sh-item sh-surah press${on ? ' on' : ''}`} disabled={!has(voice, m.surah)} onClick={() => start(voice, m.surah)}>
-                <SurahMark reciter={voice.id} surah={m.surah} heard={part(voice.id, m.surah)} />
+                <SurahMark reciter={voice.id} surah={m.surah} heard={part(voice.id, m.surah)} size={56} />
                 <span className="sh-surah-text">
                   <b>{m.nameEn}</b>
                   <span className="sh-sub">
@@ -124,7 +123,7 @@ export function AllSurahs({ voice, start, part, player, onVoice }: Flowers & { p
             </li>
           )
         })}
-        {rows < list.length && <li ref={rest} className="fl-rest" aria-hidden="true" style={{ height: (list.length - rows) * 72 }} />}
+        {rows < list.length && <li className="fl-rest" aria-hidden="true" style={{ height: (list.length - rows) * 72 }} />}
       </ul>
     </>
   )

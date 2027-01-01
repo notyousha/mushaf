@@ -151,7 +151,7 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
     <>
       {!placeOf(reciter.id) && (
         <div className="rc-photo rc-hero">
-          <Avatar person={{ id: reciter.id, name: reciter.name, photo: reciter.photo ?? null, frame: reciter.frames?.card ?? null }} size={112} round={false} vt={photoVt(reciter.id)} />
+          <Avatar person={{ id: reciter.id, name: reciter.name, photo: reciter.photo ?? null, frame: reciter.frames?.card ?? null }} size={232} round={false} vt={photoVt(reciter.id)} big />
         </div>
       )}
       <h1 className="sh-h1">{placeOf(reciter.id) ? `Ramadan ${yearOf(reciter.id)}` : reciter.nameEn}</h1>

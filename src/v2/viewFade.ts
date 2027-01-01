@@ -12,6 +12,15 @@ export function fadeOut(ms: number) {
   going = sheet()?.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' }) ?? null
 }
 
+/** The view changed from a button: what is there fades, the next is built unseen, and it comes up drawn. `go` asks for it. */
+export function swapView(go: () => void) {
+  fadeOut(110)
+  setTimeout(() => {
+    go()
+    fadeIn(200)
+  }, 120)
+}
+
 /** After the next view is asked for. Two frames on, it is laid out, at its place and painted. */
 export function fadeIn(ms = 240) {
   const out = going
