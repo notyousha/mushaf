@@ -50,7 +50,7 @@ def agrees(off):
 
 
 def main():
-    from build import align_surah, audio, sizes
+    from build import align_surah, audio, sizes, whole
     from ctc import read_audio
     from words import load_words, words_of
 
@@ -78,9 +78,13 @@ def main():
     os.makedirs(f'inside/{who}', exist_ok=True)
     for s in reversed(mine):
         path = audio(who, 'catalog', s)
+        try:
+            x = read_audio(path)
+        except Exception:  # noqa: BLE001  A damaged frame: ffmpeg goes past it, keeping the time.
+            x = read_audio(whole(path))
         starts = {a: v[0] for a, v in have.get(str(s), [])}
         if set(starts) == set(words[s]):
-            times, off = inside(read_audio(path), s, starts, words[s])
+            times, off = inside(x, s, starts, words[s])
             row = {'times': times, 'agrees': agrees(off), 'off': [round(o, 2) for o in off]}
         else:
             row = {'times': align_surah(path, s, words), 'agrees': None}

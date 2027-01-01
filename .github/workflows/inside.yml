@@ -17,18 +17,7 @@ jobs:
       max-parallel: 8 # Leaves room for the tests.
       matrix:
         job:
-          - score 112 93 87 78 67 55 36
           - budair 0/1 14 21
-          - juhany-hafs 0/10
-          - juhany-hafs 1/10
-          - juhany-hafs 2/10
-          - juhany-hafs 3/10
-          - juhany-hafs 4/10
-          - juhany-hafs 5/10
-          - juhany-hafs 6/10
-          - juhany-hafs 7/10
-          - juhany-hafs 8/10
-          - juhany-hafs 9/10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
