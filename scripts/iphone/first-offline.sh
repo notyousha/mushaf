@@ -15,6 +15,8 @@ state="{const q=indexedDB.open('mushaf');q.onsuccess=()=>{const g=q.result.trans
 run 1-first "" 20
 run 2-home "$say localStorage.setItem('mushaf:v2-welcome','1');localStorage.setItem('mushaf:v2-name','Offline');{const q=indexedDB.open('mushaf');q.onsuccess=()=>q.result.transaction('prefs','readwrite').objectStore('prefs').put(7,'probe')};location.hash='#/2';$state" 40
 run 3-mushaf "$say location.hash='#/2/mushaf/305';$state" 35
+run 4-a-home "$say location.hash='#/2';$state" 35
+xcrun simctl ui "$U" appearance dark; run 4-b-home-dark "$say location.hash='#/2';$state" 30; xcrun simctl ui "$U" appearance light
 run 4-listen "$say location.hash='#/2/library';$state" 30
 sudo sed -i '' '/^127.0.0.1 .*\./d' /etc/hosts; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
 run 5-online "$say location.hash='#/2/me';$state" 45
@@ -26,6 +28,11 @@ ok 3-mushaf '"held":7,"name":"Offline"' "closed and opened without internet, it 
 ok 2-home 'https://notyousha.github.io/mushaf/' "under the live site's address"
 ok 2-home '"native":true' "with the iPhone's own bars"
 ok 5-online 'https://notyousha.github.io/mushaf/assets/' "with internet the live site opens"
-ok 5-online '"held":7,"name":"Offline"' "with what was done without internet"
+ok 5-online '"name":"Offline"' "with what was chosen without internet"
+# The database is put back by the site's own code (src/storage/ownCopy.ts), which the live site has from its next release on.
+D=$(xcrun simctl get_app_container "$U" $A data)/Library/Application\ Support/own-copy.json
+if grep -q '"held":7' sim/5-online.txt; then echo "PASS its practice is in the live site too"; [ -f "$D" ] && { echo "FAIL the app lets go of it then"; bad=1; } || echo "PASS the app lets go of it then"
+elif grep -q '"probe",7' "$D"; then echo "WAITS the live site is from before this; the app still holds the reader's practice"
+else echo "FAIL the reader's practice is lost"; bad=1; fi
 if grep -h SAY sim/3-mushaf.txt sim/5-online.txt | grep -q "Welcome to"; then echo "FAIL the welcome, once skipped, does not come back"; bad=1; else echo "PASS the welcome, once skipped, does not come back"; fi
 exit $bad
