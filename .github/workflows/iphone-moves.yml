@@ -32,7 +32,7 @@ on:
         description: Only sixty pages turned on a new phone, with Apple's report if the app quits
         type: boolean
       first:
-        description: Only the first surah played after the phone starts, five times over, with the longest time nothing was drawn
+        description: Only a surah opened in the player, eighteen times over, with the longest time nothing was drawn
         type: boolean
   push:
     branches: [rebuild, fixes-25dec]
@@ -160,17 +160,16 @@ jobs:
           (cd site && python3 -m http.server 4173 >/dev/null 2>&1 &)
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
           export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/?s=1#/2"
-          for k in 1 2 3 4 5; do
-            bash scripts/iphone/boot.sh "$U"
-            unset SIMCTL_CHILD_START_JS
-            [ $k = 1 ] && { xcrun simctl install "$U" "$APP"; xcrun simctl launch "$U" com.almauiza.quran; sleep 30; xcrun simctl terminate "$U" com.almauiza.quran; }
-            export SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/first.js)}"
-            xcrun simctl io "$U" recordVideo --codec=h264 --force sim/first-$k.mp4 >/dev/null 2>&1 & R=$!
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" "$APP"; xcrun simctl launch "$U" com.almauiza.quran; sleep 30; xcrun simctl terminate "$U" com.almauiza.quran
+          export SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/first.js)}"
+          for k in $(seq 1 18); do
+            # The services that come up with the first sound begin again each time, as after a start of the phone.
+            pkill -f MediaRemoteUI || true
             xcrun simctl launch --stdout="$PWD/sim/first-$k.txt" "$U" com.almauiza.quran
-            for i in $(seq 1 100); do grep -q END sim/first-$k.txt 2>/dev/null && break; sleep 1; done
-            kill -INT $R; wait $R || true
+            for i in $(seq 1 90); do grep -q END sim/first-$k.txt 2>/dev/null && break; sleep 1; done
             grep "SAY first" sim/first-$k.txt || echo "SAY first nothing was said"
-            xcrun simctl shutdown "$U" || true
+            xcrun simctl terminate "$U" com.almauiza.quran || true
           done
       - name: Film
         if: ${{ !inputs.bar && !inputs.listen && !inputs.cut && !inputs.turns && !inputs.first }}

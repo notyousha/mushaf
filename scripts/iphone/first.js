@@ -1,4 +1,4 @@
-// Runs inside the app in Apple's simulator (iphone-moves.yml, input `first`): the first surah played after the phone has started,
+// Runs inside the app in Apple's simulator (iphone-moves.yml, input `first`): a surah played
 // from the reciter's page into the player. Says the longest times nothing was drawn, and when.
 ;(async () => {
   const say = (...x) => webkit.messageHandlers.mushaf.postMessage(JSON.stringify({ kind: 'say', payload: ['first', ...x].join(' ') }))
@@ -20,7 +20,7 @@
   await wait(700)
   at = 'player'
   location.hash = '#/2/player'
-  await wait(25000)
+  await wait(18000)
   await until(() => performance.now() - last < 200, 30000)
   const late = gaps.filter((g) => g[1] !== 'page').sort((a, b) => b[0] - a[0])
   say('longest', late[0]?.[0] ?? 0, 'ms; over a second:', late.filter((g) => g[0] > 1000).length, '; all', late.slice(0, 5).map((g) => `${g[0]}@${g[2]}s(${g[1]})`).join(' '), 'END')
