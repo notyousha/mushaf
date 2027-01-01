@@ -94,7 +94,6 @@ final class WebModel: NSObject, ObservableObject {
         #endif
         if !old { controller.addUserScript(WKUserScript(source: leave, injectionTime: .atDocumentStart, forMainFrameOnly: true)) }
         config.userContentController = controller
-        config.setURLSchemeHandler(OwnCopy(), forURLScheme: OwnCopy.scheme)
 
         webView = WKWebView(frame: .zero, configuration: config)
         islands = IslandLayer(scroll: webView.scrollView)
@@ -161,9 +160,11 @@ final class WebModel: NSObject, ObservableObject {
 
     /// The live site cannot be had, and nothing of it is kept here yet: the app's own copy, or word that there is no internet.
     private func openOwnCopy() {
-        guard let page = OwnCopy.page else { return unreachable = true }
+        guard !ownCopy, let site = URL(string: "./", relativeTo: Self.startURL)?.absoluteURL, let all = OwnCopy.archive(under: site) else { return unreachable = true }
         ownCopy = true
-        webView.loadSimulatedRequest(URLRequest(url: Self.startURL), responseHTML: page)
+        // The archive opens at the site's door: the screen is chosen once it is there.
+        wanted = wanted ?? Self.startURL.fragment.map { "#" + $0 }
+        webView.load(all, mimeType: "application/x-webarchive", characterEncodingName: "utf-8", baseURL: site)
     }
 
     /// Back in the app with the internet there again: the live site takes its copy's place, where the reader was.

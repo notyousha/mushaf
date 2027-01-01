@@ -7,7 +7,7 @@ run() { # name, script, seconds
   xcrun simctl terminate "$U" $A 2>/dev/null; sleep 1
   SIMCTL_CHILD_START_JS="$2" xcrun simctl launch --stdout="$PWD/sim/$1.txt" "$U" $A >/dev/null; sleep "$3"; shot "$1"; }
 say="const s=(x)=>webkit.messageHandlers.mushaf.postMessage(JSON.stringify({kind:'say',payload:x}));"
-state="setTimeout(()=>s(JSON.stringify({at:location.href,code:import.meta?'':'',src:document.querySelector('script[type=module]').src,name:localStorage.getItem('mushaf:v2-name'),native:document.documentElement.classList.contains('is-native'),text:document.body.innerText.slice(0,160)})),6000);"
+state="setTimeout(()=>s(JSON.stringify({at:location.href,code:import.meta?'':'',src:document.querySelector('script[type=module]').src,name:localStorage.getItem('mushaf:v2-name'),native:document.documentElement.classList.contains('is-native'),css:getComputedStyle(document.body).backgroundColor,font:document.fonts.size,text:document.body.innerText.slice(0,160)})),6000);"
 state="${state/code:import.meta?\'\':\'\',/}"
 for h in $H; do echo "127.0.0.1 $h" | sudo tee -a /etc/hosts >/dev/null; done; sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
 xcrun simctl install "$U" "$APP"
@@ -20,7 +20,7 @@ run 5-online "$say location.hash='#/2/me';$state" 45
 grep -h SAY sim/*.txt | tee sim/said.txt
 bad=0
 ok() { if grep -h SAY "sim/$1.txt" | grep -q "$2"; then echo "PASS $3"; else echo "FAIL $3"; bad=1; fi; }
-ok 2-home 'mauizaweb://app/' "without internet the app's own screens open"
+ok 2-home 'Home\|Continue\|Listen' "without internet the app's own screens open"
 ok 2-home 'https://notyousha.github.io/mushaf/' "under the live site's address"
 ok 2-home '"native":true' "with the iPhone's own bars"
 ok 5-online 'https://notyousha.github.io/mushaf/assets/' "with internet the live site opens"

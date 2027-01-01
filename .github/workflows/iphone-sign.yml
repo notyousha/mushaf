@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
-      - run: npm ci --no-audit --no-fund && BASE_PATH=mauizaweb://app/ VITE_IN_APP=1 npx vite build | tail -3 && node scripts/inapp.mjs
+      - run: npm ci --no-audit --no-fund && npx vite build | tail -3 && node scripts/inapp.mjs
       - run: bash scripts/iphone/archive.sh 1
       - env:
           KEY: ${{ secrets.ASC_KEY_P8 }}

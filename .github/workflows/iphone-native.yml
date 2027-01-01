@@ -5,7 +5,7 @@ name: iPhone native
 on:
   workflow_dispatch:
   push:
-    branches: [iphone-native]
+    branches: [iphone-native, iphone-offline]
 permissions: { contents: read }
 concurrency: { group: 'iphone-native-${{ github.ref }}', cancel-in-progress: true }
 
@@ -18,15 +18,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
-      - run: BASE_PATH=mauizaweb://app/ VITE_IN_APP=1 npx vite build --outDir dist-app | tail -3 && node scripts/inapp.mjs dist-app
-      - run: BASE_PATH=/mushaf/ npx vite build | tail -3
+      - run: npx vite build | tail -3 && node scripts/inapp.mjs
       - uses: actions/upload-artifact@v4
         with: { name: web, path: "ios/Web\ndist" }
 
   sim:
     needs: web
     runs-on: ${{ matrix.on }}
-    strategy: { fail-fast: false, matrix: { on: [macos-26, macos-15], part: [tests] } }
+    strategy: { fail-fast: false, matrix: { on: [macos-26, macos-15], part: "${{ fromJSON(github.ref_name == 'iphone-offline' && '[\"offline\"]' || github.ref_name == 'iphone-native' && '[\"tests\"]' || '[\"tests\",\"offline\"]') }}" } }
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
