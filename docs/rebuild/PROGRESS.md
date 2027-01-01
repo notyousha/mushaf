@@ -1,5 +1,17 @@
 # Progress
 
+
+## 1 Jan 2027, evening: the owner's list, on branch `iphone-native` (nothing released; `master` and TestFlight each need a new yes)
+
+- [ ] Surah player: Apple Music's arrangement (face and name, speed, back, play, on, more, the bar, elapsed and left, AirPlay, list), and the surah list as a glass panel with search, the one playing lit. Our own skin, not Quranify's.
+- [ ] Khutbahs and Witr duas: scrolling without lag (the drum was drawn again on every scroll event), a better design, sharp photos, Makkah and Madinah apart, search by date, topic and sheikh, a Liquid Glass search bar.
+- [ ] Khutbah player: the same Apple controls as the surah player, better type; "AI translation, not official" taken out.
+- [ ] Photos of reciters and imams there at once: kept on the phone ahead of time.
+- [ ] Makkah and Madinah "splash paint" art from the earlier artifact: on the daily prayers, and where a khutbah has no word by word.
+- [ ] Home's lower half: khutbahs, duas, left half heard, practice; one left edge, no cut bars, no empty gaps.
+- [ ] Widgets: more kinds, more choices, a design of our own (the surah's flower, the month, Makkah and Madinah from above).
+- [ ] Widget tap and the Siri action: tests running (53215109656); offline Home (53214720769).
+
 ## 1 Jan 2027, night: four things only an iPhone app can do (branch `iphone-native`, not released)
 
 The owner asked for these so that Apple does not take the app for a website in an app.
