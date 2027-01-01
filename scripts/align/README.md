@@ -106,7 +106,7 @@ recording elsewhere.
 
 ## After an alignment
 
-1. `accept.py parts <id> <folder>`; commit.
+1. `accept.py parts <id> <folder>`; `whole.py` (is every surah timed to its file's end?); commit.
 2. `opening.py <id>` (`opening.yml`), then `opening.py accept`: the letters that open 29 surahs, by their names.
 3. `times.yml`, then `accept.py ear <folder>`: takes in the moved starts and lists in `byAyah` what did not fit.
 4. `clips.yml` (jobs in `clips.txt`), then `clips.py accept <folder>`: a second listener clears those of `byAyah` whose words are where they should be.

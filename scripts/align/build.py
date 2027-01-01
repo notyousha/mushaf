@@ -129,7 +129,7 @@ def audio(reciter, route, surah):
     if route == 'catalog':
         from gaps import fetch as fetch_catalog
 
-        return fetch_catalog(reciter, surah)
+        return whole(fetch_catalog(reciter, surah))
     from evaluate import fetch
 
     return whole(fetch(route, surah))

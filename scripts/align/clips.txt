@@ -1,14 +1,6 @@
 # <id> <shard>/<of> [surahs or byAyah] [late seconds]
-husary-muallim 0/10
-husary-muallim 1/10
-husary-muallim 2/10
-husary-muallim 3/10
-husary-muallim 4/10
-husary-muallim 5/10
-husary-muallim 6/10
-husary-muallim 7/10
-husary-muallim 8/10
-husary-muallim 9/10
+shuraim 0/2
+shuraim 1/2
 juhany-hafs 0/7
 juhany-hafs 1/7
 juhany-hafs 2/7
@@ -16,6 +8,12 @@ juhany-hafs 3/7
 juhany-hafs 4/7
 juhany-hafs 5/7
 juhany-hafs 6/7
+raad-kurdi 0/1
+qasim 0/1
+baleela 0/1
+qarafi 0/1
+ayyub 0/1
+ghamdi-saad 0/1
 haram-1414 0/5
 haram-1414 1/5
 haram-1414 2/5
@@ -33,8 +31,6 @@ haram-1434 1/3
 haram-1434 2/3
 haram-1435 0/2
 haram-1435 1/2
-shuraim 0/2
-shuraim 1/2
 haram-1429 0/2
 haram-1429 1/2
 haram-1420 0/1
@@ -55,8 +51,6 @@ haram-1440 0/1
 haram-1418 0/1
 haram-1428 0/1
 haram-1432 0/1
-raad-kurdi 0/1
-qasim 0/1
 haram-1421 0/1
 husary-warsh 0/1
 haram-1445 0/1
@@ -70,18 +64,14 @@ maasrawi-shubah 0/1
 nabawi-1441 0/1
 haram-1439 0/1
 banna-mujawwad 0/1
-baleela 0/1
 minshawi-mujawwad 0/1
 jaber 0/1
-ayyub 0/1
 haram-1437 0/1
 haram-1426 0/1
 matroud 0/1
-qarafi 0/1
 bukhatir 0/1
 nabawi-1440 0/1
 zahrani 0/1
-ghamdi-saad 0/1
 haram-1438 0/1
 maasrawi-qalun 0/1
 maasrawi-bazzi 0/1
