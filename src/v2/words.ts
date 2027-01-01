@@ -241,6 +241,12 @@ function composed(k: string): string | undefined {
     const out = m && put(...m.slice(1).map((x) => (/^\d+$/.test(x) || x === 'Play' || x === 'Pause' || WEEKDAYS[x] ? x : (WORDS[x]?.[now === 'ur' ? 1 : 0] ?? NAMES.get(x) ?? composed(x) ?? x))))
     if (out) return out
   }
+  // Two or more imams of one night: all of them are known, or the line stays whole.
+  const both = k.split(/, | and /)
+  if (k.includes(' and ') && both.every((x) => NAMES.has(x))) {
+    const names = both.map((x) => NAMES.get(x)!)
+    return now === 'ur' ? `${names.slice(0, -1).join('، ')} اور ${names.at(-1)}` : names.join(' و')
+  }
   const cut = / · |, | & /.exec(k)
   if (!cut) return undefined
   const [a, b] = [k.slice(0, cut.index), k.slice(cut.index + cut[0].length)]

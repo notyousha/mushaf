@@ -79,7 +79,7 @@ const MONTHS: Record<string, string> = {
   'جمادى الآخرة': 'Jumada al-Akhirah', 'جمادى الثانية': 'Jumada al-Akhirah', رجب: 'Rajab', شعبان: 'Shaban', رمضان: 'Ramadan', شوال: 'Shawwal',
   'ذو القعدة': 'Dhul Qadah', 'ذي القعدة': 'Dhul Qadah', 'ذو الحجة': 'Dhul Hijjah', 'ذي الحجة': 'Dhul Hijjah',
 }
-const latin = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
+export const latin = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
 /** "١٦ رجب ١٤٤٨" as "16 Rajab 1448"; left as it is in Arabic menus. */
 export function dateOf(date: string, arabic: boolean) {
   // Some old duas have only their month and year.

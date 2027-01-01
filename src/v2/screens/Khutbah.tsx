@@ -4,7 +4,7 @@ import { loan, setPlaybackState, setPosition } from '../../player/mediaSession'
 import { lsKey } from '../../storage/ns'
 import { useAwake } from '../awake'
 import { bringTo, Cursor, movedAt, useWordBox } from '../Cursor'
-import { dateOf, isDua, interpreted, KHUTBAH_SITE, KINDS, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, tonguesOf, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Tongue, type Word } from '../khutbah'
+import { dateOf, isDua, interpreted, KHUTBAH_SITE, KINDS, latin, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, tonguesOf, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Tongue, type Word } from '../khutbah'
 import { imamPhoto } from '../haramain'
 import { goBack, replaceHash } from '../nav'
 import { quiet } from '../playTime'
@@ -237,9 +237,11 @@ export function KhutbahList({ duas = false }: { duas?: boolean }) {
 
 const Face = ({ k, all, big }: { k: Khutbah; all: Khutbahs; big?: boolean }) => <span className="kh-frame">{k.who.length > 0 && <img src={faceOf(all.sheikhs[k.who[0]], big)} alt="" />}</span>
 /** `brief`: at the head of the player, where the ring says the mosque and the bar the minutes. */
+/** Urdu menus have the figures of English. */
+const digitsHere = (date: string) => (document.documentElement.dataset.v2Lang === 'ur' ? latin(date) : date)
 const Line = ({ k, all, arabic, brief }: { k: Khutbah; all: Khutbahs; arabic: boolean; brief?: boolean }) => (
   <small>
-    {[...k.who.map((i) => t(all.sheikhs[i].e)), ...(brief ? [] : [t(MOSQUES[k.place])]), dateOf(k.date, arabic), ...(brief ? [] : [t('{n} min', { n: Math.max(1, Math.round(k.secs / 60)) })])].filter(Boolean).join(' · ')}
+    {[...k.who.map((i) => t(all.sheikhs[i].e)), ...(brief ? [] : [t(MOSQUES[k.place])]), digitsHere(dateOf(k.date, arabic)), ...(brief ? [] : [t('{n} min', { n: Math.max(1, Math.round(k.secs / 60)) })])].filter(Boolean).join(' · ')}
   </small>
 )
 
@@ -294,7 +296,7 @@ function Drum({ was, list, all, arabic }: { was: { top: number }; list: Khutbah[
           return (
             <a key={x.id} className={`kh-row${isDua(x) ? ' who' : ''}`} dir="rtl" lang="ar" href={`#/2/khutbah/${x.id}`} style={{ transform: `translateY(${d * STEP}px)`, opacity: Math.min(1, Math.max(0, (d - 0.45) * 2)) * Math.max(0.25, 1 - d * 0.11) }}>
               {/* The duas share two titles between them: what tells them apart is who and when. */}
-              {isDua(x) && x.who.length ? [all.sheikhs[x.who[0]].n, x.date].filter(Boolean).join(' · ') : x.title}
+              {isDua(x) && x.who.length ? [all.sheikhs[x.who[0]].n, digitsHere(x.date)].filter(Boolean).join(' · ') : x.title}
             </a>
           )
         })}

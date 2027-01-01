@@ -12,7 +12,8 @@ import { useRecitation } from '../useRecitation'
 import { lettersOf, Verses, versesOf } from '../Verses'
 import { voiceMarks } from '../voiceMarks'
 import { setWelcome, startOf, type Want } from '../welcome'
-import { LANGS2, setLang, t, useLang } from '../words'
+import { chooseLang } from '../readerPrefs'
+import { LANGS2, t, useLang } from '../words'
 import { wantVoice } from '../offline'
 import { Beta, type Player } from './common'
 import '../reader.css'
@@ -146,7 +147,7 @@ function Hello({ onNext }: { onNext: () => void }) {
       <p>{t('Read, listen, recite and memorise the Quran.')}</p>
       <div className="hi-langs" role="radiogroup" aria-label={t('Language')}>
         {LANGS2.map((l) => (
-          <button key={l.code} role="radio" aria-checked={lang === l.code} lang={l.code} translate="no" className="press" onClick={() => (haptic('selection'), setLang(l.code))}>
+          <button key={l.code} role="radio" aria-checked={lang === l.code} lang={l.code} translate="no" className="press" onClick={() => (haptic('selection'), chooseLang(l.code))}>
             {l.label}
           </button>
         ))}

@@ -15,12 +15,12 @@ import { useGlass } from '../glass'
 import { dropAllVoice, keepsVoice, setKeepsVoice } from '../myVoice'
 import { setDailyGoal, usePractice } from '../practice'
 import { SCRIPTS, setScript, useScript } from '../qf'
-import { MEANING_SIZES, PAPERS, PAPER_KEY, VERSE_SIZES, inkOn, paperNow, setReader, useReader } from '../readerPrefs'
+import { MEANING_SIZES, PAPERS, PAPER_KEY, VERSE_SIZES, chooseLang, inkOn, paperNow, setReader, useReader } from '../readerPrefs'
 import { Switch as Knob } from '../Switch'
 import { setSounds, soundsOn, wrongSound } from '../sounds'
 import { setThemePref, useThemePref } from '../theme'
 import { setTilt, useTiltSetting } from '../tilt'
-import { LANGS2, setLang, t, useLang } from '../words'
+import { LANGS2, t, useLang } from '../words'
 import { setPhotos, usePhotos } from './Find'
 import { useCity } from './Haramain'
 import { inAndroidApp, reminderAt, setReminder } from '../../native/android'
@@ -128,7 +128,7 @@ export function SettingsPage({ byId, at: asked }: { byId: Map<string, Reciter>; 
             {t('Menus and buttons')}
             {lang !== 'en' && <span className="st-sub">{t('Some screens are still in English')}</span>}
           </span>
-          <select className="st-select" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)}>
+          <select className="st-select" value={lang} onChange={(e) => chooseLang(e.target.value as typeof lang)}>
             {LANGS2.map((l) => (
               <option key={l.code} value={l.code}>
                 {l.label}

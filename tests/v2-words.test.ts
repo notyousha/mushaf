@@ -87,6 +87,15 @@ it('says why nothing was loaded in Arabic, by itself and after what was loaded e
   for (const line of [whyNot(), `Showing what was loaded earlier. ${whyNot()}`]) expect(t(line)).not.toMatch(/[A-Za-z]/)
 })
 
+it('gives the meaning of each word in Urdu with the Urdu menus, and in English again after', async () => {
+  const { chooseLang } = await import('../src/v2/readerPrefs')
+  const gloss = () => JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => /reader/.test(k))!)!).glossLang
+  chooseLang('ur')
+  expect(gloss()).toBe('ur')
+  chooseLang('ar')
+  expect(gloss()).toBe('en')
+})
+
 it('has Urdu for every phrase, and builds its lines the Urdu way round', () => {
   for (const [en, said] of Object.entries(table as Record<string, string[]>)) expect(said[1], en).toBeTruthy()
   addNames([['Al-Anbiyaa', 'الأنبياء']])
@@ -101,6 +110,12 @@ it('has Urdu for every phrase, and builds its lines the Urdu way round', () => {
   expect(said('Led 5 of the 10 Ramadans on record in Makkah')).toBe('مکہ کے 10 ریکارڈ شدہ رمضانوں میں سے 5 میں امامت کی')
   expect(said('48.2 MB in 3 surahs')).toBe('3 سورتیں، 48.2 MB')
   expect(said('Mishary Alafasy is a Kuwaiti reciter, and an imam')).toBe('Mishary Alafasy is a Kuwaiti reciter, and an imam')
+  addNames([['Badr Al-Turki', 'بدر التركي'], ['Yasser Al-Dosari', 'ياسر الدوسري']])
+  expect(said('Badr Al-Turki and Yasser Al-Dosari')).toBe('بدر التركي اور ياسر الدوسري')
+  expect(said('Badr Al-Turki and nobody known')).toBe('Badr Al-Turki and nobody known')
+  setLang('ar')
+  expect(said('Badr Al-Turki and Yasser Al-Dosari')).toBe('بدر التركي وياسر الدوسري')
+  setLang('ur')
   // Every line that Arabic builds, Urdu builds too.
   for (const s of ['Ramadan in Makkah', 'Watch Makkah live', '7 imams', 'Juz 3, page 42', 'Night 21 of Ramadan', 'Sleep timer: 10 min', '1 h 20 min', 'See all 12', 'Repeating ayahs 2 to 5', 'Imam of Madinah', 'Start, 12 questions', '3 Ramadan 1441', 'Fajr, Wed 23 Dec: 5 prayers'])
     expect(said(s), s).not.toMatch(/[A-Za-z]/)

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { lsKey, lsPut } from '../storage/ns'
+import { setLang, type Lang2 } from './words'
 
 /** How the reader likes the page: shared by the Mushaf, Recite, Hifz, Exam and Settings. Kept on this device. */
 export type ReaderPrefs = {
@@ -126,3 +127,10 @@ export const useReader = () =>
     (f) => (subs.add(f), () => subs.delete(f)),
     () => now,
   )
+
+/** The language of the menus. The meaning of each word is there in Urdu too, and goes with it; it can still be changed by itself. */
+export function chooseLang(l: Lang2) {
+  const was = document.documentElement.dataset.v2Lang
+  if (l !== was && (l === 'ur' || was === 'ur')) setReader({ glossLang: l === 'ur' ? 'ur' : 'en' })
+  setLang(l)
+}
