@@ -55,22 +55,33 @@ const kind = process.argv[3]
 const raw = !!kind
 const film = kind === 'film'
 const SIZE = { raw: [440, 956, 3], film: [440, 956, 2], fold: [672, 774, 3], tablet: [1280, 800, 2], desk: [1440, 900, 2] }[kind] ?? [412, 915, 2.5]
-const place = (n, y = 0) => async (p) => {
+/** Home, at the one mosque or the other. */
+const place = (n) => async (p) => {
   await go(p, '#/2', 5000)
-  await p.evaluate((n) => document.querySelectorAll('.hs-toggle button')[n].click(), n)
-  await wait(26000)
-  if (y) { await p.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }), y); await wait(6000) }
+  await p.evaluate((n) => document.querySelectorAll('.ab-sw button')[n].click(), n)
+  await wait(20000)
+}
+/** A studio recitation in the full player, some ayahs in. */
+const studio = async (p) => {
+  await go(p, '#/2/reciter/dosari', 3000)
+  await p.waitForFunction(() => document.querySelectorAll('.sh-surah').length > 66, null, { timeout: 20000 })
+  await p.evaluate(() => document.querySelectorAll('.sh-surah')[66].click())
+  await go(p, '#/2/player', 1000)
+  await p.waitForFunction(() => document.querySelector('.pl-ayah .cur .on, .pl-ayah .cur [data-w]'), null, { timeout: 40000 })
+  await wait(22000)
 }
 const view = (times) => async (p) => {
   await go(p, '#/2/mushaf/562', 7000)
   for (let i = 0; i < times; i++) { await p.locator('.rd-tools [aria-label*=":"]').first().click(); await wait(4000) }
 }
 if (raw) {
+  // The last picture says "Open it and read": Home is shown with the mosques.
+  SHOTS.find(([n]) => n === 'home')[4] = (p) => go(p, '#/2/mushaf/293', 8000)
   SHOTS.push(
-    ['makkah', 'dark', '', '', place(1)],
-    ['madinah', 'dark', '', '', place(2)],
-    ['studio', 'dark', '', '', place(3)],
-    ['rings', 'dark', '', '', place(2, '.rg')],
+    ['makkah', 'dark', '', '', place(0)],
+    ['madinah', 'dark', '', '', place(1)],
+    ['studio', 'dark', '', '', studio],
+    ['rings', 'dark', '', '', (p) => go(p, '#/2/library/madinah', 7000)],
     ['reciters', 'dark', '', '', (p) => go(p, '#/2/library/studio', 7000)],
     ['translation', 'dark', '', '', view(1)],
     ['words', 'dark', '', '', view(2)],
