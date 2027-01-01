@@ -19,6 +19,27 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
       const bar = document.querySelector('.rd-tools')
       say('page:', bar ? (bar.hasAttribute('data-native') ? 'given to the app' : 'NOT GIVEN') : 'NO BAR', getComputedStyle(bar ?? document.body).opacity)
     }
+  // The page's settings: the card over the page, a look put on, a view changed, its second page; then the app's own settings.
+  const press = async (what, css, i = 0) => {
+    const all = document.querySelectorAll(css), b = all[i < 0 ? all.length + i : i]
+    say(b ? 'in' : 'FAIL no', lang, what)
+    b?.click()
+    await wait(5200)
+  }
+  location.hash = '#/2/mushaf/106'
+  await wait(4000)
+  await press('the card', '.rd-tools button[aria-expanded]', -1)
+  await press('a look: Tajweed', '.rc-looks [role=radio]', 2)
+  await press('a look: as printed', '.rc-looks [role=radio]', 0)
+  await press('Translation', '.rc-seg button', 1)
+  await press('Words', '.rc-seg button', 2)
+  await press('Reading', '.rc-seg button', 0)
+  await press('More settings', '.rc-list.icons button', -1)
+  for (const at of ['#/2/settings', '#/2/settings/look', '#/2/settings/reading', '#/2/reciter/qdc-husary', '#/2/mistakes']) {
+    say('in', lang, at)
+    location.hash = at
+    await wait(6000)
+  }
   // Home's switch stands still when the playing bar comes, and the room iOS then says it takes at the foot.
   location.hash = '#/2/haramain/makkah'
   await wait(4000)

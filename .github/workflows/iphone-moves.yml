@@ -68,13 +68,15 @@ jobs:
             xcrun simctl terminate "$U" com.almauiza.quran
             L=sim/bar-$l.txt; : > "$L"
             xcrun simctl launch --stdout="$PWD/$L" "$U" com.almauiza.quran
+            xcrun simctl io "$U" recordVideo --codec=h264 --force "sim/bar-$l.mp4" >/dev/null 2>&1 & R=$!
             n=0
-            for i in $(seq 1 400); do
+            for i in $(seq 1 900); do
               c=$(grep -c "SAY in " "$L" || true)
               if [ "$c" -gt "$n" ]; then n=$c; sleep 3; xcrun simctl io "$U" screenshot --type=jpeg "sim/bar-$l-$n.jpg" >/dev/null 2>&1; fi
               grep -q END "$L" && break
               sleep 0.3
             done
+            kill -INT $R; wait $R || true
             grep SAY "$L" || echo "SAY FAIL nothing was said in $l"
             xcrun simctl terminate "$U" com.almauiza.quran
           done
