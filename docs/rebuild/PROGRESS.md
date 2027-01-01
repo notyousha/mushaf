@@ -1,6 +1,8 @@
 # Progress
 
 ## 1 Jan 2027: one look for every page (branch `speed`)
+
+**Released 1 January 2027, `master` = `rebuild` = 5aef1f2e; rollback point f5c49dab.** The deploy was started by hand: a last commit with [skip ci] stops it. Left: the Mushaf's first opening is empty for about 0.8 s in the simulator; the fold itself has no usable film.
 - **Page changes:** a screen whose code is fetched late (Fath, khutbahs, one ayah, who led) is fetched before the slide, not during it (`later` and `lateScreen` in `Shell.tsx`); an empty page flashed before. Out of the reader, the iPhone's tab bar is asked back only once Home is built.
 - **Closed iPhone Duo:** the playing bar keeps to what the side tabs leave free (`above` in `RootView.swift`); it ran under them.
 - **Reader to Home, iPhone:** opened from a page without tabs (Exam), or with Reduce Motion on, the reader's bar lay over the tab bar for a second (filmed). `footStands` in `Islands.swift`: it goes as the tabs come.
