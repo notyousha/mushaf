@@ -30,10 +30,10 @@
   --raise-2: #1f232c;
   --ink: #f5f5f7;
   --ink-2: #c7c7cc;
-  --ink-3: #9a948a;
+  --ink-3: #98989f;
   --on-ink: #000;
-  --line: #f3eee61c;
-  --line-2: #f3eee638;
+  --line: #ffffff1c;
+  --line-2: #ffffff38;
   --live: #ff6b5e;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --tint: #dcc18a;
@@ -108,13 +108,13 @@
 html[data-v2-theme='light'] .hr {
   --ground: #f2f2f3;
   --raise: #fff;
-  --raise-2: #ece3d1;
-  --ink: #1b1810;
-  --ink-2: #4a4538;
-  --ink-3: #686253;
+  --raise-2: #e9e9eb;
+  --ink: #111114;
+  --ink-2: #3c3c41;
+  --ink-3: #66666b;
   --on-ink: #f2f2f3;
-  --line: #2a22141f;
-  --line-2: #2a22143d;
+  --line: #0000001a;
+  --line-2: #00000033;
   --live: #c23b2e;
   --tint: #85610f;
   --glow: #d9a43a;
@@ -125,13 +125,13 @@ html[data-v2-theme='light'] .hr {
 html[data-v2-theme='light'] .hr-glow {
   background:
     radial-gradient(44% 46% at calc(50% + 20% * var(--dir)) 44%, color-mix(in oklab, var(--glow) 30%, transparent), transparent 74%),
-    linear-gradient(#fbf3e1, transparent 70%);
+    linear-gradient(transparent, transparent);
 }
 html[data-v2-theme='light'] .hr[data-city='md'] {
   /* Madinah by day was too pale to read: deeper green, darker secondary text, a greener paper. */
-  --ground: #eef0e4;
-  --ink-2: #363a2e;
-  --ink-3: #4e5446;
+  --ground: #f2f2f3;
+  --ink-2: #3c3c41;
+  --ink-3: #66666b;
   --tint: #1d5743;
   --glow: #4f957b;
   --wash: #cfe2d8;

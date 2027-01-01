@@ -232,9 +232,6 @@ export function SurahPage({ n, reciters, now, onPlay }: { n: number; reciters: R
           {plainAr(meta.name)}
         </span>
       </div>
-      <a className="sh-link" href={`#/2/library/${n}`}>
-        Every Ramadan of {meta.nameEn} in the time machine
-      </a>
       {mosque.length > 0 && (
         <>
           <h2 className="sh-h2">In the Haramain · {mosque.length}</h2>

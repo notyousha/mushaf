@@ -215,9 +215,8 @@
 .ex-total small { font-size: 0.42em; letter-spacing: 0; }
 /* Where the questions come from */
 .ex-body { --nh-ink: var(--ink); --nh-mut: var(--ink-sub); --nh-far-ink: var(--ink-3); --nh-knob: var(--bg-raised); }
-.ex-body.ex-body button:where(.ex-from > *) { border: 0; }
-.ex-from {
-  margin: 22px -20px 8px;
+.v2 .ex-body .ex-from {
+  margin: 18px -20px 6px;
   padding: 0 20px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -231,7 +230,9 @@
   font-family: var(--font-ui);
   cursor: pointer;
 }
-.ex-from button[aria-checked='true'] { color: var(--ink); }
+.v2 .ex-body .ex-from button { color: var(--ink-3); }
+.v2 .ex-body .ex-from button[aria-checked='true'] { color: var(--ink); }
+.ex-body .sb-box { height: 176px; }
 .ex-from button:disabled { opacity: 0.4; }
 .ex-whole { display: block; }
 .ex-many {
