@@ -473,6 +473,20 @@
 .qf-indopak .qf-line {
   line-height: 1.6;
 }
+.ip-stop {
+  font-weight: inherit;
+}
+/* Apple's text engine makes the space before a sign more than two spaces wide, which opened gaps inside the word and put the
+   sign over the next one. The space stays, as signs standing on each other need it, but takes no room. */
+@supports (font: -apple-system-body) {
+  .ip-stop {
+    display: inline-block;
+    width: 0;
+    white-space: pre;
+    position: relative;
+    left: 0.38em;
+  }
+}
 .qf.qf-indopak16 {
   grid-auto-rows: calc(var(--qf-h) / 16);
 }

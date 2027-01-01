@@ -58,6 +58,8 @@ final class PillGlass: UIVisualEffectView, UIGestureRecognizerDelegate {
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
         isAccessibilityElement = true
         NotificationCenter.default.addObserver(self, selector: #selector(again), name: UIApplication.didBecomeActiveNotification, object: nil)
+        // Its layers keep the colour they were drawn in.
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (p: PillGlass, _: UITraitCollection) in p.setNeedsLayout() }
     }
 
     @available(*, unavailable)
@@ -136,8 +138,8 @@ final class PillGlass: UIVisualEffectView, UIGestureRecognizerDelegate {
     /// Drawn here and now, not at the next frame: a phone that gave it none showed an empty glass.
     override func layoutSubviews() {
         super.layoutSubviews()
-        if link == nil { x = on ? 1 : 0 }
-        draw(at: 1, lift: 0)
+        // While it moves the frames draw it: drawn here too, its wave would jump.
+        if link == nil || arc.path == nil { UIView.performWithoutAnimation { draw(at: 1, lift: 0) } }
         wake()
     }
 

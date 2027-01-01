@@ -4,7 +4,7 @@ import { loadTranslation, translationById, type TranslationText } from '../musha
 import { pageForKey, type Line } from '../mushaf/data'
 import { arabicDigits } from '../catalog/mosques'
 import type { Mark } from './ReadingPage'
-import { MARK_INK, readInkOf } from './QfPage'
+import { Indo, MARK_INK, readInkOf } from './QfPage'
 import { familyOf, indoOf, indoPage, indoWords, paletteOf, readyQf, tajPage, tajWords, useScript } from './qf'
 import { t } from './words'
 import './reading.css'
@@ -225,7 +225,7 @@ export const Verses = memo(function Verses({
                     aria-label={glyph ? word : undefined}
                     style={glyph && page ? { fontFamily: `'${familyOf('v4', page.n)}'`, fontPalette: paletteOf(page.n, lit && !wrong, page.tone, ink, page.bg, lit && (!!current || !!ayahNow)) } : undefined}
                   >
-                    {glyph ?? (stop < 0 ? word : word.slice(0, stop))}
+                    {own && glyph ? <Indo g={glyph} /> : glyph ?? (stop < 0 ? word : word.slice(0, stop))}
                     {glyph || stop < 0 ? null : <span className="vs-stop">{word.slice(stop)}</span>}
                     {glyph ? null : END}
                   </span>{' '}
