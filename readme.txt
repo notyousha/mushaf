@@ -1,16 +1,33 @@
 AL MAU'IZA ON INSTAGRAM
+Redrawn on 31 December 2026 with the new app design. Every app screen in folders 1, 2 and 8 comes from the released app.
 
 BEFORE YOU POST
-Open www.almauiza.app on your phone first. On 26 December 2026 it was still the domain seller's parking page, and every post below sends people there.
+Open www.almauiza.app on your phone first. Every post sends people there.
 
 ORDER
-1. The vintage radio reel, the glass logo reel and the burgundy swipe post go up first, in any order.
-2. Then the nine in folder 1, in the order they are numbered: 1 first, 9 last. Instagram puts the newest at the top left.
-Post all nine with nothing else in between, or the ribbon will not line up.
-The number of posts you add after them must be a multiple of three, or the rows shift.
-When Instagram asks for the crop, choose 4:5. In the profile grid it trims a little off each side by itself; the ribbon was drawn to meet after that trim.
+Posts go up in groups of three, so the ribbon keeps lining up on your profile. Put nothing in between inside a group.
+1. Folder 8, the new features: post 1, then 2, then 3.
+2. Folder 2, the burgundy swipe post, then the two later posts in folder 5 (Turn the dial, Try it). Together they make three.
+3. Folder 1, all nine, in the order they are numbered: 1 first, 9 last. Instagram puts the newest at the top left.
+When Instagram asks for the crop, choose 4:5.
+For a swipe post, open its folder and choose slides 1 to 5 in order, as one post.
 
-Four of the nine (4, 7, 8 and 9) are swipe posts. Each has its own folder: choose slides 1 to 5 in order, as one post.
+8 - NEW FEATURES
+
+1  Understand the khutbah. (swipe, 5 slides)
+Listen to khutbahs from Makkah and Madinah with the meaning beside the Arabic, word by word or by sentence, in English, and many in Urdu. The Witr duas are there too. The translation is made by AI and is not official.
+افهم الخطبة كلمة كلمة أو جملة جملة.
+www.almauiza.app
+
+2  Every ayah is a petal. (swipe, 5 slides)
+Each surah has its own flower, one petal for every ayah. It turns gold as you listen. Which surah will you choose?
+لكل سورة زهرة، ولكل آية بتلة.
+www.almauiza.app
+
+3  Makkah, from above. (swipe, 5 slides)
+The new Home opens on the two mosques, seen from straight above, with the latest recorded prayers ready to play.
+نظرة واحدة على الحرمين.
+www.almauiza.app
 
 1 - CONNECTED GRID
 
@@ -27,7 +44,7 @@ Colour-coded Tajweed, on the page as you read it.
 www.almauiza.app
 
 4  Two sacred cities. One app. (swipe, 5 slides)
-Prayers and Taraweeh from Makkah and Madinah. Swipe for Madinah year by year, the reciters, and how to find a prayer by typing a name.
+Prayers and Taraweeh from Makkah and Madinah. Swipe for Madinah year by year, the reciters, and a way to find out whose voice you are hearing (beta).
 www.almauiza.app
 
 5  Made for the Ummah.
@@ -39,11 +56,11 @@ Recite aloud and the page follows, word by word. This part is still in beta.
 www.almauiza.app
 
 7  From the page. To the heart. (swipe, 5 slides)
-Hide the words and recite from memory. If you slip, the verse waits until you have read it correctly three times. Mistake detection is in beta and can be wrong.
+Hide the words and recite from memory. Stuck? Fath says the next word for you. It is in beta and can be wrong.
 www.almauiza.app
 
 8  Decades of Ramadan. In your pocket. (swipe, 5 slides)
-Taraweeh from Makkah since 1414 AH and from Madinah since 1416 AH. Which year would you go back to?
+Taraweeh from Makkah since 1414 AH and from Madinah since 1416 AH. Or hear one ayah, Ramadan after Ramadan. Which year would you go back to?
 www.almauiza.app
 
 9  Airplane mode. Recitation mode. (swipe, 5 slides)
@@ -54,17 +71,5 @@ www.almauiza.app
 The word you are on, under glass. Pick from eight colours. Which one is yours?
 www.almauiza.app
 
-3 - GLASS LOGO REEL
-Al Mau'iza.
-www.almauiza.app
-
-4 - VINTAGE RADIO REEL
-What if you could go back in time?
-Surah Ar-Rahman, ayat 1 to 9, from four old recordings:
-Sheikh Ali Jaber, Makkah, Ramadan 1408 AH / 1988
-Sheikh Muhammad Ayyub, recorded 1410 AH / 1990
-Sheikh As-Sudais, Makkah, Ramadan 1414 AH / 1994
-Sheikh Ash-Shuraim, Makkah, Ramadan 1416 AH / 1996
-In the app, Taraweeh from Makkah begins at 1414 AH.
-Coming soon, In Sha Allah. Which Ramadan should we revisit next?
-www.almauiza.app
+ALREADY ON INSTAGRAM
+The glass logo reel, the vintage radio reel, the website launch, the Quran comes alive and the khutbah reel. Do not post these again.

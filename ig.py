@@ -338,7 +338,7 @@ def objects_b():
     ribbon()
     g = G('b0'); iphone('p-rosedark.jpg', 4.4, (.9, -4.3, 3.0), (-12, 18, -9), g, DARK); loupe('pill.png', 3.9, (-1.75, -1.2, 5.8), (-8, 14, 10), g, '#fff0f2')
     g = G('b1'); iphone('p-rose.jpg', 4.3, (-1.35, -4.0, 3.4), (-10, 16, 6), g, SILVER); iphone('p-rosecard.jpg', 3.7, (2.35, -4.9, 2.2), (-10, -16, -8), g, SILVER)
-    g = G('b2'); iphone('p-violetdark.jpg', 4.3, (1.35, -4.0, 3.4), (-10, -16, -6), g, DARK); iphone('p-violetcard.jpg', 3.7, (-2.35, -4.9, 2.2), (-10, 16, 8), g, DARK)
+    g = G('b2'); iphone('p-violetdark.jpg', 4.3, (1.35, -4.0, 3.4), (-10, -16, -6), g, DARK); iphone('p-violetcard.jpg', 3.7, (-2.35, -2.7, 2.2), (-10, 16, 8), g, DARK)
     g = G('b3'); macbook('d-page.jpg', 7.9, (0, -3.95, 2.8), (8, -10, 1.5), g, 100)
     ending('b4', '#ffe9ea')
 def globe(r, g):

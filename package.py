@@ -21,4 +21,11 @@ rows.insert(0,strip([one(f'b{i}',f'{B}{i+1}.jpg') for i in range(5)]))
 s=Image.new('RGB',(3600,920*len(rows)-20),'white'); [s.paste(r,(0,920*i)) for i,r in enumerate(rows)]
 s.save(O+'How the swipe posts join.jpg',quality=93)
 if os.path.exists(O+'How the swipe post joins.jpg'): os.remove(O+'How the swipe post joins.jpg')
+# the new features, a row of three swipe posts: z sits on the right, so it goes up first
+C=O+'8 - New features, 3 posts/';rows=[];row=Image.new('RGB',(3*1012+16,1350),'white')
+for i,(t,n) in enumerate((('z','understand-the-khutbah'),('y','every-ayah-is-a-petal'),('x','makkah-from-above')),1):
+    d=f'{C}{i} - {n} (swipe, 5 slides)/';os.makedirs(d,exist_ok=True);L=[one(f'{t}{j}',f'{d}{j+1}.jpg') for j in range(5)]
+    rows.append(strip(L));row.paste(L[0].crop((34,0,1046,1350)),('xyz'.index(t)*1020,0))
+row.save(C+'How the new row will look.jpg',quality=93)
+s=Image.new('RGB',(3600,920*3-20),'white'); [s.paste(r,(0,920*i)) for i,r in enumerate(rows)];s.save(C+'How the swipe posts join.jpg',quality=93)
 import shutil;shutil.copy('readme.txt',O+'READ ME - order and captions.txt')
