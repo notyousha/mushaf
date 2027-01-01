@@ -25,7 +25,7 @@ export function Seg<T extends string | number | boolean>({ label, value, options
   return (
     <div className="st-row">
       <span className="st-label">{label}</span>
-      <div className="sh-seg2 seg-app" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(${app ? 0 : 'max-content'}, 1fr))` }}>
+      <div className="sh-seg2 seg-app" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
         <span className="seg-key" aria-hidden="true" style={at} />
         {options.map(([v, text]) => (
           <button key={String(v)} className={`press${value === v ? ' on' : ''}`} aria-pressed={value === v} onClick={() => onPick(v)}>

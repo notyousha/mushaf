@@ -258,6 +258,10 @@ html[data-v2-theme='light'] .v2 .rd-switch[data-on] {
   font-size: 17px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 26px -12px rgba(0, 0, 0, 0.45);
 }
+/* In Arabic the name already stands there, large. */
+html[lang='ar'] .sb-ar + b {
+  display: none;
+}
 /* A window out of sight needs no layer of its own. */
 .sb-it[style*='hidden'] {
   will-change: auto;

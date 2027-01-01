@@ -3900,7 +3900,8 @@ html.is-native .h-actions {
   padding: 14px;
   border: 0;
   border-radius: 32px;
-  background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+  background: var(--pane);
+  box-shadow: var(--rim), var(--lift);
   color: var(--ink);
   font: inherit;
   text-align: start;
