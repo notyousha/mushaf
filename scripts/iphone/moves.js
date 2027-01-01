@@ -77,7 +77,7 @@ addEventListener('error', (e) => say('ERROR', e.message))
     say('ok', 'longest wait on Listen, to', ['Makkah', 'Madinah', 'Studio'][i], ms, 'ms')
   }
   await go('#/2', 2000)
-  await go('#/2/settings', 3000)
+  await go('#/2/settings/look', 3000)
   say($('.sh-seg2') && !$('.sh-seg2[data-native]') ? 'ok' : 'FAIL', 'the theme switch is drawn once, not exchanged')
   for (const i of [2, 1, 0]) (all('.sh-seg2')[0].children && [...all('.sh-seg2')[0].querySelectorAll('button')][i].click(), await wait(1500))
   await go('#/2', 2500)
