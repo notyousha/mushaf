@@ -33,6 +33,7 @@ import { mic, useRecitation } from '../useRecitation'
 import { awayFrom, passedOver, vowelSlip, voiceMarks } from '../voiceMarks'
 import { replaceHash, replaceQuietly, slid } from '../nav'
 import { usePageTurn } from '../pageTurn'
+import { useAgain } from '../again'
 import { useReplay } from '../replay'
 import { Beta, PauseIcon, PlayIcon, meta, plainAr, type Player } from './common'
 import { usePinch } from '../pinch'
@@ -366,6 +367,8 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   // Repeat an ayah: back to its start each time the next one begins, so many times, then on as normal.
   // The clock is listened to only while something is repeated.
   const [repeating, setRepeating] = useState(false)
+  /** Ayahs gone over again from the player, and the reader's own turn at them. */
+  const again = useAgain()
   const [repeat, setRepeat] = useReplay(useSecondsWhile(repeating) * 1000, surah, player.seek, () => quiet.now(), long * 1000)
   useEffect(() => setRepeating(!!repeat), [repeat])
   // Mistake replay: the ayah slipped on, in the playing reciter's voice where it is timed, else Budair's, else another's.
@@ -1132,6 +1135,8 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
           ? t('Recite on from {ref}', { ref: testFrom })
           : mode === 'hifz' && (recited > 0 || totalMistakes > 0)
             ? `${totalMistakes === 1 ? t('{n} mistake', { n: 1 }) : t('{n} mistakes', { n: totalMistakes })} · ${unheard ? t('{n} words not heard', { n: unheard }) : `${accuracy}%`}${done && !slipped.length && !unheard && streak.now > 1 ? ` · ${t('{n} pages in a row', { n: streak.now })}` : ''}`
+            : mode === 'read' && again?.mine && player.playing
+              ? t('Your turn')
             : mode === 'read' && untimed && player.playing
               ? t('No highlighting for this recording')
               : null

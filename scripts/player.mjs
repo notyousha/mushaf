@@ -234,6 +234,8 @@ const again = async () => {
   const mine = page.waitForFunction(() => window.__au?.muted, null, { timeout: 30000 }).then(() => wait(700)).then(() => shot('turn')).then(() => page.locator('.pl-where small').textContent())
   say((await mine.catch((e) => String(e))) === 'Your turn', name, 'the reader is told it is their turn')
   await page.evaluate(() => (location.hash = '#/2/mushaf/604'))
+  say(await page.waitForFunction(() => window.__au.muted && /Your turn/.test(document.body.innerText), null, { timeout: 20000 }).then(() => true, () => false), name, 'the Mushaf says whose turn it is')
+  await shot('mushaf-turn')
   const { out, paused } = await watch(26000)
   const whole = out.slice(1, -1)
   say(!paused && whole.length >= 2 && whole.some((x) => x.muted) && whole.some((x) => !x.muted), name, 'over the Mushaf it goes on, he and then the reader:', JSON.stringify(out.map((x) => [x.muted ? 'turn' : 'he', x.from, +x.to.toFixed(2)])))
