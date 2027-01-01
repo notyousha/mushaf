@@ -223,7 +223,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
   useEffect(() => steer(key, clock, seek), [key, clock, seek])
   const last = verses?.length ? verses[verses.length - 1][0] : 0
   const again = (x: Again | null) => setAgain(x, verses ? { key, verses, clock, seek } : undefined)
-  const repeatLabel = rep ? (rep.to > rep.from ? `${rep.from}–${rep.to}` : rep.times ? `Ayah ${rep.done + 1}/${rep.times}` : `Ayah ${rep.from}`) : player.loop ? 'Surah' : 'Repeat'
+  const repeatLabel = rep ? (rep.to > rep.from ? `${rep.from}–${rep.to}` : rep.times ? `${rep.done + 1}/${rep.times}` : `${rep.from} ∞`) : player.loop ? 'Surah' : 'Repeat'
   /** One ayah back or on. Back goes first to the start of the one being read, as a song's button does. */
   const step = (d: 1 | -1) => {
     if (!verses) return
