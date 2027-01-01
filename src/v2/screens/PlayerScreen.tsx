@@ -89,9 +89,7 @@ function useMeaning(surah: number, can: boolean) {
   const id = meaningOf(meaning, lang)
   useEffect(() => {
     if (!on || !can) return
-    let live = true
-    void loadTranslation(id).then((x) => live && setText(x))
-    return () => void (live = false)
+    return untilHad(() => loadTranslation(id), setText)
   }, [on, can, id])
   return { on: can ? on : null, set: (x: boolean) => (set(x), lsPut(MEANING, x ? '1' : '0')), text: on && can ? text?.[String(surah)] : null }
 }

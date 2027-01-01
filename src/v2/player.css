@@ -111,11 +111,14 @@
 .pl.bare :is(.pl-top, .pl-body, .pl-bar) {
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.25s, visibility 0s 0.25s;
+  transition: opacity 0.1s, visibility 0s 0.1s;
 }
 /* The ayah and its translation go as one. */
 .pl > :is(.pl-ayah, .pl-said) {
   transition: transform 0.42s var(--spring-sheet);
+}
+.pl.bare > :is(.pl-ayah, .pl-said) {
+  transition-delay: 0.06s;
 }
 .pl.bare .pl-ayah {
   transform: translateY(min(96px, 11svh));
