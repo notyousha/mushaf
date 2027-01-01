@@ -1,5 +1,14 @@
 # Progress
 
+## 1 Jan 2027, night: Google Play (branch `words-player`, not released on the web)
+
+- **Google Play's own API** works: `scripts/play.py` (status, page, pictures, package; tried only, unless `--send`). The key is `~/mushaf-android/play-api.json`, never in the repo. Production is not reached from the script.
+- **Production was never released:** 1.0.1 (26110602) is a draft there, which is why the public page is not found. Internal testers have 2.0.1 (27010101) since 1 January 2027. Closed testing (`alpha`) still holds the TEST-ONLY 26122400: never promote it.
+- **The name and the English and Arabic texts on Google Play are the owner's own**, other than `play-texts.py` writes: leave them. Urdu was added on the owner's word. The page as it was is in the owner's upload folder, "Old store page".
+- **The app in Urdu:** 284 of 997 phrases; the language stays switched off (`LANGS2`) until it is whole.
+- **Arabic on a wide screen:** the player's picture was faded out on the wrong side (`player.css`), in the released app too. Mended and seen on tablet and desktop sizes; the live site still has the fault.
+- Store pictures are taken from today's Home and player (`store-shots.mjs`); the iPad set and the film were not redrawn.
+
 ## 1 Jan 2027, evening: your turn, and a recording timed over a part (released 1 January 2027, `master` = `rebuild`; rollback point c173df42)
 
 The branch holds all that is released (c173df42).
