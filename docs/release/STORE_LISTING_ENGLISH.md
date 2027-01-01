@@ -74,7 +74,7 @@ Both throughout, with a full right-to-left layout in Arabic.
 Recordings of prayers are credited in the app to those who publish them.
 ```
 
-## App Store review notes (4000): 1380 used
+## App Store review notes (4000): 1390 used
 
 ```
 No sign-in, no purchases, nothing is locked. Free, no adverts.
@@ -89,7 +89,7 @@ Made for the iPhone and iPad: native Liquid Glass tab bar, panels and player con
 
 What the iPhone does outside the app's own screens:
 - A Home Screen and Lock Screen widget with the reader's place and the ayah they go on from. Read a page in Mushaf first, then add the widget.
-- A daily reading reminder, set in Settings and kept by the iPhone. Notifications are asked for only when it is set.
+- A daily reading reminder, set in Settings, Practice and kept by the iPhone. Notifications are asked for only when it is set.
 - Siri, Shortcuts and Spotlight: "Continue my Quran in Al Mau'iza", "Listen to the Quran in Al Mau'iza".
 - The app's screens and the whole Quran text are inside the app, so the first opening works without internet.
 

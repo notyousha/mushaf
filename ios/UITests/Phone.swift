@@ -16,7 +16,7 @@ final class Phone: XCTestCase {
 
     func testReminder() {
         let app = XCUIApplication()
-        app.launchEnvironment = ["START_URL": ProcessInfo.processInfo.environment["SITE"]! + "#/2/settings", "BOUND": "1"]
+        app.launchEnvironment = ["START_URL": ProcessInfo.processInfo.environment["SITE"]! + "#/2/settings/practice", "BOUND": "1"]
         app.launch()
         let set = app.buttons["Set the reminder"]
         XCTAssert(set.waitForExistence(timeout: 90), "the reminder is in Settings")
@@ -62,5 +62,27 @@ final class Phone: XCTestCase {
         XCUIDevice.shared.press(.home)
         sleep(3)
         keep("widget-3-on-the-home-screen")
+        let placed = home.icons.containing(NSPredicate(format: "label CONTAINS[c] %@", "Mau")).firstMatch
+        XCTAssert(placed.exists, "it stands on the Home Screen")
+        placed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        let app = XCUIApplication()
+        XCTAssert(app.wait(for: .runningForeground, timeout: 20), "a tap opens the app")
+        sleep(12)
+        keep("widget-4-tapped")
+    }
+
+    /// Siri is told the words in writing: the simulator has no voice to hear.
+    func testSiri() {
+        let app = XCUIApplication()
+        app.launchEnvironment = ["START_URL": ProcessInfo.processInfo.environment["SITE"]! + "#/2", "BOUND": "1"]
+        app.launch()
+        sleep(20)
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        XCUIDevice.shared.siriService.activate(voiceRecognitionText: "Continue my Quran in Al Mau'iza")
+        let opened = app.wait(for: .runningForeground, timeout: 30)
+        sleep(6)
+        keep("siri")
+        XCTAssert(opened, "Siri opens the app")
     }
 }

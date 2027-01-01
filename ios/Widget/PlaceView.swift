@@ -83,8 +83,8 @@ struct PlaceView: View {
     /// As many letters as the space holds at a size that can be read.
     private var longest: Int { family == .systemLarge ? 420 : 95 }
     private func size(_ text: String) -> CGFloat {
-        if family == .systemLarge { return text.count < 120 ? 30 : text.count < 250 ? 24 : 19 }
-        return text.count < 50 ? 25 : 19
+        if family == .systemLarge { return text.count < 25 ? 60 : text.count < 70 ? 40 : text.count < 120 ? 32 : text.count < 250 ? 25 : 19 }
+        return text.count < 25 ? 40 : text.count < 50 ? 27 : 20
     }
 
     private func name(_ size: CGFloat) -> some View {

@@ -356,8 +356,8 @@ private final class Lift: UIView {
 
     private func dress() {
         isHidden = traitCollection.userInterfaceStyle != .dark
-        backgroundColor = UIColor(white: 1, alpha: 0.13)
-        layer.borderColor = UIColor(white: 1, alpha: 0.3).cgColor
+        backgroundColor = UIColor(white: 1, alpha: 0.09)
+        layer.borderColor = UIColor(white: 1, alpha: 0.36).cgColor
     }
 }
 

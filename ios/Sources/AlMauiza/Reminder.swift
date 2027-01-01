@@ -18,6 +18,10 @@ enum Reminder {
         note.sound = .default
         let at = DateComponents(hour: minute / 60, minute: minute % 60)
         // One of the same name takes the place of the one before.
-        return (try? await all.add(UNNotificationRequest(identifier: id, content: note, trigger: UNCalendarNotificationTrigger(dateMatching: at, repeats: true)))) != nil
+        let set = (try? await all.add(UNNotificationRequest(identifier: id, content: note, trigger: UNCalendarNotificationTrigger(dateMatching: at, repeats: true)))) != nil
+        #if DEBUG
+        for r in await all.pendingNotificationRequests() { print("SAY reminder", r.content.title, (r.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() as Any); fflush(stdout) }
+        #endif
+        return set
     }
 }
