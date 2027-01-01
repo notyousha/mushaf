@@ -31,6 +31,9 @@ function load(id: string): Promise<Words> {
   return p
 }
 
+/** A surah's words by ayah in this reading, in its own letters, with their font loaded. */
+export const readingSurah = (id: string, surah: number): Promise<string[][]> => load(id).then((all) => all[surah])
+
 export type ReadingWord = { s: number; a: number; k?: string; g: string; t: string; m: string; lang: string }
 /** A page's words as this reading has them, each at the place of the Hafs word it answers to; no meanings, which are of Hafs. */
 export async function readingWords(id: string, lines: Line[]): Promise<ReadingWord[]> {

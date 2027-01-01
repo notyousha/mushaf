@@ -105,15 +105,20 @@
 
 /* Full screen: the picture and the words, nothing else. */
 .pl :is(.pl-top, .pl-body, .pl-bar) {
-  transition: opacity 0.25s, visibility 0s;
+  /* Coming back, they wait until the words have gone up out of their place. */
+  transition: opacity 0.2s 0.24s, visibility 0s;
 }
 .pl.bare :is(.pl-top, .pl-body, .pl-bar) {
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.25s, visibility 0s 0.25s;
+  transition: opacity 0.1s, visibility 0s 0.1s;
 }
-.pl-ayah {
+/* The ayah and its translation go as one. */
+.pl > :is(.pl-ayah, .pl-said) {
   transition: transform 0.42s var(--spring-sheet);
+}
+.pl.bare > :is(.pl-ayah, .pl-said) {
+  transition-delay: 0.06s;
 }
 .pl.bare .pl-ayah {
   transform: translateY(min(96px, 11svh));
@@ -140,6 +145,160 @@
   pointer-events: none;
 }
 
+/* Word by word (AyahStage.tsx). Colour alone: a word that grew would move the line under the eye. */
+.pl > .pl-ayah {
+  position: relative;
+}
+.pl-ayah .cur [data-w] {
+  transition: color 0.08s linear;
+}
+.pl-ayah .cur [data-is='soon'] {
+  color: color-mix(in srgb, var(--ink) 46%, transparent);
+}
+.pl-ayah .cur [data-is='on'] {
+  color: var(--accent);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+@media (hover: hover) {
+  .pl-ayah[data-by='word'] .cur [data-w]:hover {
+    color: var(--accent);
+  }
+}
+.pl-said {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  max-height: 5.8em;
+  margin: 4px auto 0;
+  padding: 0 24px;
+  overflow-y: auto;
+  color: var(--ink-2);
+  font: 16px/1.45 var(--font-ui);
+  text-align: center;
+  text-wrap: pretty;
+}
+/* The drawing makes the room for it. */
+.pl.timed:has(.pl-said) > .pl-art {
+  height: min(210px, 52vw, 23svh);
+}
+/* With the controls away, the words have the room. */
+.pl.bare .cur .pl-ayah-text {
+  font-size: 32px;
+}
+@media (max-width: 1099px) {
+  .pl.bare > .pl-ayah {
+    margin-bottom: -150px;
+  }
+  .pl.bare:has(.pl-said) > .pl-ayah {
+    margin-bottom: 0;
+  }
+  .pl.bare > .pl-said {
+    transform: translateY(min(96px, 11svh));
+  }
+}
+/* One ayah back or on, between the two times. */
+.pl .pl-times {
+  align-items: center;
+}
+.pl-times > span:is(:first-child, :last-child) {
+  min-width: 52px;
+}
+.pl-times > span:last-child {
+  text-align: end;
+}
+.pl-step {
+  display: flex;
+  align-items: center;
+  margin-block: -12px;
+}
+.pl-step button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pl-step button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.pl-step .pl-ayah-n {
+  min-width: 62px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-align: center;
+}
+/* Speed, repeat and sleep (Playback.tsx). */
+.pb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 18px;
+}
+.pb-row.even {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 6px;
+}
+.pb-row.even > button {
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 15px;
+}
+.pb-row > button {
+  flex: 1 1 auto;
+  min-width: 56px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 23px;
+  background: rgba(var(--fg-rgb), 0.07);
+  color: inherit;
+  font: 600 16px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.pb-row > button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.pb-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: -8px 0 14px;
+}
+.pb-range span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.pb-range select {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(var(--fg-rgb), 0.07);
+  color: inherit;
+  font: 600 17px var(--font-ui);
+}
+.pb-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+}
+
 @media (max-height: 780px) {
   .pl.timed .pl-art {
     height: min(200px, 27svh);
@@ -162,7 +321,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pl :is(.pl-art, .pl-art-ar, .pl-ayah, .pl-top, .pl-body, .pl-bar) {
+  .pl :is(.pl-art, .pl-art-ar, .pl-ayah, .pl-ayah [data-w], .pl-top, .pl-body, .pl-bar) {
     transition: none !important;
   }
 }

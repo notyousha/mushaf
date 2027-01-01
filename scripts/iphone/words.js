@@ -1,0 +1,70 @@
+// Runs inside the app in Apple's simulator (iphone-moves.yml, input `words`): the full player over a word-timed surah and over
+// another reading, with each thing it can be asked for. watch.js says if the page stops drawing.
+;(async () => {
+  const say = (...x) => webkit.messageHandlers.mushaf.postMessage(JSON.stringify({ kind: 'say', payload: ['words', ...x].join(' ') }))
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+  const $ = (q) => document.querySelector(q)
+  const until = async (f, ms) => { for (const t = Date.now(); Date.now() - t < ms; await wait(100)) if (f()) return true; return false }
+  const press = (name) => { const b = [...document.querySelectorAll('button')].find((x) => (x.getAttribute('aria-label') ?? x.textContent).trim().startsWith(name)); b?.click(); return !!b }
+  const ayah = () => Number($('.pl-ayah-n')?.textContent.replace(/\D/g, '') ?? 0)
+  const on = () => document.querySelectorAll('.pl-ayah .cur [data-is=on]')
+  const rate = async () => {
+    let [n, go] = [0, true]
+    const f = () => go && (n++, requestAnimationFrame(f))
+    requestAnimationFrame(f)
+    await wait(2000)
+    go = false
+    return Math.round(n / 2)
+  }
+  // The sound itself, to say how it stands when no word comes.
+  const P = HTMLMediaElement.prototype, was = P.play
+  let au
+  P.play = function () { au = this; return was.call(this) }
+  await wait(5000)
+  const skip = [...document.querySelectorAll('.hi button')].find((b) => b.textContent.trim() === 'Skip')
+  if (skip) (skip.click(), await wait(2500))
+  for (const from of ['dosari', 'husary-warsh']) {
+    location.hash = `#/2/reciter/${from}`
+    await until(() => document.querySelectorAll('.sh-surah').length > 66, 15000)
+    await wait(1200)
+    document.querySelectorAll('.sh-surah')[66].click()
+    await wait(700)
+    location.hash = '#/2/player'
+    say((await until(() => on().length === 1, 60000)) ? 'ok' : 'FAIL', from, 'a word is lit')
+    if (!on().length) say(from, 'sound', JSON.stringify(au && { t: au.currentTime, d: au.duration, ready: au.readyState, net: au.networkState, paused: au.paused, seeking: au.seeking, error: au.error?.message, host: au.src.split('/')[2] }), 'words there', !!$('.pl-ayah-text'))
+    const seen = new Set()
+    let most = 0
+    for (let i = 0; i < 50; i++) (on()[0] && seen.add(`${ayah()}:${on()[0].dataset.w}`), (most = Math.max(most, on().length)), await wait(100))
+    say(seen.size > 2 && most === 1 ? 'ok' : 'FAIL', from, 'it goes on with the voice:', [...seen].join(' '))
+    say(from, await rate(), 'frames a second', getComputedStyle($('.pl-ayah-text')).fontFamily.slice(0, 30))
+    const a = ayah()
+    press('Next ayah')
+    await wait(2500)
+    say(ayah() > a ? 'ok' : 'FAIL', from, 'next ayah', a, ayah())
+    $('.pl-ayah .cur [data-w="0"]')?.click()
+    await wait(2000)
+    press('Playback speed')
+    await wait(2200)
+    press('Ayahs')
+    await wait(2200)
+    press('1.25×')
+    await wait(1200)
+    const sw = $('.pb-line input')
+    if (sw) sw.click()
+    await wait(1200)
+    press('Done') || press('Close')
+    await wait(3500)
+    say($('.pl-bar').textContent.includes('1.25×') ? 'ok' : 'FAIL', from, 'speed kept;', $('.pl-bar').textContent, $('.pl-said') ? 'translation shown' : 'no translation')
+    $('.pl-face').click()
+    await wait(5000)
+    $('.pl-face').click()
+    await wait(1500)
+    press('1.25×') || press('Playback speed')
+    await wait(900)
+    press('1×')
+    await wait(500)
+    press('Done') || press('Close')
+    await wait(900)
+  }
+  say('ok END')
+})().catch((e) => webkit.messageHandlers.mushaf.postMessage(JSON.stringify({ kind: 'say', payload: `words FAIL ${e.message} END` })))

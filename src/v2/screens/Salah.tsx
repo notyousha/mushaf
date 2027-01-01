@@ -32,7 +32,7 @@ function Calendar({ selected }: { selected: string }) {
       live = false
     }
   }, [ym])
-  useEffect(() => yearOn.current?.scrollIntoView({ inline: 'center', block: 'nearest' }), [])
+  useEffect(() => void yearOn.current?.scrollIntoView({ inline: 'center', block: 'nearest' }), [])
 
   const y = Number(ym.slice(0, 4))
   const m = Number(ym.slice(5, 7))

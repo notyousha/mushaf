@@ -95,6 +95,84 @@ const run = [
     say(await page.locator('.pl-play').isVisible(), 'and the pull was not a tap')
     await ctx.close()
   },
+  // The word being said is lit and moves on with the voice; a word, an ayah, a range and a speed can each be asked for.
+  async () => {
+    for (const [name, theme, from, n] of [['words-light', 'light', 'dosari', 67], ['warsh-dark', 'dark', 'husary-warsh', 67]]) {
+      const { ctx, page, shot } = await open(name, theme, PHONE, from, n)
+      const lit = () => page.evaluate(() => {
+        const on = [...document.querySelectorAll('.pl-ayah .cur [data-is=on]')]
+        return { on: on.length, w: on[0] && `${document.querySelector('.pl-ayah-n')?.textContent}:${on[0].dataset.w}`, font: on[0] && getComputedStyle(on[0]).fontFamily }
+      })
+      const at = () => page.evaluate(() => Number(document.querySelector('.pl-ayah-n')?.textContent.replace(/\D/g, '')))
+      await page.waitForSelector('.pl-ayah .cur [data-is=on]', { timeout: 60000 }).catch(async () => console.log('NOTE', name, JSON.stringify(await page.evaluate(() => ({ cls: document.querySelector('.pl')?.className, times: document.querySelector('.pl-times')?.textContent, play: document.querySelector('.pl-play')?.ariaLabel, error: document.querySelector('.pl-error')?.textContent, files: performance.getEntriesByType('resource').filter((r) => /timings-|warsh|layout/.test(r.name)).map((r) => `${r.name.split('/').pop()} ${Math.round(r.duration)}ms ${r.responseStatus}`) })))))
+      const seen = new Set()
+      let most = 0
+      for (let i = 0; i < 40; i++) {
+        const l = await lit()
+        most = Math.max(most, l.on)
+        if (l.w) seen.add(l.w)
+        await wait(100)
+      }
+      say(seen.size >= 3 && most === 1, name, 'one word at a time is lit, and it moves on:', [...seen].join(' '))
+      if (from.includes('warsh')) say(/kf-warsh/.test((await lit()).font ?? ''), name, "in its own reading's letters", (await lit()).font)
+      await shot('word')
+      const a = await at()
+      await page.getByRole('button', { name: 'Next ayah' }).click()
+      await wait(900)
+      const b = await at()
+      say(b === a + 1 || b === a + 2, name, 'next ayah:', a, b)
+      await page.getByRole('button', { name: 'Previous ayah' }).click()
+      await wait(700)
+      say((await at()) < b || b === 1, name, 'previous ayah:', await at())
+      // Stopped, so that the word asked for is the word still lit.
+      await page.locator('.pl-play').click()
+      const word = page.locator('.pl-ayah .cur [data-w]').nth(1)
+      await word.click()
+      await wait(700)
+      say((await word.getAttribute('data-is')) === 'on', name, 'a tap on a word goes to it:', JSON.stringify(await lit()))
+      await page.getByRole('button', { name: /^Playback speed/ }).click()
+      await wait(900)
+      await shot('sheet')
+      const sheet = page.getByRole('dialog')
+      await sheet.getByRole('button', { name: '1.5×' }).click()
+      await sheet.getByRole('button', { name: 'Ayahs', exact: true }).click()
+      await wait(400)
+      say((await sheet.locator('select').count()) === 2, name, 'a range of ayahs can be chosen')
+      say(await sheet.evaluate((x) => x.scrollWidth <= x.clientWidth), name, 'the sheet has no sideways scroll')
+      await shot('range')
+      const meaning = sheet.getByRole('switch')
+      if (await meaning.count()) await meaning.click()
+      await page.keyboard.press('Escape')
+      await wait(1500)
+      say((await page.locator('.pl-bar').textContent()).includes('1.5×'), name, 'the speed is kept')
+      if (from === 'dosari') say((await page.locator('.pl-said').textContent()).length > 5, name, 'the translation stands under the ayah')
+      await shot('meaning')
+      const frames = page.evaluate(() => new Promise((done) => { let n = 0; const t = performance.now(); const f = () => (n++, performance.now() - t < 1500 ? requestAnimationFrame(f) : done(n)); requestAnimationFrame(f) }))
+      say((await Promise.race([frames, wait(12000).then(() => 0)])) > 5, name, 'the page still draws')
+      say(await page.evaluate(() => { const [s, b, a] = ['.pl-said', '.pl-body', '.pl-ayah'].map((q) => document.querySelector(q)?.getBoundingClientRect()); return !s || (s.height > 15 && s.bottom <= b.top + 1 && a.bottom <= s.top + 1) }), name, 'the translation has its own room')
+      const face = await page.locator('.pl-art').boundingBox()
+      await page.mouse.click(face.x + face.width / 2, face.y + face.height / 2)
+      await wait(900)
+      await shot('bare')
+      say(await page.evaluate(() => { const e = document.querySelector('.pl-ayah'); return e.scrollHeight <= e.clientHeight + 1 }), name, 'the whole ayah shows with the controls away')
+      // Back again: at every frame the words are clear of whatever can be seen of the controls.
+      const met = page.evaluate(() => new Promise((done) => {
+        const t = performance.now(), hits = []
+        const look = () => {
+          const body = document.querySelector('.pl-body'), top = body.getBoundingClientRect().top, seen = Number(getComputedStyle(body).opacity)
+          const low = Math.max(...[...document.querySelectorAll('.pl-ayah .cur .pl-ayah-text, .pl-said')].map((e) => e.getBoundingClientRect().bottom))
+          if (seen > 0.15 && low > top + 6) hits.push(`${Math.round(performance.now() - t)}ms ${Math.round(low - top)}px at ${seen.toFixed(2)}`)
+          performance.now() - t < 1400 ? requestAnimationFrame(look) : done(hits)
+        }
+        document.querySelector('.pl-face').click()
+        look()
+      }))
+      const hits = await met
+      // One late frame of a busy machine is no overlap anyone sees.
+      say(hits.length < 2, name, 'the words are clear of the controls as they come back', hits.slice(0, 4).join(', '))
+      await ctx.close()
+    }
+  },
   // Madinah: open while it plays, folded when it is stopped.
   async () => {
     for (const theme of ['light', 'dark']) {

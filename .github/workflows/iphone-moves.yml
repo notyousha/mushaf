@@ -28,6 +28,15 @@ on:
       listen:
         description: Only what the switch on Listen waits for
         type: boolean
+      words:
+        description: Only the full player followed by the word, its ayah steps and its sheet, in two readings
+        type: boolean
+      turns:
+        description: Only sixty pages turned on a new phone, with Apple's report if the app quits
+        type: boolean
+      first:
+        description: Only a surah opened in the player, eighteen times over, with the longest time nothing was drawn
+        type: boolean
   push:
     branches: [rebuild, fixes-25dec]
     paths: ['.github/workflows/iphone-moves.yml', 'scripts/iphone/moves.js']
@@ -114,15 +123,66 @@ jobs:
           for i in $(seq 1 260); do grep -q END sim/listen.txt 2>/dev/null && break; sleep 1; done
           grep "SAY listen" sim/listen.txt
           grep -q END sim/listen.txt
-      - name: Film
-        if: ${{ !inputs.bar && !inputs.listen && !inputs.cut }}
+      - name: Turns
+        if: inputs.turns
         run: |
           mkdir -p site sim && cp -R dist site/mushaf-preview
           (cd site && python3 -m http.server 4173 >/dev/null 2>&1 &)
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
           bash scripts/iphone/boot.sh "$U"
           xcrun simctl install "$U" "$APP"
-          export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/?s=1#/2" SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/watch.js scripts/iphone/${{ inputs.plain && 'plain' || inputs.look && 'look' || inputs.keep && 'keep' || inputs.often && 'often' || inputs.still && 'still' || 'moves' }}.js)}"
+          export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/?s=1#/2" SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/turns.js)}"
+          bad=0
+          for k in 1 2; do
+            xcrun simctl launch --stdout="$PWD/sim/turns-$k.txt" --stderr="$PWD/sim/turns-$k-err.txt" "$U" com.almauiza.quran
+            sleep 2
+            # The debugger says what stopped it; Apple's own report does not always come in time.
+            P=$(pgrep -x AlMauiza | head -1)
+            (perl -e 'alarm 170; exec @ARGV' lldb -p "$P" --batch -o 'process handle SIGSTOP SIGCONT SIGUSR1 -s false -n true -p true' -o continue -o 'thread info' -o 'bt' -o 'register read x0 x1 x2 x16' -o 'process kill' > sim/lldb-$k.txt 2>&1 &)
+            sleep 2
+            for i in $(seq 1 60); do
+              P=$(pgrep -x AlMauiza | head -1); [ -z "$P" ] && { echo "SAY quit after about $((i * 2)) s"; bad=1; break; }
+              [ $((i % 5)) = 0 ] && ps -Ao pid,rss,pcpu,comm | grep -E "AlMauiza|WebKit.WebContent|WebKit.GPU" | grep -v grep | sed "s/^/$i /" >> sim/memory-$k.txt
+              grep -q END sim/turns-$k.txt && break; sleep 2
+            done
+            tail -3 sim/turns-$k.txt; tail -3 sim/memory-$k.txt || true
+            xcrun simctl terminate "$U" com.almauiza.quran || true
+          done
+          sleep 20
+          for k in 1 2; do grep -vE "^ *\(lldb\) *$" sim/lldb-$k.txt | tail -60 | cut -c1-300 || true; done
+          xcrun simctl spawn "$U" log show --last 8m --style compact --predicate 'process IN {"runningboardd","SpringBoard","launchd_sim"} AND eventMessage CONTAINS[c] "almauiza"' 2>/dev/null | grep -iE "exit|terminat|kill|crash|death|invalidat" | tail -60 > sim/system.txt || true
+          tail -12 sim/system.txt | cut -c1-400
+          ls -t ~/Library/Logs/DiagnosticReports | head -20 || true
+          cp ~/Library/Logs/DiagnosticReports/*.ips sim/ 2>/dev/null || true
+          xcrun simctl spawn "$U" log show --last 6m --style compact --predicate 'process == "AlMauiza" AND (messageType == error OR messageType == fault)' 2>/dev/null | tail -150 > sim/log.txt || true
+          exit $bad
+      - name: First
+        if: inputs.first
+        run: |
+          mkdir -p site sim && cp -R dist site/mushaf-preview
+          (cd site && python3 -m http.server 4173 >/dev/null 2>&1 &)
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
+          export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/?s=1#/2"
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" "$APP"; xcrun simctl launch "$U" com.almauiza.quran; sleep 30; xcrun simctl terminate "$U" com.almauiza.quran
+          export SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/first.js)}"
+          for k in $(seq 1 18); do
+            # The services that come up with the first sound begin again each time, as after a start of the phone.
+            pkill -f MediaRemoteUI || true
+            xcrun simctl launch --stdout="$PWD/sim/first-$k.txt" "$U" com.almauiza.quran
+            for i in $(seq 1 90); do grep -q END sim/first-$k.txt 2>/dev/null && break; sleep 1; done
+            grep "SAY first" sim/first-$k.txt || echo "SAY first nothing was said"
+            xcrun simctl terminate "$U" com.almauiza.quran || true
+          done
+      - name: Film
+        if: ${{ !inputs.bar && !inputs.listen && !inputs.cut && !inputs.turns && !inputs.first }}
+        run: |
+          mkdir -p site sim && cp -R dist site/mushaf-preview
+          (cd site && python3 -m http.server 4173 >/dev/null 2>&1 &)
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" "$APP"
+          export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/?s=1#/2" SIMCTL_CHILD_START_JS="{$(cat scripts/iphone/watch.js scripts/iphone/${{ inputs.plain && 'plain' || inputs.look && 'look' || inputs.keep && 'keep' || inputs.often && 'often' || inputs.words && 'words' || inputs.still && 'still' || 'moves' }}.js)}"
           if ${{ inputs.plain == true }}; then
             echo '<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><body>' > site/mushaf-preview/plain.html
             export SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf-preview/plain.html"

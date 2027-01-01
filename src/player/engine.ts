@@ -181,6 +181,21 @@ export class PlayerEngine {
       else this.onError?.(this.describeError())
       this.following = false
     })
+    // A surah that says it plays, has the sound, and has not moved since it came: set going from where it stands, three
+    // times at most. Never one that has sounded already: a phone call holds that one still (`silentlyHeld`).
+    let [begun, pushed, stood, was, of] = [false, 0, 0, -1, -1]
+    setInterval(() => {
+      const e = this.el
+      // Counted for the surah asked for: a seek may fetch the sound anew (exact.ts).
+      if (of !== this.loadToken) [begun, pushed, stood, was, of] = [false, 0, 0, -1, this.loadToken]
+      if (begun || e.paused || e.ended || e.seeking || e.readyState < 3) return void ([stood, was] = [0, -1])
+      if (was >= 0 && e.currentTime > was) return void (begun = true)
+      was = e.currentTime
+      if (++stood < 4 || pushed >= 3) return
+      stood = 0
+      pushed++
+      e.currentTime = was
+    }, 1500)
     // The sound ran dry and nothing is coming: say so, and ask again as soon as the network is back. No error comes for this.
     let dry: ReturnType<typeof setTimeout> | undefined
     this.el.addEventListener('waiting', () => {

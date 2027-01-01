@@ -75,8 +75,10 @@ const CASES = {
     const label = () => page.locator('.pl-play').getAttribute('aria-label')
     is((await label()) === 'Pause', 'plays')
     // Past the opening surah, which is short enough to have come whole: Al-Baqarah.
-    await page.locator('[aria-label^="Next"]').first().click()
+    await page.locator('.pl-surah[aria-label^="Next"]').first().click()
     await wait(6000)
+    await page.getByRole('button', { name: 'Next ayah' }).click({ timeout: 4000 }).catch(() => {})
+    await wait(1500)
     await ctx.setOffline(true)
     // Past what was fetched already.
     await page.evaluate(() => { const b = document.querySelector('input[type=range]'); if (b) { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(b, String(Number(b.max) * 0.7)); b.dispatchEvent(new Event('input', { bubbles: true })); b.dispatchEvent(new Event('change', { bubbles: true })) } })
