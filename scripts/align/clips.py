@@ -16,6 +16,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import urllib.request
 from difflib import SequenceMatcher
 
@@ -101,6 +102,7 @@ def main():
     asr = pipeline('automatic-speech-recognition', model='tarteel-ai/whisper-base-ar-quran')
     os.makedirs('clips', exist_ok=True)
     for s in parts[k][1]:
+        began = time.time()
         try:
             rows = t['surahs'][str(s)]
             flat = [(at, letters(w)) for a, ats in rows for at, w in zip(ats, words[s][a], strict=True)]
@@ -114,15 +116,16 @@ def main():
             ends = [at[j] if j < len(at) else min(at[j - 1] + 6000, len(x) / 16) for _, j in spans]
             pick = [x[int((at[i] + late * 1000) * 16):int((min(e, at[j - 1] + 8000) + late * 1000) * 16)].numpy() for (i, j), e in zip(spans, ends)]
             pick = [p if len(p) > 1600 else None for p in pick]
-            heard = iter(asr([{'raw': p[:30 * 16000], 'sampling_rate': 16000} for p in pick if p is not None], batch_size=8))
+            heard = iter(asr([{'raw': p[:30 * 16000], 'sampling_rate': 16000} for p in pick if p is not None], batch_size=8, generate_kwargs={'max_new_tokens': 96}))
             clips = []
             for (i, j), p in zip(spans, pick):
                 own, best, move = judge(letters(next(heard)['text']) if p is not None else '', [w for _, w in flat], i, j)
                 clips.append([i, j, own, best, move])
             bad = ''.join('.' if right(c) else 'x' for c in clips)
             json.dump({'id': rid, 'surah': s, 'late': late, 'clips': clips}, open(f'clips/{rid}-{s}.json', 'w'))
+            secs = time.time() - began
             fit = sorted(c[2] for c in clips)[len(clips) // 2]
-            print(f"CLIPS {rid} {s} late {late} {'PASS' if passes(clips) else 'no'} {bad.count('.')}/{len(bad)} middle fit {fit} {bad[:120]}", flush=True)
+            print(f"CLIPS {rid} {s} late {late} {'PASS' if passes(clips) else 'no'} {bad.count('.')}/{len(bad)} middle fit {fit} in {secs:.0f} s {bad[:120]}", flush=True)
         except Exception as e:  # One bad file must not hide the others' results.
             print(f'CLIPS {rid} {s} late {late} FAILED {type(e).__name__}: {e}', flush=True)
 
