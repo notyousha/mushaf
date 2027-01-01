@@ -2,7 +2,7 @@
 
 ## 1 Jan 2027, evening: your turn, and a recording timed over a part (branch `words-player`; NOT released)
 
-The branch holds the released look (5aef1f2e) and the phone faults of `speed` (c173df42, next section) too.
+The branch holds all that is released (c173df42).
 
 - **Repeating goes on outside the player** (`src/v2/again.ts`): it ended as soon as the player was left, so nobody could repeat ayahs over the Mushaf. A tick that comes late (screen off, a busy phone) is told from a reader who goes elsewhere.
 - **"Your turn after each"** in the player's sheet, under Repeat: after the reciter the same ayahs run once more in silence, the words still lit. The old app had it; the rebuild had dropped it. The player and the Mushaf's bar say whose turn it is. Checks: `tests/v2-again.test.ts`, `scripts/player.mjs`, `iphone-moves.yml -f words=true`.
@@ -24,7 +24,8 @@ The owner: "continue, find things that need work". Only timings, their loader an
 - **Our own words where the published ones part from the sound:** Baleelah 58 surahs, Al-Qarafi 39, Al-Qasim 16, and 1 to 4 each of fourteen more. A file of ours for such a voice holds only those surahs; named in `HEARD`, it is followed first.
 - Makkah 1420: 94 surahs by the word. Every Taraweeh year has now been heard.
 - **A second listener (`clips.py`, `clips.yml`):** cuts a surah at its word times into clips and has each written down by a Whisper model that is not the aligner. Times half a second late: 0 of 50 surahs pass; known good ones: 25 of 28. It can clear surahs that the check by loudness cannot judge (short ayahs, no breath between them).
-## 1 Jan 2027, later: the owner's phone faults (branch `speed`, NOT released; needs a new yes)
+
+## 1 Jan 2027, later: the owner's phone faults (released 1 January 2027, `master` = `rebuild` = c173df42; rollback point 5aef1f2e)
 
 - Listening: a recogniser that fails is replaced with the microphone kept open; the cause is noted on the phone. Why it stopped on the owner's phone is not proven.
 - Large ayahs: the voice turns the page in place, with no whole-screen slide (the page cut in half).
