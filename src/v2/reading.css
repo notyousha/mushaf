@@ -473,15 +473,14 @@
 .qf-indopak .qf-line {
   line-height: 1.6;
 }
-/* Apple's text engine makes the space before a sign more than two spaces wide, which opened gaps inside the word and put the
-   sign over the next one. The space stays, as signs standing on each other need it, but takes no room. */
+/* The font gives the space before a sign no width, and Apple's text engine gives it one all the same: gaps opened inside the
+   word and the sign stood over the next. Here it takes no room, and the sign is put back by that space's width. */
 @supports (font: -apple-system-body) {
   .ip-stop {
     display: inline-block;
     width: 0;
-    white-space: pre;
     position: relative;
-    left: 0.38em;
+    left: 0.295em;
   }
 }
 .qf.qf-indopak16 {

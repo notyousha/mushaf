@@ -44,14 +44,15 @@ export const MARK_INK: Record<'light' | 'dark', Record<Exclude<Mark, 'next'>, st
 
 /** The signs of an IndoPak word, with the space the text puts before them. */
 const SIGNS = / [\u0610-\u061A\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u065A].*$/u
-/** An IndoPak word, its signs in a box of their own (reading.css): the same letters in the same order. */
+/** An IndoPak word, its signs in a box of their own (reading.css): the same letters in the same
+ * order. Their space is drawn as one that does not break: on a plain one Apple's text engine scatters signs that stand on each other. */
 export function Indo({ g }: { g: string }) {
   const at = g.search(SIGNS)
   if (at < 1) return <>{g}</>
   return (
     <>
       {g.slice(0, at)}
-      <span className="ip-stop">{g.slice(at)}</span>
+      <span className="ip-stop">{'\u00a0' + g.slice(at + 1)}</span>
     </>
   )
 }
