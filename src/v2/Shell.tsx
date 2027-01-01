@@ -738,6 +738,7 @@ function ShellInner() {
     near: now ? nearOf(now.reciter, now.view.surah, asked[0]) : { prev: null, next: null },
     asked,
     setAsked,
+    airplay: 'webkitShowPlaybackTargetPicker' in HTMLMediaElement.prototype ? () => (getEngine().el as unknown as { webkitShowPlaybackTargetPicker: () => void }).webkitShowPlaybackTargetPicker() : undefined,
   }), [asked, setAsked, now, playing, error, rate, loop, sleep, play, clock])
 
   // Home in the middle (redesign brief, Round 1). Hifz is a mode of Recite, reached from its header.

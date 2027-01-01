@@ -63,11 +63,14 @@ final class Phone: XCTestCase {
         sleep(3)
         keep("widget-3-on-the-home-screen")
         // The app's own icon has the same name, on another page: the widget is the large one.
-        let named = home.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "Mau")).allElementsBoundByIndex
+        // One look at the whole screen: asked for one by one, an element had gone by the time it was read.
+        func all(_ x: XCUIElementSnapshot) -> [XCUIElementSnapshot] { [x] + x.children.flatMap(all) }
+        let named = ((try? home.snapshot()).map(all) ?? []).filter { $0.label.localizedCaseInsensitiveContains("Mau") }
         say("placed: " + named.map { "\($0.elementType.rawValue) \($0.label) \($0.frame)" }.joined(separator: " | "))
         let screen = home.windows.firstMatch.frame
         guard let placed = named.first(where: { $0.frame.width > 150 && $0.frame.height > 100 && $0.frame.height < 500 && screen.intersects($0.frame) }) else { return XCTFail("it stands on the Home Screen") }
-        placed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap()
+        let at = placed.frame
+        home.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: at.midX, dy: at.minY + at.height * 0.4)).tap()
         let app = XCUIApplication()
         XCTAssert(app.wait(for: .runningForeground, timeout: 20), "a tap opens the app")
         sleep(12)
