@@ -253,6 +253,8 @@ private struct Tabs: UIViewControllerRepresentable {
             } else {
                 model.islands.dropBar()
                 guard let from = model.islands.footAt else {
+                    // The reader came from a page without tabs (Exam), or motion is reduced: its bar still has to go.
+                    if model.islands.footStands { model.islands.giveWay() }
                     tabs.setTabBarHidden(false, animated: true)
                     if words != nil { stand(in: tabs, rising: true) }
                     return
