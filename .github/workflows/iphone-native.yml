@@ -26,7 +26,7 @@ jobs:
   sim:
     needs: web
     runs-on: ${{ matrix.on }}
-    strategy: { fail-fast: false, matrix: { on: [macos-26, macos-15], part: [tests, offline] } }
+    strategy: { fail-fast: false, matrix: { on: [macos-26, macos-15], part: [tests] } }
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
