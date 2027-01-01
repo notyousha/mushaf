@@ -17,6 +17,7 @@ Every third-party asset the rebuilt app ships, or might ship, and its terms. Sta
 | quran.com API terms for the layout and `text_uthmani` | Not recorded (`NOTICES.md:37`) | Record before Phase 3 |
 | Amiri fonts | `OFL.txt` lacks copyright lines | Add in Phase 1 |
 | `NOTICES.md` lists six translations; five ship | Stale | Fix in Phase 1 |
+| React Doctor 0.9.23 and Chrome DevTools for agents 1.17.0 (looking for slow code, 31 Dec 2026) | React Doctor: MIT with two added limits (not for training AI, not to be sold); Chrome DevTools: BSD-3-Clause. Run once in CI with their data collection off, never bundled into the app | None |
 | axe-core 4.10 (accessibility checks in `scripts/testers.mjs`) | MPL-2.0, Deque. Installed only in CI (`npm i --no-save`), never bundled into the app | None; MPL-2.0 allows use as an unmodified tool |
 
 ## Candidates for the rebuild
