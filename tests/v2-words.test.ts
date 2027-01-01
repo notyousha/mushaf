@@ -88,7 +88,7 @@ it('says why nothing was loaded in Arabic, by itself and after what was loaded e
 })
 
 it('gives the meaning of each word in Urdu with the Urdu menus, and in English again after', async () => {
-  const { chooseLang } = await import('../src/v2/readerPrefs')
+  const { chooseLang } = await import('../src/v2/chooseLang')
   const gloss = () => JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => /reader/.test(k))!)!).glossLang
   chooseLang('ur')
   expect(gloss()).toBe('ur')
