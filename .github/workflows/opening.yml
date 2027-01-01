@@ -1,6 +1,6 @@
 name: Opening letters
 
-# The opening letters timed by their names (scripts/align/opening.py). Nothing is committed. Jobs are named here.
+# The opening letters (1 Jan 2027) timed by their names (scripts/align/opening.py). Nothing is committed. Jobs are named here.
 on:
   push:
     branches: [words-player]

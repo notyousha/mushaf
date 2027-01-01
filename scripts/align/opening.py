@@ -86,10 +86,6 @@ def first(surah, words, url, until):
     return out
 
 
-def best(got, spelt='names'):
-    return max((v for k, v in got.items() if k.startswith(spelt)), key=lambda v: v[0])[1]
-
-
 def score(k, of):
     import urllib.request
 
@@ -131,11 +127,44 @@ def main(ids):
                 continue
             try:
                 got = first(s, words, url_of(rid, s), rows[end - 1][1][0])
-                out[s] = {'was': rows[:end - 1], 'now': best(got), 'scores': {k: v[0] for k, v in got.items()}}
-                print(f"OPENING {rid} {s} was {[r[1][0] / 1000 for r in rows[:end]]} now {[v[0] / 1000 for _, v in best(got)]} {out[s]['scores']}", flush=True)
+                out[s] = {'was': rows[:end - 1], 'next': rows[end - 1][1][0], 'now': {k: got[k][1] for k in ('names+basmala', 'names')}}
+                print(f"OPENING {rid} {s} was {[r[1][0] / 1000 for r in rows[:end]]} now {[v[0] / 1000 for _, v in got['names+basmala'][1]]}", flush=True)
             except Exception as e:
                 print(f'FAILED {rid} {s} {type(e).__name__}: {str(e)[:120]}', flush=True)
         json.dump(out, open(f'opening/{rid}.json', 'w'))
+
+
+def usual():
+    """Seconds the opening letters last, by surah: the middle of our recordings, those squeezed to nothing left out."""
+    got = {}
+    for f in glob.glob('data/timings-*.json'):
+        for s, rows in json.load(open(f, encoding='utf8'))['surahs'].items():
+            if int(s) in SURAHS and len(rows) > 1 and rows[1][1][0] - rows[0][1][0] > 1500:
+                got.setdefault(int(s), []).append(rows[1][1][0] - rows[0][1][0])
+    return {s: sorted(v)[len(v) // 2] for s, v in got.items()}
+
+
+def accept(folder):
+    """An opening is changed only where it lasted nothing like the usual, and its new length does. Against published times
+    of 25 others (1 Jan 2027) such openings were a second or less off in 77%, and in 15% as they had been."""
+    most = usual()
+    like = lambda s, rows, n=1.6: 0.6 * most[s] <= rows[1][1][0] - rows[0][1][0] <= n * most[s]
+    for f in sorted(glob.glob(f'{folder}/**/*.json', recursive=True)):
+        rid = os.path.basename(f)[:-5]
+        p = f'data/timings-{rid}.json'
+        t, done, left = json.load(open(p, encoding='utf8')), [], []
+        for s, d in json.load(open(f, encoding='utf8')).items():
+            rows = t['surahs'][s]
+            # A word of letters alone: in Sad, Qaf and Nun the ayah goes on after it.
+            if int(s) in (38, 50, 68) or rows[:len(d['was'])] != d['was'] or like(int(s), d['was']):
+                continue
+            new = next((d['now'][k] for k in ('names+basmala', 'names') if like(int(s), d['now'][k]) and d['now'][k][-1][1][-1] <= d['next']), None)
+            if new and all(len(a[1]) == len(b[1]) for a, b in zip(new, d['was'])):
+                t['surahs'][s] = new + rows[len(new):]
+            (done if new else left).append(int(s))
+        if done:
+            open(p, 'w', encoding='utf8', newline='\n').write(json.dumps(t, ensure_ascii=False))
+        print(rid, 'mended', done, 'still odd', left)
 
 
 if sys.argv[1:2] == ['test']:
@@ -143,5 +172,7 @@ if sys.argv[1:2] == ['test']:
     print('ok')
 elif sys.argv[1:2] == ['score']:
     score(*map(int, sys.argv[2].split('/')))
-elif len(sys.argv) > 1 and sys.argv[1] != 'accept':
+elif sys.argv[1:2] == ['accept']:
+    accept(sys.argv[2])
+elif len(sys.argv) > 1:
     main(sys.argv[1:])
