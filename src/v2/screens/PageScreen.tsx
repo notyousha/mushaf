@@ -932,7 +932,9 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     if (lastPhase.current === 'listening' && voice.phase === 'ready') {
       // Stopped from a mistake's card, to hear it: the summary waits until the card is closed.
       if (why && totalWords > 0) owed.current = true
-      else totalWords > 0 ? setSummary(true) : leave()
+      else if (totalWords > 0) setSummary(true)
+      // Closed by the phone, not by the reader: the page stays, and says why.
+      else if (!voice.error) leave()
     }
     lastPhase.current = voice.phase
     if (voice.phase === 'listening') owed.current = false

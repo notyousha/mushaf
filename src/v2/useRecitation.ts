@@ -79,6 +79,8 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
   const alive = useRef(false)
   /** Counts the starts: a check belongs to its own. */
   const starts = useRef(0)
+  /** Opens the microphone once more, where the phone takes it back in the first moments: going from playing to listening, an iPhone may. */
+  const again = useRef<((e: ReciteEvent) => void) | null>(null)
   const onEvent = useCallback((e: ReciteEvent) => {
     rawRef.current?.(e)
     if (e.type === 'progress') {
@@ -148,6 +150,9 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       smooth.current = x > smooth.current ? smooth.current + (x - smooth.current) * 0.6 : smooth.current + (x - smooth.current) * 0.25
       levelEl.current?.style.setProperty('--lvl', smooth.current.toFixed(3))
     } else if (e.type === 'error') {
+      const retry = e.stage === 'microphone' ? again.current : null
+      again.current = null
+      if (retry) return retry(e)
       noteFact('listening stopped', `${e.stage}: ${e.message}`)
       setError(
         e.stage === 'load'
@@ -212,6 +217,7 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       const soon = phase === 'ready' || !!localStorage.getItem(READY_KEY)
       pressSound(phase === 'listening' ? 'stop' : soon ? 'start' : 'tap')
       if (phase === 'listening') {
+        again.current = null
         rec.current?.stop()
         levelEl.current?.style.setProperty('--lvl', '0')
         setPhase('ready')
@@ -230,7 +236,21 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       // Or it would hear the reciter and credit the reader with it.
       quiet.now()
       try {
-        if ((await mine.start(passage)) && rec.current === mine) {
+        const open = () =>
+          mine.start(passage).catch(async (err: unknown) => {
+            if (err instanceof DOMException && ['NotAllowedError', 'NotFoundError'].includes(err.name)) throw err
+            // The phone had not yet let go of the sound that was playing.
+            await new Promise((r) => setTimeout(r, 400))
+            return rec.current === mine && mine.start(passage)
+          })
+        if ((await open()) && rec.current === mine) {
+          const since = performance.now()
+          again.current = (e) => {
+            if (performance.now() - since > 8000) return onEventRef.current(e)
+            noteFact('microphone opened again', e.type === 'error' ? e.message : '')
+            mine.stop()
+            mine.start(passage).catch(() => rec.current === mine && onEventRef.current(e))
+          }
           setPhase('listening')
           mic.on = true
           mic.stop = () => {
