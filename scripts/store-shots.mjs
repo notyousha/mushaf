@@ -146,6 +146,7 @@ for (const lang of only ? [only] : ['en', 'ar']) {
   for (const [i, [name, scheme, en, arabic, steps]] of SHOTS.entries()) {
     const ctx = await browser.newContext({ storageState: settled, ...(raw ? { viewport: { width: SIZE[0], height: SIZE[1] }, deviceScaleFactor: SIZE[2] } : { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.5 }), colorScheme: scheme, isMobile: kind !== 'desk', hasTouch: kind !== 'desk', permissions: ['microphone'], serviceWorkers: 'block' })
     const page = await ctx.newPage()
+    page.on('pageerror', (e) => console.log('FAIL ', lang, name, 'in the page:', String(e.stack ?? e).slice(0, 400)))
     try {
       // Room for the clock and the bar at the foot, as on the phone.
       if (kind === 'raw' || film) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, topMax: 62, bottom: 34, bottomMax: 34 } }).catch((e) => console.log('no insets', String(e).slice(0, 90)))
