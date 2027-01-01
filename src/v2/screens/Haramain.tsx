@@ -40,7 +40,6 @@ export function useCity(initial?: City): [City, (c: City) => void] {
 function Frame({ city, children, label }: { city: City; children: ReactNode; label: string }) {
   return (
     <div className="hr" data-city={city} style={{ '--dir': city === 'mk' ? 1 : -1 } as CSSProperties}>
-      <div className="hr-glow" aria-hidden="true" />
       <div className="hr-in sh-pad">
         <nav className="hr-nav" aria-label={label}>
           <Back to="#/2" />

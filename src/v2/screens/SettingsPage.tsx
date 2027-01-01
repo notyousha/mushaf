@@ -82,7 +82,7 @@ function Sample({ paperId }: { paperId: string }) {
   }, [])
   return (
     <div className="st-sample sq" data-paper={paperId} aria-hidden="true" style={{ background: paper.bg, ['--paper' as string]: paper.bg, ['--paper-ink' as string]: inkOn(paper, ink) }}>
-      <Verses ayahs={ayahs} size={verseSize} current="112:1:4" />
+      <Verses ayahs={ayahs} size={verseSize} current="112:1:1" />
     </div>
   )
 }

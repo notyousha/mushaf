@@ -64,14 +64,6 @@
   --wash: #111a33;
   --on-tint: #0c1630;
 }
-.hr-glow {
-  position: absolute;
-  inset: 0 0 auto;
-  height: min(900px, 120vh);
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(44% 46% at calc(50% + 20% * var(--dir)) 40%, color-mix(in oklab, var(--tint) 16%, transparent), transparent 74%);
-}
 .hr-in {
   max-width: 1120px;
   margin: 0 auto;
@@ -120,12 +112,6 @@ html[data-v2-theme='light'] .hr {
   --glow: #d9a43a;
   --wash: #efe2bf;
   --on-tint: #fff;
-}
-/* By day the sky behind the scene dawns: a pale gold (or green) light low on the city's side. */
-html[data-v2-theme='light'] .hr-glow {
-  background:
-    radial-gradient(44% 46% at calc(50% + 20% * var(--dir)) 44%, color-mix(in oklab, var(--glow) 30%, transparent), transparent 74%),
-    linear-gradient(transparent, transparent);
 }
 html[data-v2-theme='light'] .hr[data-city='md'] {
   /* Madinah by day was too pale to read: deeper green, darker secondary text, a greener paper. */
@@ -543,21 +529,6 @@ a:hover > .hr-arch img {
 }
 
 /* ——— Profile ——— */
-/* The same light over the head of every page of a city or the studio. The mark's page keeps its plain ground. */
-.hr[data-city]:not([data-mark], .rg-lib)::before {
-  content: '';
-  position: absolute;
-  /* From one side of the screen to the other, and out of nothing at the top: as wide as the words, it stood there as a box. */
-  top: 0;
-  left: 50%;
-  z-index: -2;
-  width: calc((100vw + var(--rail, 0px)) / var(--zoom, 1));
-  height: min(620px, 80vh);
-  translate: -50% 0;
-  mask-image: linear-gradient(transparent, #000 120px);
-  pointer-events: none;
-  background: linear-gradient(color-mix(in oklab, var(--glow) 34%, transparent), color-mix(in oklab, var(--glow) 12%, transparent) 45%, transparent);
-}
 .hr-profile {
   display: flex;
   align-items: flex-end;
@@ -856,9 +827,6 @@ html:has(.v2 .hr) {
 html[data-v2-theme='light']:has(.v2 .hr) {
   background: #f2f2f3;
 }
-html[data-v2-theme='light']:has(.v2 .hr[data-city='md']) {
-  background: #eef0e4;
-}
 body:has(.v2 .hr) {
   overflow-x: clip;
 }
@@ -866,13 +834,6 @@ body:has(.v2 .hr) {
   background: transparent;
   overflow-x: visible;
   overflow-y: clip;
-}
-/* Home's sky reaches up behind the header. */
-.hr-glow {
-  left: 50%;
-  right: auto;
-  width: calc(100vw / var(--zoom, 1));
-  translate: -50% 0;
 }
 
 /* The studio's scene: its name, and which of the three it is. */
@@ -1072,7 +1033,4 @@ body:has(.v2 .hr) {
 @media (pointer: coarse) and (min-aspect-ratio: 13/20) and (max-height: 720px) {
   /* Beside the switch the gold name lay over the mark (an open iPhone Duo): it takes the line below. */
   /* The page's middle is half the bar's column further in: that much wider, the light reaches both edges of the screen. */
-  .v2 :is(.hs-sky, .hr-glow) {
-    width: calc(100vw + var(--rail, 0px));
-  }
 }

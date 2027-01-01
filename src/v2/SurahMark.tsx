@@ -44,7 +44,8 @@ function next() {
     job()
     if (performance.now() - from > (seen.length ? SEEN : SLICE)) break
   }
-  if (queue.size) going = requestAnimationFrame(next)
+  // What is in sight does not wait for the next picture of the page: on a slow phone that is a long while.
+  if (queue.size) going = seen.length ? window.setTimeout(next) : requestAnimationFrame(next)
 }
 
 /**

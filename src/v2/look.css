@@ -229,10 +229,6 @@ html[data-v2-theme='light'] .v2 .rd-switch[data-on] {
   background: #b0832b;
 }
 
-/* A page under the two mosques has the light of every page; their own glow is the front's. */
-.v2 .hr:not(:has(.hr-scene)) .hr-glow {
-  display: none;
-}
 .v2 .hr-hero-small .hr-toggle .lens-on {
   background: #fff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
@@ -301,7 +297,7 @@ html[data-v2-theme='dark'] .v2 .hr-hero-small .hr-toggle .lens-on {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 26px -12px rgba(0, 0, 0, 0.45);
 }
 /* In Arabic the name already stands there, large. */
-html[lang='ar'] .sb-ar + b {
+main[lang='ar'] .sb-ar + b {
   display: none;
 }
 /* A window out of sight needs no layer of its own. */
