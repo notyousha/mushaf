@@ -17,6 +17,14 @@
 - **Reciters:** sort by name, Makkah first, Madinah first, played lately, most surahs (`inOrder`, new key `v2-reciter-order`).
 - Checks: `scripts/tester.mjs` in the Tester list workflow, each part on its own Mac; Check branch now runs types, build and four parts of the tests side by side.
 
+**Every screen looked at, and put right** (pictures from `gallery.yml`, light, dark and Arabic):
+- The page's settings card is half a screen high, so the page above it is the preview. Ready-made looks, and the reader's own (`looks.ts`, key `v2-looks`).
+- Settings is a first page with five sections behind it: `#/2/settings/look`, `reading`, `practice`, `sound`, `offline`. Every choice kept (`tests/v2-settings.test.tsx`).
+- My mistakes had lost all its styles when Me was redrawn; they are back from git, and an empty list leads to Recite.
+- A reciter's page has Play by the name, and a biography closed to two lines. A surah's page shows each reciter's face.
+- Words in capitals over the headings are gone; filters are one sliding line; buttons are 44 px high; the flowers on the screen are drawn first.
+- Arabic: weekday letters, and surah names on Home before the catalogue has come.
+
 ## 31 Dec 2026: Listen opens on the flowers (released 31 Dec 2026, `master` b4476ef9)
 
 The owner looked for the sample's flower Listen page in the release; it had not been built. Now `src/v2/screens/Flowers.tsx`, under Studio: the surah left half heard, those heard lately, and all 114 in the voice playing or played last. A flower is gold as far as that surah has been heard in that voice (`v2-history`), an outline beyond; nothing is shown that was not heard. Surahs / Reciters is a switch; Reciters is the old page whole, with its filters. A tap on a flower plays it and opens the player.
