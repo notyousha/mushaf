@@ -7,4 +7,4 @@ class H(http.server.SimpleHTTPRequestHandler):
         open('sim/log.txt', 'a').write(f'{time.time():.1f} {text}\n')
         self.send_response(204); self.end_headers()
     def log_message(self, *a): pass
-http.server.ThreadingHTTPServer(('', 4173), H).serve_forever()
+http.server.ThreadingHTTPServer(('', int(__import__('os').environ.get('PORT', 4173))), H).serve_forever()

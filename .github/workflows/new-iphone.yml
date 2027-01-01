@@ -1,0 +1,88 @@
+name: New store screens, Apple
+
+# The same screens from the iPhone app itself in Apple's simulators: iPhone, iPad and iPhone Duo. Nothing is uploaded to a store.
+on:
+  push:
+    branches: [store-new]
+    paths: ['scripts/iphone/store.*', '.github/workflows/new-iphone.yml']
+  workflow_dispatch:
+    inputs:
+      on: { description: 'Devices, as a JSON list', default: '["iphone", "ipad", "duo"]' }
+      screens: { description: 'Screens, with spaces; the usual ones if empty', default: '' }
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npx vite build && tar cf dist.tar dist
+        env: { BASE_PATH: /mushaf-preview/, VITE_STORAGE_NS: mushaf-preview }
+      - run: |
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          url=$(jq -r '.reciters[] | select(.id == "sudais") | .surahs[] | select(.surah == 88) | .url' data/catalog.json)
+          ffmpeg -loglevel error -y -user_agent Mozilla/5.0 -ss 45 -i "$url" -t 20 -ac 1 -b:a 96k who.mp3
+      - uses: actions/upload-artifact@v4
+        with: { name: apple-web, path: "dist.tar\nwho.mp3", retention-days: 7 }
+  app:
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, xcode-27] } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        working-directory: ios
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_2[67]*.app | sort -V | tail -1)"; xcodebuild -version
+          brew install xcodegen >/dev/null
+          xcodegen generate
+          # Only this copy may read from the machine it runs on.
+          plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' Generated/Info.plist
+          set -o pipefail
+          xcodebuild build -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGN_IDENTITY=- | grep -E "error:|BUILD"
+      - run: tar cf products.tar -C ios/build/Build Products
+      - uses: actions/upload-artifact@v4
+        with: { name: 'apple-app-${{ matrix.mac }}', path: products.tar, retention-days: 7 }
+  shots:
+    needs: [web, app]
+    if: ${{ !cancelled() && needs.web.result == 'success' }}
+    runs-on: ${{ matrix.on == 'duo' && 'xcode-27' || 'macos-26' }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        on: ${{ fromJSON(inputs.on || '["iphone", "ipad", "duo"]') }}
+        lang: [en, ar]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apple-web }
+      - uses: actions/download-artifact@v4
+        with: { name: "apple-app-${{ matrix.on == 'duo' && 'xcode-27' || 'macos-26' }}" }
+      - name: Pictures
+        env:
+          ON: ${{ matrix.on }}
+          PORT: 5177
+          SCREENS: ${{ inputs.screens || 'home khutbah khutbah-said dua dua-said who translation player fath page-dark page archive khutbahs words madinah' }}
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_2[67]*.app | sort -V | tail -1)"
+          tar xf dist.tar && tar xf products.tar && mkdir -p site sim && mv dist site/mushaf-preview && cp who.mp3 site/ && touch sim/log.txt
+          python3 scripts/iphone/serve.py &
+          xcrun simctl list devices available | grep -E "iOS|Pro Max|13-inch|Duo"
+          U=$(xcrun simctl list devices available -j | python3 -c "
+          import json,os,sys
+          want={'iphone':lambda n:n.startswith('iPhone') and n.endswith('Pro Max'),'ipad':lambda n:n.startswith('iPad Pro 13'),'duo':lambda n:n=='iPhone Duo'}[os.environ['ON']]
+          d=json.load(sys.stdin)['devices']
+          print([x['udid'] for k in sorted(d) for x in d[k] if want(x['name'])][-1])")
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" Products/Debug-iphonesimulator/AlMauiza.app
+          if [ "$ON" = duo ]; then
+            git clone -q https://github.com/tatsuz0u/foldctl.git "$RUNNER_TEMP/foldctl"
+            git -C "$RUNNER_TEMP/foldctl" checkout -q be3846f6b7371945c7c3eda973ff02ce330c9032
+            export FOLD="$RUNNER_TEMP/foldctl/foldctl"
+          fi
+          bash scripts/iphone/store.sh "$U" ${{ matrix.lang }} "$ON"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'new-${{ matrix.lang }}-${{ matrix.on }}', path: pics/, retention-days: 30 }

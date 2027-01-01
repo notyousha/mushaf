@@ -1,0 +1,45 @@
+name: New store screens
+
+# The bare screens of what is new, for the connected store pictures (scripts/new-shots.mjs). Nothing is uploaded to a store.
+on:
+  push:
+    branches: [store-new]
+    paths: ['scripts/new-shots.mjs', '.github/workflows/new-shots.yml']
+  workflow_dispatch:
+    inputs:
+      only: { description: 'Which screens, with commas; all if empty', default: '' }
+
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, ar]
+        kind: [phone, fold, tablet, desk]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - env: { BASE_PATH: /mushaf-preview/, VITE_STORAGE_NS: mushaf-preview }
+        run: npx vite build
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
+      - name: Voices
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          for a in 1 2 3 4 5 6 7 8 9; do curl -sSfL --retry 5 "https://everyayah.com/data/Alafasy_128kbps/00300$a.mp3" -o "$a.mp3"; echo "file $a.mp3" >> l.txt; done
+          ffmpeg -loglevel error -f concat -i l.txt -ar 48000 -ac 1 voice.wav
+          url() { jq -r --arg id "$1" --argjson s "$2" '.reciters[] | select(.id == $id) | .surahs[] | select(.surah == $s) | .url' data/catalog.json; }
+          # A reciter who stops in the middle of 67:2, then quiet (as in fath.yml).
+          curl -sSfL --retry 3 -A Mozilla/5.0 -o r.mp3 "$(url fares 67)"
+          read from to < <(node -p 'const t = require("./data/timings-fares.json").surahs[67]; t[0][1][0] / 1000 + " " + t[1][1][5] / 1000')
+          ffmpeg -loglevel error -y -ss "$from" -to "$to" -i r.mp3 -af "adelay=2500|2500,apad=pad_dur=60" -ac 1 -ar 48000 fath.wav
+          # A surah the profiles never heard.
+          ffmpeg -loglevel error -y -user_agent Mozilla/5.0 -ss 45 -i "$(url sudais 88)" -t 20 -ac 1 -b:a 96k who.mp3
+          ls -la *.wav who.mp3
+      - run: node scripts/new-shots.mjs ${{ matrix.lang }} ${{ matrix.kind }} ${{ inputs.only }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'new-${{ matrix.lang }}-${{ matrix.kind }}', path: store-shots/, retention-days: 30 }
