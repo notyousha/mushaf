@@ -15,14 +15,16 @@ export function setPlayTime(t: number, d: number) {
   subs.forEach((f) => f())
 }
 const subscribe = (f: () => void) => (subs.add(f), () => void subs.delete(f))
+/** Called at every tick, drawing nothing. */
+export const onPlayTime = subscribe
 export const usePlayTime = () => useSyncExternalStore(subscribe, playTime)
 /** The seconds alone, and only while `wanted`: otherwise not a number (nought would be a place), and its ticks redraw nothing. */
 export const useSecondsWhile = (wanted: boolean) => useSyncExternalStore(subscribe, () => (wanted ? now.t : NaN))
 /** How long the recording is, for what does not show where it has got to. */
 export const usePlayLength = () => useSyncExternalStore(subscribe, () => now.d)
 
-/** Pauses the recitation, for whatever else is about to sound or listen: a video, the live stream, the microphone. Set by the shell. */
-export const quiet = { now: () => {} }
+/** Pauses the recitation, for whatever else is about to sound or listen: a video, the live stream, the microphone; `mute` lets it run on unheard. Set by the shell. */
+export const quiet = { now: () => {}, mute: (_: boolean) => {} }
 
 const saving = () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
 let ahead: HTMLAudioElement | null = null

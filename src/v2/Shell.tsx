@@ -36,6 +36,8 @@ import { Back, FitAr, SearchIcon, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon
 import { trouble } from './trouble'
 import { mic } from './useRecitation'
 import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from './playTime'
+import { only } from './again'
+import { settled } from './follow'
 import { surahArtwork } from './nowPlayingArt'
 import { installFeel, installTaps } from './feel'
 import { useTight } from './tight'
@@ -596,6 +598,8 @@ function ShellInner() {
 
   /** Where the surah on screen was last heard, to go back to if its stream dies. */
   const place = useRef(0)
+  /** The place last asked for, in ms. */
+  const sought = useRef(0)
   /** Plays on from where it stopped; a surah that never loaded, or whose stream died, is loaded again. */
   const goOn = () => {
     const e = engine.current
@@ -606,6 +610,8 @@ function ShellInner() {
     else void e.play()
   }
   quiet.now = () => engine.current?.el.paused === false && engine.current.pause()
+  quiet.mute = (on) => void (engine.current && (engine.current.el.muted = on))
+  useEffect(() => only(now ? `${now.reciter.id}:${now.view.surah}` : ''), [now])
   /** Tells the lock screen what is playing. */
   const announced = useRef<Now['view'] | null>(null)
   const announce = async (e: PlayerEngine, reciter: Reciter, view: Now['view']) => {
@@ -629,6 +635,7 @@ function ShellInner() {
     // A prayer takes the player: Continue offers the surah it interrupted, where it was left.
     else if (current.current && !isPrayer(current.current.reciter.id)) void loadPosition().then(setResume)
     place.current = startAt
+    sought.current = startAt * 1000
     setError('')
     began(reciter, surah)
     setNow({ reciter, view })
@@ -690,7 +697,8 @@ function ShellInner() {
   })
   const clock = useCallback(() => {
     const el = engine.current?.el
-    return el?.readyState ? el.currentTime : place.current
+    // On its way to a word it is at that word: for that quarter of a second no word was lit, and the Mushaf flashed.
+    return el?.readyState ? settled(el.currentTime * 1000, sought.current) / 1000 : place.current
   }, [])
 
   // Stable between ticks and turns, so the memoised screens below truly rest while a recording plays.
@@ -709,6 +717,7 @@ function ShellInner() {
     seek: (s) => {
       const e = engine.current
       if (!e) return
+      sought.current = s * 1000
       e.seek(s)
       // At once: a recording opened elsewhere (exact.ts) says where it is only when its sound has come.
       setPlayTime(e.el.currentTime, e.el.duration)

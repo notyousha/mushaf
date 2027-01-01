@@ -49,7 +49,7 @@
     await wait(2200)
     press('1.25×')
     await wait(1200)
-    const sw = $('.pb-line input')
+    const sw = $('.pb-line:not(.pb-turn) input')
     if (sw) sw.click()
     await wait(1200)
     press('Done') || press('Close')
@@ -66,5 +66,46 @@
     press('Done') || press('Close')
     await wait(900)
   }
+  // An ayah over again, the reader's turn after it in silence, and on over the Mushaf: nobody touches the screen to have the sound back.
+  location.hash = '#/2/reciter/dosari'
+  await until(() => document.querySelectorAll('.sh-surah').length > 111, 15000)
+  await wait(800)
+  document.querySelectorAll('.sh-surah')[111].click()
+  await wait(700)
+  location.hash = '#/2/player'
+  await until(() => on().length === 1, 60000)
+  press('Playback speed')
+  await wait(1200)
+  press('This ayah')
+  await wait(900)
+  press('5×')
+  await wait(700)
+  // It is kept from one launch to the next: after a second launch it is on already, and a tap would put it off.
+  if (!$('.pb-turn input')?.checked) $('.pb-turn input')?.click()
+  await wait(1500)
+  press('Done') || press('Close')
+  say((await until(() => au.muted, 30000)) ? 'ok' : 'FAIL', 'again: silent for the reader')
+  await wait(900)
+  say($('.pl-where small').textContent === 'Your turn' ? 'ok' : 'FAIL', 'again:', $('.pl-where small').textContent)
+  say((await until(() => !au.muted, 30000)) && !au.paused ? 'ok' : 'FAIL', 'again: and heard again by itself')
+  location.hash = '#/2/mushaf/604'
+  const turns = []
+  let was2 = au.muted
+  // What came late: the page's own code, or the place the recording says it is at.
+  const odd = []
+  // A word is lit at every moment: on the way back to the ayah none was, and the whole page flashed (film, 1 January).
+  let [lit, dark] = [false, 0]
+  let [at, place] = [Date.now(), au.currentTime]
+  for (const t = at; Date.now() - t < 26000; await wait(50)) {
+    if ($('.pg-page')?.dataset.said) lit = true
+    else if (lit) dark++
+    if (au.muted !== was2) turns.push(`${(was2 = au.muted) ? 'turn' : 'he'} ${au.currentTime.toFixed(1)}`)
+    const [gone, went] = [(Date.now() - at) / 1000, au.currentTime - place]
+    if (gone > 0.6 || went > 0.6) odd.push(`${gone.toFixed(1)} s later ${went.toFixed(1)} s on, at ${au.currentTime.toFixed(1)}`)
+    ;[at, place] = [Date.now(), au.currentTime]
+  }
+  say(lit && !dark ? 'ok' : 'FAIL', 'again: a word is lit at every moment; looks without one:', dark)
+  say('again: late', odd.join('; ') || 'never')
+  say(turns.length >= 3 && !au.paused ? 'ok' : 'FAIL', 'again: over the Mushaf', turns.join(', '), au.paused ? 'PAUSED' : '')
   say('ok END')
 })().catch((e) => webkit.messageHandlers.mushaf.postMessage(JSON.stringify({ kind: 'say', payload: `words FAIL ${e.message} END` })))

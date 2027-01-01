@@ -189,7 +189,7 @@ const TIMED: Record<string, { granularity: Granularity; load: () => Promise<Timi
  * recording has been held against its sound (`times.yml`): each third of a surah starts its ayahs where the voice rises,
  * within 0.2 s. Then it is named here and followed by the word, but for the surahs in the file's `byAyah`.
  */
-const HEARD = 'haram-1429 nabawi-1444 nabawi-1445 abdulbasit abdulbasit-mujawwad abu-zaid afasy buayjan hudhaify husary-muallim husary-warsh husary-duri husary-qalun maasrawi-warsh maasrawi-qalun maasrawi-duri maasrawi-susi maasrawi-shubah maasrawi-bazzi juhany minshawi muaiqly raad-kurdi shatri shuraim sudais turki turki-abdulaziz haram-1414 haram-1415 haram-1417 haram-1418 haram-1419 haram-1421 haram-1422 haram-1423 haram-1424 haram-1425 haram-1426 haram-1427 haram-1428 haram-1431 haram-1432 haram-1433 haram-1434 haram-1435 haram-1436 haram-1437 haram-1438 haram-1439 haram-1440 haram-1441 haram-1442 haram-1444 haram-1445 haram-1446 haram-1447 nabawi-1440 nabawi-1441 nabawi-1442 nabawi-1446 nabawi-1447'.split(' ')
+const HEARD = 'banna-mujawwad jaber ghilan maasrawi zahrani bukhatir jileel matroud shamsan hani-rifai thubaiti luhaidan minshawi-mujawwad baleela qarafi qasim ayyub ghamdi-saad idrees-abkar haram-1420 haram-1429 nabawi-1444 nabawi-1445 abdulbasit abdulbasit-mujawwad abu-zaid afasy buayjan hudhaify husary-muallim husary-warsh husary-duri husary-qalun maasrawi-warsh maasrawi-qalun maasrawi-duri maasrawi-susi maasrawi-shubah maasrawi-bazzi juhany minshawi muaiqly raad-kurdi shatri shuraim sudais turki turki-abdulaziz haram-1414 haram-1415 haram-1417 haram-1418 haram-1419 haram-1421 haram-1422 haram-1423 haram-1424 haram-1425 haram-1426 haram-1427 haram-1428 haram-1431 haram-1432 haram-1433 haram-1434 haram-1435 haram-1436 haram-1437 haram-1438 haram-1439 haram-1440 haram-1441 haram-1442 haram-1444 haram-1445 haram-1446 haram-1447 nabawi-1440 nabawi-1441 nabawi-1442 nabawi-1446 nabawi-1447'.split(' ')
 const FOUND = import.meta.glob<{ default: Timings }>('../../data/timings-*.json')
 for (const [path, load] of Object.entries(FOUND)) {
   const id = path.slice(path.lastIndexOf('/timings-') + 9, -5)
@@ -261,8 +261,11 @@ for (const id of Object.keys(MP3QURAN_WORDS)) {
   TIMED[id] = {
     granularity: 'word',
     load: async () => {
-      const surahs = ours ? (await ours()).default.surahs : {}
-      return { unit: 'ms', source: 'mp3quran.net', granularity: 'word', surahs, byAyah: Object.keys(surahs).map(Number) }
+      const file = ours ? (await ours()).default : null
+      const surahs = file?.surahs ?? {}
+      // Where theirs will not do, our own words are followed, if they were held against the sound.
+      const byAyah = HEARD.includes(id) ? (file?.byAyah ?? []) : Object.keys(surahs).map(Number)
+      return { unit: 'ms', source: 'mp3quran.net', granularity: 'word', surahs, byAyah }
     },
   }
 }
@@ -270,27 +273,41 @@ for (const id of Object.keys(MP3QURAN_WORDS)) {
 /** Where mp3quran counts two words and our page prints one (بعد ما, إل ياسين): the second of the two, by its own count. */
 const JOINED: Record<string, number> = { '2:181': 4, '8:6': 5, '13:37': 9, '37:130': 4 }
 
+/** And where it counts one and our page prints two (لو ما): the second of the two, by our count. */
+const SPLIT: Record<string, number> = { '15:7': 2 }
+
 /**
- * One surah of API v4 word timings, [ayah, word, start, end, occurrence], as this app's rows; null unless every printed
- * word (`counts`, by ayah) has a time and they rise. A word gone back to keeps its first start, as in `qdcSurah`.
+ * One surah of API v4 word timings, [ayah, word, start, end, occurrence], as this app's rows; null unless the printed
+ * words (`counts`, by ayah) have their times and they rise. A word gone back to keeps its first start, as in `qdcSurah`.
+ * A word or two without a time, in no more than one in a hundred, is passed over: it takes the start of the word after
+ * it, so that the light goes from the one before to the one after. No time is guessed.
  */
 export function mp3quranWords(words: number[][], surah: number, counts: number[]): [number, number[]][] | null {
   const first = new Map<string, number>()
   for (const [a, w, at] of words) if (!first.has(`${a}:${w}`)) first.set(`${a}:${w}`, at)
-  let last = -1
-  const rows: [number, number[]][] = []
+  const ours: { a: number; at: number | undefined }[] = []
   for (const [i, n] of counts.entries()) {
     const join = JOINED[`${surah}:${i + 1}`]
-    const theirs = n + (join ? 1 : 0)
+    const split = SPLIT[`${surah}:${i + 1}`]
+    const theirs = n + (join ? 1 : 0) - (split ? 1 : 0)
     if (first.has(`${i + 1}:${theirs + 1}`)) return null
-    const starts: number[] = []
     for (let w = 1; w <= theirs; w++) {
-      if (w === join) continue
-      const t = first.get(`${i + 1}:${w}`)
-      if (t === undefined || t < last) return null
-      starts.push((last = t))
+      if (w === split) ours.push({ a: i + 1, at: undefined })
+      if (w !== join) ours.push({ a: i + 1, at: first.get(`${i + 1}:${w}`) })
     }
-    rows.push([i + 1, starts])
+  }
+  let last = -1
+  for (const w of ours) {
+    if (w.at !== undefined && w.at < last) w.at = undefined
+    last = w.at ?? last
+  }
+  const without = ours.filter((w) => w.at === undefined).length
+  if (without > ours.length / 100 || ours.at(-1)?.at === undefined) return null
+  const rows: [number, number[]][] = counts.map((_, i) => [i + 1, []])
+  for (const [i, w] of ours.entries()) {
+    const at = w.at ?? ours[i + 1].at ?? ours[i + 2]?.at
+    if (at === undefined) return null // Three running.
+    rows[w.a - 1][1].push(at)
   }
   return rows.length ? rows : null
 }

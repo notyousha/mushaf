@@ -37,6 +37,8 @@ await Promise.all(['quiet', 'playing', 'translation', 'hurried'].map(async (how)
     const w = [...el.querySelectorAll('[data-k]:not(.pg-held *)')].map((x) => x.getBoundingClientRect().height).filter(Boolean)
     return { size: `${r.view ?? 'page'}${r.view && r.view !== 'page' ? r.verseSize : ''}`, left: el.style.transform + el.style.overflow + el.style.maskImage, words: w.length, high: Math.round(w[0] ?? 0), flown: window.flown }
   })
+  /** What lies under the fingers when a pinch did nothing: a card over the page is not a page that has gone dead. */
+  const under = () => page.evaluate(() => `under: ${[196, 150, 240].map((x) => { const e = document.elementFromPoint(x, 420); return `${e?.tagName}.${e?.className} in ${e?.closest('[role="dialog"]') ? 'a dialog' : e?.closest('.pg-page') ? 'the page' : 'neither'}` }).join(', ')} at ${location.hash}`)
   const pinch = async (from, to, ms = 260, y = 420) => {
     const at = (gap) => [{ x: 196 - gap / 2, y: y - gap / 6, id: 1 }, { x: 196 + gap / 2, y: y + gap / 6, id: 2 }]
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from).slice(0, 1) })
@@ -62,6 +64,7 @@ await Promise.all(['quiet', 'playing', 'translation', 'hurried'].map(async (how)
     const good = !now.left && now.words > 0 && (now.size === was.size || now.flown > was.flown)
     if (!good) bad++
     console.log('PINCH', good ? 'ok' : 'FAIL', how, n, `${a}>${b}`, was.size, '->', now.size, 'flown', now.flown - was.flown, 'words', now.words, 'high', now.high, now.left && `LEFT ${now.left}`)
+    if (!good) console.log('PINCH', how, await under()), await page.screenshot({ path: `pinch-${how}-${Date.now()}.png` })
     was = now
   }
   // Fingers that rest on the glass, never lifted: the words glide to their size there, and go on from it.
@@ -77,6 +80,7 @@ await Promise.all(['quiet', 'playing', 'translation', 'hurried'].map(async (how)
     const good = !now.left && now.words > 0 && now.size !== was.size && now.flown > was.flown
     if (!good) bad++
     console.log('PINCH', good ? 'ok' : 'FAIL', how, 'resting', `${from}>${to}`, was.size, '->', now.size, 'flown', now.flown - was.flown, now.left && `LEFT ${now.left}`)
+    if (!good) console.log('PINCH', how, await under()), await page.screenshot({ path: `pinch-${how}-${Date.now()}.png` })
     was = now
   }
   await send('touchEnd', [])

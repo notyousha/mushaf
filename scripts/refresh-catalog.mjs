@@ -113,8 +113,9 @@ const DIRECT = {
   bl: (n) =>
     `https://archive.org/download/alfirdwsiy1433356856356835683568568568mail_002/${pad(n)}.mp3`,
   sd: (n) => `https://archive.org/download/sudais-murattal-saudi-center/${pad(n)}.mp3`,
-  jq: (n) =>
-    `https://download.quranicaudio.com/quran/abdullaah_3awwaad_al-juhaynee/${pad(n)}.mp3`,
+  // Not quranicaudio's copy: its channels are opposites, so one speaker played a hollow whisper, and its An-Nisa is five
+  // minutes short. The same recitation to 0.01 s but for surahs 2 and 4 (scripts/align/same.py, 1 Jan 2027).
+  jq: (n) => `https://cdn.mp3quran.net/audio/abdullah-juhani/r1/${pad(n)}.mp3`,
   lh: (n) => `https://server8.mp3quran.net/lhdan/${pad(n)}.mp3`,
   bd: (n) => `https://archive.org/download/Salah_Albudair_MP3_Quran/${pad(n)}.mp3`,
   /*

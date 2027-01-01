@@ -10,8 +10,10 @@ import { loadLayout, loadSurahTimings, pageForKey, wordsOfSurah, type Timings } 
 import { readingFamily, readingOf, readingSurah } from '../../mushaf/readings'
 import { loadTranslation, type TranslationText } from '../../mushaf/translations'
 import { lsKey, lsPut } from '../../storage/ns'
-import { AyahStage, ayahAt, settled, startOf, type Verses } from '../AyahStage'
-import { Playback, type Again } from '../Playback'
+import { AyahStage, ayahAt } from '../AyahStage'
+import { settled, startOf, type Verses } from '../follow'
+import { setAgain, steer, useAgain, type Again } from '../again'
+import { Playback } from '../Playback'
 import { useReader } from '../readerPrefs'
 import { useAwake } from '../awake'
 import { buildView, surahMeta } from '../../catalog/load'
@@ -216,40 +218,13 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
     if (cur) void pageSaid(surah, cur).then((p) => live && p && setSaid({ surah, page: p }))
     return () => void (live = false)
   }, [now.view.surah, cur])
-  // Ayahs gone over again (timed recordings only). Read from the audio clock every 50 ms, not the ~4 Hz time,
-  // so the jump back lands before the next ayah's first word. Moving away (a seek, another surah) ends it.
-  const [rep, setRep] = useState<Again | null>(null)
-  const moved = useRef(0)
-  useEffect(() => setRep(null), [now.reciter.id, now.view.surah])
+  // Ayahs gone over again (timed recordings only): kept outside this screen, so it goes on when the player is closed.
+  const rep = useAgain()
+  const key = `${now.reciter.id}:${now.view.surah}`
+  useEffect(() => steer(key, clock, seek), [key, clock, seek])
   const last = verses?.length ? verses[verses.length - 1][0] : 0
-  useEffect(() => {
-    if (!rep || !verses) return
-    const s = startOf(verses, rep.from)
-    const e = startOf(verses, rep.to + 1) ?? (time.d ? time.d * 1000 - 250 : null)
-    if (s === null || e === null) return
-    const id = setInterval(() => {
-      const ms = clock() * 1000
-      // Just asked to go there, a slow recording still gives the place it was at.
-      if (ms < s - 1500 || ms > e + 1500) return Date.now() - moved.current > 4000 ? setRep(null) : undefined
-      // Nor is the same end counted twice while it goes back.
-      if (ms < e - 60 || Date.now() - moved.current < 400) return
-      if (rep.times && rep.done + 1 >= rep.times) return setRep(null)
-      moved.current = Date.now()
-      seek(s / 1000 + 0.02)
-      setRep({ ...rep, done: rep.done + 1 })
-    }, 50)
-    return () => clearInterval(id)
-  }, [rep, verses, time.d > 0])
-  /** What is asked for from elsewhere in the surah begins at its first ayah. */
-  const again = (x: Again | null) => {
-    if (x && verses && (cur < x.from || cur > x.to)) {
-      const s = startOf(verses, x.from)
-      moved.current = Date.now()
-      if (s !== null) seek(s / 1000 + 0.02)
-    }
-    setRep(x)
-  }
-  const repeatLabel = rep ? (rep.to > rep.from ? `${rep.from}–${rep.to}` : rep.times ? `Ayah ${rep.done + 1}/${rep.times}` : `Ayah ${rep.from}`) : player.loop ? 'Surah' : 'Repeat'
+  const again = (x: Again | null) => setAgain(x, verses ? { key, verses, clock, seek } : undefined)
+  const repeatLabel = rep ? (rep.to > rep.from ? `${rep.from}–${rep.to}` : rep.times ? `${rep.done + 1}/${rep.times}` : `${rep.from} ∞`) : player.loop ? 'Surah' : 'Repeat'
   /** One ayah back or on. Back goes first to the start of the one being read, as a song's button does. */
   const step = (d: 1 | -1) => {
     if (!verses) return
@@ -290,7 +265,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
         </Glass>
         <span className="pl-where">
           {hp ? (hp.place === 'makkah' ? 'Masjid Al Haram' : 'Masjid An Nabawi') : (now.reciter.tagEn ?? 'Studio')}
-          <small className={find ? 'on' : ''}>{find ? `Ayah ${find}` : hp ? hp.label : `Surah ${now.view.surah}`}</small>
+          <small className={find || rep?.mine ? 'on' : ''}>{find ? `Ayah ${find}` : rep?.mine ? 'Your turn' : hp ? hp.label : `Surah ${now.view.surah}`}</small>
         </span>
         {isPrayer(now.reciter.id) ? <span className="pl-spacer" /> : <SaveButton now={now} />}
       </div>

@@ -1,5 +1,30 @@
 # Progress
 
+## 1 Jan 2027, evening: your turn, and a recording timed over a part (released 1 January 2027, `master` = `rebuild`; rollback point c173df42)
+
+The branch holds all that is released (c173df42).
+
+- **Repeating goes on outside the player** (`src/v2/again.ts`): it ended as soon as the player was left, so nobody could repeat ayahs over the Mushaf. A tick that comes late (screen off, a busy phone) is told from a reader who goes elsewhere.
+- **"Your turn after each"** in the player's sheet, under Repeat: after the reciter the same ayahs run once more in silence, the words still lit. The old app had it; the rebuild had dropped it. The player and the Mushaf's bar say whose turn it is. Checks: `tests/v2-again.test.ts`, `scripts/player.mjs`, `iphone-moves.yml -f words=true`.
+- **Al-Husary's teaching recording was wrong in 44 surahs, in the released app too:** the aligner had read only the first part of each file (Al-Kahf: 7 minutes of 57). All 114 timed again: 110 by the word, 2, 4, 16 and 18 by the ayah; the second listener heard every surah and none is astray. `build.py` now decodes the whole file for every voice, and `whole.py` holds each timing to its file's length: nothing else is short (Makkah 1432 and 1435 are named because the prayer goes on after the surah).
+- **Al-Juhany's Hafs was a hollow whisper on one speaker, in the released app too:** its two channels are opposites and cancel (`channels.py`; the only one of 132 voices and years, one surah of each looked at). It plays from mp3quran's copy now: the same recitation to 0.01 s (`same.py`, every surah), and An-Nisa whole, where ours was five minutes short. Surahs 2 and 4 differ and were timed afresh; whoever had downloaded those two before hears the old file with the new times. Every tool takes one channel where two cancel; his words, timed again, hold in 111 surahs, before 59.
+- **Two listeners:** a surah goes by the word when the sound's rise (`times.yml`) or the second listener (`clips.yml`) says it fits: 7,586 of our 7,862, before 7,336.
+- **`odd.py`** lists ayahs far longer or shorter than with every other voice (134 in some 230,000) and hears them: a repeat by the reciter, or times gone astray. Nearly all are repeats, long pauses or opening letters. Left as it is: Al-Husary's Qalun Ta-Ha, whose tape reads to ayah 14 and begins again at 4, so the light waits at 9 from 1:36 to 5:37.
+- **No flash on the way back to an ayah:** a recording opens up to a quarter of a second before the place asked for; for that moment the Mushaf had no word to light and the whole page went bright, 0.2 to 0.8 s at each repeat (iPhone film). The shell's clock now says the place asked for until it is there (`settled`, `follow.ts`), for the Mushaf, Home and the player alike. Checked in `scripts/player.mjs` and `scripts/iphone/words.js`.
+- **Seen once, not explained:** in `pinched.mjs` (hurried) the page stopped answering to pinches after the last of 16; 0 of 48 runs since. The check now says what lay under the fingers.
+- `accept.py parts` lost the `byAyah` list; new surahs now go by the ayah until they are heard.
+
+## 1 Jan 2027, afternoon: the words again, closer (released the same evening)
+
+The owner: "continue, find things that need work". Only timings, their loader and the tools; no screen changed, so it merges into `speed` without trouble.
+
+- **Ayahs lit in the breath before (in every released version):** the listening check first moves starts out of the breath (`snap.py`) and then listens, but only Al-Dosari's moved times had ever been taken in. 22,132 starts in 48 recordings are now the ones that were heard, and 1,134 more in the three years released this morning; mostly 0.1 to 0.7 s, at most 1.5 s. `accept.py ear` takes them from the check's own output from now on.
+- **Opening letters (Alif Lam Mim, Ha Mim...):** the aligner looked for the written letters, not their names, and left the ayah about a tenth of a second in a third of the recordings. `opening.py` aligns the names: against the published times of 25 others the start is a second or less off in 77% of such openings, before 15%. 473 mended, 99 still short (left as they were). New recordings need it run after `align.yml`.
+- **Published words (mp3quran):** one word without a time cost the whole surah. It now costs itself (`mp3quranWords`): 64 surahs back, Al-Hijr for nearly every voice ("لو ما" in 15:7 is one word of theirs, two of the page's).
+- **Our own words where the published ones part from the sound:** Baleelah 58 surahs, Al-Qarafi 39, Al-Qasim 16, and 1 to 4 each of fourteen more. A file of ours for such a voice holds only those surahs; named in `HEARD`, it is followed first.
+- Makkah 1420: 94 surahs by the word. Every Taraweeh year has now been heard.
+- **A second listener (`clips.py`, `clips.yml`):** cuts a surah at its word times into clips and has each written down by a Whisper model that is not the aligner. Times half a second late: 0 of 50 surahs pass; known good ones: 25 of 28. It can clear surahs that the check by loudness cannot judge (short ayahs, no breath between them).
+
 ## 1 Jan 2027, later: the owner's phone faults (released 1 January 2027, `master` = `rebuild` = c173df42; rollback point 5aef1f2e)
 
 - Listening: a recogniser that fails is replaced with the microphone kept open; the cause is noted on the phone. Why it stopped on the owner's phone is not proven.
@@ -35,6 +60,9 @@ The owner: exam, settings "look like boring AI made web"; every page Apple level
 ## 31 Dec 2026, night: words everywhere they can be, and the full player (branch `words-player`, with `speed` in it)
 
 Owner, 31 Dec: word by word for every reciter, each page and feature looked at, above all the full-screen player; and "once all done push to play store, link and TestFlight", which is the OK for ONE release of this work once it is finished, checked and filmed.
+
+**Released 1 Jan 2027: `master` = `rebuild` = f5c49dab, the preview and TestFlight build 14 from it. Rollback point b4476ef9. That OK is used.** `speed` must merge this before its own release.
+Two checks that run on `rebuild` failed after the release because they were out of date, not the app: Download and delete (the app's own question before removing; passes with the corrected script, run 53122349732) and iPhone moves (the theme is in Settings, Look). Both corrected on `words-player`, taken from `speed`.
 
 - **Player** (`AyahStage.tsx`, `Playback.tsx`, `PlayerScreen.tsx`): the word being said is lit, from the audio clock at each frame; a tap on a word plays from it. Where only ayahs are timed no word is lit. Another reading (Warsh, Qalun...) is shown in its own verified words and font; before, the player showed Hafs under it. One ayah back or on. One sheet sets the speed (0.5 to 2), the repeat (surah, this ayah, a range; 2 to 10 times or until stopped), the sleep timer and a translation under the ayah (new key `v2-player-meaning`). The phone stays lit while it is followed, unless a sleep timer is set.
 - **Words**: nine readings by Al-Husary and Al-Maasrawi taken in from `fath`. Al-Juhany's Hafs recording is aligned inside its published ayah starts (`scripts/align/inside.py`, workflow Words inside ayahs): 59 surahs by the word, 54 by the ayah where the first words heard parted from the published starts, 4 not at all. The check by ear cannot promote those 54, as it hears only where ayahs begin. The same method against Barhaji's known words: median 0.056 s off, 82.5% within 0.3 s. Taraweeh: 1429 97 surahs by the word, 1444 Madinah 111, 1445 Madinah 114; 1420 was still being heard (`times.yml` run 53085153853).

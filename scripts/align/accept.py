@@ -34,7 +34,9 @@ if sys.argv[1:2] == ['parts']:
             if json.dumps(rows) != seeds.get(str(int(m[1]))):
                 got[str(int(m[1]))] = rows
     source = t['source'] if ours else f"forced alignment (wav2vec2 CTC) against the Uthmani text; audio: the catalog's URLs for {r}"
-    write(r, {'unit': 'ms', 'source': source, 'surahs': dict(sorted(got.items(), key=lambda x: int(x[0])))})
+    # What is new is followed by the ayah until it has been heard.
+    new = {int(k) for k, v in got.items() if json.dumps(v) != seeds.get(k)}
+    write(r, {'unit': 'ms', 'source': source, 'surahs': dict(sorted(got.items(), key=lambda x: int(x[0]))), 'byAyah': sorted(new | set(t.get('byAyah', []) if ours else []))})
     print(r, len(got), 'surahs; missing', sorted(set(range(1, 115)) - set(map(int, got))))
 elif sys.argv[1:2] == ['ear']:
     bad, seen = {}, {}
@@ -50,6 +52,11 @@ elif sys.argv[1:2] == ['ear']:
         t = json.load(open(name % r, encoding='utf-8'))
         if not t['source'].startswith('forced alignment'):  # A published set: nothing of ours to take in.
             continue
+        # What was heard is what is kept: the check had moved starts out of the breath before them (snap.py).
+        for f in glob.glob(f'{sys.argv[2]}/**/timings-{r}.json', recursive=True):
+            for k, rows in json.load(open(f, encoding='utf-8'))['surahs'].items():
+                if [(a, len(w)) for a, w in rows] == [(a, len(w)) for a, w in t['surahs'].get(k, [])]:
+                    t['surahs'][k] = rows
         unheard = [int(s) for s in t['surahs'] if int(s) not in seen[r]]
         t['byAyah'] = sorted(set(bad.get(r, []) + unheard))
         write(r, t)

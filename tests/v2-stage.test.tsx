@@ -2,8 +2,10 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { AyahStage, ayahAt, settled, wordAt } from '../src/v2/AyahStage'
-import { Playback, type Again } from '../src/v2/Playback'
+import { AyahStage, ayahAt, wordAt } from '../src/v2/AyahStage'
+import { settled } from '../src/v2/follow'
+import type { Again } from '../src/v2/again'
+import { Playback } from '../src/v2/Playback'
 import type { Player } from '../src/v2/screens/common'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true

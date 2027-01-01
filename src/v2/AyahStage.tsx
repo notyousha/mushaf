@@ -1,10 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
-import { lastAtOrBefore } from './follow'
+import { lastAtOrBefore, startOf, type Verses } from './follow'
 import { playTime } from './playTime'
 import { calm } from './spring'
 import type { Player } from './screens/common'
-
-export type Verses = [number, number[]][]
 
 /** The ayah sounding at `ms`: the last whose first word has started. */
 export const ayahAt = (verses: Verses, ms: number) => {
@@ -12,9 +10,6 @@ export const ayahAt = (verses: Verses, ms: number) => {
   for (const [n, starts] of verses) if (starts[0] <= ms && n > a) a = n
   return a
 }
-export const startOf = (verses: Verses, a: number) => verses.find(([n]) => n === a)?.[1][0] ?? null
-/** A recording opens up to a quarter of a second before the place asked for (exact.ts): until then, it is at the word asked for. */
-export const settled = (ms: number, asked: number) => (ms < asked && asked - ms < 400 ? asked : ms)
 /** The word sounding in an ayah, from nought; -1 where its words are not timed one for one (then none is lit). */
 export const wordAt = (starts: number[] | undefined, count: number, ms: number) => (starts && starts.length === count && count > 1 ? lastAtOrBefore(starts, ms) : -1)
 

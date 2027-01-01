@@ -1,0 +1,40 @@
+name: Opening letters
+
+# The opening letters (1 Jan 2027) timed by their names (scripts/align/opening.py). Nothing is committed. Jobs are named here.
+on:
+  push:
+    branches: [words-player]
+    paths: [.github/workflows/opening.yml]
+permissions:
+  contents: read
+jobs:
+  letters:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 8 # Leaves room for the tests.
+      matrix:
+        job:
+          - juhany-hafs
+    name: ${{ matrix.job }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/align/requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: pip install -q -r scripts/align/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: align-model-HamzaSidhu786-wav2vec2-base-word-by-word-quran-asr
+      - run: python scripts/align/opening.py ${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: opening-${{ strategy.job-index }}
+          path: opening/
+          if-no-files-found: ignore

@@ -48,6 +48,8 @@ if sys.argv[1:] == ['test']:
     rows = [[1, [100]], [2, [1100, 2000]], [3, [1100, 1550]], [4, [1500]], [5, [2200]]]
     assert [a for a, _ in snap(rows, quiet)] == [2], rows  # Not the crowded, the right, or the one mid-voice.
 elif __name__ == '__main__':
+    from channels import mix
+
     who, wanted = sys.argv[1], sys.argv[2:]
     path = f'data/timings-{who}.json'
     t = json.load(open(path, encoding='utf-8'))
@@ -59,6 +61,6 @@ elif __name__ == '__main__':
         wanted = list(t['surahs'])[shard::of]
     for s in wanted:
         sound = urllib.request.urlopen(urllib.request.Request(urls[s], headers={'User-Agent': 'Mozilla/5.0'}), timeout=90).read()
-        pcm = subprocess.run([os.environ.get('FFMPEG', 'ffmpeg'), '-v', 'error', '-i', '-', '-ac', '1', '-ar', '8000', '-f', 'f32le', '-'], input=sound, capture_output=True, check=True).stdout
+        pcm = subprocess.run([os.environ.get('FFMPEG', 'ffmpeg'), '-v', 'error', '-i', '-', *mix(sound=sound), '-ar', '8000', '-f', 'f32le', '-'], input=sound, capture_output=True, check=True).stdout
         print(s, snap(t['surahs'][s], silences(np.frombuffer(pcm, np.float32))), flush=True)
     open(path, 'w', encoding='utf-8', newline='\n').write(json.dumps(t, ensure_ascii=False))

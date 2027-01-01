@@ -26,6 +26,7 @@ async function open(name, theme, [width, height], from, surah, more = {}) {
   const page = await ctx.newPage()
   page.on('pageerror', (e) => say(false, name, String(e).slice(0, 240)))
   await page.addInitScript((theme) => localStorage.setItem('mushaf-preview:v2-theme', theme), theme)
+  await page.addInitScript(() => { const P = HTMLMediaElement.prototype, was = P.play; P.play = function () { window.__au = this; return was.call(this) } })
   await page.goto('http://localhost:4173' + BASE + `#/2/reciter/${from}`)
   await page.locator('.sh-surah').nth(surah - 1).click()
   await wait(500)
@@ -140,7 +141,7 @@ const run = [
       say((await sheet.locator('select').count()) === 2, name, 'a range of ayahs can be chosen')
       say(await sheet.evaluate((x) => x.scrollWidth <= x.clientWidth), name, 'the sheet has no sideways scroll')
       await shot('range')
-      const meaning = sheet.getByRole('switch')
+      const meaning = sheet.getByRole('switch', { name: 'Translation under the ayah' })
       if (await meaning.count()) await meaning.click()
       await page.keyboard.press('Escape')
       await wait(1500)
@@ -205,6 +206,49 @@ const run = [
   },
 ]
 await Promise.all(run.map((f) => f().catch((e) => say(false, String(e).slice(0, 300)))))
+// Alone: it is timed.
+// An ayah over again with the reader's turn after it, in silence; it goes on when the player is left for the Mushaf.
+const again = async () => {
+  const { ctx, page, shot } = await open('again-dark', 'dark', PHONE, 'dosari', 112)
+  const name = 'again'
+  await page.waitForSelector('.pl.timed .pl-ayah .cur', { timeout: 30000 })
+  await page.getByRole('button', { name: /^Playback speed/ }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByRole('button', { name: 'This ayah' }).click()
+  await sheet.getByRole('button', { name: '5×', exact: true }).click()
+  await sheet.getByRole('switch', { name: 'Your turn after each' }).click()
+  await wait(600)
+  await shot('sheet')
+  say(await sheet.evaluate((x) => x.scrollWidth <= x.clientWidth), name, 'the sheet has no sideways scroll')
+  await page.keyboard.press('Escape')
+  const watch = (ms) => page.evaluate((ms) => new Promise((done) => {
+    const out = [], t = performance.now()
+    let [lit, dark] = [false, 0]
+    const id = setInterval(() => {
+      const a = window.__au
+      if (document.querySelector('.pg-page')?.dataset.said) lit = true
+      else if (lit) dark++
+      const last = out.at(-1)
+      if (!last || last.muted !== a.muted || a.currentTime < last.to - 0.3) out.push({ muted: a.muted, from: +a.currentTime.toFixed(2), to: a.currentTime })
+      else last.to = a.currentTime
+      if (performance.now() - t > ms) (clearInterval(id), done({ out, unlit: lit ? dark : -1, paused: a.paused, label: document.querySelector('.pl-where small')?.textContent }))
+    }, 40)
+  }), ms)
+  const mine = page.waitForFunction(() => window.__au?.muted, null, { timeout: 30000 }).then(() => wait(700)).then(() => shot('turn')).then(() => page.locator('.pl-where small').textContent())
+  say((await mine.catch((e) => String(e))) === 'Your turn', name, 'the reader is told it is their turn')
+  await page.evaluate(() => (location.hash = '#/2/mushaf/604'))
+  say(await page.waitForFunction(() => window.__au.muted && /Your turn/.test(document.body.innerText), null, { timeout: 20000 }).then(() => true, () => false), name, 'the Mushaf says whose turn it is')
+  await shot('mushaf-turn')
+  const { out, paused, unlit } = await watch(26000)
+  // On the way back to the ayah none was, and the whole page flashed.
+  say(unlit === 0, name, 'a word is lit at every moment; looks without one:', unlit)
+  const whole = out.slice(1, -1)
+  say(!paused && whole.length >= 2 && whole.some((x) => x.muted) && whole.some((x) => !x.muted), name, 'over the Mushaf it goes on, he and then the reader:', JSON.stringify(out.map((x) => [x.muted ? 'turn' : 'he', x.from, +x.to.toFixed(2)])))
+  say(whole.every((x) => Math.abs(x.from - whole[0].from) < 0.5 && Math.abs(x.to - whole[0].to) < 0.5), name, 'the same ayah each time, whole')
+  await shot('mushaf')
+  await ctx.close()
+}
+await again().catch((e) => say(false, String(e).slice(0, 300)))
 // Frames a second, one page at a time, on a machine without a graphics card.
 // The drawings beside the surahs on a reciter's page.
 for (const [theme, width] of [['light', 402], ['dark', 402], ['dark', 360]]) {

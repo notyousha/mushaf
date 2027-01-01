@@ -129,7 +129,7 @@ def audio(reciter, route, surah):
     if route == 'catalog':
         from gaps import fetch as fetch_catalog
 
-        return fetch_catalog(reciter, surah)
+        return whole(fetch_catalog(reciter, surah))
     from evaluate import fetch
 
     return whole(fetch(route, surah))
@@ -141,9 +141,11 @@ def whole(path):
     ayah was timed into that much."""
     import subprocess
 
+    from channels import mix
+
     out = f'{path}.wav'
     if not os.path.exists(out):
-        subprocess.run(['ffmpeg', '-v', 'fatal', '-y', '-i', path, '-map', '0:a', '-af', 'aresample=async=1:first_pts=0', '-ac', '1', '-ar', '16000', out], check=True)
+        subprocess.run(['ffmpeg', '-v', 'fatal', '-y', '-i', path, '-map', '0:a', '-af', ','.join(['aresample=async=1:first_pts=0', *(x for x in mix(path) if x.startswith('pan'))]), '-ac', '1', '-ar', '16000', out], check=True)
     return out
 
 

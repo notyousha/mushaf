@@ -72,3 +72,37 @@ describe('a surah of word times', () => {
     expect([n(2, 181), n(8, 6), n(13, 37), n(37, 130)]).toEqual([13, 11, 19, 3])
   })
 })
+
+describe('our own words where the published ones part from the sound', () => {
+  it('follows Baleelah by the word without asking, and by the ayah where ours did not fit either', async () => {
+    const fetch = vi.fn(async () => new Response('', { status: 503 }))
+    vi.stubGlobal('fetch', fetch)
+    const t = await loadSurahTimings('baleela', 67)
+    expect(timingGranularity('baleela', 67)).toBe('word')
+    expect(t?.surahs['67']).toHaveLength(30)
+    await loadSurahTimings('baleela', 80)
+    expect(timingGranularity('baleela', 80)).toBe('ayah')
+    expect(fetch).not.toHaveBeenCalled()
+  })
+})
+
+describe('a word without a time', () => {
+  // Two hundred words in twenty ayahs, 100 ms each.
+  const counts = Array.from({ length: 20 }, () => 10)
+  const all = counts.flatMap((n, a) => Array.from({ length: n }, (_, w) => [a + 1, w + 1, (a * 10 + w) * 100, (a * 10 + w) * 100 + 90, 1]))
+  const without = (...gone: string[]) => mp3quranWords(all.filter(([a, w]) => !gone.includes(`${a}:${w}`)), 99, counts)
+  it('is passed over: the next word is lit in its place, and the surah is still followed by the word', () => {
+    expect(without('3:4')![2][1].slice(2, 5)).toEqual([2200, 2400, 2400])
+    expect(without('5:1')![4][1][0]).toBe(4100)
+    expect(without('5:1', '5:2')![4][1].slice(0, 3)).toEqual([4200, 4200, 4200])
+  })
+  it('costs the surah its words where there are too many, three running, or the last', () => {
+    expect(without('2:1', '5:1', '9:1')).toBeNull()
+    expect(without('20:10')).toBeNull()
+  })
+  it('two words of our page that are one of theirs: Al-Hijr, ayah 7', () => {
+    const page = [...Array.from({ length: 6 }, () => 30), 8, 30]
+    const theirs = page.flatMap((n, a) => Array.from({ length: a === 6 ? 7 : n }, (_, w) => [a + 1, w + 1, a * 10_000 + w * 100, 0, 1]))
+    expect(mp3quranWords(theirs, 15, page)![6][1]).toEqual([60_000, 60_100, 60_100, 60_200, 60_300, 60_400, 60_500, 60_600])
+  })
+})

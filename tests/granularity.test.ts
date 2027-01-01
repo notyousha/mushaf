@@ -33,7 +33,7 @@ describe('timing granularity', () => {
 
   it("boxes the word in Al-Juhany's Hafs, but for the surahs whose words did not prove themselves", async () => {
     const t = (await loadTimings('juhany-hafs'))!
-    expect(timingGranularity('juhany-hafs', 2)).toBe('word')
+    expect(timingGranularity('juhany-hafs', 3)).toBe('word')
     for (const s of t.byAyah ?? []) expect(timingGranularity('juhany-hafs', s), `surah ${s}`).toBe('ayah')
   })
 
