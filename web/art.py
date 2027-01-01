@@ -3,8 +3,11 @@ import json,os,sys,math,skia,uharfbuzz as hb
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))).replace('\\','/');A=R+'/a/';O=A+'w/';os.makedirs(O,exist_ok=True)
 AR={'c0':'موقعنا متاح الآن','c1':'موقعنا الرسمي','c2':'على مكتبك وفي يدك','c3':'خذ جولة في الموقع','c4':'خطوة أقرب إلى القرآن',
  'l0':'لا تكتفِ بالمشاهدة. جرّب.','l1':'لكل حرف حقه','l2':'هل تستطيع أن تكملها؟','l3':'آيتك التالية بانتظارك',
- 'r0':'ماذا لو عدت بالزمن؟','r1':'أصوات نشأت عليها','r2':'أي رمضان تختار؟'}
-INK={'c1':'#8A5E22','l1':'#8A5E22','r1':'#8A5E22','c3':'#6D1F2F'}   # champagne gold on every other wall
+ 'r0':'ماذا لو عدت بالزمن؟','r1':'أصوات نشأت عليها','r2':'أي رمضان تختار؟',
+ 'x0':'مكة من الأعلى','x1':'المدينة من الأعلى','x2':'أحدث الصلوات بين يديك','x3':'كل سورة أقرب إليك','x4':'واجهة جديدة',
+ 'y0':'كل آية بتلة','y1':'اتبع البتلات تجد آيتك','y2':'لكل سورة زهرة','y3':'تكتسي ذهبًا كلما استمعت','y4':'أي سورة تختار؟',
+ 'z0':'افهم الخطبة','z1':'كلمة كلمة أو جملة جملة','z2':'بالإنجليزية أو الأردية','z3':'أدعية الوتر في مكان واحد','z4':'أنصت أكثر هذه الجمعة'}
+INK={'c1':'#8A5E22','l1':'#8A5E22','r1':'#8A5E22','c3':'#6D1F2F','x1':'#8A5E22','x3':'#8A5E22','y1':'#8A5E22','y3':'#6D1F2F','z1':'#8A5E22'}   # champagne gold on every other wall
 def col(h,a=255): return skia.Color(int(h[1:3],16),int(h[3:5],16),int(h[5:7],16),a)
 tf=skia.Typeface.MakeFromFile(A+'cairo-full600.ttf');hf=hb.Font(hb.Face(hb.Blob.from_file_path(A+'cairo-full600.ttf')));EM=240;fig=lambda s,w=600:skia.Font(skia.Typeface.MakeFromFile(A+f'fig{w}.ttf'),s)
 def save(s,n): s.makeImageSnapshot().save(O+n,skia.kPNG)
