@@ -69,8 +69,6 @@ async function one([id, surah]) {
   })
   const page = await ctx.newPage()
   page.setDefaultTimeout(20_000)
-  const asked = []
-  page.on('dialog', (d) => (asked.push(d.message()), void d.accept()))
   let step = 'open'
   const key = `${id}:${surah}`
   try {
@@ -78,6 +76,8 @@ async function one([id, surah]) {
     const row = page.locator('li', { has: page.locator('.sh-num', { hasText: new RegExp(`^${surah}$`) }) }).first()
     const save = row.locator('.sv-one')
     const on = () => row.locator('.sv-one.on').count()
+    // The app's own question before anything is removed (ask.tsx).
+    const yes = () => page.locator('.h-h2 ~ .rd-main').click({ timeout: 10_000 })
     step = 'download'
     await save.click()
     await until(page, 'the tick', on)
@@ -93,6 +93,7 @@ async function one([id, surah]) {
     await page.evaluate(() => window.__sound.pause())
     step = 'remove on the row'
     await save.click()
+    await yes()
     await until(page, 'the arrow again', async () => !(await on()), 10_000)
     const left = await held(page, key)
     if (left.state || left.bytes) throw new Error(`${left.bytes} bytes left behind`)
@@ -104,10 +105,10 @@ async function one([id, surah]) {
     await page.evaluate(() => (location.hash = '#/2/settings/offline'))
     const gone = page.locator('.st-line', { hasText: /1 surah · / }).locator('.st-remove')
     await gone.click()
+    await yes()
     await gone.waitFor({ state: 'detached' })
     const last = await held(page, key)
     if (last.state || last.bytes) throw new Error(`${last.bytes} bytes left behind`)
-    if (asked.length !== 2) throw new Error(`asked ${asked.length} times before removing, not twice`)
     console.log(`DOWNLOAD ok   ${engine} ${key} ${new URL(got.url, 'http://the-app').host}: ${got.bytes} bytes, played offline, removed both ways`)
   } catch (e) {
     bad++
