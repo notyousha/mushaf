@@ -116,8 +116,8 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
     const { pathname, searchParams } = new URL(request.url)
     if (request.method === 'PUT') {
-      const name = /^\/sound\/(\d{1,9}-[a-z]{2,3}\.mp3)$/.exec(pathname)?.[1]
-      const text = /^\/text\/(\d{1,9})\.json$/.exec(pathname)?.[1]
+      const name = /^\/sound\/(\d{1,10}-[a-z]{2,3}\.mp3)$/.exec(pathname)?.[1]
+      const text = /^\/text\/(\d{1,10})\.json$/.exec(pathname)?.[1]
       const [status, said] = text ? await write(request, text, env) : name ? await add(request, name, searchParams.get('start'), env) : [404, 'Not found']
       return new Response(said, { status })
     }
@@ -132,7 +132,7 @@ export default {
       }
     }
 
-    const text = /^\/text\/(\d{1,9})\.json$/.exec(pathname)?.[1]
+    const text = /^\/text\/(\d{1,10})\.json$/.exec(pathname)?.[1]
     if (text) {
       const marks = await env.SOUND.get('texts.json')
       const o = marks && text in (await marks.json()) ? await env.SOUND.get(`text/${text}.json`) : null
@@ -140,7 +140,7 @@ export default {
       return o ? new Response(o.body, { headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'max-age=600' } }) : new Response('Not found', { status: 404, headers: cors })
     }
 
-    const sound = /^\/sound\/(\d{1,9}-[a-z]{2,3}\.mp3)$/.exec(pathname)
+    const sound = /^\/sound\/(\d{1,10}-[a-z]{2,3}\.mp3)$/.exec(pathname)
     if (sound) {
       if (request.method === 'HEAD') {
         const o = await env.SOUND.head(sound[1])
