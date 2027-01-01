@@ -121,7 +121,7 @@ const PEOPLE = {
     await errand('make the words larger', async () => { await tap(/Reading settings/); const s = page.getByRole('slider').first(); await s.focus(); for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight'); taps++; await wait(900); await page.keyboard.press('Escape'); if (!(await page.locator('.vs, .wv, [class*="verses"], .rp-word, .wv-w').count())) throw new Error('the words did not grow') })
     await errand('go back Home', async () => { await wait(500); await tap(/^Home$/); at(/^#\/2$|^$/) })
     await errand('play a recording', async () => { await tap(/^Listen/); await tap(/^Makkah$/); await tap(/Open Ramadan|Open/); await tap(/^Play/); await playing() })
-    await errand('open the player and slow it down', async () => { await tap(/Open the player/); await tap(/Playback speed/); await sees(/[\d.]+×/) })
+    await errand('open the player and slow it down', async () => { await tap(/Open the player/); await tap(/Playback speed/); await tap(/^0\.75×$/); await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'Playback speed, 0.75×' }).waitFor({ timeout: 9000 }) })
     await errand('go back ten seconds, then stop it', async () => { await tap(/Back 10 seconds/); await tap(/^Pause$/); await sees(/Play/) })
     await errand('change to the dark look', async () => { await tap(/Close player/); await tap(/^Me/); await tap(/Settings/); await tap(/^Appearance/); await tap(/^Dark$/); if ((await page.evaluate(() => document.documentElement.dataset.v2Theme)) !== 'dark') throw new Error('still light') })
   },
