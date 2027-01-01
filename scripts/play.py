@@ -1,7 +1,8 @@
 """Google Play by its own API (androidpublisher v3).
 
     python scripts/play.py status                      what is on every track, and the languages of the page
-    python scripts/play.py listing <upload folder>     texts and pictures, tried only: Google checks them, nothing is kept
+    python scripts/play.py pictures <upload folder>    the pictures of the page, tried only: Google checks them, nothing is
+                                                       kept. The name and the texts there are the owner's own: left alone
     python scripts/play.py package <upload folder>     the package to the internal testers, tried only
     ... --send                                         the same, kept
 
@@ -56,7 +57,7 @@ def text(folder, lang, word):
     f = [x for x in glob.glob(os.path.join(glob.escape(folder), '2 Store text', glob.escape(lang), '*.txt')) if word in os.path.basename(x).lower()]
     if len(f) != 1:
         sys.exit(f'{lang}: {len(f)} files for "{word}"')
-    return open(f[0], encoding='utf8').read().strip()
+    return open(f[0], encoding='utf-8-sig').read().strip()
 
 
 def status(at):
@@ -67,10 +68,8 @@ def status(at):
         print('page', x['language'], '|', x.get('title'), '|', x.get('shortDescription'))
 
 
-def listing(at, folder):
+def pictures(at, folder):
     for name, lang in LANGS.items():
-        call('PUT', f'{at}/listings/{lang}', {'language': lang, 'title': text(folder, name, 'name'),
-             'shortDescription': text(folder, name, 'short'), 'fullDescription': text(folder, name, 'full')})
         pics = os.path.join(folder, '3 Pictures')
         sets = {k: sorted(glob.glob(os.path.join(glob.escape(os.path.join(pics, name, d)), '*.png'))) for d, ks in KINDS.items() for k in ks}
         sets['featureGraphic'] = glob.glob(os.path.join(glob.escape(os.path.join(pics, name)), 'Feature graphic*.png'))
@@ -101,7 +100,7 @@ if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf8')
     send = '--send' in sys.argv
     a = [x for x in sys.argv[1:] if x != '--send']
-    if not a or a[0] not in ('status', 'listing', 'package') or (a[0] != 'status' and len(a) != 2):
+    if not a or a[0] not in ('status', 'pictures', 'package') or (a[0] != 'status' and len(a) != 2):
         sys.exit(__doc__)
     TOKEN = token()
     edit = call('POST', f'{API}/edits', {})['id']
@@ -110,7 +109,7 @@ if __name__ == '__main__':
         if a[0] == 'status':
             status(at)
         else:
-            {'listing': listing, 'package': package}[a[0]](at, a[1])
+            {'pictures': pictures, 'package': package}[a[0]](at, a[1])
             call('POST', f'{at}:validate')
             if send:
                 call('POST', f'{at}:commit')
