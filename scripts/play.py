@@ -38,7 +38,7 @@ def token():
         return json.load(r)['access_token']
 
 
-def call(method, url, body=None, kind='application/json'):
+def call(method, url, body=None, kind='application/json', tries=5):
     data = json.dumps(body).encode() if isinstance(body, dict) else body
     if data is None and method == 'POST':
         data = b''
@@ -47,6 +47,10 @@ def call(method, url, body=None, kind='application/json'):
         with urllib.request.urlopen(q, timeout=600) as r:
             return json.loads(r.read() or b'{}')
     except urllib.error.HTTPError as e:
+        # Google's own stumble, not ours. A commit is not asked for twice.
+        if e.code >= 500 and tries > 1 and not url.endswith(':commit'):
+            time.sleep(4 * (6 - tries))
+            return call(method, url, body, kind, tries - 1)
         try:
             why = json.load(e)['error']['message']
         except Exception:
@@ -94,7 +98,10 @@ def pictures(at, folder):
             call('DELETE', f'{at}/listings/{lang}/{k}')
             for f in files:
                 call('POST', f'{at.replace(API, UP)}/listings/{lang}/{k}?uploadType=media', open(f, 'rb').read(), 'image/png')
-            print('ok', lang, k, len(files))
+            there = len(call('GET', f'{at}/listings/{lang}/{k}').get('images', []))
+            if there != len(files):
+                sys.exit(f'{lang} {k}: {there} there, {len(files)} sent; nothing is kept')
+            print('ok', lang, k, there, flush=True)
 
 
 def package(at, folder):
