@@ -5,6 +5,7 @@ import { HearWord } from '../OwnVoice'
 import { corrected, mistakes, takeBack, TIMES, toMend, usePractice, type Slip } from '../practice'
 import { t } from '../words'
 import { Back, Beta, meta } from './common'
+import { Keys } from './settingsParts'
 import '../me.css'
 
 const locale = () => (document.documentElement.dataset.v2Lang === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB')
@@ -75,14 +76,7 @@ export function Mistakes() {
       <p className="h-sub">
         {t('A mistake stays marked on the page until you have read its verse correctly {n} times, by itself or with the page.', { n: TIMES })} {t('Mistake detection is still being tested and can be wrong.')}
       </p>
-      <div className="mk-tabs" role="group" aria-label={t('My mistakes')}>
-        <button className="press" aria-pressed={!past} onClick={() => setPast(false)}>
-          {t('To correct')} {open.length > 0 && <small>{open.length}</small>}
-        </button>
-        <button className="press" aria-pressed={past} onClick={() => setPast(true)}>
-          {t('History')}
-        </button>
-      </div>
+      <Keys label={t('My mistakes')} value={past} options={[[false, `${t('To correct')}${open.length ? ` · ${open.length}` : ''}`], [true, t('History')]]} onPick={setPast} />
       {!past &&
         (open.length ? (
           <ul className="mk-list">

@@ -2,7 +2,7 @@
 
 /* The light. Part of the ground, so it goes up with the page and costs nothing to scroll. Home and the two mosques have their own. */
 .shell.docked:not(:has(.nh)),
-.v2 .kh:not(.kh-play),
+.v2 .kh:not(.kh-play)::before,
 .v2 .ex:has(.ex-body) {
   background:
     radial-gradient(90% 300px at 88% 0, color-mix(in srgb, var(--wash-b) 62%, transparent), transparent) no-repeat,
@@ -211,12 +211,12 @@
   box-shadow: var(--rim), var(--lift);
 }
 /* What is pressed first is in ink, as on Home; gold is for what is chosen or on. */
-.v2 :is(.hr-btn, .mk-none > a, .mk-tabs [aria-pressed='true'], .mk-do > :first-child) {
+.v2 :is(.hr-btn, .mk-none > a, .mk-do > :first-child) {
   border-color: transparent;
   background: var(--ink);
   color: var(--bg);
 }
-.v2 :is(.hr-btn2, .mk-tabs [aria-pressed='false'], .rc-takes-open, .rc-now) {
+.v2 :is(.hr-btn2, .rc-take, .sv-btn) {
   border: 0;
   background: var(--pane);
   box-shadow: var(--rim), var(--lift);
@@ -227,6 +227,48 @@
 }
 html[data-v2-theme='light'] .v2 .rd-switch[data-on] {
   background: #b0832b;
+}
+
+/* A page under the two mosques has the light of every page; their own glow is the front's. */
+.v2 .hr:not(:has(.hr-scene)) .hr-glow {
+  display: none;
+}
+.v2 .hr-hero-small .hr-toggle .lens-on {
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+html[data-v2-theme='dark'] .v2 .hr-hero-small .hr-toggle .lens-on {
+  background: rgba(255, 255, 255, 0.26);
+  box-shadow: none;
+}
+.v2 .hr-hero-small .hr-toggle > .on {
+  color: var(--ink);
+}
+.v2 .hr-toggle {
+  background: rgba(var(--fg-rgb), 0.07);
+}
+.v2 .rc-take[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--accent), var(--lift);
+}
+.v2 .kh:not(.kh-play) .kh-top input {
+  background: var(--pane);
+  box-shadow: var(--rim), var(--lift);
+}
+/* A tab's own page has no way back above its title: it stands as low as the others' do. */
+.v2 :is(.me-h1, .fd-top > .sh-h1:first-child) {
+  margin-top: 18px;
+}
+.v2 .me-h1 {
+  margin-bottom: 16px;
+}
+.v2 .mk > .sh-seg2 {
+  margin: 18px 0 20px;
+}
+.v2 .ex-body > .ex-past {
+  margin-top: 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-sub);
 }
 
 /* The choices of a group: a grey track and one pale key, the chosen word the darkest. */

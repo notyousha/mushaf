@@ -127,12 +127,6 @@
   columns: auto;
   max-width: 720px;
 }
-.mk-tabs {
-  display: flex;
-  gap: 8px;
-  margin: 18px 0;
-}
-.mk-tabs button,
 .mk-do > * {
   min-height: 44px;
   padding: 0 16px;
@@ -143,7 +137,6 @@
   font: 600 15px/44px var(--font-ui);
   text-decoration: none;
 }
-.mk-tabs [aria-pressed='true'],
 .mk-do > :first-child {
   background: var(--accent);
   color: var(--on-accent);

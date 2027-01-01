@@ -19,20 +19,26 @@ export function Group({ title, children }: { title?: string; children: ReactNode
     </section>
   )
 }
-export function Seg<T extends string | number | boolean>({ label, value, options, onPick }: { label: string; value: T; options: readonly (readonly [T, string])[]; onPick: (v: T) => void }) {
+type Choice<T> = { label: string; value: T; options: readonly (readonly [T, string])[]; onPick: (v: T) => void }
+export function Keys<T extends string | number | boolean>({ label, value, options, onPick }: Choice<T>) {
   // Elsewhere a long word takes more of the row than a short one: "Automatic" ran out of an equal third on a small phone.
   const at = { '--at': Math.max(0, options.findIndex(([v]) => v === value)), '--of': options.length } as CSSProperties
   return (
+    <div className="sh-seg2 seg-app" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+      <span className="seg-key" aria-hidden="true" style={at} />
+      {options.map(([v, text]) => (
+        <button key={String(v)} className={`press${value === v ? ' on' : ''}`} aria-pressed={value === v} onClick={() => onPick(v)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  )
+}
+export function Seg<T extends string | number | boolean>(p: Choice<T>) {
+  return (
     <div className="st-row">
-      <span className="st-label">{label}</span>
-      <div className="sh-seg2 seg-app" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-        <span className="seg-key" aria-hidden="true" style={at} />
-        {options.map(([v, text]) => (
-          <button key={String(v)} className={`press${value === v ? ' on' : ''}`} aria-pressed={value === v} onClick={() => onPick(v)}>
-            {text}
-          </button>
-        ))}
-      </div>
+      <span className="st-label">{p.label}</span>
+      <Keys {...p} />
     </div>
   )
 }
