@@ -310,6 +310,7 @@ export function installNativeGlass() {
   let due = 0
   let until = 0
   let rest = 0
+  let turned = -Infinity
   const run = () => {
     due = 0
     clearTimeout(rest)
@@ -319,7 +320,8 @@ export function installNativeGlass() {
     // A tall sheet on a busy phone rises for longer than that, and Home's bars were left lying on it: look while one is up.
     // So does a slow turn of the screen: an iPad mini on its side was left without the reader's buttons. Not for ever, as
     // some bars lie rightly under a layer that stays.
-    else if (wasCovered || (someAway && performance.now() < until + 6000)) rest = window.setTimeout(run, 250)
+    // And after a turn or a fold: told its place half way through, the reader's bar stayed below an iPhone Duo's edge.
+    else if (wasCovered || performance.now() < turned + 3000 || (someAway && performance.now() < until + 6000)) rest = window.setTimeout(run, 250)
   }
   const soon = () => {
     until = performance.now() + 500
@@ -336,7 +338,10 @@ export function installNativeGlass() {
   }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-checked', 'aria-pressed', 'aria-expanded', 'aria-busy', 'disabled', 'open', 'data-v2-theme', 'data-nav', 'data-pulling', 'hidden'] })
   addEventListener('scrollend', soon)
   addEventListener('scroll', () => (due ||= window.setTimeout(run, 120)), { passive: true })
-  addEventListener('resize', soon)
+  addEventListener('resize', () => {
+    turned = performance.now()
+    soon()
+  })
   addEventListener('input', soon, true)
   soon()
 }

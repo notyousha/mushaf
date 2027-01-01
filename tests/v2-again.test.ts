@@ -77,7 +77,8 @@ it('is over, and heard again, as soon as the reader goes elsewhere or another re
   play(2500)
   expect(muted).toBe(true)
   play(1000)
-  vi.setSystemTime(Date.now() + 5000)
+  // Stopped for a while, and then sent on.
+  vi.advanceTimersByTime(5000)
   ms = 9500
   vi.advanceTimersByTime(50)
   expect([muted, state()]).toEqual([false, null])
@@ -86,6 +87,18 @@ it('is over, and heard again, as soon as the reader goes elsewhere or another re
   expect(state()).not.toBeNull()
   only('afasy:113')
   expect([muted, state()]).toEqual([false, null])
+})
+
+it('goes back all the same when the phone looked late: busy, or its screen off', () => {
+  setTurn(true)
+  setAgain({ from: 2, to: 2, times: 0, done: 0 }, from)
+  play(1000)
+  for (const mine of [true, false, true]) {
+    ms += 8000
+    vi.setSystemTime(Date.now() + 8000)
+    vi.advanceTimersByTime(50)
+    expect([state()?.mine, muted, ms]).toEqual([mine, mine, 2020])
+  }
 })
 
 it('begins at its first ayah when asked for from elsewhere, and goes back from the last ayah before the file ends', () => {

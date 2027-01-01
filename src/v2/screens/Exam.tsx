@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import divisions from '../../../data/divisions.json'
 import surahMeta from '../../../data/surahs.json'
 import { surahPage } from '../../mushaf/divisions'
@@ -19,6 +19,9 @@ import { passedOver, voiceMarks } from '../voiceMarks'
 import { Beta, meta } from './common'
 import '../reader.css'
 import '../exam.css'
+import { SlideBox } from '../SlideBox'
+import { juz as juzWindows, surahs } from './Home'
+import { Seg } from './settingsParts'
 
 type Range = 'surah' | 'juz' | 'mine' | 'all'
 const JUZ = (divisions as { juz: { n: number; page: number }[] }).juz
@@ -47,6 +50,9 @@ export function Exam({ surah }: { surah: number }) {
   const [range, setRange] = useState<Range>('surah')
   const [which, setWhich] = useState(surah)
   const [juz, setJuz] = useState(() => [...JUZ].reverse().find((j) => j.page <= surahPage(surah))?.n ?? 1)
+  /** The window starts again on a surah chosen from the list. */
+  const [jump, setJump] = useState(0)
+  const windows = useMemo(() => ({ surah: surahs(SURAHS.map((x) => x.surah)).map((x) => ({ ...x, href: undefined })), juz: juzWindows().map((x) => ({ ...x, href: undefined })) }), [])
   const [count, setCount] = useState(5)
   const [follow, setFollow] = useState(3)
   const mine = useMemo(() => new Set(finishedPages()), [])
@@ -182,62 +188,77 @@ export function Exam({ surah }: { surah: number }) {
             {t('Exam')} <Beta />
           </h1>
           <p className="ex-lead">{t('You are given an ayah at random. Recite on from it, here, and each answer is marked.')}</p>
-          <h2 id="ex-from">{t('Take questions from')}</h2>
-          <div className="ex-opts" role="radiogroup" aria-labelledby="ex-from">
+          <div className="nh-words small ex-from" role="radiogroup" aria-label={t('Take questions from')}>
             {(
               [
-                ['surah', 'One surah'],
-                ['juz', 'One juz'],
-                ['mine', 'Pages I have recited'],
+                ['surah', 'Surah'],
+                ['juz', 'Juz'],
+                ['mine', 'My pages'],
                 ['all', 'Whole Quran'],
               ] as const
             ).map(([id, text]) => (
-              <button key={id} role="radio" aria-checked={range === id} disabled={id === 'mine' && !mine.size} className={range === id ? 'on' : ''} onClick={() => setRange(id)}>
+              <button key={id} role="radio" aria-checked={range === id} disabled={id === 'mine' && !mine.size} onClick={() => setRange(id)}>
                 {t(text)}
               </button>
             ))}
           </div>
           {range === 'surah' && (
-            <select className="ex-select" value={which} onChange={(e) => setWhich(Number(e.target.value))} aria-label="Surah">
-              {SURAHS.map((x) => (
-                <option key={x.surah} value={x.surah}>
-                  {x.surah}. {meta(x.surah).nameEn}
-                </option>
-              ))}
-            </select>
+            <>
+              <SlideBox key={jump} items={windows.surah} start={which - 1} tape={SlideBox.TAPE} label={t('Surah')} onAt={(s) => setWhich(Number(s))} />
+              {/* A long way off, by name. */}
+              <label className="ex-far">
+                {t('Choose from the list')}
+                <select
+                  className="ex-select"
+                  value={which}
+                  onChange={(e) => {
+                    setWhich(Number(e.target.value))
+                    setJump((n) => n + 1)
+                  }}
+                  aria-label={t('Surah')}
+                >
+                  {SURAHS.map((x) => (
+                    <option key={x.surah} value={x.surah}>
+                      {x.surah}. {meta(x.surah).nameEn}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
           )}
-          {range === 'juz' && (
-            <select className="ex-select" value={juz} onChange={(e) => setJuz(Number(e.target.value))} aria-label="Juz">
-              {JUZ.map((j) => (
-                <option key={j.n} value={j.n}>
-                  Juz {j.n}
-                </option>
-              ))}
-            </select>
+          {range === 'juz' && <SlideBox key="juz" items={windows.juz} start={juz - 1} tape={SlideBox.TAPE} label={t('Juz')} onAt={(k) => setJuz(Number(k) + 1)} />}
+          {(range === 'mine' || range === 'all') && (
+            <div className="sb-box sq ex-whole" style={{ '--c': range === 'all' ? '#2f4f78' : '#1f5c68' } as CSSProperties}>
+              <span className="sb-it">
+                <span className="ex-many">{range === 'all' ? 604 : mine.size}</span>
+                <b>{range === 'all' ? t('Whole Quran') : t('Pages I have recited')}</b>
+                <small>{range === 'all' ? t('114 surahs') : t('The pages you have finished in Recite and Hifz')}</small>
+              </span>
+            </div>
           )}
-          <h2 id="ex-count">{t('Questions')}</h2>
-          <div className="ex-opts four" role="radiogroup" aria-labelledby="ex-count">
-            {COUNTS.map((c) => (
-              <button key={c} role="radio" aria-checked={count === c} className={count === c ? 'on' : ''} onClick={() => setCount(c)}>
-                {c}
-              </button>
-            ))}
-          </div>
-          <h2 id="ex-follow">{t('Ayahs to recite for each')}</h2>
-          <div className="ex-opts three" role="radiogroup" aria-labelledby="ex-follow">
-            {FOLLOWS.map((c) => (
-              <button key={c} role="radio" aria-checked={follow === c} className={follow === c ? 'on' : ''} onClick={() => setFollow(c)}>
-                {c}
-              </button>
-            ))}
+          <div className="st-list ex-set">
+            <Seg label={t('Questions')} value={count} options={COUNTS.map((c) => [c, String(c)] as const)} onPick={setCount} />
+            <Seg label={t('Ayahs to recite for each')} value={follow} options={FOLLOWS.map((c) => [c, String(c)] as const)} onPick={setFollow} />
           </div>
           <button className="rd-main press" onClick={begin} disabled={!possible}>
             {possible && possible < count ? `Start, ${possible} ${possible === 1 ? 'question' : 'questions'}` : t('Start')}
           </button>
           {past.length > 0 && (
-            <p className="ex-past">
-              {t('Last exam: {n}% on {range}. Best: {best}%.', { n: past[0].score, range: past[0].range, best: Math.max(...past.map((x) => x.score)) })}
-            </p>
+            <>
+              <h2 className="sh-h2">{t('Your exams')}</h2>
+              <ul className="st-list ex-past">
+                {past.slice(0, 5).map((x) => (
+                  <li key={x.at} className="st-row">
+                    <span>
+                      <b>{x.range}</b>
+                      <small>{x.count === 1 ? t('1 question') : t('{n} questions', { n: x.count })}</small>
+                    </span>
+                    <i style={{ '--p': x.score / 100 } as CSSProperties} aria-hidden="true" />
+                    <strong>{x.score}%</strong>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
       )}
@@ -332,14 +353,20 @@ export function Exam({ surah }: { surah: number }) {
 
       {over && (
         <div className="ex-body ex-end">
-          <p className="ex-total">
-            {totalOf(results)}
-            <small>%</small>
+          <p className="ex-total" style={{ '--p': totalOf(results) / 100 } as CSSProperties}>
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="54" />
+              <circle cx="60" cy="60" r="54" pathLength="1" />
+            </svg>
+            <span>
+              {totalOf(results)}
+              <small>%</small>
+            </span>
           </p>
           <p className="ex-lead">
             {label}, {results.length} {results.length === 1 ? 'question' : 'questions'}
           </p>
-          <ol className="ex-list">
+          <ol className="ex-list st-list">
             {results.map((r) => (
               <li key={r.ref}>
                 <a className="press" href={`#/2/hifz/${r.page}`}>

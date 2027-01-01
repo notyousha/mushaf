@@ -11,8 +11,6 @@ const TODAY_KEY = lsKey('v2-today')
 const WEAK_KEY = lsKey('v2-weak-ayahs')
 const GOAL_KEY = lsKey('v2-daily-goal')
 const MEMORY_KEY = lsKey('v2-page-memory')
-/** Hands a "test me" request from Home to the Hifz page it opens. */
-export const TEST_KEY = lsKey('v2-test-me')
 
 const read = <T,>(key: string, fallback: T): T => {
   try {

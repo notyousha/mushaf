@@ -11,6 +11,28 @@ The owner: "continue, find things that need work". Only timings, their loader an
 - Makkah 1420: 94 surahs by the word. Every Taraweeh year has now been heard.
 - **A second listener (`clips.py`, `clips.yml`):** cuts a surah at its word times into clips and has each written down by a Whisper model that is not the aligner. Times half a second late: 0 of 50 surahs pass; known good ones: 25 of 28. It can clear surahs that the check by loudness cannot judge (short ayahs, no breath between them).
 
+## 1 Jan 2027: one look for every page (branch `speed`)
+
+**Released 1 January 2027, `master` = `rebuild` = 5aef1f2e; rollback point f5c49dab.** The deploy was started by hand: a last commit with [skip ci] stops it. Left: the Mushaf's first opening is empty for about 0.8 s in the simulator; the fold itself has no usable film.
+- **Page changes:** a screen whose code is fetched late (Fath, khutbahs, one ayah, who led) is fetched before the slide, not during it (`later` and `lateScreen` in `Shell.tsx`); an empty page flashed before. Out of the reader, the iPhone's tab bar is asked back only once Home is built.
+- **Closed iPhone Duo:** the playing bar keeps to what the side tabs leave free (`above` in `RootView.swift`); it ran under them.
+- **Reader to Home, iPhone:** opened from a page without tabs (Exam), or with Reduce Motion on, the reader's bar lay over the tab bar for a second (filmed). `footStands` in `Islands.swift`: it goes as the tabs come.
+- **Lists:** no `content-visibility` in the app's lists. After a jump WebKit left the rows empty until the next scroll; the light pictures had shown it all along.
+- **New Fridays** translate by themselves: `tools/auto.py` in the repo `mauiza-khutbah-timer`, and its README.
+- **Small things:** the heading that folds in says all of the large one; long reciter names whole; Arabic years in line and names once; one key colour by night; the reading card gold, not blue; labels in sentence case.
+- **Test pictures:** the light ones come from Linux WebKit, which knows no font palettes and leaves the last medallion off page 604. Chrome and the iPhone draw it.
+
+The owner: exam, settings "look like boring AI made web"; every page Apple level, glass wherever possible; "remove anything duplicate or useless".
+
+- **`look.css`, last in `Shell.tsx`, is the look:** neutral ground, blue and violet light at the top, one large title that folds into a fixed bar, a round glass way back, groups on panes, first action in ink, gold only for what is chosen or on.
+- **Choices:** `Keys` / `Seg` (`settingsParts.tsx`), one grey track and one pale key that slides. Exam, Fath, My mistakes and Settings share it.
+- **Exam:** the surah or juz is chosen on Home's own window and row (`SlideBox`). **Settings:** a live sample of the ayah in the chosen paper, ink, size and cursor.
+- **Where to start again (`stopped.ts`):** stop at ayah 5 and Home lights ayah 6. "I stopped here" in the ayah's card does the same by hand.
+- **Recordings and khutbahs of 29 to 31 December:** the Presidency's own list stopped at the 28th; `worker/src/prayers.mjs` now also reads the two mosques' channels. Live. The monthly job runs from `rebuild`, so that file must reach it.
+- **Flowers:** each is worked out in its turn, those in sight first (`SurahMark.tsx`); all 114 at once held the page up.
+- **Removed:** Home's old city section, the 3D scenes, their ten pictures, unused panels, buttons and about 400 style rules. Nothing of the reader's stored data.
+- Films: `iphone-moves.yml` with `look`. Pictures: `gallery.yml`, which now names any flower not drawn (`BARE`).
+
 ## 31 Dec 2026, night: words everywhere they can be, and the full player (branch `words-player`, with `speed` in it)
 
 Owner, 31 Dec: word by word for every reciter, each page and feature looked at, above all the full-screen player; and "once all done push to play store, link and TestFlight", which is the OK for ONE release of this work once it is finished, checked and filmed.

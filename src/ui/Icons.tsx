@@ -143,12 +143,6 @@ export const Star = ({ size, filled }: P & { filled?: boolean }) => (
   </svg>
 )
 
-export const Handle = ({ size }: P) => (
-  <svg {...s(size)} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
-    <path d="M5 9h14M5 15h14" />
-  </svg>
-)
-
 export const Download = ({ size }: P) => (
   <svg {...s(size)} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M12 4v10m0 0 3.5-3.5M12 14l-3.5-3.5" />
@@ -246,13 +240,6 @@ export const Chevron = ({ size }: P) => (
 export const Expand = ({ size }: P) => (
   <svg {...s(size)} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
     <path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6" />
-  </svg>
-)
-
-/** Out of full screen: the same four corners pulling in. */
-export const Collapse = ({ size }: P) => (
-  <svg {...s(size)} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 9h6V3M21 9h-6V3M3 15h6v6M21 15h-6v6" />
   </svg>
 )
 

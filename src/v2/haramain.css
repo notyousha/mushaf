@@ -25,15 +25,15 @@
 }
 
 .hr {
-  --ground: #0a0c10;
+  --ground: #000;
   --raise: #15181f;
   --raise-2: #1f232c;
-  --ink: #f3eee6;
-  --ink-2: #bdb6ab;
-  --ink-3: #9a948a;
-  --on-ink: #0a0c10;
-  --line: #f3eee61c;
-  --line-2: #f3eee638;
+  --ink: #f5f5f7;
+  --ink-2: #c7c7cc;
+  --ink-3: #98989f;
+  --on-ink: #000;
+  --line: #ffffff1c;
+  --line-2: #ffffff38;
   --live: #ff6b5e;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --tint: #dcc18a;
@@ -64,14 +64,6 @@
   --wash: #111a33;
   --on-tint: #0c1630;
 }
-.hr-glow {
-  position: absolute;
-  inset: 0 0 auto;
-  height: min(900px, 120vh);
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(44% 46% at calc(50% + 20% * var(--dir)) 40%, color-mix(in oklab, var(--tint) 16%, transparent), transparent 74%);
-}
 .hr-in {
   max-width: 1120px;
   margin: 0 auto;
@@ -86,9 +78,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
-}
-.hr .tm-back {
-  color: var(--ink-2);
 }
 .hr-links {
   display: flex;
@@ -109,32 +98,26 @@
 
 /* Light ("Mushaf paper"): parchment ground, ink type, the city colours deepened so they read as text. */
 html[data-v2-theme='light'] .hr {
-  --ground: #f4eee2;
-  --raise: #fffaf1;
-  --raise-2: #ece3d1;
-  --ink: #1b1810;
-  --ink-2: #4a4538;
-  --ink-3: #686253;
-  --on-ink: #f4eee2;
-  --line: #2a22141f;
-  --line-2: #2a22143d;
+  --ground: #f2f2f3;
+  --raise: #fff;
+  --raise-2: #e9e9eb;
+  --ink: #111114;
+  --ink-2: #3c3c41;
+  --ink-3: #66666b;
+  --on-ink: #f2f2f3;
+  --line: #0000001a;
+  --line-2: #00000033;
   --live: #c23b2e;
   --tint: #85610f;
   --glow: #d9a43a;
   --wash: #efe2bf;
-  --on-tint: #fffaf1;
-}
-/* By day the sky behind the scene dawns: a pale gold (or green) light low on the city's side. */
-html[data-v2-theme='light'] .hr-glow {
-  background:
-    radial-gradient(44% 46% at calc(50% + 20% * var(--dir)) 44%, color-mix(in oklab, var(--glow) 30%, transparent), transparent 74%),
-    linear-gradient(#fbf3e1, transparent 70%);
+  --on-tint: #fff;
 }
 html[data-v2-theme='light'] .hr[data-city='md'] {
   /* Madinah by day was too pale to read: deeper green, darker secondary text, a greener paper. */
-  --ground: #eef0e4;
-  --ink-2: #363a2e;
-  --ink-3: #4e5446;
+  --ground: #f2f2f3;
+  --ink-2: #3c3c41;
+  --ink-3: #66666b;
   --tint: #1d5743;
   --glow: #4f957b;
   --wash: #cfe2d8;
@@ -150,92 +133,7 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
 
 /* ——— The point cloud (scene.ts) ——— */
 /* No WebGL: a still picture of the same scene. */
-.hr-scene-still {
-  background: 50% 30% / auto min(100%, 620px) no-repeat;
-}
-.hr-scene {
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-}
-.hr-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
 /* A picture in place of the live scene while the theme sweeps (theme.ts). */
-.hr-held {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.hr-scene[data-held] .hr-canvas {
-  visibility: hidden;
-}
-.hr-hero-scene {
-  position: relative;
-}
-.hr-scene-hero {
-  left: 50%;
-  top: -96px;
-  bottom: -24px;
-  width: calc(100vw / var(--zoom, 1));
-  translate: -50% 0;
-  /* Fades out at the foot, and on the text's side on a wide screen: the left, or the right in Arabic, where scene.ts
-     draws the picture on the other side too. */
-  mask-image: linear-gradient(#000 55%, transparent 96%);
-}
-@media (min-width: 900px) {
-  .hr-scene-hero {
-    mask-image:
-      linear-gradient(#000 55%, transparent 96%),
-      linear-gradient(90deg, transparent 22%, #000 58%);
-    mask-composite: intersect;
-    -webkit-mask-composite: source-in;
-  }
-  html[dir='rtl'] .hr-scene-hero {
-    mask-image:
-      linear-gradient(#000 55%, transparent 96%),
-      linear-gradient(-90deg, transparent 22%, #000 58%);
-  }
-  /* The words keep to their half: the Kaaba and the dome stand in the other. */
-  .hr-hero.hr-hero-scene:not(.hs-stage) {
-    padding-top: clamp(20px, 4vh, 60px);
-  }
-  .hr-hero-scene :is(.hr-title, .hr-sub) {
-    max-width: 50%;
-  }
-}
-@media (max-width: 899px) {
-  /* On a phone the scene sits under the title; the words keep a dark ground to read on. */
-  .hr-scene-hero {
-    opacity: 0.85;
-  }
-  .hr-hero-scene .hr-title,
-  .hr-hero-scene .hr-sub {
-    text-shadow: 0 1px 14px var(--ground);
-  }
-  /* The Haramain page on a phone (flip phones' cover screens down to 260 px): the scene gets its own band
-     above the switch and the title, so the dome or the Kaaba never sits on the words. */
-  .hr-hero.hr-hero-scene:not(.hs-stage) {
-    padding-top: clamp(190px, 40svh, 340px);
-  }
-  .hr-hero.hr-hero-scene:not(.hs-stage) .hr-scene-hero {
-    bottom: auto;
-    height: calc(96px + clamp(190px, 40svh, 340px) + 24px);
-    opacity: 1;
-  }
-  .hr-hero-scene .hr-title {
-    font-size: clamp(1.75rem, 9vw, 2.75rem);
-    overflow-wrap: anywhere;
-  }
-}
-.hr-scene-card {
-  inset: 0;
-  left: 30%;
-  mask-image: linear-gradient(90deg, transparent, #000 45%);
-}
 
 /* ——— Hero ——— */
 .hr-hero {
@@ -336,64 +234,6 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
 .hr-actions > :is(.hr-btn, .hr-btn2) {
   padding: 0 18px;
 }
-.hr-latest {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  max-width: 100%;
-  /* The play button closes the line, under the thumb. */
-  flex-direction: row-reverse;
-  padding: 6px;
-  padding-inline-start: 26px;
-  border: 0;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--raise) 80%, transparent);
-  box-shadow: inset 0 0 0 1px var(--line-2);
-  color: var(--ink);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.hr-latest-btn {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--tint);
-  color: var(--on-tint);
-  transition: scale 0.3s var(--ease);
-}
-.hr-latest:hover .hr-latest-btn {
-  scale: 1.05;
-}
-.hr-latest-text {
-  flex: 1;
-  display: grid;
-  min-width: 0;
-}
-.hr-latest-text b {
-  font-weight: 600;
-}
-.hr-latest-text span {
-  overflow: hidden;
-  color: var(--ink-2);
-  font-size: 0.9375rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.hr-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 0 20px;
-  border-radius: 99px;
-  box-shadow: inset 0 0 0 1px var(--line-2);
-  font-weight: 600;
-  text-decoration: none;
-}
 .hr-dot {
   display: inline-block;
   flex: none;
@@ -434,27 +274,6 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
 }
 
 /* ——— Today ——— */
-.hr-today {
-  padding: 8px 0 18px;
-}
-.hr-today-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 18px;
-  color: var(--ink-2);
-  font-size: 0.9375rem;
-}
-.hr-today-head > span:first-child {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 16px;
-}
-.hr-today-head b {
-  color: var(--ink);
-  font-weight: 600;
-}
 .hr-tint {
   color: var(--tint) !important;
 }
@@ -541,12 +360,6 @@ a:hover > .hr-arch img {
 .hr .hr-hero {
   margin-top: 0;
 }
-.hr-h2row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
 .hr-h2 {
   margin: 0 0 16px;
   font: 600 clamp(1.5rem, 3.4vw, 2.1rem) / 1.15 var(--font-ui);
@@ -556,29 +369,6 @@ a:hover > .hr-arch img {
   display: flex;
   gap: 16px;
 }
-.hr-more {
-  color: var(--ink-2);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.hr-shelf {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 112px;
-  gap: 18px;
-  margin: 0;
-  padding: 6px 6px 12px;
-  /* The first face's ring was cut: the row came to rest past its own margin. */
-  scroll-padding-inline: 6px;
-  overflow-x: auto;
-  list-style: none;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.hr-shelf li {
-  scroll-snap-align: start;
-}
-.hr-shelf a,
 .hr-grid a {
   display: grid;
   gap: 10px;
@@ -635,54 +425,6 @@ a:hover > .hr-arch img {
 }
 
 /* ——— Earlier this week ——— */
-.hr-table-wrap {
-  overflow-x: auto;
-}
-.hr-table {
-  width: 100%;
-  min-width: 640px;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-.hr-table th,
-.hr-table td {
-  padding: 10px 8px;
-  border-bottom: 1px solid var(--line);
-  text-align: start;
-  white-space: nowrap;
-}
-.hr-table thead th {
-  color: var(--ink-3);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-.hr-table tbody th {
-  font-weight: 600;
-}
-.hr-table button {
-  min-height: 32px;
-  padding: 4px 8px;
-  margin: -6px -8px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--ink-2);
-  font: inherit;
-  cursor: pointer;
-}
-.hr-table button:hover,
-.hr-table button.on {
-  color: var(--tint);
-  background: var(--line);
-}
-.hr-table .hr-vid::after {
-  content: ' ▸';
-  color: var(--ink-3);
-  font-size: 0.75em;
-}
-.hr-dim {
-  color: var(--ink-3);
-}
 
 /* ——— Lists ——— */
 .hr-list {
@@ -787,21 +529,6 @@ a:hover > .hr-arch img {
 }
 
 /* ——— Profile ——— */
-/* The same light over the head of every page of a city or the studio. The mark's page keeps its plain ground. */
-.hr[data-city]:not([data-mark], .rg-lib)::before {
-  content: '';
-  position: absolute;
-  /* From one side of the screen to the other, and out of nothing at the top: as wide as the words, it stood there as a box. */
-  top: 0;
-  left: 50%;
-  z-index: -2;
-  width: calc((100vw + var(--rail, 0px)) / var(--zoom, 1));
-  height: min(620px, 80vh);
-  translate: -50% 0;
-  mask-image: linear-gradient(transparent, #000 120px);
-  pointer-events: none;
-  background: linear-gradient(color-mix(in oklab, var(--glow) 34%, transparent), color-mix(in oklab, var(--glow) 12%, transparent) 45%, transparent);
-}
 .hr-profile {
   display: flex;
   align-items: flex-end;
@@ -919,19 +646,6 @@ a:hover > .hr-arch img {
   margin: 12px 0;
   color: var(--ink-2);
 }
-.hr-card {
-  display: grid;
-  gap: 4px;
-  margin-top: 36px;
-  padding: 20px 22px;
-  border-radius: 20px;
-  background: var(--raise);
-  box-shadow: inset 0 0 0 1px var(--line);
-  text-decoration: none;
-}
-.hr-card span {
-  color: var(--ink-2);
-}
 .hr-credit {
   margin: 40px 0 0;
   color: var(--ink-3);
@@ -942,9 +656,6 @@ a:hover > .hr-arch img {
 @media (max-width: 760px) {
   .hr-links {
     display: none;
-  }
-  .hr-latest {
-    flex: 1 1 100%;
   }
 }
 
@@ -960,7 +671,6 @@ a:hover > .hr-arch img {
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .hr-latest,
   .hr-toggle {
     background: var(--raise);
   }
@@ -975,98 +685,15 @@ a:hover > .hr-arch img {
 }
 
 /* ——— Home, "the Sanctuary" (Sanctuary.tsx): the open sky, the name that fills, five arches, the panels ——— */
-.hr.hs {
-  min-height: 0;
-  overflow: visible;
-  background: none;
-  isolation: auto;
-}
-.hs-stage {
-  /* Its own stacking context, so the scene's z-index -1 stays above the page's background. */
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  /* What the header and the dock leave, so the play button is never under the dock. In the iPhone app the inset at the
-     foot also holds the tab bar, and the playing bar once it comes: only the phone's own 34px count, or the switch
-     moved up the screen a moment after the app opened. */
-  --home: min(env(safe-area-inset-bottom), 34px);
-  min-height: calc(var(--stage) + var(--drop, 0px));
-  --stage: clamp(430px, (100svh - var(--dock-h, 66px) - env(safe-area-inset-top) - var(--home)) / var(--zoom, 1) - 160px, 820px);
-  padding-bottom: 8px;
-  /* A sideways finger carries the scene to the next place; up and down stay the page's. */
-  touch-action: pan-y;
-}
-.hs-stage .hr-scene-hero {
-  top: -150px;
-  bottom: var(--drop, 0px);
-  opacity: 1;
-}
 /* The sky and the scene reach up behind the header, never over it. */
 :has(> .hs) > :is(.h-top, .h-greet) {
   position: relative;
   z-index: 1;
 }
 /* On a phone the everyday greeting gives its line to the scene; Ramadan's, Eid's and Friday's stay. */
-@media (max-width: 599px) {
-  :has(> .hs) > .h-greet-plain {
-    display: none;
-  }
-  .h-greet-plain + .hs .hs-stage {
-    --stage: clamp(430px, 100svh - 178px - env(safe-area-inset-top) - var(--home), 820px);
-  }
-  /* Wholly behind the dock until the page is scrolled: the tops of its letters stood out above it. */
-  .h-greet-plain + .hs .hs-stage .hs-now {
-    margin-top: 28px;
-  }
-}
 /* On a fold held open the scene fills the width, and the greeting lay over the Kaaba: it stands beside the mark instead. */
-@media (min-width: 600px) and (max-width: 899px) {
-  :has(> .hs) > .h-greet {
-    width: fit-content;
-    max-width: calc(100% - 220px);
-    margin: -33px 0 69px;
-    margin-inline-start: 64px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
 /* The mark's parts, pressed through the picture. */
-.hs-doors {
-  position: absolute;
-  /* The scene's own box, so the parts lie on the picture. */
-  top: -150px;
-  bottom: 0;
-  left: 50%;
-  width: calc(100vw / var(--zoom, 1));
-  translate: -50% 0;
-  pointer-events: none;
-}
-.hs-door {
-  position: absolute;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  pointer-events: auto;
-  -webkit-touch-callout: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.hs-door:focus-visible {
-  outline: 2px solid var(--tint);
-  outline-offset: 4px;
-  border-radius: 20px;
-}
 /* The name in Arabic, from the logo's own drawing. */
-.hs-name {
-  width: 96px;
-  height: 40px;
-  background: url('/mauiza-arabic.webp') left center / contain no-repeat;
-}
-html[data-v2-theme='light'] .hs-name {
-  background-image: url('/mauiza-arabic-day.webp');
-}
 /* Named as a link too: `.hr a` gave its words the page's own light ink, on gold. */
 a.hs-go,
 .hs-go {
@@ -1082,169 +709,18 @@ a.hs-go,
   cursor: pointer;
 }
 /* One line or two, the switch above stays where it is. */
-.hs[data-mark] .hs-title {
-  min-height: calc(2.1em + 0.16em);
-}
-.hs-toggle > button > svg {
-  display: block;
-  margin: auto;
-}
 /* The mark reaches up beside the header: only its buttons take the touch there. */
-:has(> .hs[data-mark]) > .h-top {
-  pointer-events: none;
-}
-:has(> .hs[data-mark]) > .h-top :is(a, button) {
-  pointer-events: auto;
-}
 /* While the mark itself stands on the screen the header does not repeat it. As the page leaves it, its points fly to
-   this corner (scene.ts, which holds data-coming until they land), it turns solid, and one light passes over it. */
-.h-mark {
+   this corner (scene.ts, which holds data-coming until they land), it turns solid {
   position: relative;
   transition: opacity 0.4s;
 }
-.h-mark::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 42%, #fff 50%, transparent 58%) 0 0 / 300% 100% no-repeat;
-  -webkit-mask: url('/mauiza-mark.webp') left center / contain no-repeat;
-  mask: url('/mauiza-mark.webp') left center / contain no-repeat;
-  transition: background-position 1.1s 0.25s ease-in-out;
-}
-@media (min-width: 900px) {
-  .h-mark::before {
-    -webkit-mask: url('/mauiza-logo.webp') center top / auto 36px no-repeat;
-    mask: url('/mauiza-logo.webp') center top / auto 36px no-repeat;
-  }
-}
-.h-mark[data-coming],
-:has(> .hs[data-mark]) > .h-top .h-mark {
-  opacity: 0;
-  /* Out of the keyboard's and VoiceOver's reach too, not only out of sight. */
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.25s, visibility 0s 0.25s;
-}
-.h-mark[data-coming]::before,
-:has(> .hs[data-mark]) > .h-top .h-mark::before {
-  background-position: 100% 0;
-  transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .h-mark,
-  .h-mark::before {
-    transition: none;
-  }
-}
 
 /* The light over the mosque now, by its own prayer times. */
-.hs-sky {
-  position: absolute;
-  z-index: -2;
-  left: 50%;
-  top: -210px;
-  bottom: 0;
-  width: calc(100vw / var(--zoom, 1));
-  translate: -50% 0;
-  opacity: 0.8;
-  mask-image: linear-gradient(#000 45%, transparent 80%);
-}
-.hs-sky[data-sky='studio'] {
-  background: linear-gradient(color-mix(in oklab, var(--glow) 16%, var(--ground)), color-mix(in oklab, var(--glow) 36%, var(--ground)) 62%, transparent);
-}
-.hs-sky[data-sky='dawn'] {
-  background: linear-gradient(#16233a, color-mix(in oklab, var(--glow) 46%, #0a0c10) 62%, transparent);
-}
-.hs-sky[data-sky='day'] {
-  background: linear-gradient(#143444, color-mix(in oklab, var(--glow) 38%, #0a0c10) 60%, transparent);
-}
-.hs-sky[data-sky='dusk'] {
-  background: linear-gradient(#1b1f40, color-mix(in oklab, var(--glow) 46%, #0a0c10) 62%, transparent);
-}
-html[data-v2-theme='light'] .hs-sky[data-sky='dawn'] {
-  background: linear-gradient(#e6e3e4, color-mix(in oklab, var(--glow) 40%, var(--ground)) 62%, transparent);
-}
-html[data-v2-theme='light'] .hs-sky[data-sky='day'] {
-  background: linear-gradient(#d5e5ea, color-mix(in oklab, var(--glow) 26%, var(--ground)) 60%, transparent);
-}
-html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
-  background: linear-gradient(#dfd9e6, color-mix(in oklab, var(--glow) 40%, var(--ground)) 62%, transparent);
-}
-.hs-secs {
-  color: var(--tint);
-}
-.hs-secs span {
-  display: inline-block;
-  animation: rg-roll 0.35s var(--ease);
-}
 /* The ground rises behind the words, so they read whatever the scene is doing. */
-.hs-stage .hr-scene-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent 48%, var(--ground) 86%);
-}
 /* Behind the wordmark and the header's icons the scene thins out, so they read over the Kaaba. */
-@media (max-width: 599px) {
-  .hs-stage .hr-scene-hero::before {
-    content: '';
-    position: absolute;
-    z-index: 1;
-    inset: 0 0 auto;
-    height: 170px;
-    background: linear-gradient(var(--ground) 76px, transparent);
-    opacity: 0.86;
-    pointer-events: none;
-  }
-  /* The sky begins higher than that shade: under a phone's clock it stood as a strip with a hard edge. */
-  .hs-stage .hs-sky {
-    mask-image: linear-gradient(transparent 60px, #000 190px 45%, transparent 80%);
-  }
-}
-.hs-words {
-  max-width: 620px;
-  /* Measured from the top, never from the foot: the switch stands at one height whatever is written under it, in every
-     language. The 330px are the scene's own `foot` (Sanctuary.tsx). */
-  margin-top: calc(max(0px, var(--stage) - 330px) + var(--drop, 0px));
-}
 /* Upright, or on an open folding phone on its side, the switch lay over the foot of the Kaaba and of the Prophet's Mosque:
    it stands lower by this much, and the scene stays where it was. */
-@media (max-width: 899px) and (min-height: 600px) {
-  .hs-stage {
-    --drop: 28px;
-  }
-}
-.hs-pick {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 22px;
-}
-.hs-toggle {
-  grid-template-columns: auto repeat(3, 1fr);
-  background: color-mix(in srgb, var(--raise-2) 92%, transparent);
-}
-.hs-toggle .lens-on {
-  background: var(--tint);
-}
-.hs-toggle > .on {
-  color: var(--on-tint);
-}
-.hs-title,
-.hs-pick .hr-ar {
-  /* Backwards only, and room for what hangs below the line: held as a layer, the tail of the j was cut off on iPhones. */
-  animation: hs-in 0.7s var(--ease) backwards;
-  padding-bottom: 0.16em;
-}
-.hs-pick .hr-ar {
-  margin-bottom: -0.16em;
-}
-.hs-title {
-  margin: 16px 0 -0.16em;
-  font: 600 clamp(2rem, 5.2vw, 3.7rem) / 1.05 var(--font-ui);
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
 :is(.hs-title, .hr-ar).here {
   animation: none !important;
 }
@@ -1254,128 +730,17 @@ html[data-v2-theme='light'] .hs-sky[data-sky='dusk'] {
     translate: 0 14px;
   }
 }
-.hs-do {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  /* As tall as the play button, there or not. */
-  min-height: 68px;
-  margin-top: 18px;
-}
 @media (max-width: 599px) {
-  /* Play and Live share one row. */
-  .hs-do {
-    flex-wrap: nowrap;
-  }
   /* The button takes the row, so Live stays put whatever name is on it. */
-  .hs-do:has(.hr-live) .hs-hear {
-    flex: 1;
-  }
-  .hs-do .hr-live {
-    flex: none;
-    padding: 0 16px;
-  }
-}
-.hs-hear {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  max-width: 100%;
-  /* The play button closes the line, under the thumb. */
-  flex-direction: row-reverse;
-  padding: 6px;
-  padding-inline-start: 24px;
-  border: 0;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--raise) 84%, transparent);
-  box-shadow: inset 0 0 0 1px var(--line-2);
-  color: var(--ink);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
 }
 /* The ring round the disc is how much of the recording has been heard. */
-.hs-disc {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--tint);
-  color: var(--on-tint);
-}
-.hs-hear.on .hs-disc {
-  background:
-    radial-gradient(circle, var(--tint) 0 22px, transparent 23px),
-    conic-gradient(var(--ink) var(--p, 0%), var(--line-2) 0);
-}
-.hs-hear-text {
-  flex: 1;
-  display: grid;
-  min-width: 0;
-}
-.hs-soon {
-  cursor: default;
-}
-.hs-soon .hs-disc {
-  opacity: 0.35;
-}
-.hs-soon .hs-hear-text {
-  flex: 1;
-  gap: 9px;
-}
 /* The name comes up in the place held for it. */
-button.hs-hear .hs-hear-text {
-  animation: hs-named 360ms ease backwards;
-}
 @keyframes hs-named {
   from {
     opacity: 0;
   }
 }
 /* A small phone: the prayer and its date on two lines, whole. */
-@media (max-width: 370px) {
-  .hs-hear .hs-hear-text b {
-    white-space: normal;
-  }
-}
-.hs-hear-text b {
-  overflow: hidden;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (max-width: 599px) {
-  .hs-psg {
-    display: none;
-  }
-}
-.hs-hear-text > span {
-  overflow: hidden;
-  color: var(--ink-2);
-  font-size: 0.9375rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.hs-now {
-  text-wrap: balance;
-  margin: 16px 0 0;
-  color: var(--ink-2);
-  font-size: 0.9375rem;
-  font-variant-numeric: tabular-nums;
-}
-.hs-due {
-  max-width: 46ch;
-  line-height: 1.45;
-}
-.hs-num {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
 .hs-sec {
   margin-top: 44px;
 }
@@ -1401,353 +766,26 @@ button.hs-hear .hs-hear-text {
 }
 
 /* Continue: the surah's name is the progress bar, filling the way it is read. */
-.hs-fill {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: 100%;
-  margin-top: 28px;
-  padding: 12px 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
-}
 @property --left {
   syntax: '<percentage>';
   inherits: true;
   initial-value: 100%;
 }
 /* The name is its own bar: one gradient behind the letters, so the lit part can never sit beside the unlit. */
-.hs-fill-ar {
-  display: block;
-  width: 100%;
-  font: 900 clamp(4rem, 21vw, 10rem) / 1.9 var(--font-ar);
-  /* Cairo needs a tall box or its dots are cut; the margins give the space back. */
-  margin: -0.22em 0;
-  transition: --left 0.6s linear;
-  animation: hs-pour 1.4s var(--ease) backwards;
-}
-.hs-fill-ar .fit-ar {
-  padding: 0 0.12em;
-  background: linear-gradient(to right, color-mix(in srgb, var(--ink) 20%, var(--ground)) var(--left), var(--tint) var(--left));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 @keyframes hs-pour {
   from {
     --left: 100%;
   }
 }
-.hs-fill > b {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 1.1875rem;
-  font-weight: 600;
-}
-.hs-fill > b svg {
-  color: var(--tint);
-}
-.hs-fill > span:last-child {
-  color: var(--ink-2);
-  font-size: 0.9375rem;
-  font-variant-numeric: tabular-nums;
-}
 
 /* The day's five prayers. */
-.hs-arches {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: start;
-  gap: clamp(6px, 1.6vw, 20px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.hs-arches li > * {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.8125rem;
-  text-align: center;
-  text-decoration: none;
-}
-.hs-arches button {
-  cursor: pointer;
-}
 /* Each stands on one line in a box as tall as the next prayer's, so the names run level whatever is written below. */
-.hs-arch {
-  position: relative;
-  display: grid;
-  align-items: end;
-  width: 100%;
-  aspect-ratio: 0.58;
-  margin-bottom: 8px;
-}
-.hs-arch > .hr-arch,
-.hs-arch > .hr-face {
-  display: grid;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 0.72;
-  border-radius: 50% 50% 12px 12px / 36% 36% 12px 12px;
-  background: var(--raise-2);
-  box-shadow: none;
-  transition: box-shadow 0.4s;
-}
-.hs-arches .next .hs-arch > * {
-  aspect-ratio: 0.58;
-  box-shadow:
-    0 0 0 2px var(--ground),
-    0 0 0 4px var(--tint);
-}
-.hs-arches .later .hs-arch img {
-  filter: grayscale(0.9) opacity(0.72);
-}
-.hs-arches b {
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.hs-arches .hs-num {
-  color: var(--ink-2);
-}
-.hs-arches .next .hs-num {
-  color: var(--tint);
-  font-weight: 600;
-}
-.hs-arches li .hs-here {
-  font-weight: 400;
-  color: var(--ink-3);
-}
-.hs-arch-who {
-  display: block;
-  max-width: 100%;
-  /* Two lines each, so the five arches stand on one line. */
-  min-height: 2.4em;
-  overflow: hidden;
-  color: var(--ink-3);
-  line-height: 1.2;
-  text-overflow: ellipsis;
-}
-.hs-arch-play {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 8px;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  margin-inline: auto;
-  border-radius: 50%;
-  background: var(--tint);
-  color: var(--on-tint);
-}
-@media (min-width: 900px) {
-  .hs-arches li > * {
-    font-size: 0.9375rem;
-  }
-  .hs-arches b {
-    font-size: 1.0625rem;
-  }
-}
 
 /* One large panel, four small. */
-.hs-bento {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 138px;
-  gap: 12px;
-  margin-top: 44px;
-}
-.hs-tile {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-width: 0;
-  overflow: hidden;
-  padding: 16px;
-  border: 0;
-  border-radius: 20px;
-  background: var(--raise);
-  color: var(--ink);
-  font: inherit;
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-}
-.hs-tile b {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
-.hs-tile > span:not([class]) {
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--ink-2);
-  font-size: 0.875rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.hs-tile.on {
-  box-shadow: inset 0 0 0 2px var(--tint);
-}
-.hs-latest {
-  grid-column: 1 / -1;
-  grid-row: span 2;
-  padding: 20px;
-  background: linear-gradient(20deg, color-mix(in oklab, var(--glow) 38%, var(--raise)), var(--raise) 62%);
-}
-.hs-latest b {
-  max-width: 11em;
-  margin-top: auto;
-  font-size: 1.5rem;
-  letter-spacing: -0.02em;
-}
-.hs-latest img {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  z-index: -1;
-  width: 58%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 20%;
-  mask-image: linear-gradient(90deg, transparent, #000 55%);
-}
-html[dir='rtl'] .hs-latest img {
-  mask-image: linear-gradient(-90deg, transparent, #000 55%);
-}
 /* Keyed on its recording: a new one slides in while Home is open. */
-.hs-latest > * {
-  animation: hs-in 0.7s var(--ease) both;
-}
-.hs-livetile {
-  color: #fff;
-}
-.hs-livetile img {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: scale 1.2s var(--ease);
-}
-.hs-livetile::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(transparent 30%, #04100ccc);
-}
-.hs-tile.hs-livetile b {
-  color: #fff;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-@media (hover: hover) {
-  .hs-livetile:hover img {
-    scale: 1.06;
-  }
-}
-.hs-full {
-  grid-column: 1 / -1;
-}
-.hs-big {
-  position: absolute;
-  inset-inline-end: 10px;
-  top: -6px;
-  z-index: -1;
-  color: color-mix(in srgb, var(--tint) 30%, var(--raise));
-  font: 800 5.25rem/1.15 var(--font-ui);
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
-}
-.hs-big[lang='ar'] {
-  font-family: var(--font-ar);
-  letter-spacing: 0;
-}
-@media (min-width: 900px) {
-  .hs-bento {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: 164px;
-    gap: 14px;
-  }
-  .hs-latest {
-    grid-column: span 2;
-  }
-  .hs-latest b {
-    font-size: 1.875rem;
-  }
-  .hs-full {
-    grid-column: span 2;
-  }
-}
 
 /* The studio reciters. */
-.hs-studio {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr));
-  gap: 22px 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.hs-studio a {
-  display: grid;
-  gap: 2px;
-  font-size: 0.875rem;
-  text-align: center;
-  text-decoration: none;
-}
-.hs-studio .hr-arch {
-  margin-bottom: 8px;
-}
-.hs-studio b {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.25;
-}
-.hs-studio a > span:last-child {
-  color: var(--ink-2);
-}
-.hs-studio a {
-  -webkit-touch-callout: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
 /* Held to hear him (taste.ts) */
-.hs-studio .tasting .hr-arch {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tint) 45%, transparent);
-  transition: box-shadow 300ms ease;
-}
-.hs-noface {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  padding: 18% 8% 0;
-  color: var(--tint);
-  font: 700 1.125rem/1.4 var(--font-ar);
-  text-align: center;
-}
-@media (min-width: 900px) {
-  .hs-studio {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
 
 /* The Taraweeh archive: its years are in screens/years.css. */
 .hr.rg-lib {
@@ -1763,52 +801,16 @@ html[dir='rtl'] .hs-latest img {
   }
 }
 
-.hr-today .hs-sec {
-  margin-top: 24px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hs *,
-  .hs *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  .hs > * {
-    animation: none !important;
-  }
-}
-@media (max-width: 379px) {
-  .hs-toggle > button {
-    padding: 0 9px;
-    font-size: 0.875rem;
-  }
-}
 /* A folding phone's small screen gives some of its width to the rail. */
-@media (pointer: coarse) and (min-aspect-ratio: 13/20) and (max-width: 480px) {
-  .hs-toggle {
-    max-width: 100%;
-  }
-  .hs-toggle > button {
-    padding: 0 7px;
-    font-size: 0.8125rem;
-  }
-}
-@media (max-width: 340px) {
-  .hs-bento {
-    grid-template-columns: 1fr;
-  }
-}
 
 /* The page's column stays readable (.sh-main caps it), but its ground and glow reach the window's edges, so a
    wide window shows no bars beside the column: the window itself takes the ground's colour, .hr is
    see-through and clips only top and bottom, and the glow spans the full width. */
 html:has(.v2 .hr) {
-  background: #0a0c10;
+  background: #000;
 }
 html[data-v2-theme='light']:has(.v2 .hr) {
-  background: #f4eee2;
-}
-html[data-v2-theme='light']:has(.v2 .hr[data-city='md']) {
-  background: #eef0e4;
+  background: #f2f2f3;
 }
 body:has(.v2 .hr) {
   overflow-x: clip;
@@ -1818,48 +820,8 @@ body:has(.v2 .hr) {
   overflow-x: visible;
   overflow-y: clip;
 }
-/* Home's sky reaches up behind the header. */
-.v2 .hr.hs {
-  overflow-y: visible;
-}
-.hr-glow {
-  left: 50%;
-  right: auto;
-  width: calc(100vw / var(--zoom, 1));
-  translate: -50% 0;
-}
 
 /* The studio's scene: its name, and which of the three it is. */
-.hs-scene button {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  margin: -12px 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.hs-scene button span {
-  display: inline-flex;
-  gap: 5px;
-}
-.hs-scene i {
-  width: 6px;
-  height: 6px;
-  border-radius: 3px;
-  background: currentColor;
-  opacity: 0.35;
-  transition: width 0.35s var(--ease), opacity 0.35s;
-}
-.hs-scene i.on {
-  width: 18px;
-  background: var(--tint);
-  opacity: 1;
-}
 
 /* Home's smaller panels (HomePanels.tsx) */
 .hp-kept {
@@ -1907,78 +869,7 @@ body:has(.v2 .hr) {
 .hp-log a {
   color: var(--ink);
 }
-.hp-days {
-  display: flex;
-  width: max-content;
-  gap: 6px;
-  margin: -6px 0 16px;
-}
-.hp-days button {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 22px;
-  background: none;
-  color: var(--ink-sub);
-  font: 500 0.9375rem var(--font-ui);
-  cursor: pointer;
-}
-.hp-days .lens-on {
-  background: color-mix(in srgb, var(--ink) 12%, var(--ground, var(--bg)));
-}
-.hp-days [aria-checked='true'] {
-  color: var(--ink);
-}
 /* A posted prayer, opened: hear it or see it. */
-.hp-choose {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 16px;
-  padding: 12px 12px 12px 18px;
-  padding-inline: 18px 12px;
-  border-radius: 26px;
-  background: var(--raise);
-}
-.hp-choose-name {
-  display: grid;
-  flex: 1 1 110px;
-}
-.hp-choose small,
-.hr-shelf small,
-.hp-week small {
-  color: var(--ink-2);
-  font: 400 0.875rem/1.35 var(--font-ui);
-}
-.hp-choose button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 99px;
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--line-2);
-  color: var(--ink);
-  font: 600 0.9375rem var(--font-ui);
-  cursor: pointer;
-}
-.hp-choose .hp-listen {
-  background: var(--tint);
-  box-shadow: none;
-  color: var(--on-tint);
-}
-.hp-week {
-  justify-content: flex-start;
-}
-.hr-shelf li > a > span:last-child {
-  display: grid;
-}
-.hp-spare {
-  opacity: 0.75;
-}
 .hp-nights {
   display: block;
   margin: 28px 0 0;
@@ -2110,27 +1001,10 @@ body:has(.v2 .hr) {
 .wl i.on {
   background: var(--tint, var(--accent));
 }
-.hs-fill-who {
-  display: flex;
-  justify-content: center;
-  margin-top: 6px;
-}
-.hs-fill-who > * {
-  width: 40px;
-  height: 40px;
-  margin-inline-start: -8px;
-}
 
 /* Its ring is drawn in the city's colour, which already fades: a fade of its own started again every frame, so the gold stayed
-   until the end and then jumped to green. */
-.hs-arches .next .hs-arch > :is(.hr-arch, .hr-face) {
-  transition: none;
-}
 
 /* The scene starts once the screen stands still, and comes up out of the ground. */
-.hr-canvas {
-  animation: hr-canvas-in 360ms ease-out backwards;
-}
 @keyframes hr-canvas-in {
   from {
     opacity: 0;
@@ -2138,92 +1012,10 @@ body:has(.v2 .hr) {
 }
 
 /* The mark's tab: bookmarks, surahs read often and the thirty juz. */
-.hq-strip {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.hq-strip a {
-  flex: none;
-  max-width: 220px;
-  padding: 14px 18px;
-  border-radius: 18px;
-}
-.hq-surahs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
-  gap: 10px;
-}
-.hq-surahs a {
-  padding: 18px 16px 14px;
-  border-radius: 22px;
-  text-align: center;
-}
-.hq-surahs [lang='ar'] {
-  font: 600 1.75rem/1.5 var(--font-ar, inherit);
-}
-.hq-juz {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
-  gap: 8px;
-}
-.hq-juz a {
-  display: grid;
-  place-items: center;
-  min-height: 48px;
-  border-radius: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.hq-strip a,
-.hq-surahs a,
-.hq-juz a {
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-  color: var(--ink);
-  text-decoration: none;
-}
-.hq-strip a,
-.hq-surahs a {
-  display: grid;
-  gap: 2px;
-}
-.hq-strip span,
-.hq-surahs small {
-  overflow: hidden;
-  color: var(--ink-2);
-  font-size: 0.875rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 /* The narrowest screens, and large text on small ones: the switch takes the row and nothing runs off it. */
-@media (max-width: 339px) {
-  .hs-toggle {
-    width: 100%;
-    grid-template-columns: auto repeat(3, auto);
-  }
-  .hs-toggle > button {
-    padding: 0 6px;
-    font-size: 0.8125rem;
-  }
-  .hs-do {
-    flex-wrap: wrap;
-  }
-}
 /* Short and wide (a phone on its side, a flip's cover): the bar stands at the side, so the words need no room below. */
 @media (pointer: coarse) and (min-aspect-ratio: 13/20) and (max-height: 720px) {
-  .hs-stage,
-  .h-greet-plain + .hs .hs-stage {
-    --stage: max(210px, 100svh - 150px);
-  }
   /* Beside the switch the gold name lay over the mark (an open iPhone Duo): it takes the line below. */
-  .hs-pick:has(> .hs-name) {
-    flex-direction: column;
-    align-items: flex-start;
-  }
   /* The page's middle is half the bar's column further in: that much wider, the light reaches both edges of the screen. */
-  .v2 :is(.hs-sky, .hr-glow) {
-    width: calc(100vw + var(--rail, 0px));
-  }
 }

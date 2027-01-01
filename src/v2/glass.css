@@ -97,10 +97,11 @@ html[data-v2-theme='light'] .v2 .g::before,
   cursor: pointer;
 }
 /* The one that matters most on its screen: glass filled with ink. */
-html[data-v2-theme] .v2 .g-main:is(.g-A, .g-B, .g-C) {
+/* In the iPhone app Apple's clear glass takes this place, and a dark button showed for a moment as the two changed over. */
+html[data-v2-theme]:not(.is-native) .v2 .g-main:is(.g-A, .g-B, .g-C) {
   --g-tint: color-mix(in srgb, var(--ink) 90%, transparent);
 }
-.v2 .g-main > button {
+html:not(.is-native) .v2 .g-main > button {
   color: var(--bg);
 }
 

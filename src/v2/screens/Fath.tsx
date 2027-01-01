@@ -13,6 +13,8 @@ import { useRecitation } from '../useRecitation'
 import { END, versesOf } from '../Verses'
 import { t } from '../words'
 import { Beta, meta } from './common'
+import { Seg } from './settingsParts'
+import '../settings.css'
 import '../reader.css'
 import '../exam.css'
 import '../fath.css'
@@ -264,37 +266,28 @@ export function Fath({ surah }: { surah: number }) {
             {t('Fath')} <Beta />
           </h1>
           <p className="ex-lead">{t('Recite from memory. When you are stuck, the imam says the next word.')}</p>
-          <h2 id="fa-what">{t('Recite')}</h2>
-          <select className="ex-select" value={which} onChange={(e) => choose(Number(e.target.value))} aria-labelledby="fa-what">
-            {SURAHS.map((x) => (
-              <option key={x.surah} value={x.surah}>
-                {x.surah}. {t(meta(x.surah).nameEn)}
-              </option>
-            ))}
-          </select>
-          <select className="ex-select" value={from} onChange={(e) => setFrom(Number(e.target.value))} aria-label={t('From ayah')}>
-            {ayahs.map((x) => (
-              <option key={x.a} value={x.a}>
-                {t('From ayah {n}', { n: x.a })}
-              </option>
-            ))}
-          </select>
-          <h2 id="fa-wait">{t('How long he waits')}</h2>
-          <div className="ex-opts three" role="radiogroup" aria-labelledby="fa-wait">
-            {WAITS.map(([id, label]) => (
-              <button
-                key={id}
-                role="radio"
-                aria-checked={patience === id}
-                className={patience === id ? 'on' : ''}
-                onClick={() => {
-                  setPatience(id)
-                  lsPut(PATIENCE_KEY, id)
-                }}
-              >
-                {t(label)}
-              </button>
-            ))}
+          <div className="st-list ex-set">
+            <label className="st-row st-line">
+              <span className="st-label">{t('Recite')}</span>
+              <select className="st-select" value={which} onChange={(e) => choose(Number(e.target.value))}>
+                {SURAHS.map((x) => (
+                  <option key={x.surah} value={x.surah}>
+                    {x.surah}. {t(meta(x.surah).nameEn)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="st-row st-line">
+              <span className="st-label">{t('From ayah')}</span>
+              <select className="st-select" value={from} onChange={(e) => setFrom(Number(e.target.value))} aria-label={t('From ayah')}>
+                {ayahs.map((x) => (
+                  <option key={x.a} value={x.a}>
+                    {t('Ayah {n}', { n: x.a })}
+                  </option>
+                ))}
+              </select>
+            </label>
+                <Seg label={t('How long he waits')} value={patience} options={WAITS.map(([id, label]) => [id, t(label)] as const)} onPick={(id) => (setPatience(id), lsPut(PATIENCE_KEY, id))} />
           </div>
           <button className="rd-main press" onClick={begin} disabled={!words.length || waiting}>
             {waiting ? `${Math.round(voice.progress * 100)}%` : voice.stored === false ? t('Get voice following, 48 MB') : t('Start')}

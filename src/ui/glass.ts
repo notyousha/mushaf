@@ -77,29 +77,6 @@ export function glassEnabled(): boolean {
   }
 }
 
-/**
- * Turn the whole material off, or back on.
- *
- * Off means `lg-off` on the root element, which reverts every glass surface
- * on the page to an opaque tint with no backdrop-filter — the shape a "reduce
- * transparency" setting takes, and the first thing to reach for when a real
- * device reports jank. Nothing moves and nothing is laid out differently; the
- * surfaces simply stop sampling.
- *
- * The console equivalent, for a device being debugged over a cable:
- *   document.documentElement.classList.add('lg-off')
- */
-export function setGlassEnabled(on: boolean): void {
-  const el = root()
-  if (el) el.classList.toggle(OFF_CLASS, !on)
-  try {
-    if (on) window.localStorage.removeItem(OFF_KEY)
-    else window.localStorage.setItem(OFF_KEY, 'off')
-  } catch {
-    /* The class is still set for this session; only the memory is lost. */
-  }
-}
-
 /* -------------------------------------------------------------------------- */
 /* Tuning                                                                      */
 

@@ -2,10 +2,8 @@ import { useMemo, useState } from 'react'
 import { examsTaken } from '../exam'
 import { useFinished } from '../finished'
 import { setMyName, useMyName } from '../me'
-import { lsPut } from '../../storage/ns'
-import { TEST_KEY, activeDays, corrected, dayStreak, duePages, finishedPages, mistakes, pageMemory, usePractice } from '../practice'
+import { activeDays, corrected, dayStreak, duePages, finishedPages, mistakes, pageMemory, usePractice } from '../practice'
 import { SlideBox, type Slide } from '../SlideBox'
-import { toggleTheme, useTheme } from '../theme'
 import { t } from '../words'
 import { MemoryMap } from './MemoryMap'
 import { Beta, isArabic } from './common'
@@ -70,7 +68,6 @@ export function MePage() {
   const prac = usePractice()
   const heard = useFinished()
   const name = useMyName()
-  const dark = useTheme() === 'dark'
   const [naming, setNaming] = useState(false)
   const [map, setMap] = useState(false)
   const days = useMemo(activeDays, [prac.finished, prac.today, prac.khatm, heard])
@@ -80,11 +77,6 @@ export function MePage() {
   const exams = examsTaken()
   const last = Object.entries(pageMemory()).sort((a, b) => b[1].at - a[1].at)[0]
   const next = due[0] ?? (last ? (Number(last[0]) % 604) + 1 : 604)
-  const testMe = () => {
-    const p = done[Math.floor(Math.random() * done.length)]
-    lsPut(TEST_KEY, String(p))
-    location.hash = `#/2/hifz/${p}`
-  }
   return (
     <div className="nh me">
       <div className="nh-tint" aria-hidden="true" />
@@ -112,15 +104,10 @@ export function MePage() {
           <span>{exams.length ? `${t('Best exam')} ${Math.max(...exams.map((e) => e.score))}%` : ''}</span>
         </a>
         {done.length > 0 && (
-          <>
-            <button className="nh-row" onClick={testMe}>
-              {t('Test me')}
-            </button>
-            <button className="nh-row" onClick={() => setMap(true)}>
-              {t('Memorisation map')}
-              <span>{t('{n} of 604 pages', { n: done.length })}</span>
-            </button>
-          </>
+          <button className="nh-row" onClick={() => setMap(true)}>
+            {t('Memorisation map')}
+            <span>{t('{n} of 604 pages', { n: done.length })}</span>
+          </button>
         )}
         {naming ? (
           <form
@@ -142,10 +129,6 @@ export function MePage() {
             </span>
           </button>
         )}
-        <button className="nh-row" onClick={toggleTheme}>
-          {t('Appearance')}
-          <span>{dark ? t('Dark') : t('Light')}</span>
-        </button>
         <a className="nh-row" href="#/2/settings">
           {t('Settings')}
         </a>

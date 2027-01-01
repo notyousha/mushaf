@@ -1,9 +1,11 @@
 import { t } from '../words'
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { PLACES, ceOf, type Place } from '../../catalog/mosques'
 import { surahMeta } from '../../catalog/load'
 import type { Reciter, SurahView } from '../../catalog/types'
 import { goBack } from '../nav'
+import { Glass } from '../glass'
+import { calm } from '../spring'
 
 export type Now = { reciter: Reciter; view: SurahView }
 
@@ -116,12 +118,45 @@ export const Beta = () => (
   </span>
 )
 /** The way back at the top of a screen: to the screen before, or to `to` when this one was opened first. */
-export const Back = ({ to = '#/2' }: { to?: string }) => (
-  <a className="tm-back press" href={to} onClick={goBack}>
-    <Chevron />
-    Back
-  </a>
-)
+export function Back({ to = '#/2' }: { to?: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const title = useRef<HTMLButtonElement>(null)
+  // The screen's own title goes up under the glass and stands beside it, small; a tap on it goes back to the top.
+  useEffect(() => {
+    const b = box.current!
+    let h: HTMLElement | null = null
+    let on = false
+    const see = () => {
+      if (!h?.isConnected) h = b.closest('.sh-main')?.querySelector('h1') ?? null
+      const now = scrollY > 8 && !!h && h.getBoundingClientRect().bottom < b.getBoundingClientRect().height + 12
+      if (now === on) return
+      on = now
+      if (now) {
+        // All of it but the badge, and of two names changing places the one that shows.
+        const words = h!.cloneNode(true) as HTMLElement
+        words.querySelectorAll('.beta, [aria-hidden="true"]').forEach((x) => x.remove())
+        title.current!.textContent = words.textContent!.replace(/\s+/g, ' ').trim()
+      }
+      title.current!.tabIndex = now ? 0 : -1
+      b.toggleAttribute('data-on', now)
+    }
+    addEventListener('scroll', see, { passive: true })
+    see()
+    return () => removeEventListener('scroll', see)
+  }, [])
+  return (
+    <div className="bk" ref={box}>
+      <div className="bk-bar">
+        <Glass className="g-round bk-go" radius={22}>
+          <a href={to} onClick={goBack} aria-label={t('Back')}>
+            <Chevron />
+          </a>
+        </Glass>
+        <button ref={title} className="bk-title" tabIndex={-1} onClick={() => scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' })} />
+      </div>
+    </div>
+  )
+}
 export const PlayIcon = ({ size = 22 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.6A1 1 0 0 0 8 5.5z" />
@@ -131,16 +166,6 @@ export const PauseIcon = ({ size = 22, w = 4 }: { size?: number; w?: number }) =
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <rect x={10.5 - w} y="5" width={w} height="14" rx="1.4" />
     <rect x="13.5" y="5" width={w} height="14" rx="1.4" />
-  </svg>
-)
-export const MicIcon = ({ size = 20 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
-    <path d="M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
-  </svg>
-)
-export const EyeOffIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <path d="M3 12s3.5-6 9-6c1.6 0 3 .5 4.2 1.2M21 12s-3.5 6-9 6c-1.6 0-3-.5-4.2-1.2M4 20 20 4" />
   </svg>
 )
 export const SearchIcon = () => (

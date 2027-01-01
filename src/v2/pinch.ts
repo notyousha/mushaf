@@ -7,7 +7,7 @@ import { VERSE_SIZES, readerNow, setReader, type ReaderPrefs } from './readerPre
 const SIZES = [VERSE_SIZES[0] / 1.2, ...VERSE_SIZES]
 const sizeOf = (p: Pick<ReaderPrefs, 'view' | 'verseSize'>) => (p.view === 'page' ? SIZES[0] : p.verseSize)
 
-/** One step of the Text Size bar: the printed page, then its sizes. Null at either end. */
+/** One step of the Text size bar: the printed page, then its sizes. Null at either end. */
 export function pinchStep({ view, verseSize }: Pick<ReaderPrefs, 'view' | 'verseSize'>, d: 1 | -1): Partial<ReaderPrefs> | null {
   if (view === 'page') return d > 0 ? { view: 'verses', verseSize: VERSE_SIZES[0] } : null
   const n = VERSE_SIZES.indexOf(verseSize) + d
@@ -45,7 +45,7 @@ export function restAt(now: number, want: number) {
 }
 
 /**
- * Two fingers on the page do what the Text Size bar does: apart for larger ayahs, together for smaller ones and at last the
+ * Two fingers on the page do what the Text size bar does: apart for larger ayahs, together for smaller ones and at last the
  * printed page. While the fingers are down the page is only stretched, which costs no layout: setting it anew at each size on
  * the way held the fingers up. It is set on letting go, or when the fingers rest, and every word flies from where it stood to its new place. The word
  * between the fingers stays there. `begin`: whatever one finger had started is off.

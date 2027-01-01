@@ -27,7 +27,8 @@ import { t, useLang } from '../words'
 import { usePhotos } from './Find'
 import { useCity, usePlayRec } from './Haramain'
 import { KeptSurahs, RamadanNights } from './HomePanels'
-import { LAST_AYAH_KEY, LAST_PRACTICE_KEY, LAST_READ_KEY } from './PageScreen'
+import { LAST_PRACTICE_KEY } from './PageScreen'
+import { LAST_AYAH_KEY, LAST_READ_KEY } from '../stopped'
 import { meta, PauseIcon, plainAr, PlayIcon, type Player } from './common'
 import '../home.css'
 
@@ -38,12 +39,12 @@ const COLOURS = ['#2f4f78', '#4b4d52', '#5b1225', '#6a4818', '#74402f', '#1f5c68
 const OFTEN = [67, 18, 36, 56, 32, 55]
 
 /* Made as Home opens, not with the module: the words come in the language of the menus. */
-const surahs = (): Slide[] => OFTEN.map((n, i) => {
+export const surahs = (of = OFTEN): Slide[] => of.map((n, i) => {
   const m = meta(n)
   return {
     key: n,
     tick: n,
-    colour: COLOURS[i],
+    colour: COLOURS[i % COLOURS.length],
     name: m.nameEn,
     href: `#/2/mushaf/${surahPage(n)}`,
     body: (
@@ -59,7 +60,7 @@ const surahs = (): Slide[] => OFTEN.map((n, i) => {
     ),
   }
 })
-const juz = (): Slide[] => Array.from({ length: 30 }, (_, i) => {
+export const juz = (): Slide[] => Array.from({ length: 30 }, (_, i) => {
   const page = pagesOfJuz(i + 1)[0]
   const name = meta(surahOfPage(page)).nameEn
   return {
@@ -101,7 +102,7 @@ export function saidOn(words: QfWord[]): Said[] {
 }
 
 /**
- * Where the reader stopped: a window on the real page, in their own paper and ink, on the ayah last followed or marked there, else the
+ * Where the reader goes on: a window on the real page, in their own paper and ink, on the ayah after the one they stopped at, else the
  * first that begins on it. Light runs through it as it comes into view. It opens into the whole page, and can be heard, each
  * word lit as it is recited where the reciter's words are timed.
  */
@@ -256,14 +257,10 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
   useEffect(() => {
     const el = card.current!
     let gone = false
-    let far = ''
     const move = () => {
       const y = Math.max(0, scrollY)
       // From where it reaches the top of the screen.
       const g = clamp((y - el.offsetTop + 60) / 240, 0, 1)
-      // On the wash alone: set on the page's root it had every element's style worked out again at each step of a scroll.
-      const f = String(clamp(y / 320, 0, 1))
-      if (f !== far) document.querySelector<HTMLElement>('.nh-tint')?.style.setProperty('--nh-far', (far = f))
       if (!isNativeShell()) {
         el.style.transform = g ? `scale(${1 - g * 0.12})` : ''
         el.style.opacity = g ? String(1 - g) : ''

@@ -182,9 +182,6 @@ export function bootPreference(): { theme: ThemeId; mode: Mode } {
   }
 }
 
-export const themeById = (id: string): Theme =>
-  THEMES.find((t) => t.id === id) ?? THEMES[0]
-
 const media = () =>
   typeof window !== 'undefined' && window.matchMedia
     ? window.matchMedia('(prefers-color-scheme: dark)')

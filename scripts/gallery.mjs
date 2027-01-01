@@ -1,6 +1,6 @@
 // Every screen from top to bottom, for judging the design: PART=light|dark|ar (.github/workflows/gallery.yml). Pictures go to gallery/.
 import { settled } from './lib/settled.mjs'
-import { webkit } from 'playwright'
+import { chromium, webkit } from 'playwright'
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
@@ -23,7 +23,8 @@ const SCREENS = {
   mushaf: '#/2/mushaf/604', recite: '#/2/recite/604', hifz: '#/2/hifz/604', challenge: '#/2/challenge', mistakes: '#/2/mistakes', kept: '#/2/mistakes', search: '#/2/search', searched: '#/2/search', me: '#/2/me', settings: '#/2/settings', 'set-look': '#/2/settings/look', 'set-reading': '#/2/settings/reading', 'set-practice': '#/2/settings/practice', 'set-sound': '#/2/settings/sound', 'set-offline': '#/2/settings/offline', ayah: '#/2/ayah', fath: '#/2/fath',
   card: '#/2/mushaf/604', cardmore: '#/2/mushaf/604', khutbah: '#/2/khutbah', duas: '#/2/duas',
 }
-const browser = await webkit.launch()
+// Dark in Chrome, as Android is: Linux's WebKit knows no palettes and leaves most letters of a tajweed page black on black.
+const browser = await (process.env.PART?.startsWith('dark') ? chromium : webkit).launch()
 const at = Date.now()
 const HEARD = JSON.stringify({ open: [{ r: 'qdc-afasy', s: 67, t: 200, d: 480, at }, { r: 'qdc-husary', s: 36, t: 300, d: 1200, at }], log: [{ r: 'qdc-afasy', s: 108, at }, { r: 'qdc-afasy', s: 55, at: at - 86400000 }] })
 async function one([name, hash]) {
@@ -51,6 +52,12 @@ async function one([name, hash]) {
     if (name === 'cardmore') (await page.waitForTimeout(700), await page.locator('.rc-list.icons button').last().click())
     await page.waitForTimeout(1600)
     await page.screenshot({ path: `gallery/${part}-${name}-0.png` })
+    // Every flower in sight must be drawn by now.
+    const bare = await page.evaluate(() => [...document.querySelectorAll('canvas.sh-mark')].filter((c) => {
+      const r = c.getBoundingClientRect()
+      return r.width && r.bottom > 0 && r.top < innerHeight && r.left < innerWidth && !c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height).data.some((v) => v)
+    }).map((c) => `${c.className} ${c.width} ${c.parentElement.textContent.slice(0, 30)}`))
+    if (bare.length) console.log('BARE', name, bare.join(' | '))
     // What lies below, a screen at a time, as it is seen.
     const more = await page.evaluate(() => Math.min(3, Math.ceil((document.documentElement.scrollHeight - innerHeight - 60) / 700)))
     for (let i = 1; i <= more; i++) {
@@ -91,7 +98,7 @@ async function one([name, hash]) {
   }
   await ctx.close()
 }
-const left = Object.entries(SCREENS)
+const left = Object.entries(SCREENS).filter((_, i) => !process.env.HALF || i % 2 === +process.env.HALF)
 await Promise.all([0, 1, 2].map(async () => { for (let s; (s = left.shift()); ) await one(s) }))
 await browser.close()
 server.close()

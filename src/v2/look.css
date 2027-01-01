@@ -1,0 +1,335 @@
+/* One look for every screen: light at the top, one large title, groups on panes of glass, a round glass way back. */
+
+/* The light. Part of the ground, so it goes up with the page and costs nothing to scroll. Home and the two mosques have their own. */
+.shell.docked:not(:has(.nh)),
+.v2 .kh:not(.kh-play)::before,
+.v2 .ex:has(.ex-body) {
+  background:
+    radial-gradient(90% 300px at 88% 0, color-mix(in srgb, var(--wash-b) 62%, transparent), transparent) no-repeat,
+    radial-gradient(150% 480px at 18% 0, color-mix(in srgb, var(--wash-a) 88%, transparent), color-mix(in srgb, var(--wash-a) 52%, transparent) 34%, color-mix(in srgb, var(--wash-a) 18%, transparent) 68%, transparent) no-repeat,
+    var(--bg);
+}
+
+/* The way back: it keeps its place as the page goes by. */
+.bk {
+  height: 44px;
+  margin-bottom: 14px;
+  animation: none !important;
+}
+.bk-bar {
+  position: fixed;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) 20px 0;
+  pointer-events: none;
+}
+.bk-bar > * {
+  pointer-events: auto;
+}
+.bk-bar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -50vw -30px;
+  background: linear-gradient(var(--bg) 64%, color-mix(in srgb, var(--bg) 78%, transparent) 78%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
+}
+.bk[data-on] .bk-bar::before {
+  opacity: 1;
+}
+.bk-go > a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  color: var(--ink);
+}
+.bk-title {
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 17px/44px var(--font-ui);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 200ms ease-out, transform 320ms var(--spring-move, ease-out), visibility 0s 200ms;
+}
+.bk[data-on] .bk-title {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* One large title. */
+.v2 :is(.sh-h1, .h-h1, .me-h1, .hr-title, .st-page > h1, .tm-title h1, .ex-body > h1) {
+  margin: 0 0 6px;
+  font: 700 clamp(32px, 9.6vw, 40px)/1.06 var(--font-ui);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+/* Beside the face: "Abdurrahman" whole on its line. */
+.v2 .fd-hero .sh-h1 {
+  font-size: clamp(20px, 7.6vw, 34px);
+}
+.v2 .sh-h2 {
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+/* Groups stand on glass: light from above on its edge, the page's own colour through it. No blur: dozens of them scroll. */
+.v2 :is(.st-list, .me-card, .rc-bio, .st-rec, .fd-one, .sl-cal, .h-khatm, .h-today, .h-practice, .ex-pane) {
+  border: 0;
+  border-radius: 26px;
+  background: var(--pane);
+  box-shadow: var(--rim), var(--lift);
+}
+@supports (corner-shape: squircle) {
+  .v2 :is(.st-list, .me-card, .rc-bio, .st-rec, .fd-one, .sl-cal, .h-khatm, .h-today, .h-practice, .ex-pane) {
+    corner-shape: squircle;
+    border-radius: 36px;
+  }
+}
+.v2 :is(.fd-search, .fd-chip:not(.on), .sh-input) {
+  border: 0;
+  background: var(--pane);
+  box-shadow: var(--rim), var(--lift);
+}
+/* Rows of a group: room for a finger, and a line that begins with the words. */
+.v2 .st-row {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 56px;
+  align-content: center;
+  padding: 13px 18px;
+}
+.v2 .st-row + .st-row {
+  border-top: 0;
+}
+.v2 .st-row + .st-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 18px 0;
+  height: 0.5px;
+  background: rgba(var(--fg-rgb), 0.16);
+}
+.v2 .st-row:has(> .st-with)::before {
+  inset-inline-start: 56px;
+}
+.v2 .st-label {
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.v2 .st-sub {
+  margin-top: 1px;
+  font-size: 14px;
+}
+.v2 .st-h {
+  margin: 28px 18px 8px;
+  font: 600 15px var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-sub);
+}
+.v2 .st-with {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.v2 .st-with svg {
+  flex: none;
+  color: var(--accent);
+}
+.v2 .st-go:active {
+  transform: none;
+  background: rgba(var(--fg-rgb), 0.07);
+}
+.v2 .st-select {
+  border: 0;
+  background-color: rgba(var(--fg-rgb), 0.07);
+}
+
+/* The page being chosen for, in sight while the rows under it go by. */
+.st-sample {
+  position: sticky;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top) + 64px);
+  display: grid;
+  align-items: center;
+  height: 168px;
+  margin: 12px 0 20px;
+  border-radius: 40px;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: 0 0 0 0.5px rgba(var(--fg-rgb), 0.1), 0 18px 40px -20px rgba(0, 0, 0, 0.4);
+  transition: background-color 320ms ease;
+  animation: none !important;
+}
+.st-sample .vs {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 22px;
+}
+.st-sample .vs-ayah {
+  padding: 0;
+  border: 0;
+}
+.st-sample .vs-ar {
+  text-align: center;
+  line-height: 1.9;
+}
+.st-sample .vs :is(.vs-num, .vs-head, .vs-menu) {
+  display: none;
+}
+
+/* The mosques' own pages lie on that ground too. */
+.v2 .hr {
+  --ground: transparent;
+}
+.v2 .hr-bio {
+  border: 0;
+  border-radius: 36px;
+  corner-shape: squircle;
+  background: var(--pane);
+  box-shadow: var(--rim), var(--lift);
+}
+/* What is pressed first is in ink, as on Home; gold is for what is chosen or on. */
+.v2 :is(.hr-btn, .mk-none > a, .mk-do > :first-child) {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--bg);
+}
+.v2 :is(.hr-btn2, .rc-take, .sv-btn) {
+  border: 0;
+  background: var(--pane);
+  box-shadow: var(--rim), var(--lift);
+}
+.v2 .fd-chip.on {
+  background: var(--ink);
+  color: var(--bg);
+}
+html[data-v2-theme='light'] .v2 .rd-switch[data-on] {
+  background: #b0832b;
+}
+
+.v2 .hr-hero-small .hr-toggle .lens-on {
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+html[data-v2-theme='dark'] .v2 .hr-hero-small .hr-toggle .lens-on {
+  background: rgba(255, 255, 255, 0.26);
+  box-shadow: none;
+}
+.v2 .hr-hero-small .hr-toggle > .on {
+  color: var(--ink);
+}
+.v2 .hr-toggle {
+  background: rgba(var(--fg-rgb), 0.07);
+}
+.v2 .rc-take[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--accent), var(--lift);
+}
+.v2 .kh:not(.kh-play) .kh-top input {
+  background: var(--pane);
+  box-shadow: var(--rim), var(--lift);
+}
+/* A tab's own page has no way back above its title: it stands as low as the others' do. */
+.v2 :is(.me-h1, .fd-top > .sh-h1:first-child) {
+  margin-top: 18px;
+}
+.v2 .me-h1 {
+  margin-bottom: 16px;
+}
+.v2 .mk > .sh-seg2 {
+  margin: 18px 0 20px;
+}
+.v2 .ex-body > .ex-past {
+  margin-top: 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-sub);
+}
+
+/* The choices of a group: a grey track and one pale key, the chosen word the darkest. */
+.v2 .sh-seg2.seg-app button {
+  padding-inline: 2px;
+  white-space: nowrap;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.v2 .sh-seg2.seg-app button.on {
+  font-weight: 600;
+  color: var(--ink);
+}
+/* Longer words than the English: on one line, inside their key. */
+html[data-v2-lang]:not([data-v2-lang='en']) .v2 .sh-seg2.seg-app button {
+  font-size: 14px;
+}
+.v2 .sh-seg2.seg-app {
+  background: rgba(var(--fg-rgb), 0.07);
+}
+.v2 .st-select {
+  padding-inline-end: 32px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 6 4-4 4 4M2 12l4 4 4-4'/%3E%3C/svg%3E") calc(100% - 12px) 50% no-repeat rgba(var(--fg-rgb), 0.07);
+}
+[dir='rtl'] .v2 .st-select,
+.v2[dir='rtl'] .st-select {
+  background-position-x: 12px;
+}
+
+/* The one thing to do on a screen. */
+.v2 .rd-main {
+  height: 54px;
+  border-radius: 27px;
+  font-size: 17px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 26px -12px rgba(0, 0, 0, 0.45);
+}
+/* In Arabic the name already stands there, large. */
+main[lang='ar'] .sb-ar + b {
+  display: none;
+}
+/* A window out of sight needs no layer of its own. */
+.sb-it[style*='hidden'] {
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-title,
+  .bk-bar::before {
+    transition: none;
+  }
+}
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  html[data-v2-theme] .v2 {
+    --pane: var(--bg-raised);
+  }
+}
+
+/* Start is at hand on every phone, however long the choices above it. */
+.v2 .ex-body > .rd-main {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+}

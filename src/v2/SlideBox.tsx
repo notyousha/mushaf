@@ -23,13 +23,15 @@ const TAPE = 48
  * have it too, and in the iPhone app Apple draws it (native/glass.ts). `tape`: numbers that run under a fixed knob instead.
  * Every item that passes is felt.
  */
-export function SlideBox({ items, start = 0, tape = 0, label, className = '' }: { items: Slide[]; start?: number; tape?: number; label: string; className?: string }) {
+export function SlideBox({ items, start = 0, tape = 0, label, className = '', onAt }: { items: Slide[]; start?: number; tape?: number; label: string; className?: string; onAt?: (key: Slide['key']) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLDivElement>(null)
   const knob = useRef<HTMLElement>(null)
   const [at, setAt] = useState(start)
   const go = useRef<(i: number) => void>(() => {})
   const last = items.length - 1
+  const told = useRef(onAt)
+  told.current = onAt
 
   useEffect(() => {
     const b = box.current!
@@ -47,12 +49,14 @@ export function SlideBox({ items, start = 0, tape = 0, label, className = '' }: 
       const w = b.offsetWidth
       b.style.setProperty('--c', between(colours, q))
       its.forEach((el, k) => {
+        if (Math.abs(k - x.x) >= 1 && el.style.visibility === 'hidden') return
         el.style.transform = `translateX(${(k - x.x) * w}px)`
         el.style.visibility = Math.abs(k - x.x) < 1 ? '' : 'hidden'
       })
       if (knob.current && !tape) knob.current.style.transform = `translateX(${26 + (last ? q / last : 0) * (r.clientWidth - 52)}px)`
       nums.forEach((el, k) => {
         const off = Math.abs(k - x.x)
+        if (off >= 5 && el.style.visibility === 'hidden') return
         el.style.visibility = off < 5 ? '' : 'hidden'
         el.style.transform = `translateX(${(k - x.x) * tape}px)`
         // Under Apple's glass (home.css, --plain) a number gives way to the one written on it.
@@ -63,6 +67,7 @@ export function SlideBox({ items, start = 0, tape = 0, label, className = '' }: 
       shown = now
       if (felt) haptic('selection')
       setAt(now)
+      told.current?.(items[now].key)
     }
     const loop = frames((dt) => {
       x.step(dt)

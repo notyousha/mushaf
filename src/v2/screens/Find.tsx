@@ -120,7 +120,6 @@ export function LibraryHub({ tab, imam, people, byId, player }: { tab: LibTab; i
   return (
     <div className="sh-pad fd">
       <div className="fd-top">
-        <Back />
         <h1 className="sh-h1">Listen</h1>
         <a className="fd-search press" href="#/2/search">
           <SearchIcon />

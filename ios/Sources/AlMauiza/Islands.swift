@@ -178,7 +178,9 @@ final class IslandLayer {
     /// Whether the tab bar is on its way back, so the reader's bar may grow in to it.
     var barReturns: () -> Bool = { false }
     /// The reader's bar is up and came out of the tab bar.
-    var hasFoot: Bool { !still && barFrame != nil && drawn.values.contains { atFoot($0.island) } }
+    var hasFoot: Bool { !still && barFrame != nil && footStands }
+    /// The reader's bar is up, wherever it came from.
+    var footStands: Bool { drawn.values.contains { atFoot($0.island) } }
 
     /// The tabs as the bar has them now, for the glass that stands in for it.
     var barLook: () -> (tabs: [(title: String, tab: AppTab)], chosen: Int, arabic: Bool) = { ([], 0, false) }
@@ -194,7 +196,6 @@ final class IslandLayer {
 
     /// The reader's bars go as the tab bar comes, not when the page has got round to saying so: it showed through them meanwhile.
     func giveWay() {
-        guard !still else { return }
         for (id, d) in drawn where atFoot(d.island) || d.island.play == true || d.island.kind == "pill" {
             drawn[id] = nil
             dim[id] = nil

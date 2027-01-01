@@ -1,8 +1,8 @@
 /* Fath: one light and nothing else. It swells with the voice (--lvl, written by useRecitation) and turns gold to speak. */
 .fa.on {
   --bg: #000;
-  --ink: #f3eee6;
-  --ink-sub: #8e887f;
+  --ink: #f5f5f7;
+  --ink-sub: #98989f;
 }
 .fa-stage {
   grid-row: 2 / 4;
@@ -22,7 +22,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #f3eee6;
+  background: #f5f5f7;
   opacity: calc(0.35 + var(--lvl, 0) * 0.65);
   transform: scale(calc(1 + var(--lvl, 0) * 2.2));
   transition: transform 120ms linear, opacity 120ms linear, background-color 420ms ease;

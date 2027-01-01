@@ -14,7 +14,7 @@ import { fadeIn, fadeOut } from '../viewFade'
 import { Icon, RdGlass } from './Bars'
 import { keepLooks, keptLooks, LOOKS, MOST_KEPT, wears, type Look } from '../looks'
 
-type Sub = 'more' | 'marks' | 'screen' | 'script' | 'gap' | 'ink' | 'gloss' | 'source'
+type Sub = 'more' | 'screen' | 'script' | 'gap' | 'ink' | 'gloss' | 'source'
 const GAPS = [
   { id: 'close', label: 'Close together' },
   { id: 'normal', label: 'Normal' },
@@ -96,7 +96,7 @@ function Go({ icon, label, now, dot, onClick }: { icon?: ReactNode; label: React
 }
 
 /** Switches of the card: the label says it, the knob shows it. */
-function Row({ id, icon, label, note, on, set }: { id: string; icon?: ReactNode; label: string; note?: string; on: boolean; set: (on: boolean) => void }) {
+function Row({ id, icon, label, note, on, set }: { id: string; icon?: ReactNode; label: ReactNode; note?: string; on: boolean; set: (on: boolean) => void }) {
   return (
     <div className="rc-row">
       {icon}
@@ -268,7 +268,7 @@ export function Card({
     { id: 'off', label: t('Off') },
   ] as const
   const glossNow = glosses.find((x) => x.id === (reader.gloss ? reader.glossLang : 'off'))!.label
-  const textSize = (v: typeof view) => <Size live={landed === v} label={t('Text Size')} text={view === 'page' && !at ? t('Printed page') : undefined} at={at} of={steps.length} set={size} />
+  const textSize = (v: typeof view) => <Size live={landed === v} label={t('Text size')} text={view === 'page' && !at ? t('Printed page') : undefined} at={at} of={steps.length} set={size} />
   const meaningSize = (v: typeof view, label: string) => <Size live={landed === v} label={label} at={Math.max(0, MEANING_SIZES.indexOf(reader.meaningSize))} of={MEANING_SIZES.length} set={(n) => setReader({ meaningSize: MEANING_SIZES[n] })} />
   const [mine, setMine] = useState(keptLooks)
   const now: Look = { view: reader.view, verseSize: reader.verseSize, ink: reader.ink, cursor: reader.cursor, paper: auto ? 'auto' : paper, script, hifz }
@@ -392,20 +392,22 @@ export function Card({
           <div className="rc-list icons">
             <Go icon={Icon.palette} label={t('Colours')} dot={inkOn(sheet, reader.ink)} onClick={() => setSub('ink')} />
             <Go icon={Icon.gap} label={t('Line spacing')} now={t(GAPS.find((x) => x.id === reader.gap)!.label)} onClick={() => setSub('gap')} />
-            <Go icon={Icon.book} label={t('Reading and Screen')} onClick={() => setSub('screen')} />
+            <Go icon={Icon.book} label={t('Reading and screen')} onClick={() => setSub('screen')} />
           </div>
           <h3>{t('Recitation')}</h3>
           <div className="rc-list icons">
-            <Go
+            <Row
+              id="rc-mis"
               icon={Icon.marks}
               label={
                 <>
-                  {t('Mistakes and Tajweed')} <Beta />
+                  {t('Show mistakes')} <Beta />
                 </>
               }
-              onClick={() => setSub('marks')}
+              on={colours}
+              set={setColours}
             />
-            <Row id="rc-hifz" icon={Icon.mind} label={t('Memorisation Mode')} on={hifz} set={setHifz} />
+            <Row id="rc-hifz" icon={Icon.mind} label={t('Memorisation mode')} on={hifz} set={setHifz} />
           </div>
         </div>
       )}
@@ -432,27 +434,9 @@ export function Card({
           </div>
         </div>
       )}
-      {sub === 'marks' && (
-        <div className="rc-page in" key="marks">
-          {head(t('Mistakes and Tajweed'), 'more')}
-          <div className="rc-list">
-            <Row id="rc-mis" label={t('Show mistakes')} on={colours} set={setColours} />
-            <Row id="rc-taj" label={t('Tajweed colours')} on={script === 'tajweed'} set={(on) => setScript(on ? 'tajweed' : 'kfgqpc')} />
-          </div>
-          <h3>{t('Practice')}</h3>
-          <div className="rc-list">
-            <a className="rc-row press" href="#/2/mistakes">
-              {t('My mistakes')} {Icon.on}
-            </a>
-            <a className="rc-row press" href="#/2/challenge">
-              {t('Exam')} {Icon.on}
-            </a>
-          </div>
-        </div>
-      )}
       {sub === 'screen' && (
         <div className="rc-page in" key="screen">
-          {head(t('Reading and Screen'), 'more')}
+          {head(t('Reading and screen'), 'more')}
           <h3>{t('While you recite')}</h3>
           <div className="rc-list">
             <Row id="rc-follow" label={t('Follow my recitation')} note={t('Turns the page as you recite.')} on={reader.follow} set={(follow) => setReader({ follow })} />

@@ -97,7 +97,7 @@
   gap: 14px;
 }
 .pl-id .hr-arch {
-  --ground: #0a0c10;
+  --ground: #000;
   --glow: #c9a35c;
   flex: none;
   width: 44px;

@@ -41,7 +41,7 @@ const paint = () => {
 function tint() {
   if (!has) return
   document.documentElement.style.background = paper ?? ''
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', veiled ? (shown === 'dark' ? '#000000' : '#f2f2f3') : paper ?? (shown === 'dark' ? '#0a0c10' : '#f4eee2'))
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', veiled ? (shown === 'dark' ? '#000000' : '#f2f2f3') : paper ?? (shown === 'dark' ? '#000000' : '#f2f2f3'))
 }
 /** The opening's ground runs up behind the phone's clock while it shows. */
 export function veilEdge(on: boolean) {
@@ -72,70 +72,18 @@ const apply = (change: () => void) => {
   // In the iPhone app Apple's glass changes at once and the page's sweep came after it, a flicker: one picture fades over both.
   if (isNativeShell()) return beneathPicture(now)
   if (!vt || matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.nav) return now()
-  const sweep = (swap?: () => void) => {
-    if (root.dataset.nav) return now()
-    const mine = (root.dataset.sweep = after === 'light' ? 'dawn' : 'dusk')
-    // At once, not after a wait: WebKit goes on showing the page meanwhile, so the new theme flashed up before its own sweep.
-    const t = vt.call(document, () => {
-      now()
-      swap?.()
-    })
-    // Cut short by the next one, it rejects `ready`: expected, not an error.
-    t.ready.catch(() => {})
-    return t.finished
-      .catch(() => {})
-      .finally(() => {
-        if (root.dataset.sweep === mine) delete root.dataset.sweep
-      })
-  }
-  // WebKit photographs the live scene as blank, a flash as the sweep opens (filmed, 22 Dec 2026): two pictures of it, one in
-  // each theme, stand in meanwhile.
-  if (!/Apple/.test(navigator.vendor) || !liveScenes.size) return void sweep()
-  const stills: { host: HTMLElement; was: HTMLImageElement; next: HTMLImageElement }[] = []
-  const prepare = async (show: LiveScene) => {
-    const [was, next] = [show(before === 'light'), show(after === 'light')]
-    if (was && next) stills.push({ host: was.host, was: await imageOf(was.picture), next: await imageOf(next.picture) })
-  }
-  void Promise.all([...liveScenes].map(prepare))
-    .then(
-      () => {
-        for (const { host, was, next } of stills) {
-          next.style.opacity = '0'
-          host.append(was, next)
-          host.dataset.held = ''
-        }
-        return sweep(() => {
-          for (const { was, next } of stills) {
-            next.style.opacity = ''
-            was.remove()
-          }
-        })
-      },
-      now,
-    )
+  const mine = (root.dataset.sweep = after === 'light' ? 'dawn' : 'dusk')
+  // At once, not after a wait: WebKit goes on showing the page meanwhile, so the new theme flashed up before its own sweep.
+  const t = vt.call(document, () => {
+    now()
+  })
+  // Cut short by the next one, it rejects `ready`: expected, not an error.
+  t.ready.catch(() => {})
+  return t.finished
+    .catch(() => {})
     .finally(() => {
-      for (const { host, was, next } of stills) {
-        delete host.dataset.held
-        for (const i of [was, next]) {
-          i.remove()
-          URL.revokeObjectURL(i.src)
-        }
-      }
+      if (root.dataset.sweep === mine) delete root.dataset.sweep
     })
-}
-
-type LiveScene = (light: boolean) => { host: HTMLElement; picture: HTMLCanvasElement } | null
-/** The live scenes on the page, each able to give a picture of itself in either theme (HaramainScene). */
-export const liveScenes = new Set<LiveScene>()
-async function imageOf(c: HTMLCanvasElement) {
-  const blob = await new Promise<Blob | null>((r) => c.toBlob(r))
-  if (!blob) throw new Error('no picture')
-  const img = new Image()
-  img.alt = ''
-  img.className = 'hr-held'
-  img.src = URL.createObjectURL(blob)
-  await img.decode()
-  return img
 }
 
 export function setThemePref(p: ThemePref) {
@@ -146,9 +94,7 @@ export function setThemePref(p: ThemePref) {
   })
 }
 
-/** The icon's tap: the opposite of what shows now, kept as an explicit choice. */
-export const toggleTheme = () => setThemePref(currentTheme() === 'dark' ? 'light' : 'dark')
-
+// The phone turns dark or light while the app is open.
 if (has) matchMedia(DARK_Q).addEventListener('change', () => pref === 'auto' && apply(() => {}))
 
 const subscribe = (f: () => void) => {
