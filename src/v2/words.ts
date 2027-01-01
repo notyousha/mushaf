@@ -238,7 +238,7 @@ const SHAPES_UR: typeof SHAPES = [
 function composed(k: string): string | undefined {
   for (const [shape, put] of now === 'ur' ? SHAPES_UR : SHAPES) {
     const m = shape.exec(k)
-    const out = m && put(...m.slice(1).map((x) => (/^\d+$/.test(x) || x === 'Play' || x === 'Pause' || WEEKDAYS[x] ? x : (WORDS[x]?.[now === 'ur' ? 1 : 0] ?? NAMES.get(x) ?? composed(x) ?? x))))
+    const out = m && put(...m.slice(1).map((x?: string) => (x === undefined ? (x as unknown as string) : /^\d+$/.test(x) || x === 'Play' || x === 'Pause' || WEEKDAYS[x] ? x : (WORDS[x]?.[now === 'ur' ? 1 : 0] ?? NAMES.get(x) ?? composed(x) ?? x))))
     if (out) return out
   }
   // Two or more imams of one night: all of them are known, or the line stays whole.

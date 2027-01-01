@@ -112,9 +112,9 @@
 }
 .hi-langs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  width: min(100%, 320px);
+  width: min(100%, 340px);
 }
 .hi-langs button,
 .hi-want {

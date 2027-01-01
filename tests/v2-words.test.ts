@@ -87,6 +87,14 @@ it('says why nothing was loaded in Arabic, by itself and after what was loaded e
   for (const line of [whyNot(), `Showing what was loaded earlier. ${whyNot()}`]) expect(t(line)).not.toMatch(/[A-Za-z]/)
 })
 
+it('says a day without its year, which once stopped the app from opening', () => {
+  const said = (s: string) => (told('p', { children: s }) as { children: string }).children
+  setLang('ar')
+  expect(said('Friday 1 January')).toBe('الجمعة ١ يناير')
+  setLang('ur')
+  expect(said('Friday 1 January')).toBe('جمعہ 1 جنوری')
+})
+
 it('gives the meaning of each word in Urdu with the Urdu menus, and in English again after', async () => {
   const { chooseLang } = await import('../src/v2/chooseLang')
   const gloss = () => JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => /reader/.test(k))!)!).glossLang
