@@ -614,9 +614,10 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 .nh-live::after {
   content: '';
   position: absolute;
-  inset: 40% 0 0;
+  inset: 0;
   z-index: -1;
-  background: linear-gradient(transparent, #000b);
+  /* Under the words above and below: Makkah's lights are as white as they are. */
+  background: linear-gradient(#000a, transparent 38%), linear-gradient(transparent 40%, #000b);
 }
 .nh-live > button {
   position: absolute;
