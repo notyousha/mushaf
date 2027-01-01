@@ -40,7 +40,12 @@ const open = async (keys) => {
     }
     const track = { stop() {}, readyState: 'live' }
     Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: async () => ({ getTracks: () => [track], getAudioTracks: () => [track] }) } })
+    // The app's own small sounds want gains and tones: whatever is asked of this answers, and does nothing.
+    const mute = new Proxy(() => {}, { get: (_, k) => (k === 'then' ? undefined : k === Symbol.toPrimitive ? () => 0 : mute), apply: () => mute, set: () => true })
     window.AudioContext = class {
+      constructor() {
+        return new Proxy(this, { get: (me, k) => (k in me || k === 'then' ? me[k] : mute) })
+      }
       state = 'running'
       audioWorklet = { addModule: async () => {} }
       resume = async () => {}
