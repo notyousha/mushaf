@@ -1,6 +1,6 @@
 # python -I swipe.py make CAPTION URL... : a swipe post on Instagram, unpublished.  python -I swipe.py publish ID : makes it public, once.
 import sys,os,json,time,urllib.request as u,urllib.parse as q,urllib.error
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import stats as s
+sys.stdout.reconfigure(encoding='utf-8'); sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import stats as s
 def post(path,**d):
     try: return json.load(u.urlopen(u.Request(f'https://graph.facebook.com/v24.0/{s.IG}/{path}',q.urlencode(d).encode(),{'Authorization':'Bearer '+s.KEY}),timeout=60))
     except urllib.error.HTTPError as e: sys.exit('refused: '+e.read().decode()[:500].replace(s.KEY,'<key>'))
