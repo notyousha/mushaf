@@ -31,7 +31,9 @@ def sound(url, seconds):
     import numpy as np
     import torch
 
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-user_agent', 'curl/8', '-i', url, '-t', f'{seconds:.2f}', '-map', '0:a', '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True, timeout=240).stdout
+    from channels import mix
+
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-user_agent', 'curl/8', '-i', url, '-t', f'{seconds:.2f}', '-map', '0:a', *mix(url), '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True, timeout=240).stdout
     return torch.from_numpy(np.frombuffer(raw, np.float32).copy())
 
 

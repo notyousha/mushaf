@@ -22,6 +22,8 @@ import urllib.request as u
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT + '/scripts/align')
+from channels import mix  # noqa: E402
 FF = os.environ.get('FFMPEG', 'ffmpeg')
 V4 = 'https://api.mp3quran.net/v4/'
 cat = {r['id']: r for r in json.load(open(ROOT + '/data/catalog.json', encoding='utf8'))['reciters']}
@@ -57,7 +59,7 @@ def loud(url):
         return None
     with tempfile.NamedTemporaryFile(delete=False) as f:
         f.write(b)
-    x = np.frombuffer(subprocess.run([FF, '-v', 'error', '-i', f.name, '-ac', '1', '-ar', '8000', '-f', 'f32le', '-'], capture_output=True).stdout, np.float32)
+    x = np.frombuffer(subprocess.run([FF, '-v', 'error', '-i', f.name, *mix(f.name), '-ar', '8000', '-f', 'f32le', '-'], capture_output=True).stdout, np.float32)
     os.unlink(f.name)
     k = len(x) // 400
     return np.log10((x[: k * 400].reshape(k, 400) ** 2).mean(1) + 1e-7) * 10  # one number for 50 ms

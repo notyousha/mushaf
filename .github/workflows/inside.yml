@@ -35,8 +35,6 @@ jobs:
           path: ~/.cache/huggingface
           key: align-model-HamzaSidhu786-wav2vec2-base-word-by-word-quran-asr
       - run: python scripts/align/inside.py ${{ matrix.job }}
-        env:
-          FIRST: '1' # The first ayahs alone; leave out for whole surahs.
       - uses: actions/upload-artifact@v4
         if: always() && !startsWith(matrix.job, 'score')
         with:

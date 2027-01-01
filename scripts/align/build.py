@@ -141,9 +141,11 @@ def whole(path):
     ayah was timed into that much."""
     import subprocess
 
+    from channels import mix
+
     out = f'{path}.wav'
     if not os.path.exists(out):
-        subprocess.run(['ffmpeg', '-v', 'fatal', '-y', '-i', path, '-map', '0:a', '-af', 'aresample=async=1:first_pts=0', '-ac', '1', '-ar', '16000', out], check=True)
+        subprocess.run(['ffmpeg', '-v', 'fatal', '-y', '-i', path, '-map', '0:a', '-af', ','.join(['aresample=async=1:first_pts=0', *(x for x in mix(path) if x.startswith('pan'))]), '-ac', '1', '-ar', '16000', out], check=True)
     return out
 
 

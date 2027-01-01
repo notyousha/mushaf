@@ -1,4 +1,8 @@
-"""Do a recording's two channels cancel when mixed into one? python scripts/align/channels.py <id>:<surah> ...: levels (dB) of left, right, their mix, and their correlation."""
+"""
+Two channels into one, and not where they cancel: Al-Juhany's Hafs has one the other's opposite, and its mix is a hollow
+whisper, 15 dB down, that no aligner or listener made anything of (1 Jan 2027; the only one of 132 voices and years).
+`mix` gives ffmpeg's arguments for a recording. By hand, one surah of every voice: python scripts/align/channels.py <id>:<surah> ...: levels (dB) of left, right, their mix, and their correlation.
+"""
 import os
 import subprocess
 import sys
@@ -8,9 +12,23 @@ import urllib.request
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from clips import url_of
+
+
+def mix(path=None, sound=None):
+    """For ffmpeg, in place of `-ac 1`: a file's (or its bytes') channels made one, or the left alone where they are opposites."""
+    raw = subprocess.run([os.environ.get('FFMPEG', 'ffmpeg'), '-v', 'quiet', '-t', '60', '-i', path or '-', '-map', '0:a', '-ac', '2', '-ar', '8000', '-f', 'f32le', '-'], input=sound, capture_output=True).stdout
+    x = np.frombuffer(raw[:len(raw) // 8 * 8], 'f4').reshape(-1, 2)
+    opposite = len(x) > 8000 and float((x[:, 0] * x[:, 1]).mean()) < -0.3 * float((x ** 2).mean() + 1e-12)
+    return ['-af', 'pan=mono|c0=c0'] if opposite else ['-ac', '1']
+
+
+if __name__ == '__main__':
+    from clips import url_of
+
 
 db = lambda x: round(float(20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)), 1)
+
+
 def look(who):
     r, s = who.split(':')
     with tempfile.NamedTemporaryFile(suffix='.mp3', delete=False) as f:
@@ -25,7 +43,7 @@ def look(who):
     os.unlink(f.name)
 
 
-for who in sys.argv[1:]:
+for who in sys.argv[1:] if __name__ == '__main__' else ():
     try:
         look(who)
     except Exception as e:  # One bad file must not hide the others' results.
