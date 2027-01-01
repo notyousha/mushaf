@@ -1026,3 +1026,4 @@ Each has my recommendation first.
 - Order: `master` first (live copying, `support.html`, corrected `privacy.html`), then the TestFlight build, then attach that build. Each needs the owner's yes, and so does submitting.
 - By hand only: the App Privacy answers and the EU trader question (Apple's API has neither). Pictures: another session, at the owner's wish.
 - Risks at review: "Beta" labels inside the app (guideline 2.2), web wrapper (4.2), saving recordings from other sites (5.2.3).
+- Done 1 January 2027: live on `master` (61e58c4b; rollback 1f5224d0), a tester's move to the live site filmed in the simulator, build 18 on TestFlight and attached to version 1.0. The iPhone app says "Can be wrong" where Android says "Beta". Left: pictures, the two answers by hand, the owner's yes to submit.
