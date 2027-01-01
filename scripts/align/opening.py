@@ -156,9 +156,9 @@ def accept(folder):
         for s, d in json.load(open(f, encoding='utf8')).items():
             rows = t['surahs'][s]
             # A word of letters alone: in Sad, Qaf and Nun the ayah goes on after it.
-            if int(s) in (38, 50, 68) or rows[:len(d['was'])] != d['was'] or like(int(s), d['was']):
+            if int(s) in (38, 50, 68) or any(abs(a[1][0] - b[1][0]) > 1300 for a, b in zip(rows, d['was'])) or like(int(s), rows):
                 continue
-            new = next((d['now'][k] for k in ('names+basmala', 'names') if like(int(s), d['now'][k]) and d['now'][k][-1][1][-1] <= d['next']), None)
+            new = next((d['now'][k] for k in ('names+basmala', 'names') if like(int(s), d['now'][k]) and d['now'][k][-1][1][-1] <= rows[len(d['was'])][1][0]), None)
             if new and all(len(a[1]) == len(b[1]) for a, b in zip(new, d['was'])):
                 t['surahs'][s] = new + rows[len(new):]
             (done if new else left).append(int(s))

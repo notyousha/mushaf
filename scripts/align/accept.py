@@ -50,6 +50,11 @@ elif sys.argv[1:2] == ['ear']:
         t = json.load(open(name % r, encoding='utf-8'))
         if not t['source'].startswith('forced alignment'):  # A published set: nothing of ours to take in.
             continue
+        # What was heard is what is kept: the check had moved starts out of the breath before them (snap.py).
+        for f in glob.glob(f'{sys.argv[2]}/**/timings-{r}.json', recursive=True):
+            for k, rows in json.load(open(f, encoding='utf-8'))['surahs'].items():
+                if [(a, len(w)) for a, w in rows] == [(a, len(w)) for a, w in t['surahs'].get(k, [])]:
+                    t['surahs'][k] = rows
         unheard = [int(s) for s in t['surahs'] if int(s) not in seen[r]]
         t['byAyah'] = sorted(set(bad.get(r, []) + unheard))
         write(r, t)
