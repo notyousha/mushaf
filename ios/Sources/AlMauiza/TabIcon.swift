@@ -25,7 +25,7 @@ extension AppTab {
     private func drawn(open: Bool, dark: Bool) -> UIImage {
         let side: CGFloat = 24
         let room: CGFloat = 3
-        let ink: UIColor = open ? (dark ? .white : .black) : (dark ? UIColor(white: 0.62, alpha: 1) : UIColor(white: 0.42, alpha: 1))
+        let ink: UIColor = open ? (dark ? .white : .black) : (dark ? UIColor(white: 0.84, alpha: 1) : UIColor(white: 0.42, alpha: 1))
         let light = UIColor(red: 0.35, green: 0.58, blue: 0.85, alpha: 0.95)
         return UIGraphicsImageRenderer(size: CGSize(width: side + room * 2, height: side + room * 2)).image { context in
             let c = context.cgContext

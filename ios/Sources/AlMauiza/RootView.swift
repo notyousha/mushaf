@@ -327,6 +327,7 @@ private struct Tabs: UIViewControllerRepresentable {
             let glass = bar.subviews.filter {
                 !$0.isHidden && !"\(type(of: $0))".contains("Reparenting") && $0.frame.height > 40 && $0.frame.width > 40 && $0.frame.width < bar.bounds.width - 8
             }
+            for g in glass where !(g.subviews.first is Lift) { g.insertSubview(Lift(frame: g.bounds), at: 0) }
             let one = glass.first { $0.frame.width < 120 }, full = glass.first { $0.frame.width >= 120 }
             let both = one != nil && full != nil
             if both, !turning { toSmall = !wasSmall }
@@ -336,6 +337,27 @@ private struct Tabs: UIViewControllerRepresentable {
             let at = shown?.frame ?? CGRect(x: 21, y: 0, width: bar.bounds.width - 42, height: 62)
             return bar.convert(at, to: nil)
         }
+    }
+}
+
+/// Apple's glass over a black page is black, and the bar could not be seen: in the dark it stands on a little light, with a rim.
+private final class Lift: UIView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        isUserInteractionEnabled = false
+        cornerConfiguration = .capsule()
+        layer.borderWidth = 0.7
+        dress()
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (v: Lift, _: UITraitCollection) in v.dress() }
+    }
+
+    @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
+
+    private func dress() {
+        isHidden = traitCollection.userInterfaceStyle != .dark
+        backgroundColor = UIColor(white: 1, alpha: 0.13)
+        layer.borderColor = UIColor(white: 1, alpha: 0.3).cgColor
     }
 }
 
