@@ -53,7 +53,13 @@ function Switch({ label, on, onChange }: { label: string; on: boolean; onChange:
   )
 }
 
-export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
+/** Each opens from a row of the first page, which says what is chosen there now. */
+const SECTIONS = { look: 'Appearance', reading: 'Reading', practice: 'Practice', sound: 'Sounds and vibration', offline: 'Downloads' } as const
+type Section = keyof typeof SECTIONS
+const VIEWS = { page: 'Printed page', verses: 'Large ayahs', translation: 'Translation', words: 'Words' } as const
+
+export function SettingsPage({ byId, at: asked }: { byId: Map<string, Reciter>; at?: string }) {
+  const at = asked && Object.hasOwn(SECTIONS, asked) ? (asked as Section) : undefined
   const lang = useLang()
   const theme = useThemePref()
   const { mode, setMode } = useGlass()
@@ -75,11 +81,16 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
     lsPut(PAPER_KEY, id)
     setPaper(id)
   }
+  const chosen: Partial<Record<Section, string>> = {
+    look: t(theme === 'auto' ? 'Automatic' : theme === 'light' ? 'Light' : 'Dark'),
+    reading: t(VIEWS[reader.view]),
+  }
   return (
     <div className="sh-pad st-page">
-      <Back />
-      <h1>{t('Settings')}</h1>
+      <Back to={at ? '#/2/settings' : '#/2/me'} />
+      <h1>{t(at ? SECTIONS[at] : 'Settings')}</h1>
 
+      {!at && (<>
       <Group title={t('Language')}>
         <label className="st-row st-line">
           <span className="st-label">
@@ -110,6 +121,19 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         </label>
       </Group>
 
+      <Group>
+        {(Object.keys(SECTIONS) as Section[]).map((k) => (
+          <a key={k} className="st-row st-line st-go press" href={`#/2/settings/${k}`}>
+            <span className="st-label">{t(SECTIONS[k])}</span>
+            <span className="st-now">
+              {chosen[k]} <span aria-hidden="true">›</span>
+            </span>
+          </a>
+        ))}
+      </Group>
+      </>)}
+
+      {at === 'look' && (<>
       <Group title={t('Colours')}>
         <Seg label={t('Theme')} value={theme} options={[['auto', t('Automatic')], ['light', t('Light')], ['dark', t('Dark')]] as const} onPick={setThemePref} />
         <div className="st-row">
@@ -152,7 +176,15 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         ))}
       </Group>
 
-      <Group title={t('Reading')}>
+      <Group title={`${t('Makkah')}, ${t('Madinah')}`}>
+        <Seg label={t('Open on')} value={city} options={[['mk', t('Makkah')], ['md', t('Madinah')]] as const} onPick={setCity} />
+        <Switch label={t('Scene and cards move with the device')} on={tilt} onChange={(on) => void setTilt(on)} />
+        <Switch label={t('Photos of the reciters')} on={photos} onChange={setPhotos} />
+      </Group>
+      </>)}
+
+      {at === 'reading' && (
+      <Group>
         <Seg label={t('Open the page as')} value={reader.view} options={[['page', t('Printed page')], ['verses', t('Large ayahs')], ['translation', t('Translation')]] as const} onPick={(view) => setReader({ view })} />
         <Seg label={t('Script')} value={script} options={SCRIPTS.map((x) => [x.id, x.label] as const)} onPick={setScript} />
         <div className="st-row">
@@ -166,7 +198,10 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         <Switch label={t('Dim all but the line being read')} on={reader.focus} onChange={(focus) => setReader({ focus })} />
       </Group>
 
-      <Group title={t('Practice')}>
+      )}
+
+      {at === 'practice' && (<>
+      <Group>
         <Seg label={t('Daily goal, pages recited')} value={goal} options={[[0, t('Off')], [1, '1'], [2, '2'], [5, '5']] as const} onPick={setDailyGoal} />
         <Switch
           label={t('Keep recordings of my mistakes')}
@@ -185,8 +220,10 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
       </Group>
 
       {inAndroidApp && <Reminder />}
+      </>)}
 
-      <Group title={t('Sounds and vibration')}>
+      {at === 'sound' && (
+      <Group>
         <Switch
           label={t('Button and mistake sounds')}
           on={sounds}
@@ -207,12 +244,9 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         />
       </Group>
 
-      <Group title={`${t('Makkah')}, ${t('Madinah')}`}>
-        <Seg label={t('Open on')} value={city} options={[['mk', t('Makkah')], ['md', t('Madinah')]] as const} onPick={setCity} />
-        <Switch label={t('Scene and cards move with the device')} on={tilt} onChange={(on) => void setTilt(on)} />
-        <Switch label={t('Photos of the reciters')} on={photos} onChange={setPhotos} />
-      </Group>
+      )}
 
+      {at === 'offline' && (<>
       <Group title={t('Reading offline')}>
         <OfflineReading />
       </Group>
@@ -221,6 +255,9 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         <Downloads byId={byId} />
       </Group>
 
+      </>)}
+
+      {!at && (
       <Group title={t('About')}>
         <button className="st-row st-line st-go" onClick={() => setWelcome(true)}>
           <span className="st-label">{t('See the welcome again')}</span>
@@ -257,6 +294,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
           </p>
         </details>
       </Group>
+      )}
     </div>
   )
 }

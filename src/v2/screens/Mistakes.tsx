@@ -5,7 +5,7 @@ import { HearWord } from '../OwnVoice'
 import { corrected, mistakes, takeBack, TIMES, toMend, usePractice, type Slip } from '../practice'
 import { t } from '../words'
 import { Back, Beta, meta } from './common'
-import '../mistakes.css'
+import '../me.css'
 
 const locale = () => (document.documentElement.dataset.v2Lang === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB')
 const day = (at: number) => new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
@@ -119,6 +119,13 @@ export function Mistakes() {
         ) : (
           <p className="mk-none">{all.length ? t('All corrected. Your history keeps what you have worked on.') : t('Nothing to correct. Slips you make while reciting will be kept here.')}</p>
         ))}
+      {!past && !open.length && (
+        <div className="mk-do">
+          <a className="press" href="#/2/recite">
+            {t('Recite')}
+          </a>
+        </div>
+      )}
       {past &&
         (events.length ? (
           <ol className="mk-past">

@@ -63,7 +63,7 @@ await until(page, async () => {
   return false
 }, 90000, 'the app is kept')
 await page.goto('about:blank')
-await page.goto(origin + '#/2/settings')
+await page.goto(origin + '#/2/settings/offline')
 const t0 = Date.now()
 await page.locator('.st-voice button').click()
 await until(page, () => document.querySelector('.st-voice .st-ok'), 120000, 'voice following is saved from Settings')

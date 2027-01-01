@@ -53,6 +53,16 @@
 .st-go {
   min-height: 24px;
   color: var(--ink);
+  text-decoration: none;
+}
+/* What is chosen behind a row. */
+.st-now {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+[dir='rtl'] .st-go [aria-hidden] {
+  display: inline-block;
+  scale: -1 1;
 }
 .st-rec {
   padding: 20px;

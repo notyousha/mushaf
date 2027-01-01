@@ -83,7 +83,7 @@ type Route =
   | { name: 'who' }
   | { name: 'khutbah'; id?: string; duas?: boolean }
   | { name: 'ayah'; s: number; a: number }
-  | { name: 'settings' }
+  | { name: 'settings'; at?: string }
   | { name: 'me' }
   | { name: 'mistakes' }
   | { name: 'reciter'; id: string }
@@ -128,7 +128,7 @@ function parse(hash: string, fallbackSurah: number, fallbackPage: number): Route
   if (p[0] === 'player') return { name: 'player' }
   if (p[0] === 'mushaf' || p[0] === 'recite' || p[0] === 'hifz')
     return { name: 'page', mode: p[0] === 'mushaf' ? 'read' : (p[0] as Mode), page: pageOk(n) ? n : fallbackPage }
-  if (p[0] === 'settings') return { name: 'settings' }
+  if (p[0] === 'settings') return { name: 'settings', at: p[1] }
   if (p[0] === 'me') return { name: 'me' }
   if (p[0] === 'mistakes') return { name: 'mistakes' }
   if (p[0] === 'challenge') return { name: 'challenge' }
@@ -175,6 +175,8 @@ const DEPTH: Record<string, number> = {
 }
 
 /** Which of the dock's tabs this is the front of, left to right, or -1. */
+// Before the first screen is drawn: Home names the surah it goes on with.
+addNames(Array.from({ length: 114 }, (_, i) => [meta(i + 1).nameEn, plainAr(meta(i + 1).name)] as const))
 const tabAt = (r: Route) => (r.name === 'page' ? (r.mode === 'read' ? 1 : 3) : ['home', '', 'hub', '', 'me'].indexOf(r.name))
 
 /** How one screen relates to the next, for the transition between them. */
@@ -733,7 +735,7 @@ function ShellInner() {
         : 3
       : ['library', 'hub', 'ramadan', 'person', 'reciter', 'surah', 'search'].includes(route.name)
         ? 2
-        : route.name === 'me' || route.name === 'mistakes'
+        : ['me', 'mistakes', 'settings'].includes(route.name)
           ? 4
           : 0
 
@@ -848,7 +850,7 @@ function ShellInner() {
             <Fath surah={route.surah ?? lastSurah} />
           </Suspense>
         )}
-        {route.name === 'settings' && <SettingsPage byId={byId} />}
+        {route.name === 'settings' && <SettingsPage byId={byId} at={route.at} />}
         {route.name === 'me' && <MePage />}
         {route.name === 'mistakes' && <Mistakes />}
         {route.name === 'reciter' && byId.get(route.id) && (

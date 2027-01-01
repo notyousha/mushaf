@@ -79,13 +79,14 @@ final class Taps: XCTestCase {
 
         }
         if part == "held" {
-        open("/settings")
+        open("/settings/look")
         let theme = app.webViews.staticTexts["Theme"].firstMatch
         for _ in 0..<6 where !theme.isHittable { app.swipeUp(velocity: 400) }
         picture("found-settings")
         if theme.exists { theme.press(forDuration: 1.6) }
         picture("found-held")
         say(!app.menuItems["Copy"].exists && !app.buttons["Copy"].exists, "a held word is not picked out")
+        open("/settings")
         let policy = app.webViews.links.matching(NSPredicate(format: "label CONTAINS[c] 'privacy'")).firstMatch
         for _ in 0..<14 where !policy.isHittable { app.swipeUp(velocity: 900) }
         policy.press(forDuration: 1.6)

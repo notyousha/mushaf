@@ -13,10 +13,10 @@ import { mb } from '../SaveAll'
 import { t } from '../words'
 
 /** A titled group of rows, as iOS's inset grouped lists. */
-export function Group({ title, children }: { title: string; children: ReactNode }) {
+export function Group({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="st-group">
-      <h3 className="st-h">{title}</h3>
+      {title && <h3 className="st-h">{title}</h3>}
       <div className="st-list">{children}</div>
     </section>
   )

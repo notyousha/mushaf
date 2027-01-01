@@ -53,7 +53,7 @@ const surahs = (): Slide[] => OFTEN.map((n, i) => {
         </span>
         <b>{m.nameEn}</b>
         <small>
-          {m.ayahs} {'ayahs'}
+          {m.ayahs} ayahs
         </small>
       </>
     ),

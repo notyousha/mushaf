@@ -151,7 +151,6 @@ export function SalahPage({ date, id, player }: { date?: string; id?: string; pl
     <div className="fd sh-pad">
       <div className="sl-head">
         <Back to="#/2" />
-        <span className="h-eyebrow">THE HARAMAIN · DAILY PRAYERS</span>
         <h1 className="sh-h1">{shown ? longDate(shown) : 'Today'}</h1>
         <p className="sh-sub">{shown ? `${hijriLabel(shown)} AH · ` : ''}The prayers published from Makkah and Madinah.</p>
         {shown && (

@@ -15,12 +15,13 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(4173, r))
 mkdirSync('gallery', { recursive: true })
 const part = process.env.PART ?? 'light'
+const WORDS = JSON.parse(readFileSync('src/v2/words.json', 'utf8'))
 const SCREENS = {
   home: '#/2', homemd: '#/2', listen: '#/2/library/studio', reciters: '#/2/library/studio', lmakkah: '#/2/library/makkah', lmadinah: '#/2/library/madinah',
   ramadan: '#/2/ramadan/makkah/1440', person: '#/2/person/sudais', reciter: '#/2/reciter/husary', dosari: '#/2/reciter/dosari', surah: '#/2/surah/67', player: '#/2/player', who: '#/2/library/67/makkah',
   haramain: '#/2/haramain', imams: '#/2/haramain/imams', muadhins: '#/2/haramain/muadhins', imam: '#/2/imam/sudais', muadhin: '#/2/muadhin/ali-ahmed-mulla', live: '#/2/live/madinah', salah: '#/2/salah/2020-04-26',
-  mushaf: '#/2/mushaf/604', recite: '#/2/recite/604', hifz: '#/2/hifz/604', challenge: '#/2/challenge', mistakes: '#/2/mistakes', search: '#/2/search', searched: '#/2/search', me: '#/2/me', settings: '#/2/settings', ayah: '#/2/ayah', fath: '#/2/fath',
-  khutbah: '#/2/khutbah', duas: '#/2/duas',
+  mushaf: '#/2/mushaf/604', recite: '#/2/recite/604', hifz: '#/2/hifz/604', challenge: '#/2/challenge', mistakes: '#/2/mistakes', kept: '#/2/mistakes', search: '#/2/search', searched: '#/2/search', me: '#/2/me', settings: '#/2/settings', 'set-look': '#/2/settings/look', 'set-reading': '#/2/settings/reading', 'set-practice': '#/2/settings/practice', 'set-sound': '#/2/settings/sound', 'set-offline': '#/2/settings/offline', ayah: '#/2/ayah', fath: '#/2/fath',
+  card: '#/2/mushaf/604', cardmore: '#/2/mushaf/604', khutbah: '#/2/khutbah', duas: '#/2/duas',
 }
 const browser = await webkit.launch()
 const at = Date.now()
@@ -29,7 +30,7 @@ async function one([name, hash]) {
   const ctx = await browser.newContext({ storageState: settled, viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, colorScheme: part === 'dark' ? 'dark' : 'light', serviceWorkers: 'block', hasTouch: true, isMobile: true })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('ERROR', name, String(e).slice(0, 200)))
-  await page.addInitScript(([part, heard]) => {
+  await page.addInitScript(([part, heard, kept]) => {
     if (sessionStorage.seeded) return
     sessionStorage.seeded = 1
     const put = (k, v) => localStorage.setItem('mushaf-preview:' + k, v)
@@ -37,14 +38,17 @@ async function one([name, hash]) {
     put('v2-lang', part === 'ar' ? 'ar' : 'en')
     put('v2-last-read', '293')
     put('v2-history', heard)
+    if (kept) put('v2-mistakes', JSON.stringify({ '67:2': { page: 562, slips: [{ at: Date.now() - 9e5, w: [3], v: [6] }], right: [Date.now() - 6e5], fixed: [] } }))
     put('v2-recent-played', '["qdc-afasy","qdc-husary"]')
-  }, [part, HEARD])
+  }, [part, HEARD, name === 'kept'])
   try {
     await page.goto('http://localhost:4173' + BASE + hash)
     await page.waitForTimeout(3200)
     if (name === 'homemd') await page.locator('.nh [role=tab], .nh-seg button').nth(1).click({ timeout: 3000 }).catch(() => console.log('no switch on Home'))
     if (name === 'reciters') await page.click('.fl-words button:last-child')
     if (name === 'searched') await page.fill('input', part === 'ar' ? 'الملك' : 'mulk')
+    if (name.startsWith('card')) await page.getByRole('button', { name: part === 'ar' ? WORDS['Reading settings'][0] : 'Reading settings' }).first().click()
+    if (name === 'cardmore') (await page.waitForTimeout(700), await page.locator('.rc-list.icons button').last().click())
     await page.waitForTimeout(1600)
     await page.screenshot({ path: `gallery/${part}-${name}-0.png` })
     // What lies below, a screen at a time, as it is seen.

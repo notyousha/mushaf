@@ -584,9 +584,15 @@ a.h-count {
   border-radius: 19px;
   border: 0;
   background: none;
-  color: var(--ink-sub);
+  color: var(--ink-2);
   font: 500 15px var(--font-ui);
   cursor: pointer;
+}
+/* The whole height of the bar is the button. */
+.tm-seg button::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
 }
 .tm-seg button.on {
   color: var(--ink);
@@ -1276,7 +1282,7 @@ button.sh-link:disabled {
 .sh-surah-head {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--s-4);
 }
 .sh-surah-ar {
@@ -1473,18 +1479,44 @@ button.sh-link:disabled {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: 44px;
   padding-block: 4px;
-  padding-inline: 4px 14px;
-  border-radius: 18px;
+  padding-inline: 4px 16px;
+  border-radius: 22px;
+  text-decoration: none;
   border: 1px solid var(--rule);
   background: var(--bg-raised);
   color: var(--ink);
-  font: 500 13px var(--font-ui);
+  font: 500 14px var(--font-ui);
   cursor: pointer;
 }
 .fd-chip:not(:has(.fd-av)) {
-  padding-inline-start: 14px;
+  padding-inline-start: 16px;
+}
+/* One line that slides to the edges of the screen. */
+.fd-line {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin-inline: -20px;
+  padding-inline: 20px;
+  scrollbar-width: none;
+}
+.fd-line::-webkit-scrollbar {
+  display: none;
+}
+.fd-line > * {
+  flex: none;
+}
+/* A long gloss gives way: the row stays two lines. */
+.sh-surah-text > .sh-sub {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sh-take > svg {
+  flex: none;
+  color: var(--ink-2);
 }
 .fd-chip.on {
   background: #e9dfc9;
@@ -3663,6 +3695,13 @@ html[data-v2-theme='light'] .v2 .pl-empty {
   }
   .rc-bio .rc-bio-lead {
     margin-bottom: 0;
+  }
+  /* Closed, it leaves room for the surahs. */
+  .rc-bio:has(.rc-bio-fold:not(.open)) .rc-bio-lead {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
   .rc-bio-fold {
     display: grid;

@@ -101,7 +101,7 @@ async function one([id, surah]) {
     await save.click()
     await until(page, 'the tick', on)
     step = 'remove in Settings'
-    await page.evaluate(() => (location.hash = '#/2/settings'))
+    await page.evaluate(() => (location.hash = '#/2/settings/offline'))
     const gone = page.locator('.st-line', { hasText: /1 surah · / }).locator('.st-remove')
     await gone.click()
     await gone.waitFor({ state: 'detached' })

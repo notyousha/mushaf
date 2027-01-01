@@ -21,7 +21,6 @@ export function Library({ reciters, surah, place, player }: { reciters: Reciter[
         <Back to="#/2" />
         <div className="tm-title">
           <div>
-            <span className="h-eyebrow">TIME MACHINE</span>
             <h1>{m.nameEn}</h1>
             <p>The same surah, every Ramadan on record.</p>
           </div>

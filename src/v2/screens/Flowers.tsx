@@ -95,7 +95,7 @@ export function AllSurahs({ voice, start, part, player, onVoice }: Flowers & { p
         </b>
         <em>Change</em>
       </button>
-      <div className="fd-chips" role="group" aria-label="Show">
+      <div className="fd-chips fd-line" role="group" aria-label="Show">
         {SETS.map(([name], i) => (
           <button key={name} className={`fd-chip press${i === set ? ' on' : ''}`} aria-pressed={i === set} onClick={() => setSet(i)}>
             {name}
@@ -112,7 +112,7 @@ export function AllSurahs({ voice, start, part, player, onVoice }: Flowers & { p
                 <span className="sh-surah-text">
                   <b>{m.nameEn}</b>
                   <span className="sh-sub">
-                    {glossOf(m)} · {m.ayahs} {'ayahs'}
+                    {glossOf(m)} · {m.ayahs} ayahs
                   </span>
                 </span>
                 <span className="sh-item-ar" dir="rtl">

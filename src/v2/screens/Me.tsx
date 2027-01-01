@@ -42,12 +42,13 @@ function Calendar({ days }: { days: string[] }) {
         <span className="cal">
           <b>{name}</b>
           <small>
-            {t('{n} days read', { n: m.read.size })}
+            {m.read.size ? t('{n} days read', { n: m.read.size }) : t('The days you read are marked here.')}
             {m.today > 0 && streak.now > 1 && ` · ${t('{n} days in a row', { n: streak.now })}`}
           </small>
           <span className="cal-days">
-            {(isArabic() ? ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S']).map((d, i) => (
-              <em key={i}>{d}</em>
+            {/* 1 February 2026 was a Sunday. */}
+            {Array.from({ length: 7 }, (_, i) => (
+              <em key={i}>{new Date(2026, 1, 1 + i).toLocaleDateString(isArabic() ? 'ar' : 'en-GB', { weekday: 'narrow' })}</em>
             ))}
             {Array.from({ length: m.first.getDay() }, (_, i) => (
               <i key={`b${i}`} />

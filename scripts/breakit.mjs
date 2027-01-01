@@ -175,7 +175,7 @@ const CASES = {
     await wait(2500)
     is(/Saving|Saved/.test((await page.locator('.pl-save button').getAttribute('aria-label')) ?? ''), 'saving has begun')
     await page.close({ runBeforeUnload: false })
-    const again = await start(ctx, '#/2/settings')
+    const again = await start(ctx, '#/2/settings/offline')
     await again.locator('text=/Downloads/').first().scrollIntoViewIfNeeded().catch(() => {})
     await wait(20000)
     await shot(again, 'closed-again')
