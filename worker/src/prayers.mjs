@@ -3,6 +3,8 @@
  * has no CORS header: scripts/prayers.mjs copies all of it now and then, and the Worker's /prayers reads its top at once.
  */
 export const SITE = 'https://haramain.prh.gov.sa'
+/** Where scripts/prayers.mjs leaves its months. */
+const KEPT = 'https://notyousha.github.io/mushaf-preview/prayers/'
 const PRAYERS = { 'صلاة الفجر': 'fajr', 'صلاة المغرب': 'maghrib', 'صلاة العشاء': 'isha', 'صلاة الجمعة': 'jumuah' }
 const PLACES = { 'المسجد الحرام': 'makkah', 'المسجد النبوي': 'madinah' }
 const MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة']
@@ -86,6 +88,75 @@ export async function edition(get) {
   throw new Error('their page no longer names its list of prayers')
 }
 
+/** What goes up on the Presidency's two channels is on their server within hours, though their list can stand still for days. */
+const CHANNELS = ['Emam_moathen', 'Haramayn']
+/** The second channel does not say which mosque: only the Prophet's Mosque's own imams are taken from it. */
+const MADINAH = new Set(['buayjan', 'qasim', 'hudhaify', 'thubaity', 'muhanna', 'budair', 'alalsheikh', 'hudhaify-ahmad', 'quraafi', 'barhaji', 'maghamsi'])
+const letters = (s) => plain(s).replace(/[أإآ]/g, 'ا').replace(/[ئى]/g, 'ي').replace(/[\u064b-\u0652\u0640\u200e\u200f]/g, '').replace(/عبد ال/g, 'عبدال')
+/** "بندر بليلة" among the full names: the first name the same and the rest in it, and no one else's. */
+const whose = (short) => {
+  const [first, ...rest] = letters(short).split(' ')
+  const hits = Object.keys(IMAMS).filter((full) => {
+    const [f, ...r] = letters(full).split(' ')
+    return f === first && rest.length > 0 && rest.every((w) => r.includes(w))
+  })
+  return hits.length === 1 ? hits[0] : null
+}
+
+/** A video's title as a prayer or a Friday khutbah (prayer: 'khutbah'); null if it is neither, or its day, place or imam is not clear. */
+export function fromTitle(video, title) {
+  const t = plain(title)
+  const prayer = t.includes('خطبة الجمعة') ? 'khutbah' : Object.entries(PRAYERS).find(([ar]) => t.includes(ar))?.[1]
+  const day = new RegExp(`(\\d{1,2}) (${MONTHS.join('|')}|ربيع الثاني|جمادى الثانية) ?(1[45]\\d\\d)`).exec(t)
+  const date = day && gregorian(`${day[1]} ${day[2]} ${day[3]}`)
+  const said = /الشيخ (?:(?:أ\.?\s?د|د)\s?\. ?)?([^\d\-.|#]+)/.exec(t.replace('للشيخ', 'الشيخ').replace('لمعالي', 'معالي'))?.[1].trim()
+  const ar = said && whose(said)
+  if (!prayer || !date || !ar) return null
+  const [im, imam] = IMAMS[ar]
+  const place = t.includes('الحرم المكي') ? 'makkah' : /(?:الحرم|المسجد) النبوي/.test(t) || MADINAH.has(im) ? 'madinah' : null
+  return place && { ...(prayer === 'khutbah' && { hijri: `${day[1]} ${day[2]} ${day[3]}` }), id: `yt-${video}`, date, place, prayer, im, imam, ar, photo: null, url: `${SITE}/media/uploads/prh/yt/${video}.mp4` }
+}
+
+/** The channels' newest videos, read from their pages; a channel that does not answer gives none. */
+export async function onChannels() {
+  const pages = await Promise.all(
+    CHANNELS.map((c) =>
+      fetch(`https://www.youtube.com/@${c}/videos`, { headers: { 'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'ar', Cookie: 'SOCS=CAI' }, signal: AbortSignal.timeout(20e3) })
+        .then((r) => (r.ok ? r.text() : ''))
+        .catch(() => ''),
+    ),
+  )
+  return pages.flatMap((text) => text.split('"lockupMetadataViewModel":{"title":{"content":').slice(1).map((part) => {
+    const title = /^"(?:[^"\\]|\\.)*"/.exec(part)?.[0]
+    const video = /"contentId":"([\w-]{11})"/.exec(part)?.[1]
+    return title && video ? fromTitle(video, JSON.parse(title)) : null
+  })).filter(Boolean)
+}
+
+/** Is the recording on the Presidency's own server? */
+export const isThere = (url) =>
+  fetch(url, { headers: { Range: 'bytes=0-1', 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(15e3) })
+    .then((r) => (void r.body?.cancel(), r.status === 206 && /^video\//.test(r.headers.get('content-type') ?? '')))
+    .catch(() => false)
+
+const ORDER = ['isha', 'maghrib', 'jumuah', 'fajr']
+/** `days` with what the channels have and it lacks. `ask` says whether a file is there; the newest are asked for first, 30 at most. */
+export async function fillIn(days, found, there = isThere) {
+  const has = (x) => days[x.date]?.some((y) => y.place === x.place && y.prayer === x.prayer)
+  const want = new Map()
+  for (const x of found) if (x.prayer !== 'khutbah' && !has(x) && !want.has(x.url)) want.set(x.url, x)
+  const first = [...want.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30)
+  const on = await Promise.all(first.map((x) => there(x.url)))
+  const faces = new Map(Object.values(days).flat().filter((x) => x.im && x.photo).map((x) => [x.im, x.photo]))
+  first.forEach((x, i) => {
+    if (!on[i] || has(x)) return
+    const day = (days[x.date] ??= [])
+    day.push({ ...x, photo: faces.get(x.im) ?? null })
+    day.sort((a, b) => ORDER.indexOf(a.prayer) - ORDER.indexOf(b.prayer) || a.place.localeCompare(b.place))
+  })
+  return days
+}
+
 /** The whole items in the first part of the list's text. */
 export function itemsIn(text) {
   const from = text.indexOf('"items":[')
@@ -111,5 +182,9 @@ export async function recentDays() {
   const dates = Object.keys(days).sort()
   if (left > items.length / 10 || dates.length < 3) throw new Error(`${left} of ${items.length} prayers could not be read`)
   delete days[dates[0]]
-  return days
+  // The days already filled in by scripts/prayers.mjs, so that only the newest files are asked for here.
+  const last = dates.at(-1)
+  const kept = await Promise.all([...new Set([last, new Date().toISOString()].map((d) => d.slice(0, 7)))].map((m) => fetch(`${KEPT}${m}.json`).then((k) => (k.ok ? k.json() : {})).catch(() => ({}))))
+  for (const [d, x] of kept.flatMap(Object.entries)) if (d > last && !days[d]) days[d] = x
+  return fillIn(days, await onChannels())
 }
