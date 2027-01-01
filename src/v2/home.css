@@ -647,25 +647,21 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   background: #fff;
   color: #0b0b0c;
 }
-.nh-live [aria-busy='true'] i {
-  animation: nh-blink 1.2s ease-in-out infinite;
-}
 .nh-live :is(em, b, small) {
   position: absolute;
   inset-inline-start: 24px;
 }
 .nh-live em {
   top: 20px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
   font-style: normal;
   font-size: 15px;
   font-weight: 600;
   text-shadow: 0 1px 6px #0009;
 }
-.nh-live em::before {
+.nh-live > a::before {
   content: '';
+  display: inline-block;
+  margin-inline-end: 7px;
   width: 8px;
   height: 8px;
   border-radius: 50%;

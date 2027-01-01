@@ -43,7 +43,6 @@ import { Library } from './screens/Library'
 import { PageScreen, type Mode } from './screens/PageScreen'
 import { PlayerScreen } from './screens/PlayerScreen'
 import { SalahPage } from './screens/Salah'
-import { hushLive } from './live'
 import { HaramainPeople, ImamPage, LivePage, Missing, MuadhinPage, cityOf, lastCity } from './screens/Haramain'
 import type { City } from './haramain'
 import { isPrayer } from './salah'
@@ -473,7 +472,6 @@ function ShellInner() {
     }
     const el = e.el
     el.addEventListener('play', () => {
-      hushLive()
       setPlaying(true)
       closeSounds()
       // A timer that ran out while paused is over: it must not stop what has just been started.
@@ -581,7 +579,7 @@ function ShellInner() {
     if (c && !e.isReady(c.reciter.id, c.view.surah)) void playRef.current(c.reciter, c.view.surah, place.current)
     else void e.play()
   }
-  quiet.now = () => (hushLive(), engine.current?.el.paused === false && engine.current.pause())
+  quiet.now = () => engine.current?.el.paused === false && engine.current.pause()
   /** Tells the lock screen what is playing. */
   const announced = useRef<Now['view'] | null>(null)
   const announce = async (e: PlayerEngine, reciter: Reciter, view: Now['view']) => {
