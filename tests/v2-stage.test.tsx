@@ -2,7 +2,7 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { AyahStage, ayahAt, wordAt } from '../src/v2/AyahStage'
+import { AyahStage, ayahAt, settled, wordAt } from '../src/v2/AyahStage'
 import { Playback, type Again } from '../src/v2/Playback'
 import type { Player } from '../src/v2/screens/common'
 
@@ -24,6 +24,10 @@ it('finds the ayah and the word being said, and no word where they are not timed
   expect([ayahAt(verses, 50), ayahAt(verses, 1499), ayahAt(verses, 1500)]).toEqual([0, 1, 2])
   expect([wordAt([100, 400, 900], 3, 50), wordAt([100, 400, 900], 3, 400), wordAt([100, 400, 900], 3, 5000)]).toEqual([-1, 1, 2])
   expect([wordAt([100], 3, 400), wordAt([100, 400], 3, 400), wordAt(undefined, 3, 400)]).toEqual([-1, -1, -1])
+})
+
+it('takes a recording opened a little early to be at the place asked for', () => {
+  expect([settled(1100, 1266), settled(1300, 1266), settled(300, 1266), settled(300, -1)]).toEqual([1266, 1300, 300, 300])
 })
 
 it('lights the word being said, and a tap on a word plays from it', async () => {

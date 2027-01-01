@@ -147,9 +147,14 @@ const run = [
       say((await page.locator('.pl-bar').textContent()).includes('1.5×'), name, 'the speed is kept')
       if (from === 'dosari') say((await page.locator('.pl-said').textContent()).length > 5, name, 'the translation stands under the ayah')
       await shot('meaning')
-      await page.locator('.pl-face').click({ position: { x: 5, y: 5 } })
+      const frames = page.evaluate(() => new Promise((done) => { let n = 0; const t = performance.now(); const f = () => (n++, performance.now() - t < 1500 ? requestAnimationFrame(f) : done(n)); requestAnimationFrame(f) }))
+      say((await Promise.race([frames, wait(12000).then(() => 0)])) > 5, name, 'the page still draws')
+      say(await page.evaluate(() => { const [s, b, a] = ['.pl-said', '.pl-body', '.pl-ayah'].map((q) => document.querySelector(q)?.getBoundingClientRect()); return !s || (s.height > 15 && s.bottom <= b.top + 1 && a.bottom <= s.top + 1) }), name, 'the translation has its own room')
+      const face = await page.locator('.pl-art').boundingBox()
+      await page.mouse.click(face.x + face.width / 2, face.y + face.height / 2)
       await wait(900)
       await shot('bare')
+      say(await page.evaluate(() => { const e = document.querySelector('.pl-ayah'); return e.scrollHeight <= e.clientHeight + 1 }), name, 'the whole ayah shows with the controls away')
       await ctx.close()
     }
   },

@@ -161,21 +161,36 @@
 }
 .pl-said {
   flex: none;
-  margin: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  max-height: 5.8em;
+  margin: 4px auto 0;
+  padding: 0 24px;
+  overflow-y: auto;
   color: var(--ink-2);
   font: 16px/1.45 var(--font-ui);
+  text-align: center;
   text-wrap: pretty;
 }
-.pl-ayah.alone > .pl-said {
-  display: block;
-  margin-bottom: auto;
-}
-.pl-ayah.alone:has(> .pl-said) > .cur {
-  margin-bottom: 0;
+/* The drawing makes the room for it. */
+.pl.timed:has(.pl-said) > .pl-art {
+  height: min(210px, 52vw, 23svh);
 }
 /* With the controls away, the words have the room. */
 .pl.bare .cur .pl-ayah-text {
   font-size: 32px;
+}
+@media (max-width: 1099px) {
+  .pl.bare > .pl-ayah {
+    margin-bottom: -150px;
+  }
+  .pl.bare:has(.pl-said) > .pl-ayah {
+    margin-bottom: 0;
+  }
+  .pl.bare > .pl-said {
+    transform: translateY(min(96px, 11svh));
+  }
 }
 /* One ayah back or on, between the two times. */
 .pl .pl-times {
@@ -220,7 +235,17 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 10px 0 22px;
+  margin: 10px 0 18px;
+}
+.pb-row.even {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 6px;
+}
+.pb-row.even > button {
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 15px;
 }
 .pb-row > button {
   flex: 1 1 auto;

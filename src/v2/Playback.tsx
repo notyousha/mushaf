@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type CSSProperties, type ReactNode } from 'react'
 import { Sheet } from './Sheet'
 import { Switch } from './Switch'
 import type { Player, Sleep } from './screens/common'
@@ -6,9 +6,9 @@ import type { Player, Sleep } from './screens/common'
 /** Ayahs gone over again: from one to another, so many times (nought: until it is ended), and how many are done. */
 export type Again = { from: number; to: number; times: number; done: number }
 
-export const RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
+export const RATES = [0.5, 0.75, 1, 1.25, 1.5, 2]
 const TIMES = [2, 3, 5, 10, 0]
-const SLEEPS = [15, 30, 60]
+const SLEEPS = [15, 30, 60, 90]
 const until = (min: number): Sleep => ({ kind: 'time', min, until: Date.now() + min * 60_000 })
 
 const Pick = ({ on, onClick, children, label }: { on: boolean; onClick: () => void; children: ReactNode; label?: string }) => (
@@ -37,7 +37,7 @@ export function Playback({ player, ayahs, ayah, again, setAgain, meaning, setMea
   return (
     <Sheet label="Playback" onClose={onClose}>
       <h2 className="h-h2">Speed</h2>
-      <div className="pb-row" role="group" aria-label="Speed">
+      <div className="pb-row even" style={{ '--n': RATES.length } as CSSProperties} role="group" aria-label="Speed">
         {RATES.map((r) => (
           <Pick key={r} on={rate === r} onClick={() => player.setRate(r)}>{`${r}×`}</Pick>
         ))}
@@ -82,7 +82,7 @@ export function Playback({ player, ayahs, ayah, again, setAgain, meaning, setMea
         </div>
       )}
       {again && (
-        <div className="pb-row" role="group" aria-label="How many times">
+        <div className="pb-row even" style={{ '--n': TIMES.length } as CSSProperties} role="group" aria-label="How many times">
           {TIMES.map((n) => (
             <Pick key={n} on={again.times === n} label={n ? undefined : 'Until I stop it'} onClick={() => setAgain({ ...again, times: n, done: n ? Math.min(again.done, n - 1) : again.done })}>
               {n ? `${n}×` : '∞'}
@@ -91,7 +91,7 @@ export function Playback({ player, ayahs, ayah, again, setAgain, meaning, setMea
         </div>
       )}
       <h2 className="h-h2">Sleep timer</h2>
-      <div className="pb-row" role="group" aria-label="Sleep timer">
+      <div className="pb-row even" style={{ '--n': 3 } as CSSProperties} role="group" aria-label="Sleep timer">
         <Pick on={!sleep} onClick={() => player.setSleep(null)}>
           Off
         </Pick>

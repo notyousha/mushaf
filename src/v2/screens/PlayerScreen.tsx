@@ -2,7 +2,7 @@ import { t, useLang } from '../words'
 import { meaningOf } from '../offline'
 import { ScrubLens } from '../Lens'
 import { playTime, usePlayTime } from '../playTime'
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { haptic } from '../../native/shell'
 import { PLACES, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
@@ -10,7 +10,7 @@ import { loadLayout, loadSurahTimings, pageForKey, wordsOfSurah, type Timings } 
 import { readingFamily, readingOf, readingSurah } from '../../mushaf/readings'
 import { loadTranslation, type TranslationText } from '../../mushaf/translations'
 import { lsKey, lsPut } from '../../storage/ns'
-import { AyahStage, ayahAt, startOf, type Verses } from '../AyahStage'
+import { AyahStage, ayahAt, settled, startOf, type Verses } from '../AyahStage'
 import { Playback, type Again } from '../Playback'
 import { useReader } from '../readerPrefs'
 import { useAwake } from '../awake'
@@ -174,7 +174,15 @@ export function PlayerScreen({ player, pageOf, reciters }: { player: Player; pag
 function Playing({ player, page, place, ce, p, reciters }: { player: Player; page: number | null; place: ReturnType<typeof placeOf>; year: number | null; ce: ReturnType<typeof ceYear>; p: number; reciters: Reciter[] }) {
   const now = player.now!
   const { playing } = player
-  const time = usePlayTime()
+  const raw = usePlayTime()
+  /** The place last asked for, in ms. */
+  const asked = useRef(-1)
+  const seek = useCallback((to: number) => {
+    asked.current = to * 1000
+    player.seek(to)
+  }, [player.seek])
+  const clock = useCallback(() => settled(player.clock() * 1000, asked.current) / 1000, [player.clock])
+  const time = { ...raw, t: settled(raw.t * 1000, asked.current) / 1000 }
   const { verses, byWord, words, said: text, family, reading } = useVerses(now.reciter, now.view.surah)
   const meaning = useMeaning(now.view.surah, !!verses && !!text && !reading)
   const [how, setHow] = useState(false)
@@ -208,14 +216,14 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
     const e = startOf(verses, rep.to + 1) ?? (time.d ? time.d * 1000 - 250 : null)
     if (s === null || e === null) return
     const id = setInterval(() => {
-      const ms = player.clock() * 1000
+      const ms = clock() * 1000
       // Just asked to go there, a slow recording still gives the place it was at.
       if (ms < s - 1500 || ms > e + 1500) return Date.now() - moved.current > 4000 ? setRep(null) : undefined
       // Nor is the same end counted twice while it goes back.
       if (ms < e - 60 || Date.now() - moved.current < 400) return
       if (rep.times && rep.done + 1 >= rep.times) return setRep(null)
       moved.current = Date.now()
-      player.seek(s / 1000 + 0.02)
+      seek(s / 1000 + 0.02)
       setRep({ ...rep, done: rep.done + 1 })
     }, 50)
     return () => clearInterval(id)
@@ -225,7 +233,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
     if (x && verses && (cur < x.from || cur > x.to)) {
       const s = startOf(verses, x.from)
       moved.current = Date.now()
-      if (s !== null) player.seek(s / 1000 + 0.02)
+      if (s !== null) seek(s / 1000 + 0.02)
     }
     setRep(x)
   }
@@ -233,14 +241,14 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
   /** One ayah back or on. Back goes first to the start of the one being read, as a song's button does. */
   const step = (d: 1 | -1) => {
     if (!verses) return
-    const ms = player.clock() * 1000
+    const ms = clock() * 1000
     const a = ayahAt(verses, ms)
     const s = startOf(verses, a)
     const to = d > 0 ? a + 1 : s !== null && ms - s > 2500 ? a : a - 1
     const at = startOf(verses, Math.max(verses[0][0], to))
     if (at === null) return
     haptic('selection')
-    player.seek(at / 1000 + 0.02)
+    seek(at / 1000 + 0.02)
   }
   const swipe = useSwipe((d) => {
     const to = d < 0 ? player.near.next : player.near.prev
@@ -274,7 +282,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
         </span>
         {isPrayer(now.reciter.id) ? <span className="pl-spacer" /> : <SaveButton now={now} />}
       </div>
-      <PlayerArt player={player} city={hp?.city ?? null} long={long} verses={verses} bare={bare} onSeek={player.seek} onBare={() => setBare(!bare)} onFind={setFind} dragging={swipe.dir !== 0} pull={swipe.handlers}>
+      <PlayerArt player={player} city={hp?.city ?? null} long={long} verses={verses} bare={bare} onSeek={seek} onBare={() => setBare(!bare)} onFind={setFind} dragging={swipe.dir !== 0} pull={swipe.handlers}>
         {swipe.dir !== 0 && (
           <span className={`pl-peek ${swipe.dir < 0 ? 'next' : 'prev'}`} aria-hidden="true">
             {(swipe.dir < 0 ? player.near.next : player.near.prev)?.name ?? (swipe.dir < 0 ? 'Last surah' : 'First surah')}
@@ -286,7 +294,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           </span>
         )}
       </PlayerArt>
-      {verses && text && <AyahStage key={`${now.reciter.id}:${now.view.surah}`} player={player} verses={verses} byWord={byWord} words={text} family={family} meaning={meaning.text} onSeek={player.seek} />}
+      {verses && text && <AyahStage key={`${now.reciter.id}:${now.view.surah}`} player={{ clock, playing }} verses={verses} byWord={byWord} words={text} family={family} meaning={meaning.text} onSeek={seek} />}
       <div className="pl-body">
         <div className="pl-id">
           {hp?.photo && photos && (
@@ -328,7 +336,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
             // Whole seconds, as the slider keeps them: given 5.37 it held 5, and took its own rounding for a choice on letting go.
             value={Math.floor(Math.min(drag ?? time.t, time.d || 0))}
             onChange={(e) => {
-              player.seek(Number(e.target.value))
+              seek(Number(e.target.value))
               if (drag !== null) {
                 const to = Number(e.target.value)
                 // A tick as each ayah passes under the thumb.
@@ -363,7 +371,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
         <div className="pl-controls">
           <Glass className="pl-pair">
             <SurahArrow dir="prev" to={player.near.prev} onGo={(n) => void player.play(now.reciter, n)} />
-            <button className="pl-skip press" onClick={() => player.seek(Math.max(0, time.t - 10))} aria-label="Back 10 seconds">
+            <button className="pl-skip press" onClick={() => seek(Math.max(0, time.t - 10))} aria-label="Back 10 seconds">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" />
               </svg>
@@ -375,7 +383,7 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
             </button>
           </Glass>
           <Glass className="pl-pair">
-            <button className="pl-skip press" onClick={() => player.seek(Math.min(time.d, time.t + 10))} aria-label="Forward 10 seconds">
+            <button className="pl-skip press" onClick={() => seek(Math.min(time.d, time.t + 10))} aria-label="Forward 10 seconds">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4" />
               </svg>

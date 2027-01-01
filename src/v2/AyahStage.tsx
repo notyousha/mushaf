@@ -13,6 +13,8 @@ export const ayahAt = (verses: Verses, ms: number) => {
   return a
 }
 export const startOf = (verses: Verses, a: number) => verses.find(([n]) => n === a)?.[1][0] ?? null
+/** A recording opens up to a quarter of a second before the place asked for (exact.ts): until then, it is at the word asked for. */
+export const settled = (ms: number, asked: number) => (ms < asked && asked - ms < 400 ? asked : ms)
 /** The word sounding in an ayah, from nought; -1 where its words are not timed one for one (then none is lit). */
 export const wordAt = (starts: number[] | undefined, count: number, ms: number) => (starts && starts.length === count && count > 1 ? lastAtOrBefore(starts, ms) : -1)
 
@@ -21,7 +23,7 @@ export const wordAt = (starts: number[] | undefined, count: number, ms: number) 
  * large, the next waiting dimmed below. Where its words are timed each lights as it is recited, and a tap on a word plays
  * from it; else a tap plays from the ayah. `words` is the recited reading's own text by ayah, never typed.
  */
-export function AyahStage({ player, verses, byWord, words, family, meaning, onSeek }: { player: Player; verses: Verses; byWord: boolean; words: string[][]; family?: string; meaning?: string[] | null; onSeek: (s: number) => void }) {
+export function AyahStage({ player, verses, byWord, words, family, meaning, onSeek }: { player: Pick<Player, 'clock' | 'playing'>; verses: Verses; byWord: boolean; words: string[][]; family?: string; meaning?: string[] | null; onSeek: (s: number) => void }) {
   const { clock, playing } = player
   const [a, setA] = useState(() => ayahAt(verses, clock() * 1000))
   const stage = useRef<HTMLDivElement>(null)
@@ -48,7 +50,7 @@ export function AyahStage({ player, verses, byWord, words, family, meaning, onSe
       ro?.disconnect()
       document.fonts?.removeEventListener?.('loadingdone', fit)
     }
-  }, [a, words, said, family])
+  }, [a, words, family])
   // The word is set on the page itself at each frame: a word a third of a second is no reason to draw the player again.
   useLayoutEffect(() => {
     const starts = byWord ? verses.find(([n]) => n === a)?.[1] : undefined
@@ -121,15 +123,17 @@ export function AyahStage({ player, verses, byWord, words, family, meaning, onSe
     )
   }
   return (
-    <div className="pl-ayah" aria-live="off" ref={stage}>
-      {row(a - 1, 'prev')}
-      {row(a, 'cur')}
+    <>
+      <div className="pl-ayah" aria-live="off" ref={stage}>
+        {row(a - 1, 'prev')}
+        {row(a, 'cur')}
+        {row(a + 1, 'next')}
+      </div>
       {said && (
-        <p className="pl-said" key={`m${a}`} dir="auto">
+        <p className="pl-said" key={a} dir="auto">
           {said}
         </p>
       )}
-      {row(a + 1, 'next')}
-    </div>
+    </>
   )
 }
