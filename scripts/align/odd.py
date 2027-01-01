@@ -3,6 +3,7 @@ Ayahs that take far more or far less of their surah than they do with every othe
 
     python -I scripts/align/odd.py list                lists them: recording, surah, ayah, its seconds, the usual seconds
     python scripts/align/odd.py hear <shard>/<of>      hears each in windows of five seconds and says which words are said there
+    python scripts/align/odd.py at <id>:<surah>:<ayah> ...      the same of the ayahs named
 
 Of `hear`, a line a window: the time, where the timings are (ayah:word), where the voice is, and how well that fits. A
 reciter's repeat shows as the same words again with the next ayah in its place; times gone astray show as other ayahs.
@@ -37,7 +38,7 @@ def odd():
                 yield r, int(s), a[i][0], round(secs, 1), round(mid, 1)
 
 
-def hear_them(k, of):
+def hear_them(k, of, only=()):
     import tempfile
 
     from build import whole
@@ -46,7 +47,7 @@ def hear_them(k, of):
     from words import words_of
 
     by = collections.defaultdict(list)
-    for r, s, a, secs, mid in odd():
+    for r, s, a, secs, mid in only or odd():
         by[r, s].append((a, secs, mid))
     hear = listener()
     for r, s in sorted(by)[k::of]:
@@ -69,7 +70,7 @@ def hear_them(k, of):
                 for t, h in zip(at, said):
                     here = max((y for y in flat if y[0] <= t + 300), default=flat[0], key=lambda y: y[0])
                     best = max(((like(h, ''.join(y[3] for y in flat[i:j])), i, j) for i in near for j in range(i + 1, min(i + 16, near[-1] + 2))), default=(0, 0, 1)) if len(h) > 3 else (0, 0, 1)
-                    line.append(f'{t // 1000}s {here[1]}:{here[2]}>' + (f'{flat[best[1]][1]}:{flat[best[1]][2]}-{flat[best[2] - 1][1]}:{flat[best[2] - 1][2]} {best[0]:.2f}' if best[0] > 0.55 else '-' if len(h) < 4 else '?'))
+                    line.append(f'{t // 1000}s {here[1]}:{here[2]}>' + (f'{flat[best[1]][1]}:{flat[best[1]][2]}-{flat[best[2] - 1][1]}:{flat[best[2] - 1][2]} {best[0]:.2f}' if best[0] > 0.55 else '-' if len(h) < 4 else f'? {best[0]:.2f} of {len(h)} letters'))
                 print(f'ODD {r} {s}:{n} {secs} s, usually {mid} | ' + ' | '.join(line), flush=True)
         except Exception as e:  # One bad file must not hide the others' results.
             print(f'ODD {r} {s} FAILED {type(e).__name__}: {e}', flush=True)
@@ -81,5 +82,7 @@ if __name__ == '__main__':
         for x in found:
             print(*x)
         print(len(found), 'ayahs')
+    elif sys.argv[1] == 'at':
+        hear_them(0, 1, [(r, int(s), int(a), 0, 0) for r, s, a in (x.split(':') for x in sys.argv[2:])])
     else:
         hear_them(*map(int, sys.argv[2].split('/')))
