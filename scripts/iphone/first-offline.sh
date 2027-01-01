@@ -20,7 +20,7 @@ run 5-online "$say location.hash='#/2/me';$state" 45
 grep -h SAY sim/*.txt | tee sim/said.txt
 bad=0
 ok() { if grep -h SAY "sim/$1.txt" | grep -q "$2"; then echo "PASS $3"; else echo "FAIL $3"; bad=1; fi; }
-ok 2-home 'mauiza-app://web/' "without internet the app's own screens open"
+ok 2-home 'mauizaweb://app/' "without internet the app's own screens open"
 ok 2-home 'https://notyousha.github.io/mushaf/' "under the live site's address"
 ok 2-home '"native":true' "with the iPhone's own bars"
 ok 5-online 'https://notyousha.github.io/mushaf/assets/' "with internet the live site opens"

@@ -1,5 +1,5 @@
 // Puts the web app inside the iPhone app (ios/Web): what a first opening without internet shows (ios/Sources/AlMauiza/OwnCopy.swift).
-// Run after: BASE_PATH=mauiza-app://web/ VITE_IN_APP=1 npx vite build
+// Run after: BASE_PATH=mauizaweb://app/ VITE_IN_APP=1 npx vite build
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
@@ -19,9 +19,9 @@ for (const f of files) {
 }
 const html = readFileSync(join(from, 'index.html'), 'utf8')
 const csp = /(http-equiv="Content-Security-Policy"\s+content=")([^"]+)"/
-if (!csp.test(html) || !html.includes('mauiza-app://web/assets/')) throw new Error('not the page this expects')
+if (!csp.test(html) || !html.includes('mauizaweb://app/assets/')) throw new Error('not the page this expects')
 // The page's own files come from the app, so its rule names the app wherever it named the site.
-writeFileSync(join(to, 'index.html'), html.replace(csp, (_, a, rule) => `${a}${rule.replaceAll("'self'", "'self' mauiza-app:")}"`))
+writeFileSync(join(to, 'index.html'), html.replace(csp, (_, a, rule) => `${a}${rule.replaceAll("'self'", "'self' mauizaweb:")}"`))
 const mb = files.reduce((n, f) => n + statSync(join(to, f)).size, 0) / 1e6
 console.log(`${files.length} files, ${mb.toFixed(1)} MB in ${to}`)
 if (mb > 40) throw new Error('far more than it should hold')

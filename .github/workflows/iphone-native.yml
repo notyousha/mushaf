@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
-      - run: BASE_PATH=mauiza-app://web/ VITE_IN_APP=1 npx vite build --outDir dist-app | tail -3 && node scripts/inapp.mjs dist-app
+      - run: BASE_PATH=mauizaweb://app/ VITE_IN_APP=1 npx vite build --outDir dist-app | tail -3 && node scripts/inapp.mjs dist-app
       - run: BASE_PATH=/mushaf/ npx vite build | tail -3
       - uses: actions/upload-artifact@v4
         with: { name: web, path: "ios/Web\ndist" }

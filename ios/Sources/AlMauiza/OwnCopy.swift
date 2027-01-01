@@ -5,7 +5,7 @@ import WebKit
 /// the reader does in it is kept in the same place, and is there when the live site opens the next time.
 /// shortcut: voice following needs a page from the site itself (its worker may not come from another address); that is so after the next opening with internet.
 final class OwnCopy: NSObject, WKURLSchemeHandler {
-    static let scheme = "mauiza-app"
+    static let scheme = "mauizaweb"
     private static let folder = Bundle.main.url(forResource: "Web", withExtension: nil)?.standardizedFileURL
 
     /// Nil in a build that was made without the web side.
