@@ -16,7 +16,7 @@ jobs:
       max-parallel: 8 # Leaves room for the tests.
       matrix:
         job:
-          - husary-muallim
+          - juhany-hafs
     name: ${{ matrix.job }}
     steps:
       - uses: actions/checkout@v4
