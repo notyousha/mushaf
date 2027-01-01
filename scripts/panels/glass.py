@@ -52,7 +52,8 @@ if __name__ == '__main__':
     lang, kind = sys.argv[1], (sys.argv[2:] or [''])[0]
     src, out = f'panels/work/{lang}{kind}', f'panels/out/{lang}{kind and "-" + kind}'
     os.makedirs(out, exist_ok=True)
-    N, S = 8, 2160 / 1320 if kind == 'play' else 1
+    names = json.load(open(f'{src}/names.json'))
+    N, S = len(names), 2160 / 1320 if kind == 'play' else 1
     W = round(1320 * S)
     H = Image.open(f'{src}/0-base.png').height
     pan = np.concatenate([np.asarray(Image.open(f'{src}/{i}-base.png').convert('RGB')) for i in range(N)], 1).astype(np.float32)
@@ -69,9 +70,7 @@ if __name__ == '__main__':
     for i in range(N):
         c = full.crop((i * W, 0, i * W + W, size[1]))
         assert c.size == size, c.size
-        c.save(f'{out}/{N - i if lang == 'ar' else i + 1}.png', optimize=True)
-    if kind == 'play':  # the banner over the page in Google Play: the book, the ribbon, the first page
-        x, y, w, h = (round(v * S) for v in (0 if lang == 'en' else N * 1320 - 2867, 870, 2867, 1400))
-        full.crop((x, y, x + w, y + h)).resize((1024, 500), Image.LANCZOS).save(f'{out}/banner.png')
+        n = N - 1 - i if lang == 'ar' else i
+        c.save(f'{out}/{n + 1:02d}-{names[n]}.png', optimize=True)
     full.resize((N * 330, round(N * 330 * full.height / full.width)), Image.LANCZOS).save(f'panels/out/{lang}{kind and "-" + kind}-all.jpg', quality=90)
     print('done', out, len(seen), 'glasses')

@@ -4,13 +4,17 @@ name: New store screens, Apple
 on:
   push:
     branches: [store-new]
-    paths: ['scripts/iphone/store.*', '.github/workflows/new-iphone.yml']
-  workflow_dispatch:
-    inputs:
-      on: { description: 'Devices, as a JSON list', default: '["iphone", "ipad", "duo"]' }
-      screens: { description: 'Screens, with spaces; the usual ones if empty', default: '' }
+    # What to take is written there.
+    paths: ['scripts/plan/apple.json']
 
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: { what: '${{ steps.p.outputs.what }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "what=$(jq -c . scripts/plan/apple.json)" >> $GITHUB_OUTPUT
   web:
     runs-on: ubuntu-24.04
     steps:
@@ -26,9 +30,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: apple-web, path: "dist.tar\nwho.mp3", retention-days: 7 }
   app:
+    needs: plan
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
-    strategy: { fail-fast: false, matrix: { mac: [macos-26, xcode-27] } }
+    strategy: { fail-fast: false, matrix: { mac: "${{ contains(fromJSON(needs.plan.outputs.what).on, 'duo') && fromJSON('[\"xcode-27\"]') || fromJSON('[\"macos-26\"]') }}" } }
     steps:
       - uses: actions/checkout@v4
       - name: Build
@@ -45,15 +50,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: 'apple-app-${{ matrix.mac }}', path: products.tar, retention-days: 7 }
   shots:
-    needs: [web, app]
+    needs: [plan, web, app]
     if: ${{ !cancelled() && needs.web.result == 'success' }}
     runs-on: ${{ matrix.on == 'duo' && 'xcode-27' || 'macos-26' }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix:
-        on: ${{ fromJSON(inputs.on || '["iphone", "ipad", "duo"]') }}
-        lang: [en, ar]
+      matrix: ${{ fromJSON(needs.plan.outputs.what) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -64,7 +67,7 @@ jobs:
         env:
           ON: ${{ matrix.on }}
           PORT: 5177
-          SCREENS: ${{ inputs.screens || 'home khutbah khutbah-said dua dua-said who translation player fath page-dark page archive khutbahs words madinah' }}
+          SCREENS: ${{ matrix.screens || 'home khutbah khutbah-said dua dua-said who translation player fath page-dark page archive khutbahs words madinah duas khutbah-arabic dua-arabic' }}
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_2[67]*.app | sort -V | tail -1)"
           tar xf dist.tar && tar xf products.tar && mkdir -p site sim && mv dist site/mushaf-preview && cp who.mp3 site/ && touch sim/log.txt

@@ -22,9 +22,9 @@ const server = createServer((q, s) => {
   } catch { s.writeHead(404).end() }
 }).listen(4199)
 // The App Store's 13-inch iPad picture is 2064 by 2752.
-const scale = { tablet: 1.5, ipad: 2752 / 1440, desk: 1.5, fold: 2, film: 1.5 }[set]
+const scale = { tablet: 1.5, ipad: 2752 / 1440, desk: 1.5, fold: 2, film: 1.5, banner: 1.5, duo: 2853 / 1440, duoc: (2 * 2034) / 1440 }[set]
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-const page = await browser.newPage({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: scale })
+const page = await browser.newPage({ viewport: { width: set === 'banner' ? 2949 : 2560, height: 1440 }, deviceScaleFactor: scale })
 let bad = ''
 page.on('pageerror', (e) => { bad = String(e); console.log('page error', bad) })
 page.on('console', (m) => m.type() === 'error' && console.log('console', m.text().slice(0, 300)))

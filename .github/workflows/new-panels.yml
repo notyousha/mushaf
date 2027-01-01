@@ -1,0 +1,61 @@
+name: New store pictures
+
+# Every store picture of what is new, drawn from the screens of "New store screens" and its Apple sister: for each screen
+# the newest run that has it. Nothing is uploaded to a store.
+on:
+  push:
+    branches: [store-new]
+    # What to take is written there.
+    paths: ['scripts/plan/draw.json']
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: { what: '${{ steps.p.outputs.what }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "what=$(jq -c . scripts/plan/draw.json)" >> $GITHUB_OUTPUT
+  draw:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: { contents: read, actions: read }
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.what) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: The screens
+        env: { GH_TOKEN: '${{ github.token }}', L: '${{ matrix.lang }}', SET: '${{ matrix.set }}' }
+        run: |
+          case $SET in
+            play|banner) kinds="phone" ;; fold) kinds="phone fold" ;; duo|duoc) kinds="duo" ;; *) kinds="$SET" ;;
+          esac
+          mkdir -p panels/raw/$L
+          for k in $kinds; do
+            case $k in iphone|ipad|duo) w=new-iphone.yml ;; *) w=new-shots.yml ;; esac
+            # Oldest first, so the newest of each screen stays.
+            for r in $(gh run list -w $w -b store-new -L 12 --json databaseId --jq 'reverse|.[].databaseId'); do
+              rm -rf got; gh run download $r -n "new-$L-$k" -D got 2>/dev/null && cp got/$L/* panels/raw/$L/ && echo "$k from $r"
+            done
+          done
+          cd panels/raw/$L; rm -f bad-*
+          [ -f ../../../scripts/panels/duo-names.sh ] && bash ../../../scripts/panels/duo-names.sh
+          ls
+      - run: |
+          mkdir -p /tmp/x && cd /tmp/x && npm init -y >/dev/null && npm i three@0.180.0 playwright@1.66.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null && ln -s /tmp/x/node_modules $GITHUB_WORKSPACE/node_modules
+          pip install --quiet numpy pillow
+      - name: Draw
+        env: { L: '${{ matrix.lang }}', SET: '${{ matrix.set }}' }
+        run: |
+          case $SET in
+            play|iphone) k=${SET#iphone}; node scripts/panels/render.mjs $L $k && python scripts/panels/glass.py $L $k ;;
+            *) node scripts/panels/render-wide.mjs $L $SET && python scripts/panels/wide.py $L $SET ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'pictures-${{ matrix.lang }}-${{ matrix.set }}', path: panels/out/, retention-days: 30 }

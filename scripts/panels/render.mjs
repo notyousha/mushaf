@@ -19,11 +19,14 @@ const server = createServer((q, s) => {
 }).listen(4199)
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 1320, height: H }, deviceScaleFactor: scale })
-page.on('pageerror', (e) => console.log('page error', String(e)))
+let bad = ''
+page.on('pageerror', (e) => console.log('page error', (bad = String(e))))
 page.on('console', (m) => m.type() === 'error' && console.log('console', m.text().slice(0, 300)))
 await page.goto(`http://localhost:4199/?lang=${lang}${kind ? `&${kind}` : ''}`)
-for (let i = 0; !(await page.evaluate(() => window.ready)); i++) { if (i > 150) throw new Error('the scene never came'); await page.waitForTimeout(1000) }
-for (let i = 0; i < 8; i++) {
+for (let i = 0; !(await page.evaluate(() => window.ready)); i++) { if (i > 150 || bad) throw new Error('the scene never came'); await page.waitForTimeout(1000) }
+const names = await page.evaluate(() => window.pictures)
+writeFileSync(`${out}/names.json`, JSON.stringify(names))
+for (let i = 0; i < names.length; i++) {
   const t = Date.now()
   const lens = await page.evaluate((i) => window.panel(i), i)
   writeFileSync(`${out}/${i}.json`, JSON.stringify(lens))

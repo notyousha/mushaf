@@ -1,42 +1,20 @@
 // One scene, eight pictures wide, cut into the pictures of a store page: the ribbon runs through all of them.
 import * as THREE from 'three'
-import { androidBar, black, clockBar, dust, flat, load, ribbon, room, rounded, titan } from './parts.js'
+import { ALL } from './words.js'
+import { androidBar, black, dust, flat, island, load, ribbon, room, rounded, titan } from './parts.js'
 const q = new URLSearchParams(location.search)
 const LANG = q.get('lang') ?? 'en', PLAY = q.has('play'), AR = LANG === 'ar'
-const W = 1320, H = PLAY ? 2347 : 2868, N = 8, FULL = W * N
 document.documentElement.dir = AR ? 'rtl' : 'ltr'
 document.documentElement.classList.toggle('play', PLAY)
 
-// [headline, with the word under glass in brackets; the line beneath]
-const WORDS = {
-  en: [
-    ['[Read.] Recite.|Remember.', 'The Quran, with everything you need around it'],
-    ['Every [page,]|as printed', 'All 604 pages of the King Fahd mushaf, online and offline'],
-    ['It [follows]|your voice', 'Recite aloud and the page keeps your place. Beta'],
-    ['Mend each|[mistake]', 'It stays on your list until you have read it right three times. Beta'],
-    ['[Makkah,]|prayer by prayer', 'Hear the prayers after they are posted, or watch live'],
-    ['[Madinah,]|year after year', 'Taraweeh from Makkah since 1414 AH and Madinah since 1416'],
-    ['The voices|you [love]', '44 reciters and 73 recordings, to stream or to keep'],
-    ['Free. For|[everyone.]', 'No adverts and no account'],
-  ],
-  ar: [
-    ['[اقرأ.] اتلُ.|احفظ.', 'القرآن الكريم وكل ما تحتاجه معه'],
-    ['كل [صفحة]|كما طُبعت', 'صفحات مصحف الملك فهد كلها، بالإنترنت وبدونه'],
-    ['[يتبع]|صوتك', 'اتلُ بصوتك فتحفظ الصفحة موضعك. تجريبي'],
-    ['صحّح كل|[خطأ]', 'يبقى في قائمتك حتى تقرأه صحيحًا ثلاث مرات. تجريبي'],
-    ['[مكة]|صلاةً بصلاة', 'استمع إلى الصلوات بعد نشرها أو شاهد البث المباشر'],
-    ['[المدينة]|عامًا بعد عام', 'تراويح مكة منذ ١٤١٤هـ والمدينة منذ ١٤١٦هـ'],
-    ['أصوات|[تحبها]', '٤٤ قارئًا و٧٣ تسجيلًا، للاستماع أو الحفظ'],
-    ['مجاني|[للجميع]', 'بلا إعلانات ولا حساب'],
-  ],
-}[LANG]
-// Google Play asks that no picture speak of price.
-if (PLAY) WORDS[7] = AR ? ['بلا إعلانات|[وبلا حساب]', 'افتحه واقرأ'] : ['No adverts.|No [account.]', 'Open it and read']
+// Google Play takes eight, Apple ten.
+const ORDER = AR ? ['mark', 'khutbah', 'dua', 'fath', 'who', 'player', 'makkah', 'page', 'archive'] : PLAY ? ['mark', 'khutbah', 'dua', 'fath', 'who', 'translation', 'makkah', 'page'] : ['mark', 'khutbah', 'dua', 'fath', 'who', 'translation', 'makkah', 'page', 'player', 'archive']
+if (PLAY) ORDER.length = 8
+const WORDS = ORDER.map((k) => ALL[k][LANG])
+const W = 1320, H = PLAY ? 2347 : 2868, N = ORDER.length, FULL = W * N
+window.pictures = ORDER
 // Colour along the way, top and foot.
-const SKY = [
-  [-0.4, '#2c1f0a', '#060402'], [0.5, '#6b4c1a', '#0d0803'], [1.5, '#94692a', '#1c1106'], [2.5, '#3f51b0', '#0a0d2a'],
-  [3.5, '#6d3f72', '#150a1e'], [4.5, '#9a6a24', '#100a03'], [5.5, '#1f7a58', '#03150f'], [6.5, '#2c57b4', '#060f2a'], [7.5, '#a07a32', '#0f0a03'], [8.4, '#6b4c1a', '#060402'],
-].map(([x, a, b]) => [x, new THREE.Color(a), new THREE.Color(b)])
+const SKY = [[-0.4, ['#2c1f0a', '#060402']], ...ORDER.map((k, i) => [i + 0.5, ALL[k].sky]), [N + 0.4, ['#2c1f0a', '#060402']]].map(([x, [a, b]]) => [x, new THREE.Color(a), new THREE.Color(b)])
 const sky = (u) => {
   let i = 0
   while (i < SKY.length - 2 && u > SKY[i + 1][0]) i++
@@ -45,7 +23,7 @@ const sky = (u) => {
 }
 
 // The colours lean, so that no picture is a stripe.
-const LUT = Array.from({ length: 3600 }, (_, n) => sky(AR ? N - (n / 400 - 0.4) : n / 400 - 0.4).map((c) => c.toArray()))
+const LUT = Array.from({ length: (N + 1) * 400 }, (_, n) => sky(AR ? N - (n / 400 - 0.4) : n / 400 - 0.4).map((c) => c.toArray()))
 
 // Arabic runs from right to left, and so does its row of pictures in a store: the first stands at the right.
 const across = (u) => (AR ? N - u : u)
@@ -84,17 +62,17 @@ const path = new THREE.CatmullRomCurve3([
   [0.46, 0.56, -200], [0.12, 0.64, -160], [0.17, 0.83, 100], [0.60, 0.915, 220], [0.98, 0.79, 80], [1.13, 0.56, -380], [1.30, 0.435, -560], [1.56, 0.385, -640], [1.84, 0.43, -600],
   [2.06, 0.58, -520], [2.24, 0.82, -480], [2.62, 0.90, -560], [2.97, 0.78, -200], [3.08, 0.58, -480], [3.25, 0.44, -600], [3.52, 0.385, -660], [3.79, 0.44, -600], [3.93, 0.56, -420], [4.02, 0.72, -60],
   [4.14, 0.91, -260], [4.55, 0.80, -660], [4.86, 0.55, -720], [5.10, 0.42, -760], [5.42, 0.378, -760],
-  // A long, easy wave from here on: it was pinched to a point between the last pictures.
-  [5.75, 0.425, -760], [6.05, 0.472, -760], [6.35, 0.425, -760], [6.65, 0.378, -760], [6.95, 0.425, -760], [7.22, 0.472, -760], [7.50, 0.425, -740], [7.76, 0.385, -720], [8.02, 0.43, -700], [8.3, 0.56, -640],
+  // A long, easy wave from here on.
+  ...Array.from({ length: Math.ceil((N - 5.4) / 0.3) }, (_, i) => [5.75 + i * 0.3, 0.425 + 0.047 * Math.sin((i * Math.PI) / 2), -760]),
 ].map(([u, v, z]) => at(u, v, z)), false, 'centripetal')
 scene.add(ribbon(path), dust(path, R.getPixelRatio()))
 
 // ---- phones
 async function phone(name, u, v, z, w, [rx, ry, rz], dark) {
-  const img = await load(`/raw/${LANG}/raw-${name}.png`).catch(() => (console.error('MISSING SCREEN', name), load(`/raw/${LANG}/raw-makkah.png`)))
+  const img = await load(`/raw/${LANG}/${PLAY ? 'raw' : 'iphone'}-${name}.png`)
   const c = document.createElement('canvas'); c.width = 1320; c.height = 2868
   const x = c.getContext('2d'); x.drawImage(img, 0, 0, 1320, 2868)
-  ;(PLAY ? androidBar : clockBar)(x, dark)
+  ;(PLAY ? androidBar : island)(x, dark)
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16; tex.generateMipmaps = true
   const h = (w * 2868) / 1320, r = w * (PLAY ? 0.095 : 0.142), g = new THREE.Group()
   const bodyG = new THREE.ExtrudeGeometry(rounded(w + 34, h + 34, r + 17), { depth: 62, bevelEnabled: true, bevelSize: 12, bevelThickness: 12, bevelSegments: 8, curveSegments: 40 })
@@ -122,19 +100,21 @@ async function mark(u, v, w) {
 document.getElementById('tx').innerHTML = WORDS.map(([h, p], i) => `<div class="t" data-u="${i}"><h1>${h.replace(/\[(.+?)\]/, '<span data-lens>$1</span>').replace('|', '<br>')}</h1><p>${p}</p></div>`).join('')
 
 await document.fonts.load('700 100px Fig'); await document.fonts.load('600 100px Fig'); await document.fonts.load('700 100px Cai', 'مكة')
+// Whose screen stands in each, and the one behind it, between it and the picture before.
+const SCREEN = { mark: 'home', khutbah: AR ? 'khutbah-arabic' : 'khutbah-said', dua: AR ? 'dua-arabic' : 'dua', fath: PLAY ? 'fath-end' : 'fath', who: 'who', translation: 'translation', player: 'player', makkah: 'madinah', archive: 'archive', page: 'page' }
+const BEHIND = { dua: 'khutbahs', who: PLAY ? 'fath' : 'duas', translation: 'words', makkah: 'home', page: 'page-dark' }
+const LIGHT = ['translation', 'page']
 await Promise.all([
-  mark(0.5, 0.565, 1100),
-  phone('page', 1.62, 0.80, 0, 860, [-0.05, -0.30, 0.055], false),
-  phone('recite', 2.52, 0.79, 60, 900, [-0.04, 0.24, -0.04], false),
-  phone('mistakes', 3.60, 0.81, 0, 860, [-0.05, -0.30, 0.06], false),
-  phone('makkah', 4.56, 0.78, 40, 900, [-0.03, 0.22, -0.03], true),
-  phone('rings', 5.13, 0.93, -420, 760, [-0.05, 0.34, -0.09], true),
-  phone('madinah', 5.62, 0.79, 80, 860, [-0.04, -0.20, 0.03], true),
-  phone('player', 6.13, 0.92, -400, 760, [-0.05, 0.34, -0.09], true),
-  phone('studio', 6.64, 0.79, 80, 860, [-0.04, -0.24, 0.04], true),
-  // The meanings beneath the words are English.
-  phone(AR ? 'reciters' : 'words', 7.12, 0.92, -400, 760, [-0.05, 0.34, -0.09], true),
-  phone('home', 7.62, 0.79, 80, 860, [-0.04, -0.22, 0.04], true),
+  mark(0.5, PLAY ? 0.47 : 0.445, 760),
+  phone('home', 0.5, 0.985, -330, 860, [-0.04, 0, 0], true),
+  ...ORDER.flatMap((k, i) => {
+    if (!i) return []
+    const r = i % 2 ? [1, 0.05] : [-1, 0.04]
+    return [
+      phone(SCREEN[k], i + (i % 2 ? 0.58 : 0.53), 0.795, 60, 880, [-0.04, -0.24 * r[0], r[1] * r[0]], !LIGHT.includes(SCREEN[k])),
+      ...(BEHIND[k] ? [phone(BEHIND[k], i + 0.08, 0.93, -420, 740, [-0.05, 0.34, -0.09], true)] : []),
+    ]
+  }),
 ])
 
 // Arabic's tails and dots reach further out, and must lie where the glass is flat.

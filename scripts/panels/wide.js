@@ -7,7 +7,7 @@ document.documentElement.dir = AR ? 'rtl' : 'ltr'
 const H = 1440
 
 // [headline, the word under glass in brackets; the line beneath]
-const WORDS = {
+const FILM_WORDS = {
   en: {
     mark: ["[Al Mau'iza]", 'The Quran, with everything you need around it'],
     page: ['Every [page,]|as printed', 'All 604 pages of the King Fahd mushaf, online and offline'],
@@ -37,20 +37,29 @@ const WORDS = {
     end: ['بلا إعلانات|[وبلا حساب]', 'الموعظة'],
   },
 }[LANG]
+const WORDS = FILM ? FILM_WORDS : Object.fromEntries(Object.entries(ALL).map(([k, v]) => [k, v[LANG]]))
 // The colour each one stands in: top, foot.
 const SKY = {
   mark: ['#6b4c1a', '#0d0803'], page: ['#94692a', '#1c1106'], spread: ['#94692a', '#1c1106'], recite: ['#3f51b0', '#0a0d2a'], mistakes: ['#6d3f72', '#150a1e'], makkah: ['#9a6a24', '#100a03'],
   madinah: ['#1f7a58', '#03150f'], archive: ['#1d5f6b', '#04141a'], studio: ['#2c57b4', '#060f2a'], words: ['#5a3f86', '#110a22'], player: ['#5a3f86', '#110a22'], home: ['#a07a32', '#0f0a03'], end: ['#a07a32', '#0f0a03'],
 }
-const LIGHT = ['page', 'recite', 'mistakes']
-const eight = ['spread', 'recite', 'mistakes', 'makkah', 'madinah', 'archive', 'studio', 'home']
+if (!FILM) for (const [k, v] of Object.entries(ALL)) SKY[k] = v.sky
+const LIGHT = ['page', 'recite', 'mistakes', 'translation']
+// Which screen each shows. No English meanings in the Arabic pictures.
+const SCREEN = { spread: 'page', end: 'home', ...(FILM ? {} : { khutbah: AR ? 'khutbah-arabic' : 'khutbah-said', dua: AR ? 'dua-arabic' : 'dua', makkah: 'home', fath: SET === 'ipad' || SET.startsWith('duo') ? 'fath' : 'fath-end' }) }
+const know = AR ? 'player' : 'translation'
 const SETS = {
-  tablet: eight.map((k) => [k, 2560, 'tablet', 1800]),
-  // From the app itself (ipad-shots.yml). The meanings beneath the words are English, so not in the Arabic set.
-  ipad: ['page', ...(AR ? [] : ['words']), 'mistakes', 'makkah', 'madinah', 'archive', 'studio', 'home'].map((k) => [k, 1080, 'ipad', 740]),
-  desk: eight.map((k) => [k, 2560, 'desk', 1690]),
+  tablet: ['makkah', 'khutbah', 'dua', know, 'spread', 'who', 'archive', 'fath'].map((k) => [k, 2560, 'tablet', 1800]),
+  desk: ['makkah', 'khutbah', 'dua', know, 'spread', 'who', 'archive', 'fath'].map((k) => [k, 2560, 'desk', 1690]),
+  // From the app itself (new-iphone.yml).
+  ipad: ['makkah', 'khutbah', 'dua', 'fath', 'who', know, 'page', 'archive'].map((k) => [k, 1080, 'ipad', 760]),
+  // Open: two pages when held on its side, one when upright. Closed: as a phone, wider.
+  duo: [['spread', 1013, 'duos', 905], ...['khutbah', 'dua', 'fath', 'who', know, 'makkah', 'archive'].map((k) => [k, 1013, 'duo', 690])],
+  duoc: ['makkah', 'khutbah', 'dua', 'fath', 'who', know, 'page', 'archive'].map((k) => [k, 990, 'duoc', 690]),
+  // Google Play's feature graphic, 1024 by 500.
+  banner: [['banner', 2949, 'banner', 0]],
   // Play asks for one open in 4:3, one open in 1:1, one closed in 10:16; the others are as it likes.
-  fold: [['spread', 1920, 'fold', 900], ['makkah', 1440, 'fold', 730], ['recite', 900, 'raw', 500], ['madinah', 1920, 'fold', 900], [AR ? 'player' : 'words', 1440, 'fold', 730], ['home', 1920, 'fold', 900]],
+  fold: [['khutbah', 1920, 'fold', 900], ['dua', 1440, 'fold', 730], ['who', 900, 'raw', 500], ['spread', 1920, 'fold', 900], [know, 1440, 'fold', 730], ['fath', 900, 'raw', 500], ['makkah', 1920, 'fold', 900], ['archive', 1440, 'fold', 730]],
   film: ['mark', 'page', 'recite', 'mistakes', 'makkah', 'madinah', 'archive', 'studio', 'end'].map((k) => [k, 2700, k === 'mark' ? 'mark' : 'raw', 585]),
 }
 let sum = 0
@@ -129,7 +138,7 @@ const upTo = (x) => { let i = 2000; while (i > 0 && reach[i] > x) i--; return i 
 const devices = []
 const graphite = new THREE.MeshPhysicalMaterial({ color: '#34363a', metalness: 0.8, roughness: 0.45, envMapIntensity: 0.9 })
 async function device(p) {
-  const { dev, dw: w } = p, shot = { spread: 'page', end: 'home' }[p.key] ?? p.key, dark = !LIGHT.includes(shot)
+  const { dev, dw: w } = p, shot = SCREEN[p.key] ?? p.key, dark = !LIGHT.includes(shot)
   const img = await load(`/raw/${LANG}/${dev}-${shot}.png`)
   const c = document.createElement('canvas'), film = FILM && ['recite', 'makkah', 'madinah', 'studio', 'archive'].includes(p.key)
   c.width = img.width; c.height = Math.round((c.width * img.height) / img.width)
@@ -139,23 +148,24 @@ async function device(p) {
   show(img); finish(dark)
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16
   const h = (w * c.height) / c.width, g = new THREE.Group()
-  const [rim, r, edge, depth] = { raw: [17, w * 0.095, 12, 62], fold: [15, w * 0.045, 9, 34], tablet: [34, w * 0.016, 9, 36], ipad: [24, w * 0.03, 7, 26], desk: [26, w * 0.008, 6, 20] }[dev]
+  const [rim, r, edge, depth] = { raw: [17, w * 0.095, 12, 62], fold: [15, w * 0.045, 9, 34], tablet: [34, w * 0.016, 9, 36], ipad: [24, w * 0.03, 7, 26], desk: [26, w * 0.008, 6, 20], duo: [15, w * 0.07, 9, 30], duos: [15, w * 0.05, 9, 30], duoc: [17, w * 0.09, 10, 62] }[dev]
   const bodyG = new THREE.ExtrudeGeometry(rounded(w + rim * 2, h + rim * 2, r + rim), { depth, bevelEnabled: true, bevelSize: edge, bevelThickness: edge, bevelSegments: 8, curveSegments: 40 })
   bodyG.translate(0, 0, -depth - edge - 2)
   const body = new THREE.Mesh(bodyG, dev === 'desk' ? graphite : titan); body.castShadow = body.receiveShadow = true
   const glass = new THREE.Mesh(flat(w, h, r), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); glass.position.z = 1.5
   const shade = new THREE.Mesh(flat(w, h, r), new THREE.ShadowMaterial({ opacity: 0.4 })); shade.position.z = 4; shade.receiveShadow = true
   g.add(body, new THREE.Mesh(flat(w + rim * 2 + 2, h + rim * 2 + 2, r + rim + 1), black), glass, shade)
-  if (dev === 'fold') {
+  if (dev === 'fold' || dev === 'duos' || dev === 'duo') {
+    const up = dev !== 'duo' // the fold runs from top to foot, or across when it is held upright
     // The fold itself: a soft hollow down the middle, and the hinge at its two ends.
     const f = document.createElement('canvas'); f.width = 128; f.height = 4
     const k = f.getContext('2d'), l = k.createLinearGradient(0, 0, 128, 0)
     for (const [o, v] of [[0, 'rgba(0,0,0,0)'], [0.42, 'rgba(0,0,0,.13)'], [0.5, 'rgba(0,0,0,.2)'], [0.56, 'rgba(255,255,255,.13)'], [1, 'rgba(255,255,255,0)']]) l.addColorStop(o, v)
     k.fillStyle = l; k.fillRect(0, 0, 128, 4)
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.075, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(f), transparent: true, toneMapped: false })); m.position.z = 3
+    const m = new THREE.Mesh(new THREE.PlaneGeometry((up ? w : h) * 0.075, up ? h : w), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(f), transparent: true, toneMapped: false })); m.position.z = 3; if (!up) m.rotation.z = Math.PI / 2
     // Between two pages it shows; over the Quran's own words it does not.
-    if (!['words', 'player'].includes(p.key)) g.add(m)
-    for (const s of [1, -1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(34, 14, 30), titan); b.position.set(0, s * (h / 2 + rim + edge), -24); g.add(b) }
+    if (p.key === 'spread' || p.key === 'makkah' || p.key === 'archive') g.add(m)
+    for (const s of [1, -1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(34, 14, 30), titan); b.position.set(up ? 0 : s * (w / 2 + rim + edge), up ? s * (h / 2 + rim + edge) : 0, -24); if (!up) b.rotation.z = Math.PI / 2; g.add(b) }
   }
   if (dev === 'desk') {
     const b = new THREE.Mesh(new THREE.ExtrudeGeometry(rounded(w * 1.17, 34, 15), { depth: 420, bevelEnabled: true, bevelSize: 3, bevelThickness: 3, bevelSegments: 4 }), graphite)
@@ -164,7 +174,7 @@ async function device(p) {
   }
   const [rx, ry, rz] = dev === 'desk' ? [0, 0, 0] : BARE ? [-0.02, p.i % 2 ? 0.09 : -0.09, p.i % 2 ? -0.012 : 0.012] : p.kind === 'top' ? [-0.03, p.i % 2 ? -0.13 : 0.13, p.i % 2 ? 0.02 : -0.02] : FILM ? [-0.04, -0.30, 0.045] : [-0.03, -0.17, 0.02]
   g.rotation.set(rx, AR ? -ry : ry, AR ? -rz : rz)
-  g.position.copy(p.kind === 'top' ? at(p.x + p.w / 2, dev === 'raw' ? 0.745 : dev === 'ipad' ? 0.655 : 0.68, 40) : at(p.x + p.w * (BARE ? 0.5 : FILM ? 0.70 : p.w < 2000 ? 0.735 : 0.685), dev === 'desk' ? 0.485 : 0.5, 40))
+  g.position.copy(p.kind === 'top' ? at(p.x + p.w / 2, { raw: 0.745, ipad: 0.665, duos: 0.66, duo: 0.68, duoc: 0.69 }[dev] ?? 0.68, 40) : at(p.x + p.w * (BARE ? 0.5 : FILM ? 0.70 : p.w < 2000 ? 0.735 : 0.685), dev === 'desk' ? 0.485 : 0.5, 40))
   scene.add(g)
   let reel = null
   if (film) {
@@ -192,6 +202,7 @@ async function device(p) {
       tex.needsUpdate = true
     },
   })
+  return g
 }
 const rounded2 = (w) => new THREE.ShapeGeometry(rounded(w, 12, 6), 12)
 async function mark(p) {
@@ -201,13 +212,16 @@ async function mark(p) {
 }
 
 document.getElementById('tx').innerHTML = P.map((p) => {
-  const [h, s] = WORDS[p.key], f = p.kind === 'top' ? (p.w < 1000 ? 92 : 106) : FILM ? (p.dev === 'mark' ? 176 : 142) : p.w < 2000 ? 106 : 112
-  const w = p.kind === 'top' ? p.w * 0.86 : p.w * (FILM ? 0.38 : p.w < 2000 ? 0.41 : 0.30)
+  const [h, s] = WORDS[p.key], f = p.kind === 'top' ? (p.w < 1000 ? 92 : p.w < 1060 ? 98 : 106) : p.dev === 'banner' ? 190 : FILM ? (p.dev === 'mark' ? 176 : 142) : p.w < 2000 ? 106 : 112
+  const w = p.kind === 'top' ? p.w * 0.86 : p.w * (p.dev === 'banner' ? 0.36 : FILM ? 0.38 : p.w < 2000 ? 0.41 : 0.30)
   return `<div class="t ${p.kind}" style="--f:${f}px;width:${w}px"><h1>${h.replace(/\[(.+?)\]/, '<span data-lens>$1</span>').replace(/(^|\|)<span/g, '$1<span class="first"').replace('|', '<br>')}</h1><p${FILM && AR ? ' style="max-width:760px"' : ''}>${s}</p></div>`
 }).join('')
 await document.fonts.load('700 100px Fig'); await document.fonts.load('600 100px Fig'); await document.fonts.load('700 100px Cai', 'مكة'); await document.fonts.load('500 100px Cai', 'مكة')
 const only = q.get('only')?.split(',').map(Number)
-await Promise.all(P.filter((p) => !only || only.includes(p.i)).map((p) => (p.dev === 'mark' ? mark(p) : device(p))))
+await Promise.all(P.filter((p) => !only || only.includes(p.i)).map((p) => (p.dev === 'mark' ? mark(p) : p.dev === 'banner' ? Promise.all([['who', 0.885, 0.60, -260, 0.05], ['khutbah', 0.555, 0.60, -260, -0.05], ['makkah', 0.72, 0.56, 60, 0]].map(async ([key, u, v, z, tilt]) => {
+  const g = await device({ ...p, key, dev: 'raw', dw: z > 0 ? 560 : 500 })
+  g.position.copy(at(p.x + u * p.w, v, z)); g.rotation.set(-0.03, 0, AR ? tilt : -tilt)
+})) : device(p))))
 
 const LENS = AR ? 1.72 : 1.46, SIDE = AR ? 0.62 : 0.42
 /** Words where the world has them; `seen` 0 to 1 as they come and go. Returns the glass over them. */

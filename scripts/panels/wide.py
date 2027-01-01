@@ -39,9 +39,13 @@ else:
             seen[round(x / 6)] = {'x': x, 'y': l['y'] * S, 'w': l['w'] * S, 'h': l['h'] * S}
     for l in seen.values():
         glass(pan, l, S)
+    # Apple takes its own sizes and no other.
+    exact = {'duo': (2007, 2853), 'duoc': (1398, 2034), 'ipad': (2064, 2752), 'banner': (1024, 500)}.get(kind)
     for i, p in enumerate(m['panels']):
         x = round(p['x'] * S)
         cut = pan[:, x:x + round(p['w'] * S)]
+        if exact and cut.shape[1::-1] != exact:
+            cut = np.asarray(Image.fromarray(cut.clip(0, 255).astype(np.uint8)).resize(exact, Image.LANCZOS)).astype(np.float32)
         save(cut, f"{out}/{i + 1:02d}-{p['key']}.png", optimize=True)
         print(i + 1, p['key'], cut.shape[1], 'x', cut.shape[0])
     full = Image.fromarray(pan.clip(0, 255).astype(np.uint8))

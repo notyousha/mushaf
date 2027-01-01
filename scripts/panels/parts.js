@@ -94,13 +94,5 @@ export function androidBar(x, dark) {
   x.fillStyle = '#000'; x.beginPath(); x.arc(660, 86, 36, 0, 7); x.fill()
   x.fillStyle = '#10141f'; x.beginPath(); x.arc(660, 86, 17, 0, 7); x.fill()
 }
-export function clockBar(x, dark) {
-  // The phone's own bar, over the room the app leaves for it.
-  x.fillStyle = dark ? '#fff' : '#111'; x.font = '600 51px Fig'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('9:41', 218, 102)
-  ;[14, 21, 28, 36].forEach((h, i) => { x.beginPath(); x.roundRect(1010 + i * 15, 119 - h, 10, h, 3); x.fill() })
-  x.lineWidth = 8; x.strokeStyle = x.fillStyle; x.lineCap = 'butt'
-  ;[13, 25, 37].forEach((r) => { x.beginPath(); x.arc(1112, 121, r - 4, -Math.PI * 0.75, -Math.PI * 0.25); x.stroke() })
-  x.globalAlpha = 0.45; x.lineWidth = 3; x.beginPath(); x.roundRect(1160, 83, 72, 37, 11); x.stroke(); x.globalAlpha = 1
-  x.beginPath(); x.roundRect(1165, 88, 62, 27, 7); x.fill()
-  x.fillStyle = '#000'; x.beginPath(); x.roundRect(472, 42, 376, 111, 56); x.fill()
-}
+/** What stands over an iPhone's screen, which a picture from the simulator leaves out. */
+export function island(x) { x.fillStyle = '#000'; x.beginPath(); x.roundRect(472, 42, 376, 111, 56); x.fill() }

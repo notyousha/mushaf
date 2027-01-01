@@ -4,20 +4,24 @@ name: New store screens
 on:
   push:
     branches: [store-new]
-    paths: ['scripts/new-shots.mjs', '.github/workflows/new-shots.yml']
-  workflow_dispatch:
-    inputs:
-      only: { description: 'Which screens, with commas; all if empty', default: '' }
+    # What to take is written there.
+    paths: ['scripts/plan/shots.json']
 
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: { what: '${{ steps.p.outputs.what }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "what=$(jq -c . scripts/plan/shots.json)" >> $GITHUB_OUTPUT
   shots:
+    needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix:
-        lang: [en, ar]
-        kind: [phone, fold, tablet, desk]
+      matrix: ${{ fromJSON(needs.plan.outputs.what) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,7 +43,7 @@ jobs:
           # A surah the profiles never heard.
           ffmpeg -loglevel error -y -user_agent Mozilla/5.0 -ss 45 -i "$(url sudais 88)" -t 20 -ac 1 -b:a 96k who.mp3
           ls -la *.wav who.mp3
-      - run: node scripts/new-shots.mjs ${{ matrix.lang }} ${{ matrix.kind }} ${{ inputs.only }}
+      - run: node scripts/new-shots.mjs ${{ matrix.lang }} ${{ matrix.kind }} ${{ matrix.only }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'new-${{ matrix.lang }}-${{ matrix.kind }}', path: store-shots/, retention-days: 30 }

@@ -66,6 +66,8 @@ const SHOTS = {
   madinah: ['dark', place(1)],
   khutbah: ['dark', speech('23166', 107, 'words')],
   'khutbah-said': ['dark', speech('23166', 107, 'sentences')],
+  'khutbah-arabic': ['dark', speech('23166', 107, 'arabic')],
+  'dua-arabic': ['dark', speech('132339', 65, 'arabic')],
   'khutbah-light': ['light', speech('23166', 107, 'sentences')],
   'khutbah-film': ['dark', speech('136435', 82, 'sentences')],
   khutbahs: ['dark', (p) => go(p, '#/2/khutbah', 7000)],

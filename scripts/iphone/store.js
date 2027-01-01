@@ -18,6 +18,8 @@
     madinah: async () => { await go('', 4000); document.querySelectorAll('.ab-sw button')[1].click(); await wait(12000) },
     khutbah: () => speech('23166', 107, 'words'),
     'khutbah-said': () => speech('23166', 107, 'sentences'),
+    'khutbah-arabic': () => speech('23166', 107, 'arabic'),
+    'dua-arabic': () => speech('132339', 65, 'arabic'),
     khutbahs: () => go('/khutbah', 7000),
     dua: () => speech('132339', 65, 'words'),
     'dua-said': () => speech('132339', 65, 'sentences'),
