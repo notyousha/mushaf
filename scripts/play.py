@@ -88,7 +88,6 @@ def pictures(at, folder):
         pics = os.path.join(folder, '3 Pictures')
         sets = {k: sorted(glob.glob(os.path.join(glob.escape(os.path.join(pics, name, d)), '*.png'))) for d, ks in KINDS.items() for k in ks}
         sets['featureGraphic'] = glob.glob(os.path.join(glob.escape(os.path.join(pics, name)), 'Feature graphic*.png'))
-        sets['icon'] = glob.glob(os.path.join(glob.escape(pics), 'App icon*.png'))
         for k, files in sets.items():
             if not files:
                 sys.exit(f'{name}: no pictures for {k}')
