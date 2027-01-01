@@ -2084,12 +2084,6 @@ button.fd-clear {
 .pl-scrub:active .pl-at {
   transition: none;
 }
-/* Long lists skip rendering rows that are off screen until they scroll near. */
-.sh-surah,
-.gt-row {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 56px;
-}
 
 /* Large surfaces give less under the finger than small buttons, as on iOS: a card that shrinks 5% looks dropped. */
 .h-practice,
@@ -3433,8 +3427,6 @@ html[data-v2-theme='light'] .v2 .pl-empty {
   box-sizing: border-box;
   height: 54px;
   border-bottom: 1px solid var(--rule);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 54px;
 }
 .pl-queue .pl-q > button {
   height: 100%;
@@ -3871,9 +3863,7 @@ html.is-native .h-actions {
   margin-top: 12px;
 }
 .fl-list > li:not(.fl-rest) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 72px;
-  /* Nothing is drawn past a row's edge now: room for the pressed shade. */
+  /* No content-visibility on the app's lists: after a jump WebKit left the rows empty until the next scroll. */
   margin-inline: calc(-1 * var(--s-3));
   padding-inline: var(--s-3);
 }
