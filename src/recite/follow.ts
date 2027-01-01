@@ -40,7 +40,7 @@ const QUIET = 600
  * mistake, which takes a moment) is held and pushed into the new session first, so the next surah's opening
  * words are heard. Commands run one after another, so a stop or a new start during a switch is never undone by it.
  */
-export function createFollower(engine: Engine, tell: (e: ReciteEvent) => void, holdMaxS = HOLD_MAX_S, ears?: Ears) {
+export function createFollower(engine: Engine, tell: (e: ReciteEvent) => void, holdMaxS = HOLD_MAX_S, ears?: Ears, firstGen = 0) {
   /** A slip goes out with the reader's own voice round it. */
   const post = (e: ReciteEvent) => {
     if (e.type !== 'mistake' || !e.span) return tell(e)
@@ -51,7 +51,7 @@ export function createFollower(engine: Engine, tell: (e: ReciteEvent) => void, h
   /** Bumped by every start and stop: a switch that began in an earlier run must not open a session in this one. */
   let run = 0
   /** Counts sessions, so a mistake's id stays unique when one listening run follows several surahs. */
-  let gen = 0
+  let gen = firstGen
   let held: { pcm: Float32Array; rate: number }[] | null = null
   let heldS = 0
   let target: Passage | null = null
@@ -117,7 +117,7 @@ export function createFollower(engine: Engine, tell: (e: ReciteEvent) => void, h
    */
   function goTo(f: Found) {
     const p = { surah: f.s, fromAyah: Math.max(1, Math.min(f.a, f.from.s === f.s ? f.from.a : 1) - 2), toAyah: ears!.ayahsIn(f.s) }
-    post({ type: 'moved', surah: f.s, key: toKey({ surah: f.s, ayah: f.a, word: f.w })! })
+    post({ type: 'moved', surah: f.s, key: toKey({ surah: f.s, ayah: f.a, word: f.w })!, toAyah: p.toAyah })
     void retarget(p, true)
   }
 

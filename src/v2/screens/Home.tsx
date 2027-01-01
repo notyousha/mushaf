@@ -28,7 +28,7 @@ import { usePhotos } from './Find'
 import { useCity, usePlayRec } from './Haramain'
 import { KeptSurahs, RamadanNights } from './HomePanels'
 import { LAST_PRACTICE_KEY } from './PageScreen'
-import { LAST_AYAH_KEY, LAST_READ_KEY } from '../stopped'
+import { LAST_AYAH_KEY, LAST_READ_KEY, PLACED } from '../stopped'
 import { meta, PauseIcon, plainAr, PlayIcon, type Player } from './common'
 import '../home.css'
 
@@ -106,10 +106,13 @@ export function saidOn(words: QfWord[]): Said[] {
  * first that begins on it. Light runs through it as it comes into view. It opens into the whole page, and can be heard, each
  * word lit as it is recited where the reciter's words are timed.
  */
-function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
+const placeKept = () => {
   const last = Number(localStorage.getItem(LAST_READ_KEY))
   const page = clamp(last || 1, 1, 604)
-  const [asked] = useState(() => [localStorage.getItem(LAST_AYAH_KEY), bookmarks().find((b) => b.ayah && b.page === page)?.ayah])
+  return { last, page, asked: [localStorage.getItem(LAST_AYAH_KEY), bookmarks().find((b) => b.ayah && b.page === page)?.ayah] }
+}
+function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
+  const [{ last, page, asked }, setPlace] = useState(placeKept)
   const dark = useTheme() === 'dark'
   const paper = paperNow(dark)
   const reader = useReader()
@@ -186,6 +189,27 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
     return () => cancelAnimationFrame(raf)
   }, [here, on, timed, player.clock])
   const saying = said.some((x) => x.ref === word || x.w.k === word) ? word : ''
+  // The card moves on with the place: not under the words being followed, but once they leave it or the sound stops.
+  const busy = on && !!saying
+  useEffect(() => {
+    if (busy) return
+    let live = true
+    const moved = () => {
+      const next = placeKept()
+      if (next.page === page && next.asked[0] === asked[0]) return
+      void readyQf('v4', next.page).then((d) => {
+        if (!live) return
+        setData(d)
+        setPlace(next)
+      }, () => {})
+    }
+    moved()
+    addEventListener(PLACED, moved)
+    return () => {
+      live = false
+      removeEventListener(PLACED, moved)
+    }
+  }, [busy, page, asked])
   const spot = said.findIndex((x) => x.ref === saying || x.w.k === saying)
   useLayoutEffect(() => {
     const el = rows.current?.querySelector<HTMLElement>('[data-now]')
@@ -296,7 +320,7 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
     >
       <a className="nh-open" href={`#/2/mushaf/${page}`} onClick={open} aria-label={last ? t('Continue reading') : t('Open the Mushaf')} />
       <div className="nh-paper" dir="rtl" lang="ar" translate="no" aria-hidden="true" style={{ background: paper.bg, color: ink, ['--paper' as string]: paper.bg }}>
-        <div className={`nh-rows word-glass is-${reader.cursor}`} ref={rows} style={{ fontFamily: `'${familyOf('v4', page)}'`, ['fontPalette' as string]: palette(ink) }}>
+        <div className={`nh-rows word-glass ${paper.dim ? 'on-dark' : 'on-light'} is-${reader.cursor}`} ref={rows} style={{ fontFamily: `'${familyOf('v4', page)}'`, ['fontPalette' as string]: palette(ink) }}>
           {/* Each line says its own way: in Arabic menus one that does not runs from the left, its words in reverse (tokens.css). */}
           {at > 0 && (
             <p className="nh-before" dir="rtl" ref={before}>

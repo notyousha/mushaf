@@ -68,6 +68,7 @@ describe('the sound clock on an iPhone', () => {
         }
         async close() {}
         createMediaStreamSource = () => ({ connect() {}, disconnect() {} })
+        createAnalyser = () => ({ fftSize: 4, getFloatTimeDomainData() {} })
       },
     )
     vi.stubGlobal('AudioWorkletNode', class { port = { postMessage() {} }; disconnect() {} })

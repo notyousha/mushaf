@@ -22,6 +22,15 @@ The owner: "continue, find things that need work". Only timings, their loader an
 - **Our own words where the published ones part from the sound:** Baleelah 58 surahs, Al-Qarafi 39, Al-Qasim 16, and 1 to 4 each of fourteen more. A file of ours for such a voice holds only those surahs; named in `HEARD`, it is followed first.
 - Makkah 1420: 94 surahs by the word. Every Taraweeh year has now been heard.
 - **A second listener (`clips.py`, `clips.yml`):** cuts a surah at its word times into clips and has each written down by a Whisper model that is not the aligner. Times half a second late: 0 of 50 surahs pass; known good ones: 25 of 28. It can clear surahs that the check by loudness cannot judge (short ayahs, no breath between them).
+## 1 Jan 2027, later: the owner's phone faults (branch `speed`, NOT released; needs a new yes)
+
+- Listening: a recogniser that fails is replaced with the microphone kept open; the cause is noted on the phone. Why it stopped on the owner's phone is not proven.
+- Large ayahs: the voice turns the page in place, with no whole-screen slide (the page cut in half).
+- The place kept follows recitation and listening to the last ayah, and goes on to the next surah (18:110 then 19:1).
+- Home: the glass under the lit word goes by the paper, not the phone's theme.
+- IndoPak on Apple: the space before a pause sign took over two spaces of room, and stacked signs scattered. `Indo` in `QfPage.tsx` and `.ip-stop` in `reading.css`; about 5,000 words. Chrome was right already and is unchanged.
+- iPhone: the microphone pill was empty on the owner's phone. Not reproduced in the simulator; it is now drawn as it is laid out, and again when the app comes back or light turns to dark.
+- New check: job `voice` in `fit.yml` (`scripts/voice.mjs`).
 
 ## 1 Jan 2027: one look for every page (branch `speed`)
 

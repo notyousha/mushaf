@@ -3,6 +3,7 @@ import { createRecognizer, type Recognizer } from '../recite/client'
 import type { ReciteEvent } from '../recite/events'
 import { NS, lsKey, lsPut } from '../storage/ns'
 import { wavOf } from '../recite/voice'
+import { noteFact } from '../player/mediaSession'
 import { dropVoice, keepVoice } from './myVoice'
 import { quiet } from './playTime'
 import { createReadings, type ReadDone } from './readings'
@@ -76,6 +77,8 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
   const opening = useRef(false)
   /** Sound has come in since the microphone was last started. */
   const alive = useRef(false)
+  /** Counts the starts: a check belongs to its own. */
+  const starts = useRef(0)
   const onEvent = useCallback((e: ReciteEvent) => {
     rawRef.current?.(e)
     if (e.type === 'progress') {
@@ -145,11 +148,19 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       smooth.current = x > smooth.current ? smooth.current + (x - smooth.current) * 0.6 : smooth.current + (x - smooth.current) * 0.25
       levelEl.current?.style.setProperty('--lvl', smooth.current.toFixed(3))
     } else if (e.type === 'error') {
-      setError(e.stage === 'load' ? 'The recognition model could not load. Check the connection and try again.' : 'Listening stopped after an error. Tap to try again.')
+      noteFact('listening stopped', `${e.stage}: ${e.message}`)
+      setError(
+        e.stage === 'load'
+          ? 'The recognition model could not load. Check the connection and try again.'
+          : e.stage === 'microphone'
+            ? 'The phone paused the microphone. Tap to go on.'
+            : 'Listening stopped after an error. Tap to try again.',
+      )
       rec.current?.stop()
-      setPhase(rec.current && e.stage === 'inference' ? 'ready' : 'error')
-      // What failed to start does not start again: the next tap makes a new one.
-      if (e.stage === 'load') {
+      setPhase(rec.current && e.stage === 'microphone' ? 'ready' : 'error')
+      levelEl.current?.style.setProperty('--lvl', '0')
+      // What fell over does not run again: the next tap makes a new one.
+      if (e.stage !== 'microphone') {
         rec.current?.dispose()
         rec.current = null
       }
@@ -212,6 +223,7 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       opening.current = true
       const mine = rec.current
       alive.current = false
+      const nth = ++starts.current
       setPos(null)
       carried.current = new Set(Object.keys(mistakes))
       setError('')
@@ -230,14 +242,20 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
           // A reciter that began while the phone was asking.
           quiet.now()
           // Woken already, so it should hear at once. When it does not, say so, and let the next tap begin afresh.
-          if (phase === 'ready')
-            setTimeout(() => {
-              if (rec.current !== mine || !mic.on || alive.current) return
-              mine.dispose()
-              rec.current = null
-              setError('Listening stopped after an error. Tap to try again.')
-              setPhase('error')
-            }, 3500)
+          // A microphone that does hear has only a busy listener, as on a phone saving its battery: it is given time, then replaced.
+          const check = (tries: number) => {
+            if (rec.current !== mine || !mic.on || alive.current || nth !== starts.current) return
+            if (tries < 2 && mine.hears()) {
+              if (tries) mine.revive()
+              return void setTimeout(check, 9000, tries + 1)
+            }
+            noteFact('listening stopped', 'silence')
+            mine.dispose()
+            rec.current = null
+            setError('Listening stopped after an error. Tap to try again.')
+            setPhase('error')
+          }
+          if (phase === 'ready') setTimeout(check, 3500, 0)
         }
       } catch (err) {
         setError(

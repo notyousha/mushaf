@@ -58,7 +58,7 @@ function inkOf(el: HTMLElement, size: number): [number, number] {
   pen ??= document.createElement('canvas').getContext('2d')
   if (!pen) return [size * 0.65, size * 0.65]
   // A pause sign is set apart from the word and lowered in Safari (reader.css), which a canvas knows nothing of.
-  const stop = el.querySelector('.vs-stop')?.textContent ?? ''
+  const stop = el.querySelector('.vs-stop, .ip-stop')?.textContent ?? ''
   pen.font = `${size}px ${getComputedStyle(el).fontFamily}`
   const m = pen.measureText((el.textContent ?? '').replace(stop, '').replaceAll('\u200c', ''))
   // Letters drawn in colour layers can measure as nothing at all.

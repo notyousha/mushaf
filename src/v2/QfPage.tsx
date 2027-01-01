@@ -42,6 +42,21 @@ export const MARK_INK: Record<'light' | 'dark', Record<Exclude<Mark, 'next'>, st
   dark: { mistake: '#ff6f61', harakat: '#ffd23f', tajweed: '#f2a43a', unsure: '#8f8b84', saved: '#e8a29b' },
 }
 
+/** The signs of an IndoPak word, with the space the text puts before them. */
+const SIGNS = / [\u0610-\u061A\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u065A].*$/u
+/** An IndoPak word, its signs in a box of their own (reading.css): the same letters in the same
+ * order. Their space is drawn as one that does not break: on a plain one Apple's text engine scatters signs that stand on each other. */
+export function Indo({ g }: { g: string }) {
+  const at = g.search(SIGNS)
+  if (at < 1) return <>{g}</>
+  return (
+    <>
+      {g.slice(0, at)}
+      <span className="ip-stop">{'\u00a0' + g.slice(at + 1)}</span>
+    </>
+  )
+}
+
 /** What the words already read are inked with. */
 export const readInkOf = (tone: 'light' | 'dark' | 'sepia') => (tone === 'dark' ? '#b7b8f4' : '#3140b0')
 
@@ -133,7 +148,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
     let baseline = el.offsetHeight * 0.7
     if (ctx) {
       ctx.font = `${size}px '${familyOf(ed, n)}'`
-      const m = ctx.measureText(el.textContent ?? '')
+      const m = ctx.measureText(el.firstChild?.textContent ?? '')
       const fa = m.fontBoundingBoxAscent || size * 1.1
       const fd = m.fontBoundingBoxDescent || size * 0.6
       baseline = (el.offsetHeight - (fa + fd)) / 2 + fa
@@ -181,7 +196,7 @@ export const QfPage = memo(function QfPage({ ed, n, tajweed, reciting = false, t
         style={tint ? (ed === 'v4' ? { fontPalette: paletteOf(n, (tajweed || reciting) && !markInk, tone, tint, bg, reciting) } : { color: tint }) : undefined}
         onClick={onWord && w.k ? () => onWord(w.k!) : undefined}
       >
-        {w.g}
+        {ed === 'v4' ? w.g : <Indo g={w.g} />}
       </span>
     )
   }

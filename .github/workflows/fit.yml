@@ -120,3 +120,30 @@ jobs:
           name: stand-${{ matrix.phone }}
           path: shots/
           retention-days: 7
+  # The voice turns a page in place, and the place kept is where it stopped (scripts/voice.mjs)
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - env:
+          BASE_PATH: /mushaf-preview/
+          VITE_STORAGE_NS: mushaf-preview
+        run: npx vite build
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node scripts/voice.mjs ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-${{ matrix.engine }}
+          path: shots/
+          retention-days: 7

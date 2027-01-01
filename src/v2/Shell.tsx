@@ -3,6 +3,7 @@ import { fetchWantedVoice } from './offline'
 import { lsKey } from '../storage/ns'
 import { useSwipe } from './swipe'
 import { arrive, face, leave, lend } from './places'
+import { useHeardPlace } from './heardPlace'
 import { cameBack, wasSlid } from './nav'
 import { reciteHref } from './ReciteModes'
 import { flushSync } from 'react-dom'
@@ -742,6 +743,7 @@ function ShellInner() {
     { label: t('Me'), id: 'me', href: '#/2/me' },
   ]
   // The full-screen surfaces (pages, player, challenge) hide the dock, as in the prototype.
+  useHeardPlace(player.playing && route.name !== 'page', player.now?.reciter.id, player.now?.view.surah, player.clock)
   const docked = !(route.name === 'page' || route.name === 'player' || route.name === 'challenge' || route.name === 'fath' || route.name === 'ayah' || route.name === 'who' || route.name === 'khutbah')
   const active =
     route.name === 'page'

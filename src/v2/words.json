@@ -2892,6 +2892,9 @@
  "The recognition model could not load. Check the connection and try again.": [
   "تعذّر تحميل نموذج الاستماع. تحقق من الاتصال وحاول مجددًا."
  ],
+ "The phone paused the microphone. Tap to go on.": [
+  "أوقف الهاتف الميكروفون مؤقتًا. اضغط للمتابعة."
+ ],
  "Listening stopped after an error. Tap to try again.": [
   "توقف الاستماع بسبب خطأ. اضغط للمحاولة مجددًا."
  ],
