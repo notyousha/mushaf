@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: { k: ['at juhany-hafs:101:5'] } # Every odd one: 'hear 0/6' to 'hear 5/6'
+      matrix: { k: [0, 1, 2, 3, 4, 5] } # Every odd one: 'hear 0/6' to 'hear 5/6'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,4 +22,4 @@ jobs:
       - run: pip install -q -r scripts/align/requirements.txt
       - uses: actions/cache@v4
         with: { path: ~/.cache/huggingface, key: heard-tarteel-ai-whisper-base-ar-quran }
-      - run: python scripts/align/channels.py $(cat scripts/align/channels.txt)
+      - run: python scripts/align/same.py juhany-hafs https://cdn.mp3quran.net/audio/abdullah-juhani/r1/ ${{ matrix.k }}/6
