@@ -159,3 +159,22 @@ it('sends an icon mirrored on itself once, not turned back again', () => {
   expect(sent).toHaveLength(1)
   expect(sent[0]).not.toContain('matrix')
 })
+
+it("tells the bar's last place when a fold settles after the page has gone quiet", async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  document.body.innerHTML = '<div class="h-actions"><button>Search</button></div>'
+  const bar = document.querySelector<HTMLElement>('.h-actions')!
+  let top = 865
+  bar.getBoundingClientRect = () => ({ left: 200, top, bottom: top + 48, right: 340, width: 140, height: 48, x: 200, y: top }) as DOMRect
+  document.elementFromPoint = () => null
+  const y = () => (log.filter(([k]) => k === 'islands').at(-1)?.[1] as { y: number }[])[0].y
+  await vi.advanceTimersByTimeAsync(4000)
+  dispatchEvent(new Event('resize'))
+  await vi.advanceTimersByTimeAsync(900)
+  expect(y()).toBe(865)
+  top = 583
+  await vi.advanceTimersByTimeAsync(400)
+  expect(y()).toBe(583)
+  await vi.advanceTimersByTimeAsync(4000)
+  vi.useRealTimers()
+})
