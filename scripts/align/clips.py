@@ -79,9 +79,32 @@ def url_of(rid, surah):
     return f'https://mushaf-audio.mushaftarteel.workers.dev/{place}/{year}/{surah}.mp3'
 
 
-def main():
-    from transformers import pipeline
+def listener(window=10):
+    """Writes down clips of up to `window` seconds. Whisper takes in thirty seconds whatever it is given; its encoder is
+    cut to the window here, which is most of the work saved."""
+    import torch
+    from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
+    name = 'tarteel-ai/whisper-base-ar-quran'
+    proc, model = WhisperProcessor.from_pretrained(name), WhisperForConditionalGeneration.from_pretrained(name).eval()
+    enc, n = model.model.encoder, window * 50
+    enc.embed_positions = torch.nn.Embedding.from_pretrained(enc.embed_positions.weight[:n].clone())
+    enc.config.max_source_positions = enc.max_source_positions = n
+    model = torch.ao.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
+
+    @torch.inference_mode()
+    def hear(clips):
+        out = []
+        for k in range(0, len(clips), 8):
+            x = proc.feature_extractor([c[:window * 16000] for c in clips[k:k + 8]], sampling_rate=16000, return_tensors='pt').input_features[:, :, :n * 2]
+            ids = model.generate(x, max_new_tokens=100, num_beams=1, do_sample=False)
+            out += proc.tokenizer.batch_decode(ids, skip_special_tokens=True)
+        return out
+
+    return hear
+
+
+def main():
     from build import whole
     from ctc import read_audio
     from words import words_of
@@ -99,7 +122,7 @@ def main():
         p[0] += size[s]
         p[1].append(s)
     words = words_of(rid)
-    asr = pipeline('automatic-speech-recognition', model='tarteel-ai/whisper-base-ar-quran')
+    hear = listener()
     os.makedirs('clips', exist_ok=True)
     for s in parts[k][1]:
         began = time.time()
@@ -116,10 +139,10 @@ def main():
             ends = [at[j] if j < len(at) else min(at[j - 1] + 6000, len(x) / 16) for _, j in spans]
             pick = [x[int((at[i] + late * 1000) * 16):int((min(e, at[j - 1] + 8000) + late * 1000) * 16)].numpy() for (i, j), e in zip(spans, ends)]
             pick = [p if len(p) > 1600 else None for p in pick]
-            heard = iter(asr([{'raw': p[:30 * 16000], 'sampling_rate': 16000} for p in pick if p is not None], batch_size=8, generate_kwargs={'max_new_tokens': 96}))
+            heard = iter(hear([p for p in pick if p is not None]))
             clips = []
             for (i, j), p in zip(spans, pick):
-                own, best, move = judge(letters(next(heard)['text']) if p is not None else '', [w for _, w in flat], i, j)
+                own, best, move = judge(letters(next(heard)) if p is not None else '', [w for _, w in flat], i, j)
                 clips.append([i, j, own, best, move])
             bad = ''.join('.' if right(c) else 'x' for c in clips)
             json.dump({'id': rid, 'surah': s, 'late': late, 'clips': clips}, open(f'clips/{rid}-{s}.json', 'w'))
