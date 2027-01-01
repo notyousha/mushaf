@@ -1,0 +1,6 @@
+# <id> <shard>/<of> [surahs or byAyah] [late seconds]
+fares 0/1 50,78,91,93,107,36
+fares 0/1 50,78,91,93,107,36 0.5
+dosari 0/1 50,78,91,93,107,36
+dosari 0/1 50,78,91,93,107,36 0.5
+haram-1420 0/1
