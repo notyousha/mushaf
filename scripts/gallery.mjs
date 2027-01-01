@@ -97,7 +97,7 @@ async function one([name, hash]) {
   }
   await ctx.close()
 }
-const left = Object.entries(SCREENS)
+const left = Object.entries(SCREENS).filter((_, i) => !process.env.HALF || i % 2 === +process.env.HALF)
 await Promise.all([0, 1, 2].map(async () => { for (let s; (s = left.shift()); ) await one(s) }))
 await browser.close()
 server.close()

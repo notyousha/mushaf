@@ -17,6 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         part: [light, dark, ar]
+        half: [0, 1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +29,7 @@ jobs:
           VITE_STORAGE_NS: mushaf-preview
       - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps webkit
       - run: node scripts/gallery.mjs
-        env: { PART: '${{ matrix.part }}' }
+        env: { PART: '${{ matrix.part }}', HALF: '${{ matrix.half }}' }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'gallery-${{ matrix.part }}', path: gallery/, retention-days: 14 }
+        with: { name: 'gallery-${{ matrix.part }}-${{ matrix.half }}', path: gallery/, retention-days: 14 }
