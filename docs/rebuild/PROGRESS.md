@@ -1,6 +1,10 @@
 # Progress
 
 ## 1 Jan 2027: one look for every page (branch `speed`)
+- **Page changes:** a screen whose code is fetched late (Fath, khutbahs, one ayah, who led) is fetched before the slide, not during it (`later` and `lateScreen` in `Shell.tsx`); an empty page flashed before. Out of the reader, the iPhone's tab bar is asked back only once Home is built.
+- **Closed iPhone Duo:** the playing bar keeps to what the side tabs leave free (`above` in `RootView.swift`); it ran under them.
+- **Small things:** the heading that folds in says all of the large one; long reciter names whole; Arabic years in line and names once; one key colour by night; the reading card gold, not blue; labels in sentence case.
+- **Test pictures:** the light ones come from Linux WebKit, which knows no font palettes and leaves the last medallion off page 604. Chrome and the iPhone draw it.
 
 The owner: exam, settings "look like boring AI made web"; every page Apple level, glass wherever possible; "remove anything duplicate or useless".
 
