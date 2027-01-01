@@ -4,10 +4,10 @@
 
 The owner asked for these so that Apple does not take the app for a website in an app.
 
-- **Widget** (`ios/Widget`, `ios/Shared/Place.swift`): place and next ayah. The page sends `place` (`src/native/iphone.ts`), the app writes it to a file in the group `group.com.almauiza.quran`, the widget reads it. An ayah too long for the space is left out, never cut.
+- **Widget** (`ios/Widget`, `ios/Shared/Place.swift`): place and next ayah. The page sends `place` (`src/native/iphone.ts`), the app keeps it in a Keychain entry shared with the widget (an App Group was refused by Apple's automatic signing). An ayah too long for the space is left out, never cut.
 - **Daily reminder** (`Reminder.swift`): the Settings row Android has, now on the iPhone too.
 - **Siri, Shortcuts, Spotlight** (`Intents.swift`): phrases need the app's name in them.
-- **Own screens** (`OwnCopy.swift`, `scripts/inapp.mjs`): shown only when the live site cannot be had and nothing of it is kept. Laid under the live site's address, so saved data is the same data. Following by voice does not work in that copy.
+- **Own screens** (`OwnCopy.swift`, `scripts/inapp.mjs`): shown only when the live site cannot be had and nothing of it is kept. Given to the page as one web archive under the live site's address, so saved data is the same data. Following by voice was not tried in that copy.
 - Checks: `iphone-native.yml` (simulator), `iphone-sign.yml` on branch `iphone-sign` (Apple's signing, sends nothing).
 - A new `master` release and a new TestFlight build each need the owner's new yes.
 

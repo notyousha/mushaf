@@ -25,7 +25,7 @@ targets:
     entitlements:
       path: Sources/AlMauiza/AlMauiza.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.almauiza.quran]
+        keychain-access-groups: [T84T9BHP73.com.almauiza.quran.shared]
     info:
       path: Generated/Info.plist
       properties:
@@ -78,7 +78,7 @@ targets:
     entitlements:
       path: Widget/Widget.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.almauiza.quran]
+        keychain-access-groups: [T84T9BHP73.com.almauiza.quran.shared]
     info:
       path: Generated/Widget-Info.plist
       properties:

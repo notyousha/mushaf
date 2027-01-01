@@ -19,6 +19,6 @@ P
 # Apple's reason is only in a log of its own. Anyone may read ours, so no token goes in it.
 why() { find "${TMPDIR:-/tmp}" -name "*.xcdistributionlogs" -type d 2>/dev/null | while read -r d; do
   ls "$d"
-  grep -hiE "error|fail|forbidden|unauthor|denied|status ?code|HTTP" "$d"/*.log | sed -E 's/eyJ[A-Za-z0-9_.-]+/(token)/g; s/^[0-9: .+-]+//' | cut -c1-260 | sort | uniq -c | sort -rn | head -45; done; }
+  grep -hE -B60 -A6 "Authentication failed|\"errors\"" "$d/IDEDistributionProvisioning.log" | grep -E "URL:|status code|title|detail|\"code\"|method" | sed -E 's/eyJ[A-Za-z0-9_.-]+/(token)/g' | cut -c1-260 | tail -40; done; }
 xcodebuild -exportArchive -archivePath build/AlMauiza.xcarchive -exportPath build/out -exportOptionsPlist build/export.plist \
   -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" || { why; exit 1; }

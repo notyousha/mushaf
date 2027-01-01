@@ -1,7 +1,8 @@
 import Foundation
+import Security
 
 /// Where the reader is in the Quran, as the web side tells it (src/native/iphone.ts). The app writes it, the widget reads it.
-/// A file in the group's own folder: it never leaves the phone.
+/// Kept in the phone's Keychain, for this phone only. Not in an App Group: Apple does not let our signing key register one.
 struct Place: Codable, Equatable {
     var page: Int
     var surah: Int
@@ -10,20 +11,25 @@ struct Place: Codable, Equatable {
     var nameAr: String
     var arabic = false
 
-    static let group = "group.com.almauiza.quran"
-    private static var file: URL? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appending(path: "place.json")
-    }
+    /// The entry's address in the phone's Keychain, in the group the app and the widget both belong to (project.yml).
+    private static let entry: [CFString: Any] = [
+        kSecClass: kSecClassGenericPassword, kSecAttrService: "place", kSecAttrAccount: "place",
+        kSecAttrAccessGroup: "T84T9BHP73.com.almauiza.quran.shared",
+    ]
 
     static func read() -> Place? {
-        guard let file, let data = try? Data(contentsOf: file) else { return nil }
+        var found: CFTypeRef?
+        guard SecItemCopyMatching(entry.merging([kSecReturnData: true]) { $1 } as CFDictionary, &found) == errSecSuccess, let data = found as? Data else { return nil }
         return try? JSONDecoder().decode(Place.self, from: data)
     }
 
-    /// False where there is no shared folder: an app signed without the group has no widget to tell.
+    /// False where nothing could be kept: an app signed without the group has no widget to tell.
     @discardableResult func save() -> Bool {
-        guard let file = Self.file, let data = try? JSONEncoder().encode(self) else { return false }
-        return (try? data.write(to: file, options: .atomic)) != nil
+        guard let data = try? JSONEncoder().encode(self) else { return false }
+        // The widget on the Lock Screen reads it with the phone locked.
+        let now: [CFString: Any] = [kSecValueData: data, kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+        let done = SecItemUpdate(Self.entry as CFDictionary, now as CFDictionary)
+        return (done == errSecItemNotFound ? SecItemAdd(Self.entry.merging(now) { $1 } as CFDictionary, nil) : done) == errSecSuccess
     }
 }
 

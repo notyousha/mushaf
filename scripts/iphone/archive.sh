@@ -10,7 +10,7 @@ xcodegen generate
 xcodebuild archive -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Release -destination 'generic/platform=iOS' -archivePath build/AlMauiza.xcarchive \
   CURRENT_PROJECT_VERSION="$1" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | grep -E "error|warning: .*(Widget|Intent)|ARCHIVE"
 A=build/AlMauiza.xcarchive/Products/Applications/AlMauiza.app
-# An archive made unsigned has lost what it asks for (the folder the app and the widget share). The widget first: it is inside the app.
+# An archive made unsigned has lost what it asks for (the Keychain entry the app and the widget share). The widget first: it is inside the app.
 codesign -f -s - --entitlements Widget/Widget.entitlements "$A/PlugIns/AlMauizaWidget.appex"
 codesign -f -s - --entitlements Sources/AlMauiza/AlMauiza.entitlements "$A"
 for p in "$A" "$A/PlugIns/AlMauizaWidget.appex"; do /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" -c "Print :CFBundleVersion" "$p/Info.plist"; done

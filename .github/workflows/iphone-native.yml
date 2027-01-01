@@ -37,7 +37,7 @@ jobs:
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           brew install xcodegen >/dev/null; xcodegen generate
           set -o pipefail
-          # Signed for this machine only, so that the app and its widget may share a folder.
+          # Signed for this machine only, so that the app and its widget may share a Keychain entry.
           xcodebuild build-for-testing -project AlMauiza.xcodeproj -scheme AlMauiza -sdk iphonesimulator -derivedDataPath build CODE_SIGN_IDENTITY=- | grep -E "error|warning: .*(Widget|Intent|Sendable)|BUILD"
           APP=$(find build/Build/Products -maxdepth 2 -name "AlMauiza.app" -type d | head -1)
           plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' "$APP/Info.plist"; codesign -f -s - --preserve-metadata=entitlements "$APP"
@@ -52,7 +52,6 @@ jobs:
           # A reader at Maryam, so that the widget has a place to show.
           SIMCTL_CHILD_BOUND=1 SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf/#/2" SIMCTL_CHILD_START_JS="localStorage.setItem('mushaf:v2-welcome','1');localStorage.setItem('mushaf:v2-last-read','305');localStorage.setItem('mushaf:v2-last-ayah','19:1');location.reload()" xcrun simctl launch "$U" com.almauiza.quran
           sleep 45; xcrun simctl io "$U" screenshot sim/home.png >/dev/null 2>&1
-          G=$(xcrun simctl get_app_container "$U" com.almauiza.quran groups | awk '{print $2}'); echo "place: $(cat "$G/place.json")"
           # The tab bar in both looks, over a plain page, over pictures and with something playing.
           for look in dark light; do
             xcrun simctl ui "$U" appearance $look
