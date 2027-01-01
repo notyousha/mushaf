@@ -4,7 +4,7 @@ import { dropVoice } from '../myVoice'
 import { HearWord } from '../OwnVoice'
 import { corrected, mistakes, takeBack, TIMES, toMend, usePractice, type Slip } from '../practice'
 import { t } from '../words'
-import { Back, Beta, meta } from './common'
+import { Back, Beta, canBeWrong, meta } from './common'
 import { Keys } from './settingsParts'
 import '../me.css'
 
@@ -74,7 +74,7 @@ export function Mistakes() {
         {t('My mistakes')} <Beta />
       </h1>
       <p className="h-sub">
-        {t('A mistake stays marked on the page until you have read its verse correctly {n} times, by itself or with the page.', { n: TIMES })} {t('Mistake detection is still being tested and can be wrong.')}
+        {t('A mistake stays marked on the page until you have read its verse correctly {n} times, by itself or with the page.', { n: TIMES })} {canBeWrong()}
       </p>
       <Keys label={t('My mistakes')} value={past} options={[[false, `${t('To correct')}${open.length ? ` · ${open.length}` : ''}`], [true, t('History')]]} onPick={setPast} />
       {!past &&

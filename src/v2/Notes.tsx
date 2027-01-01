@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { nativeSheet } from '../native/shell'
+import { isNativeShell, nativeSheet } from '../native/shell'
 import { BUILD } from '../pwa'
 import { lsKey, lsPut } from '../storage/ns'
 import { Sheet } from './Sheet'
@@ -14,7 +14,7 @@ export function HifzBeta() {
     lsPut(SEEN, '1')
     setOpen(false)
   }
-  const title = t('Memorise is in beta')
+  const title = isNativeShell() ? t('Memorise can make mistakes') : t('Memorise is in beta')
   const lines = [
     t('The words are hidden and the app listens as you recite from memory, on this device.'),
     t('It can miss a mistake, or mark a word you read well. Keep reciting to a teacher too.'),

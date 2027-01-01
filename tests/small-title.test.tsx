@@ -22,3 +22,13 @@ it('the small heading says all of the large one: a name in parts, without the ba
   expect(await say(<>The Imams of <span><span>Makkah</span><span aria-hidden>Madinah</span></span></>)).toBe('The Imams of Makkah')
   expect(await say(<>Exam <Beta /></>)).toBe('Exam')
 })
+
+it('the iPhone app never calls itself a beta, and still says it can be wrong', async () => {
+  const w = window as { MushafNative?: object }
+  w.MushafNative = { ready: true }
+  const box = document.createElement('div')
+  await act(async () => createRoot(box).render(<Beta />))
+  expect(box.innerHTML).not.toMatch(/beta<|tested/i)
+  expect(box.textContent).toBe('Can be wrong')
+  delete w.MushafNative
+})

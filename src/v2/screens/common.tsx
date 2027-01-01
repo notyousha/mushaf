@@ -1,4 +1,5 @@
 import { t } from '../words'
+import { isNativeShell } from '../../native/shell'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { PLACES, ceOf, type Place } from '../../catalog/mosques'
 import { surahMeta } from '../../catalog/load'
@@ -111,10 +112,12 @@ export const Chevron = ({ dir = 'left' }: { dir?: 'left' | 'down' }) => (
     <path d={dir === 'left' ? 'M14.5 5.5 8 12l6.5 6.5' : 'M6 9.5 12 15.5 18 9.5'} />
   </svg>
 )
+/** The App Store takes no betas (guideline 2.2), so the iPhone app says the same thing in plain words. */
+export const canBeWrong = () => (isNativeShell() ? t('Mistake detection can be wrong.') : t('Mistake detection is still being tested and can be wrong.'))
 /** Beside whatever judges a recitation: it can still be wrong. */
 export const Beta = () => (
-  <span className="beta" title={t('Mistake detection is still being tested and can be wrong.')}>
-    {t('Beta')}
+  <span className="beta" title={canBeWrong()}>
+    {isNativeShell() ? t('Can be wrong') : t('Beta')}
   </span>
 )
 /** The way back at the top of a screen: to the screen before, or to `to` when this one was opened first. */
