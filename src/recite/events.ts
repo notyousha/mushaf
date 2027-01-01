@@ -12,11 +12,11 @@ export type ReciteEvent =
   /** A word each time it is said, and how many words its ayah has. */
   | { type: 'said'; key: string; of: number }
   /** The reader is reciting somewhere else in the Quran: the passage from there is followed now. */
-  | { type: 'moved'; surah: number; key: string }
+  | { type: 'moved'; surah: number; key: string; toAyah?: number }
   | { type: 'level'; db: number }
   | { type: 'stats'; audioMs: number; computeMs: number }
   | { type: 'ended' }
-  | { type: 'error'; stage: 'load' | 'inference'; message: string }
+  | { type: 'error'; stage: 'load' | 'inference' | 'microphone'; message: string }
 
 export type ReciteCommand =
   | { type: 'load'; base: string; cache: string }

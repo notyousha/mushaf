@@ -134,7 +134,7 @@ async function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
     if (loading) return
     throw new Error('The model is not loaded')
   }
-  follower ??= createFollower(engine, post, undefined, ears)
+  follower ??= createFollower(engine, post, undefined, ears, Date.now()) // a worker that takes over from another never reuses its slips' ids
   follower.start(cmd).catch((err: unknown) => post({ type: 'error', stage: 'inference', message: String(err) }))
   let lastLevel = 0
   port.onmessage = (m: MessageEvent<{ pcm: Float32Array; rate: number }>) => {

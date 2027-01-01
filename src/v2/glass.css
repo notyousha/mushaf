@@ -134,7 +134,9 @@ html:not(.is-native) .v2 .g-main > button {
   --lens-rim: inset 0 0 0 0.6px rgba(150, 140, 175, 0.26), 0 5px 18px rgba(50, 40, 20, 0.1);
 }
 .pg:is(.pg-dim, .pg-night),
-html[data-v2-theme='dark'] .word-glass {
+/* Told of its own paper, it goes by that: light paper on a dark screen had a black pill over black letters. */
+:where(html[data-v2-theme='dark']) .word-glass:where(:not(.on-light)),
+.word-glass:where(.on-dark) {
   --lens: linear-gradient(#303031, #1c1c1d 38%, #121213);
   --lens-rim: inset 0 0 0 0.75px rgba(255, 255, 255, 0.3), inset 0 0.75px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.5);
 }

@@ -34,7 +34,7 @@ import { awayFrom, passedOver, vowelSlip, voiceMarks } from '../voiceMarks'
 import { replaceHash, replaceQuietly, slid } from '../nav'
 import { usePageTurn } from '../pageTurn'
 import { useReplay } from '../replay'
-import { LAST_AYAH_KEY, LAST_READ_KEY, stoppedAt } from '../stopped'
+import { LAST_AYAH_KEY, LAST_READ_KEY, recitedTo, stoppedAt } from '../stopped'
 import { Beta, PauseIcon, PlayIcon, meta, plainAr, type Player } from './common'
 import { usePinch } from '../pinch'
 import { PAPERS, PAPER_KEY, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
@@ -363,8 +363,6 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     if (heard) void stoppedAt(heard).catch(() => {})
     else if (mode === 'read' && pointed) lsPut(LAST_AYAH_KEY, pointed)
   }, [heard, mode, pointed])
-  const modeNow = useRef(mode)
-  modeNow.current = mode
   // Repeat an ayah: back to its start each time the next one begins, so many times, then on as normal.
   // The clock is listened to only while something is repeated.
   const [repeating, setRepeating] = useState(false)
@@ -391,13 +389,14 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
     return true
   }
   // Reciting and hifz: the voice moves the bubble, inside the passage declared from this page.
-  const voice = useRecitation(mode !== 'read', (s, k) => movedTo.current(s, k), (ref, words, vowels) => noted.current(ref, words, vowels))
+  const voice = useRecitation(mode !== 'read', (s, k) => movedTo.current(s, k), (ref, words, vowels) => noted.current(ref, words, vowels), (e) => {
+    // Recited aloud, the words shown or hidden: here is where they go on.
+    if (e.type === 'said') void recitedTo(e.key, e.of)?.catch(() => {})
+  })
   const openedAt = useRef(Date.now())
   // A whole ayah was read. Slips are kept until it is read rightly three times; each such reading is told, softly.
   const [mended, setMended] = useState('')
   const noted = useRef((ref: string, words: number[], vowels: number[]) => {
-    // Read aloud from the page: the next ayah is where they go on. Tested from memory, their place in the reading stays.
-    if (modeNow.current === 'recite') void stoppedAt(ref).catch(() => {})
     void pageForKey(`${ref}:1`).then((at) => {
       if (words.length || vowels.length) return recordSlip(ref, at, words, vowels)
       const n = recordRight(ref)
@@ -780,6 +779,12 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   /** Slides to a page once it can be drawn whole (a slow line waits 1.2 s at most); the last one asked for wins. */
   const asking = useRef(0)
   const slideTo = (d: 1 | -1, to: number[], go: () => void) => {
+    if (large || own) {
+      // As a finger turns it. The app's own slide took the whole screen with it, and a phone busy listening left it half way.
+      slid()
+      entering.current = d
+      return go()
+    }
     if (!printed || leaves.some((l) => !l.side && l.n === to[0])) return go()
     const mine = ++asking.current
     const ready = Promise.all(to.map((n) => readyQf(printed.ed, n))).catch(() => {})

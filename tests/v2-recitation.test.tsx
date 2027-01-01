@@ -6,10 +6,11 @@ import type { ReciteEvent } from '../src/recite/events'
 
 let emit: (e: ReciteEvent) => void = () => {}
 const calls: string[] = []
+let hears = false
 vi.mock('../src/recite/client', () => ({
   createRecognizer: (on: (e: ReciteEvent) => void) => {
     emit = on
-    return { load: () => calls.push('load'), start: async () => (calls.push('start'), true), stop: () => calls.push('stop'), retarget: (p: { surah: number }) => calls.push(`retarget ${p.surah}`), dispose: () => calls.push('dispose') }
+    return { load: () => calls.push('load'), start: async () => (calls.push('start'), true), stop: () => calls.push('stop'), retarget: (p: { surah: number }) => calls.push(`retarget ${p.surah}`), dispose: () => calls.push('dispose'), hears: () => hears, revive: () => calls.push('revive') }
   },
 }))
 const { useRecitation } = await import('../src/v2/useRecitation')
@@ -43,6 +44,38 @@ describe('recitation on the Recite and Hifz screens', () => {
     expect(calls).toContain('start')
     await act(async () => root.unmount())
     expect(calls).toContain('dispose')
+  })
+
+  it('gives a busy listener time, then another, and calls only a silent microphone an error', async () => {
+    vi.useFakeTimers()
+    try {
+      const root = createRoot(document.createElement('div'))
+      await act(async () => root.render(<Probe on />))
+      await act(async () => v.toggle(passage))
+      await act(async () => emit({ type: 'ready', loadMs: 10, backend: 'wasm' }))
+      hears = true
+      await act(async () => v.toggle(passage))
+      await act(async () => vi.advanceTimersByTime(4000))
+      expect([v.phase, v.error]).toEqual(['listening', ''])
+      await act(async () => vi.advanceTimersByTime(9000))
+      expect([v.phase, calls.includes('revive')]).toEqual(['listening', true])
+      // Stopped and started again: the check of the first start says nothing of the second.
+      await act(async () => emit({ type: 'level', db: -30 }))
+      await act(async () => v.toggle(passage))
+      await act(async () => v.toggle(passage))
+      hears = false
+      await act(async () => vi.advanceTimersByTime(3000))
+      await act(async () => v.toggle(passage))
+      await act(async () => v.toggle(passage))
+      await act(async () => vi.advanceTimersByTime(1000))
+      expect(v.phase).toBe('listening')
+      await act(async () => vi.advanceTimersByTime(3000))
+      expect(v.phase).toBe('error')
+      await act(async () => root.unmount())
+    } finally {
+      hears = false
+      vi.useRealTimers()
+    }
   })
 
   it('preloads once the model has been on this phone', async () => {
