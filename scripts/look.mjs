@@ -956,7 +956,7 @@ for (const [name, scheme, lang] of [['kept-light', 'light', 'en'], ['kept-dark',
     await shot('me')
     await go('#/2/mistakes', 2500)
     await shot('list', true)
-    await page.locator('.mk-tabs button').nth(1).click()
+    await page.locator('.mk .sh-seg2 button').nth(1).click()
     await wait(500)
     await shot('history', true)
     await go('#/2/recite/42', 4000)
