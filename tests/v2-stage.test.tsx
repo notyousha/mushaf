@@ -40,6 +40,19 @@ it('lights the word being said, and a tap on a word plays from it', async () => 
   expect(seek).toHaveBeenLastCalledWith(expect.closeTo(1.52))
 })
 
+it('goes on to the next ayah where a scroll gives a promise, as in new Chrome', async () => {
+  const was = Element.prototype.scrollTo
+  Element.prototype.scrollTo = (() => Promise.resolve()) as never
+  vi.useFakeTimers()
+  ms = 450
+  await show(<AyahStage player={player()} verses={verses} byWord words={words} onSeek={() => {}} />)
+  ms = 2100
+  await act(async () => void vi.advanceTimersByTime(300))
+  vi.useRealTimers()
+  Element.prototype.scrollTo = was
+  expect(box.querySelector('.cur')?.textContent).toBe('d e')
+})
+
 it('lights no word where only the ayahs are timed', async () => {
   ms = 450
   const seek = vi.fn()

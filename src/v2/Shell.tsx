@@ -95,6 +95,11 @@ type Route =
   | { name: 'muadhin'; id: string }
   | { name: 'live'; city: City }
 
+/** In Arabic, by the first picture: told after it, the surahs left half heard kept their English names. */
+const nameThem = (all: Reciter[]) => addNames(all.flatMap((r) => [[r.nameEn, plainAr(r.name)], [r.tagEn ?? '', r.tag ?? '']] as const))
+addNames(Array.from({ length: 114 }, (_, i) => [meta(i + 1).nameEn, plainAr(meta(i + 1).name)] as const))
+nameThem(getReciters())
+
 const surahOk = (n: number) => n >= 1 && n <= 114
 const pageOk = (n: number) => n >= 1 && n <= 604
 
@@ -392,9 +397,8 @@ function ShellInner() {
       void turn.finished.catch(() => {}).then(() => document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('.sh-dock a, .sh-mini a, .sh-mini button')?.click())
     }
     addEventListener('click', early)
-    addNames(Array.from({ length: 114 }, (_, i) => [meta(i + 1).nameEn, plainAr(meta(i + 1).name)] as const))
     void loadCatalog().then((all) => {
-      addNames(all.flatMap((r) => [[r.nameEn, plainAr(r.name)], [r.tagEn ?? '', r.tag ?? '']] as const))
+      nameThem(all)
       setReciters(all)
     })
     void loadPosition().then(setResume)

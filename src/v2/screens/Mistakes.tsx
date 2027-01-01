@@ -5,7 +5,7 @@ import { HearWord } from '../OwnVoice'
 import { corrected, mistakes, takeBack, TIMES, toMend, usePractice, type Slip } from '../practice'
 import { t } from '../words'
 import { Back, Beta, meta } from './common'
-import '../me.css'
+import '../mistakes.css'
 
 const locale = () => (document.documentElement.dataset.v2Lang === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB')
 const day = (at: number) => new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })

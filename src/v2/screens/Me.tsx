@@ -46,7 +46,7 @@ function Calendar({ days }: { days: string[] }) {
             {m.today > 0 && streak.now > 1 && ` · ${t('{n} days in a row', { n: streak.now })}`}
           </small>
           <span className="cal-days">
-            {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
+            {(isArabic() ? ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S']).map((d, i) => (
               <em key={i}>{d}</em>
             ))}
             {Array.from({ length: m.first.getDay() }, (_, i) => (

@@ -145,7 +145,7 @@
   position: relative;
 }
 .pl-ayah .cur [data-w] {
-  transition: color 0.18s linear, text-shadow 0.3s linear;
+  transition: color 0.08s linear;
 }
 .pl-ayah .cur [data-is='soon'] {
   color: color-mix(in srgb, var(--ink) 46%, transparent);

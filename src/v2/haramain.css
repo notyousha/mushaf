@@ -1759,24 +1759,8 @@ html[dir='rtl'] .hs-latest img {
   }
 }
 
-/* Home's own panels arrive by arrive.ts. Elsewhere, panels further down slide in as they are scrolled to, where the browser can tie the two together. They move only and never
-   fade: a browser that lost the timeline left every panel at its first frame, an empty screen. */
-@keyframes hs-lift {
-  from {
-    translate: var(--from) 0;
-  }
-}
-@supports (animation-timeline: view()) {
-  :not(.hs) > .hs-sec {
-    animation: hs-lift linear backwards;
-    animation-timeline: view();
-    animation-range: entry 0% entry 45%;
-  }
-}
-/* On the Haramain page a note follows the arches in the same section: rising alone, they would cross it. */
 .hr-today .hs-sec {
   margin-top: 24px;
-  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .hs *,

@@ -45,7 +45,7 @@ export function Welcome({ byId, player }: { byId: Map<string, Reciter>; player: 
   const [wants, setWants] = useState<Set<Want>>(new Set())
   const at = STEPS.indexOf(step)
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => box.current?.focus({ preventScroll: true }), [step])
+  useEffect(() => void box.current?.focus({ preventScroll: true }), [step])
   const next = () => {
     haptic('selection')
     if (step === 'recite' && player.playing) player.toggle()

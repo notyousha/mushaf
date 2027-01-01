@@ -59,6 +59,7 @@ const SHAPES: [RegExp, (...x: string[]) => string][] = [
   [/^(.+) ·$/, (x) => (/[ء-ي]/.test(x) ? `${x} ·` : '')],
   [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*day,? (\d+) (\w{3})\w*(?: (\d{4}))?$/, (d, n, m, y) => `${WEEKDAYS[d]} ${n} ${WORDS[m]?.[0] ?? m}${y ? ` ${y}` : ''}`],
   [/^(\d+) imams$/, (n) => many(n, 'إمام واحد', 'إمامان', 'أئمة', 'إمامًا')],
+  [/^(\d+) imams led this Ramadan$/, (n) => many(n, 'إمام واحد', 'إمامان', 'أئمة', 'إمامًا')],
   [/^Ramadan in (.+)$/, (x) => `رمضان في ${x}`],
   [/^(.+) now$/, (x) => (/[ء-ي]/.test(x) ? `${x} الآن` : '')],
   [/^Watch (.+) live$/, (x) => `مشاهدة ${x} مباشرة`],

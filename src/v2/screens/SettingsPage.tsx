@@ -179,7 +179,7 @@ export function SettingsPage({ byId }: { byId: Map<string, Reciter> }) {
         <button className="st-row st-line st-go" onClick={() => void dropAllVoice().then(setEmptied)}>
           <span className="st-label">{t('Delete my recordings')}</span>
         </button>
-        <p className="h-sub" role="status">
+        <p className="st-row st-note" role="status">
           {emptied === null ? t('They stay on this device, so that you can hear a mistake again.') : emptied ? t('Your recordings are deleted.') : t('They could not be deleted. Try again.')}
         </p>
       </Group>

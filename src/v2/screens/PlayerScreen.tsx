@@ -13,6 +13,7 @@ import { lsKey, lsPut } from '../../storage/ns'
 import { AyahStage, ayahAt, startOf, type Verses } from '../AyahStage'
 import { Playback, type Again } from '../Playback'
 import { useReader } from '../readerPrefs'
+import { useAwake } from '../awake'
 import { buildView, surahMeta } from '../../catalog/load'
 import { searchSurahs } from '../../catalog/search'
 import { ask } from '../ask'
@@ -177,6 +178,8 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
   const { verses, byWord, words, said: text, family, reading } = useVerses(now.reciter, now.view.surah)
   const meaning = useMeaning(now.view.surah, !!verses && !!text && !reading)
   const [how, setHow] = useState(false)
+  // Followed on the screen, the phone stays lit, as on a page; not for someone falling asleep to it.
+  useAwake(useReader().awake && playing && !!verses && !!text && !player.sleep)
   const [drag, setDrag] = useState<number | null>(null)
   /** The knob follows the finger; the sound may take a moment to be there. */
   const along = drag !== null && time.d ? Math.min(1, drag / time.d) : p

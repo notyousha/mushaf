@@ -93,7 +93,8 @@ export function AyahStage({ player, verses, byWord, words, family, meaning, onSe
     })
     return () => cancelAnimationFrame(raf)
   }, [a, verses, byWord, words, clock, playing])
-  useEffect(() => stage.current?.scrollTo({ top: 0 }), [a])
+  // Not returned: in Chrome a scroll now gives a promise, which React would call as the clean-up, and the player fell.
+  useEffect(() => void stage.current?.scrollTo({ top: 0 }), [a])
   if (!a) return null
   const row = (n: number, cls: string) => {
     const text = words[n - 1]
