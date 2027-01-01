@@ -176,3 +176,5 @@
 @media (prefers-reduced-motion: reduce) {
   .kh-pp.wait { animation: none; opacity: 0.6; }
 }
+/* Urdu menus have the figures of English, which the Arabic face has not. */
+html[data-v2-lang='ur'] .kh-list .kh-row, html[data-v2-lang='ur'] a.kh-row { font-family: var(--font-ui); }

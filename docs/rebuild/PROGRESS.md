@@ -5,7 +5,9 @@
 - **Google Play's own API** works: `scripts/play.py` (status, page, pictures, package; tried only, unless `--send`). The key is `~/mushaf-android/play-api.json`, never in the repo. Production is not reached from the script.
 - **Production was never released:** 1.0.1 (26110602) is a draft there, which is why the public page is not found. Internal testers have 2.0.1 (27010101) since 1 January 2027. Closed testing (`alpha`) still holds the TEST-ONLY 26122400: never promote it.
 - **The name and the English and Arabic texts on Google Play are the owner's own**, other than `play-texts.py` writes: leave them. Urdu was added on the owner's word. The page as it was is in the owner's upload folder, "Old store page".
-- **The app in Urdu:** 284 of 997 phrases; the language stays switched off (`LANGS2`) until it is whole.
+- **The app in Urdu (asked for by the owner, 1 January):** all 997 phrases, dates and counts (`SHAPES_UR`), names in Arabic letters, each word's meaning with the menus (`chooseLang.ts`). On this branch only; written by Claude, and waits for an Urdu reader (`Al-Mauiza Urdu for checking.xlsx` in the owner's Downloads). Biographies stay in English. When it goes live, the Urdu store page must name Urdu among the app's languages.
+- **A crash, never released:** a day without its year stopped the app in Arabic and Urdu, and every test passed. `check.yml` now opens the built app in each language (`scripts/opens.mjs`).
+- Two or more imams of one night are named in Arabic letters; before, English stood in the Arabic menus (the live site still has this).
 - **Arabic on a wide screen:** the player's picture was faded out on the wrong side (`player.css`), in the released app too. Mended and seen on tablet and desktop sizes; the live site still has the fault.
 - Store pictures are taken from today's Home and player (`store-shots.mjs`); the iPad set and the film were not redrawn.
 

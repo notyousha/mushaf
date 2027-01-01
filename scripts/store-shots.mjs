@@ -92,6 +92,7 @@ if (raw) {
   if (kind === 'walk') {
     for (const [name, at] of Object.entries({ salah: 'salah', imams: 'haramain/imams', khutbah: 'khutbah', duas: 'duas', exam: 'challenge', options: 'settings', fath: 'fath', live: 'live/makkah', reciter: 'reciter/dosari', search: 'search', who: 'who', muadhins: 'haramain/muadhins', ramadan: 'ramadan/makkah/1447', surah: 'surah/67' }))
       SHOTS.push([name, 'dark', '', '', (p) => go(p, `#/2/${at}`, 6000)])
+    SHOTS.push(['welcome', 'light', '', '', async (p) => { await p.evaluate((k) => localStorage.setItem(k, 'open'), key('v2-welcome')); await p.goto(`${URL0}?new#/2`); await wait(6000) }])
     SHOTS.push(['home-foot', 'dark', '', '', async (p) => { await go(p, '#/2', 8000); await p.evaluate(() => document.querySelector('.nh-practice')?.scrollIntoView({ block: 'center' })); await wait(2000) }])
   }
   const wanted = film ? process.argv[4] || 'recite makkah madinah studio archive' : kind === 'raw' || kind === 'walk' ? '' : 'page recite mistakes home archive makkah madinah studio words player'
