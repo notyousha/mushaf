@@ -16,6 +16,10 @@
     go = false
     return Math.round(n / 2)
   }
+  // The sound itself, to say how it stands when no word comes.
+  const P = HTMLMediaElement.prototype, was = P.play
+  let au
+  P.play = function () { au = this; return was.call(this) }
   await wait(5000)
   const skip = [...document.querySelectorAll('.hi button')].find((b) => b.textContent.trim() === 'Skip')
   if (skip) (skip.click(), await wait(2500))
@@ -27,6 +31,7 @@
     await wait(700)
     location.hash = '#/2/player'
     say((await until(() => on().length === 1, 60000)) ? 'ok' : 'FAIL', from, 'a word is lit')
+    if (!on().length) say(from, 'sound', JSON.stringify(au && { t: au.currentTime, d: au.duration, ready: au.readyState, net: au.networkState, paused: au.paused, seeking: au.seeking, error: au.error?.message, host: au.src.split('/')[2] }), 'words there', !!$('.pl-ayah-text'))
     const seen = new Set()
     let most = 0
     for (let i = 0; i < 50; i++) (on()[0] && seen.add(`${ayah()}:${on()[0].dataset.w}`), (most = Math.max(most, on().length)), await wait(100))

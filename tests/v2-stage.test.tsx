@@ -44,6 +44,12 @@ it('lights the word being said, and a tap on a word plays from it', async () => 
   expect(seek).toHaveBeenLastCalledWith(expect.closeTo(1.52))
 })
 
+it('has the first ayah there, waiting, before it is recited', async () => {
+  ms = 20
+  await show(<AyahStage player={player()} verses={verses} byWord words={words} onSeek={() => {}} />)
+  expect([...box.querySelectorAll<HTMLElement>('.cur [data-w]')].map((s) => s.dataset.is)).toEqual(['soon', 'soon', 'soon'])
+})
+
 it('goes on to the next ayah where a scroll gives a promise, as in new Chrome', async () => {
   const was = Element.prototype.scrollTo
   Element.prototype.scrollTo = (() => Promise.resolve()) as never

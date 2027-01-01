@@ -10,6 +10,8 @@ Owner, 31 Dec: word by word for every reciter, each page and feature looked at, 
 - **Found and mended**: in new Chrome a scroll gives a promise, which React took for a clean-up: the player fell at the next ayah (new code), and so would leaving "Find a date" in the daily prayers (live since before). My mistakes had lost its styles in 7f2d2ac4. Home's "Left half heard" stood half off the side in Safari (`hs-lift`). Surahs left half heard kept English names in Arabic.
 - **The quit after fast page turns** was the iPhone TEST build's own print (`tell` in `Islands.swift`, inside `#if DEBUG`): not in TestFlight's build. Mended.
 - The player asks again for its times and words until they come; before, one slip of the network left it without words.
+- Before the first ayah (the basmalah) the player was blank: the first ayah now waits there, dimmed. A surah that says it plays and has never moved is set going again, three times at most (`engine.ts`); never one that has sounded, as a phone call holds that one still.
+- **Long stalls in the iPhone simulator** just after it starts: WebKit waits on its own graphics process (`RemoteImageBufferSetProxyFlusher`, up to its 15 s limit) while the phone brings up Now Playing. Opened 18 times on a settled simulator: none, worst 1.25 s; on 10 fresh starts worst 1.4 s, the version live before 3.2 s on 5. `iphone-moves.yml` input `first` measures it. Worth watching on a real iPhone.
 - **Merged from `speed` up to d7446913.** Later commits there (a new look for every screen) are NOT in this release.
 - `scripts/gallery.mjs` on Linux WebKit draws no font palettes: the dark printed page looks as if its black letters were missing there; on iPhone they are not.
 

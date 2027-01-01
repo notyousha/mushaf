@@ -27,7 +27,9 @@ export function AyahStage({ player, verses, byWord, words, family, meaning, bare
   const { clock, playing } = player
   const [a, setA] = useState(() => ayahAt(verses, clock() * 1000))
   const stage = useRef<HTMLDivElement>(null)
-  const said = meaning?.[a - 1]
+  // While the basmalah is said, or the sound is on its way, the first ayah is there already, waiting.
+  const first = a || (verses[0]?.[0] ?? 0)
+  const said = meaning?.[first - 1]
   // The whole ayah always shows. One too long for the stage has it to itself, then in smaller letters down to 18 px;
   // past that it scrolls with the reciter.
   useLayoutEffect(() => {
@@ -64,7 +66,13 @@ export function AyahStage({ player, verses, byWord, words, family, meaning, bare
       if (now !== a) return setA(now)
       const el = stage.current
       const spans = el?.querySelectorAll<HTMLElement>('.cur [data-w]')
-      if (!el || !spans || from === null) return
+      if (!el || !spans) return
+      if (!now && shown !== -3) {
+        shown = -3
+        el.dataset.by = 'ayah'
+        spans.forEach((s) => (s.dataset.is = 'soon'))
+      }
+      if (from === null) return
       const w = wordAt(starts, spans.length, ms)
       const to = next ?? playTime().d * 1000
       const extra = el.scrollHeight - el.clientHeight
@@ -97,7 +105,7 @@ export function AyahStage({ player, verses, byWord, words, family, meaning, bare
   }, [a, verses, byWord, words, clock, playing])
   // Not returned: in Chrome a scroll now gives a promise, which React would call as the clean-up, and the player fell.
   useEffect(() => void stage.current?.scrollTo({ top: 0 }), [a])
-  if (!a) return null
+  if (!first) return null
   const row = (n: number, cls: string) => {
     const text = words[n - 1]
     const at = startOf(verses, n)
@@ -125,12 +133,12 @@ export function AyahStage({ player, verses, byWord, words, family, meaning, bare
   return (
     <>
       <div className="pl-ayah" aria-live="off" ref={stage}>
-        {row(a - 1, 'prev')}
-        {row(a, 'cur')}
-        {row(a + 1, 'next')}
+        {row(first - 1, 'prev')}
+        {row(first, 'cur')}
+        {row(first + 1, 'next')}
       </div>
       {said && (
-        <p className="pl-said" key={a} dir="auto">
+        <p className="pl-said" key={first} dir="auto">
           {said}
         </p>
       )}
