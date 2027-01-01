@@ -1,5 +1,22 @@
 # Progress
 
+## 31 Dec 2026, night: the iPhone tester's list (branch `speed`, NOT on `rebuild` or `master`)
+
+`rebuild` and the TestFlight build of 03:45 UTC stand at 798e2c5e, without any of this.
+
+- **Continue:** the reader waited up to 4 s for printed page words that the other views never have (`ayahLight.ts`). Now 0.5 to 0.75 s in WebKit, every view; Home fetches the page beforehand (`warmReader`).
+- **Tajweed in large type:** `Verses.tsx` draws the King Fahd letters with the tajweed palette, in the large, translation and words views.
+- **Continue card:** the word lit follows the reader's own cursor, glass or glow.
+- **View switch:** a CSS thumb, settled in 0.13 to 0.28 s. The translation view opens with its own page; its neighbours follow.
+- **Reader's bar:** real widths, not `flex-basis` (Safari leaves the basis out when it measures the pill). 13 to 15 px clear at each end from 320 px up.
+- **Settings card:** papers on the card itself, tajweed one tap, Colours its own row, no Theme sub-page.
+- **Flowers:** all 114 drawn 0.7 to 2.3 s after Listen opens, none missing while scrolling.
+- **Player's flower** (`movingRose`, `rose.ts`): full 3x; each ring kept as a picture, only the ayah recited drawn live. Opens from a bud, a ring swings when an ayah ends, rings lean with the tilt.
+- **Portraits:** fetched 1.5 s after the start (`faces.ts`); the large files at the head of a page and for the khutbahs (the Presidency's are 192 px).
+- **Khutbahs and Witr:** follow the reader's theme (variables at the top of `khutbah.css`).
+- **Reciters:** sort by name, Makkah first, Madinah first, played lately, most surahs (`inOrder`, new key `v2-reciter-order`).
+- Checks: `scripts/tester.mjs` in the Tester list workflow, each part on its own Mac; Check branch now runs types, build and four parts of the tests side by side.
+
 ## 31 Dec 2026: Listen opens on the flowers (released 31 Dec 2026, `master` b4476ef9)
 
 The owner looked for the sample's flower Listen page in the release; it had not been built. Now `src/v2/screens/Flowers.tsx`, under Studio: the surah left half heard, those heard lately, and all 114 in the voice playing or played last. A flower is gold as far as that surah has been heard in that voice (`v2-history`), an outline beyond; nothing is shown that was not heard. Surahs / Reciters is a switch; Reciters is the old page whole, with its filters. A tap on a flower plays it and opens the player.

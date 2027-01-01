@@ -1188,6 +1188,9 @@ a.rc-row {
   .rd-bar .listen-pill {
     min-width: 64px;
   }
+  .rc-seg button {
+    font-size: 12.5px;
+  }
 }
 @media (max-width: 300px) {
   .rd-tools {
