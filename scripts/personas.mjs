@@ -192,7 +192,7 @@ const PEOPLE = {
     await page.close()
     await come()
     await errand('the look is as it was', async () => { if ((await page.evaluate(() => document.documentElement.dataset.v2Theme)) !== 'dark') throw new Error('light again') })
-    await errand('the recitation is offered where it stopped', async () => { await tap(/^Listen/); await sees(/Left half heard/); await sees(/Al-Baqara/) })
+    await errand('the recitation is offered where it stopped', async () => { await sees(/Left half heard/); await sees(/Al-Baqara/) })
     await errand('the Mushaf opens where it was left', async () => { await tap(/^Mushaf/); at(/mushaf\/29[34]/) })
   },
 }
