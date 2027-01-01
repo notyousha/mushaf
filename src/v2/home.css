@@ -533,7 +533,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   background: #1d1b18;
 }
 .nh-places a:active,
-.nh-live:active {
+.nh-live:has(> button:active) {
   scale: 0.97;
 }
 .nh-places span {
@@ -617,6 +617,38 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   inset: 40% 0 0;
   z-index: -1;
   background: linear-gradient(transparent, #000b);
+}
+.nh-live > button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+  text-align: start;
+}
+.nh-live > a {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 12px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 44px;
+  text-shadow: 0 1px 6px #0009;
+}
+.nh-live i {
+  position: absolute;
+  inset-inline-end: 20px;
+  bottom: 20px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff;
+  color: #0b0b0c;
+}
+.nh-live [aria-busy='true'] i {
+  animation: nh-blink 1.2s ease-in-out infinite;
 }
 .nh-live :is(em, b, small) {
   position: absolute;
@@ -716,9 +748,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 .nh-list svg {
   flex: none;
   color: var(--nh-mut);
-}
-.nh-list .hr-video {
-  margin: 4px 14px 10px;
 }
 .nh-daily p {
   margin: 14px 4px 0;

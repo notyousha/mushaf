@@ -23,7 +23,8 @@ import { calm, clamp } from '../spring'
 import { useTheme } from '../theme'
 import { t } from '../words'
 import { usePhotos } from './Find'
-import { Published, useCity } from './Haramain'
+import { toggleLive, useLive } from '../live'
+import { useCity, usePlayRec } from './Haramain'
 import { KeptSurahs, RamadanNights } from './HomePanels'
 import { LAST_AYAH_KEY, LAST_PRACTICE_KEY, LAST_READ_KEY } from './PageScreen'
 import { meta, PauseIcon, plainAr, PlayIcon, type Player } from './common'
@@ -330,20 +331,28 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
 
 const dayName = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
 
-/** A mosque: its live stream, then the last two days of prayers the Presidency has published. */
-function Mosque({ city, recs }: { city: City; recs: Rec[] }) {
+/** A mosque: its live channel, then the last two days of prayers the Presidency has published. Both are heard; seeing them is asked for. */
+function Mosque({ city, recs, player }: { city: City; recs: Rec[]; player: Player }) {
   const photos = usePhotos()
-  const [open, setOpen] = useState<string | null>(null)
+  const live = useLive()
+  const state = live.city === city ? live.state : 'off'
+  const sounding = state === 'on' || state === 'wait'
+  const rp = usePlayRec(player)
   const mine = recs.filter((r) => r.c === city && r.mp4).sort(byNewest)
   const days = [...new Set(mine.map((r) => r.d))].slice(0, 2)
   return (
     <div className="nh-mosque" data-city={city} dir="auto">
-      <a className="nh-live sq" href={`#/2/live/${CITY_PLACE[city]}`} aria-label={t(`Live from ${CITY_NAME[city]}`)}>
+      <div className="nh-live sq">
         <img src={`${import.meta.env.BASE_URL}place-${CITY_PLACE[city]}.webp`} alt="" draggable={false} />
-        <em>{t('Live')}</em>
-        <b>{CITY_NAME[city]}</b>
-        <small>{t('Saudi Broadcasting Authority')}</small>
-      </a>
+        <button aria-label={t(`Live from ${CITY_NAME[city]}`)} aria-pressed={sounding} aria-busy={state === 'wait'} onClick={() => (haptic('selection'), toggleLive(city))}>
+          <em>{t('Live')}</em>
+          <b>{CITY_NAME[city]}</b>
+          <small>{t('Saudi Broadcasting Authority')}</small>
+          <i>{sounding ? <PauseIcon size={20} /> : <PlayIcon size={20} />}</i>
+        </button>
+        <a href={`#/2/live/${CITY_PLACE[city]}`}>{t('Watch')}</a>
+      </div>
+      {state === 'bad' && <p role="alert">{t('It could not be loaded. Check the connection and try again.')}</p>}
       {days.map((d) => (
         <section key={d}>
           <h3>{dayName(d)}</h3>
@@ -352,17 +361,17 @@ function Mosque({ city, recs }: { city: City; recs: Rec[] }) {
               .filter((r) => r.d === d)
               .map((r) => {
                 const imam = shortName(r.im[0]) || r.who || ''
+                const on = rp.on(r) && player.playing
                 return (
                   <li key={r.id}>
-                    <button aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>
+                    <button aria-pressed={on} onClick={() => rp.play(r)}>
                       {photos && r.im[0] ? <img src={imamPhoto(r.im[0])} alt="" loading="lazy" draggable={false} /> : <i />}
                       <span>
                         <b>{prayerName(r.p)}</b>
                         <small>{imam}</small>
                       </span>
-                      <PlayIcon size={18} />
+                      {on ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
                     </button>
-                    {open === r.id && <Published url={r.mp4!} title={`${prayerName(r.p)}, ${imam}`} />}
                   </li>
                 )
               })}
@@ -373,7 +382,7 @@ function Mosque({ city, recs }: { city: City; recs: Rec[] }) {
   )
 }
 
-function Daily({ open }: { open?: City }) {
+function Daily({ open, player }: { open?: City; player: Player }) {
   const { feed, error, retry } = useHaramain()
   const [city, setCity] = useCity(open)
   const row = useRef<HTMLDivElement>(null)
@@ -413,7 +422,7 @@ function Daily({ open }: { open?: City }) {
         }}
       >
         {CITIES.map((c) => (
-          <Mosque key={c} city={c} recs={feed?.recs ?? []} />
+          <Mosque key={c} city={c} recs={feed?.recs ?? []} player={player} />
         ))}
       </div>
       {error ? (
@@ -574,7 +583,7 @@ export function Home({
         </div>
       )}
       <RamadanNights city="mk" place="makkah" />
-      {!hidden.has('latest') && <Daily open={open} />}
+      {!hidden.has('latest') && <Daily open={open} player={player} />}
       <a className="nh-row nh-khutbah" href="#/2/khutbah">
         {t('Khutbahs')}
         <span>{t('Makkah and Madinah')}</span>

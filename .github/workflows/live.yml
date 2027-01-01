@@ -1,0 +1,25 @@
+name: Live sound
+# Live on Home is heard and not seen, in Google Chrome itself (scripts/live-sound.mjs).
+on:
+  workflow_dispatch:
+  push:
+    branches: [speed]
+    paths: ['.github/workflows/live.yml', 'scripts/live-sound.mjs', 'src/v2/live.ts']
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: |
+          npm ci --silent && npm i --no-save --silent playwright
+          google-chrome --version
+          BASE_PATH=/mushaf-preview/ VITE_STORAGE_NS=mushaf-preview npx vite build --logLevel error
+          mkdir site && cp -R dist site/mushaf-preview
+          (cd site && python3 -m http.server 4173 >/dev/null 2>&1 &)
+          sleep 1; node scripts/live-sound.mjs 'http://localhost:4173/mushaf-preview/?s=1#/2'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: live, path: 'live-*.png', retention-days: 14 }
