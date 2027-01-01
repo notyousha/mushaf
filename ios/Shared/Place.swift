@@ -12,10 +12,10 @@ struct Place: Codable, Equatable {
     var arabic = false
 
     /// The entry's address in the phone's Keychain, in the group the app and the widget both belong to (project.yml).
-    private static let entry: [CFString: Any] = [
+    private static var entry: [CFString: Any] { [
         kSecClass: kSecClassGenericPassword, kSecAttrService: "place", kSecAttrAccount: "place",
         kSecAttrAccessGroup: "T84T9BHP73.com.almauiza.quran.shared",
-    ]
+    ] }
 
     static func read() -> Place? {
         var found: CFTypeRef?
