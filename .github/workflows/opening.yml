@@ -1,6 +1,6 @@
 name: Opening letters
 
-# The opening letters timed by their names (scripts/align/opening.py). Nothing is committed. Jobs are named here.
+# The opening letters timed by their names (scripts/align/opening.py). Nothing is committed. Jobs are named here. Second measure: every variant.
 on:
   push:
     branches: [words-player]

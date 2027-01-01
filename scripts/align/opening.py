@@ -113,7 +113,7 @@ def score(k, of):
                 continue
             got = first(s, words, cat[r][s], true[end])
             off = lambda rows: [round((v[0] - true[a]) / 1000, 2) for a, v in rows]
-            print(f"SCORE {r} {s} names {off(best(got))} written {off(best(got, 'written'))} picks {max(got, key=lambda k: got[k][0])}", flush=True)
+            print('SCORE', json.dumps({'r': r, 's': s, 'true': [true[a] for a in range(1, end + 1)], 'got': {k: [v[0], off(v[1])] for k, v in got.items()}}), flush=True)
         except Exception as e:
             print(f'FAILED {r} {s} {type(e).__name__}: {str(e)[:120]}', flush=True)
 
