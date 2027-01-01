@@ -132,7 +132,8 @@ await Promise.all([
   phone('madinah', 5.62, 0.79, 80, 860, [-0.04, -0.20, 0.03], true),
   phone('player', 6.13, 0.92, -400, 760, [-0.05, 0.34, -0.09], true),
   phone('studio', 6.64, 0.79, 80, 860, [-0.04, -0.24, 0.04], true),
-  phone('words', 7.12, 0.92, -400, 760, [-0.05, 0.34, -0.09], true),
+  // The meanings beneath the words are English.
+  phone(AR ? 'reciters' : 'words', 7.12, 0.92, -400, 760, [-0.05, 0.34, -0.09], true),
   phone('home', 7.62, 0.79, 80, 860, [-0.04, -0.22, 0.04], true),
 ])
 
