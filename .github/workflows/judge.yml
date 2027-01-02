@@ -1,0 +1,52 @@
+name: Words judged
+
+# Times from the second aligner (second.py times) on what a run of closer.yml heard, then clips.py, with its pass mark as it
+# is, on every surah still followed by the ayah. Nothing is committed. judge.txt holds the number of that run.
+on:
+  push:
+    branches: [words-closer]
+    paths: [.github/workflows/judge.yml, scripts/align/judge.txt]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  times:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q -r scripts/align/requirements.txt huggingface_hub
+      - run: gh run download "$(cat scripts/align/judge.txt)" --dir heard
+        env: { GH_TOKEN: '${{ github.token }}' }
+      - run: python -X utf8 scripts/align/second.py times heard times
+      - uses: actions/upload-artifact@v4
+        with: { name: times, path: times/ }
+  judge:
+    needs: times
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/align/requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: pip install -q -r scripts/align/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: closer-tarteel-ai-whisper-base-ar-quran
+      - uses: actions/download-artifact@v4
+        with: { name: times, path: times }
+      - run: python scripts/align/clips.py all ${{ matrix.part }}/10 byAyah 0 times
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'judged-${{ matrix.part }}', path: clips/, if-no-files-found: ignore }

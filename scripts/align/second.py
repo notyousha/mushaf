@@ -3,6 +3,7 @@ A second aligner, which shares nothing with the first: uabbas79/quran-phoneme-w2
 also trained on telephone and noisy recitation, and that writes sounds (short vowels, lengths) rather than letters.
 
     python scripts/align/second.py emit <shard>/<of> <id>:<surah>,... [byAyah]     writes second/<id>-<surah>.npz
+    python scripts/align/second.py times <folder of those> <folder>               writes <folder>/timings-<id>.json
 
 `emit` keeps what the model made of every 40 ms, so that every way of aligning can be tried afterwards without hearing the
 recording again. The sounds of each word come from the model's own table (obadx/quran-transcript, MIT): they are only
@@ -194,5 +195,55 @@ def align(lp, ayahs, vocab, lead=()):
     return out
 
 
+def one(job):
+    """One surah's (id, surah, rows as data/timings-*.json has them, or why not)."""
+    f, rid, s, rows, said, lead, vocab = job
+    try:
+        out = align(np.load(f)['lp'], said, vocab, lead)
+        flat = [t for a in sorted(out) for t in out[a]]
+        if min(flat) < 0 or any(b < a for a, b in zip(flat, flat[1:])):
+            return rid, s, 'a word found no place'
+        return rid, s, [[a, [int(round(t * 1000)) for t in out[a]]] for a, _ in rows]
+    except Exception as e:  # One bad file must not hide the others' results.
+        return rid, s, f'{type(e).__name__}: {e}'
+
+
+def times(heard, folder):
+    """Every recording in `heard` (what emit wrote), timed: folder/timings-<id>.json with these times in the place of ours."""
+    import glob
+    from multiprocessing import Pool
+
+    from huggingface_hub import hf_hub_download
+
+    vocab = json.load(open(hf_hub_download(MODEL, 'vocab.json', revision=REVISION), encoding='utf8'))
+    say, jobs, T = sounds(), [], {}
+    other = {r['id'] for r in json.load(open('data/catalog.json', encoding='utf8'))['reciters'] if r.get('riwayah')}
+    for f in sorted(glob.glob(f'{heard}/**/*.npz', recursive=True)):
+        rid, _, s = os.path.basename(f)[:-4].rpartition('-')
+        if rid in other:  # The table of sounds is Hafs.
+            print(f'TIMES {rid} {s} left out: not Hafs', flush=True)
+            continue
+        T.setdefault(rid, json.load(open(f'data/timings-{rid}.json', encoding='utf8')))
+        rows = T[rid]['surahs'][s]
+        jobs.append((f, rid, int(s), rows, {a: say[int(s)][a] for a, _ in rows}, [] if int(s) in (1, 9) else say[1][1], vocab))
+    done = {}
+    with Pool() as pool:
+        for rid, s, rows in pool.imap_unordered(one, sorted(jobs, key=lambda j: -os.path.getsize(j[0]))):
+            if isinstance(rows, str):
+                print(f'TIMES {rid} {s} FAILED {rows}', flush=True)
+                continue
+            was = [t for _, ats in T[rid]['surahs'][str(s)] for t in ats]
+            off = np.abs(np.array([t for _, ats in rows for t in ats]) - was)
+            known = s not in T[rid].get('byAyah', [])
+            print(f"TIMES {rid} {s} {'known' if known else 'new'}: {len(was)} words, within 0.3 s of ours {np.mean(off <= 300):.1%}, 0.5 s {np.mean(off <= 500):.1%}", flush=True)
+            done.setdefault(rid, {})[s] = rows
+    os.makedirs(folder, exist_ok=True)
+    for rid, got in done.items():
+        t = T[rid]
+        t['byAyah'] = [s for s in t.get('byAyah', []) if s in got]
+        t['surahs'] = {str(s): rows for s, rows in got.items()}
+        json.dump(t, open(f'{folder}/timings-{rid}.json', 'w', encoding='utf8'), ensure_ascii=False)
+
+
 if __name__ == '__main__':
-    emit(*sys.argv[2:])
+    (times if sys.argv[1] == 'times' else emit)(*sys.argv[2:])
