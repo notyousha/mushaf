@@ -51,7 +51,7 @@ async function one([name, hash]) {
     if (name === 'reciters') await page.click('.fl-words button:last-child')
     if (name === 'searched') await page.fill('input', part === 'ar' ? 'الملك' : 'mulk')
     if (name.startsWith('card')) await page.getByRole('button', { name: part === 'ar' ? WORDS['Reading settings'][0] : 'Reading settings' }).first().click()
-    if (name === 'cardmore') (await page.waitForTimeout(700), await page.locator('.rc-list.icons button').last().click())
+    if (name === 'cardmore') (await page.waitForTimeout(700), await page.getByRole('button', { name: part === 'ar' ? WORDS['More settings'][0] : 'More settings' }).first().click({ timeout: 8000 }))
     await page.waitForTimeout(1600)
     await page.screenshot({ path: `gallery/${part}-${name}-0.png` })
     // Every flower in sight must be drawn by now.
