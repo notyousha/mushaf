@@ -60,7 +60,7 @@ MEMORISE
 Hide the words and recite from memory. Take an exam from the surahs you choose. See which pages need reading again.
 
 THE TWO HOLY MOSQUES
-Taraweeh recordings from Makkah since 1414 AH and from Madinah since 1416 AH, by year, by imam and by surah, with the live channels of both. The Friday khutbahs too, many of them with an English and Urdu translation. Translations made by AI are marked and are not official.
+Taraweeh recordings from Makkah since 1414 AH and from Madinah since 1416 AH, by year, by imam and by surah, with the live channels of both. The Friday khutbahs too, many of them with an English and Urdu translation. Where AI made the translation, the page says so under the words.
 
 STUDIO RECITATIONS
 44 reciters and 73 recordings, among them Al-Husary, Al-Minshawi, Abdul Basit, As-Sudais and Al-Muaiqly, in Hafs and in other riwayat.

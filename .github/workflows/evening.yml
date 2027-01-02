@@ -1,0 +1,50 @@
+name: Evening
+
+# The owner's list of 1 January 2027: player, khutbahs, Home's lower half (scripts/evening.mjs, scripts/khutbah/see.mjs).
+on:
+  push:
+    branches: [evening]
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { look: dark-en, browser: chromium }
+          - { look: light-en, browser: webkit }
+          - { look: dark-ar, browser: chromium }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx vite build
+        env: { BASE_PATH: /mushaf-preview/, VITE_STORAGE_NS: mushaf-preview }
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node scripts/evening.mjs
+        env: { LOOK: '${{ matrix.look }}', BROWSER: '${{ matrix.browser }}' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'evening-${{ matrix.look }}', path: evening/, retention-days: 14 }
+  heard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chrome
+      - run: |
+          npx vite --port 5177 > vite.log 2>&1 &
+          for i in $(seq 40); do curl -sf http://localhost:5177/mushaf/ > /dev/null && break; sleep 1; done
+          node scripts/khutbah/see.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: evening-heard, path: khutbah-seen/*.png, retention-days: 14 }

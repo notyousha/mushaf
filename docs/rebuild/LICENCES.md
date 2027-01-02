@@ -120,3 +120,7 @@ The credits that a licence asks for are shown in Settings, About, Photo credits 
 ## Khutbahs and duas of the Haramain (29 Dec 2026)
 
 Titles, dates, topics, sheikhs' photos, sound and video: the Presidency of Religious Affairs, haramain.prh.gov.sa. They play from its site; only the interpreters' sound (Urdu and others) is copied, to our own server, on the owner's decision. No licence is stated there; used on the owner's decision, as with the daily prayers. The Eid khutbah's Arabic text is the Presidency's. The Arabic of 136468 and 132374 was written down by speech models and corrected by Claude, not by a person. Every translation is AI, checked by no one, and the screen says so. Verses in sentence view: Saheeh International and Junagarhi, from QuranEnc. The words of the Quran are not in these files, only which they are.
+
+## Makkah and Madinah in ink (1 January 2027)
+
+`public/splash-{makkah,madinah}-{dark,light}.webp` are our own paintings, made by `scripts/splash/paint.py` from three photographs on Wikimedia Commons marked CC0: `Kompas-Kiblat.jpg`, `Kiswah, Kaaba - 7 May 2016.jpg` and `Roza E Rasool Merey Akaa.jpg`. The two stock ink pictures the owner once sent as an example are not used: who made them, and their licence, are unknown.

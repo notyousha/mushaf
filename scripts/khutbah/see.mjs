@@ -31,7 +31,6 @@ async function list() {
   await page.waitForSelector('.kh-now')
   await wait(800)
   await shot(page, 'list')
-  const first = await page.getAttribute('.kh-now', 'href')
   const cdp = await page.context().newCDPSession(page)
   for (let i = 0; i < 3; i++) {
     const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 200, y }] : [] })
@@ -41,24 +40,30 @@ async function list() {
     await wait(500)
   }
   await wait(700)
-  const rest = await page.evaluate(() => document.querySelector('.kh-drum').scrollTop)
-  say((await page.getAttribute('.kh-now', 'href')) !== first && rest > 900, `a finger moves the list on (${rest} px)`)
-  say(Math.abs(rest / 76 - Math.round(rest / 76)) < 0.03, 'and it rests on a khutbah')
+  const rest = await page.evaluate(() => document.querySelector('.kh-list').scrollTop)
+  say(rest > 900, `a finger moves the list on (${rest} px)`)
   await shot(page, 'list-moved')
-  const top = await page.evaluate(() => document.querySelector('.kh-drum').scrollTop)
-  await page.click('.kh-now')
+  const top = await page.evaluate(() => document.querySelector('.kh-list').scrollTop)
+  await page.locator('.kh-hit').nth(12).click()
   await page.waitForSelector('.kh-play')
   await page.click('.kh-ico')
-  await page.waitForSelector('.kh-drum')
+  await page.waitForSelector('.kh-list')
   await wait(500)
-  say(Math.abs((await page.evaluate(() => document.querySelector('.kh-drum').scrollTop)) - top) < 77, 'the way back finds the list where it was')
-  await page.evaluate(() => (document.querySelector('.kh-drum').scrollTop = 1e9))
+  say(Math.abs((await page.evaluate(() => document.querySelector('.kh-list').scrollTop)) - top) < 77, 'the way back finds the list where it was')
+  await page.evaluate(() => (document.querySelector('.kh-list').scrollTop = 1e9))
   await wait(700)
-  say(await page.isVisible('.kh-now'), 'it scrolls to the oldest')
+  say((await page.locator('.kh-hit').count()) > 60, 'more rows come as it is scrolled')
+  // Frames while the whole list is flung through: the owner found it laggy (1 January 2027).
+  const slow = await page.evaluate(() => new Promise((done) => { const el = document.querySelector('.kh-list'); el.scrollTop = 0; let last = performance.now(), worst = 0, n = 0; const f = (t) => { worst = Math.max(worst, t - last); last = t; el.scrollTop += 60; ++n < 150 ? requestAnimationFrame(f) : done(Math.round(worst)) }; requestAnimationFrame(f) }))
+  say(slow < 120, `the longest frame of a fast scroll is ${slow} ms`)
+  await page.evaluate(() => (document.querySelector('.kh-list').scrollTop = 0))
+  await page.click('.kh-list [role=radio] >> nth=1')
+  await wait(900)
+  await shot(page, 'madinah')
   await page.click('.kh-names a >> nth=1')
   await page.waitForFunction(() => location.hash === '#/2/duas' && document.querySelector('.kh-now'))
   await wait(900)
-  say(/دعاء/.test(await page.textContent('.kh-now b')), 'the Witr duas have a list of their own')
+  say(/Qunut|Khatm/.test(await page.textContent('.kh-now small')), 'the Witr duas have a list of their own')
   await shot(page, 'duas')
   await page.click('.kh-names a >> nth=0')
   await page.waitForFunction(() => location.hash === '#/2/khutbah' && document.querySelector('.kh-now'))
@@ -95,8 +100,13 @@ async function hear(name, id, from, size, more, taps) {
   let n = 1
   for (const tap of [null, ...taps]) {
     if (tap) (await page.click(tap), await wait(300))
-    if (tap === '.kh-aa') continue
-    if (await page.isVisible('.kh-shut')) await page.mouse.click(30, 500)
+    if (tap === '.kh-aa') {
+      await wait(600)
+      await shot(page, `${name}-sheet`)
+      await page.click('.sh-sheet-close')
+      await wait(600)
+      continue
+    }
     await page.evaluate((s) => {
       const v = document.querySelector('.kh video')
       v.currentTime = s

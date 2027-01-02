@@ -1,4 +1,4 @@
-"""The two ink-splash pictures: public/haramain/splash-<place>-<theme>.webp. Our own, from CC0 photographs (docs/rebuild/LICENCES.md).
+"""The two ink-splash pictures: public/splash-<place>-<theme>.webp (then brought to 1000 px). Our own, from CC0 photographs (docs/rebuild/LICENCES.md).
    python paint.py <folder with line-*.webp and hue-*.webp, from the four-looks prototype's src/ink.py> <out folder>"""
 import sys, numpy as np, cv2
 src, out = sys.argv[1:3]

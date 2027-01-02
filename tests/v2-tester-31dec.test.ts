@@ -3,7 +3,7 @@ import { budOf, between, roseOf, swing } from '../src/v2/rose'
 import { buildPeople, inOrder } from '../src/v2/people'
 import { getReciters } from '../src/catalog/load'
 import list from '../public/khutbah/list.json'
-import { faceOf } from '../src/v2/screens/Khutbah'
+import { faceOf } from '../src/v2/khutbah'
 
 it('opens from a bud into the same flower, and comes to rest after an ayah', () => {
   const rose = roseOf(Array(30).fill(1))

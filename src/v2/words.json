@@ -2751,7 +2751,31 @@
  "Surahs and what plays next": [
   "السور وما يُشغَّل بعد ذلك"
  ],
- "Continue playing": [
+ "Heard to the end": [
+    "سُمعت كاملة"
+  ],
+  "All khutbahs": [
+    "كل الخطب"
+  ],
+  "By year": [
+    "حسب السنة"
+  ],
+  "Any year": [
+    "كل السنوات"
+  ],
+  "Sheikh, topic or date": [
+    "الشيخ أو الموضوع أو التاريخ"
+  ],
+  "More from this sheikh": [
+    "المزيد لهذا الشيخ"
+  ],
+  "Full screen": [
+    "ملء الشاشة"
+  ],
+  "Sleep timer: {n} min": [
+    "مؤقت النوم: {n} دقيقة"
+  ],
+  "Continue playing": [
   "متابعة التشغيل"
  ],
  "Shuffle": [
@@ -3583,9 +3607,6 @@
   ],
   "The recording is from the Presidency of Religious Affairs, and the Arabic from khutabaa.com. AI translated it, and it may hold mistakes.": [
     "التسجيل من رئاسة الشؤون الدينية، والنص العربي من موقع ملتقى الخطباء (khutabaa.com). ترجمه الذكاء الاصطناعي، وقد تحتوي الترجمة على أخطاء."
-  ],
-  "AI translation, not official": [
-    "ترجمة بالذكاء الاصطناعي، غير رسمية"
   ],
   "Place in the recording": [
     "الموضع في التسجيل"

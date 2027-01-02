@@ -9,6 +9,7 @@ import { lightPage, runLight } from '../ayahLight'
 import { bookmarks, pointAt, toggleBookmark, useBookmarks } from '../bookmarks'
 import juzNames from '../../../data/juz-names.json'
 import { Above } from '../AboveScene'
+import { dateOf, isDua, loadKhutbahs, loadNewest, withNewest, type Khutbahs } from '../khutbah'
 import { byNewest, CITY_NAME, CITY_PLACE, imamPhoto, shortName, useHaramain, type City, type Rec } from '../haramain'
 import { useHiddenPanels } from '../homePanels'
 import { lastAtOrBefore, seekFor } from '../follow'
@@ -377,7 +378,7 @@ function Mosque({ city, recs, player }: { city: City; recs: Rec[]; player: Playe
   return (
     <div className="nh-mosque" data-city={city} dir="auto">
       <div className="nh-live sq">
-        <img src={`${import.meta.env.BASE_URL}place-${CITY_PLACE[city]}.webp`} alt="" draggable={false} />
+        <span className={`splash ${CITY_PLACE[city]}`} aria-hidden="true" />
         {last ? (
           <button aria-label={`${CITY_NAME[city]}, ${prayerName(last.p)}, ${imamOf(last)}`} aria-pressed={sounding(last)} onClick={() => rp.play(last)}>
             <em>{t('Latest')}</em>
@@ -474,15 +475,83 @@ function Daily({ open, player }: { open?: City; player: Player }) {
       ) : (
         !feed && <p role="status">{t("Loading today's prayers…")}</p>
       )}
-      <p>
-        <a className="nh-link" href="#/2/salah">
+      <div className="nh-tiles">
+        <a className="sq press" href="#/2/salah">
+          <Icon d="M4.5 8.5h15M8 3.500v3M16 3.500v3M6.500 5h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
           {t('Every day')}
-        </a>{' '}
-        <a className="nh-link" href="#/2/haramain/imams">
+        </a>
+        <a className="sq press" href="#/2/haramain/imams">
+          <Icon d="M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.500 20.500c.6-4 3.500-6 7.500-6s6.900 2 7.500 6" />
           {t('Imams')}
         </a>
-      </p>
+      </div>
       <p>{t('Recordings: Presidency of Religious Affairs.')}</p>
+    </section>
+  )
+}
+
+const Icon = ({ d }: { d: string }) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)
+
+/** The newest khutbah of each mosque. Their list is half a megabyte, so it is asked for only as this comes near. */
+function Sermons() {
+  const box = useRef<HTMLElement>(null)
+  const photos = usePhotos()
+  const lang = useLang()
+  const [all, setAll] = useState<Khutbahs | null>(null)
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    let live = true
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        io.disconnect()
+        const show = (x: Khutbahs) => void (live && setAll(x))
+        // Away from the internet the cards still lead to the list; only the newest titles are missing.
+        loadKhutbahs().then((d) => (show(d), loadNewest().then((n) => show(withNewest(d, n)))), () => {}).catch(() => {})
+      },
+      { rootMargin: '900px' },
+    )
+    io.observe(box.current!)
+    return () => ((live = false), io.disconnect())
+  }, [])
+  return (
+    <section className="nh-sermons" ref={box} aria-label={t('Khutbahs')}>
+      <h2>{t('Khutbahs')}</h2>
+      <div className="nh-pair">
+        {CITIES.map((c, place) => {
+          const k = all?.items.find((x) => x.place === place && !isDua(x))
+          const who = k && all.sheikhs[k.who[0]]
+          return (
+            <a key={c} className="nh-sermon sq press" href={k ? `#/2/khutbah/${k.id}` : '#/2/khutbah'}>
+              <span className={`splash ${CITY_PLACE[c]}`} aria-hidden="true" />
+              {photos && who && <img src={faceOf(who)} alt="" decoding="async" draggable={false} />}
+              <small>{CITY_NAME[c]}</small>
+              {k && (
+                <>
+                  <b dir="rtl" lang="ar">
+                    {k.title}
+                  </b>
+                  <small>{[who && t(who.e), dateOf(k.date, lang === 'ar')].filter(Boolean).join(' · ')}</small>
+                </>
+              )}
+            </a>
+          )
+        })}
+      </div>
+      <div className="nh-tiles">
+        <a className="sq press nh-khutbah" href="#/2/khutbah">
+          <Icon d="M12 14.500a3.500 3.500 0 0 0 3.500-3.500V6.500a3.500 3.500 0 1 0-7 0V11a3.500 3.500 0 0 0 3.500 3.500ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500v3M8.500 20.500h7" />
+          {t('All khutbahs')}
+        </a>
+        <a className="sq press nh-duas" href="#/2/duas">
+          <Icon d="M20 14.500A8.300 8.300 0 0 1 9.500 4 8.300 8.300 0 1 0 20 14.500Z" />
+          {t('Witr duas')}
+        </a>
+      </div>
     </section>
   )
 }
@@ -623,14 +692,7 @@ export function Home({
       )}
       <RamadanNights city="mk" place="makkah" />
       {!hidden.has('latest') && <Daily open={open} player={player} />}
-      <a className="nh-row nh-khutbah" href="#/2/khutbah">
-        {t('Khutbahs')}
-        <span>{t('Makkah and Madinah')}</span>
-      </a>
-      <a className="nh-row nh-duas" href="#/2/duas">
-        {t('Witr duas')}
-        <span>{t('Makkah and Madinah')}</span>
-      </a>
+      <Sermons />
       {!hidden.has('kept') && <KeptSurahs byId={byId} player={player} except="" onResume={onResume} />}
       {!hidden.has('practice') && <Practice />}
     </div>

@@ -612,29 +612,30 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   height: 196px;
   border-radius: 40px;
   overflow: hidden;
-  color: #fff;
-  background: #0b0b0c;
+  --card: var(--nh-sheet);
   transition: scale 250ms;
 }
 .nh .nh-live {
-  background: #0b0b0c;
-  color: #fff;
+  background: var(--card);
+  color: var(--nh-ink);
 }
-.nh-live img {
+/* The mosque in ink on the far side, the words on the near one. */
+.nh-live .splash {
   position: absolute;
-  inset: 0;
   z-index: -1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  inset-block: -30px;
+  inset-inline-end: -14px;
+  width: 262px;
 }
 .nh-live::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  /* Under the words above and below: Makkah's lights are as white as they are. */
-  background: linear-gradient(#000a, transparent 38%), linear-gradient(transparent 40%, #000b);
+  background: radial-gradient(90% 90% at 0% 100%, var(--card) 30%, transparent 78%);
+}
+[dir='rtl'] .nh-live::after {
+  background: radial-gradient(90% 90% at 100% 100%, var(--card) 30%, transparent 78%);
 }
 .nh-live > button {
   position: absolute;
@@ -651,7 +652,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font-size: 15px;
   font-weight: 600;
   line-height: 44px;
-  text-shadow: 0 1px 6px #0009;
 }
 .nh-live i {
   position: absolute;
@@ -674,7 +674,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font-style: normal;
   font-size: 15px;
   font-weight: 600;
-  text-shadow: 0 1px 6px #0009;
 }
 .nh-live > a::before {
   content: '';
@@ -701,7 +700,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   bottom: 19px;
   font-size: 14px;
   line-height: 19px;
-  color: #ffffffd0;
+  color: var(--nh-mut);
 }
 .nh-daily h3 {
   margin: 22px 4px 10px;
@@ -796,14 +795,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font-weight: 700;
   letter-spacing: -0.035em;
 }
-.nh .nh-duas {
-  width: auto;
-  margin: 0 4px;
-}
-.nh .nh-khutbah {
-  width: auto;
-  margin: 20px 4px 0;
-}
 .nh-row > span {
   flex: 0 1 auto;
   max-width: 55%;
@@ -843,3 +834,26 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
     animation: none;
   }
 }
+
+/* ——— Home's lower half, 1 January 2027: one left edge, one kind of sheet ——— */
+.nh :is(.nh-sermons, .nh-heard, .nh-practice) { margin-top: 34px; }
+.nh :is(.nh-sermons, .nh-heard) h2 { margin: 0 4px 14px; }
+.nh-heard h3 { margin: 22px 4px 10px; font-size: 17px; line-height: 22px; font-weight: 600; }
+.nh-pair, .nh-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.nh-tiles { margin-top: 12px; }
+.nh .nh-tiles > a { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 60px; padding: 8px 16px; box-sizing: border-box; border-radius: 24px; background: var(--nh-sheet); color: var(--nh-ink); font-size: 16px; line-height: 20px; font-weight: 600; }
+.nh-tiles svg { flex: none; color: var(--accent); }
+.nh .nh-sermon { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 236px; padding: 16px; box-sizing: border-box; border-radius: 32px; overflow: hidden; background: var(--nh-sheet); color: var(--nh-ink); }
+.nh-sermon .splash { position: absolute; z-index: -1; inset: -4px -14px auto; height: 160px; }
+.nh-sermon::after { content: ''; position: absolute; z-index: -1; inset: 30% 0 0; background: linear-gradient(transparent, var(--nh-sheet) 46%); }
+.nh-sermon > img { position: absolute; top: 12px; inset-inline-end: 12px; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; box-shadow: 0 0 0 2px var(--nh-sheet); }
+.nh-sermon b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 600 18px/1.5 -apple-system, 'SF Arabic', 'Noto Naskh Arabic', system-ui, sans-serif; }
+.nh-sermon small { font-size: 13px; line-height: 18px; color: var(--nh-mut); }
+.nh-sermon > small:first-of-type { font-size: 15px; font-weight: 600; color: var(--nh-ink); }
+.nh-heard .nh-list canvas { flex: none; width: 56px; height: 56px; }
+.nh-full { display: flex; gap: 6px; margin-inline: -24px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
+.nh-full::-webkit-scrollbar { display: none; }
+.nh .nh-full > a { display: grid; justify-items: center; flex: 0 0 88px; gap: 4px; font-size: 13px; line-height: 17px; text-align: center; color: var(--nh-ink); }
+.nh-full canvas { width: 64px; height: 64px; }
+.nh .nh-practice .nh-row { min-height: 68px; margin-top: 8px; padding: 10px 20px; box-sizing: border-box; border-radius: 26px; background: var(--nh-sheet); font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+.nh .nh-practice .nh-row > span { font-size: 15px; }

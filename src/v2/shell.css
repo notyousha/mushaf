@@ -3907,3 +3907,21 @@ html.is-native .h-actions {
     mask-image: linear-gradient(#0000, #000 14%, #000 52%, #0000 98%);
   }
 }
+
+/* The two mosques in ink (scripts/splash/paint.py), for the dark look and the light. */
+.splash {
+  background: center / contain no-repeat;
+  pointer-events: none;
+}
+.splash.makkah {
+  background-image: url('/splash-makkah-dark.webp');
+}
+.splash.madinah {
+  background-image: url('/splash-madinah-dark.webp');
+}
+[data-v2-theme='light'] .splash.makkah {
+  background-image: url('/splash-makkah-light.webp');
+}
+[data-v2-theme='light'] .splash.madinah {
+  background-image: url('/splash-madinah-light.webp');
+}

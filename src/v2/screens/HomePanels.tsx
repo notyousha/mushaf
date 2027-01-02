@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Reciter } from '../../catalog/types'
 import { CITY_NAME, ramadanNight, type City } from '../haramain'
 import { useHistory } from '../history'
+import { SurahMark } from '../SurahMark'
 import { fmt, meta, Name, PlayIcon, type Player } from './common'
 
 /** Up to three surahs begun and left, besides the one Home already offers, and the last ones heard to the end. */
@@ -12,20 +13,22 @@ export function KeptSurahs({ byId, player, except, onResume }: { byId: Map<strin
   const heard = log.filter((x) => byId.has(x.r)).slice(0, 5)
   if (!list.length && !heard.length) return null
   return (
-    <section className="hs-sec" aria-label="Your listening">
+    <section className="nh-heard" aria-label="Your listening">
       {list.length > 0 && (
         <>
-          <h2 className="hs-h2">Left half heard</h2>
-          <ul className="hp-kept">
+          <h2>Left half heard</h2>
+          <ul className="nh-list sq">
             {list.map((x) => (
               <li key={`${x.r}:${x.s}`}>
-                <button className="press" onClick={() => onResume(byId.get(x.r)!, x.s, x.t)}>
-                  <PlayIcon size={15} />
+                <button onClick={() => onResume(byId.get(x.r)!, x.s, x.t)}>
+                  <SurahMark reciter={x.r} surah={x.s} heard={x.d ? x.t / x.d : 0} size={56} />
                   <span>
                     <b>{meta(x.s).nameEn}</b>
-                    <Name text={byId.get(x.r)!.nameEn} />, {fmt(x.d - x.t)} left
+                    <small>
+                      <Name text={byId.get(x.r)!.nameEn} />, {fmt(x.d - x.t)} left
+                    </small>
                   </span>
-                  <i style={{ width: `${Math.min(100, (100 * x.t) / x.d)}%` }} />
+                  <PlayIcon size={18} />
                 </button>
               </li>
             ))}
@@ -33,15 +36,17 @@ export function KeptSurahs({ byId, player, except, onResume }: { byId: Map<strin
         </>
       )}
       {heard.length > 0 && (
-        <p className="hp-log">
-          Heard to the end:{' '}
-          {heard.map((x, i) => (
-            <a key={x.s} href={`#/2/surah/${x.s}`}>
-              {i ? ', ' : ''}
-              {meta(x.s).nameEn}
-            </a>
-          ))}
-        </p>
+        <>
+          <h3>Heard to the end</h3>
+          <div className="nh-full">
+            {heard.map((x) => (
+              <a key={x.s} className="press" href={`#/2/surah/${x.s}`}>
+                <SurahMark reciter={x.r} surah={x.s} heard={1} size={64} />
+                <span>{meta(x.s).nameEn}</span>
+              </a>
+            ))}
+          </div>
+        </>
       )}
     </section>
   )
