@@ -140,8 +140,8 @@
 .kh-kinds select { appearance: none; cursor: pointer; }
 .kh-kinds option { color: #111; background: #fff; }
 .kh-now { position: relative; isolation: isolate; display: flex; align-items: flex-end; gap: 16px; box-sizing: border-box; padding: 176px 20px 20px; border-radius: 32px; overflow: hidden; background: var(--kc); }
-.kh-now .splash { position: absolute; z-index: -1; inset: 6px 0 auto; height: 178px; }
-.kh-now::after { content: ''; position: absolute; z-index: -1; inset: 120px 0 auto; height: 68px; background: linear-gradient(transparent, var(--kc)); }
+.kh-now .from-above { position: absolute; z-index: -1; inset: 0 0 auto; height: 206px; }
+.kh-now::after { content: ''; position: absolute; z-index: -1; inset: 120px 0 auto; height: 87px; background: linear-gradient(transparent, var(--kc) 96%); }
 .kh-now .kh-frame { width: 76px; height: 98px; box-shadow: 0 0 0 2px var(--kc), 0 0 0 3.5px var(--ring); }
 .kh-now > span:last-child { flex: 1; min-width: 0; }
 .kh-now b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 24px/1.5 var(--say); }
@@ -174,11 +174,11 @@
 .film .kh-face video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: scale(1.14); transform-origin: 50% 0; }
 .film .kh-face video:is(:fullscreen, :-webkit-full-screen) { transform: none; object-fit: contain; }
 /* With no words to follow, the mosque itself. */
-.kh-splash { position: absolute; z-index: -1; inset: calc(env(safe-area-inset-top) + 36px) 0 auto; height: min(56vh, 480px); }
+.kh-above { position: absolute; z-index: -1; inset: 0 0 auto; height: min(62vh, 560px); -webkit-mask-image: linear-gradient(#000 52%, transparent); mask-image: linear-gradient(#000 52%, transparent); }
 .mute:not(.film) .kh-face { justify-content: flex-end; gap: 18px; padding-bottom: 14px; }
 .mute:not(.film) .kh-frame { width: 92px; height: 118px; box-shadow: 0 0 0 4px var(--kb), 0 0 0 5.5px var(--ring); }
 .mute .kh-face .kh-by h1 { font-family: var(--say); font-size: 25px; }
-.mute.film .kh-splash { opacity: 0.55; }
+.mute.film .kh-above { opacity: 0.55; }
 .kh-foot { flex: none; width: 100%; max-width: 480px; box-sizing: border-box; margin-inline: auto; padding: 4px 24px calc(env(safe-area-inset-bottom) + 14px); }
 .kh .pl-bar { width: 100%; }
 .kh .pl-controls { margin-top: 6px; }

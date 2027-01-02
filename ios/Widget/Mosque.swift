@@ -82,7 +82,7 @@ struct MosqueWidget: Widget {
     }
 }
 
-/// The app's own ink painting of the mosque, and the prayer that comes next there.
+/// The mosque from above, as on Home, and the prayer that comes next there.
 struct MosqueFace: View {
     let city: City
     let now: Date
@@ -104,7 +104,7 @@ struct MosqueFace: View {
             .environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
             .environment(\.locale, Locale(identifier: arabic ? "ar" : "en"))
             .widgetURL(Door.listen.url)
-            .containerBackground(for: .widget) { tone.ground }
+            .containerBackground(for: .widget) { ground }
     }
 
     @ViewBuilder private var content: some View {
@@ -117,12 +117,9 @@ struct MosqueFace: View {
                 Text(next.at, style: .relative).font(.caption)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-        case .systemMedium:
-            HStack(spacing: 8) { words(30); painting.frame(maxWidth: 150).padding(-12) }
         case .systemLarge:
             VStack(alignment: .leading, spacing: 10) {
-                painting.frame(maxWidth: .infinity, maxHeight: .infinity).padding(.top, -14)
-                words(34).fixedSize(horizontal: false, vertical: true)
+                words(34)
                 HStack {
                     ForEach(city.prayers(on: next.at), id: \.name) { p in
                         VStack(spacing: 2) {
@@ -137,7 +134,7 @@ struct MosqueFace: View {
                 .minimumScaleFactor(0.8)
             }
         default:
-            words(24).background(alignment: .topTrailing) { painting.frame(width: 100, height: 100).offset(x: 16, y: -22) }
+            words(family == .systemMedium ? 30 : 24)
         }
     }
 
@@ -152,10 +149,24 @@ struct MosqueFace: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private var painting: some View {
-        if let url = Bundle.main.url(forResource: "splash-\(city.rawValue)-\(tone.dark ? "dark" : "light")", withExtension: "webp"),
-           let whole = UIImage(contentsOfFile: url.path()), let small = whole.preparingThumbnail(of: CGSize(width: 640, height: 640)) {
-            Image(uiImage: small).resizable().widgetAccentedRenderingMode(.desaturated).scaledToFit().accessibilityHidden(true)
+    /// Home's own drawing of the mosque from above, and the words on a shade at its foot. In the tinted styles the iPhone takes it away.
+    private var ground: some View {
+        ZStack {
+            tone.ground
+            if let url = Bundle.main.url(forResource: "above-\(city.rawValue)-\(tone.dark ? "dark" : "light")", withExtension: "webp"),
+               let whole = UIImage(contentsOfFile: url.path()), let small = whole.preparingThumbnail(of: CGSize(width: 800, height: 800)) {
+                GeometryReader { g in
+                    Image(uiImage: small).resizable().scaledToFill()
+                        .frame(width: g.size.width, height: g.size.height)
+                        // Small, the mosque stands above the words; wide, beside them.
+                        .scaleEffect(family == .systemSmall ? 1.25 : family == .systemMedium ? 1.3 : 1)
+                        .offset(x: family == .systemMedium ? g.size.width * (arabic ? -0.16 : 0.16) : 0, y: family == .systemMedium ? 0 : g.size.height * -0.16)
+                        .clipped()
+                }
+                LinearGradient(stops: [.init(color: .clear, location: 0.25), .init(color: tone.ground.opacity(0.92), location: 0.82)], startPoint: family == .systemMedium ? .trailing : .top, endPoint: family == .systemMedium ? .leading : .bottom)
+                    .environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
+            }
         }
+        .accessibilityHidden(true)
     }
 }

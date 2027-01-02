@@ -378,7 +378,7 @@ function Mosque({ city, recs, player }: { city: City; recs: Rec[]; player: Playe
   return (
     <div className="nh-mosque" data-city={city} dir="auto">
       <div className="nh-live sq">
-        <span className={`splash ${CITY_PLACE[city]}`} aria-hidden="true" />
+        <span className={`from-above ${CITY_PLACE[city]}`} aria-hidden="true" />
         {last ? (
           <button aria-label={`${CITY_NAME[city]}, ${prayerName(last.p)}, ${imamOf(last)}`} aria-pressed={sounding(last)} onClick={() => rp.play(last)}>
             <em>{t('Latest')}</em>
@@ -527,7 +527,7 @@ function Sermons() {
           const who = k && all?.sheikhs[k.who[0]]
           return (
             <a key={c} className="nh-sermon sq press" href={k ? `#/2/khutbah/${k.id}` : '#/2/khutbah'}>
-              <span className={`splash ${CITY_PLACE[c]}`} aria-hidden="true" />
+              <span className={`from-above ${CITY_PLACE[c]}`} aria-hidden="true" />
               {photos && who && <img src={faceOf(who)} alt="" decoding="async" draggable={false} />}
               <small>{CITY_NAME[c]}</small>
               {k && (

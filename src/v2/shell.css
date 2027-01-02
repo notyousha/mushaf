@@ -3908,20 +3908,20 @@ html.is-native .h-actions {
   }
 }
 
-/* The two mosques in ink (scripts/splash/paint.py), for the dark look and the light. */
-.splash {
-  background: center / contain no-repeat;
+/* The two mosques from above, Home's own drawing (scripts/places.mjs), for the dark look and the light. */
+.from-above {
+  background: center / cover no-repeat;
   pointer-events: none;
 }
-.splash.makkah {
-  background-image: url('/splash-makkah-dark.webp');
+.from-above.makkah {
+  background-image: url('/above-makkah-dark.webp');
 }
-.splash.madinah {
-  background-image: url('/splash-madinah-dark.webp');
+.from-above.madinah {
+  background-image: url('/above-madinah-dark.webp');
 }
-[data-v2-theme='light'] .splash.makkah {
-  background-image: url('/splash-makkah-light.webp');
+[data-v2-theme='light'] .from-above.makkah {
+  background-image: url('/above-makkah-light.webp');
 }
-[data-v2-theme='light'] .splash.madinah {
-  background-image: url('/splash-madinah-light.webp');
+[data-v2-theme='light'] .from-above.madinah {
+  background-image: url('/above-madinah-light.webp');
 }

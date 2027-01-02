@@ -128,7 +128,7 @@ await run('khutbahs', async () => {
   await shot('duas')
   const items = JSON.parse(readFileSync('dist/khutbah/list.json', 'utf8')).items
   const plain = items.find((x) => x[7] && !x[8] && !x[10])
-  for (const [n, id] of [['words', '136468'], ['no-words', '146605'], ['sound', plain?.[0]]]) {
+  for (const [n, id] of [['words', '136468'], ['no-words', '146605'], ['sound', plain?.[0]], ['bare', items.find((x) => x[7] && !x[8] && x[2] < '2015' && !x[10])?.[0]], ['bare-madinah', items.find((x) => x[3] === 1 && x[7] && !x[8] && x[2] < '2015' && !x[10])?.[0]]]) {
     await go(`#/2/khutbah/${id}`, 5000)
     await shot(`khutbah-${n}`)
     await fits(`khutbah-${n}`, '.kh-foot')

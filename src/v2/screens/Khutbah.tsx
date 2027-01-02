@@ -318,7 +318,7 @@ function List({ was, list, all, arabic, children }: { was: { top: number; shown:
       {children}
       {k ? (
         <a className="kh-now press" href={`#/2/khutbah/${k.id}`} style={ring(k)}>
-          <span className={`splash ${k.place ? 'madinah' : 'makkah'}`} aria-hidden="true" />
+          <span className={`from-above ${k.place ? 'madinah' : 'makkah'}`} aria-hidden="true" />
           <Face k={k} all={all} big />
           <span>
             <Title k={k} all={all} />
@@ -612,7 +612,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
           )}
         </Sheet>
       )}
-      {!worded && <i className={`splash kh-splash ${k.place ? 'madinah' : 'makkah'}`} aria-hidden="true" />}
+      {!worded && <i className={`from-above kh-above ${k.place ? 'madinah' : 'makkah'}`} aria-hidden="true" />}
       <div className="kh-face">
         {/* A sound plays in the same element: it only has no picture. */}
         <video
