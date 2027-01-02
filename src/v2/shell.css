@@ -297,6 +297,15 @@ body:has(.v2.shell) {
   font-size: 15px;
   color: var(--ink-sub);
 }
+.tm-other {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+}
 .tm-ar {
   font: 44px/1 var(--font-ar);
   color: var(--accent);
@@ -2729,6 +2738,9 @@ html[data-v2-theme='light'] .v2 .pl-empty {
   color: var(--ink-2);
 }
 /* The mini player's tile rises into the player's artwork (and back): one shared element across the transition. */
+.sh-mini-tile.num {
+  font: 700 16px/1 var(--font-ui);
+}
 .sh-mini-tile,
 .pl-art {
   view-transition-name: np-art;
@@ -3605,18 +3617,40 @@ html.is-native :not(input, textarea) {
 .seg-key {
   position: absolute;
   inset-block: 3px;
-  inset-inline-start: calc(3px + (100% - 6px) * var(--at) / var(--of));
+  inset-inline-start: 3px;
   width: calc((100% - 6px) / var(--of));
   border-radius: 21px;
-  background: #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-  transition: inset-inline-start 320ms var(--spring-move);
+  --key: #fff;
+  transform: translateX(calc(var(--at) * var(--way, 1) * 100%));
 }
 html[data-v2-theme='dark'] .seg-key {
-  background: rgba(255, 255, 255, 0.26);
+  --key: rgba(255, 255, 255, 0.26);
+}
+/* Thumb.tsx: the pale key, and the clear glass it is while it moves. */
+.thumb {
+  transition: transform 340ms cubic-bezier(0.3, 1.1, 0.45, 1);
+  will-change: transform;
+}
+[dir='rtl'] .thumb {
+  --way: -1;
+}
+.thumb s {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--key);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.5), 0 1px 6px rgba(0, 0, 0, 0.15);
+}
+.thumb s + s {
+  opacity: 0;
+  background: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0.2));
+  box-shadow:
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.75), inset 0 2px 3px rgba(255, 255, 255, 0.7), inset 0 -2px 4px rgba(255, 255, 255, 0.35),
+    inset 5px 0 6px -5px rgba(70, 150, 255, 0.55), inset -5px 0 6px -5px rgba(255, 140, 60, 0.55),
+    0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 6px 14px rgba(0, 0, 0, 0.14);
 }
 @media (prefers-reduced-motion: reduce) {
-  .seg-key {
+  .thumb {
     transition: none;
   }
 }

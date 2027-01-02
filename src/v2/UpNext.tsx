@@ -7,7 +7,7 @@ import { usePlayTime } from './playTime'
 import { askedFor, moved, shuffled, upNext } from './playOrder'
 import { Sheet } from './Sheet'
 import { useLang } from './words'
-import { PauseIcon, plainAr, placeOf, PlayIcon, yearOf, type Player } from './screens/common'
+import { PauseIcon, placeOf, PlayIcon, yearOf, type Player } from './screens/common'
 
 /** The height of a row, in the styles too. */
 const ROW = 64
@@ -112,11 +112,6 @@ export function UpNext({ player, place, onClose }: { player: Player; place: bool
           <span className="un-id">
             <b>
               {x.nameEn}
-              {!arabic && (
-                <span dir="rtl" lang="ar">
-                  {plainAr(x.name)}
-                </span>
-              )}
             </b>
             {((place && x.voiceEn) || !arabic) && <small>{(place && x.voiceEn) || surahMeta[n - 1].translation}</small>}
           </span>

@@ -32,7 +32,7 @@ import { downloading, restoreDownloads } from './downloads'
 import { useKeepReading } from './offline'
 import { useKeepPrint } from './keepPrint'
 import './accent'
-import { Back, FitAr, SearchIcon, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
+import { Back, FitAr, SearchIcon, isArabic, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { trouble } from './trouble'
 import { mic } from './useRecitation'
 import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from './playTime'
@@ -897,8 +897,8 @@ function ShellInner() {
       {mini && !native && !onPage && (
         <Glass radius={999} className={`sh-mini press${miniSwipe.dir ? ' dragging' : ''}${now && docked ? '' : ' leaving'}`} onAnimationEnd={(e) => e.animationName === 'mini-out' && setMini(null)} {...miniSwipe.handlers}>
           <a className="sh-mini-info" href="#/2/player" aria-label={`Open the player: ${mini.view.nameEn}`}>
-            <span className="sh-mini-tile" dir="rtl" aria-hidden="true">
-              <FitAr text={plainAr(mini.view.name)} />
+            <span className={`sh-mini-tile${isArabic() ? '' : ' num'}`} aria-hidden="true">
+              {isArabic() ? <FitAr text={plainAr(mini.view.name)} /> : mini.view.surah}
             </span>
             <span className="sh-mini-text" key={mini.view.surah}>
               <b>{mini.view.nameEn}</b>

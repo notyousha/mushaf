@@ -12,6 +12,7 @@ import { GlassRange } from '../GlassRange'
 import { ListenPill } from '../ListenPill'
 import { fadeIn, fadeOut } from '../viewFade'
 import { Icon, RdGlass } from './Bars'
+import { Thumb } from '../Thumb'
 import { keepLooks, keptLooks, LOOKS, MOST_KEPT, wears, type Look } from '../looks'
 
 type Sub = 'more' | 'screen' | 'script' | 'gap' | 'ink' | 'gloss' | 'source'
@@ -27,11 +28,18 @@ const GAPS = [
  */
 function Seg<T extends string>({ label, all, value, set, className = '' }: { label: string; all: readonly { id: T; label: string }[]; value: T; set: (id: T) => void; className?: string }) {
   const [over, setOver] = useState<T | null>(null)
+  // The thumb sets off on the tap itself; the card and the page behind hear of it once that is on the screen.
+  const [mine, setMine] = useState<T | null>(null)
+  useEffect(() => setMine(null), [value])
+  const choose = (id: T) => {
+    setMine(id)
+    requestAnimationFrame(() => setTimeout(() => set(id)))
+  }
   const from = useRef<number | null>(null)
-  const shown = over ?? value
+  const shown = over ?? mine ?? value
   const drop = (take: boolean) => {
     from.current = null
-    if (take && over && over !== value) set(over)
+    if (take && over && over !== value) choose(over)
     setOver(null)
   }
   return (
@@ -53,9 +61,9 @@ function Seg<T extends string>({ label, all, value, set, className = '' }: { lab
       onPointerUp={() => drop(true)}
       onPointerCancel={() => drop(false)}
     >
-      <i className="rc-thumb" aria-hidden="true" />
+      <Thumb className="rc-thumb" at={all.findIndex((x) => x.id === shown)} />
       {all.map((x) => (
-        <button key={x.id} role="tab" aria-selected={x.id === value} className={x.id === shown ? 'on' : ''} onClick={() => (x.id !== value && haptic('selection'), set(x.id))}>
+        <button key={x.id} role="tab" aria-selected={x.id === value} className={x.id === shown ? 'on' : ''} onClick={() => (x.id !== value && haptic('selection'), choose(x.id))}>
           {t(x.label)}
         </button>
       ))}
@@ -264,7 +272,7 @@ export function Card({
   )
   const glosses = [
     { id: 'en', label: 'English' },
-    { id: 'ur', label: 'اردو' },
+    { id: 'ur', label: t('Urdu') },
     { id: 'off', label: t('Off') },
   ] as const
   const glossNow = glosses.find((x) => x.id === (reader.gloss ? reader.glossLang : 'off'))!.label
@@ -377,6 +385,7 @@ export function Card({
             )}
           </div>
           <div className="rc-list icons">
+            <Row id="rc-hifz" icon={Icon.mind} label={t('Memorisation mode')} on={hifz} set={setHifz} />
             <Go icon={Icon.sliders} label={t('More settings')} onClick={() => setSub('more')} />
           </div>
           {onStartOver && (
@@ -407,7 +416,6 @@ export function Card({
               on={colours}
               set={setColours}
             />
-            <Row id="rc-hifz" icon={Icon.mind} label={t('Memorisation mode')} on={hifz} set={setHifz} />
           </div>
         </div>
       )}

@@ -152,11 +152,11 @@ async function silent() {
   await wait(500)
   await page.click('.kh-now')
   await page.waitForSelector('.kh-tongues')
-  await page.click('.kh-tongues button[lang=ar]')
+  await page.click('.kh-tongues button[data-tongue=ar]')
   await wait(3500)
   const playing = () => page.evaluate(() => { const v = document.querySelector('.kh video'); return { at: v.currentTime, on: !v.paused, src: v.currentSrc.split('/').pop() } })
   const ar = await playing()
-  await page.click('.kh-tongues button[lang=ur]')
+  await page.click('.kh-tongues button[data-tongue=ur]')
   await wait(7000)
   const ur1 = await playing()
   say(ar.on && !/-ur/.test(ar.src) && ur1.on && /-ur\.mp3$/.test(ur1.src), `Arabic, then the Urdu interpreter: ${JSON.stringify([ar, ur1])}`)
@@ -169,7 +169,7 @@ const ur = { 'v2-reader': JSON.stringify({ v: 2, glossLang: 'ur', cursor: 'glow'
 // In parts (PART=film and so on), each on a machine of its own: five recordings at once were too much for one.
 const parts = {
   list,
-  film: () => hear('film', '136468', 40, undefined, {}, ['.kh-modes button >> nth=1', '.kh-modes button >> nth=2']),
+  film: () => hear('film', '136468', 40, undefined, {}, ['.kh-modes button >> nth=1', '.kh-modes button >> nth=2', '.kh-modes button >> nth=3']),
   dua: () => hear('dua', '132374', 20, undefined, {}, ['.kh-modes button >> nth=1']),
   eid: () => hear('eid', '24436', 500, { width: 375, height: 667 }, ur, ['.kh-modes button >> nth=1']),
   silent,

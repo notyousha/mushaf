@@ -5,7 +5,7 @@ import type { Reciter } from '../../catalog/types'
 import { useHistory } from '../history'
 import { isPrayer } from '../salah'
 import { SurahMark } from '../SurahMark'
-import { fmt, glossOf, meta, Name, placeOf, plainAr, PlayIcon, type Player } from './common'
+import { fmt, glossOf, meta, Name, placeOf, PlayIcon, type Player } from './common'
 
 const studio = (r?: Reciter): r is Reciter => !!r && !placeOf(r.id) && !isPrayer(r.id)
 const has = (r: Reciter, surah: number) => r.surahs.some((x) => x.surah === surah && x.url)
@@ -114,9 +114,6 @@ export function AllSurahs({ voice, start, part, player, onVoice }: Flowers & { p
                   <span className="sh-sub">
                     {glossOf(m)} · {m.ayahs} ayahs
                   </span>
-                </span>
-                <span className="sh-item-ar" dir="rtl">
-                  {plainAr(m.name)}
                 </span>
                 {on && <span className="sh-eq" aria-label={player.playing ? 'Playing' : 'Paused'} data-on={player.playing} />}
               </button>

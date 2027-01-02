@@ -26,6 +26,12 @@ export const KINDS = ['Friday', 'Eid', 'Prayer for rain', 'Eclipse', 'Qunut', 'K
 /** The duas of Witr and of the khatm stand apart from the khutbahs, in a list of their own. */
 export const isDua = (k: Khutbah) => k.kind >= 4
 export const MOSQUES = ['Makkah', 'Madinah']
+/** The khutbah's name in the language of the menus. Most have an Arabic title only: in English those go by their first topic, or their kind. The duas share two titles between them, so they go by who led. */
+export function titleOf(k: Khutbah, all: Pick<Khutbahs, 'sheikhs' | 'topics'>, arabic: boolean): string {
+  if (isDua(k) && k.who.length) return all.sheikhs[k.who[0]][arabic ? 'n' : 'e']
+  if (arabic) return k.title
+  return k.en || all.topics[k.about[0]]?.e || (k.kind === 2 || isDua(k) ? KINDS[k.kind] : `${KINDS[k.kind]} khutbah`)
+}
 
 const kept = new Map<string, Promise<unknown>>()
 function load<T>(name: string, from = `${import.meta.env.BASE_URL}khutbah/`): Promise<T> {

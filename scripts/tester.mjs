@@ -103,6 +103,18 @@ const PARTS = {
         )
         say(r.landed && r.landed < 600, 'switch to', name, JSON.stringify(r))
         await shot(`card-${name}`)
+        // Half way, held still: the clear glass it is while it moves.
+        await page.evaluate((i) => {
+          const seg = document.querySelector('.rc-seg')
+          seg.querySelectorAll('button')[(i + 1) % 3].click()
+          return new Promise((done) => requestAnimationFrame(() => {
+            for (const a of seg.querySelector('.thumb').getAnimations({ subtree: true })) a.pause(), (a.currentTime = 130)
+            done()
+          }))
+        }, i)
+        await shot(`glide-${name}`)
+        await page.evaluate(() => document.querySelector('.thumb').getAnimations({ subtree: true }).forEach((a) => a.finish()))
+        await page.waitForTimeout(900)
       }
       await close()
     }

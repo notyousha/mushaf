@@ -3,7 +3,7 @@ import { replaceHash } from '../nav'
 import { useId, useState } from 'react'
 import { buildView, surahMeta } from '../../catalog/load'
 import type { Reciter } from '../../catalog/types'
-import { Back, glossOf, PauseIcon, PlayIcon, PLACE_NAME, placeOf, plainAr, yearOf, type Now } from './common'
+import { Back, glossOf, PauseIcon, PlayIcon, PLACE_NAME, placeOf, isArabic, yearOf, type Now } from './common'
 import { Avatar, photoVt } from './Find'
 import { aboutOf, type About } from '../bios'
 import { useSaved } from '../downloads'
@@ -26,8 +26,7 @@ function AboutReciter({ about, name }: { about: About; name: string }) {
   return (
     <section className="rc-bio" aria-label={`About ${name}`}>
       <p className="rc-bio-title">
-        {about.title && `${about.title} · `}
-        <span dir="rtl">{about.nameAr}</span>
+        {isArabic() ? <span dir="rtl">{about.nameAr}</span> : about.title}
       </p>
       <p className="rc-bio-lead" lang="en" dir="ltr">{about.lead}</p>
       {more && (
@@ -183,9 +182,6 @@ export function ReciterPage({ reciter, siblings = [], now, playing, onPlay }: { 
                   <b>{v.nameEn}</b>
                   <span className="sh-sub">{v.released ? (v.voiceEn ?? glossOf(surahMeta[v.surah - 1])) : 'Not recorded yet'}</span>
                 </span>
-                <span className="sh-item-ar" dir="rtl">
-                  {plainAr(v.name)}
-                </span>
                 {on && <span className="sh-eq" aria-label={playing ? 'Playing' : 'Paused'} data-on={playing} />}
               </button>
               {v.released && <SaveOne reciter={reciter} surah={v.surah} name={v.nameEn} saved={!!saved?.has(v.surah)} />}
@@ -228,9 +224,6 @@ export function SurahPage({ n, reciters, now, onPlay }: { n: number; reciters: R
             Surah {n} · {glossOf(meta)} · {meta.ayahs} ayahs
           </p>
         </div>
-        <span className="sh-surah-ar" dir="rtl">
-          {plainAr(meta.name)}
-        </span>
       </div>
       {mosque.length > 0 && (
         <>

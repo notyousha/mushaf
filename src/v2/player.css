@@ -54,6 +54,10 @@
   pointer-events: none;
   transition: transform 0.42s var(--spring-sheet), opacity 0.2s;
 }
+.pl-art-ar.num {
+  font: 600 44px/1.2 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
 /* The controls: speed and the rest in small glass, the surah before, play and the surah after bare between them. */
 :is(.pl, .kh) .pl-controls {
   justify-content: space-between;

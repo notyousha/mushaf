@@ -9,7 +9,7 @@ import { lightPage, runLight } from '../ayahLight'
 import { bookmarks, pointAt, toggleBookmark, useBookmarks } from '../bookmarks'
 import juzNames from '../../../data/juz-names.json'
 import { Above } from '../AboveScene'
-import { dateOf, faceOf, isDua, loadKhutbahs, loadNewest, withNewest, type Khutbahs } from '../khutbah'
+import { dateOf, faceOf, isDua, loadKhutbahs, loadNewest, titleOf, withNewest, type Khutbahs } from '../khutbah'
 import { byNewest, CITY_NAME, CITY_PLACE, imamPhoto, shortName, useHaramain, type City, type Rec } from '../haramain'
 import { useHiddenPanels } from '../homePanels'
 import { lastAtOrBefore, seekFor } from '../follow'
@@ -30,11 +30,10 @@ import { useCity, usePlayRec } from './Haramain'
 import { KeptSurahs, RamadanNights } from './HomePanels'
 import { LAST_PRACTICE_KEY } from './PageScreen'
 import { LAST_AYAH_KEY, LAST_READ_KEY, PLACED } from '../stopped'
-import { meta, PauseIcon, plainAr, PlayIcon, type Player } from './common'
+import { meta, PauseIcon, PlayIcon, type Player } from './common'
 import '../home.css'
 
 const CITIES: City[] = ['mk', 'md']
-const CITY_AR: Record<City, string> = { mk: 'مكة', md: 'المدينة' }
 const COLOURS = ['#2f4f78', '#4b4d52', '#5b1225', '#6a4818', '#74402f', '#1f5c68']
 /** Al-Mulk, Al-Kahf, Ya-Sin, Al-Waqi'ah, As-Sajdah, Ar-Rahman: read by day or by week. */
 const OFTEN = [67, 18, 36, 56, 32, 55]
@@ -50,9 +49,6 @@ export const surahs = (of = OFTEN): Slide[] => of.map((n, i) => {
     href: `#/2/mushaf/${surahPage(n)}`,
     body: (
       <>
-        <span className="sb-ar" lang="ar" dir="rtl">
-          {plainAr(m.name)}
-        </span>
         <b>{m.nameEn}</b>
         <small>
           {m.ayahs} ayahs
@@ -532,9 +528,7 @@ function Sermons() {
               <small>{CITY_NAME[c]}</small>
               {k && (
                 <>
-                  <b dir="rtl" lang="ar">
-                    {k.title}
-                  </b>
+                  <b>{titleOf(k, all!, lang === 'ar')}</b>
                   <small>{[who && t(who.e), dateOf(k.date, lang === 'ar')].filter(Boolean).join(' · ')}</small>
                 </>
               )}
@@ -682,9 +676,6 @@ export function Home({
         <div className="nh-places">
           {CITIES.map((c) => (
             <a key={c} className="sq" data-city={c} href={`#/2/library/${CITY_PLACE[c]}`} aria-label={t(`Taraweeh from ${CITY_NAME[c]}`)}>
-              <span lang="ar" dir="rtl">
-                {CITY_AR[c]}
-              </span>
               <b>{CITY_NAME[c]}</b>
             </a>
           ))}

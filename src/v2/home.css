@@ -358,10 +358,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   text-align: center;
   will-change: transform;
 }
-.sb-ar {
-  font: 600 50px/1.4 Cairo, var(--font-ar, sans-serif);
-  text-shadow: 0 0 6px #ffffffb3, 0 0 22px #ffffff8c, 0 0 56px #ffffff66;
-}
 /* The Quran's own words, so in its own letters. */
 .sb-juz {
   font: 400 44px/2.7 var(--font-quran);
@@ -373,6 +369,10 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.025em;
+}
+.sb-it b:first-child {
+  font-size: 36px;
+  text-shadow: 0 0 6px #ffffffb3, 0 0 22px #ffffff8c, 0 0 56px #ffffff66;
 }
 .sb-it small {
   margin-top: 3px;
@@ -553,22 +553,15 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 .nh-live:has(> button:active) {
   scale: 0.97;
 }
-.nh-places span {
-  font: 600 46px/1.35 Cairo, var(--font-ar, sans-serif);
-  text-shadow: 0 0 6px #ffffffb3, 0 0 22px #ffffff8c, 0 0 56px #ffffff66;
-}
-.nh-places [data-city='mk'] span {
-  color: #ffe3a6;
-  text-shadow: 0 0 6px #ffd98acc, 0 0 22px #e9b44c99, 0 0 56px #e9b44c66;
-}
 .nh-places b {
-  font-size: 19px;
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.025em;
+  text-shadow: 0 0 6px #ffffffb3, 0 0 22px #ffffff8c, 0 0 56px #ffffff66;
 }
-/* In the Arabic menus it would say the name twice. */
-:root[data-v2-lang='ar'] .nh-places b {
-  display: none;
+.nh-places [data-city='mk'] b {
+  color: #ffe3a6;
+  text-shadow: 0 0 6px #ffd98acc, 0 0 22px #e9b44c99, 0 0 56px #e9b44c66;
 }
 
 /* Daily prayers */

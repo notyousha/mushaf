@@ -25,7 +25,7 @@ import { qfPageOf } from '../qf'
 import { PlayerArt } from '../PlayerArt'
 import { lengthsOf } from '../rose'
 import { isPrayer, prayerName } from '../salah'
-import { Chevron, FitAr, ceYear, fmt, go, meta, PauseIcon, PlayIcon, placeOf, plainAr, yearOf, type Now, type Player, type Sleep } from './common'
+import { Chevron, FitAr, ceYear, fmt, go, isArabic, meta, PauseIcon, PlayIcon, placeOf, plainAr, yearOf, type Now, type Player, type Sleep } from './common'
 import { usePhotos } from './Find'
 import { Sheet } from '../Sheet'
 import { UpNext } from '../UpNext'
@@ -272,8 +272,8 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           </span>
         )}
         {!hp && (
-          <span className="pl-art-ar" dir="rtl">
-            <FitAr text={plainAr(now.view.name)} />
+          <span className={`pl-art-ar${isArabic() ? '' : ' num'}`} aria-hidden={!isArabic()}>
+            {isArabic() ? <FitAr text={plainAr(now.view.name)} /> : now.view.surah}
           </span>
         )}
       </PlayerArt>

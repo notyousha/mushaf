@@ -54,9 +54,6 @@ export function GoTo({ page, route, ink, bg, dim, onClose, onGo }: { page: numbe
             <b>
               {s}. <span>{m.nameEn}</span>
             </b>
-            <span className="gt-ar" dir="rtl" lang="ar">
-              {plainAr(m.name)}
-            </span>
           </span>
           <small>
             {!isArabic() && `${m.translation} · `}<span>{m.revelation}</span> · {m.ayahs} <span>ayahs</span>

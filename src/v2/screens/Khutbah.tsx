@@ -4,7 +4,7 @@ import { loan, setPlaybackState, setPosition } from '../../player/mediaSession'
 import { lsKey } from '../../storage/ns'
 import { useAwake } from '../awake'
 import { bringTo, Cursor, movedAt, useWordBox } from '../Cursor'
-import { dateOf, faceOf, isDua, monthOf, yearOf, interpreted, KINDS, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, site, tonguesOf, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Tongue, type Word } from '../khutbah'
+import { dateOf, faceOf, isDua, monthOf, yearOf, interpreted, titleOf, KINDS, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, site, tonguesOf, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Tongue, type Word } from '../khutbah'
 import { Glass } from '../glass'
 import { Lens, LensOn, ScrubLens } from '../Lens'
 import { goBack, replaceHash } from '../nav'
@@ -262,10 +262,9 @@ const Line = ({ k, all, arabic, brief, where }: { k: Khutbah; all: Khutbahs; ara
     {[...(isDua(k) && !brief ? [t(KINDS[k.kind])] : k.who.map((i) => t(all.sheikhs[i].e))), ...(where || brief ? [t(MOSQUES[k.place])] : []), dateOf(k.date, arabic), ...(brief || k.secs < 60 ? [] : [t('{n} min', { n: Math.round(k.secs / 60) })])].filter(Boolean).join(' · ')}
   </small>
 )
-/** The duas share two titles between them: what tells them apart is who and when. */
-const Title = ({ k, all }: { k: Khutbah; all: Khutbahs }) => (
-  <b dir="rtl" lang="ar">
-    {isDua(k) && k.who.length ? all.sheikhs[k.who[0]].n : k.title}
+const Title = ({ k, all, arabic }: { k: Khutbah; all: Khutbahs; arabic: boolean }) => (
+  <b dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'en'}>
+    {titleOf(k, all, arabic)}
   </b>
 )
 const Row = memo(function Row({ k, all, arabic, where }: { k: Khutbah; all: Khutbahs; arabic: boolean; where?: boolean }) {
@@ -273,8 +272,7 @@ const Row = memo(function Row({ k, all, arabic, where }: { k: Khutbah; all: Khut
     <a className="kh-hit" href={`#/2/khutbah/${k.id}`} style={ring(k)}>
       <Face k={k} all={all} />
       <span>
-        <Title k={k} all={all} />
-        {k.en && !arabic && <strong>{k.en}</strong>}
+        <Title k={k} all={all} arabic={arabic} />
         <Line k={k} all={all} arabic={arabic} where={where} />
       </span>
     </a>
@@ -321,8 +319,7 @@ function List({ was, list, all, arabic, children }: { was: { top: number; shown:
           <span className={`from-above ${k.place ? 'madinah' : 'makkah'}`} aria-hidden="true" />
           <Face k={k} all={all} big />
           <span>
-            <Title k={k} all={all} />
-            {k.en && !arabic && <strong>{k.en}</strong>}
+            <Title k={k} all={all} arabic={arabic} />
             <Line k={k} all={all} arabic={arabic} />
             <em>
               {k.video && <span>Video</span>} {k.en && <span>Word by word</span>} {tonguesOf(all, k).includes('ur') && <span>In Urdu</span>}
@@ -345,13 +342,14 @@ function List({ was, list, all, arabic, children }: { was: { top: number; shown:
   )
 }
 
-type Mode = 'words' | 'sentences' | 'arabic'
+type Mode = 'words' | 'sentences' | 'arabic' | 'meaning'
 const MODE = lsKey('khutbah-mode')
 const RATE = lsKey('khutbah-rate')
 const MODES: [Mode, string][] = [
   ['words', 'Word by word'],
   ['sentences', 'Sentences'],
-  ['arabic', 'Arabic only'],
+  ['arabic', 'Arabic'],
+  ['meaning', 'English'],
 ]
 const modeNow = (): Mode => {
   const m = localStorage.getItem(MODE)
@@ -403,7 +401,9 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
   // The interpreter is not in step with the film or the words: with him there is only the imam's portrait.
   const film = !!k.video && !tongue
   const worded = !!k.en && !tongue
-  const [mode, setMode] = useState(modeNow)
+  const [kept, setMode] = useState(modeNow)
+  // The menus in Arabic: the Arabic alone.
+  const mode: Mode = lang === 'ar' ? 'arabic' : kept
   const [text, setText] = useState<Text | null>(null)
   const [lost, setLost] = useState(false)
   const [quran, setQuran] = useState<Map<string, [string, string]> | null>(null)
@@ -511,7 +511,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
     const session = (navigator as { mediaSession?: MediaSession }).mediaSession
     const had = session?.metadata ?? null
     if (session && typeof MediaMetadata !== 'undefined')
-      session.metadata = new MediaMetadata({ title: k.title, artist: names, album: t(MOSQUES[k.place]), artwork: k.who.length ? [{ src: new URL(faceOf(all.sheikhs[k.who[0]], true), location.href).href }] : [] })
+      session.metadata = new MediaMetadata({ title: titleOf(k, all, lang === 'ar'), artist: names, album: t(MOSQUES[k.place]), artwork: k.who.length ? [{ src: new URL(faceOf(all.sheikhs[k.who[0]], true), location.href).href }] : [] })
     return () => {
       loan.current = null
       if (session) session.metadata = had
@@ -521,7 +521,8 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
   // The words stay under the eye as he speaks.
   useEffect(() => {
     const box = page.current
-    const el = root.current?.querySelector(`[data-i="${word}"]`)
+    // Without the words the sentence itself is followed.
+    const el = root.current?.querySelector(mode === 'meaning' ? 'section.now' : `[data-i="${word}"]`)
     if (!box || !el || !on) return
     const r = el.getBoundingClientRect()
     const b = box.getBoundingClientRect()
@@ -559,7 +560,11 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
   }
   const by = (
     <div className="kh-by">
-      <h1>{k.en ? <span>{k.en}</span> : <span dir="rtl" lang="ar">{k.title}</span>}</h1>
+      <h1>
+        <span dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
+          {titleOf(k, all, lang === 'ar')}
+        </span>
+      </h1>
       <Line k={k} all={all} arabic={lang === 'ar'} brief />
     </div>
   )
@@ -588,7 +593,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
               </button>
             ))}
           </div>
-          {worded && (
+          {worded && lang !== 'ar' && (
             <>
               <h2 className="h-h2">Translation</h2>
               <div className="pb-row even" style={{ '--n': 2 } as CSSProperties} role="group" aria-label={t('Translation')}>
@@ -596,7 +601,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
                   {'English'}
                 </button>
                 <button lang="ur" className="press" aria-pressed={to === 'ur'} onClick={() => setReader({ glossLang: 'ur' })}>
-                  {'اردو'}
+                  Urdu
                 </button>
               </div>
               <h2 className="h-h2">How the words light</h2>
@@ -642,7 +647,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
           </>
         )}
       </div>
-      {worded && (
+      {worded && lang !== 'ar' && (
         <nav className="hr-toggle kh-modes" data-glass-host="" aria-label={t('How to read it')}>
           <Lens value={mode} />
           {MODES.map(([m, name]) => (
@@ -656,7 +661,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
               }}
             >
               {mode === m && <LensOn />}
-              {name}
+              {m === 'meaning' && to === 'ur' ? 'Urdu' : name}
             </button>
           ))}
         </nav>
@@ -685,9 +690,9 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
         <nav className="hr-toggle kh-tongues" data-glass-host="" aria-label={t('Listen in')}>
           <Lens value={tongue} />
           {(['', ...tongues] as const).map((l) => (
-            <button key={l} lang={l || 'ar'} aria-pressed={tongue === l} className={tongue === l ? 'on' : ''} onClick={() => speak(l)}>
+            <button key={l} data-tongue={l || 'ar'} aria-pressed={tongue === l} className={tongue === l ? 'on' : ''} onClick={() => speak(l)}>
               {tongue === l && <LensOn />}
-              {{ '': 'العربية', ur: 'اردو', en: 'English' }[l]}
+              {t({ '': 'In Arabic', ur: 'In Urdu', en: 'In English' }[l])}
             </button>
           ))}
         </nav>
@@ -755,7 +760,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
             </button>
           )}
           {typeof navigator !== 'undefined' && 'share' in navigator && (
-            <button className="press" aria-label={t('Share')} onClick={() => void navigator.share({ title: k.en || k.title, url: location.href }).catch(() => {})}>
+            <button className="press" aria-label={t('Share')} onClick={() => void navigator.share({ title: titleOf(k, all, lang === 'ar'), url: location.href }).catch(() => {})}>
               <Ic d="M12 14.500V3.500M8 7l4-3.500L16 7M7 10.500H5.500v10h13v-10H17" />
             </button>
           )}
@@ -782,7 +787,7 @@ const Paragraph = memo(function Paragraph({ p, first, at, mode, to, quran, hear 
     )
   }
   const state = at === Infinity ? 'past' : at >= 0 ? 'now' : ''
-  if (mode !== 'sentences') return <div className={`kh-p ${state}`}>{p.w.map(say)}</div>
+  if (mode === 'words' || mode === 'arabic') return <div className={`kh-p ${state}`}>{p.w.map(say)}</div>
   return (
     <>
       {p.s.map((s, n) => {
@@ -790,8 +795,8 @@ const Paragraph = memo(function Paragraph({ p, first, at, mode, to, quran, hear 
         const mine = at >= first + s[0] && at < first + end
         return (
           <section key={n} className={at >= first + end ? 'past' : mine ? 'now' : ''}>
-            <div className="kh-p">{p.w.slice(s[0], end).map((w, j) => say(w, s[0] + j))}</div>
-            <p className="kh-s" lang={to} dir={to === 'ur' ? 'rtl' : 'ltr'}>
+            {mode === 'sentences' && <div className="kh-p">{p.w.slice(s[0], end).map((w, j) => say(w, s[0] + j))}</div>}
+            <p className="kh-s" lang={to} dir={to === 'ur' ? 'rtl' : 'ltr'} onClick={() => hear(first + s[0])}>
               {s[to === 'ur' ? 2 : 1]}
             </p>
           </section>
