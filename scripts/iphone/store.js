@@ -23,7 +23,7 @@
   const SCREENS = {
     home: async () => { await go('', 4000); document.querySelectorAll('.ab-sw button')[0].click(); await wait(12000) },
     madinah: async () => { await go('', 4000); document.querySelectorAll('.ab-sw button')[1].click(); await wait(12000) },
-    day: async () => { await SCREENS.home(); const h = document.querySelector('.nh-day h2'); for (let e = h.parentElement; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) || e === document.scrollingElement) { e.scrollTop += h.getBoundingClientRect().top - innerHeight * 0.085; break }; await wait(5000) },
+    day: async () => { await SCREENS.home(); const h = document.querySelector('.nh-day h2'); for (let e = h.parentElement; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) || e === document.scrollingElement) { e.scrollTop += h.getBoundingClientRect().top - innerHeight * (innerWidth > 700 ? 0.085 : 0.064); break }; await wait(5000) },
     khutbah: () => speech('23166', 107, 'words'),
     'khutbah-said': () => speech('23166', 107, 'sentences'),
     'khutbah-arabic': () => speech('23166', 107, 'arabic'),
