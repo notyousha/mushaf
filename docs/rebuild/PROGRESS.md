@@ -1,6 +1,6 @@
 # Progress
 
-## 1 Jan 2027, late: Home "The day", the settings sheet in Apple's glass, a khutbah that shows its translation (branch `evening`; rollback point 1876ea66)
+## 1 Jan 2027, late: Home "The day", the settings sheet in Apple's glass, a khutbah that shows its translation (**released 2 January 2027**: `master` = `rebuild` = 13cc7a3b, TestFlight run 53253568831; rollback point 1876ea66; the next release needs a new yes)
 
 - **Home:** the Surah/Juz bar and the two place cards gave way to the surah of the day (Friday Al-Kahf, evenings Al-Mulk, otherwise Ya-Seen) as a large flower with its Arabic name in its heart, four small ones, and the Taraweeh of both mosques with their years (`screens/Day.tsx`). The owner chose it ("Number 2 is amazing"). Juz stays in the index and the page picker.
 - **Settings sheets on the iPhone:** `Choices.tsx` hands the rows to the shell, which draws them in Apple's sheet with glass buttons (`ChoiceSheet`, RootView.swift); the page keeps the real controls and does the presses. Elsewhere the web sheet, frosted.
