@@ -38,7 +38,7 @@
       const i = $('.wh-file input'); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true }))
       await until(() => $('.wh-one'), 120); await wait(2500)
     },
-    translation: () => go('/mushaf/562', 8000),
+    translation: async () => { await go('/mushaf/562', 8000); document.querySelectorAll('*').forEach((e) => { if (e.scrollTop > 0 && e.scrollHeight > e.clientHeight) e.scrollTop = 0 }); await wait(1500) },
     words: () => go('/mushaf/562', 8000),
     page: () => go('/mushaf/106', 8000),
     'page-dark': () => go('/mushaf/293', 8000),

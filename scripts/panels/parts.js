@@ -53,7 +53,8 @@ export function ribbon(path, { soft = 0, wide: full = 128, rolls = 9, n: all = 2
   return group
 }
 // Points of light about it, as on the app's own Home.
-export function dust(path, px, n = 5200) {
+/** `clear(x, y)` is where the words stand: a speck there reads as a full stop. */
+export function dust(path, px, n = 5200, clear = () => false) {
   let s = 7
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647)
   const pos = [], col = [], size = []
@@ -62,6 +63,7 @@ export function dust(path, px, n = 5200) {
     pos.push(c.x + r * Math.cos(a), c.y + r * Math.sin(a) * 0.8, c.z - 120 + 300 * (rnd() - 0.5))
     const b = 0.35 + 0.65 * rnd()
     col.push(1 * b, 0.86 * b, 0.56 * b); size.push(rnd() < 0.05 ? 13 : 3 + 4 * rnd())
+    if (clear(pos.at(-3), pos.at(-2))) { pos.length -= 3; col.length -= 3; size.length-- }
   }
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('size', new THREE.Float32BufferAttribute(size, 1))

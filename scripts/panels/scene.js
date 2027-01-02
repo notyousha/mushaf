@@ -65,7 +65,7 @@ const path = new THREE.CatmullRomCurve3([
   // A long, easy wave from here on.
   ...Array.from({ length: Math.ceil((N - 5.4) / 0.3) }, (_, i) => [5.75 + i * 0.3, 0.425 + 0.047 * Math.sin((i * Math.PI) / 2), -760]),
 ].map(([u, v, z]) => at(u, v, z)), false, 'centripetal')
-scene.add(ribbon(path), dust(path, R.getPixelRatio()))
+scene.add(ribbon(path), dust(path, R.getPixelRatio(), 5200, (x, y) => y > H * 0.68))
 
 // ---- phones
 async function phone(name, u, v, z, w, [rx, ry, rz], dark) {
