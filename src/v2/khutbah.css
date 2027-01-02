@@ -165,7 +165,7 @@
 .kh-modes, .kh-tongues { flex: none; margin: 2px 20px 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); }
 .kh .hr-toggle > button { min-height: 40px; padding: 0 6px; font-size: 15px; font-weight: 600; line-height: 40px; color: var(--km); white-space: nowrap; }
 .kh .hr-toggle > .on { color: var(--kb); }
-.kh .hr-ar { color: var(--lit); }
+.kh .hr-ar { color: var(--accent); }
 .kh .kh-tongues > button { font-family: var(--say); }
 .kh-play { --film: clamp(150px, 27vh, 250px); }
 /* His film, and behind the words nothing but the page. Drawn a little closer: it carries a strip of writing across its foot, and

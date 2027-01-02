@@ -35,6 +35,7 @@ jobs:
   heard:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy: { fail-fast: false, matrix: { part: [list, film, dua, eid, silent] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,7 +46,7 @@ jobs:
           BASE_PATH=/mushaf/ npx vite build
           npx vite preview --base /mushaf/ --port 5177 > vite.log 2>&1 &
           for i in $(seq 40); do curl -sf http://localhost:5177/mushaf/ > /dev/null && break; sleep 1; done
-          node scripts/khutbah/see.mjs
+          PART=${{ matrix.part }} node scripts/khutbah/see.mjs
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: evening-heard, path: khutbah-seen/*.png, retention-days: 14 }
+        with: { name: 'evening-heard-${{ matrix.part }}', path: khutbah-seen/*.png, retention-days: 14 }

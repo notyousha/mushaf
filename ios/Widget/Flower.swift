@@ -73,7 +73,7 @@ struct FlowerView: View {
             g.translateBy(x: size.width / 2, y: size.height / 2)
             g.scaleBy(x: s, y: s)
             // A small one needs a thicker line to be seen.
-            let line = max(1.1, 0.7 / s)
+            let line = max(1.1, 0.5 / s)
             for (i, q) in flower.petals.enumerated().reversed() {
                 let p = flower.path(q)
                 g.blendMode = .destinationOut

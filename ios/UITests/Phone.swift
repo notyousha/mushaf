@@ -112,7 +112,10 @@ final class Phone: XCTestCase {
         say("shortcuts: " + shortcuts.descendants(matching: .any).allElementsBoundByIndex.map(\.label).filter { !$0.isEmpty }.prefix(40).joined(separator: " | "))
         let ours = shortcuts.descendants(matching: .any).matching(named).allElementsBoundByIndex.last { $0.elementType != .searchField && $0.isHittable }
         guard let ours else { return XCTFail("Shortcuts has ours") }
-        ours.tap()
+        // Its picture, above its name: the name alone did not answer a tap.
+        say("tile: \(ours.elementType.rawValue) \(ours.frame)")
+        let small = ours.frame.height < 60
+        ours.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: small ? 0 : 0.3)).withOffset(CGVector(dx: 0, dy: small ? -40 : 0)).tap()
         XCTAssert(app.wait(for: .runningForeground, timeout: 25), "it opens the app")
         sleep(12)
         keep("shortcut-4-opened")

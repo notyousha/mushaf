@@ -166,12 +166,15 @@ async function silent() {
   await page.context().close()
 }
 const ur = { 'v2-reader': JSON.stringify({ v: 2, glossLang: 'ur', cursor: 'glow' }) }
-await Promise.all([
-  list(),
-  hear('film', '136468', 40, undefined, {}, ['.kh-modes button >> nth=1', '.kh-modes button >> nth=2']),
-  hear('dua', '132374', 20, undefined, {}, ['.kh-modes button >> nth=1']),
-  hear('eid', '24436', 500, { width: 375, height: 667 }, ur, ['.kh-modes button >> nth=1']),
-  silent(),
-].map((p) => p.catch((e) => say(false, String(e).slice(0, 400)))))
+// In parts (PART=film and so on), each on a machine of its own: five recordings at once were too much for one.
+const parts = {
+  list,
+  film: () => hear('film', '136468', 40, undefined, {}, ['.kh-modes button >> nth=1', '.kh-modes button >> nth=2']),
+  dua: () => hear('dua', '132374', 20, undefined, {}, ['.kh-modes button >> nth=1']),
+  eid: () => hear('eid', '24436', 500, { width: 375, height: 667 }, ur, ['.kh-modes button >> nth=1']),
+  silent,
+}
+const only = process.env.PART
+await Promise.all(Object.keys(parts).filter((k) => !only || k === only).map((k) => parts[k]().catch((e) => say(false, String(e).slice(0, 400)))))
 await browser.close()
 process.exit(bad ? 1 : 0)

@@ -137,7 +137,7 @@ struct MosqueFace: View {
                 .minimumScaleFactor(0.8)
             }
         default:
-            words(24).background(alignment: .topTrailing) { painting.frame(width: 118, height: 118).offset(x: 18, y: -20) }
+            words(24).background(alignment: .topTrailing) { painting.frame(width: 100, height: 100).offset(x: 16, y: -22) }
         }
     }
 

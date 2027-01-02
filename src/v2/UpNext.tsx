@@ -96,7 +96,8 @@ export function UpNext({ player, place, onClose }: { player: Player; place: bool
     const queued = asked.indexOf(n) >= 0
     const on = n === cur
     return (
-      <li key={n} className={`pl-q un-row${on ? ' on' : ''}${drag?.from === i && i >= 0 ? ' held' : ''}`} style={i >= 0 && drag ? { transform: `translateY(${shift(i)}px)` } : undefined}>
+      // After a shuffle a surah can come twice: once where it was put, and again as the Mushaf's order goes on from the last.
+      <li key={i >= 0 && next.indexOf(n) !== i ? `${n}-${i}` : n} className={`pl-q un-row${on ? ' on' : ''}${drag?.from === i && i >= 0 ? ' held' : ''}`} style={i >= 0 && drag ? { transform: `translateY(${shift(i)}px)` } : undefined}>
         <button
           className="un-go press"
           aria-current={on || undefined}
