@@ -114,7 +114,7 @@ def normalise(text, vocab):
     return ''.join(out)
 
 
-def viterbi(lp, tokens, blank):
+def viterbi(lp, tokens, blank, gaps=None):
     """
     The path torchaudio's forced_align returns for (T, V) log-probs `lp`, in
     about 2 x sqrt(T) x S memory instead of T x S, S = 2 x len(tokens) + 1.
@@ -123,6 +123,8 @@ def viterbi(lp, tokens, blank):
     backtrack re-runs each stretch from its checkpoint to recover that
     stretch's back-pointers. Same topology, float32 arithmetic and tie order
     as forced_align, so the same path (test_viterbi.py proves it).
+
+    `gaps`: {index of a token: the label of the blank before it}, where that is not to be `blank` (second.py).
     """
     lp = np.asarray(lp, dtype=np.float32)
     T = lp.shape[0]
@@ -130,6 +132,8 @@ def viterbi(lp, tokens, blank):
     S = 2 * len(tgt) + 1
     labels = np.full(S, blank, dtype=np.int64)
     labels[1::2] = tgt
+    for k, label in (gaps or {}).items():
+        labels[2 * k] = label
     # A token may skip the blank before it unless it repeats the token before.
     skip = np.zeros(S, dtype=bool)
     skip[3::2] = tgt[1:] != tgt[:-1]

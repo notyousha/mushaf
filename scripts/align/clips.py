@@ -2,6 +2,7 @@
 Are the words said where the timings say they are? A second listener, which is not the aligner, hears each surah in clips.
 
     python scripts/align/clips.py <id> <shard>/<of> [surahs] [late seconds]     writes clips/<id>-<surah>.json
+    python scripts/align/clips.py all <shard>/<of> <surahs, as id:surah, or byAyah> <late> <folder of timings>     the same of many recordings, by other times than those in data
     python -I scripts/align/clips.py accept <folder of the outputs>             takes what passed out of `byAyah`
 
 Every surah is cut at its own word times into clips of about five seconds, end to end, and each clip is written down by
@@ -113,23 +114,29 @@ def main():
 
     rid, (k, of) = sys.argv[1], map(int, sys.argv[2].split('/'))
     late = float(sys.argv[4]) if len(sys.argv) > 4 else 0
-    t = json.load(open(f'data/timings-{rid}.json', encoding='utf8'))
-    todo = [int(s) for s in sys.argv[3].split(',')] if len(sys.argv) > 3 and sys.argv[3] != 'byAyah' else t.get('byAyah', [])
-    todo = [s for s in todo if str(s) in t['surahs']]
-    size = {s: t['surahs'][str(s)][-1][1][-1] for s in todo}
+    folder = sys.argv[5] if len(sys.argv) > 5 else 'data'
+    T = {os.path.basename(f)[8:-5]: json.load(open(f, encoding='utf8')) for f in glob.glob(f'{folder}/timings-{"*" if rid == "all" else rid}.json')}
+    asked = sys.argv[3] if len(sys.argv) > 3 else 'byAyah'
+    if asked == 'byAyah':
+        todo = [(r, s) for r in sorted(T) for s in T[r].get('byAyah', [])]
+    else:
+        todo = [(r or rid, int(s)) for r, _, s in (x.rpartition(':') for x in asked.split(','))]
+    size = {(r, s): T[r]['surahs'][str(s)][-1][1][-1] for r, s in todo if r in T and str(s) in T[r]['surahs']}
     # The longest first, each to whichever part has least.
     parts = [[0, []] for _ in range(of)]
-    for s in sorted(todo, key=lambda s: -size[s]):
+    for s in sorted(size, key=lambda s: -size[s]):
         p = min(parts, key=lambda p: p[0])
         p[0] += size[s]
         p[1].append(s)
-    words = words_of(rid)
+    texts = {}
     hear = listener()
     os.makedirs('clips', exist_ok=True)
-    for s in parts[k][1]:
+    for rid, s in parts[k][1]:
         began = time.time()
         try:
-            rows = t['surahs'][str(s)]
+            if rid not in texts:
+                texts[rid] = words_of(rid)
+            rows, words = T[rid]['surahs'][str(s)], texts[rid]
             flat = [(at, letters(w)) for a, ats in rows for at, w in zip(ats, words[s][a], strict=True)]
             with tempfile.NamedTemporaryFile(suffix='.mp3', delete=False) as f:
                 f.write(urllib.request.urlopen(urllib.request.Request(url_of(rid, s), headers={'User-Agent': 'curl/8'}), timeout=300).read())

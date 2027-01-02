@@ -134,36 +134,38 @@ def onset(w):
     return len(w) - len(w.lstrip(w[0])) - 1
 
 
+# What a frame of sound that is none of the words costs between two words. Where he goes back and says a few words again,
+# leaving them out has to be cheaper than finding room for the next words among them.
+AGAIN = 3.0
+
+
 def follow(lp, said, vocab, breaks):
     """(first frame of each word, last frame of each word) on the cheapest path through `said`, a string of sounds a word."""
     from ctc import OTHER_PER_S, viterbi
 
-    other = lp.shape[1]
-    tokens, owner = [], []
+    other, again = lp.shape[1], lp.shape[1] + 1
+    tokens, owner, starts, gaps = [], [], {}, {}
     for i, w in enumerate(said):
         if i in breaks:
             tokens.append(other)
             owner.append(-1)
-        for ch in w:
-            tokens.append(vocab[ch])
-            owner.append(i)
-    starts = {}
-    for k, i in enumerate(owner):
-        starts.setdefault(i, k)
-    starts = {starts[i] + onset(w): i for i, w in enumerate(said)}
+        gaps[len(tokens)] = again
+        starts[len(tokens) + onset(w)] = i
+        tokens += [vocab[ch] for ch in w]
+        owner += [i] * len(w)
     tokens.append(other)
     owner.append(-1)
-    path = viterbi(np.column_stack([lp, lp.max(1) + OTHER_PER_S * FRAME]), tokens, 0)
+    path = viterbi(np.column_stack([lp, lp.max(1) + OTHER_PER_S * FRAME, np.maximum(lp[:, 0], lp.max(1) - AGAIN)]), tokens, 0, gaps)
+    path[path == again] = 0
     first, last = np.full(len(said), -1), np.full(len(said), -1)
     k, was = -1, 0
     for t, tok in enumerate(path):
         if tok and tok != was:
             k += 1
+            if k in starts:
+                first[starts[k]] = t
         if tok and owner[k] >= 0:
-            i = owner[k]
-            if k in starts and first[i] < 0:
-                first[i] = t
-            last[i] = t
+            last[owner[k]] = t
         was = tok
     return first, last
 
