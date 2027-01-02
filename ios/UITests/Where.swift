@@ -34,6 +34,15 @@ final class Where: XCTestCase {
         picture("2-slid")
         let slid = page()
         say(slid > 247, "pressed and slid, it is at page \(slid)")
+        print("TAP told \(bar().value ?? "")")
+        if slid <= 247 {
+            open("/mushaf/247")
+            Thread.sleep(forTimeInterval: 15)
+            let from = bar().coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(.init(dx: -70, dy: 0)), withVelocity: .slow, thenHoldForDuration: 0.6)
+            Thread.sleep(forTimeInterval: 2.5)
+            print("TAP again, long after it opened: page \(page()), \(bar().value ?? "")")
+        }
         bar().tap()
         Thread.sleep(forTimeInterval: 2.5)
         picture("3-picker")
