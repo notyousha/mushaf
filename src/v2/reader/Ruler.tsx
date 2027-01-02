@@ -174,7 +174,8 @@ export function Ruler({ by, pos, here, marks, value, hand, wake, onMove, onRest,
         if (!scrub) return
         move(base + dx)
         end()
-        now.current.onGo(to)
+        // Taken away from the finger it comes back as nothing slid: the picker stays, and no page is turned.
+        if (dx) now.current.onGo(to)
       } else if (scrub) move(base + dx)
       else begin(dx)
     }
