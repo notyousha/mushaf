@@ -45,7 +45,7 @@ jobs:
         if: always()
         with: { name: 'see-${{ matrix.part }}', path: see/, retention-days: 14 }
   app:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - working-directory: ios

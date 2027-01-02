@@ -138,7 +138,7 @@ async function card() {
       await page.locator('.rc-top [role=tab]').nth(n).click()
       await wait(2500)
       await shot(tab)
-      tops.push(await page.evaluate(() => Math.round(document.querySelector('.rc-top').getBoundingClientRect().top)))
+      tops.push(await page.evaluate(() => Math.round(document.querySelector('.rc-top [role=tab]').getBoundingClientRect().top)))
       const fit = await page.evaluate(() => { const c = document.querySelector('.rd-card2').getBoundingClientRect(); return [Math.round(c.top), document.documentElement.scrollWidth - innerWidth, document.querySelectorAll('.rc-pane[data-on] .rc-row').length] })
       say(fit[0] >= 0 && fit[1] <= 0 && fit[2] === [5, 4, 3][n], name, tab, 'its own rows, inside the screen', fit)
     }
