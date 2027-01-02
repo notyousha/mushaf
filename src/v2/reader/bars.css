@@ -658,7 +658,8 @@ html:has(.sh-main .rd-page.rd-print) body {
 .rc-top {
   /* On a short phone the rows scroll and the tabs stay. */
   position: sticky;
-  bottom: 0;
+  /* Measured from inside the card's own padding. */
+  bottom: -16px;
   z-index: 1;
   display: flex;
   align-items: center;

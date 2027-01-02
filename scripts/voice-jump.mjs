@@ -140,6 +140,16 @@ async function card() {
       await shot(tab)
       tops.push(await page.evaluate(() => Math.round(document.querySelector('.rc-top [role=tab]').getBoundingClientRect().top)))
       const fit = await page.evaluate(() => { const c = document.querySelector('.rd-card2').getBoundingClientRect(); return [Math.round(c.top), document.documentElement.scrollWidth - innerWidth, document.querySelectorAll('.rc-pane[data-on] .rc-row').length] })
+      // Scrolled to its end, the last row clears the tabs, and the tabs stand as far from the card's edge as the rows do.
+      const end = await page.evaluate(() => {
+        const c = document.querySelector('.rd-card2')
+        c.scrollTop = 1e4
+        const r = (q) => [...document.querySelectorAll(q)].pop().getBoundingClientRect()
+        const gap = [Math.round(r('.rc-top').top + 8 - r('.rc-page > .rc-list').bottom), Math.round(c.getBoundingClientRect().bottom - r('.rc-top .rc-seg').bottom)]
+        c.scrollTop = 0
+        return gap
+      })
+      say(end[0] >= 8 && Math.abs(end[1] - 16) <= 2, name, tab, 'the tabs cover nothing', end)
       say(fit[0] >= 0 && fit[1] <= 0 && fit[2] === [5, 4, 3][n], name, tab, 'its own rows, inside the screen', fit)
     }
     say(new Set(tops).size === 1, name, 'the tabs stay under the finger', tops)
