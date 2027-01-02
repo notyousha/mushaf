@@ -48,8 +48,10 @@ export function Day({ reciter }: { reciter: string }) {
         <SurahMark reciter={reciter} surah={first} heard={heard(first)} size={320} className="nh-big" />
         {/* The owner asked for it beside the English (1 January 2027); in Arabic the card says it already. */}
         {lang !== 'ar' && (
-          <span className="nh-core" lang="ar" dir="rtl" translate="no">
-            {plainAr(meta(first).name)}
+          <span className="nh-core">
+            <span lang="ar" dir="rtl" translate="no">
+              {plainAr(meta(first).name)}
+            </span>
           </span>
         )}
         <b>{name(first)}</b>

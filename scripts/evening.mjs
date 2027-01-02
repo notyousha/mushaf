@@ -58,6 +58,11 @@ await run('home', async () => {
     await wait(n === 'khutbahs' ? 4000 : 1800)
     await shot(`home-${n}`)
   }
+  const off = await page.evaluate(() => {
+    const [a, b] = ['.nh-core > span', '.nh-big'].map((q) => document.querySelector(q)?.getBoundingClientRect())
+    return a ? [a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2, a.width].map(Math.round) : null
+  })
+  say(!off || (Math.abs(off[0]) < 4 && Math.abs(off[1]) < 6 && off[2] < 82), `the Arabic name is in the heart of the flower: ${off}`)
   say((await page.locator('.nh-sermon b').count()) === 2, 'the newest khutbah of each mosque is on Home')
   await wide('home')
 })
