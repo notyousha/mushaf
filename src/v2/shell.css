@@ -404,6 +404,13 @@ html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.gt, .un-head, .pb-row)
   --g-tint: linear-gradient(rgba(255, 253, 248, 0.68), rgba(251, 245, 234, 0.76));
   --ink-sub: #4a4136;
 }
+/* Settings are short words over a page full of them: denser, so none shows through where the blur is weak. */
+html .v2 .sh-sheet.sh-sheet.g:has(.pb-row):not(.g-C) {
+  --g-tint: linear-gradient(rgba(50, 50, 54, 0.88), rgba(40, 39, 44, 0.92));
+}
+html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.pb-row):not(.g-C) {
+  --g-tint: linear-gradient(rgba(255, 253, 248, 0.92), rgba(251, 245, 234, 0.95));
+}
 .sh-sheet:has(.gt, .un-head, .pb-row) .g-pane > i {
   -webkit-backdrop-filter: blur(36px) saturate(180%) !important;
   backdrop-filter: blur(36px) saturate(180%) !important;
