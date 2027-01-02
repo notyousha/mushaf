@@ -3,11 +3,13 @@ import { lsKey, lsPut } from '../storage/ns'
 
 /** The first launch: shown once, to someone who has never used the app here, and again from Settings when asked for. */
 const KEY = lsKey('v2-welcome')
+/** The iPhone app's own mark that it looked for a tester's things (storage/fromPreview.ts), set before this is asked: not a use. */
+const CARRIED = lsKey('from-preview')
 /** Shown on Home when nothing at all is stored here yet; 'open' until it is finished or skipped. A shared link opens what it names. */
 export function firstTime(store: Pick<Storage, 'getItem' | 'length' | 'key'> = localStorage, hash = location.hash): boolean {
   const said = store.getItem(KEY)
   if (said !== null) return said === 'open' && atHome(hash)
-  const used = Array.from({ length: store.length }, (_, i) => store.key(i) ?? '').some((k) => k.startsWith(lsKey('')))
+  const used = Array.from({ length: store.length }, (_, i) => store.key(i) ?? '').some((k) => k.startsWith(lsKey('')) && k !== CARRIED)
   if (!used) lsPut(KEY, 'open')
   return !used && atHome(hash)
 }

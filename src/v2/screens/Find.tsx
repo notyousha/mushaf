@@ -22,7 +22,7 @@ import '../haramain.css'
 import { countOf, imamName, inOrder, ORDERS, placeRoute, searchAll, voicesOf, type Order, type Person } from '../people'
 import { haptic } from '../../native/shell'
 import { t } from '../words'
-import { Back, FitAr, glossOf, Name, PauseIcon, PlayIcon, plainAr, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
+import { Back, FitAr, glossOf, Name, PauseIcon, PlayIcon, PLACE_NAME, PLACE_SHORT, SearchIcon, fmt, meta, ramadans, type Player } from './common'
 
 // ——— Photos: on unless the reader turns them off (Settings) ———
 
@@ -231,8 +231,7 @@ function OneSurah({ place, byId }: { place: Place; byId: Map<string, Reciter> })
         <div className="fd-strip fd-ones">
           {list.map((n) => (
             <a key={n} className="fd-one press" href={`#/2/library/${n}`}>
-              <b dir="rtl">{plainAr(meta(n).name)}</b>
-              <span>{meta(n).nameEn}</span>
+              <b>{meta(n).nameEn}</b>
               <span>{ramadans(count.get(n)!)}</span>
             </a>
           ))}
@@ -505,9 +504,6 @@ export function RamadanPage({ place, year, imam, focus, people, byId, player }: 
                   <b>{v.nameEn}</b>
                   <span className="sh-sub">{[who, secs ? fmt(secs) : ''].filter(Boolean).join(' · ')}</span>
                 </span>
-                <span className="sh-item-ar" dir="rtl">
-                  {plainAr(v.name)}
-                </span>
                 {on && <span className="sh-eq" aria-label={player.playing ? 'Playing' : 'Paused'} data-on={player.playing} />}
               </button>
               <SaveOne reciter={reciter} surah={v.surah} name={v.nameEn} saved={!!saved?.has(v.surah)} />
@@ -771,9 +767,6 @@ export function SearchAll({ people, onPlay }: { people: Person[]; onPlay: (surah
                   <span className="sh-surah-text">
                     <b><Lit text={m.nameEn} q={q} /></b>
                     <span className="sh-sub"><Lit text={glossOf(m)} q={q} /></span>
-                  </span>
-                  <span className="sh-item-ar" dir="rtl">
-                    {plainAr(m.name)}
                   </span>
                 </a>
                 <button className="fd-play press" onClick={() => (remember(), onPlay(m.surah))} aria-label={`Play ${m.nameEn}`}>

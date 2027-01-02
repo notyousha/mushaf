@@ -27,7 +27,7 @@ const day = (d: string, o: Intl.DateTimeFormatOptions) => new Date(`${d}T12:00:0
  * The light is the real light there now; the page stays in the theme the reader chose.
  */
 export function Above({ player, open }: { player: Player; open?: City }) {
-  const { feed } = useHaramain()
+  const { feed, error, retry } = useHaramain()
   const [kept] = useState(remembered)
   const [city, setCity] = useCity(open)
   const photos = usePhotos()
@@ -234,6 +234,16 @@ export function Above({ player, open }: { player: Player; open?: City }) {
           )}
         </div>
         <div className="ab-row">
+          {!recs.length && (error || !from) && (
+            <p className="ab-none" role={error ? 'alert' : 'status'}>
+              {error ?? t("Loading today's prayers…")}
+              {error && (
+                <button className="nh-link" onClick={retry}>
+                  {t('Try again')}
+                </button>
+              )}
+            </p>
+          )}
           {recs.map((r) => (
             <button key={r.id} aria-pressed={rp.on(r) && player.playing} onClick={() => rp.play(r)}>
               {photos && r.im[0] ? <img src={imamPhoto(r.im[0])} alt="" draggable={false} /> : <i />}

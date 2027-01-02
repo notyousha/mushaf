@@ -28,7 +28,7 @@ jobs:
         with: { node-version: 22 }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          for r in $(gh run list -w store-shots.yml -b ${{ github.ref_name }} -L 12 --json databaseId --jq '.[].databaseId'); do
+          for r in $(gh run list -w store-shots.yml -b rebuild -L 12 --json databaseId --jq '.[].databaseId'); do
             gh run download $r -n store-${{ matrix.lang }}raw -D panels/raw && break
           done
           ls panels/raw/${{ matrix.lang }}

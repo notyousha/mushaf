@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { PLACES, imamsOf, surahSeconds, type Place } from '../../catalog/mosques'
 import type { Reciter } from '../../catalog/types'
 import { Glass } from '../glass'
-import { Back, ceYear, fmt, meta, placeOf, plainAr, yearOf, type Player } from './common'
+import { Back, ceYear, fmt, isArabic, meta, placeOf, plainAr, yearOf, type Player } from './common'
 
 /** The time machine: one surah, every Ramadan on record, from either mosque. */
 export function Library({ reciters, surah, place, player }: { reciters: Reciter[]; surah: number; place?: Place; player: Player }) {
@@ -24,9 +24,15 @@ export function Library({ reciters, surah, place, player }: { reciters: Reciter[
             <h1>{m.nameEn}</h1>
             <p>The same surah, every Ramadan on record.</p>
           </div>
-          <a className="tm-ar" dir="rtl" href="#/2/search" aria-label="Choose another surah">
-            {plainAr(m.name)}
-          </a>
+          {isArabic() ? (
+            <a className="tm-ar" dir="rtl" href="#/2/search" aria-label="Choose another surah">
+              {plainAr(m.name)}
+            </a>
+          ) : (
+            <a className="tm-other" href="#/2/search" aria-label="Choose another surah">
+              Surahs
+            </a>
+          )}
         </div>
         <Glass radius={23} className="tm-seg" data-glass-host="" role="tablist" aria-label="Mosque">
           <Lens value={p} />

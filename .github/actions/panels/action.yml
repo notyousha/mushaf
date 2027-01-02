@@ -12,7 +12,7 @@ runs:
     - shell: bash
       env: { GH_TOKEN: '${{ inputs.token }}' }
       run: |
-        runs=$(gh run list -w store-shots.yml -b ${{ github.ref_name }} -L 12 --json databaseId --jq '.[].databaseId')
+        runs=$(gh run list -w store-shots.yml -b rebuild -L 12 --json databaseId --jq '.[].databaseId')
         pads=$(gh run list -w ipad-shots.yml -b rebuild -L 8 --json databaseId --jq '.[].databaseId')
         kinds="${{ inputs.kinds }}"
         # The film is taken a screen to a machine.

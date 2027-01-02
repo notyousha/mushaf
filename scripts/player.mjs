@@ -145,7 +145,7 @@ const run = [
       if (await meaning.count()) await meaning.click()
       await page.keyboard.press('Escape')
       await wait(1500)
-      say((await page.locator('.pl-bar').textContent()).includes('1.5×'), name, 'the speed is kept')
+      say((await page.locator('.pl-controls').textContent()).includes('1.5×'), name, 'the speed is kept')
       if (from === 'dosari') say((await page.locator('.pl-said').textContent()).length > 5, name, 'the translation stands under the ayah')
       await shot('meaning')
       const frames = page.evaluate(() => new Promise((done) => { let n = 0; const t = performance.now(); const f = () => (n++, performance.now() - t < 1500 ? requestAnimationFrame(f) : done(n)); requestAnimationFrame(f) }))

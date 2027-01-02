@@ -1,30 +1,35 @@
 import UIKit
 
-/// The recording pill in Liquid Glass (src/v2/ListenPill.tsx draws the same one on the web). Its round button slides to the right
-/// to listen and back to stop, by a tap or under the finger; the microphone parts into two bars, and the line beside it moves
-/// with the voice, whose level the page sends as it hears it.
-final class PillGlass: UIVisualEffectView, UIGestureRecognizerDelegate {
+/// The recording pill in Liquid Glass (src/v2/ListenPill.tsx draws the same one on the web). Its round button stands at the left and
+/// its microphone becomes the square that stops it; beside it a light swells in the glass, gold with the voice and white with its
+/// breath and letters, as the page sends them.
+final class PillGlass: UIVisualEffectView {
     /// Asked to be the other way round. The page answers with the pill's new state, or not at all.
     var toggle: () -> Void = {}
     var level: CGFloat = 0
+    /// How much of the level is breath and letters, 0 to 1.
+    var air: CGFloat = 0
 
     private let disc = UIVisualEffectView()
-    private let bars = [CALayer(), CALayer()]
+    private let body = CALayer()
     private let arc = CAShapeLayer()
-    private let line = CAShapeLayer()
-    private let glow = CAShapeLayer()
+    private let light = CALayer()
+    /// The light, its deeper shade and the white.
+    private let clouds = [CAGradientLayer(), CAGradientLayer(), CAGradientLayer()]
     private var on = false
     private var busy = false
-    /// Where the button stands, 0 to 1, how fast it goes and where to.
+    /// 0 asleep, 1 listening, and how fast it changes.
     private var x: CGFloat = 0
     private var v: CGFloat = 0
-    private var from: CGFloat = 0
-    private var held = false
-    /// Where it was sent, until the microphone has caught up or it is clear that it will not.
+    /// What it was asked for, until the microphone has caught up or it is clear that it will not.
     private var aim: (on: Bool, until: CFTimeInterval)?
-    private var amp: CGFloat = 0.07
-    private var heard: CGFloat = 0
-    private var ink = UIColor.label
+    private var voice: CGFloat = 0
+    private var breath: CGFloat = 0
+    /// How far each light has drifted.
+    private var a: CGFloat = 0.4
+    private var b: CGFloat = 2.1
+    private var ink: UIColor?
+    private var deep: UIColor?
     private var link: CADisplayLink?
     private var last: CFTimeInterval = 0
 
@@ -33,28 +38,26 @@ final class PillGlass: UIVisualEffectView, UIGestureRecognizerDelegate {
         glass.isInteractive = true
         super.init(effect: glass)
         cornerConfiguration = .capsule()
+        light.masksToBounds = true
+        for c in clouds {
+            c.type = .radial
+            c.startPoint = CGPoint(x: 0.5, y: 0.5)
+            c.endPoint = CGPoint(x: 1, y: 1)
+            c.locations = [0, 0.25, 0.5, 0.75, 1]
+            light.addSublayer(c)
+        }
+        contentView.layer.addSublayer(light)
         let round = UIGlassEffect(style: .regular)
         round.tintColor = UIColor.label.withAlphaComponent(0.1)
         disc.effect = round
         disc.cornerConfiguration = .capsule()
         disc.isUserInteractionEnabled = false
-        for l in [glow, line] {
-            l.lineJoin = .round
-            l.lineCap = .round
-            l.lineWidth = 1.3
-            contentView.layer.addSublayer(l)
-        }
-        glow.shadowOffset = .zero
-        glow.shadowOpacity = 1
         contentView.addSubview(disc)
         arc.fillColor = nil
         arc.lineWidth = 1.75
         arc.lineCap = .round
-        for l in bars { disc.contentView.layer.addSublayer(l) }
+        disc.contentView.layer.addSublayer(body)
         disc.contentView.layer.addSublayer(arc)
-        let pull = UIPanGestureRecognizer(target: self, action: #selector(pulled))
-        pull.delegate = self
-        addGestureRecognizer(pull)
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
         isAccessibilityElement = true
         NotificationCenter.default.addObserver(self, selector: #selector(again), name: UIApplication.didBecomeActiveNotification, object: nil)
@@ -65,14 +68,26 @@ final class PillGlass: UIVisualEffectView, UIGestureRecognizerDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
-    func show(on: Bool, busy: Bool, label: String, ink: UIColor) {
+    func show(on: Bool, busy: Bool, label: String, ink: UIColor, deep: UIColor?) {
         self.on = on
         self.busy = busy
-        self.ink = ink
-        if !on { level = 0 }
+        // A web app from before the second shade sends one colour.
+        let deep = deep ?? ink
+        if self.ink != ink || self.deep != deep {
+            (self.ink, self.deep) = (ink, deep)
+            paint(ink, deep)
+        }
+        if !on { (level, air) = (0, 0) }
         accessibilityLabel = label
         accessibilityTraits = on ? [.button, .selected] : .button
         wake()
+    }
+
+    /// Each light fades out as a soft round cloud does: thick in the middle, gone at the edge.
+    private func paint(_ ink: UIColor, _ deep: UIColor) {
+        for (c, colour) in zip(clouds, [ink, deep, UIColor(red: 1, green: 0.995, blue: 0.97, alpha: 1)]) {
+            c.colors = [1, 0.74, 0.3, 0.066, 0].map { colour.withAlphaComponent($0).cgColor }
+        }
     }
 
     override func accessibilityActivate() -> Bool {
@@ -80,38 +95,9 @@ final class PillGlass: UIVisualEffectView, UIGestureRecognizerDelegate {
         return true
     }
 
-    /// Up and down belong to the page beneath.
-    override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-        guard let pull = g as? UIPanGestureRecognizer else { return true }
-        let go = pull.velocity(in: self)
-        return abs(go.x) > abs(go.y)
-    }
-
-    private var run: CGFloat { max(1, bounds.width - bounds.height) }
-
-    @objc private func tapped() { ask(!(aim?.on ?? on)) }
-
-    @objc private func pulled(_ g: UIPanGestureRecognizer) {
-        switch g.state {
-        case .began:
-            held = true
-            from = x
-        case .changed:
-            let to = from + g.translation(in: self).x / run
-            x = to > 1 ? 1 + (to - 1) * 0.12 : to < 0 ? to * 0.12 : to
-        default:
-            held = false
-            v = g.velocity(in: self).x / run
-            ask(g.state == .ended ? x + v * 0.03 > 0.5 : on)
-        }
-        wake()
-    }
-
-    private func ask(_ go: Bool) {
-        if go != on {
-            aim = (go, CACurrentMediaTime() + 1.2)
-            toggle()
-        }
+    @objc private func tapped() {
+        aim = (!(aim?.on ?? on), CACurrentMediaTime() + 1.2)
+        toggle()
         wake()
     }
 
@@ -138,8 +124,7 @@ final class PillGlass: UIVisualEffectView, UIGestureRecognizerDelegate {
     /// Drawn here and now, not at the next frame: a phone that gave it none showed an empty glass.
     override func layoutSubviews() {
         super.layoutSubviews()
-        // While it moves the frames draw it: drawn here too, its wave would jump.
-        if link == nil || arc.path == nil { UIView.performWithoutAnimation { draw(at: 1, lift: 0) } }
+        UIView.performWithoutAnimation { draw(at: 1) }
         wake()
     }
 
@@ -156,21 +141,27 @@ final class PillGlass: UIVisualEffectView, UIGestureRecognizerDelegate {
         if let a = aim, a.on == on || l.timestamp > a.until { aim = nil }
         let still = UIAccessibility.isReduceMotionEnabled
         let to: CGFloat = (aim?.on ?? on) ? 1 : 0
-        if !held {
-            if still {
-                (x, v) = (to, 0)
-            } else {
-                let w: CGFloat = 2 * .pi / 0.38
-                for _ in 0 ..< 4 {
-                    v += (-w * w * (x - to) - 2 * 0.82 * w * v) * dt / 4
-                    x += v * dt / 4
-                }
+        if still {
+            (x, v) = (to, 0)
+        } else {
+            let w: CGFloat = 2 * .pi / 0.38
+            for _ in 0 ..< 4 {
+                v += (-w * w * (x - to) - 2 * 0.9 * w * v) * dt / 4
+                x += v * dt / 4
             }
         }
-        heard += (level - heard) * 0.35
-        amp += ((on ? 0.2 + heard * 0.95 : 0.07) - amp) * 0.14
-        draw(at: still ? 1 : CGFloat(l.timestamp.truncatingRemainder(dividingBy: 3600)), lift: on && !still ? heard : 0)
-        if !on, !held, aim == nil, abs(x - to) < 0.001, abs(v) < 0.01, abs(amp - 0.07) < 0.004 {
+        // Quick to rise and slow to fall: it breathes, it does not flicker.
+        func ease(_ from: CGFloat, _ to: CGFloat) -> CGFloat {
+            abs(to - from) < 0.002 ? to : mix(from, to, 1 - exp(-dt * (to > from ? 22 : 5.5)))
+        }
+        voice = ease(voice, level * (1 - air * 0.5))
+        breath = ease(breath, level * (0.3 + air * 0.7))
+        if !still {
+            a += dt * (0.9 + voice * 3.4)
+            b -= dt * (1.1 + breath * 4)
+        }
+        draw(at: still ? 1 : CGFloat(l.timestamp.truncatingRemainder(dividingBy: 3600)))
+        if !on, aim == nil, abs(x - to) < 0.001, abs(v) < 0.01, voice == 0, breath == 0 {
             l.invalidate()
             link = nil
         }
@@ -178,7 +169,7 @@ final class PillGlass: UIVisualEffectView, UIGestureRecognizerDelegate {
 
     private func mix(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat { a + (b - a) * t }
 
-    private func draw(at t: CGFloat, lift: CGFloat) {
+    private func draw(at t: CGFloat) {
         let (w, h) = (bounds.width, bounds.height)
         guard w > h else { return }
         let z = min(1, max(0, x))
@@ -187,50 +178,36 @@ final class PillGlass: UIVisualEffectView, UIGestureRecognizerDelegate {
         defer { CATransaction.commit() }
 
         let d = h - 8
-        disc.frame = CGRect(x: 4 + x * run, y: 4, width: d, height: d)
-        // The microphone, drawn on a grid of 24, 21 points across: its body parts into the two bars.
+        disc.frame = CGRect(x: 4, y: 4, width: d, height: d)
+        // The microphone, drawn on a grid of 24, 21 points across: its body becomes the square.
         let s: CGFloat = 21 / 24
         let o = (d - 21) / 2
-        let k = min(1, max(0, z * 2.2 - 1.1))
-        for (i, b) in bars.enumerated() {
-            let tall = mix(12, 14 + lift * z * (i == 0 ? 5.5 : 4), k)
-            b.frame = CGRect(x: o + mix(8.5, i == 0 ? 5.7 : 13.7, k) * s, y: o + (mix(8.5, 12, k) - tall / 2) * s, width: mix(7, 4.6, k) * s, height: tall * s)
-            b.cornerRadius = mix(3.5, 1.6, k) * s
-            b.backgroundColor = UIColor.label.resolvedColor(with: traitCollection).cgColor
-        }
+        body.frame = CGRect(x: o + mix(8.5, 6.5, z) * s, y: o + mix(2.5, 6.5, z) * s, width: mix(7, 11, z) * s, height: mix(12, 11, z) * s)
+        body.cornerRadius = mix(3.5, 2.4, z) * s
+        let label = UIColor.label.resolvedColor(with: traitCollection).cgColor
+        body.backgroundColor = label
         let mic = UIBezierPath(arcCenter: CGPoint(x: o + 12 * s, y: o + 11.5 * s), radius: 6.5 * s, startAngle: .pi, endAngle: 0, clockwise: false)
         mic.move(to: CGPoint(x: o + 12 * s, y: o + 18 * s))
         mic.addLine(to: CGPoint(x: o + 12 * s, y: o + 21.5 * s))
         arc.path = mic.cgPath
-        arc.strokeColor = UIColor.label.resolvedColor(with: traitCollection).cgColor
+        arc.strokeColor = label
         arc.opacity = Float(min(1, max(0, 1 - z * 2.6)))
         disc.contentView.alpha = busy ? 0.65 + 0.35 * cos(t * 3.5) : 1
 
-        let (a, b) = (mix(h + 4, 12, x), mix(w - 14, w - h - 4, x))
-        func y(_ u: CGFloat, _ low: CGFloat) -> CGFloat {
-            let one = sin(u * 5.2 - t * 1.7) + sin(u * 9 + t * 2.6) * 0.22
-            let two = sin(u * 6.1 + t * 2.1 + 2.5) * 0.85
-            return h / 2 + pow(max(0, sin(.pi * u)), 1.5) * 16 * amp * mix(one, two, low * 0.36)
+        // The clouds of src/v2/voiceLight.ts, where they stand and how far they reach, from the middle of the room beside the button.
+        light.frame = bounds
+        light.cornerRadius = h / 2
+        let r = h / 2
+        let wide = (w / 2 - r) / 90
+        let mid = CGPoint(x: w / 2 + r * 0.9, y: r)
+        func cloud(_ n: Int, _ dx: CGFloat, _ dy: CGFloat, _ sx: CGFloat, _ sy: CGFloat, _ much: CGFloat) {
+            // Its reach is where it has faded to a third; its layer goes on to where nothing is left.
+            let (rx, ry) = (sx * 2.2, sy * 2.2)
+            clouds[n].frame = CGRect(x: mid.x + dx - rx, y: mid.y + dy - ry, width: rx * 2, height: ry * 2)
+            clouds[n].opacity = Float(min(1, much * mix(0.55, 1, z)))
         }
-        let wave = UIBezierPath()
-        for i in 0 ... 40 {
-            let u = CGFloat(i) / 40
-            let p = CGPoint(x: mix(a, b, u), y: y(u, 0))
-            if i == 0 { wave.move(to: p) } else { wave.addLine(to: p) }
-        }
-        for i in stride(from: 40, through: 0, by: -1) {
-            let u = CGFloat(i) / 40
-            wave.addLine(to: CGPoint(x: mix(a, b, u), y: y(u, 1)))
-        }
-        wave.close()
-        let colour = ink.resolvedColor(with: traitCollection).cgColor
-        for l in [glow, line] {
-            l.path = wave.cgPath
-            l.fillColor = colour
-            l.strokeColor = colour
-            l.opacity = Float(1 - sin(.pi * z) * 0.92)
-        }
-        glow.shadowColor = colour
-        glow.shadowRadius = 3 + amp * 6
+        cloud(0, sin(a * 0.41) * 16 * wide, 5 * sin(a * 0.53), mix(40, 92, voice) * wide, mix(20, 38, voice), mix(0.62, 1, voice))
+        cloud(1, (sin(a * 0.63 + 2) * 22 - 26) * wide, r * 0.62 - voice * 10, mix(30, 62, voice) * wide, mix(13, 27, voice), mix(0.3, 0.92, voice))
+        cloud(2, (30 + cos(b * 0.47) * 26) * wide, -r * 0.42 * sin(b * 0.6 + 1), mix(20, 58, breath) * wide, mix(12, 27, breath), mix(0.55, 1, breath))
     }
 }

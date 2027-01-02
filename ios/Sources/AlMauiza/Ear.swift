@@ -59,8 +59,12 @@ final class Ear {
             self.engine = engine
             let format = engine.inputNode.outputFormat(forBus: 0)
             guard format.sampleRate > 0, format.channelCount > 0 else { return finish(mine, "failed") }
-            Self.tap(engine.inputNode, format, into: request) { db in
-                Task { @MainActor [weak self] in if self?.turn == mine { self?.tell("level", db) } }
+            Self.tap(engine.inputNode, format, into: request) { db, air in
+                Task { @MainActor [weak self] in
+                    guard let self, self.turn == mine else { return }
+                    self.tell("air", air)
+                    self.tell("level", db)
+                }
             }
             engine.prepare()
             try engine.start()
@@ -91,15 +95,21 @@ final class Ear {
 
     private nonisolated static func tap(
         _ node: AVAudioInputNode, _ format: AVAudioFormat, into request: SFSpeechAudioBufferRecognitionRequest,
-        level: @escaping @Sendable (Double) -> Void
+        level: @escaping @Sendable (Double, Double) -> Void
     ) {
         nonisolated(unsafe) let request = request
+        let lag = max(1, Int((format.sampleRate / 16_000).rounded()))
         node.installTap(onBus: 0, bufferSize: 1024, format: format) { @Sendable buffer, _ in
             request.append(buffer)
             guard let x = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
-            var sum: Float = 0
-            for i in 0..<Int(buffer.frameLength) { sum += x[i] * x[i] }
-            level(Double(10 * log10(sum / Float(buffer.frameLength) + 1e-10)))
+            // How much of it is breath and letters rather than voice, as src/recite/brightness.ts reckons it.
+            var sum: Float = 0, quick: Float = 0
+            for i in 0..<Int(buffer.frameLength) {
+                sum += x[i] * x[i]
+                if i >= lag { quick += (x[i] - x[i - lag]) * (x[i] - x[i - lag]) }
+            }
+            let air = sum < 1e-9 ? 0 : min(1, max(0, (10 * log10(quick / sum + 1e-10) + 12) / 14))
+            level(Double(10 * log10(sum / Float(buffer.frameLength) + 1e-10)), Double(air))
         }
     }
 

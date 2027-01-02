@@ -30,11 +30,14 @@ export type Island = {
   max?: number
   /** The colour of a slider, or of the voice in the recording pill: red, green and blue to 255. A slider without one is the app's gold. */
   tint?: number[]
+  /** The recording pill's deeper shade. */
+  deep?: number[]
 }
 
 /** The bars and groups drawn by the shell. The tab bar and the mini player are its own already. */
 const HOSTS = '.rd-g, .g-round, .pl-pair, .pl-bar, .h-actions, .me-top, [data-glass-host]:not(.sh-dock), .gr, .pl-scrub, .nh-go, .listen-pill, .sb-rail[data-steps], .sb-rail u.mid'
 const PRESS = 'button, a[href]'
+const shade = (colour: string) => (colour.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number)
 /** The controls on a bar; the recording pill is its own. */
 const controls = (el: Element) => (el.matches(PRESS) ? [el as HTMLElement] : [...el.querySelectorAll<HTMLElement>(PRESS)])
 
@@ -189,7 +192,7 @@ export function islandOf(el: HTMLElement): Island | 'away' | null {
     return { ...spot, kind: 'lens', pieces: [{ title, label: title, on: true, off: false, x: 0, w: spot.w }] }
   }
   const voice = el.matches('.listen-pill') && el.querySelector('canvas')
-  if (voice) return { ...spot, kind: 'pill', pieces: [{ ...pieces[0], icon: undefined }], tint: (getComputedStyle(voice).color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number) }
+  if (voice) return { ...spot, kind: 'pill', pieces: [{ ...pieces[0], icon: undefined }], tint: shade(getComputedStyle(voice).color), deep: shade(getComputedStyle(voice).caretColor) }
   return { ...spot, kind: el.matches('[data-glass-host]') ? 'segment' : 'bar' }
 }
 
@@ -294,6 +297,9 @@ const answer = {
   /** The tab bar's and the now-playing bar's own buttons: 'tab', 'tabs', 'toggle', 'next'. */
   tell: (what: string) => dispatchEvent(new CustomEvent(`native-${what}`)),
   slide(id: number, value: number, phase: 'down' | 'move' | 'up') {
+    // The reader's bar, pressed and slid: how far the finger has gone.
+    const where = known.get(id)?.querySelector('.rd-where')
+    if (where) return void where.dispatchEvent(new CustomEvent('rd-slide', { detail: { dx: value, phase } }))
     const input = known.get(id)?.querySelector<HTMLInputElement>('input[type=range]')
     if (!input || (phase === 'move' && input.value === String(value))) return
     if (phase === 'down') input.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))

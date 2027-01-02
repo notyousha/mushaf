@@ -8,6 +8,7 @@ import { pauseDownloads, removeDownload, queued, resumeDownloads, stopAll, useDo
 import { usePrintKept } from '../keepPrint'
 import { useOfflineReading, useOfflineVoice } from '../offline'
 import { mb } from '../SaveAll'
+import { Thumb } from '../Thumb'
 import { t } from '../words'
 
 /** A titled group of rows, as iOS's inset grouped lists. */
@@ -22,10 +23,10 @@ export function Group({ title, children }: { title?: string; children: ReactNode
 type Choice<T> = { label: string; value: T; options: readonly (readonly [T, string])[]; onPick: (v: T) => void }
 export function Keys<T extends string | number | boolean>({ label, value, options, onPick }: Choice<T>) {
   // Elsewhere a long word takes more of the row than a short one: "Automatic" ran out of an equal third on a small phone.
-  const at = { '--at': Math.max(0, options.findIndex(([v]) => v === value)), '--of': options.length } as CSSProperties
+  const at = Math.max(0, options.findIndex(([v]) => v === value))
   return (
-    <div className="sh-seg2 seg-app" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-      <span className="seg-key" aria-hidden="true" style={at} />
+    <div className="sh-seg2 seg-app" role="group" aria-label={label} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`, '--at': at, '--of': options.length } as CSSProperties}>
+      <Thumb className="seg-key" at={at} />
       {options.map(([v, text]) => (
         <button key={String(v)} className={`press${value === v ? ' on' : ''}`} aria-pressed={value === v} onClick={() => onPick(v)}>
           {text}

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
-import { dateOf, isDua, loadText, readList, searcher, tonguesOf, withNewest, type Text } from '../src/v2/khutbah'
+import { dateOf, isDua, loadText, readList, searcher, titleOf, tonguesOf, withNewest, type Text } from '../src/v2/khutbah'
 
 const read = (n: string) => JSON.parse(readFileSync(`public/khutbah/${n}.json`, 'utf8'))
 const all = readList(read('list'))
@@ -12,6 +12,14 @@ const OWN =
   '136434/8/61 136434/12/59 136434/6/87 136432/12/31 136468/7/88 23841/13/21 23841/13/22 24363/4/196 24363/4/200 22940/13/26 1819/6/123 22945/15/65 23592/24/10 23592/38/21 23592/40/7 23593/22/4 23594/4/15 23596/3/5 23846/24/26 24368/4/118 24435/2/13 24435/22/102 132375/1/32 132397/6/22 138229/2/22'
 
 describe('khutbah', () => {
+  it('is named in the language of the menus, and never in both', () => {
+    const all = readList(JSON.parse(readFileSync('public/khutbah/list.json', 'utf8')))
+    for (const k of all.items) {
+      expect(titleOf(k, all, false)).not.toMatch(/[\u0621-\u064a]/)
+      expect(titleOf(k, all, false)).toMatch(/\w/)
+      expect(titleOf(k, all, true)).toMatch(/[\u0621-\u064a]/)
+    }
+  })
   it('holds every khutbah of the Presidency, each with something to play', () => {
     expect(all.items.length).toBeGreaterThanOrEqual(3138)
     expect(new Set(all.items.map((k) => k.id)).size).toBe(all.items.length)

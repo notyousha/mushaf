@@ -199,7 +199,7 @@ html[data-glass-hue] .pg.rd-glow {
     display: none;
   }
 }
-/* The recording pill (ListenPill.tsx): glass 140 by 48, a round button that slides across it, and the line of the voice. */
+/* The recording pill (ListenPill.tsx): clear glass, a round button at its left, and the light of the voice, which reaches past its edge. */
 .listen-pill {
   position: relative;
   flex: 0 1 140px;
@@ -208,16 +208,26 @@ html[data-glass-hue] .pg.rd-glow {
   height: 48px;
   padding: 0;
   border: 0;
-  border-radius: 24px;
-  overflow: hidden;
+  border-radius: 28px;
   color: var(--paper-ink, var(--ink));
   background: none;
   cursor: pointer;
-  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition: scale 200ms;
+}
+/* The shell moves its own glass: it is told where the pill ends up, not each step there. */
+.listen-pill[data-native] {
+  transition: none;
+}
+.listen-pill[data-lit] {
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+}
+.listen-pill[data-lit] .g.fill {
+  display: none;
 }
 .listen-pill:active {
   scale: 0.98;
@@ -227,38 +237,40 @@ html[data-glass-hue] .pg.rd-glow {
   outline-offset: 3px;
 }
 .listen-pill canvas {
+  /* voiceLight.ts draws 340 by 144, the pill in the middle. */
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  /* What the line is drawn in. */
-  color: #111;
+  left: 50%;
+  top: 50%;
+  width: 340px;
+  height: 144px;
+  translate: -50% -50%;
+  pointer-events: none;
+  /* The light, and its deeper shade. */
+  color: #ffcc54;
+  caret-color: #d9911c;
 }
 :is(.pg-dim, .pg-night) .listen-pill canvas,
 :root[data-v2-theme='dark'] .listen-pill:not(.rd-bar *) canvas {
-  color: #fff;
+  --night: 1;
 }
 [data-silk]:not([data-silk='mauiza']) .listen-pill canvas {
-  color: var(--silk-a, #0f8a66);
-}
-[data-silk]:not([data-silk='mauiza']) :is(.pg-dim, .pg-night) .listen-pill canvas {
   color: var(--silk-b, #f0cb6e);
+  caret-color: var(--silk-a, #0f8a66);
 }
 .listen-pill .disc {
   position: absolute;
   left: 4px;
   top: 4px;
+  bottom: 4px;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: color-mix(in srgb, currentColor 9%, transparent);
-  transition: background-color 300ms;
+  background: color-mix(in srgb, currentColor 11%, transparent);
 }
-.listen-pill:not(.off) .disc {
-  background: color-mix(in srgb, currentColor 15%, transparent);
+.listen-pill[data-lit] .disc {
+  background: none;
 }
 .listen-pill .disc svg {
   width: 21px;
@@ -269,6 +281,9 @@ html[data-glass-hue] .pg.rd-glow {
   animation: pill-busy 900ms ease-in-out infinite alternate;
 }
 @media (prefers-reduced-motion: reduce) {
+  .listen-pill {
+    transition: none;
+  }
   .listen-pill.busy .disc svg {
     animation: none;
   }
@@ -411,13 +426,15 @@ html[data-v2-theme='dark'] .shell:has(.nh)::before {
   opacity: 1;
 }
 html[data-v2-theme='dark'] .sh-dock.tb {
-  background: #0b0b0c;
+  /* Lifted well off a black page: near black, it could not be seen there. */
+  background: #2a2a2e;
   box-shadow:
-    0 0 0 0.5px rgba(255, 255, 255, 0.24),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.3),
+    0 0 0 0.5px rgba(255, 255, 255, 0.34),
     0 10px 28px rgba(0, 0, 0, 0.6);
 }
 html[data-v2-theme='dark'] .sh-dock.tb .dock-tab {
-  color: #8e8e93;
+  color: #c7c7cc;
 }
 html[data-v2-theme='dark'] .sh-dock.tb .dock-tab.on {
   color: #fff;

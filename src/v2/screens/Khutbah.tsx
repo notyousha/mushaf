@@ -1,11 +1,12 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { loan, setPlaybackState, setPosition } from '../../player/mediaSession'
 import { lsKey } from '../../storage/ns'
 import { useAwake } from '../awake'
 import { bringTo, Cursor, movedAt, useWordBox } from '../Cursor'
-import { dateOf, isDua, interpreted, KHUTBAH_SITE, KINDS, latin, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, tonguesOf, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Tongue, type Word } from '../khutbah'
-import { imamPhoto } from '../haramain'
+import { dateOf, faceOf, isDua, monthOf, yearOf, interpreted, titleOf, KINDS, loadKhutbahs, loadNewest, loadText, MOSQUES, searcher, site, tonguesOf, withNewest, type Khutbah, type Khutbahs, type Para, type Text, type Tongue, type Word } from '../khutbah'
+import { Glass } from '../glass'
+import { Lens, LensOn, ScrubLens } from '../Lens'
 import { goBack, replaceHash } from '../nav'
 import { quiet } from '../playTime'
 import { loadWords } from '../qf'
@@ -14,30 +15,28 @@ import { trouble } from '../trouble'
 import { addNames, t, useLang } from '../words'
 import { loadLayout, pageForKey } from '../../mushaf/data'
 import { versesOf } from '../Verses'
-import { fmt, PauseIcon, PlayIcon } from './common'
+import { RATES } from '../Playback'
+import { Sheet } from '../Sheet'
+import { grabRange } from '../swipe'
+import { fmt, go, PauseIcon, PlayIcon } from './common'
+import { lastCity, Toggle } from './Haramain'
+import '../player.css'
 import '../khutbah.css'
 
 const RING = ['#e0b252', '#46b98a']
-const site = (path: string) => KHUTBAH_SITE + encodeURI(decodeURI(path))
-/** His portrait as the Haramain pages have it, in the app and sharp: the Presidency's own, all there is for anyone new, is 192 px across. */
-const FACES: Record<string, string> = {
-  'Abdul Bari Ath-Thubaiti': 'thubaity', 'Usamah Khayyat': 'khayyat-usama', 'Saleh bin Humaid': 'binhumaid', 'Ali Al-Hudhaify': 'hudhaify', 'Ahmad Al-Hudhaify': 'hudhaify-ahmad',
-  'Abdullah Al-Juhany': 'juhany', 'Khalid Al-Muhanna': 'muhanna', 'Abdul Rahman As-Sudais': 'sudais', 'Abdullah Al-Buayjan': 'buayjan', 'Faisal Ghazzawi': 'ghazzawi', 'Salah Al-Budair': 'budair',
-  'Yasser Al-Dosari': 'dosari', 'Abdul Muhsin Al-Qasim': 'qasim', 'Bandar Baleelah': 'baleelah', 'Hussain Al Ash-Sheikh': 'alalsheikh', 'Maher Al-Muaiqly': 'muaiqly', 'Saleh Al-Maghamsi': 'maghamsi',
-  'Muhammad Burhaji': 'barhaji', 'Al-Waleed Ash-Shamsan': 'shamsaan', 'Badr At-Turki': 'turki', 'Abdullah Al-Qarafi': 'quraafi',
-}
-export const faceOf = (s: { e: string; p?: string }, big = false) => (FACES[s.e] ? imamPhoto(FACES[s.e], big) : site(s.p!))
 const ring = (k: Khutbah) => ({ '--ring': RING[k.place] }) as CSSProperties
 /** Fifteen seconds back, or on: an arrow round the number. */
 const Skip = ({ back }: { back?: boolean }) => (
-  <svg width="38" height="38" viewBox="0 0 38 38" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <g transform={back ? undefined : 'matrix(-1 0 0 1 38 0)'}>
-      <path d="M12.500 8.200A13 13 0 1 1 6.700 15" />
-      <path d="M17.500 3.700 12.300 8.300l5 4.600" />
-    </g>
-    <text x="19" y="24.300" textAnchor="middle" fontSize="11.500" fontWeight="700" fill="currentColor" stroke="none">
+  <svg width="42" height="42" viewBox="0 0 38 38" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={back ? 'M12.5 8.2A13 13 0 1 1 6.7 15M17.5 3.7 12.3 8.3l5 4.6' : 'M25.5 8.2A13 13 0 1 0 31.3 15M20.5 3.7 25.7 8.3l-5 4.6'} />
+    <text x="19" y="24.6" textAnchor="middle" fontSize="12" fontWeight="700" fontFamily="-apple-system, system-ui, sans-serif" fill="currentColor" stroke="none">
       {'15'}
     </text>
+  </svg>
+)
+const Ic = ({ d, size = 24 }: { d: string; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
   </svg>
 )
 const Arrow = () => (
@@ -84,9 +83,10 @@ const Failed = ({ children, again }: { children: ReactNode; again?: () => void }
 )
 
 /** What each list was showing, kept for the way back from a khutbah or a dua. */
-const fresh = () => ({ kind: -1, sheikh: -1, topic: -1, top: 0, query: '', open: false })
+const fresh = () => ({ kind: -1, sheikh: -1, topic: -1, year: '', place: -1, top: 0, shown: 40, query: '', open: false })
 const lists = { khutbahs: fresh(), duas: fresh() }
-const STEP = 76
+/** Rows drawn at first, and at each coming near the end of them. */
+const STEP = 40
 /** The tab of khutbahs with an Urdu interpreter. */
 const URDU = 8
 
@@ -96,70 +96,77 @@ export function KhutbahList({ duas = false }: { duas?: boolean }) {
   const mine = useMemo(() => (all?.items ?? []).filter((k) => isDua(k) === duas), [all, duas])
   const lang = useLang()
   const hasUrdu = useMemo(() => !!all && mine.some((k) => tonguesOf(all, k).includes('ur')), [all, mine])
-  const [pick, setPick] = useState({ kind: was.kind, sheikh: was.sheikh, topic: was.topic })
+  const [pick, setPick] = useState({ kind: was.kind, sheikh: was.sheikh, topic: was.topic, year: was.year, place: was.place < 0 ? (lastCity() === 'md' ? 1 : 0) : was.place })
   const [query, setQuery] = useState(was.query)
   const [open, setOpen] = useState(was.open)
-  const [more, setMore] = useState(40)
+  const [more, setMore] = useState(STEP)
   const search = useMemo(() => all && searcher(all), [all])
   const list = useMemo(
-    () => mine.filter((k) => (pick.kind === -1 || (pick.kind === 9 ? !!k.en : pick.kind === URDU ? tonguesOf(all!, k).includes('ur') : k.kind === pick.kind)) && (pick.sheikh < 0 || k.who.includes(pick.sheikh)) && (pick.topic < 0 || k.about.includes(pick.topic))),
+    () => mine.filter((k) => k.place === pick.place && (pick.kind === -1 || (pick.kind === 9 ? !!k.en : pick.kind === URDU ? tonguesOf(all!, k).includes('ur') : k.kind === pick.kind)) && (pick.sheikh < 0 || k.who.includes(pick.sheikh)) && (pick.topic < 0 || k.about.includes(pick.topic)) && (!pick.year || yearOf(k.date) === pick.year)),
     [all, mine, pick],
   )
-  const found = useMemo(() => (search && query.trim() ? list.filter(search(query)) : []), [search, list, query])
+  // Typed, it looks through both mosques and every kind.
+  const found = useMemo(() => (search && query.trim() ? mine.filter(search(query)) : []), [search, mine, query])
   const count = useMemo(() => {
-    const n = { who: new Map<number, number>(), about: new Map<number, number>() }
-    for (const k of mine) for (const f of ['who', 'about'] as const) for (const i of k[f]) n[f].set(i, (n[f].get(i) ?? 0) + 1)
+    const n = { who: new Map<number, number>(), about: new Map<number, number>(), year: new Map<string, number>() }
+    for (const k of mine) {
+      for (const f of ['who', 'about'] as const) for (const i of k[f]) n[f].set(i, (n[f].get(i) ?? 0) + 1)
+      const y = yearOf(k.date)
+      if (y) n.year.set(y, (n.year.get(y) ?? 0) + 1)
+    }
     return n
   }, [mine])
+  const years = useMemo(() => [...count.year.keys()].sort((a, b) => Number(b) - Number(a)), [count])
   useEffect(() => void Object.assign(was, pick, { query, open }), [was, pick, query, open])
   const choose = (p: Partial<typeof pick>) => {
     was.top = 0
+    was.shown = STEP
     setPick((x) => ({ ...x, ...p }))
   }
+  /** Chosen from the search. Where this mosque has none of it, the other is shown. */
   const from = (p: Partial<typeof pick>) => {
-    choose(p)
+    const to = { kind: -1, sheikh: -1, topic: -1, year: '', ...p }
+    const has = (place: number) => mine.some((k) => k.place === place && (to.sheikh < 0 || k.who.includes(to.sheikh)) && (to.topic < 0 || k.about.includes(to.topic)) && (!to.year || yearOf(k.date) === to.year))
+    choose({ ...to, place: has(pick.place) ? pick.place : 1 - pick.place })
     setQuery('')
     setOpen(false)
   }
-  const chosen = all && (pick.sheikh >= 0 ? all.sheikhs[pick.sheikh] : pick.topic >= 0 ? all.topics[pick.topic] : null)
+  const arabic = lang === 'ar'
+  const chosen = all && (pick.sheikh >= 0 ? all.sheikhs[pick.sheikh].e : pick.topic >= 0 ? all.topics[pick.topic].e : null)
   return (
     <div className="kh">
       <header className="kh-top">
         <a className="kh-ico press" href="#/2" aria-label={t('Back')} onClick={goBack}>
           <Arrow />
         </a>
-        <form role="search" onSubmit={(e) => (e.preventDefault(), (document.activeElement as HTMLElement | null)?.blur())}>
+        <nav className="kh-names" aria-label={t('Khutbahs or duas')}>
+          {([[false, 'Khutbahs'], [true, 'Witr duas']] as const).map(([d, name]) => (
+            <a key={name} href={d ? '#/2/duas' : '#/2/khutbah'} aria-current={d === duas ? 'page' : undefined} onClick={(e) => (e.preventDefault(), replaceHash(e.currentTarget.href))}>
+              {name}
+            </a>
+          ))}
+        </nav>
+      </header>
+      <form className="kh-seek" role="search" onSubmit={(e) => (e.preventDefault(), (document.activeElement as HTMLElement | null)?.blur())}>
+        <Glass radius={24} className="un-find">
+          <Ic d="M10.8 4.5a6.3 6.3 0 1 0 0 12.6 6.3 6.3 0 0 0 0-12.6M15.5 15.5l4.5 4.5" size={21} />
           <input
             type="search"
             enterKeyHint="search"
             autoComplete="off"
             value={query}
-            placeholder={t(duas ? 'Sheikh or year' : 'Khutbah, sheikh or topic')}
+            placeholder={t(duas ? 'Sheikh or year' : 'Sheikh, topic or date')}
             aria-label={t(duas ? 'Search the duas' : 'Search the khutbahs')}
             onFocus={() => setOpen(true)}
-            onChange={(e) => (setQuery(e.target.value), setMore(40))}
+            onChange={(e) => (setQuery(e.target.value), setMore(STEP))}
           />
-        </form>
+        </Glass>
         {open && (
-          <button className="kh-done press" onClick={() => (setOpen(false), setQuery(''))}>
+          <button type="button" className="kh-done press" onClick={() => (setOpen(false), setQuery(''))}>
             Done
           </button>
         )}
-      </header>
-      <nav className="kh-names" aria-label={t('Khutbahs or duas')}>
-        {([[false, 'Khutbahs'], [true, 'Witr duas']] as const).map(([d, name]) => (
-          <a key={name} href={d ? '#/2/duas' : '#/2/khutbah'} aria-current={d === duas ? 'page' : undefined} onClick={(e) => (e.preventDefault(), replaceHash(e.currentTarget.href))}>
-            {name}
-          </a>
-        ))}
-      </nav>
-      <nav className="kh-kinds" aria-label={t('Kind')}>
-        {([[-1, 'All'], [9, 'Word by word'], ...(hasUrdu ? [[URDU, 'In Urdu']] : []), ...(duas ? [4, 5] : [0, 1, 2, 3]).map((i) => [i, KINDS[i]])] as [number, string][]).map(([i, x]) => (
-          <button key={i} aria-pressed={pick.kind === i} onClick={() => choose({ kind: i })}>
-            {x}
-          </button>
-        ))}
-      </nav>
+      </form>
       {failed ? (
         <Failed again={get}>The khutbahs could not be loaded. Check your connection.</Failed>
       ) : !all ? (
@@ -174,37 +181,23 @@ export function KhutbahList({ duas = false }: { duas?: boolean }) {
                 {found.length === 1 ? t('One found') : found.length ? t('{n} found', { n: found.length }) : t(duas ? 'Nothing found. Try a sheikh or a year.' : 'No khutbah found. Try a sheikh, a topic or a year.')}
               </p>
               {found.slice(0, more).map((k) => (
-                <a key={k.id} className="kh-hit press" href={`#/2/khutbah/${k.id}`} style={ring(k)}>
-                  <Face k={k} all={all} />
-                  <span>
-                    <b dir="rtl" lang="ar">
-                      {k.title}
-                    </b>
-                    <Line k={k} all={all} arabic={lang === 'ar' || lang === 'ur'} />
-                  </span>
-                </a>
+                <Row key={k.id} k={k} all={all} arabic={arabic} where />
               ))}
               {found.length > more && (
-                <button className="kh-more press" onClick={() => setMore((x) => x + 40)}>
+                <button className="kh-more press" onClick={() => setMore((x) => x + STEP)}>
                   Show more
                 </button>
               )}
             </>
           ) : (
             <>
-              <h2>Sheikhs</h2>
-              <div className="kh-faces">
-                {all.sheikhs
-                  .map((s, i) => ({ s, i, n: count.who.get(i) ?? 0 }))
-                  .filter((x) => x.n)
-                  .sort((a, b) => b.n - a.n)
-                  .map(({ s, i, n }) => (
-                    <button key={i} className="press" onClick={() => from({ sheikh: i, topic: -1 })}>
-                      <img src={faceOf(s)} alt="" />
-                      <b>{s.e}</b>
-                      <small>{n}</small>
-                    </button>
-                  ))}
+              <h2>By year</h2>
+              <div className="kh-topics kh-years">
+                {years.map((y) => (
+                  <button key={y} className="press" onClick={() => from({ year: y })}>
+                    <span>{y}</span> <small>{count.year.get(y)}</small>
+                  </button>
+                ))}
               </div>
               {count.about.size > 0 && <h2>Topics</h2>}
               <div className="kh-topics">
@@ -213,8 +206,22 @@ export function KhutbahList({ duas = false }: { duas?: boolean }) {
                   .filter((x) => x.n)
                   .sort((a, b) => b.n - a.n)
                   .map(({ s, i, n }) => (
-                    <button key={i} className="press" onClick={() => from({ topic: i, sheikh: -1 })}>
+                    <button key={i} className="press" onClick={() => from({ topic: i })}>
                       <span>{s.e}</span> <small>{n}</small>
+                    </button>
+                  ))}
+              </div>
+              <h2>Sheikhs</h2>
+              <div className="kh-faces">
+                {all.sheikhs
+                  .map((s, i) => ({ s, i, n: count.who.get(i) ?? 0 }))
+                  .filter((x) => x.n)
+                  .sort((a, b) => b.n - a.n)
+                  .map(({ s, i, n }) => (
+                    <button key={i} className="press" onClick={() => from({ sheikh: i })}>
+                      <img src={faceOf(s)} alt="" decoding="async" loading="lazy" />
+                      <b>{s.e}</b>
+                      <small>{n}</small>
                     </button>
                   ))}
               </div>
@@ -222,96 +229,127 @@ export function KhutbahList({ duas = false }: { duas?: boolean }) {
           )}
         </div>
       ) : (
-        <>
+        <List key={Object.values(pick).join()} was={was} list={list} all={all} arabic={arabic}>
+          <Toggle city={pick.place ? 'md' : 'mk'} onChange={(c) => choose({ place: c === 'md' ? 1 : 0 })} />
+          <nav className="kh-kinds" aria-label={t('Kind')}>
+            {([[-1, 'All'], [9, 'Word by word'], ...(hasUrdu ? [[URDU, 'In Urdu']] : []), ...(duas ? [4, 5] : [0, 1, 2, 3]).map((i) => [i, KINDS[i]])] as [number, string][]).map(([i, x]) => (
+              <button key={i} className="press" aria-pressed={pick.kind === i} onClick={() => choose({ kind: i })}>
+                {x}
+              </button>
+            ))}
+            <select aria-label={t('Year')} className={pick.year ? 'on' : ''} value={pick.year} onChange={(e) => choose({ year: e.target.value })}>
+              <option value="">{t('Any year')}</option>
+              {years.map((y) => (
+                <option key={y}>{y}</option>
+              ))}
+            </select>
+          </nav>
           {chosen && (
             <button className="kh-chosen press" aria-label={t('Show all')} onClick={() => choose({ sheikh: -1, topic: -1 })}>
-              <span>{chosen.e}</span> <small>{list.length}</small> <i aria-hidden="true">×</i>
+              <span>{chosen}</span> <small>{list.length}</small> <i aria-hidden="true">×</i>
             </button>
           )}
-          {list.length ? <Drum key={Object.values(pick).join()} was={was} list={list} all={all} arabic={lang === 'ar' || lang === 'ur'} /> : <Failed>There is nothing of this kind here.</Failed>}
-        </>
+        </List>
       )}
     </div>
   )
 }
 
-const Face = ({ k, all, big }: { k: Khutbah; all: Khutbahs; big?: boolean }) => <span className="kh-frame">{k.who.length > 0 && <img src={faceOf(all.sheikhs[k.who[0]], big)} alt="" />}</span>
-/** `brief`: at the head of the player, where the ring says the mosque and the bar the minutes. */
-/** Urdu menus have the figures of English. */
-const digitsHere = (date: string) => (document.documentElement.dataset.v2Lang === 'ur' ? latin(date) : date)
-const Line = ({ k, all, arabic, brief }: { k: Khutbah; all: Khutbahs; arabic: boolean; brief?: boolean }) => (
+const Face = ({ k, all, big }: { k: Khutbah; all: Khutbahs; big?: boolean }) => <span className="kh-frame">{k.who.length > 0 && <img src={faceOf(all.sheikhs[k.who[0]], big)} alt="" decoding="async" loading={big ? undefined : 'lazy'} />}</span>
+/** `where`: with its mosque, where both are in one list. `brief`: at the head of the player, where the bar says the minutes. */
+const Line = ({ k, all, arabic, brief, where }: { k: Khutbah; all: Khutbahs; arabic: boolean; brief?: boolean; where?: boolean }) => (
   <small>
-    {[...k.who.map((i) => t(all.sheikhs[i].e)), ...(brief ? [] : [t(MOSQUES[k.place])]), digitsHere(dateOf(k.date, arabic)), ...(brief ? [] : [t('{n} min', { n: Math.max(1, Math.round(k.secs / 60)) })])].filter(Boolean).join(' · ')}
+    {[...(isDua(k) ? [t(KINDS[k.kind])] : k.who.map((i) => t(all.sheikhs[i].e))), ...(where || brief ? [t(MOSQUES[k.place])] : []), dateOf(k.date, arabic), ...(brief || k.secs < 60 ? [] : [t('{n} min', { n: Math.round(k.secs / 60) })])].filter(Boolean).join(' · ')}
   </small>
 )
-
-/** Where the scroll comes to rest. All of them, always: with marks that came and went, the browser returned to the last one it had rested on. */
-const Marks = memo(function Marks({ n }: { n: number }) {
+const Title = ({ k, all, arabic }: { k: Khutbah; all: Khutbahs; arabic: boolean }) => (
+  <b dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'en'}>
+    {titleOf(k, all, arabic)}
+  </b>
+)
+const Row = memo(function Row({ k, all, arabic, where }: { k: Khutbah; all: Khutbahs; arabic: boolean; where?: boolean }) {
   return (
-    <div style={{ height: (n - 1) * STEP }} aria-hidden="true">
-      {Array.from({ length: n }, (_, i) => (
-        <i key={i} className="kh-snap" style={{ top: i * STEP }} />
-      ))}
-    </div>
+    <a className="kh-hit" href={`#/2/khutbah/${k.id}`} style={ring(k)}>
+      <Face k={k} all={all} />
+      <span>
+        <Title k={k} all={all} arabic={arabic} />
+        <Line k={k} all={all} arabic={arabic} where={where} />
+      </span>
+    </a>
   )
 })
 
-/** One khutbah in place, large, and the rest waiting under it; the phone's own scroll moves them. */
-function Drum({ was, list, all, arabic }: { was: { top: number }; list: Khutbah[]; all: Khutbahs; arabic: boolean }) {
+/**
+ * The newest in the mosque's own picture, and the rest under it by month: an ordinary list the phone scrolls by itself.
+ * It was a stage redrawn at every step of the scroll, which a phone could not keep up with (owner, 1 January 2027).
+ */
+function List({ was, list, all, arabic, children }: { was: { top: number; shown: number }; list: Khutbah[]; all: Khutbahs; arabic: boolean; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
-  const [f, setF] = useState(() => Math.min(was.top, (list.length - 1) * STEP) / STEP)
+  const end = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState(was.shown)
   useLayoutEffect(() => {
     const el = box.current!
     el.scrollTop = was.top
-    const on = () => {
-      was.top = el.scrollTop
-      setF(Math.max(0, el.scrollTop / STEP))
-    }
+    const on = () => void (was.top = el.scrollTop)
     el.addEventListener('scroll', on, { passive: true })
     return () => el.removeEventListener('scroll', on)
   }, [was])
-  const at = Math.min(list.length - 1, Math.round(f))
-  const off = f - at
-  const k = list[at]
+  useEffect(() => {
+    was.shown = shown
+    if (shown >= list.length || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && startTransition(() => setShown((n) => n + STEP)), { root: box.current, rootMargin: '1600px' })
+    io.observe(end.current!)
+    return () => io.disconnect()
+  }, [shown, list, was])
+  const months = useMemo(() => {
+    const out: { name: string; items: Khutbah[] }[] = []
+    for (const k of list.slice(1, shown)) {
+      const name = monthOf(k.date)
+      if (out.at(-1)?.name !== name) out.push({ name, items: [] })
+      out.at(-1)!.items.push(k)
+    }
+    return out
+  }, [list, shown])
+  const k = list[0]
   return (
-    <div className="kh-drum" ref={box} tabIndex={0} aria-label={t('Newest first')}>
-      <div className="kh-stage">
-        <a className="kh-now" key={k.id} href={`#/2/khutbah/${k.id}`} style={{ ...ring(k), opacity: 1 - Math.abs(off) * 1.7, transform: `translateY(${-off * STEP}px)` }}>
-          <b dir="rtl" lang="ar">
-            {k.title}
-          </b>
-          <span className="kh-info">
-            <Face k={k} all={all} />
-            <span>
-              {k.en && <strong>{k.en}</strong>}
-              <Line k={k} all={all} arabic={arabic} />
-              <em>
-                {k.video && <span>Video</span>} {k.en && <span>Word by word</span>} {tonguesOf(all, k).includes('ur') && <span>In Urdu</span>}
-              </em>
-            </span>
+    <div className="kh-list" ref={box} tabIndex={0} aria-label={t('Newest first')}>
+      {children}
+      {k ? (
+        <a className="kh-now press" href={`#/2/khutbah/${k.id}`} style={ring(k)}>
+          <span className={`from-above ${k.place ? 'madinah' : 'makkah'}`} aria-hidden="true" />
+          <Face k={k} all={all} big />
+          <span>
+            <Title k={k} all={all} arabic={arabic} />
+            <Line k={k} all={all} arabic={arabic} />
+            <em>
+              {k.video && <span>Video</span>} {k.en && <span>Word by word</span>} {tonguesOf(all, k).includes('ur') && <span>In Urdu</span>}
+            </em>
           </span>
         </a>
-        {list.slice(at + 1, at + 9).map((x, i) => {
-          const d = at + 1 + i - f
-          return (
-            <a key={x.id} className={`kh-row${isDua(x) ? ' who' : ''}`} dir="rtl" lang="ar" href={`#/2/khutbah/${x.id}`} style={{ transform: `translateY(${d * STEP}px)`, opacity: Math.min(1, Math.max(0, (d - 0.45) * 2)) * Math.max(0.25, 1 - d * 0.11) }}>
-              {/* The duas share two titles between them: what tells them apart is who and when. */}
-              {isDua(x) && x.who.length ? [all.sheikhs[x.who[0]].n, digitsHere(x.date)].filter(Boolean).join(' · ') : x.title}
-            </a>
-          )
-        })}
-      </div>
-      <Marks n={list.length} />
+      ) : (
+        <Failed>There is nothing of this kind here.</Failed>
+      )}
+      {months.map((m, i) => (
+        <section key={`${m.name}${i}`}>
+          <h2>{dateOf(m.name, arabic)}</h2>
+          {m.items.map((x) => (
+            <Row key={x.id} k={x} all={all} arabic={arabic} />
+          ))}
+        </section>
+      ))}
+      <div ref={end} />
     </div>
   )
 }
 
-type Mode = 'words' | 'sentences' | 'arabic'
+type Mode = 'words' | 'sentences' | 'arabic' | 'meaning'
 const MODE = lsKey('khutbah-mode')
+const RATE = lsKey('khutbah-rate')
 const MODES: [Mode, string][] = [
-  ['words', 'Word by word'],
+  ['words', 'Words'],
   ['sentences', 'Sentences'],
-  ['arabic', 'Arabic only'],
+  ['arabic', 'Arabic'],
+  ['meaning', 'English'],
 ]
 const modeNow = (): Mode => {
   const m = localStorage.getItem(MODE)
@@ -363,7 +401,9 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
   // The interpreter is not in step with the film or the words: with him there is only the imam's portrait.
   const film = !!k.video && !tongue
   const worded = !!k.en && !tongue
-  const [mode, setMode] = useState(modeNow)
+  const [kept, setMode] = useState(modeNow)
+  // The menus in Arabic: the Arabic alone.
+  const mode: Mode = lang === 'ar' ? 'arabic' : kept
   const [text, setText] = useState<Text | null>(null)
   const [lost, setLost] = useState(false)
   const [quran, setQuran] = useState<Map<string, [string, string]> | null>(null)
@@ -374,6 +414,14 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
   const [len, setLen] = useState(k.secs)
   const [word, setWord] = useState(-1)
   const [sheet, setSheet] = useState(false)
+  const [rate, setRate] = useState(() => Number(localStorage.getItem(RATE)) || 1)
+  /** When it stops by itself (ms since epoch), and the minutes chosen. */
+  const [sleep, setSleep] = useState<{ min: number; until: number } | null>(null)
+  useEffect(() => {
+    if (!sleep) return
+    const id = window.setTimeout(() => (media.current?.pause(), setSleep(null)), Math.max(0, sleep.until - Date.now()))
+    return () => clearTimeout(id)
+  }, [sleep])
   const media = useRef<HTMLVideoElement>(null)
   const page = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDivElement>(null)
@@ -463,7 +511,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
     const session = (navigator as { mediaSession?: MediaSession }).mediaSession
     const had = session?.metadata ?? null
     if (session && typeof MediaMetadata !== 'undefined')
-      session.metadata = new MediaMetadata({ title: k.title, artist: names, album: t(MOSQUES[k.place]), artwork: k.who.length ? [{ src: new URL(faceOf(all.sheikhs[k.who[0]], true), location.href).href }] : [] })
+      session.metadata = new MediaMetadata({ title: titleOf(k, all, lang === 'ar'), artist: names, album: t(MOSQUES[k.place]), artwork: k.who.length ? [{ src: new URL(faceOf(all.sheikhs[k.who[0]], true), location.href).href }] : [] })
     return () => {
       loan.current = null
       if (session) session.metadata = had
@@ -473,7 +521,8 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
   // The words stay under the eye as he speaks.
   useEffect(() => {
     const box = page.current
-    const el = root.current?.querySelector(`[data-i="${word}"]`)
+    // Without the words the sentence itself is followed.
+    const el = root.current?.querySelector(mode === 'meaning' ? 'section.now' : `[data-i="${word}"]`)
     if (!box || !el || !on) return
     const r = el.getBoundingClientRect()
     const b = box.getBoundingClientRect()
@@ -484,6 +533,17 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
   const moved = () => page.current && movedAt.set(page.current, performance.now())
   const now = word < 0 ? -1 : flat.first.filter((x) => x <= word).length - 1
   const src = tongue ? interpreted(k, tongue) : site(k.video || k.sound)
+  // Another recording in the element goes back to its usual speed.
+  useEffect(() => {
+    const el = media.current
+    if (el) el.defaultPlaybackRate = el.playbackRate = rate
+  }, [rate, src])
+  const out = media.current as (HTMLVideoElement & { webkitShowPlaybackTargetPicker?: () => void; webkitEnterFullscreen?: () => void }) | null
+  const canAirPlay = typeof HTMLMediaElement !== 'undefined' && 'webkitShowPlaybackTargetPicker' in HTMLMediaElement.prototype
+  const his = () => {
+    Object.assign(lists[isDua(k) ? 'duas' : 'khutbahs'], fresh(), { sheikh: k.who[0], place: k.place })
+    go(isDua(k) ? 'duas' : 'khutbah')
+  }
   const speak = (l: Tongue | '') => {
     if (l === tongue) return
     // Drawn within the tap, so that the phone lets the new recording begin.
@@ -500,8 +560,12 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
   }
   const by = (
     <div className="kh-by">
-      <h1>{k.en ? <span>{k.en}</span> : <span dir="rtl" lang="ar">{k.title}</span>}</h1>
-      <Line k={k} all={all} arabic={lang === 'ar' || lang === 'ur'} brief />
+      <h1>
+        <span dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
+          {titleOf(k, all, lang === 'ar')}
+        </span>
+      </h1>
+      <Line k={k} all={all} arabic={lang === 'ar'} brief />
     </div>
   )
   return (
@@ -512,35 +576,48 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
           <Arrow />
         </a>
         {(film || worded) && by}
-        {worded && (
-          <button className="kh-aa press" aria-label={t('How the words light, and their language')} aria-expanded={sheet} onClick={() => setSheet((x) => !x)}>
-            Aa
-          </button>
-        )}
       </header>
       {sheet && (
-        <>
-          <button className="kh-shut" aria-label={t('Close')} onClick={() => setSheet(false)} />
-          <div className="kh-sheet">
-            <div role="group" aria-label={t('How the words light')}>
-              <button aria-pressed={reader.cursor === 'glass'} onClick={() => setReader({ cursor: 'glass' })}>
-                Glass
-              </button>
-              <button aria-pressed={reader.cursor === 'glow'} onClick={() => setReader({ cursor: 'glow' })}>
-                Glow
-              </button>
-            </div>
-            <div role="group" aria-label={t('Translation')}>
-              <button lang="en" aria-pressed={to === 'en'} onClick={() => setReader({ glossLang: 'en' })}>
-                {'English'}
-              </button>
-              <button lang="ur" aria-pressed={to === 'ur'} onClick={() => setReader({ glossLang: 'ur' })}>
-                {'اردو'}
-              </button>
-            </div>
+        <Sheet label={t('Playback')} onClose={() => setSheet(false)}>
+          <h2 className="h-h2">Speed</h2>
+          <div className="pb-row even" style={{ '--n': RATES.length } as CSSProperties} role="group" aria-label={t('Speed')}>
+            {RATES.map((r) => (
+              <button key={r} className="press" aria-pressed={rate === r} onClick={() => (setRate(r), localStorage.setItem(RATE, String(r)))}>{`${r}×`}</button>
+            ))}
           </div>
-        </>
+          <h2 className="h-h2">Sleep timer</h2>
+          <div className="pb-row even" style={{ '--n': 5 } as CSSProperties} role="group" aria-label={t('Sleep timer')}>
+            {[0, 15, 30, 45, 60].map((m) => (
+              <button key={m} className="press" aria-pressed={(sleep?.min ?? 0) === m} onClick={() => setSleep(m ? { min: m, until: Date.now() + m * 60_000 } : null)}>
+                {m ? t('{n} min', { n: m }) : t('Off')}
+              </button>
+            ))}
+          </div>
+          {worded && lang !== 'ar' && (
+            <>
+              <h2 className="h-h2">Translation</h2>
+              <div className="pb-row even" style={{ '--n': 2 } as CSSProperties} role="group" aria-label={t('Translation')}>
+                <button lang="en" className="press" aria-pressed={to === 'en'} onClick={() => setReader({ glossLang: 'en' })}>
+                  {'English'}
+                </button>
+                <button lang="ur" className="press" aria-pressed={to === 'ur'} onClick={() => setReader({ glossLang: 'ur' })}>
+                  Urdu
+                </button>
+              </div>
+              <h2 className="h-h2">How the words light</h2>
+              <div className="pb-row even" style={{ '--n': 2 } as CSSProperties} role="group" aria-label={t('How the words light')}>
+                <button className="press" aria-pressed={reader.cursor === 'glass'} onClick={() => setReader({ cursor: 'glass' })}>
+                  Glass
+                </button>
+                <button className="press" aria-pressed={reader.cursor === 'glow'} onClick={() => setReader({ cursor: 'glow' })}>
+                  Glow
+                </button>
+              </div>
+            </>
+          )}
+        </Sheet>
       )}
+      {!worded && <i className={`from-above kh-above ${k.place ? 'madinah' : 'makkah'}`} aria-hidden="true" />}
       <div className="kh-face">
         {/* A sound plays in the same element: it only has no picture. */}
         <video
@@ -570,18 +647,21 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
           </>
         )}
       </div>
-      {worded && (
-        <nav className="kh-modes" aria-label={t('How to read it')}>
+      {worded && lang !== 'ar' && (
+        <nav className="hr-toggle kh-modes" data-glass-host="" aria-label={t('How to read it')}>
+          <Lens value={mode} />
           {MODES.map(([m, name]) => (
             <button
               key={m}
               aria-pressed={mode === m}
+              className={mode === m ? 'on' : ''}
               onClick={() => {
                 localStorage.setItem(MODE, m)
                 setMode(m)
               }}
             >
-              {name}
+              {mode === m && <LensOn />}
+              {m === 'meaning' && to === 'ur' ? 'Urdu' : name}
             </button>
           ))}
         </nav>
@@ -607,34 +687,84 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
         </div>
       )}
       {tongues.length > 0 && (
-        <nav className="kh-tongues" aria-label={t('Listen in')}>
+        <nav className="hr-toggle kh-tongues" data-glass-host="" aria-label={t('Listen in')}>
+          <Lens value={tongue} />
           {(['', ...tongues] as const).map((l) => (
-            <button key={l} lang={l || 'ar'} aria-pressed={tongue === l} onClick={() => speak(l)}>
-              {{ '': 'العربية', ur: 'اردو', en: 'English' }[l]}
+            <button key={l} data-tongue={l || 'ar'} aria-pressed={tongue === l} className={tongue === l ? 'on' : ''} onClick={() => speak(l)}>
+              {tongue === l && <LensOn />}
+              {t({ '': 'In Arabic', ur: 'In Urdu', en: 'In English' }[l])}
             </button>
           ))}
         </nav>
       )}
       <footer className="kh-foot">
-        <p className="kh-ai" role={bad ? 'alert' : undefined}>
-          {bad ? t(trouble('')) : tongue ? t("The Presidency's own interpreter") : worded && mode !== 'arabic' ? t('AI translation, not official') : ''}
-        </p>
-        <input type="range" min={0} max={Math.max(1, Math.floor(len))} value={sec} aria-label={t('Place in the recording')} aria-valuetext={fmt(sec)} style={{ '--at': `${(sec / Math.max(1, len)) * 100}%` } as CSSProperties} onChange={(e) => seek(Number(e.target.value))} />
-        <div className="kh-times" dir="ltr">
+        {(bad || tongue) && (
+          <p className="kh-ai" role={bad ? 'alert' : undefined}>
+            {bad ? t(trouble('')) : t("The Presidency's own interpreter")}
+          </p>
+        )}
+        <label className="pl-scrub" style={{ '--p': Math.min(1, sec / Math.max(1, len)) } as CSSProperties} onPointerDown={(e) => grabRange(e.nativeEvent, e.currentTarget, () => {}, () => {})}>
+          <span className="pl-track" data-track="" aria-hidden="true">
+            <i />
+            <span className="pl-at">
+              <b data-knob="" />
+            </span>
+          </span>
+          <input type="range" min={0} max={Math.max(1, Math.floor(len))} step={1} value={sec} aria-label={t('Place in the recording')} aria-valuetext={fmt(sec)} onChange={(e) => seek(Number(e.target.value))} />
+          <ScrubLens />
+        </label>
+        <div className="pl-times" dir="ltr">
           <span>{fmt(sec)}</span>
-          <span>{fmt(len)}</span>
+          <span>{len > 0 && `−${fmt(len - sec)}`}</span>
         </div>
-        <div className="kh-keys" dir="ltr">
-          <button className="kh-15 press" aria-label={t('Back 15 seconds')} onClick={() => seek((media.current?.currentTime ?? 0) - 15)}>
+        <div className="pl-controls" dir="ltr">
+          <Glass className="g-round pl-round">
+            <button className="press" onClick={() => setSheet(true)} aria-haspopup="dialog" aria-label={`Playback speed, ${rate}×`}>
+              {rate}×
+            </button>
+          </Glass>
+          <button className="pl-surah press" aria-label={t('Back 15 seconds')} onClick={() => seek((media.current?.currentTime ?? 0) - 15)}>
             <Skip back />
           </button>
-          <button className={`kh-pp press${wait ? ' wait' : ''}`} aria-label={t(on ? 'Pause' : 'Play')} onClick={() => (on ? media.current?.pause() : play())}>
-            {on ? <PauseIcon size={34} /> : <PlayIcon size={34} />}
+          <button className={`pl-play kh-pp press${wait ? ' wait' : ''}`} aria-label={t(on ? 'Pause' : 'Play')} onClick={() => (on ? media.current?.pause() : play())}>
+            {on ? <PauseIcon size={58} w={5} /> : <PlayIcon size={58} />}
           </button>
-          <button className="kh-15 press" aria-label={t('Forward 15 seconds')} onClick={() => seek((media.current?.currentTime ?? 0) + 15)}>
+          <button className="pl-surah press" aria-label={t('Forward 15 seconds')} onClick={() => seek((media.current?.currentTime ?? 0) + 15)}>
             <Skip />
           </button>
+          <Glass className="g-round pl-round">
+            <button className={`press${sleep ? ' on' : ''}`} onClick={() => setSheet(true)} aria-haspopup="dialog" aria-label={sleep ? t('Sleep timer: {n} min', { n: sleep.min }) : t('Sleep timer')}>
+              <Ic d="M20 14.5A8.3 8.3 0 0 1 9.5 4 8.3 8.3 0 1 0 20 14.5Z" size={22} />
+            </button>
+          </Glass>
         </div>
+        <Glass radius={30} className="pl-bar">
+          {k.who.length > 0 && (
+            <button className="press" onClick={his} aria-label={t('More from this sheikh')}>
+              <Ic d="M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 19.5c.5-3.3 3-5.2 6.5-5.200s6 1.9 6.5 5.200M16.5 6h5M16.5 10h5M18.5 14h3" />
+            </button>
+          )}
+          {worded && (
+            <button className="kh-aa press" onClick={() => setSheet(true)} aria-haspopup="dialog" aria-label={t('How the words light, and their language')}>
+              Aa
+            </button>
+          )}
+          {film && (
+            <button className="press" aria-label={t('Full screen')} onClick={() => (out?.requestFullscreen ? void out.requestFullscreen().catch(() => {}) : out?.webkitEnterFullscreen?.())}>
+              <Ic d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            </button>
+          )}
+          {canAirPlay && (
+            <button className="press" aria-label="AirPlay" onClick={() => out?.webkitShowPlaybackTargetPicker?.()}>
+              <Ic d="M6.5 16.5h-1a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-1M12 14.5l4.5 5.5h-9z" />
+            </button>
+          )}
+          {typeof navigator !== 'undefined' && 'share' in navigator && (
+            <button className="press" aria-label={t('Share')} onClick={() => void navigator.share({ title: titleOf(k, all, lang === 'ar'), url: location.href }).catch(() => {})}>
+              <Ic d="M12 14.500V3.500M8 7l4-3.500L16 7M7 10.500H5.500v10h13v-10H17" />
+            </button>
+          )}
+        </Glass>
       </footer>
     </div>
   )
@@ -657,7 +787,7 @@ const Paragraph = memo(function Paragraph({ p, first, at, mode, to, quran, hear 
     )
   }
   const state = at === Infinity ? 'past' : at >= 0 ? 'now' : ''
-  if (mode !== 'sentences') return <div className={`kh-p ${state}`}>{p.w.map(say)}</div>
+  if (mode === 'words' || mode === 'arabic') return <div className={`kh-p ${state}`}>{p.w.map(say)}</div>
   return (
     <>
       {p.s.map((s, n) => {
@@ -665,8 +795,8 @@ const Paragraph = memo(function Paragraph({ p, first, at, mode, to, quran, hear 
         const mine = at >= first + s[0] && at < first + end
         return (
           <section key={n} className={at >= first + end ? 'past' : mine ? 'now' : ''}>
-            <div className="kh-p">{p.w.slice(s[0], end).map((w, j) => say(w, s[0] + j))}</div>
-            <p className="kh-s" lang={to} dir={to === 'ur' ? 'rtl' : 'ltr'}>
+            {mode === 'sentences' && <div className="kh-p">{p.w.slice(s[0], end).map((w, j) => say(w, s[0] + j))}</div>}
+            <p className="kh-s" lang={to} dir={to === 'ur' ? 'rtl' : 'ltr'} onClick={() => hear(first + s[0])}>
               {s[to === 'ur' ? 2 : 1]}
             </p>
           </section>

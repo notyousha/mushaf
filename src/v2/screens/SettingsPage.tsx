@@ -20,11 +20,11 @@ import { Switch as Knob } from '../Switch'
 import { setSounds, soundsOn, wrongSound } from '../sounds'
 import { setThemePref, useThemePref } from '../theme'
 import { setTilt, useTiltSetting } from '../tilt'
-import { chooseLang } from '../chooseLang'
-import { LANGS2, t, useLang } from '../words'
+import { LANGS2, setLang, t, useLang } from '../words'
 import { setPhotos, usePhotos } from './Find'
 import { useCity } from './Haramain'
 import { inAndroidApp, reminderAt, setReminder } from '../../native/android'
+import { canRemind, remindIphone } from '../../native/iphone'
 import { Back } from './common'
 import { Downloads, Group, OfflineReading, Seg } from './settingsParts'
 import '../reader.css'
@@ -129,7 +129,7 @@ export function SettingsPage({ byId, at: asked }: { byId: Map<string, Reciter>; 
             {t('Menus and buttons')}
             {lang !== 'en' && <span className="st-sub">{t('Some screens are still in English')}</span>}
           </span>
-          <select className="st-select" value={lang} onChange={(e) => chooseLang(e.target.value as typeof lang)}>
+          <select className="st-select" value={lang} onChange={(e) => setLang(e.target.value as typeof lang)}>
             {LANGS2.map((l) => (
               <option key={l.code} value={l.code}>
                 {l.label}
@@ -203,6 +203,7 @@ export function SettingsPage({ byId, at: asked }: { byId: Map<string, Reciter>; 
             ))}
           </div>
         </div>
+        <Seg label={t('Reading cursor')} value={reader.cursor} options={[['glass', t('Glass')], ['glow', t('Glow')]] as const} onPick={(cursor) => setReader({ cursor })} />
         {/* In the iPhone app the glass is Apple's, and so is the choice: Settings, Accessibility, Reduce Transparency. */}
         {!isNativeShell() && <Seg label={t('Glass')} value={mode === 'auto' ? 'auto' : 'C'} options={[['auto', t('Automatic')], ['C', t('Solid')]] as const} onPick={(m) => setMode(m)} />}
       </Group>
@@ -265,7 +266,7 @@ export function SettingsPage({ byId, at: asked }: { byId: Map<string, Reciter>; 
         </p>
       </Group>
 
-      {inAndroidApp && <Reminder />}
+      {(inAndroidApp || canRemind()) && <Reminder />}
       </>)}
 
       {at === 'sound' && (
@@ -344,7 +345,7 @@ export function SettingsPage({ byId, at: asked }: { byId: Map<string, Reciter>; 
     </div>
   )
 }
-/** In the Android app only: its own notification, once a day. */
+/** In the Android and iPhone apps only: the phone's own notification, once a day. */
 function Reminder() {
   const [at, setAt] = useState(reminderAt)
   const two = (n: number) => String(n).padStart(2, '0')
@@ -353,9 +354,15 @@ function Reminder() {
     const [h, m] = time.split(':').map(Number)
     return h * 60 + m
   }
-  const put = (to: number | null) => {
-    setAt(to)
-    setReminder(to)
+  const [refused, setRefused] = useState(false)
+  const put = async (to: number | null) => {
+    if (!canRemind()) {
+      setAt(to)
+      return setReminder(to)
+    }
+    const allowed = await remindIphone(to)
+    setRefused(!allowed)
+    setAt(allowed ? to : null)
   }
   return (
     <Group title={t('Daily reminder')}>
@@ -364,15 +371,20 @@ function Reminder() {
         <input className="st-select" type="time" required value={time} onChange={(e) => e.target.value && setTime(e.target.value)} aria-label={t('Time of the reminder')} />
       </div>
       <div className="st-row st-line">
-        <button className="sh-link press" onClick={() => put(minute())} disabled={at === minute()}>
+        <button className="sh-link press" onClick={() => void put(minute())} disabled={at === minute()}>
           {at === minute() ? t('Reminder set') : t('Set the reminder')}
         </button>
         {at !== null && (
-          <button className="sh-link press" onClick={() => put(null)}>
+          <button className="sh-link press" onClick={() => void put(null)}>
             {t('Turn it off')}
           </button>
         )}
       </div>
+      {refused && (
+        <p className="st-note" role="status">
+          {t("Notifications are off for Al Mau'iza. Turn them on in the phone's settings.")}
+        </p>
+      )}
     </Group>
   )
 }

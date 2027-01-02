@@ -7,22 +7,14 @@ bad=0
 ok() { if eval "$2"; then echo "PHONE ok   $1"; else echo "PHONE FAIL $1"; bad=1; fi; }
 shot() { adb exec-out screencap -p > "phone/$1.png"; }
 adb root; sleep 3; adb wait-for-device
-# A phone that has only just started takes no app ("Broken pipe"): asked again until it does.
-for i in $(seq 12); do
-  adb install -r "$(find out -name '*debug*.apk' | head -1)" && break
-  [ $i = 12 ] && { echo 'PHONE FAIL the app could not be put on the phone'; exit 1; }
-  sleep 10
-done
+adb install -r "$(find out -name '*debug*.apk' | head -1)"
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS 2>/dev/null
 
 adb shell am start -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "'almauiza://remind?at=750'" $P
 sleep 2; shot set
 ok 'a reminder is set' "adb shell dumpsys alarm | grep -A3 $P | grep -q 'RTC_WAKEUP\|remind'"
-adb shell am broadcast -n $P/.Reminder -a remind
-# A phone that has only just started is slow to show it. Counted, not grep -q: that closes the pipe on adb.
-for i in $(seq 15); do sleep 2; n=$(adb shell dumpsys notification --noredact | grep -c "pkg=$P"); [ "$n" -gt 0 ] && break; done
-echo "PHONE the notification was there after $((i * 2)) s"
-ok 'it shows' "[ $n -gt 0 ]"
+adb shell am broadcast -n $P/.Reminder -a remind; sleep 3
+ok 'it shows' "adb shell dumpsys notification --noredact | grep -q 'pkg=$P'"
 adb shell cmd statusbar expand-notifications; sleep 2; shot notification; adb shell cmd statusbar collapse
 adb shell am start -a android.intent.action.VIEW -d "'almauiza://remind?at=99999'" $P; sleep 1
 ok 'a wrong time changes nothing' "adb shell cat /data/data/$P/shared_prefs/reminder.xml | grep -q 'value=\"750\"'"

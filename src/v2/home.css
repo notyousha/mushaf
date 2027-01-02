@@ -153,6 +153,14 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 .nh-rows p {
   margin: 0;
 }
+/* The app's own letters, where the printed page's cannot be had: smaller, and with the space that print has in the letters. */
+.nh-rows.is-plain {
+  font-family: var(--font-quran);
+  font-size: 22px;
+}
+.nh-rows.is-plain .nh-w {
+  margin-inline: 0.12em;
+}
 .nh-rows .nh-before {
   height: 47px;
   overflow: hidden;
@@ -350,10 +358,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   text-align: center;
   will-change: transform;
 }
-.sb-ar {
-  font: 600 50px/1.4 Cairo, var(--font-ar, sans-serif);
-  text-shadow: 0 0 6px #ffffffb3, 0 0 22px #ffffff8c, 0 0 56px #ffffff66;
-}
 /* The Quran's own words, so in its own letters. */
 .sb-juz {
   font: 400 44px/2.7 var(--font-quran);
@@ -365,6 +369,10 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.025em;
+}
+.sb-it b:first-child {
+  font-size: 36px;
+  text-shadow: 0 0 6px #ffffffb3, 0 0 22px #ffffff8c, 0 0 56px #ffffff66;
 }
 .sb-it small {
   margin-top: 3px;
@@ -545,22 +553,15 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 .nh-live:has(> button:active) {
   scale: 0.97;
 }
-.nh-places span {
-  font: 600 46px/1.35 Cairo, var(--font-ar, sans-serif);
-  text-shadow: 0 0 6px #ffffffb3, 0 0 22px #ffffff8c, 0 0 56px #ffffff66;
-}
-.nh-places [data-city='mk'] span {
-  color: #ffe3a6;
-  text-shadow: 0 0 6px #ffd98acc, 0 0 22px #e9b44c99, 0 0 56px #e9b44c66;
-}
 .nh-places b {
-  font-size: 19px;
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.025em;
+  text-shadow: 0 0 6px #ffffffb3, 0 0 22px #ffffff8c, 0 0 56px #ffffff66;
 }
-/* In the Arabic menus it would say the name twice. */
-:root:is([data-v2-lang='ar'], [data-v2-lang='ur']) .nh-places b {
-  display: none;
+.nh-places [data-city='mk'] b {
+  color: #ffe3a6;
+  text-shadow: 0 0 6px #ffd98acc, 0 0 22px #e9b44c99, 0 0 56px #e9b44c66;
 }
 
 /* Daily prayers */
@@ -604,29 +605,33 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   height: 196px;
   border-radius: 40px;
   overflow: hidden;
-  color: #fff;
-  background: #0b0b0c;
+  --card: var(--nh-sheet);
   transition: scale 250ms;
 }
 .nh .nh-live {
-  background: #0b0b0c;
-  color: #fff;
+  background: var(--card);
+  color: var(--nh-ink);
 }
-.nh-live img {
+/* The mosque a little to the far side, the words on the near one. */
+.nh-live .from-above {
   position: absolute;
-  inset: 0;
   z-index: -1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  inset: 0;
+  inset-inline-end: -56px;
 }
 .nh-live::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  /* Under the words above and below: Makkah's lights are as white as they are. */
-  background: linear-gradient(#000a, transparent 38%), linear-gradient(transparent 40%, #000b);
+  background:
+    radial-gradient(100% 84% at 0% 100%, color-mix(in srgb, var(--card) 94%, transparent) 46%, transparent 82%),
+    radial-gradient(50% 62% at 0% 0%, color-mix(in srgb, var(--card) 90%, transparent) 30%, transparent);
+}
+[dir='rtl'] .nh-live::after {
+  background:
+    radial-gradient(100% 84% at 100% 100%, color-mix(in srgb, var(--card) 94%, transparent) 46%, transparent 82%),
+    radial-gradient(50% 62% at 100% 0%, color-mix(in srgb, var(--card) 90%, transparent) 30%, transparent);
 }
 .nh-live > button {
   position: absolute;
@@ -636,14 +641,23 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   text-align: start;
 }
 .nh-live > a {
+  isolation: isolate;
   position: absolute;
   top: 8px;
   inset-inline-end: 12px;
-  padding: 0 12px;
+  padding: 0 14px;
   font-size: 15px;
   font-weight: 600;
   line-height: 44px;
-  text-shadow: 0 1px 6px #0009;
+}
+/* On its own ground: the painting behind it is black in both themes. */
+.nh-live > a::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 5px 0;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--card) 84%, transparent);
 }
 .nh-live i {
   position: absolute;
@@ -666,7 +680,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font-style: normal;
   font-size: 15px;
   font-weight: 600;
-  text-shadow: 0 1px 6px #0009;
 }
 .nh-live > a::before {
   content: '';
@@ -693,7 +706,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   bottom: 19px;
   font-size: 14px;
   line-height: 19px;
-  color: #ffffffd0;
+  color: var(--nh-mut);
 }
 .nh-daily h3 {
   margin: 22px 4px 10px;
@@ -788,14 +801,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font-weight: 700;
   letter-spacing: -0.035em;
 }
-.nh .nh-duas {
-  width: auto;
-  margin: 0 4px;
-}
-.nh .nh-khutbah {
-  width: auto;
-  margin: 20px 4px 0;
-}
 .nh-row > span {
   flex: 0 1 auto;
   max-width: 55%;
@@ -835,3 +840,27 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
     animation: none;
   }
 }
+
+/* ——— Home's lower half, 1 January 2027: one left edge, one kind of sheet ——— */
+.nh :is(.nh-sermons, .nh-heard, .nh-practice) { margin-top: 34px; }
+.nh :is(.nh-sermons, .nh-heard) h2 { margin: 0 4px 14px; }
+.nh-heard h3 { margin: 22px 4px 10px; font-size: 17px; line-height: 22px; font-weight: 600; }
+.nh-pair, .nh-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.nh-tiles { margin-top: 12px; }
+.nh .nh-tiles > a { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 60px; padding: 8px 16px; box-sizing: border-box; border-radius: 24px; background: var(--nh-sheet); color: var(--nh-ink); font-size: 16px; line-height: 20px; font-weight: 600; }
+.nh-tiles svg { flex: none; color: var(--accent); }
+.nh .nh-sermon { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 236px; padding: 16px; box-sizing: border-box; border-radius: 32px; overflow: hidden; background: var(--nh-sheet); color: var(--nh-ink); }
+.nh-sermon .from-above { position: absolute; z-index: -1; inset: 0 0 auto; height: 178px; background-size: 300px; }
+.nh-sermon::after { content: ''; position: absolute; z-index: -1; inset: 76px 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--nh-sheet) 88%, transparent) 58px, var(--nh-sheet) 92px); }
+.nh-sermon > img { position: absolute; top: 12px; inset-inline-end: 12px; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; box-shadow: 0 0 0 2px var(--nh-sheet); }
+.nh-sermon b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 600 18px/1.5 -apple-system, 'SF Arabic', 'Noto Naskh Arabic', system-ui, sans-serif; }
+html[data-v2-lang='en'] .nh-sermon b { font-size: 16px; line-height: 1.3; }
+.nh-sermon small { font-size: 13px; line-height: 18px; color: var(--nh-mut); }
+.nh-sermon > small:first-of-type { font-size: 15px; font-weight: 600; color: var(--nh-ink); }
+.nh-heard .nh-list canvas { flex: none; width: 56px; height: 56px; }
+.nh-full { display: flex; gap: 6px; margin-inline: -24px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
+.nh-full::-webkit-scrollbar { display: none; }
+.nh .nh-full > a { display: grid; justify-items: center; flex: 0 0 88px; gap: 4px; font-size: 13px; line-height: 17px; text-align: center; color: var(--nh-ink); }
+.nh-full canvas { width: 64px; height: 64px; }
+.nh .nh-practice .nh-row { min-height: 68px; margin-top: 8px; padding: 10px 20px; box-sizing: border-box; border-radius: 26px; background: var(--nh-sheet); font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+.nh .nh-practice .nh-row > span { font-size: 15px; }

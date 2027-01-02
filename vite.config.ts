@@ -247,11 +247,13 @@ export default defineConfig({
         // reader who had only opened the home screen and then went offline
         // found six faces and fifteen empty rings on 'See all', which reads as
         // a broken app rather than as a cache miss.
-        globPatterns: ['**/*.{js,css,html,png,svg,woff2}', '*.{webp,jpg}', 'page-thumbs.bin'],
+        globPatterns: ['**/*.{js,css,html,png,svg,woff2}', '*.{webp,jpg}', 'haramain/{imams,muadhins}/*.webp', 'page-thumbs.bin'],
         // The mushaf layout (the text of all 604 pages) is precached: the Quran must open with no internet even
         // if the reader never opened it while connected. Word timings and the other editions stay lazy: they are
         // fetched when used and cached at runtime.
         globIgnores: [
+          // The large portraits, 3 MB: one is asked for when its page is opened. The small ones come with the app.
+          '**/*-big.webp',
           // The alternate editions' layouts, for the same reason: 2.6 MB
           // each, and a reader opens one. Precaching them would put the
           // IndoPak mushaf on the phone of somebody reading the Madani.

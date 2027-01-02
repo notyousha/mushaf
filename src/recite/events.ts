@@ -13,7 +13,7 @@ export type ReciteEvent =
   | { type: 'said'; key: string; of: number }
   /** The reader is reciting somewhere else in the Quran: the passage from there is followed now. */
   | { type: 'moved'; surah: number; key: string; toAyah?: number }
-  | { type: 'level'; db: number }
+  | { type: 'level'; db: number; air?: number }
   | { type: 'stats'; audioMs: number; computeMs: number }
   | { type: 'ended' }
   | { type: 'error'; stage: 'load' | 'inference' | 'microphone'; message: string }

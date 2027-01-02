@@ -1,0 +1,74 @@
+name: iPhone native
+
+# What the iPhone app does outside its page (Home Screen widget, daily reminder, Siri) and its first opening with no internet,
+# in Apple's simulator.
+on:
+  workflow_dispatch:
+  push:
+    branches: [iphone-native, iphone-offline]
+permissions: { contents: read }
+concurrency: { group: 'iphone-native-${{ github.ref }}', cancel-in-progress: true }
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx vite build | tail -3 && node scripts/inapp.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: "ios/Web\ndist" }
+
+  sim:
+    needs: web
+    runs-on: ${{ matrix.on }}
+    strategy: { fail-fast: false, matrix: { on: [macos-26, macos-15], part: "${{ fromJSON(github.ref_name == 'iphone-offline' && '[\"offline\"]' || github.ref_name == 'iphone-native' && '[\"tests\"]' || '[\"tests\",\"offline\"]') }}" } }
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web, path: . }
+      - name: Build
+        working-directory: ios
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          brew install xcodegen >/dev/null; xcodegen generate
+          set -o pipefail
+          # Signed for this machine only, so that the app and its widget may share a Keychain entry.
+          xcodebuild build-for-testing -project AlMauiza.xcodeproj -scheme AlMauiza -sdk iphonesimulator -derivedDataPath build CODE_SIGN_IDENTITY=- | grep -E "error|warning: .*(Widget|Intent|Sendable)|BUILD"
+          APP=$(find build/Build/Products -maxdepth 2 -name "AlMauiza.app" -type d | head -1)
+          plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' "$APP/Info.plist"; codesign -f -s - --preserve-metadata=entitlements "$APP"
+          ls "$APP" "$APP"/PlugIns/*; echo "APP=$PWD/$APP" >> $GITHUB_ENV
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS-26' in k for x in v if x['name']=='iPhone 17 Pro'][0])")
+          echo "U=$U" >> $GITHUB_ENV; bash ../scripts/iphone/boot.sh "$U"; mkdir -p ../sim
+      - name: The reminder and the widget
+        if: matrix.part == 'tests'
+        run: |
+          mkdir -p site && cp -R dist site/mushaf; (cd site && python3 -m http.server 4173 >/dev/null 2>&1 &)
+          xcrun simctl install "$U" "$APP"
+          # A reader at Maryam, so that the widget has a place to show.
+          SIMCTL_CHILD_BOUND=1 SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf/#/2" SIMCTL_CHILD_START_JS="localStorage.setItem('mushaf:v2-welcome','1');localStorage.setItem('mushaf:v2-last-read','305');localStorage.setItem('mushaf:v2-last-ayah','19:1');location.reload()" xcrun simctl launch "$U" com.almauiza.quran
+          sleep 45; xcrun simctl io "$U" screenshot sim/home.png >/dev/null 2>&1
+          # The tab bar in both looks, over a plain page, over pictures and with something playing.
+          for look in dark light; do
+            xcrun simctl ui "$U" appearance $look
+            for at in "" me library/makkah; do
+              xcrun simctl terminate "$U" com.almauiza.quran; SIMCTL_CHILD_BOUND=1 SIMCTL_CHILD_START_URL="http://localhost:4173/mushaf/#/2/$at" xcrun simctl launch "$U" com.almauiza.quran >/dev/null
+              sleep 12; xcrun simctl io "$U" screenshot "sim/bar-$look-${at%%/*}.png" >/dev/null 2>&1
+            done
+          done
+          # The widget's link, with the app closed (the live site) and with it open.
+          xcrun simctl terminate "$U" com.almauiza.quran; xcrun simctl openurl "$U" almauiza://continue; sleep 25; xcrun simctl io "$U" screenshot sim/link-closed.png >/dev/null 2>&1
+          xcrun simctl openurl "$U" almauiza://listen; sleep 6; xcrun simctl io "$U" screenshot sim/link-open.png >/dev/null 2>&1
+          cd ios; set +e; export TEST_RUNNER_SITE=http://localhost:4173/mushaf/
+          xcodebuild test-without-building -project AlMauiza.xcodeproj -scheme AlMauiza -destination "id=$U" -derivedDataPath build -only-testing:Taps/Phone -resultBundlePath ../sim/t.xcresult | grep -E "SAY|error:|Test Case.*(passed|failed)"; E=${PIPESTATUS[0]}
+          xcrun xcresulttool export attachments --path ../sim/t.xcresult --output-path ../sim/shots; rm -rf ../sim/t.xcresult; exit $E
+      - name: First opening without internet
+        if: matrix.part == 'offline'
+        run: bash scripts/iphone/first-offline.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'sim-${{ matrix.on }}-${{ matrix.part }}', path: sim }

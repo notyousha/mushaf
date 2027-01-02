@@ -32,7 +32,7 @@ import { downloading, restoreDownloads } from './downloads'
 import { useKeepReading } from './offline'
 import { useKeepPrint } from './keepPrint'
 import './accent'
-import { Back, FitAr, SearchIcon, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
+import { Back, FitAr, SearchIcon, isArabic, meta, PLACE_NAME, plainAr, PauseIcon, PlayIcon, placeOf, whoOf, yearOf, type Now, type Player, type Sleep } from './screens/common'
 import { trouble } from './trouble'
 import { mic } from './useRecitation'
 import { connect, cool, playTime, quiet, setPlayTime, usePlayTime, warm } from './playTime'
@@ -42,6 +42,7 @@ import { surahArtwork } from './nowPlayingArt'
 import { installFeel, installTaps } from './feel'
 import { useTight } from './tight'
 import { glassNow, glassOff, glassWhenDrawn, installNativeGlass, titleOff } from '../native/glass'
+import { tellPlace } from '../native/iphone'
 import { applyNativeInsets, haptic, isNativeShell, publishChrome, publishNowPlaying, publishTab, publishTight } from '../native/shell'
 import { Home } from './screens/Home'
 import { Library } from './screens/Library'
@@ -737,6 +738,7 @@ function ShellInner() {
     near: now ? nearOf(now.reciter, now.view.surah, asked[0]) : { prev: null, next: null },
     asked,
     setAsked,
+    airplay: 'webkitShowPlaybackTargetPicker' in HTMLMediaElement.prototype ? () => (getEngine().el as unknown as { webkitShowPlaybackTargetPicker: () => void }).webkitShowPlaybackTargetPicker() : undefined,
   }), [asked, setAsked, now, playing, error, rate, loop, sleep, play, clock])
 
   // Home in the middle (redesign brief, Round 1). Hifz is a mode of Recite, reached from its header.
@@ -765,6 +767,7 @@ function ShellInner() {
   // A native wrapper (ios/) draws the dock and the now-playing bar in real Liquid Glass; the web side stands down.
   const native = isNativeShell()
   useEffect(() => applyNativeInsets(), [])
+  useEffect(() => (native ? tellPlace() : undefined), [])
   // Before the bars come or go (publishChrome): the shell asks which tab it is going to.
   useEffect(() => {
     if (isNativeShell()) publishTab(tabs[active].id)
@@ -894,8 +897,8 @@ function ShellInner() {
       {mini && !native && !onPage && (
         <Glass radius={999} className={`sh-mini press${miniSwipe.dir ? ' dragging' : ''}${now && docked ? '' : ' leaving'}`} onAnimationEnd={(e) => e.animationName === 'mini-out' && setMini(null)} {...miniSwipe.handlers}>
           <a className="sh-mini-info" href="#/2/player" aria-label={`Open the player: ${mini.view.nameEn}`}>
-            <span className="sh-mini-tile" dir="rtl" aria-hidden="true">
-              <FitAr text={plainAr(mini.view.name)} />
+            <span className={`sh-mini-tile${isArabic() ? '' : ' num'}`} aria-hidden="true">
+              {isArabic() ? <FitAr text={plainAr(mini.view.name)} /> : mini.view.surah}
             </span>
             <span className="sh-mini-text" key={mini.view.surah}>
               <b>{mini.view.nameEn}</b>

@@ -13,7 +13,7 @@ describe('the bar above the page', () => {
   let app: ReturnType<typeof createRoot>
   let host: HTMLElement
   let aim: MutableRefObject<((to: Where) => void) | null>
-  const show = (n: number) => act(() => app.render(<TopPill {...place(n)} aim={aim} open={false} still={false} onClick={() => {}} />))
+  const show = (n: number) => act(() => app.render(<TopPill {...place(n)} aim={aim} open={false} still={false} onClick={() => {}} onSlide={() => {}} />))
   const says = () => `${host.querySelector('b .rd-new')!.textContent} ${[...host.querySelectorAll<HTMLElement>('[data-n]')].map((x) => x.dataset.n).join('')} ${host.querySelector('small')!.textContent}`
   beforeEach(() => {
     vi.useFakeTimers()

@@ -41,11 +41,32 @@ struct Island: Decodable, Equatable {
     var swap: Bool?
     /// A slider's own colour, to 255.
     var tint: [CGFloat]?
+    /// The recording pill's deeper shade.
+    var deep: [CGFloat]?
 
     var frame: CGRect { CGRect(x: x, y: y, width: w, height: h) }
     /// The same but for where it stands and what is chosen: the view can be kept.
     func sameMake(as other: Island) -> Bool {
         kind == other.kind && fixed == other.fixed && (kind == "bar" || pieces.count == other.pieces.count)
+    }
+}
+
+/// A sideways pull that says how far it has gone: "down", "move", then "up". Taken away from the finger, it ends where it began.
+final class Pull: UIPanGestureRecognizer {
+    var moved: (CGFloat, String) -> Void = { _, _ in }
+
+    init() {
+        super.init(target: nil, action: nil)
+        addTarget(self, action: #selector(pulled))
+    }
+
+    @objc private func pulled() {
+        let x = translation(in: view).x
+        switch state {
+        case .began: moved(x, "down")
+        case .changed: moved(x, "move")
+        default: moved(state == .ended ? x : 0, "up")
+        }
     }
 }
 
@@ -558,7 +579,7 @@ final class IslandLayer {
         view.overrideUserInterfaceStyle = i.dark ? .dark : .light
         view.isUserInteractionEnabled = i.under != true && i.kind != "lens"
         if let p = view as? PillGlass {
-            p.show(on: i.pieces.first?.on ?? false, busy: i.pieces.first?.busy ?? false, label: i.pieces.first?.label ?? "", ink: Self.colour(i.tint) ?? .label)
+            p.show(on: i.pieces.first?.on ?? false, busy: i.pieces.first?.busy ?? false, label: i.pieces.first?.label ?? "", ink: Self.colour(i.tint) ?? .label, deep: Self.colour(i.deep))
             return
         }
         let shade: CGFloat = i.under == true ? 0.4 : 1
@@ -602,6 +623,13 @@ final class IslandLayer {
             for (n, b) in g.contentView.subviews.compactMap({ $0 as? UIButton }).enumerated() {
                 let p = i.pieces[n]
                 b.frame = CGRect(x: p.x, y: 0, width: p.w, height: i.h)
+                // The bar that says where the reader is: pressed and slid, it moves through the Quran. Its button is made before
+                // the page has a number, so this is asked each time.
+                if p.end != nil, b.gestureRecognizers?.contains(where: { $0 is Pull }) != true {
+                    let pull = Pull()
+                    pull.moved = { [weak self] dx, phase in self?.slide(i.id, Float(dx), phase) }
+                    b.addGestureRecognizer(pull)
+                }
                 let next = look(p, instead: b.configuration?.image), was = b.configuration
                 // The surah and the page of the reader's top bar: the new words come up through the old ones.
                 if p.end != nil, was?.attributedTitle != nil, was?.attributedTitle != next.attributedTitle || was?.attributedSubtitle != next.attributedSubtitle {
@@ -627,6 +655,11 @@ final class IslandLayer {
     /// How loud the voice is, for the recording pill.
     func hear(_ level: CGFloat) {
         for case let p as PillGlass in drawn.values.map(\.view) { p.level = level }
+    }
+
+    /// How much of it is breath and letters rather than voice.
+    func hear(air: CGFloat) {
+        for case let p as PillGlass in drawn.values.map(\.view) { p.air = air }
     }
 
     /// `was`: what the button showed, kept until a new drawing has come across.

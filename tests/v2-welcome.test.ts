@@ -6,6 +6,13 @@ import { firstTime, startOf } from '../src/v2/welcome'
 
 describe('the first launch', () => {
   beforeEach(() => localStorage.clear())
+  it('a new iPhone, which has only looked for a tester\'s things, is still new', () => {
+    localStorage.clear()
+    localStorage.setItem('mushaf:from-preview', '1')
+    expect(firstTime(localStorage, '#/2')).toBe(true)
+    localStorage.clear()
+  })
+
   it('greets someone new until they are through, and nobody else', () => {
     expect(firstTime(localStorage, '#/2')).toBe(true)
     // Left halfway: still there next time, though a language was chosen.

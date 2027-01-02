@@ -101,11 +101,19 @@ const SHOTS = {
   }],
   recite: ['light', async (p) => {
     await go(p, '#/2/recite/50', 5000)
-    await p.locator('.rd-recite').click(); await wait(1500); await p.locator('.rd-recite').click()
-    await p.waitForFunction(() => document.querySelector('.rd-recite:not([disabled]):not(.busy)'), null, { timeout: 180000 })
-    await p.locator('.rd-recite').click()
+    const pill = p.locator('.rd-bar .listen-pill')
+    await pill.click(); await wait(1500); await pill.click()
+    await p.waitForFunction(() => document.querySelector('.listen-pill:not([aria-busy])') && !/%|ready…/.test(document.querySelector('.rd-toast')?.textContent ?? ''), null, { timeout: 180000 })
+    if ((await pill.getAttribute('aria-pressed')) !== 'true') await pill.click()
     await p.locator('.pg-page .bubble:not(.gone)').first().waitFor({ state: 'attached', timeout: 60000 })
     await wait(14000)
+  }],
+  ruler: ['dark', async (p) => {
+    await go(p, '#/2/mushaf/293', 6000)
+    await p.locator('.rd-where').click(); await wait(2500)
+    const b = await p.locator('.rd-ruler').boundingBox()
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await wait(700)
+    await p.mouse.move(b.x + b.width / 2 + 30, b.y + b.height / 2, { steps: 8 }); await wait(2500)
   }],
   mistakes: ['light', (p) => go(p, '#/2/mistakes', 3500)],
   archive: ['dark', (p) => go(p, '#/2/library/makkah', 7000)],

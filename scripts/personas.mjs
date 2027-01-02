@@ -122,7 +122,7 @@ const PEOPLE = {
     await errand('go back Home', async () => { await wait(500); await tap(/^Home$/); at(/^#\/2$|^$/) })
     await errand('play a recording', async () => { await tap(/^Listen/); await tap(/^Makkah$/); await tap(/Open Ramadan|Open/); await tap(/^Play/); await playing() })
     await errand('open the player and slow it down', async () => { await tap(/Open the player/); await tap(/Playback speed/); await tap(/^0\.75×$/); await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'Playback speed, 0.75×' }).waitFor({ timeout: 9000 }) })
-    await errand('go back ten seconds, then stop it', async () => { await tap(/Back 10 seconds/); await tap(/^Pause$/); await sees(/Play/) })
+    await errand('go back ten seconds, then stop it', async () => { await tap(/Back 10 seconds|Previous ayah/); await tap(/^Pause$/); await sees(/Play/) })
     await errand('change to the dark look', async () => { await tap(/Close player/); await tap(/^Me/); await tap(/Settings/); await tap(/^Appearance/); await tap(/^Dark$/); if ((await page.evaluate(() => document.documentElement.dataset.v2Theme)) !== 'dark') throw new Error('still light') })
   },
   async arabic() {
@@ -138,7 +138,7 @@ const PEOPLE = {
   },
   async hifz() {
     await ctxAudio()
-    await errand('begin to memorise a short surah', async () => { await tap(/^Mushaf/); await toSurah('112', /Ikhlaa?s/); await tap(/Reading settings/); await tap(/^More settings/); await tap(/Memorisation mode/); await wait(1500); at(/hifz\/604/) })
+    await errand('begin to memorise a short surah', async () => { await tap(/^Mushaf/); await toSurah('112', /Ikhlaa?s/); await tap(/Reading settings/); await tap(/Memorisation mode/); await wait(1500); at(/hifz\/604/) })
     await errand('see that the words are hidden, and look at one', async () => { await page.keyboard.press('Escape'); await wait(600); if (!(await page.locator('.rp-hidden').count())) throw new Error('nothing hidden'); const n = await page.locator('.rp-hidden').count(); await page.locator('.pg-page').click({ position: { x: 200, y: 300 } }).catch(() => {}); await page.keyboard.press('Space'); await wait(600); console.log('PERSONA note hidden', n, await page.locator('.rp-hidden').count()) })
     await errand('review my mistakes', async () => { await page.evaluate(() => 0); await tap(/^Home$/); await tap(/^Me/); await tap(/My mistakes/); await sees(/Al-Ikhlaa?s 112:2/); await sees(/Read correctly 1 of 3/) })
     await errand('see the history of them', async () => { await tap(/^History$/); await sees(/2026/); await sees(/Corrected/) })

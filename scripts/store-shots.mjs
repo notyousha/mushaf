@@ -54,48 +54,30 @@ const SHOTS = [
 const kind = process.argv[3]
 const raw = !!kind
 const film = kind === 'film'
-const SIZE = { raw: [440, 956, 3], walk: [412, 915, 2], film: [440, 956, 2], fold: [672, 774, 3], tablet: [1280, 800, 2], desk: [1440, 900, 2] }[kind] ?? [412, 915, 2.5]
-/** Home, at the one mosque or the other. */
-const place = (n) => async (p) => {
+const SIZE = { raw: [440, 956, 3], film: [440, 956, 2], fold: [672, 774, 3], tablet: [1280, 800, 2], desk: [1440, 900, 2] }[kind] ?? [412, 915, 2.5]
+const place = (n, y = 0) => async (p) => {
   await go(p, '#/2', 5000)
-  await p.evaluate((n) => document.querySelectorAll('.ab-sw button')[n].click(), n)
-  await wait(20000)
-}
-/** A studio recitation in the full player, some ayahs in. */
-const studio = async (p) => {
-  await go(p, '#/2/reciter/dosari', 3000)
-  await p.waitForFunction(() => document.querySelectorAll('.sh-surah').length > 66, null, { timeout: 20000 })
-  await p.evaluate(() => document.querySelectorAll('.sh-surah')[66].click())
-  await go(p, '#/2/player', 1000)
-  await p.waitForFunction(() => document.querySelector('.pl-ayah .cur .on, .pl-ayah .cur [data-w]'), null, { timeout: 40000 })
-  await wait(22000)
+  await p.evaluate((n) => document.querySelectorAll('.hs-toggle button')[n].click(), n)
+  await wait(26000)
+  if (y) { await p.evaluate((sel) => document.querySelector(sel).scrollIntoView({ block: 'center' }), y); await wait(6000) }
 }
 const view = (times) => async (p) => {
   await go(p, '#/2/mushaf/562', 7000)
   for (let i = 0; i < times; i++) { await p.locator('.rd-tools [aria-label*=":"]').first().click(); await wait(4000) }
 }
 if (raw) {
-  // The last picture says "Open it and read": Home is shown with the mosques.
-  SHOTS.find(([n]) => n === 'home')[4] = (p) => go(p, '#/2/mushaf/293', 8000)
   SHOTS.push(
-    ['makkah', 'dark', '', '', place(0)],
-    ['madinah', 'dark', '', '', place(1)],
-    ['studio', 'dark', '', '', studio],
-    ['rings', 'dark', '', '', (p) => go(p, '#/2/library/madinah', 7000)],
+    ['makkah', 'dark', '', '', place(1)],
+    ['madinah', 'dark', '', '', place(2)],
+    ['studio', 'dark', '', '', place(3)],
+    ['rings', 'dark', '', '', place(2, '.rg')],
     ['reciters', 'dark', '', '', (p) => go(p, '#/2/library/studio', 7000)],
     ['translation', 'dark', '', '', view(1)],
     ['words', 'dark', '', '', view(2)],
     ['page-dark', 'dark', '', '', (p) => go(p, '#/2/mushaf/106', 7000)],
     ['me', 'dark', '', '', (p) => go(p, '#/2/me', 4000)],
   )
-  // Every screen once, to read a language of the menus through: node scripts/store-shots.mjs ur walk
-  if (kind === 'walk') {
-    for (const [name, at] of Object.entries({ salah: 'salah', imams: 'haramain/imams', khutbah: 'khutbah', duas: 'duas', exam: 'challenge', options: 'settings', fath: 'fath', live: 'live/makkah', reciter: 'reciter/dosari', search: 'search', who: 'who', muadhins: 'haramain/muadhins', ramadan: 'ramadan/makkah/1447', surah: 'surah/67' }))
-      SHOTS.push([name, 'dark', '', '', (p) => go(p, `#/2/${at}`, 6000)])
-    SHOTS.push(['welcome', 'light', '', '', async (p) => { await p.evaluate((k) => localStorage.setItem(k, 'open'), key('v2-welcome')); await p.goto(`${URL0}?new#/2`); await wait(6000) }])
-    SHOTS.push(['home-foot', 'dark', '', '', async (p) => { await go(p, '#/2', 8000); await p.evaluate(() => document.querySelector('.nh-practice')?.scrollIntoView({ block: 'center' })); await wait(2000) }])
-  }
-  const wanted = film ? process.argv[4] || 'recite makkah madinah studio archive' : kind === 'raw' || kind === 'walk' ? '' : 'page recite mistakes home archive makkah madinah studio words player'
+  const wanted = film ? process.argv[4] || 'recite makkah madinah studio archive' : kind === 'raw' ? '' : 'page recite mistakes home archive makkah madinah studio words player'
   if (wanted) SHOTS.splice(0, SHOTS.length, ...SHOTS.filter(([name]) => wanted.split(' ').includes(name)))
 }
 /** The picture under its caption, drawn on the app's own page so that its fonts are there. */
@@ -147,7 +129,6 @@ for (const lang of only ? [only] : ['en', 'ar']) {
   for (const [i, [name, scheme, en, arabic, steps]] of SHOTS.entries()) {
     const ctx = await browser.newContext({ storageState: settled, ...(raw ? { viewport: { width: SIZE[0], height: SIZE[1] }, deviceScaleFactor: SIZE[2] } : { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.5 }), colorScheme: scheme, isMobile: kind !== 'desk', hasTouch: kind !== 'desk', permissions: ['microphone'], serviceWorkers: 'block' })
     const page = await ctx.newPage()
-    page.on('pageerror', (e) => console.log('FAIL ', lang, name, 'in the page:', String(e.stack ?? e).slice(0, 400)))
     try {
       // Room for the clock and the bar at the foot, as on the phone.
       if (kind === 'raw' || film) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, topMax: 62, bottom: 34, bottomMax: 34 } }).catch((e) => console.log('no insets', String(e).slice(0, 90)))

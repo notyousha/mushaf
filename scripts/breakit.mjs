@@ -222,10 +222,10 @@ const CASES = {
     await go(page, '#/2/player', 3000)
     await page.locator('.pl-bar button[aria-label^="Surahs"]').click()
     await wait(800)
-    for (const n of [0, 1]) await page.locator('.pl-queue:not(.pl-asked) .pl-q-next').nth(n + 2).click()
-    const order = () => page.locator('.pl-asked b').allInnerTexts()
+    for (const n of [0, 1]) await page.locator('.pl-asked .pl-q-next[aria-pressed=false]').nth(n + 2).click()
+    const order = () => page.locator('.pl-asked .pl-q:has([aria-pressed=true]) b').allInnerTexts()
     const was = await order()
-    await page.locator('.pl-asked [aria-label^="Move"]').nth(1).click()
+    await page.locator('.pl-asked [aria-label^="Move"]').nth(1).press('ArrowUp')
     await wait(900) // the two rows change places
     const now = await order()
     is(was.length === 2 && now[0] === was[1] && now[1] === was[0], `what plays next is put in order (${was} -> ${now})`)
