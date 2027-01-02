@@ -79,6 +79,13 @@ async function jump() {
   await page.locator('.rd-back button').click()
   await wait(2000)
   say((await at(page)) === 247, 'the way back', await at(page))
+  // Slid and let go before the ruler was there, as on a slow phone: the slide is not lost.
+  const before = await at(page)
+  await page.evaluate(() => {
+    for (const [phase, dx] of [['down', -12], ['move', -70], ['up', -70]]) document.querySelector('.rd-where').dispatchEvent(new CustomEvent('rd-slide', { detail: { dx, phase } }))
+  })
+  await wait(2200)
+  say((await at(page)) !== before && !(await page.locator('.rd-pick').count()), 'a slide quicker than the ruler still lands', before, await at(page))
   // Pressed, slid and let go.
   const [x, top] = await middle(page, '.rd-where')
   for (const [by, rest] of [[-60, 0], [-90, 150], [70, 500]]) {
