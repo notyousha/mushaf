@@ -1,6 +1,13 @@
 # Progress
 
 
+## 1 Jan 2027, night: drawings, one language, the switch (branch `iphone-native`)
+
+- Owner's words: "3" (the drawing Above in place of the ink paintings), "Continue test flight" (the OK for ONE TestFlight build; `master` still needs its own), one language at a time, a switch that does not lag, Memorisation mode on the card's first screen.
+- `public/above-*.webp` are drawn by `scripts/places.mjs`. `titleOf` in `khutbah.ts` names a khutbah in the menus' language: in English its own title, else its first topic, else its kind. `Thumb.tsx` is the key of the reading card's and the settings' switches.
+- The iPhone app opens the live site when it has internet: screens of a TestFlight build stay the old ones until `master` is released. Widgets and the app's own buttons do not wait for that.
+- New Fridays translate by themselves; new Witr duas are not proven to. Look at `tools/auto.py` before Ramadan.
+
 ## 1 Jan 2027, evening: the owner's list, on branch `iphone-native` (nothing released; `master` and TestFlight each need a new yes)
 
 - [x] Surah player: Apple Music's arrangement (face and name, speed, back, play, on, more, the bar, elapsed and left, AirPlay, list), and the surah list as a glass panel with search, the one playing lit. Our own skin, not Quranify's.
