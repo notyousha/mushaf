@@ -6,7 +6,9 @@
 - **Settings sheets on the iPhone:** `Choices.tsx` hands the rows to the shell, which draws them in Apple's sheet with glass buttons (`ChoiceSheet`, RootView.swift); the page keeps the real controls and does the presses. Elsewhere the web sheet, frosted.
 - **Khutbah:** the controls melt away four seconds after the last touch while it plays; the first tap only brings them back.
 - **Mended:** a comment left open by the clean-up of bbfece25 had switched off the frosted surah list on the live site; `tests/css-comments.test.ts` watches for it.
-- Merged with the recording pill, ruler and reading card of `voice-and-jump` (1876ea66).
+- **Imams' pictures:** the large portraits are stored with the app (`*-big.webp` in the precache), not held in memory. Opening one offline has not been looked at.
+- **Ten more qunut duas** in English and Urdu: 226 of 237.
+- Merged with `voice-and-jump` up to 379408dc: the slide along the bar is measured from where the finger came down (film of run 53249888349 watched: 247 to 434), and the welcome keeps Continue after a word of Al-Ikhlas.
 
 ## 1 Jan 2027, night: the recording pill's light, and a ruler to change place (branch `voice-and-jump`; on the web since 1 January 2027, `master` 1876ea66; rollback point 9285cab7)
 
