@@ -1,5 +1,7 @@
 // One picture after another: [headline, the word under glass in brackets; the line beneath], and the colour it stands in.
 // The Arabic pictures show no English meanings; the meanings are AI's, and said to be.
+/** Apple's app has no "Beta": there it says "Can be wrong", and so do its pictures. */
+export const forApple = ([h, t]) => [h, t.replace(/ Beta$/, '. It can be wrong').replace(/\.\. /, '. ').replace(/تجريبي$/, 'وقد يخطئ')]
 export const ALL = {
   mark: { sky: ['#6b4c1a', '#0d0803'], en: ['[Read.] Listen.|Understand.', 'The Quran, and the Two Holy Mosques with it'], ar: ['[اقرأ.] استمع.|تدبّر.', 'القرآن الكريم، ومعه الحرمان الشريفان'] },
   khutbah: { sky: ['#1f7a58', '#03150f'], en: ['Understand|the [khutbah]', 'Makkah and Madinah, with English or Urdu beneath the Arabic. AI translation'], ar: ['الخطبة|[كلمةً] بكلمة', 'خطب الحرمين، تُضاء الكلمات مع صوت الخطيب'] },

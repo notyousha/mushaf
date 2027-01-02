@@ -1,6 +1,6 @@
 // One scene, eight pictures wide, cut into the pictures of a store page: the ribbon runs through all of them.
 import * as THREE from 'three'
-import { ALL } from './words.js'
+import { ALL, forApple } from './words.js'
 import { androidBar, black, dust, flat, island, load, ribbon, room, rounded, titan } from './parts.js'
 const q = new URLSearchParams(location.search)
 const LANG = q.get('lang') ?? 'en', PLAY = q.has('play'), AR = LANG === 'ar'
@@ -10,7 +10,7 @@ document.documentElement.classList.toggle('play', PLAY)
 // Google Play takes eight, Apple ten.
 const ORDER = AR ? ['mark', 'khutbah', 'dua', 'fath', 'who', 'player', 'makkah', 'page', 'archive'] : PLAY ? ['mark', 'khutbah', 'dua', 'fath', 'who', 'translation', 'makkah', 'page'] : ['mark', 'khutbah', 'dua', 'fath', 'who', 'translation', 'makkah', 'page', 'player', 'archive']
 if (PLAY) ORDER.length = 8
-const WORDS = ORDER.map((k) => ALL[k][LANG])
+const WORDS = ORDER.map((k) => (PLAY ? ALL[k][LANG] : forApple(ALL[k][LANG])))
 const W = 1320, H = PLAY ? 2347 : 2868, N = ORDER.length, FULL = W * N
 window.pictures = ORDER
 // Colour along the way, top and foot.

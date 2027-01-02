@@ -37,7 +37,7 @@ const FILM_WORDS = {
     end: ['بلا إعلانات|[وبلا حساب]', 'الموعظة'],
   },
 }[LANG]
-const WORDS = FILM ? FILM_WORDS : Object.fromEntries(Object.entries(ALL).map(([k, v]) => [k, v[LANG]]))
+const WORDS = FILM ? FILM_WORDS : Object.fromEntries(Object.entries(ALL).filter(([, v]) => v[LANG]).map(([k, v]) => [k, ['ipad', 'duo', 'duoc'].includes(SET) ? forApple(v[LANG]) : v[LANG]]))
 // The colour each one stands in: top, foot.
 const SKY = {
   mark: ['#6b4c1a', '#0d0803'], page: ['#94692a', '#1c1106'], spread: ['#94692a', '#1c1106'], recite: ['#3f51b0', '#0a0d2a'], mistakes: ['#6d3f72', '#150a1e'], makkah: ['#9a6a24', '#100a03'],

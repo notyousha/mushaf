@@ -11,7 +11,14 @@
     await go('/khutbah/' + id, 1500)
     ;(await until(() => $(`[data-i="${w}"]`))).click()
     await until(() => Number($('.kh-words .at')?.dataset.i) > w)
-    await wait(2200)
+    await wait(1500)
+    // Held at this word while the pictures are taken: a Duo is opened and turned meanwhile, and he would speak on.
+    const v = $('.kh-face video'), at = v.currentTime
+    v.playbackRate = 0
+    setInterval(() => { if (Math.abs(v.currentTime - at) > 0.3) v.currentTime = at }, 400)
+    const near = () => { const box = $('.kh-text'), e = $('.kh-words .at'); if (!box || !e) return; const r = e.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top + 30 || r.bottom > b.top + b.height * 0.6) box.scrollTop += r.top - b.top - b.height * 0.24 }
+    near(); addEventListener('resize', () => setTimeout(near, 900))
+    await wait(1200)
   }
   const SCREENS = {
     home: async () => { await go('', 4000); document.querySelectorAll('.ab-sw button')[0].click(); await wait(12000) },
