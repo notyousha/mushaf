@@ -64,6 +64,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: "apple-app-${{ matrix.on == 'duo' && 'xcode-27' || 'macos-26' }}" }
       - name: Pictures
+        timeout-minutes: 45
         env:
           ON: ${{ matrix.on }}
           PORT: 5177

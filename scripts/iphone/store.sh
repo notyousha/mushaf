@@ -2,6 +2,9 @@
 # A Duo (FOLD set) is taken closed, open and upright, and open on its side.
 U=$1; L=$2; N=$3; A=com.almauiza.quran; out=pics/$L; mkdir -p "$out"
 LIGHT=" translation page "
+# Nothing may hang the whole of it: a command has so many seconds.
+within() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+fold() { within 40 "$FOLD" "$U" "$@" || echo "fold $* did not answer"; }
 begin() { # what
   xcrun simctl terminate "$U" $A 2>/dev/null
   case "$LIGHT" in *" $1 "*) T=light ;; *) T=dark ;; esac
@@ -13,22 +16,22 @@ begin() { # what
   echo "$T $(tail -1 sim/log.txt) after $i s"
 }
 snap() { # file
-  if [ -z "$FOLD" ]; then xcrun simctl io "$U" screenshot --type=png "$out/$N-$1.png" >/dev/null 2>&1; return; fi
-  n=0; for d in $screens; do n=$((n+1)); xcrun simctl io "$U" screenshot --type=png --display="$d" "$out/$N-$1-$2-$n.png" >/dev/null 2>&1 || true; done
+  if [ -z "$FOLD" ]; then within 40 xcrun simctl io "$U" screenshot --type=png "$out/$N-$1.png" >/dev/null 2>&1; return; fi
+  n=0; for d in $screens; do n=$((n+1)); within 40 xcrun simctl io "$U" screenshot --type=png --display="$d" "$out/$N-$1-$2-$n.png" >/dev/null 2>&1 || true; done
 }
-[ -n "$FOLD" ] && screens=$(xcrun simctl io "$U" enumerate | awk '/UUID:/{u=$2} /Display class: 0/{print u}') && echo "displays: $screens"
+[ -n "$FOLD" ] && screens=$(xcrun simctl io "$U" enumerate | awk '/UUID:/{u=$2} /Display class: 0/{print u}') && echo "displays: $screens" && fold
 xcrun simctl privacy "$U" grant microphone $A 2>/dev/null
-[ -z "$FOLD" ] && xcrun simctl status_bar "$U" override --time 9:41 --dataNetwork wifi --wifiBars 3 --cellularBars 4 --batteryState discharging --batteryLevel 100
-[ -n "$FOLD" ] && { xcrun simctl status_bar "$U" override --time 9:41 --wifiBars 3 --cellularBars 4 --batteryState discharging --batteryLevel 100 || true; "$FOLD" "$U" --hinge closed --orientation portrait; }
-begin set; begin set
+[ -z "$FOLD" ] && within 40 xcrun simctl status_bar "$U" override --time 9:41 --dataNetwork wifi --wifiBars 3 --cellularBars 4 --batteryState discharging --batteryLevel 100
+[ -n "$FOLD" ] && { within 40 xcrun simctl status_bar "$U" override --time 9:41 --wifiBars 3 --cellularBars 4 --batteryState discharging --batteryLevel 100 || true; fold --hinge closed --orientation portrait; }
+date; begin set; begin set
 for s in $SCREENS; do
   # The reader's view is read as the app starts: for these, set first.
   case $s in translation|words|page*) begin "$s" ;; esac
   begin "$s"; grep -q MISS sim/log.txt && begin "$s"
   if [ -z "$FOLD" ]; then snap "$s"; continue; fi
   for pose in "closed closed portrait" "up open portrait" "side open landscape-left"; do
-    set -- $pose; "$FOLD" "$U" --hinge "$2" --orientation "$3"; sleep 6; snap "$s" "$1"
+    set -- $pose; fold --hinge "$2" --orientation "$3"; sleep 6; snap "$s" "$1"
   done
-  "$FOLD" "$U" --hinge closed --orientation portrait
+  fold --hinge closed --orientation portrait; date; ls "$out" | wc -l
 done
 ls -la "$out"
