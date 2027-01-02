@@ -656,9 +656,14 @@ html:has(.sh-main .rd-page.rd-print) body {
   }
 }
 .rc-top {
+  /* On a short phone the rows scroll and the tabs stay. */
+  position: sticky;
+  bottom: -2px;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-top: 12px;
 }
 .rc-head {
   display: grid;
@@ -882,37 +887,21 @@ html:has(.sh-main .rd-page.rd-print) body {
   width: 136px;
   height: 40px;
 }
-.rc-panes {
-  display: grid;
+/* Only the open tab's own rows are there: they come in softly, the tabs below staying where they are. */
+.rc-pane:not([data-on]) {
+  display: none;
 }
 .rc-pane {
-  grid-area: 1 / 1;
-  min-width: 0;
-  visibility: hidden;
-  opacity: 0;
-  /* One tab's rows go as the next one's come, one through the other. */
-  transition:
-    opacity 200ms ease,
-    visibility 0s 200ms;
+  animation: rc-pane 220ms ease both;
 }
-.rc-pane[data-on] {
-  visibility: visible;
-  opacity: 1;
-  transition: opacity 240ms ease;
+@keyframes rc-pane {
+  from {
+    opacity: 0;
+  }
 }
 .rc-list.icons .rc-row > span.rc-now:not(.rd-switch) {
   flex: 0 1 auto;
   text-align: end;
-}
-/* What one tab has less than another is shared among its rows. */
-.rc-pane,
-.rc-pane > .rc-list {
-  display: flex;
-  flex-direction: column;
-}
-.rc-pane > .rc-list,
-.rc-pane .rc-row {
-  flex: 1 0 auto;
 }
 .rc-pane .rc-row > svg {
   width: 24px;
@@ -1333,7 +1322,7 @@ a.rc-row {
 }
 @media (prefers-reduced-motion: reduce) {
   .rc-pane {
-    transition: none !important;
+    animation: none !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -138,7 +138,7 @@ const PEOPLE = {
   },
   async hifz() {
     await ctxAudio()
-    await errand('begin to memorise a short surah', async () => { await tap(/^Mushaf/); await toSurah('112', /Ikhlaa?s/); await tap(/Reading settings/); await tap(/^More settings/); await tap(/Memorisation mode/); await wait(1500); at(/hifz\/604/) })
+    await errand('begin to memorise a short surah', async () => { await tap(/^Mushaf/); await toSurah('112', /Ikhlaa?s/); await tap(/Reading settings/); await tap(/Memorisation mode/); await wait(1500); at(/hifz\/604/) })
     await errand('see that the words are hidden, and look at one', async () => { await page.keyboard.press('Escape'); await wait(600); if (!(await page.locator('.rp-hidden').count())) throw new Error('nothing hidden'); const n = await page.locator('.rp-hidden').count(); await page.locator('.pg-page').click({ position: { x: 200, y: 300 } }).catch(() => {}); await page.keyboard.press('Space'); await wait(600); console.log('PERSONA note hidden', n, await page.locator('.rp-hidden').count()) })
     await errand('review my mistakes', async () => { await page.evaluate(() => 0); await tap(/^Home$/); await tap(/^Me/); await tap(/My mistakes/); await sees(/Al-Ikhlaa?s 112:2/); await sees(/Read correctly 1 of 3/) })
     await errand('see the history of them', async () => { await tap(/^History$/); await sees(/2026/); await sees(/Corrected/) })

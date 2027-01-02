@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest'
 import { Card } from '../src/v2/reader/Card'
 import { scriptNow } from '../src/v2/qf'
 import { keptLooks } from '../src/v2/looks'
-import { readerNow } from '../src/v2/readerPrefs'
+import { readerNow, setReader } from '../src/v2/readerPrefs'
 
 it('a script or a translation chosen in the reading card is kept', async () => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -75,12 +75,12 @@ it('sizes, line spacing and the meanings chosen in the card are kept and reach t
   expect(kept().gloss).toBe(false)
   expect(document.documentElement.hasAttribute('data-no-gloss')).toBe(true)
   await act(async () => box.querySelector<HTMLElement>('[aria-label="Back"]')!.click())
-  await act(async () => [...box.querySelectorAll<HTMLElement>('.rc-row')].find((b) => b.textContent!.includes('More settings'))!.click())
   await act(async () => [...box.querySelectorAll<HTMLElement>('.rc-row')].find((b) => b.textContent!.includes('Line spacing'))!.click())
   await act(async () => [...box.querySelectorAll<HTMLElement>('[role=radio]')].find((b) => b.textContent === 'Wide')!.click())
   expect(kept().gap).toBe('wide')
   const tap = (name: string) => act(async () => [...box.querySelectorAll<HTMLElement>('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent!).startsWith(name))!.click())
   await tap('Back')
+  await act(async () => [...box.querySelectorAll<HTMLElement>('.rc-row')].find((b) => b.textContent!.includes('More settings'))!.click())
   await tap('Colours')
   await act(async () => box.querySelector<HTMLElement>('[aria-label="Recording button colour"] [aria-label="Night blue"]')!.click())
   expect(kept().silk).toBe('night')
@@ -113,4 +113,27 @@ it('a look is put on with one tap, and the reader can keep and remove their own'
   expect(tile('Mine')!.getAttribute('aria-checked')).toBe('true')
   await act(async () => box.querySelector<HTMLElement>('[aria-label="Remove this look"]')!.click())
   expect(keptLooks()).toEqual([])
+})
+
+it('each tab has only its own settings, and its own sizes', async () => {
+  localStorage.clear()
+  const box = document.body.appendChild(document.createElement('div'))
+  const no = vi.fn()
+  await act(async () => setReader({ view: 'page', verseSize: 34, meaningSize: 17, sizes: {} }))
+  await act(async () => createRoot(box).render(<Card word="" paper="cream" auto={false} setPaper={no} meaning="en-sahih" colours setColours={no} hifz={false} setHifz={no} closing={false} onClose={no} onGone={no} />))
+  const open = () => box.querySelector('.rc-pane[data-on]')!
+  await act(async () => setReader({ view: 'translation' }))
+  expect(open().textContent).toContain('Line spacing')
+  expect(open().querySelector('.rc-looks, .rc-papers, #rc-hifz')).toBeNull()
+  await act(async () => setReader({ verseSize: 48, meaningSize: 28 }))
+  await act(async () => setReader({ view: 'words' }))
+  expect(open().textContent).not.toContain('Line spacing')
+  expect(open().textContent).toContain('Show meaning')
+  await act(async () => setReader({ verseSize: 26 }))
+  await act(async () => setReader({ view: 'translation' }))
+  expect(readerNow()).toMatchObject({ verseSize: 48, meaningSize: 28 })
+  await act(async () => setReader({ view: 'words' }))
+  expect(readerNow().verseSize).toBe(26)
+  await act(async () => setReader({ view: 'verses' }))
+  expect(readerNow()).toMatchObject({ verseSize: 34, meaningSize: 17 })
 })

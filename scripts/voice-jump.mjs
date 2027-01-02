@@ -129,6 +129,24 @@ async function sizes() {
   }
 }
 
+async function card() {
+  for (const [name, w, h, prefs, scheme] of [['phone', 393, 852], ['small', 320, 568], ['dark', 393, 852, { 'v2-theme': 'dark' }, 'dark'], ['arabic', 393, 852, { 'v2-lang': 'ar' }]]) {
+    const { page, shot, done } = await open(`card-${name}`, w, h, '/mushaf/247', prefs, scheme)
+    await page.locator('.rd-tools button').last().click()
+    const tops = []
+    for (const [n, tab] of ['reading', 'translation', 'words'].entries()) {
+      await page.locator('.rc-top [role=tab]').nth(n).click()
+      await wait(2500)
+      await shot(tab)
+      tops.push(await page.evaluate(() => Math.round(document.querySelector('.rc-top').getBoundingClientRect().top)))
+      const fit = await page.evaluate(() => { const c = document.querySelector('.rd-card2').getBoundingClientRect(); return [Math.round(c.top), document.documentElement.scrollWidth - innerWidth, document.querySelectorAll('.rc-pane[data-on] .rc-row').length] })
+      say(fit[0] >= 0 && fit[1] <= 0 && fit[2] === [5, 4, 3][n], name, tab, 'its own rows, inside the screen', fit)
+    }
+    say(new Set(tops).size === 1, name, 'the tabs stay under the finger', tops)
+    await done()
+  }
+}
+
 async function voice() {
   for (const scheme of ['light', 'dark']) {
     const { page, shot, done } = await open(`voice-${scheme}`, 393, 852, '/recite/50', { 'v2-theme': scheme }, scheme)
@@ -166,7 +184,7 @@ async function voice() {
   }
 }
 
-await { jump, sizes, voice }[process.env.PART]()
+await { jump, sizes, card, voice }[process.env.PART]()
 await browser.close()
 server.close()
 console.log(bad ? `${bad} FAILED` : 'ALL OK')

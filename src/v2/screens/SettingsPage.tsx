@@ -203,6 +203,7 @@ export function SettingsPage({ byId, at: asked }: { byId: Map<string, Reciter>; 
             ))}
           </div>
         </div>
+        <Seg label={t('Reading cursor')} value={reader.cursor} options={[['glass', t('Glass')], ['glow', t('Glow')]] as const} onPick={(cursor) => setReader({ cursor })} />
         {/* In the iPhone app the glass is Apple's, and so is the choice: Settings, Accessibility, Reduce Transparency. */}
         {!isNativeShell() && <Seg label={t('Glass')} value={mode === 'auto' ? 'auto' : 'C'} options={[['auto', t('Automatic')], ['C', t('Solid')]] as const} onPick={(m) => setMode(m)} />}
       </Group>
