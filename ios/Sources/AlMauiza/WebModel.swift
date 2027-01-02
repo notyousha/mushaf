@@ -372,6 +372,8 @@ extension WebModel: WKScriptMessageHandler {
             covered = obj["payload"] as? Bool ?? false
         case "level":
             islands.hear(CGFloat(obj["payload"] as? Double ?? 0))
+        case "air":
+            islands.hear(air: CGFloat(obj["payload"] as? Double ?? 0))
         case "haptic":
             play(obj["payload"] as? String ?? "")
         default:

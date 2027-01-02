@@ -83,6 +83,8 @@ html.is-native .rd {
   height: 55px;
 }
 .rd-where {
+  /* Slid sideways it moves through the Quran. */
+  touch-action: pan-y;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -331,6 +333,9 @@ html:has(.sh-main .rd-page.rd-print) body {
 
 /* Surahs, juz and pages */
 .rd-pick {
+  /* As large as the height leaves room for: under it stand the ruler, the three choices, the button and the bar. */
+  --leaf: clamp(84px, calc((100dvh - var(--rd-foot) - 470px) / 1.511), 184px);
+  --slot: max(var(--leaf), 94px);
   position: absolute;
   inset: 0;
   z-index: 4;
@@ -410,12 +415,14 @@ html:has(.sh-main .rd-page.rd-print) body {
   font-variant-numeric: tabular-nums;
   color: var(--paper-ink-2);
 }
-/* 94 and a gap of 12: Picker.tsx counts in the same 106. */
 .rd-row-pages {
+  position: relative;
+  flex: none;
+  order: -1;
   display: flex;
-  gap: 12px;
-  margin: 18px 0 20px;
-  padding: 6px calc(50% - 47px) 0;
+  gap: 2px;
+  margin: 0 0 8px;
+  padding: 10px calc(50% - var(--slot) / 2) 0;
   overflow: auto hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -430,7 +437,7 @@ html:has(.sh-main .rd-page.rd-print) body {
   justify-items: center;
   align-content: start;
   gap: 3px;
-  width: 94px;
+  width: var(--slot);
   padding: 0;
   border: 0;
   background: none;
@@ -441,7 +448,7 @@ html:has(.sh-main .rd-page.rd-print) body {
 }
 .rd-row-pages b {
   overflow: hidden;
-  max-width: 94px;
+  max-width: calc(var(--slot) - 8px);
   height: 18px;
   margin-top: 6px;
   font: 500 14px/1.25 var(--font-ui);
@@ -458,34 +465,102 @@ html:has(.sh-main .rd-page.rd-print) body {
   font: inherit;
 }
 .rd-leaf {
+  position: relative;
   display: block;
-  width: 94px;
-  height: 142px;
-  padding: 8px 6px;
+  width: var(--leaf);
+  height: calc(var(--leaf) * 1.511);
+  padding: calc(var(--leaf) * 0.085) calc(var(--leaf) * 0.064);
   box-sizing: border-box;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: calc(var(--leaf) * 0.08);
   background: var(--paper);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper-ink) 11%, transparent), 0 6px 18px rgba(0, 0, 0, 0.1);
-  scale: 0.93;
-  transition: scale 320ms var(--spring-move), box-shadow 220ms ease;
+  scale: 0.84;
+  opacity: 0.72;
+  transition: scale 320ms var(--spring-move), opacity 220ms ease, box-shadow 220ms ease;
 }
 .rd-row-pages .on .rd-leaf {
-  scale: 1.03;
+  scale: 1;
+  opacity: 1;
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--paper-ink) 34%, transparent), 0 10px 26px rgba(0, 0, 0, 0.16);
 }
 /* The picture is of the whole leaf, its margins too. */
 .rd-thumb {
-  display: block;
-  width: 94px;
-  height: 142px;
-  margin: -8px -6px;
+  position: absolute;
+  inset: 0;
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
 }
+.rd-leaf:has(.qf:not(.qf-loading, .qf-measure)) .rd-thumb {
+  display: none;
+}
 .rd .rd-leaf .qf {
-  --qf-h: 126px;
+  --qf-h: calc(var(--leaf) * 1.34);
   pointer-events: none;
+}
+.rd-leaf .qf:is(.qf-loading, .qf-measure) {
+  visibility: hidden;
+}
+.rd-ruler {
+  flex: none;
+  display: block;
+  width: 100%;
+  max-width: 592px;
+  height: 90px;
+  margin: 0 auto 8px;
+  /* Its bars, and the gold of the one chosen. */
+  color: var(--paper-ink);
+  caret-color: #9a6a10;
+  font-family: var(--font-ui);
+  touch-action: none;
+  cursor: ew-resize;
+}
+.pg-dim .rd-ruler {
+  caret-color: #eebf5c;
+}
+.rd-ruler:focus-visible {
+  outline: 2px solid #6ea2ff;
+  outline-offset: -2px;
+  border-radius: 16px;
+}
+.rd-open {
+  flex: none;
+  align-self: center;
+  width: min(293px, calc(100% - 32px));
+  height: 50px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 25px;
+  background: var(--paper-ink);
+  color: var(--paper);
+  font: 600 16px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: scale 160ms;
+}
+.rd-open:active {
+  scale: 0.98;
+}
+/* After a jump, the way back. */
+.rd-back {
+  position: absolute;
+  z-index: 4;
+  top: calc(env(safe-area-inset-top) + 68px);
+  left: 50%;
+  translate: -50%;
+  height: 44px;
+  animation: rd-fade 260ms ease backwards;
+}
+.rd-back button {
+  height: 100%;
+  padding: 0 20px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--paper-ink);
+  font: 600 15px var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
 }
 .rd-by {
   align-self: center;
@@ -581,9 +656,17 @@ html:has(.sh-main .rd-page.rd-print) body {
   }
 }
 .rc-top {
+  /* On a short phone the rows scroll and the tabs stay. */
+  position: sticky;
+  /* Measured from inside the card's own padding. */
+  bottom: -16px;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 10px;
+  margin: 4px -16px -16px;
+  padding: 8px 16px 16px;
+  background: var(--under);
 }
 .rc-head {
   display: grid;
@@ -804,49 +887,35 @@ html:has(.sh-main .rd-page.rd-print) body {
 .rc-seg.rc-two {
   grid-template-columns: 1fr 1fr;
   flex: none;
-  width: 136px;
+  width: 122px;
   height: 40px;
 }
-.rc-panes {
-  display: grid;
+/* Only the open tab's own rows are there: they come in softly, the tabs below staying where they are. */
+.rc-pane:not([data-on]) {
+  display: none;
 }
 .rc-pane {
-  grid-area: 1 / 1;
-  min-width: 0;
-  visibility: hidden;
-  opacity: 0;
-  /* One tab's rows go as the next one's come, one through the other. */
-  transition:
-    opacity 200ms ease,
-    visibility 0s 200ms;
+  animation: rc-pane 220ms ease both;
 }
-.rc-pane[data-on] {
-  visibility: visible;
-  opacity: 1;
-  transition: opacity 240ms ease;
+@keyframes rc-pane {
+  from {
+    opacity: 0;
+  }
 }
 .rc-list.icons .rc-row > span.rc-now:not(.rd-switch) {
   flex: 0 1 auto;
   text-align: end;
-}
-/* What one tab has less than another is shared among its rows. */
-.rc-pane,
-.rc-pane > .rc-list {
-  display: flex;
-  flex-direction: column;
-}
-.rc-pane > .rc-list,
-.rc-pane .rc-row {
-  flex: 1 0 auto;
 }
 .rc-pane .rc-row > svg {
   width: 24px;
   height: 24px;
 }
 .rc-try {
+  /* The light reaches past the button, and made the card scroll. */
+  overflow: clip;
   display: grid;
   place-items: center;
-  height: 84px;
+  height: 76px;
   margin-top: 16px;
   border-radius: 22px;
   background: var(--paper);
@@ -895,7 +964,7 @@ html:has(.sh-main .rd-page.rd-print) body {
 .rc-look {
   display: grid;
   place-items: center;
-  height: 118px;
+  height: 96px;
   border-radius: 22px;
   background: var(--paper) linear-gradient(transparent 45%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper-ink) 14%, transparent);
@@ -907,7 +976,7 @@ html:has(.sh-main .rd-page.rd-print) body {
   display: grid;
   place-items: center;
   min-width: 124px;
-  height: 84px;
+  height: 72px;
   padding: 0 26px;
   box-sizing: border-box;
   border-radius: 42px;
@@ -1232,16 +1301,15 @@ a.rc-row {
   .rd {
     --rd-head: calc(env(safe-area-inset-top) + 50px);
   }
-  .rd-leaf {
-    height: 78px;
+  .rd-pick {
+    --leaf: 52px;
   }
-  .rd .rd-leaf .qf {
-    --qf-h: 64px;
+  .rd-row-pages {
+    order: 0;
   }
-  .rd-thumb {
-    width: 52px;
-    height: 78px;
-    margin: -8px auto;
+  .rd-ruler,
+  .rd-open {
+    display: none;
   }
   .rd-row-pages {
     flex: none;
@@ -1259,7 +1327,7 @@ a.rc-row {
 }
 @media (prefers-reduced-motion: reduce) {
   .rc-pane {
-    transition: none !important;
+    animation: none !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1279,6 +1347,47 @@ a.rc-row {
   }
 }
 
+/* A short screen gives up the names under the pages: the title says the one in the middle. */
+/* The reading card whole on a short phone: nothing under 44 to the finger. */
+@media (max-height: 720px) {
+  .rc-looks {
+    margin-top: -4px;
+  }
+  .rc-mini {
+    width: 52px;
+    height: 52px;
+  }
+  .rc-papers {
+    margin-top: 4px;
+  }
+  .rc-papers button {
+    height: 44px;
+  }
+  .rc-row {
+    min-height: 44px;
+  }
+  /* The page behind shows the ink. */
+  .rc-look {
+    display: none;
+  }
+  .rd-card2 h3 {
+    margin-block: 8px 4px;
+  }
+  .rc-head {
+    margin-bottom: 4px;
+  }
+  .rc-note {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 720px) {
+  .rd-pick {
+    --leaf: clamp(72px, calc((100dvh - var(--rd-foot) - 394px) / 1.511), 184px);
+  }
+  .rd-row-pages > button > :is(b, small) {
+    display: none;
+  }
+}
 /* The narrowest screens: the bar keeps inside the window and */
 @media (max-width: 374px) {
   .rd-bar {

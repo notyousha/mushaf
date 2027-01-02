@@ -21,7 +21,7 @@ async function hand(from, to) {
   await page.reload()
   await page.locator('.rd-where').click({ timeout: 40000 })
   await page.locator('.rd-by button').nth(2).click()
-  await page.addStyleTag({ content: '.rd-leaf{scale:1!important;box-shadow:none!important;border-radius:0!important;background:#fff!important}.rd-row-pages button{opacity:1!important;transition:none!important}.rd-row-pages{scroll-snap-type:none!important;scroll-behavior:auto!important;mask:none!important;-webkit-mask:none!important}' })
+  await page.addStyleTag({ content: '.rd-pick{--leaf:94px!important}.rd-row-pages{gap:12px!important}.rd-leaf{opacity:1!important;scale:1!important;box-shadow:none!important;border-radius:0!important;background:#fff!important}.rd-row-pages button{opacity:1!important;transition:none!important}.rd-row-pages{scroll-snap-type:none!important;scroll-behavior:auto!important;mask:none!important;-webkit-mask:none!important}' })
   await wait(1000)
   for (let n = from; n <= to; n += 7) {
     const mid = Math.min(604, n + 3)

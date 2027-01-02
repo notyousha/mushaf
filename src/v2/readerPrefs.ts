@@ -7,7 +7,7 @@ export type ReaderPrefs = {
   view: 'page' | 'verses' | 'translation' | 'words'
   /** Dim everything but the line (or ayah) being read. */
   focus: boolean
-  /** Type size of the ayah view, px. */
+  /** Type size of the ayah view, px. This and `meaningSize` are those of the view that is open (`sizes`). */
   verseSize: number
   /** Type size of translations, tafsir and the words' meanings, px. */
   meaningSize: number
@@ -38,9 +38,15 @@ export type ReaderPrefs = {
   glossLang: 'en' | 'ur'
   /** The recording button's colours (glass.css). */
   silk: SilkId
+  /** Reading, Translation and Words each keep their own two sizes; one never changed has the sizes it was reached with. */
+  sizes: Partial<Record<Tab, Sizes>>
 }
+export type Tab = 'page' | 'translation' | 'words'
+type Sizes = { verseSize: number; meaningSize: number }
+/** The tab of the reading card a view belongs to. */
+export const tabOf = (view: ReaderPrefs['view']): Tab => (view === 'verses' ? 'page' : view)
 export const SILKS = [
-  { id: 'mauiza', label: 'Black and white', fill: 'linear-gradient(120deg, #111 50%, #fff 50%)' },
+  { id: 'mauiza', label: 'Gold and white', fill: 'linear-gradient(120deg, #ffcc54 50%, #fff 50%)' },
   { id: 'emerald', label: 'Emerald and gold', fill: 'linear-gradient(120deg, #0f8a66, #f0cb6e)' },
   { id: 'gold', label: 'Gold', fill: 'linear-gradient(120deg, #a8721c, #f7dc97)' },
   { id: 'rose', label: 'Rose', fill: 'linear-gradient(120deg, #c84f7c, #ffc58a)' },
@@ -74,7 +80,7 @@ export const paperNow = (dark: boolean) => PAPERS.find((x) => x.id === localStor
 export const inkOn = (paper: (typeof PAPERS)[number], ink: InkId) => INKS.find((x) => x.id === ink)![paper.dim ? 'dark' : 'light'] || paper.ink
 
 const KEY = lsKey('v2-reader')
-const DEFAULTS: ReaderPrefs = { view: 'page', focus: true, verseSize: 34, meaningSize: 17, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false, gap: 'normal', gloss: true, glossLang: 'en', silk: 'mauiza' }
+const DEFAULTS: ReaderPrefs = { view: 'page', focus: true, verseSize: 34, meaningSize: 17, meaning: '', band: true, ink: 'std', edges: 'tint', cursor: 'glass', follow: true, hide: false, awake: true, arabic: false, gap: 'normal', gloss: true, glossLang: 'en', silk: 'mauiza', sizes: {} }
 export const read = (): ReaderPrefs => {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<ReaderPrefs> & { v?: number }
@@ -97,6 +103,7 @@ export const read = (): ReaderPrefs => {
       gloss: v.gloss !== false,
       glossLang: v.glossLang === 'ur' ? 'ur' : 'en',
       silk: SILKS.find((x) => x.id === v.silk)?.id ?? 'mauiza',
+      sizes: Object.fromEntries(Object.entries(v.sizes ?? {}).filter(([, x]) => x && VERSE_SIZES.includes(x.verseSize) && MEANING_SIZES.includes(x.meaningSize))),
     }
   } catch {
     return DEFAULTS
@@ -115,7 +122,11 @@ const paint = () => {
 paint()
 const subs = new Set<() => void>()
 export function setReader(p: Partial<ReaderPrefs>) {
-  now = { ...now, ...p }
+  const was = now
+  const tab = tabOf(p.view ?? was.view)
+  now = { ...was, ...(tab !== tabOf(was.view) && was.sizes[tab]), ...p }
+  // The tab that is left keeps its sizes too, so that a change in the next is not taken for its own.
+  now.sizes = { ...was.sizes, [tabOf(was.view)]: { verseSize: was.verseSize, meaningSize: was.meaningSize }, [tab]: { verseSize: now.verseSize, meaningSize: now.meaningSize } }
   paint()
   lsPut(KEY, JSON.stringify({ ...now, v: 2 }))
   subs.forEach((f) => f())

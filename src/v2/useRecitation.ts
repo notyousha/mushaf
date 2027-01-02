@@ -149,6 +149,7 @@ export function useRecitation(enabled: boolean, onMoved?: (surah: number, key: s
       // Rise fast, fall slowly, as the level-only pill did.
       smooth.current = x > smooth.current ? smooth.current + (x - smooth.current) * 0.6 : smooth.current + (x - smooth.current) * 0.25
       levelEl.current?.style.setProperty('--lvl', smooth.current.toFixed(3))
+      levelEl.current?.style.setProperty('--air', (e.air ?? 0).toFixed(3))
     } else if (e.type === 'error') {
       const retry = e.stage === 'microphone' ? again.current : null
       again.current = null

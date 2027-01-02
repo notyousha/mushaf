@@ -4,7 +4,7 @@ import { offered } from '../../mushaf/translations'
 import { Switch } from '../Switch'
 import { SCRIPTS, setScript, useScript } from '../qf'
 import { GLASSES, setGlassHue, useGlassHue } from '../accent'
-import { INKS, MEANING_SIZES, PAPERS, SILKS, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
+import { tabOf, INKS, MEANING_SIZES, PAPERS, SILKS, VERSE_SIZES, inkOn, setReader, useReader, type PaperId } from '../readerPrefs'
 import { t } from '../words'
 import { haptic } from '../../native/shell'
 import { Beta } from '../screens/common'
@@ -243,12 +243,13 @@ export function Card({
   // Closed before that: what was chosen still counts.
   useEffect(() => () => due.current?.(), [])
   const chosen = next ?? reader.view
-  const view = chosen === 'verses' ? 'page' : chosen
+  const view = tabOf(chosen)
   // The glass on the sliders changes tabs once the pill has landed: made on the tap itself, it held the pill back.
-  const landed = reader.view === 'verses' ? 'page' : reader.view
+  const landed = tabOf(reader.view)
   // On the printed page the first step is the print itself, sized to the screen; past it the ayahs are set large.
   const steps = view === 'page' ? [0, ...VERSE_SIZES] : VERSE_SIZES
-  const at = chosen === 'page' ? 0 : Math.max(0, steps.indexOf(reader.verseSize))
+  const sizes = { ...reader, ...(view !== landed && reader.sizes[view]) }
+  const at = chosen === 'page' ? 0 : Math.max(0, steps.indexOf(sizes.verseSize))
   const size = (n: number) => {
     if (view !== 'page') return setReader({ verseSize: steps[n] })
     due.current = null
@@ -270,7 +271,7 @@ export function Card({
   ] as const
   const glossNow = glosses.find((x) => x.id === (reader.gloss ? reader.glossLang : 'off'))!.label
   const textSize = (v: typeof view) => <Size live={landed === v} label={t('Text size')} text={view === 'page' && !at ? t('Printed page') : undefined} at={at} of={steps.length} set={size} />
-  const meaningSize = (v: typeof view, label: string) => <Size live={landed === v} label={label} at={Math.max(0, MEANING_SIZES.indexOf(reader.meaningSize))} of={MEANING_SIZES.length} set={(n) => setReader({ meaningSize: MEANING_SIZES[n] })} />
+  const meaningSize = (v: typeof view, label: string) => <Size live={landed === v} label={label} at={Math.max(0, MEANING_SIZES.indexOf(sizes.meaningSize))} of={MEANING_SIZES.length} set={(n) => setReader({ meaningSize: MEANING_SIZES[n] })} />
   const [mine, setMine] = useState(keptLooks)
   const now: Look = { view: reader.view, verseSize: reader.verseSize, ink: reader.ink, cursor: reader.cursor, paper: auto ? 'auto' : paper, script, hifz }
   const wear = (x: Partial<Look>) => {
@@ -286,12 +287,14 @@ export function Card({
   const keep = (all: Look[]) => (keepLooks(all), setMine(all))
   const worn = LOOKS.find((x) => wears(now, x.look))
   const own = mine.findIndex((x) => wears(now, x))
-  // All three are laid one over the other, so the card keeps its height and the tabs never move from under the finger.
+  // Each view has only what is its own, so they differ in height: the tabs stand at the card's foot, where they never move from under the finger.
+  // All of it is to be seen without scrolling (owner, 1 January 2027).
   const pane = (v: typeof view, body: ReactNode) => (
     <div className="rc-pane" data-on={view === v || undefined}>
       {body}
     </div>
   )
+  const more = <Go icon={Icon.sliders} label={t('More settings')} onClick={() => setSub('more')} />
   const head = (title: string, back: Sub | null = null) => (
     <div className="rc-head">
       <RdGlass round className="rc-x">
@@ -307,6 +310,88 @@ export function Card({
     <div ref={box} className={`rd-card2${closing ? ' closing' : ''}`} role="dialog" aria-label={t('Reading settings')} onAnimationEnd={(e) => closing && e.target === e.currentTarget && onGone()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       {sub === null && (
         <div className="rc-page" key="main">
+          <div className="rc-panes">
+            {pane(
+              'page',
+              <>
+                <div className="rc-looks" role="radiogroup" aria-label={t('Looks')}>
+                  {own < 0 && !worn && mine.length < MOST_KEPT && (
+                    <div className="rc-tile">
+                      <button className="press" onClick={() => (haptic('success'), keep([now, ...mine]))}>
+                        <span className="rc-mini is-new" aria-hidden="true">
+                          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                            <path d="M12 5v14M5 12h14" />
+                          </svg>
+                        </span>
+                        {t('Keep this')}
+                      </button>
+                    </div>
+                  )}
+                  {mine.map((x, i) => (
+                    <Tile key={`m${mine.length - i}`} label={mine.length > 1 ? t('Mine {n}', { n: mine.length - i }) : t('Mine')} look={x} on={i === own} word={word} sheet={sheet} wear={() => wear(x)} drop={i === own ? () => keep(mine.filter((_, k) => k !== i)) : undefined} />
+                  ))}
+                  {LOOKS.map((x) => (
+                    <Tile key={x.id} label={t(x.label)} look={x.look} on={own < 0 && x === worn} word={word} sheet={sheet} wear={() => wear(x.look)} />
+                  ))}
+                </div>
+                {/* The papers on the card itself: chosen with one tap, the page behind showing each. */}
+                <div className="rc-papers" role="radiogroup" aria-label={t('Theme')}>
+                  <button role="radio" aria-checked={auto} aria-label={t('Match system')} className="press auto" onClick={() => setPaper('auto')}>
+                    <span>A</span>
+                  </button>
+                  {PAPERS.map((p) => (
+                    <button key={p.id} role="radio" aria-checked={!auto && p.id === paper} aria-label={t(p.label)} className="press" onClick={() => setPaper(p.id)}>
+                      <span style={{ background: p.bg, color: p.ink }}>A</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="rc-list icons">
+                  {textSize('page')}
+                  <Go icon={Icon.ain} label={t('Arabic font')} now={t(SCRIPTS.find((x) => x.id === script)!.label)} onClick={() => setSub('script')} />
+                  <div className="rc-row">
+                    {Icon.eye}
+                    <span>{t('Reading cursor')}</span>
+                    <Seg
+                      className="rc-two"
+                      label={t('Reading cursor')}
+                      all={[
+                        { id: 'glow', label: 'Glow' },
+                        { id: 'glass', label: 'Glass' },
+                      ]}
+                      value={reader.cursor}
+                      set={(cursor) => setReader({ cursor })}
+                    />
+                  </div>
+                  <Row id="rc-hifz" icon={Icon.mind} label={t('Memorisation mode')} on={hifz} set={setHifz} />
+                  {more}
+                </div>
+              </>,
+            )}
+            {pane(
+              'translation',
+              <div className="rc-list icons">
+                {textSize('translation')}
+                {meaningSize('translation', t('Translation size'))}
+                <Go icon={Icon.gap} label={t('Line spacing')} now={t(GAPS.find((x) => x.id === reader.gap)!.label)} onClick={() => setSub('gap')} />
+                <Go icon={Icon.page} label={t('Translation')} now={offered(meaning).find((x) => x.id === meaning)?.name} onClick={() => setSub('source')} />
+                {more}
+              </div>,
+            )}
+            {pane(
+              'words',
+              <div className="rc-list icons">
+                {textSize('words')}
+                {meaningSize('words', t('Meaning size'))}
+                <Go icon={Icon.page} label={t('Show meaning')} now={glossNow} onClick={() => setSub('gloss')} />
+                {more}
+              </div>,
+            )}
+          </div>
+          {onStartOver && (
+            <button className="rc-over press" onClick={onStartOver}>
+              {t('Start this page over')}
+            </button>
+          )}
           <div className="rc-top">
             <Seg
               label={t('View')}
@@ -320,72 +405,6 @@ export function Card({
             />
             {shut}
           </div>
-          <div className="rc-looks" role="radiogroup" aria-label={t('Looks')}>
-            {own < 0 && !worn && mine.length < MOST_KEPT && (
-              <div className="rc-tile">
-                <button className="press" onClick={() => (haptic('success'), keep([now, ...mine]))}>
-                  <span className="rc-mini is-new" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                  </span>
-                  {t('Keep this')}
-                </button>
-              </div>
-            )}
-            {mine.map((x, i) => (
-              <Tile key={`m${mine.length - i}`} label={mine.length > 1 ? t('Mine {n}', { n: mine.length - i }) : t('Mine')} look={x} on={i === own} word={word} sheet={sheet} wear={() => wear(x)} drop={i === own ? () => keep(mine.filter((_, k) => k !== i)) : undefined} />
-            ))}
-            {LOOKS.map((x) => (
-              <Tile key={x.id} label={t(x.label)} look={x.look} on={own < 0 && x === worn} word={word} sheet={sheet} wear={() => wear(x.look)} />
-            ))}
-          </div>
-          {/* The papers on the card itself, in every view: chosen with one tap, the page behind showing each. */}
-          <div className="rc-papers" role="radiogroup" aria-label={t('Theme')}>
-            <button role="radio" aria-checked={auto} aria-label={t('Match system')} className="press auto" onClick={() => setPaper('auto')}>
-              <span>A</span>
-            </button>
-            {PAPERS.map((p) => (
-              <button key={p.id} role="radio" aria-checked={!auto && p.id === paper} aria-label={t(p.label)} className="press" onClick={() => setPaper(p.id)}>
-                <span style={{ background: p.bg, color: p.ink }}>A</span>
-              </button>
-            ))}
-          </div>
-          <div className="rc-panes">
-            {pane(
-              'page',
-              <div className="rc-list icons">
-                {textSize('page')}
-                <Row id="rc-taj-1" icon={Icon.palette} label={t('Tajweed colours')} on={script === 'tajweed'} set={(on) => setScript(on ? 'tajweed' : 'kfgqpc')} />
-                <Go icon={Icon.ain} label={t('Arabic font')} now={t(SCRIPTS.find((x) => x.id === script)!.label)} onClick={() => setSub('script')} />
-              </div>,
-            )}
-            {pane(
-              'translation',
-              <div className="rc-list icons">
-                {textSize('translation')}
-                {meaningSize('translation', t('Translation size'))}
-                <Go icon={Icon.page} label={t('Translation')} now={offered(meaning).find((x) => x.id === meaning)?.name} onClick={() => setSub('source')} />
-              </div>,
-            )}
-            {pane(
-              'words',
-              <div className="rc-list icons">
-                {textSize('words')}
-                {meaningSize('words', t('Meaning size'))}
-                <Go icon={Icon.page} label={t('Show meaning')} now={glossNow} onClick={() => setSub('gloss')} />
-              </div>,
-            )}
-          </div>
-          <div className="rc-list icons">
-            <Row id="rc-hifz" icon={Icon.mind} label={t('Memorisation mode')} on={hifz} set={setHifz} />
-            <Go icon={Icon.sliders} label={t('More settings')} onClick={() => setSub('more')} />
-          </div>
-          {onStartOver && (
-            <button className="rc-over press" onClick={onStartOver}>
-              {t('Start this page over')}
-            </button>
-          )}
         </div>
       )}
       {sub === 'more' && (
@@ -393,7 +412,6 @@ export function Card({
           {head(t('More settings'))}
           <div className="rc-list icons">
             <Go icon={Icon.palette} label={t('Colours')} dot={inkOn(sheet, reader.ink)} onClick={() => setSub('ink')} />
-            <Go icon={Icon.gap} label={t('Line spacing')} now={t(GAPS.find((x) => x.id === reader.gap)!.label)} onClick={() => setSub('gap')} />
             <Go icon={Icon.book} label={t('Reading and screen')} onClick={() => setSub('screen')} />
           </div>
           <h3>{t('Recitation')}</h3>
@@ -441,19 +459,6 @@ export function Card({
           <h3>{t('While you recite')}</h3>
           <div className="rc-list">
             <Row id="rc-follow" label={t('Follow my recitation')} note={t('Turns the page as you recite.')} on={reader.follow} set={(follow) => setReader({ follow })} />
-            <div className="rc-row">
-              {t('Reading cursor')}
-              <Seg
-                className="rc-two"
-                label={t('Reading cursor')}
-                all={[
-                  { id: 'glow', label: 'Glow' },
-                  { id: 'glass', label: 'Glass' },
-                ]}
-                value={reader.cursor}
-                set={(cursor) => setReader({ cursor })}
-              />
-            </div>
             <Row id="rc-focus" label={t('Dim all but the line being read')} on={reader.focus} set={(focus) => setReader({ focus })} />
           </div>
           <h3>{t('Screen')}</h3>
@@ -461,9 +466,6 @@ export function Card({
             <Row id="rc-awake-2" label={t('Keep screen on')} on={reader.awake} set={(awake) => setReader({ awake })} />
             <Row id="rc-hide" label={t('Hide controls while reading')} on={reader.hide} set={(hide) => setReader({ hide })} />
             <Row id="rc-arabic" label={t('Arabic page headings')} on={reader.arabic} set={(arabic) => setReader({ arabic })} />
-          </div>
-          <h3>{t('Text')}</h3>
-          <div className="rc-list">
             <Row id="rc-band" label={t('Ornate surah names')} on={reader.band} set={(band) => setReader({ band })} />
           </div>
           <p className="rc-note">{t('Quran fonts, page data and word meanings are provided by the Quran Foundation.')}</p>
@@ -492,7 +494,7 @@ export function Card({
       )}
       {sub === 'gap' && (
         <div className="rc-page in" key="gap">
-          {head(t('Line spacing'), 'more')}
+          {head(t('Line spacing'))}
           <Choices label={t('Line spacing')} all={GAPS.map((x) => ({ id: x.id, label: t(x.label) }))} value={reader.gap} set={(gap) => setReader({ gap })} />
         </div>
       )}

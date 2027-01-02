@@ -1,0 +1,87 @@
+name: Voice and jump
+
+# The recording pill's light and the picker's ruler, driven by a mouse in Chromium and by a finger in Apple's simulator.
+on:
+  workflow_dispatch:
+  push:
+    branches: [voice-and-jump]
+    paths: ['src/**', 'ios/**', 'scripts/voice-jump.mjs', '.github/workflows/voice-jump.yml']
+
+concurrency: { group: 'voice-jump-${{ github.ref }}', cancel-in-progress: true }
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx vite build --logLevel error && tar cf dist.tar dist
+        env: { BASE_PATH: /mushaf-preview/, VITE_STORAGE_NS: mushaf-preview }
+      - uses: actions/upload-artifact@v4
+        with: { name: vj-web, path: dist.tar, retention-days: 2 }
+  see:
+    needs: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { part: [jump, sizes, card, voice] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: vj-web }
+      - run: tar xf dist.tar && npm i --no-save --no-package-lock --prefix /tmp/pw playwright@1.66.1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
+      # Al-Afasy, Aal-Imran 1-9 (page 50), for the microphone.
+      - if: matrix.part == 'voice'
+        run: |
+          sudo apt-get install -y ffmpeg >/dev/null
+          for a in 1 2 3 4 5 6 7 8 9; do curl -sf "https://everyayah.com/data/Alafasy_128kbps/00300$a.mp3" -o "$a.mp3" && echo "file $a.mp3" >> l.txt; done
+          ffmpeg -loglevel error -f concat -i l.txt -ar 48000 -ac 1 voice.wav
+      - run: node scripts/voice-jump.mjs
+        env: { PART: '${{ matrix.part }}' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'see-${{ matrix.part }}', path: see/, retention-days: 14 }
+  app:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - working-directory: ios
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          brew install xcodegen >/dev/null
+          xcodegen generate
+          # Only this copy may read from the machine it runs on.
+          plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true}' Generated/Info.plist
+          set -o pipefail
+          xcodebuild build-for-testing -project AlMauiza.xcodeproj -scheme AlMauiza -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGN_IDENTITY=- | grep -E "error|BUILD|FAILED"
+          tar cf ../products.tar -C build/Build Products
+      - uses: actions/upload-artifact@v4
+        with: { name: vj-app, path: products.tar, retention-days: 2 }
+  finger:
+    needs: [web, app]
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'vj-*', merge-multiple: true }
+      - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          tar xf dist.tar && tar xf products.tar && mkdir -p site sim && mv dist site/mushaf-preview && touch sim/log.txt
+          for a in 1 2 3 4; do curl -sf "https://everyayah.com/data/Husary_128kbps/11200$a.mp3"; done > /tmp/v.mp3
+          afconvert -f WAVE -d LEI16@48000 -c 1 /tmp/v.mp3 site/mushaf-preview/voice.wav
+          python3 scripts/iphone/serve.py &
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; a=[x for k,v in d.items() if 'iOS-26' in k for x in v if x['name'].startswith('iPhone 17')]; print(a[0]['udid'])")
+          bash scripts/iphone/boot.sh "$U"
+          xcrun simctl install "$U" Products/Debug-iphonesimulator/AlMauiza.app
+          xcrun simctl privacy "$U" grant microphone com.almauiza.quran
+          xcrun simctl io "$U" recordVideo --codec=h264 --force sim/where.mp4 >/dev/null 2>&1 & R=$!
+          TEST_RUNNER_OUT="$PWD/sim" xcodebuild test-without-building -xctestrun Products/*.xctestrun -destination "id=$U" -only-testing:Taps/Where/testWhere 2>&1 | tee sim/xcode.txt | grep -E "^TAP|error:|Executed|FAILED" || true
+          kill -INT $R; wait $R || true
+          grep -q "^TAP END" sim/xcode.txt && ! grep "^TAP FAIL" sim/xcode.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: see-iphone, path: sim/, retention-days: 14 }
