@@ -74,7 +74,7 @@ describe('a surah of word times', () => {
 })
 
 describe('our own words where the published ones part from the sound', () => {
-  it('follows Baleelah by the word without asking, also where only the second aligner's times fit', async () => {
+  it('follows Baleelah by the word without asking, also where only the times of the second aligner fit', async () => {
     const fetch = vi.fn(async () => new Response('', { status: 503 }))
     vi.stubGlobal('fetch', fetch)
     const t = await loadSurahTimings('baleela', 67)
