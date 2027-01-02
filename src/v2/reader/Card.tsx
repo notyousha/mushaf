@@ -466,9 +466,6 @@ export function Card({
             <Row id="rc-awake-2" label={t('Keep screen on')} on={reader.awake} set={(awake) => setReader({ awake })} />
             <Row id="rc-hide" label={t('Hide controls while reading')} on={reader.hide} set={(hide) => setReader({ hide })} />
             <Row id="rc-arabic" label={t('Arabic page headings')} on={reader.arabic} set={(arabic) => setReader({ arabic })} />
-          </div>
-          <h3>{t('Text')}</h3>
-          <div className="rc-list">
             <Row id="rc-band" label={t('Ornate surah names')} on={reader.band} set={(band) => setReader({ band })} />
           </div>
           <p className="rc-note">{t('Quran fonts, page data and word meanings are provided by the Quran Foundation.')}</p>

@@ -913,7 +913,7 @@ html:has(.sh-main .rd-page.rd-print) body {
 .rc-try {
   display: grid;
   place-items: center;
-  height: 84px;
+  height: 76px;
   margin-top: 16px;
   border-radius: 22px;
   background: var(--paper);
@@ -962,7 +962,7 @@ html:has(.sh-main .rd-page.rd-print) body {
 .rc-look {
   display: grid;
   place-items: center;
-  height: 118px;
+  height: 96px;
   border-radius: 22px;
   background: var(--paper) linear-gradient(transparent 45%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper-ink) 14%, transparent);
@@ -974,7 +974,7 @@ html:has(.sh-main .rd-page.rd-print) body {
   display: grid;
   place-items: center;
   min-width: 124px;
-  height: 84px;
+  height: 72px;
   padding: 0 26px;
   box-sizing: border-box;
   border-radius: 42px;
@@ -1358,10 +1358,21 @@ a.rc-row {
   .rc-papers {
     margin-top: 4px;
   }
-  .rc-papers button,
-  .rc-row {
+  .rc-papers button {
     height: 44px;
+  }
+  .rc-row {
     min-height: 44px;
+  }
+  /* The page behind shows the ink. */
+  .rc-look {
+    display: none;
+  }
+  .rd-card2 h3 {
+    margin-block: 8px 4px;
+  }
+  .rc-note {
+    margin-top: 6px;
   }
 }
 @media (max-height: 720px) {
