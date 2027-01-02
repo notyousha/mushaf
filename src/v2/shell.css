@@ -917,6 +917,10 @@ button.sh-link:disabled {
   font-size: var(--t-sm);
   color: var(--ink-2);
 }
+/* A taller place to press than the line of type; the lines do not move. */
+.sh-sub > a[target] {
+  padding-block: 13px;
+}
 .sh-list {
   list-style: none;
   margin: 0;
