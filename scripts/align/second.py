@@ -313,12 +313,12 @@ def take(timed, *judged):
     for folder in judged:
         for f in glob.glob(f'{folder}/**/*.json', recursive=True):
             d = json.load(open(f, encoding='utf8'))
-            if 'clips' in d and not d['late'] and passes(d['clips']):
-                ok.setdefault(d['id'], set()).add(d['surah'])
+            if 'clips' in d and not d['late']:
+                ok.setdefault(d['id'], {}).setdefault(d['surah'], []).append(passes(d['clips']))
     moved = left = 0
     for p in sorted(glob.glob('data/timings-*.json')):
         rid, t = os.path.basename(p)[8:-5], json.load(open(p, encoding='utf8'))
-        new = sorted(set(t.get('byAyah', [])) & ok.get(rid, set()))
+        new = [s for s in t.get('byAyah', []) if all(ok.get(rid, {}).get(s, [False]))]  # Heard twice: passed twice.
         left += len(t.get('byAyah', [])) - len(new)
         if not new:
             continue

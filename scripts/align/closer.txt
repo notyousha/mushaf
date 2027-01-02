@@ -1,3 +1,4 @@
 # One command of scripts/align a line, for .github/workflows/closer.yml: `<file> <its arguments>`.
-clips.py all 0/1 byAyah 0 scripts/align/tmp/wrong
-clips.py all 0/1 byAyah 0 scripts/align/tmp/wrong other
+clips.py budair 0/2 budair:14,budair:21 0 scripts/align/tmp/budair
+clips.py budair 1/2 budair:14,budair:21 0 scripts/align/tmp/budair
+clips.py all 0/1 budair:14,budair:21 0.5 scripts/align/tmp/budair
