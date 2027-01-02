@@ -115,8 +115,8 @@ recording elsewhere.
 
 ## The second aligner (2 January 2027)
 
-278 surahs, nearly all of Taraweeh, had word times that the second listener refused. The times were at fault, not the
-recordings: in the echo of a hall the first aligner puts many words one place off. `second.py` times them with another
+278 surahs, nearly all of Taraweeh, had word times that the second listener refused. Mostly the times were at
+fault, not the recordings: in the echo of a hall the first aligner puts many words one place off. `second.py` times them with another
 model, uabbas79/quran-phoneme-w2v-bert (MIT; CI only), which knows the sounds of each word, where they change at a
 breath, and lets the imam say a few words again.
 
@@ -125,21 +125,32 @@ breath, and lets the imam say a few words again.
 2. `judge.yml` takes the run named in `judge.txt`, times it (`second.py times`), and hears it with `clips.py`, unchanged.
 3. `second.py take <times> <clips>` puts into `data/` the times of the surahs that passed, and nothing else.
 
-**What it was measured on.** Eleven surahs of Al-Burhaji and Fares Abbad with published word times: the middle word
+**What it was measured on.** Ten surahs of Al-Burhaji and Fares Abbad with published word times: the middle word
 0.02 s from them, 93 to 100% of words within 0.3 s (its own bias of under 0.05 s taken off). The judge, on 14 known
-surahs timed this way: 14 pass; half a second late or early, none. Of the 270 it could time, 195 passed.
+surahs timed this way: 14 pass; half a second late or early, none. Of the 270 timed and heard at
+first, 195 passed; in the end 205 of the 278 are followed by the word and 73 are not.
 
 **What was tried and did not help.** Moving all its times by -0.15, -0.1, -0.05 or 0.05 s: each was worse than none.
 Hearing very short surahs (under four clips) a second time, cut elsewhere, by the usual mark: 4 of 48 passed half a
-second late, so such a surah has to be right in every clip (29 of 48 known ones are, and none late); neither of the two in question was.
-MIXED
+second late, so such a surah has to be right in every clip (29 of 48 known ones are, and none late);
+neither of the two in question was.
+
+**The better of two.** Where the new times were wrong in a clip and the old ones right, `second.py mix` takes the old.
+As that is put together by what the judge said, it has to pass twice: by the usual cut and by another (`other`). The
+control, two wrong sets half a second early and late put together the same way, passes neither on any of 14. Nine more
+surahs came in by it.
+
+Al-Budair's 14 had only published ayah starts, 2.4 s behind this recording; it has words now. His 21 missed by one run of
+four clips; its published starts are about 26 s off from ayah 103 on, and are still what the app follows.
+
 **What cannot be followed by the word, whatever the aligner.** Some files of Taraweeh are not the surah they are named
 for, or stop early; `byAyah` holds them, and the files need replacing:
 
-- Another surah: Makkah 1434, 48 to 53 (each is the surah before it: 48 is 47, and so on) and 54 (53, then 54); Makkah
+- Another surah: Makkah 1434, 48 to 53 (each is the surah before it: 48 is 47, and so on; 54 opens with 53, and is
+  followed from where it begins); Makkah
   1421, 70 (is 72) and 78 (is 77); Makkah 1422, 88 (is 87).
 - Cut short, by the share of the text that is there: Makkah 1419, 28 (almost none), 40 (35%), 13 (43%), 41 (35%), 51
-  (70%); Makkah 1422, 45 (56%); Makkah 1423, 37 (66%) and 38 (80%); Makkah 1424, 83 (19%); Makkah 1425, 87 (58%).
+  (70%); Makkah 1422, 45 (56%); Makkah 1423, 37 (66%) and 38 (80%); Makkah 1424, 83 (19%).
 
 The rest are muffled (Makkah 1414 above all), too short to judge, or have words said again that no single time fits.
 Husary's Warsh 73 and Al-Maasrawi's Al-Bazzi 1 were not tried: the model's table of sounds is Hafs.

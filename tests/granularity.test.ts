@@ -46,7 +46,7 @@ describe('timing granularity', () => {
   it('boxes the word for Al-Budair, but where only his ayah starts are known', async () => {
     await loadTimings('budair')
     expect(timingGranularity('budair', 2)).toBe('word')
-    expect(timingGranularity('budair', 14)).toBe('ayah')
+    expect(timingGranularity('budair', 21)).toBe('ayah')
   })
 
   /*

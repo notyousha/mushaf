@@ -308,8 +308,9 @@ def take(timed, *judged):
     import glob
 
     from clips import passes
+    from words import load_words
 
-    ok = {}
+    ok, text = {}, load_words()
     for folder in judged:
         for f in glob.glob(f'{folder}/**/*.json', recursive=True):
             d = json.load(open(f, encoding='utf8'))
@@ -324,7 +325,8 @@ def take(timed, *judged):
             continue
         got = json.load(open(f'{timed}/timings-{rid}.json', encoding='utf8'))['surahs']
         for s in map(str, new):
-            assert [(a, len(w)) for a, w in got[s]] == [(a, len(w)) for a, w in t['surahs'][s]], (rid, s)
+            # A time for every word of the pinned text, whether there was one before or only the ayah's.
+            assert [(a, len(w)) for a, w in got[s]] == [(a, len(w)) for a, w in sorted(text[int(s)].items())], (rid, s)
             t['surahs'][s] = got[s]
         t['byAyah'] = [s for s in t['byAyah'] if s not in new]
         open(p, 'w', encoding='utf8', newline='\n').write(json.dumps(t, ensure_ascii=False))

@@ -1,5 +1,10 @@
 # Progress
 
+## 2 Jan 2027: 205 more surahs followed by the word (branch `words-closer`, from 97261371; not merged, not released)
+
+- New times from a second aligner (`scripts/align/second.py`), each let pass by the unchanged judge (`clips.py`): 205 of the 278 surahs in `byAyah` are out of it, 73 stay. How, what it was measured on and what failed: `scripts/align/README.md`.
+- **For the owner, files of Taraweeh to replace:** Makkah 1434's 48 to 53 each play the surah before them, and 54 opens with 53; Makkah 1421's 70 plays 72 and 78 plays 77; Makkah 1422's 88 plays 87. Nine more stop early (listed in the README).
+
 ## 1 Jan 2027, late: Home "The day", the settings sheet in Apple's glass, a khutbah that shows its translation (branch `evening`; rollback point 1876ea66)
 
 - **Home:** the Surah/Juz bar and the two place cards gave way to the surah of the day (Friday Al-Kahf, evenings Al-Mulk, otherwise Ya-Seen) as a large flower with its Arabic name in its heart, four small ones, and the Taraweeh of both mosques with their years (`screens/Day.tsx`). The owner chose it ("Number 2 is amazing"). Juz stays in the index and the page picker.
