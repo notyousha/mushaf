@@ -1,0 +1,21 @@
+name: Places from above
+on:
+  push:
+    branches: [places]
+  workflow_dispatch:
+jobs:
+  draw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chromium
+      - run: |
+          npx vite --port 5177 > vite.log 2>&1 &
+          for i in $(seq 40); do curl -sf http://localhost:5177/mushaf/ > /dev/null && break; sleep 1; done
+          node scripts/places.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: places, path: public/above-*.webp }

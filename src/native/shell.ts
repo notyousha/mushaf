@@ -47,6 +47,10 @@ type Bridge = {
   ear?: ((kind: string, value: unknown) => void) | boolean
   /** The shell can lay a picture of the screen over it while the theme changes beneath; it calls the function put here once it is up. */
   hold?: (() => void) | boolean
+  /** The shell can remind the reader once a day; the page puts a function here to hear whether it may (src/native/iphone.ts). */
+  remind?: ((allowed: boolean) => void) | boolean
+  /** This is the app's own copy of the screens, shown for want of internet (src/storage/ownCopy.ts). */
+  own?: boolean
 }
 
 declare global {

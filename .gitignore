@@ -20,3 +20,6 @@ __pycache__/
 
 # Rebuild reference frames: screenshots of other apps, kept local only
 docs/rebuild/glass-frames/
+# Made by scripts/inapp.mjs for a build
+/ios/Web/*
+!/ios/Web/README.txt

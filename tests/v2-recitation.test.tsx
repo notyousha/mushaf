@@ -78,6 +78,28 @@ describe('recitation on the Recite and Hifz screens', () => {
     }
   })
 
+  it('opens the microphone again when the phone takes it back at the start, and says so if that is no use', async () => {
+    const root = createRoot(document.createElement('div'))
+    await act(async () => root.render(<Probe on />))
+    await act(async () => v.toggle(passage))
+    await act(async () => emit({ type: 'ready', loadMs: 10, backend: 'wasm' }))
+    await act(async () => v.toggle(passage))
+    calls.length = 0
+    const taken: ReciteEvent = { type: 'error', stage: 'microphone', message: 'taken away' }
+    await act(async () => emit(taken))
+    expect([v.phase, v.error, calls]).toEqual(['listening', '', ['stop', 'start']])
+    await act(async () => emit(taken))
+    expect(v.phase).toBe('ready')
+    expect(v.error).not.toBe('')
+    // Stopped by the reader: nothing opens it again.
+    await act(async () => v.toggle(passage))
+    await act(async () => v.toggle(passage))
+    calls.length = 0
+    await act(async () => emit(taken))
+    expect(calls).not.toContain('start')
+    await act(async () => root.unmount())
+  })
+
   it('preloads once the model has been on this phone', async () => {
     const root = createRoot(document.createElement('div'))
     await act(async () => root.render(<Probe on />))

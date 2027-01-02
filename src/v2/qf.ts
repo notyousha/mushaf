@@ -178,6 +178,14 @@ export async function readyQf(ed: Edition, n: number): Promise<Drawn> {
   return d
 }
 
+/** The page from the app's own text, for when its printed letters cannot be had: no internet, and never opened before. */
+export async function plainQf(n: number): Promise<Drawn> {
+  const keyed = (await loadLayout()).pages[n - 1].filter((l) => l.w.some(([, k]) => k))
+  const rows = keyed.map((l): QfRow => ({ kind: 'words', words: l.w.map(([t, k]) => ({ k: k || undefined, g: t, t })) }))
+  const keys = keyed.flatMap((l) => l.w.flatMap(([, k]) => k || []))
+  return { page: { ed: 'v4', n, rows, first: keys[0], last: keys[keys.length - 1] }, bism: [] }
+}
+
 /** The words of 1:1, to draw every bismillah in the page's own hand. */
 export async function bismillahOf(ed: Edition): Promise<QfWord[]> {
   // On Windows no rule stands in for a font on its way: its codes would be drawn as other letters.

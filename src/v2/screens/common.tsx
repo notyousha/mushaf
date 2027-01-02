@@ -31,6 +31,8 @@ export type Player = {
   /** Stop at the end of this surah, or at a time (ms since epoch), with the minutes chosen. */
   sleep: Sleep
   setSleep: (s: Sleep) => void
+  /** Opens the iPhone's own list of speakers; not there on phones without one. */
+  airplay?: () => void
 }
 export type Sleep = { kind: 'surah' } | { kind: 'time'; min: number; until: number } | null
 

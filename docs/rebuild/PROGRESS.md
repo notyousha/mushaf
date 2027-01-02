@@ -1,6 +1,6 @@
 # Progress
 
-## 1 Jan 2027, night: the recording pill's light, and a ruler to change place (branch `voice-and-jump`; rollback point 61e58c4b)
+## 1 Jan 2027, night: the recording pill's light, and a ruler to change place (branch `voice-and-jump`; rollback point 9285cab7)
 
 The owner: redesign both "as far as it can go", a sample first, then "make the both features and add to Al Mauiza", and yes to the live site and a TestFlight build once the checks pass.
 
@@ -9,6 +9,41 @@ The owner: redesign both "as far as it can go", a sample first, then "make the b
 - **The search** (`src/mushaf/places.ts`) takes a name however it is spelt, 18:10, juz 5, page 312 and Arabic.
 - **Check:** `voice-jump.yml` drives it in Chromium (every size, real recitation) and with a finger in Apple's simulator. It found that the iPhone's bar had no slide, its button being made before the page has a number.
 - **Not checked:** a real iPhone or Android phone in the hand.
+
+
+## 1 Jan 2027, night: drawings, one language, the switch (branch `iphone-native`)
+
+- Owner's words: "3" (the drawing Above in place of the ink paintings), "Continue test flight" (the OK for ONE TestFlight build; `master` still needs its own), one language at a time, a switch that does not lag, Memorisation mode on the card's first screen.
+- `public/above-*.webp` are drawn by `scripts/places.mjs`. `titleOf` in `khutbah.ts` names a khutbah in the menus' language: in English its own title, else its first topic, else its kind. `Thumb.tsx` is the key of the reading card's and the settings' switches.
+- The iPhone app opens the live site when it has internet: screens of a TestFlight build stay the old ones until `master` is released. Widgets and the app's own buttons do not wait for that.
+- New Fridays translate by themselves; new Witr duas are not proven to. Look at `tools/auto.py` before Ramadan.
+
+## 1 Jan 2027, evening: the owner's list, on branch `iphone-native` (nothing released; `master` and TestFlight each need a new yes)
+
+- [x] Surah player: Apple Music's arrangement (face and name, speed, back, play, on, more, the bar, elapsed and left, AirPlay, list), and the surah list as a glass panel with search, the one playing lit. Our own skin, not Quranify's.
+- [x] Khutbahs and Witr duas: scrolling without lag (the drum was drawn again on every scroll event), a better design, sharp photos, Makkah and Madinah apart, search by date, topic and sheikh, a Liquid Glass search bar.
+- [x] Khutbah player: the same Apple controls as the surah player, better type; "AI translation, not official" taken out.
+- [x] Photos of reciters and imams there at once: kept on the phone ahead of time.
+- [x] Makkah and Madinah "splash paint" art from the earlier artifact: on the daily prayers, and where a khutbah has no word by word.
+- [x] Home's lower half: khutbahs, duas, left half heard, practice; one left edge, no cut bars, no empty gaps.
+- [x] Widgets: more kinds, more choices, a design of our own (the surah's flower, the month, Makkah and Madinah from above).
+- [x] Widget tap: passes on both iPhone systems (53221062183); offline Home passes (53214720769).
+- [ ] Siri action: Shortcuts lists both, but in the simulator a tap there has not opened the app. Try it on a real iPhone.
+- [x] Record button: a microphone that drops within 8 seconds is opened again once; the page stays and says why when it cannot (`useRecitation.ts`). Not yet tried on a phone.
+
+Kept on purpose: the line under a khutbah's words that says AI translated it. No volume slider: the web cannot set the iPhone's volume. Pictures: `scripts/evening.mjs`, `evening.yml` (branch `evening`); khutbahs heard: `scripts/khutbah/see.mjs`.
+Not tried on a real iPhone: any of this, Control Centre buttons, tinted and clear widget styles, widgets in Arabic.
+
+## 1 Jan 2027, night: four things only an iPhone app can do (branch `iphone-native`, not released)
+
+The owner asked for these so that Apple does not take the app for a website in an app.
+
+- **Widget** (`ios/Widget`, `ios/Shared/Place.swift`): place and next ayah. The page sends `place` (`src/native/iphone.ts`), the app keeps it in a Keychain entry shared with the widget (an App Group was refused by Apple's automatic signing). An ayah too long for the space is left out, never cut.
+- **Daily reminder** (`Reminder.swift`): the Settings row Android has, now on the iPhone too.
+- **Siri, Shortcuts, Spotlight** (`Intents.swift`): phrases need the app's name in them.
+- **Own screens** (`OwnCopy.swift`, `scripts/inapp.mjs`): shown only when the live site cannot be had and nothing of it is kept. Given to the page as one web archive under the live site's address, so saved data is the same data. Following by voice was not tried in that copy.
+- Checks: `iphone-native.yml` (simulator), `iphone-sign.yml` on branch `iphone-sign` (Apple's signing, sends nothing).
+- A new `master` release and a new TestFlight build each need the owner's new yes.
 
 ## 1 Jan 2027, evening: your turn, and a recording timed over a part (released 1 January 2027, `master` = `rebuild`; rollback point c173df42)
 
@@ -1036,3 +1071,4 @@ Each has my recommendation first.
 - Order: `master` first (live copying, `support.html`, corrected `privacy.html`), then the TestFlight build, then attach that build. Each needs the owner's yes, and so does submitting.
 - By hand only: the App Privacy answers and the EU trader question (Apple's API has neither). Pictures: another session, at the owner's wish.
 - Risks at review: "Beta" labels inside the app (guideline 2.2), web wrapper (4.2), saving recordings from other sites (5.2.3).
+- Done 1 January 2027: live on `master` (61e58c4b; rollback 1f5224d0), a tester's move to the live site filmed in the simulator, build 18 on TestFlight and attached to version 1.0. The iPhone app says "Can be wrong" where Android says "Beta". Left: pictures, the two answers by hand, the owner's yes to submit.

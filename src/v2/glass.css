@@ -426,13 +426,15 @@ html[data-v2-theme='dark'] .shell:has(.nh)::before {
   opacity: 1;
 }
 html[data-v2-theme='dark'] .sh-dock.tb {
-  background: #0b0b0c;
+  /* Lifted well off a black page: near black, it could not be seen there. */
+  background: #2a2a2e;
   box-shadow:
-    0 0 0 0.5px rgba(255, 255, 255, 0.24),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.3),
+    0 0 0 0.5px rgba(255, 255, 255, 0.34),
     0 10px 28px rgba(0, 0, 0, 0.6);
 }
 html[data-v2-theme='dark'] .sh-dock.tb .dock-tab {
-  color: #8e8e93;
+  color: #c7c7cc;
 }
 html[data-v2-theme='dark'] .sh-dock.tb .dock-tab.on {
   color: #fff;

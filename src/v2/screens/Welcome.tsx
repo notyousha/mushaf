@@ -14,7 +14,7 @@ import { voiceMarks } from '../voiceMarks'
 import { setWelcome, startOf, type Want } from '../welcome'
 import { LANGS2, setLang, t, useLang } from '../words'
 import { wantVoice } from '../offline'
-import { Beta, type Player } from './common'
+import { Beta, isArabic, type Player } from './common'
 import '../reader.css'
 import '../exam.css'
 import '../reader/goto.css'
@@ -140,7 +140,7 @@ function Hello({ onNext }: { onNext: () => void }) {
     <div className="hi-mid">
       <img className="hi-mark in" src={`${import.meta.env.BASE_URL}mauiza-mark.webp`} alt="" />
       <p className="hi-salam" lang="ar" dir="rtl" translate="no">
-        السلام عليكم
+        {isArabic() ? 'السلام عليكم' : 'Assalamu alaikum'}
       </p>
       <h1>{t("Welcome to Al Mau'iza")}</h1>
       <p>{t('Read, listen, recite and memorise the Quran.')}</p>
@@ -282,7 +282,7 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
     return (
       <div className="hi-mid" role="status">
         <p className="hi-salam" lang="ar" dir="rtl" translate="no">
-          ما شاء الله
+          {isArabic() ? 'ما شاء الله' : 'Ma sha Allah'}
         </p>
         <h1>{t('You have recited your first surah')}</h1>
         <p>{done.online ? t('Apple listened over the internet this time. In the app, your own device listens, and your voice stays on it.') : t('Your recitation was followed on this device. Your voice was not sent anywhere.')}</p>

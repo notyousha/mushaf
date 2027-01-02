@@ -18,10 +18,13 @@
   box-sizing: border-box;
   position: relative;
   overflow: hidden;
+  /* Nor pushed aside by a control coming into sight. */
+  overflow: clip;
   background: var(--kb);
   color: var(--kf);
   isolation: isolate;
-  font-family: var(--font-ui);
+  /* The phone's own letters here, as the owner asked (1 January 2027). */
+  font-family: -apple-system, 'SF Pro Text', system-ui, var(--font-ui);
 }
 :root[data-v2-theme='light'] .kh {
   --kb: var(--bg);
@@ -48,46 +51,18 @@
 .kh small { color: color-mix(in srgb, var(--kf) 72%, transparent); }
 .kh-top { display: flex; align-items: center; gap: 8px; min-height: 52px; padding-inline: 10px 20px; flex: none; position: relative; z-index: 3; }
 .kh-ico { width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
-.kh-top form { flex: 1; min-width: 0; }
-.kh-top input { width: 100%; height: 44px; box-sizing: border-box; padding-inline: 16px; border-radius: 22px; background: var(--kc); font-size: 16px; appearance: none; }
-.kh-top input::placeholder { color: var(--km); opacity: 1; }
-.kh-done { height: 44px; padding-inline: 8px 0 !important; font-weight: 600 !important; }
-/* Two places, each with its own list. */
-.kh-names { display: flex; gap: 18px; flex: none; padding: 6px 24px 0; }
-.kh-names a { font-size: 27px; line-height: 44px; font-weight: 700; letter-spacing: -0.03em; opacity: 0.45; white-space: nowrap; transition: opacity 0.3s; }
-.kh-names [aria-current] { opacity: 1; }
-@media (max-width: 340px) { .kh-names a { font-size: 22px; } }
-.kh-kinds,
-.kh-modes { display: flex; gap: 18px; flex: none; padding-inline: 24px; overflow-x: auto; scrollbar-width: none; position: relative; z-index: 3; }
-.kh :is(.kh-kinds, .kh-modes) button { height: 44px; font-size: 16px; font-weight: 600; color: var(--km); white-space: nowrap; transition: color 0.25s; }
-.kh :is(.kh-kinds, .kh-modes) [aria-pressed='true'] { color: var(--kf); }
 .kh-note { margin: 40px 24px; font-size: 17px; line-height: 1.5; color: color-mix(in srgb, var(--kf) 77%, transparent); }
 .kh-note button { display: block; height: 44px; margin-top: 8px; font-weight: 600; color: var(--kf); }
 .kh-chosen { align-self: flex-start; display: flex; align-items: center; gap: 10px; height: 44px; margin-inline: 24px; flex: none; }
-.kh .kh-chosen { padding-inline: 16px; border-radius: 22px; background: var(--kc); font-weight: 600; }
+.kh .kh-chosen { margin: 0 0 14px; white-space: nowrap; padding-inline: 16px; border-radius: 22px; background: var(--kc); font-weight: 600; }
 .kh-chosen i { font-style: normal; font-size: 22px; line-height: 1; }
 
 .kh-frame { flex: none; width: 92px; height: 120px; border-radius: 50% 50% 16px 16px / 38% 38% 16px 16px; overflow: hidden; background: var(--kc); box-shadow: 0 0 0 3px var(--kb), 0 0 0 4.5px var(--ring); }
 .kh-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
 
-/* The list: one khutbah in place, the rest wait under it. */
-.kh-drum { flex: 1; min-height: 0; overflow-y: auto; scroll-snap-type: y proximity; overscroll-behavior: contain; scrollbar-width: none; position: relative; }
-.kh-drum::-webkit-scrollbar { display: none; }
-.kh-stage { position: sticky; top: 0; height: 100%; overflow: hidden; -webkit-mask: linear-gradient(#0000, #000 20px, #000 calc(100% - 110px), #0000); mask: linear-gradient(#0000, #000 20px, #000 calc(100% - 110px), #0000); }
-/* Set from the top of the list, not from under the stage: each rests where its khutbah is in place. */
-.kh-snap { position: absolute; height: 1px; width: 1px; scroll-snap-align: start; }
-.kh-now { position: absolute; inset: 28px 24px auto; }
-.kh-now > b { font: 700 36px/1.55 var(--font-ar); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; height: 116px; overflow: hidden; }
-.kh-info { display: flex; gap: 18px; align-items: center; margin-top: 22px; }
-.kh-info strong { display: block; font-size: 20px; line-height: 25px; font-weight: 650; text-wrap: balance; }
-.kh-info small { display: block; font-size: 15px; line-height: 21px; margin-top: 4px; }
-.kh-info em { display: flex; gap: 12px; font-style: normal; font-size: 14px; font-weight: 600; margin-top: 6px; color: var(--lit); }
-.kh-row { position: absolute; inset: 240px 24px auto; height: 60px; font: 700 22px/60px var(--font-ar); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kh-row.who { font-size: 18px; }
 
 /* Looking for one. */
 .kh-find { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 24px calc(env(safe-area-inset-bottom) + 40px); scrollbar-width: none; }
-.kh-find h2 { font-size: 22px; font-weight: 700; margin: 18px 0 14px; }
 .kh-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 20px 12px; }
 .kh-faces button { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .kh-faces img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; background: var(--kc); margin-bottom: 4px; }
@@ -96,11 +71,6 @@
 .kh-topics { display: flex; flex-wrap: wrap; gap: 10px; }
 .kh .kh-topics button { min-height: 44px; padding-inline: 16px; border-radius: 22px; background: var(--kc); font-size: 15px; font-weight: 600; }
 .kh-count { margin: 4px 0 10px; font-size: 15px; color: color-mix(in srgb, var(--kf) 72%, transparent); }
-.kh-hit { display: flex; gap: 16px; align-items: center; padding: 12px 2px; }
-.kh-hit > span:last-child { flex: 1; min-width: 0; }
-.kh-hit .kh-frame { width: 48px; height: 62px; box-shadow: 0 0 0 2px var(--kb), 0 0 0 3px var(--ring); }
-.kh-hit b { display: block; font: 700 19px/1.6 var(--font-ar); }
-.kh-hit small { display: block; font-size: 14px; line-height: 20px; }
 .kh-more { width: 100%; height: 52px; font-weight: 600 !important; }
 
 /* The khutbah being heard. */
@@ -110,13 +80,8 @@
 .kh-by h1 { font-size: 17px; line-height: 24px; font-weight: 600; margin: 0; }
 .kh-by :is(h1, small) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kh-by small { font-size: 14px; line-height: 18px; }
-.kh-aa { width: 44px; height: 44px; flex: none; font-size: 19px !important; font-weight: 600 !important; }
 .kh-face video { display: block; }
 .kh-face .kh-sound { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-/* He speaks from the mihrab: under his name and the phone's own bar, not behind them. Drawn closer, as his film carries a strip of
-   writing across its foot; where the film is from stands under the words (.kh-src). */
-.film .kh-face { flex: none; align-self: center; height: var(--film); aspect-ratio: 0.78; margin: 12px 0 10px; border-radius: 50% 50% 20px 20px / 38% 38% 20px 20px; overflow: hidden; isolation: isolate; background: var(--kc); box-shadow: 0 0 0 4px var(--kb), 0 0 0 6px var(--ring); }
-.film .kh-face video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: scale(1.38); transform-origin: 50% 0; }
 .mute:not(.film) .kh-face { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding-inline: 24px; }
 .mute .kh-face .kh-by { flex: none; max-width: 100%; text-align: center; }
 .mute .kh-face .kh-by h1 { font: 700 27px/1.45 var(--font-ar); white-space: normal; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
@@ -147,32 +112,83 @@
 [data-light='glow'] .at :is(b, small) { color: var(--lit); text-shadow: 0 0 18px color-mix(in srgb, var(--ring) 85%, #0000), 0 0 5px color-mix(in srgb, var(--ring) 45%, #0000); }
 [data-light='glow'] .now .kh-s { text-shadow: 0 0 20px color-mix(in srgb, var(--ring) 60%, #0000); }
 .kh-src { font-size: 14px; line-height: 21px; color: color-mix(in srgb, var(--kf) 69%, transparent); margin: 0; }
-.kh-tongues { display: flex; justify-content: center; gap: 22px; flex: none; }
-.kh .kh-tongues button { height: 44px; padding-inline: 4px; font: 600 16px var(--say); color: var(--km); }
-.kh .kh-tongues [aria-pressed='true'] { color: var(--kf); }
-.kh-foot { flex: none; padding: 0 24px calc(env(safe-area-inset-bottom) + 10px); }
 .kh-ai { min-height: 18px; margin: 4px 0; font-size: 13px; line-height: 18px; color: color-mix(in srgb, var(--kf) 69%, transparent); text-align: center; }
-.kh-foot input { width: 100%; height: 32px; margin: 0; appearance: none; cursor: pointer; direction: ltr; }
-.kh-foot input::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--kf) var(--at), color-mix(in srgb, var(--kf) 20%, transparent) var(--at)); }
-.kh-foot input::-webkit-slider-thumb { appearance: none; width: 17px; height: 17px; margin-top: -6px; border-radius: 50%; background: var(--kf); }
-.kh-foot input::-moz-range-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--kf) var(--at), color-mix(in srgb, var(--kf) 20%, transparent) var(--at)); }
-.kh-foot input::-moz-range-thumb { width: 17px; height: 17px; border: 0; border-radius: 50%; background: var(--kf); }
-.kh-times { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--kf) 72%, transparent); }
-.kh-keys { display: flex; justify-content: center; align-items: center; gap: 34px; height: 84px; }
-.kh-keys button { display: grid; place-items: center; border-radius: 50%; }
-.kh .kh-15 { width: 52px; height: 52px; }
-.kh .kh-pp { width: 72px; height: 72px; background: var(--kf); color: var(--kb); }
 .kh-pp.wait { animation: kh-wait 1s ease-in-out infinite alternate; }
 @keyframes kh-wait { to { opacity: 0.35; } }
-.kh-shut { position: absolute; inset: 0; z-index: 5; }
-.kh-sheet { position: absolute; inset-inline-end: 16px; top: calc(env(safe-area-inset-top) + 62px); z-index: 6; width: 232px; padding: 8px 18px; box-sizing: border-box; border-radius: 26px; background: var(--ks); -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kf) 18%, transparent), 0 18px 50px #000a; }
-.kh-sheet div { display: flex; gap: 22px; }
-.kh-sheet div + div { border-top: 1px solid color-mix(in srgb, var(--kf) 12%, transparent); }
-.kh .kh-sheet button { height: 50px; font-size: 17px; font-weight: 600; color: color-mix(in srgb, var(--kf) 61%, transparent); }
-.kh .kh-sheet [aria-pressed='true'] { color: var(--kf); }
 @media (max-height: 720px) {
   .kh-play { --film: 150px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kh-pp.wait { animation: none; opacity: 0.6; }
+}
+
+/* ——— The list, 1 January 2027 ——— */
+.kh-names { display: flex; gap: 16px; flex: 1; min-width: 0; }
+.kh-names a { font-size: 24px; line-height: 44px; font-weight: 700; letter-spacing: -0.025em; color: var(--km); white-space: nowrap; }
+.kh-names [aria-current] { color: var(--kf); }
+.kh-seek { display: flex; align-items: center; gap: 12px; flex: none; padding: 4px 20px 10px; }
+.kh-seek .un-find { flex: 1; min-width: 0; margin: 0; }
+.kh .un-find input { padding: 0; font-size: 17px; }
+.kh .un-find input:focus-visible { outline: none; }
+.kh .kh-done { height: 44px; font-size: 17px; font-weight: 600; color: var(--accent); }
+.kh-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 6px 20px calc(env(safe-area-inset-bottom) + 90px); outline-offset: -3px; }
+.kh-list::-webkit-scrollbar { display: none; }
+.kh-kinds { display: flex; gap: 8px; margin: 14px -20px 16px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
+.kh-kinds::-webkit-scrollbar { display: none; }
+.kh .kh-kinds > * { flex: none; height: 44px; padding-inline: 16px; border: 0; border-radius: 22px; background: var(--kc); font: 600 15px/44px inherit; font-family: inherit; font-size: 15px; color: var(--kf); white-space: nowrap; }
+.kh .kh-kinds > :is([aria-pressed='true'], .on) { background: var(--kf); color: var(--kb); }
+.kh-kinds select { appearance: none; cursor: pointer; }
+.kh-kinds option { color: #111; background: #fff; }
+.kh-now { position: relative; isolation: isolate; display: flex; align-items: flex-end; gap: 16px; box-sizing: border-box; padding: 176px 20px 20px; border-radius: 32px; overflow: hidden; background: var(--kc); }
+.kh-now .from-above { position: absolute; z-index: -1; inset: 0 0 auto; height: 206px; }
+.kh-now::after { content: ''; position: absolute; z-index: -1; inset: 120px 0 auto; height: 87px; background: linear-gradient(transparent, var(--kc) 96%); }
+.kh-now .kh-frame { width: 76px; height: 98px; box-shadow: 0 0 0 2px var(--kc), 0 0 0 3.5px var(--ring); }
+.kh-now > span:last-child { flex: 1; min-width: 0; }
+.kh-now b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 24px/1.5 var(--say); }
+.kh-now strong { display: block; font-size: 17px; line-height: 22px; font-weight: 600; text-wrap: balance; }
+.kh-now small { display: block; margin-top: 3px; font-size: 14px; line-height: 19px; }
+.kh-now em { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; font-style: normal; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--lit); }
+.kh :is(.kh-list, .kh-find) h2 { margin: 26px 0 8px; font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.kh-find h2 { margin-bottom: 12px; }
+.kh-hit { display: flex; align-items: center; gap: 14px; min-height: 88px; box-sizing: border-box; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--kf) 10%, transparent); }
+.kh-hit:active { opacity: 0.6; }
+.kh-hit > span:last-child { flex: 1; min-width: 0; }
+.kh-hit .kh-frame { width: 50px; height: 64px; box-shadow: none; }
+.kh-hit b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 600 19px/1.5 var(--say); }
+.kh-hit strong { display: block; overflow: hidden; font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.kh-hit small { display: block; font-size: 14px; line-height: 19px; }
+.kh .kh-years { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: max-content; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
+.kh-years::-webkit-scrollbar { display: none; }
+.kh-years button { font-variant-numeric: tabular-nums; }
+
+/* ——— The player, 1 January 2027: the surah player's own controls ——— */
+.kh-modes, .kh-tongues { flex: none; margin: 2px 20px 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); }
+.kh .hr-toggle > button { min-height: 40px; padding: 0 6px; font-size: 15px; font-weight: 600; line-height: 40px; color: var(--km); white-space: nowrap; }
+.kh .hr-toggle > .on { color: var(--kb); }
+.kh .hr-ar { color: var(--accent); }
+.kh .kh-tongues > button { font-family: var(--say); }
+.kh-play { --film: clamp(150px, 27vh, 250px); }
+/* His film, and behind the words nothing but the page. Drawn a little closer: it carries a strip of writing across its foot, and
+   where it is from stands under the words (.kh-src). */
+.film .kh-face { flex: none; align-self: center; width: min(calc(100% - 40px), calc(var(--film) * 1.6)); height: var(--film); margin: 8px 0 12px; border-radius: 26px; overflow: hidden; isolation: isolate; background: var(--kc); }
+.film .kh-face video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: scale(1.14); transform-origin: 50% 0; }
+.film .kh-face video:is(:fullscreen, :-webkit-full-screen) { transform: none; object-fit: contain; }
+/* An English title is longer than its Arabic: smaller, and a line more. */
+.kh-now b[lang='en'] { font-size: 20px; line-height: 1.3; -webkit-line-clamp: 3; text-wrap: balance; }
+.kh-hit b[lang='en'] { font-size: 17px; line-height: 1.35; }
+/* With no words to follow, the mosque itself, and the way back on its own ground over it. */
+.mute .kh-top > :first-child { border-radius: 50%; background: color-mix(in srgb, var(--kb) 84%, transparent); }
+.kh-above { position: absolute; z-index: -1; inset: 0 0 auto; height: min(62vh, 560px); -webkit-mask-image: linear-gradient(#000 52%, transparent); mask-image: linear-gradient(#000 52%, transparent); }
+.mute:not(.film) .kh-face { justify-content: flex-end; gap: 18px; padding-bottom: 14px; }
+.mute:not(.film) .kh-frame { width: 92px; height: 118px; box-shadow: 0 0 0 4px var(--kb), 0 0 0 5.5px var(--ring); }
+.mute .kh-face .kh-by h1 { font-family: var(--say); font-size: 25px; }
+.mute.film .kh-above { opacity: 0.55; }
+.kh-foot { flex: none; width: 100%; max-width: 480px; box-sizing: border-box; margin-inline: auto; padding: 4px 24px calc(env(safe-area-inset-bottom) + 14px); }
+.kh .pl-bar { width: 100%; }
+.kh .pl-controls { margin-top: 6px; }
+.kh .pl-bar > button { font-size: 18px; font-weight: 600; }
+.kh .pl-round > button { width: 100%; height: 100%; font-size: 15px; font-weight: 600; }
+.kh .pl-round > .on { color: var(--accent); }
+@media (max-height: 720px) {
+  .kh .pl-bar { height: 50px; margin-top: 6px; }
 }

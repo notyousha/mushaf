@@ -65,6 +65,7 @@ Every third-party asset the rebuilt app ships, or might ship, and its terms. Sta
 | Cairo (Arabic names and headings, `src/v2/fonts/cairo-arabic.woff2`) | SIL OFL 1.1, The Cairo Project Authors; licence text beside the file | Google Fonts, 21 Dec | 2.0 Arabic names and headings, self-hosted, Arabic subset. Never Quran text |
 | Photographs of the Kaaba and the Green Dome on Wikimedia Commons, and of the Makkah Gate on marefa.org | Looked at only | 21 Dec | Proportions and colours of the drawn scene (`src/v2/sceneGeometry.ts`). No photograph is shipped |
 | UI Arabic: Amiri, IBM Plex Sans Arabic (already in `public/fonts/`) | SIL OFL 1.1 | Existing `OFL.txt` | Arabic labels |
+| iPhone widget: Amiri Quran (`ios/Widget/AmiriQuran.ttf`, made from `public/fonts/amiri-quran-400-arabic.woff2`, letters unchanged) | SIL OFL 1.1 | Existing `OFL.txt` | The ayah and the Arabic surah name on the widget; the ayah's text is `data/quran-text.json`, byte for byte |
 | Montreal Forced Aligner + `mfa-quran-hafs` | MFA MIT; model Apache-2.0 | Model card, 9 Dec | Offline alignment spike only, never shipped |
 
 ## Not usable
@@ -119,3 +120,7 @@ The credits that a licence asks for are shown in Settings, About, Photo credits 
 ## Khutbahs and duas of the Haramain (29 Dec 2026)
 
 Titles, dates, topics, sheikhs' photos, sound and video: the Presidency of Religious Affairs, haramain.prh.gov.sa. They play from its site; only the interpreters' sound (Urdu and others) is copied, to our own server, on the owner's decision. No licence is stated there; used on the owner's decision, as with the daily prayers. The Eid khutbah's Arabic text is the Presidency's. The Arabic of 136468 and 132374 was written down by speech models and corrected by Claude, not by a person. Every translation is AI, checked by no one, and the screen says so. Verses in sentence view: Saheeh International and Junagarhi, from QuranEnc. The words of the Quran are not in these files, only which they are.
+
+## Makkah and Madinah from above (1 January 2027)
+
+`public/above-{makkah,madinah}-{dark,light}.webp` are our own drawing, the one that opens Home (`src/v2/above.ts`), drawn by `scripts/places.mjs`. The owner picked it over the ink paintings, which are gone.

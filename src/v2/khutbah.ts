@@ -1,10 +1,12 @@
 import { foldArabic } from '../catalog/search'
+import { imamPhoto } from './haramain'
 
 /**
  * Every khutbah of the Haramain that the Presidency of Religious Affairs publishes, as scripts/khutbah/list.py keeps it.
  * Sound, video and faces come from their site; the words with their meaning, for those that have them, from public/khutbah.
  */
 export const KHUTBAH_SITE = 'https://haramain.prh.gov.sa'
+export const site = (path: string) => KHUTBAH_SITE + encodeURI(decodeURI(path))
 export type Name = { n: string; e: string; p?: string }
 /** `en`: its English title, only where its words are there to read. `far`: those words are on our server, not in the app. */
 export type Khutbah = { id: string; title: string; en: string; date: string; place: 0 | 1; kind: number; who: number[]; about: number[]; sound: string; video: string; secs: number; far?: true }
@@ -24,6 +26,12 @@ export const KINDS = ['Friday', 'Eid', 'Prayer for rain', 'Eclipse', 'Qunut', 'K
 /** The duas of Witr and of the khatm stand apart from the khutbahs, in a list of their own. */
 export const isDua = (k: Khutbah) => k.kind >= 4
 export const MOSQUES = ['Makkah', 'Madinah']
+/** The khutbah's name in the language of the menus. Most have an Arabic title only: in English those go by their first topic, or their kind. The duas share two titles between them, so they go by who led. */
+export function titleOf(k: Khutbah, all: Pick<Khutbahs, 'sheikhs' | 'topics'>, arabic: boolean): string {
+  if (isDua(k) && k.who.length) return all.sheikhs[k.who[0]][arabic ? 'n' : 'e']
+  if (arabic) return k.title
+  return k.en || all.topics[k.about[0]]?.e || (k.kind === 2 || isDua(k) ? KINDS[k.kind] : `${KINDS[k.kind]} khutbah`)
+}
 
 const kept = new Map<string, Promise<unknown>>()
 function load<T>(name: string, from = `${import.meta.env.BASE_URL}khutbah/`): Promise<T> {
@@ -87,6 +95,11 @@ export function dateOf(date: string, arabic: boolean) {
   return arabic || !m ? date : `${latin(m[1] ?? '')}${MONTHS[m[2]] ?? m[2]} ${latin(m[3])}`
 }
 
+/** "رجب ١٤٤٨" of "١٦ رجب ١٤٤٨". */
+export const monthOf = (date: string) => date.replace(/^[٠-٩]+ /, '')
+/** "1448", or nothing. */
+export const yearOf = (date: string) => latin(/[٠-٩]+$/.exec(date)?.[0] ?? '')
+
 /** What people type in English, and how the Arabic titles say it. */
 const SAY: Record<string, string> = {
   patience: 'صبر', death: 'موت', parents: 'والدين', prayer: 'صلاة', salah: 'صلاة', fasting: 'صيام صوم', charity: 'صدقة إنفاق', zakat: 'زكاة', hajj: 'حج', umrah: 'عمرة', ramadan: 'رمضان',
@@ -132,3 +145,12 @@ export function searcher(all: Khutbahs) {
     return (k: Khutbah) => tests.every((is) => is(of(k)))
   }
 }
+
+/** His portrait as the Haramain pages have it, in the app and sharp: the Presidency's own, all there is for anyone new, is 192 px across. */
+const FACES: Record<string, string> = {
+  'Abdul Bari Ath-Thubaiti': 'thubaity', 'Usamah Khayyat': 'khayyat-usama', 'Saleh bin Humaid': 'binhumaid', 'Ali Al-Hudhaify': 'hudhaify', 'Ahmad Al-Hudhaify': 'hudhaify-ahmad',
+  'Abdullah Al-Juhany': 'juhany', 'Khalid Al-Muhanna': 'muhanna', 'Abdul Rahman As-Sudais': 'sudais', 'Abdullah Al-Buayjan': 'buayjan', 'Faisal Ghazzawi': 'ghazzawi', 'Salah Al-Budair': 'budair',
+  'Yasser Al-Dosari': 'dosari', 'Abdul Muhsin Al-Qasim': 'qasim', 'Bandar Baleelah': 'baleelah', 'Hussain Al Ash-Sheikh': 'alalsheikh', 'Maher Al-Muaiqly': 'muaiqly', 'Saleh Al-Maghamsi': 'maghamsi',
+  'Muhammad Burhaji': 'barhaji', 'Al-Waleed Ash-Shamsan': 'shamsaan', 'Badr At-Turki': 'turki', 'Abdullah Al-Qarafi': 'quraafi',
+}
+export const faceOf = (s: { e: string; p?: string }, big = false) => (FACES[s.e] ? imamPhoto(FACES[s.e], big) : site(s.p!))

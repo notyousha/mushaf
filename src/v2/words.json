@@ -2752,6 +2752,51 @@
  "Surahs and what plays next": [
   "السور وما يُشغَّل بعد ذلك"
  ],
+ "Heard to the end": [
+    "سُمعت كاملة"
+  ],
+  "All khutbahs": [
+    "كل الخطب"
+  ],
+  "By year": [
+    "حسب السنة"
+  ],
+  "Any year": [
+    "كل السنوات"
+  ],
+  "Sheikh, topic or date": [
+    "الشيخ أو الموضوع أو التاريخ"
+  ],
+  "More from this sheikh": [
+    "المزيد لهذا الشيخ"
+  ],
+  "Full screen": [
+    "ملء الشاشة"
+  ],
+  "Sleep timer: {n} min": [
+    "مؤقت النوم: {n} دقيقة"
+  ],
+  "Continue playing": [
+  "متابعة التشغيل"
+ ],
+ "Shuffle": [
+  "ترتيب عشوائي"
+ ],
+ "Repeat this surah": [
+  "تكرار هذه السورة"
+ ],
+ "Other surahs": [
+  "سور أخرى"
+ ],
+ "Repeat, sleep and translation": [
+  "التكرار ومؤقت النوم والترجمة"
+ ],
+ "10 seconds": [
+  "10 ثوانٍ"
+ ],
+ "AirPlay": [
+  "AirPlay"
+ ],
  "Play next": [
   "التالي في التشغيل"
  ],
@@ -3120,6 +3165,9 @@
  ],
  "My mistakes": [
   "أخطائي"
+ ],
+ "Notifications are off for Al Mau'iza. Turn them on in the phone's settings.": [
+  "الإشعارات متوقفة لتطبيق الموعظة. فعّلها من إعدادات الهاتف."
  ],
  "Can be wrong": [
   "قد يخطئ"
@@ -3561,9 +3609,6 @@
   "The recording is from the Presidency of Religious Affairs, and the Arabic from khutabaa.com. AI translated it, and it may hold mistakes.": [
     "التسجيل من رئاسة الشؤون الدينية، والنص العربي من موقع ملتقى الخطباء (khutabaa.com). ترجمه الذكاء الاصطناعي، وقد تحتوي الترجمة على أخطاء."
   ],
-  "AI translation, not official": [
-    "ترجمة بالذكاء الاصطناعي، غير رسمية"
-  ],
   "Place in the recording": [
     "الموضع في التسجيل"
   ],
@@ -3599,6 +3644,15 @@
   ],
   "Khatm": [
     "الختم"
+  ],
+  "In Arabic": [
+    "بالعربية"
+  ],
+  "In English": [
+    "بالإنجليزية"
+  ],
+  "Urdu": [
+    "الأردية"
   ],
   "In Urdu": [
     "بالأردية"

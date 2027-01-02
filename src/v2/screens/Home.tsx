@@ -9,13 +9,14 @@ import { lightPage, runLight } from '../ayahLight'
 import { bookmarks, pointAt, toggleBookmark, useBookmarks } from '../bookmarks'
 import juzNames from '../../../data/juz-names.json'
 import { Above } from '../AboveScene'
+import { dateOf, faceOf, isDua, loadKhutbahs, loadNewest, titleOf, withNewest, type Khutbahs } from '../khutbah'
 import { byNewest, CITY_NAME, CITY_PLACE, imamPhoto, shortName, useHaramain, type City, type Rec } from '../haramain'
 import { useHiddenPanels } from '../homePanels'
 import { lastAtOrBefore, seekFor } from '../follow'
 import { replaceHash, slid } from '../nav'
 import type { Person } from '../people'
 import { resetKhatm, usePractice } from '../practice'
-import { drawnQf, familyOf, paletteOf, readyQf, useScript, warmReader, type QfWord } from '../qf'
+import { drawnQf, familyOf, paletteOf, plainQf, readyQf, useScript, warmReader, type Drawn, type QfWord } from '../qf'
 import { loadTranslation } from '../../mushaf/translations'
 import { meaningOf } from '../offline'
 import { inkOn, paperNow, useReader } from '../readerPrefs'
@@ -29,11 +30,10 @@ import { useCity, usePlayRec } from './Haramain'
 import { KeptSurahs, RamadanNights } from './HomePanels'
 import { LAST_PRACTICE_KEY } from './PageScreen'
 import { LAST_AYAH_KEY, LAST_READ_KEY, PLACED } from '../stopped'
-import { meta, PauseIcon, plainAr, PlayIcon, type Player } from './common'
+import { meta, PauseIcon, PlayIcon, type Player } from './common'
 import '../home.css'
 
 const CITIES: City[] = ['mk', 'md']
-const CITY_AR: Record<City, string> = { mk: 'مكة', md: 'المدينة' }
 const COLOURS = ['#2f4f78', '#4b4d52', '#5b1225', '#6a4818', '#74402f', '#1f5c68']
 /** Al-Mulk, Al-Kahf, Ya-Sin, Al-Waqi'ah, As-Sajdah, Ar-Rahman: read by day or by week. */
 const OFTEN = [67, 18, 36, 56, 32, 55]
@@ -49,9 +49,6 @@ export const surahs = (of = OFTEN): Slide[] => of.map((n, i) => {
     href: `#/2/mushaf/${surahPage(n)}`,
     body: (
       <>
-        <span className="sb-ar" lang="ar" dir="rtl">
-          {plainAr(m.name)}
-        </span>
         <b>{m.nameEn}</b>
         <small>
           {m.ayahs} ayahs
@@ -120,12 +117,19 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
   const tajweed = useScript() === 'tajweed'
   const palette = (colour: string) => paletteOf(page, tajweed, paper.dim ? 'dark' : 'light', colour, paper.bg)
   const [data, setData] = useState(() => drawnQf('v4', page))
+  /** Drawn in the app's own letters, the printed page's not being had. */
+  const [plain, setPlain] = useState(false)
   const card = useRef<HTMLDivElement>(null)
   const rows = useRef<HTMLDivElement>(null)
   const before = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     let live = true
-    readyQf('v4', page).then((d) => live && setData(d), () => {})
+    const show = (own: boolean) => (d: Drawn) => {
+      if (!live) return
+      setPlain(own)
+      setData(d)
+    }
+    readyQf('v4', page).then(show(false), () => plainQf(page).then(show(true))).catch(() => {})
     return () => {
       live = false
     }
@@ -199,6 +203,7 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
       if (next.page === page && next.asked[0] === asked[0]) return
       void readyQf('v4', next.page).then((d) => {
         if (!live) return
+        setPlain(false)
         setData(d)
         setPlace(next)
       }, () => {})
@@ -320,7 +325,7 @@ function Continue({ player, readers }: { player: Player; readers: Reciter[] }) {
     >
       <a className="nh-open" href={`#/2/mushaf/${page}`} onClick={open} aria-label={last ? t('Continue reading') : t('Open the Mushaf')} />
       <div className="nh-paper" dir="rtl" lang="ar" translate="no" aria-hidden="true" style={{ background: paper.bg, color: ink, ['--paper' as string]: paper.bg }}>
-        <div className={`nh-rows word-glass ${paper.dim ? 'on-dark' : 'on-light'} is-${reader.cursor}`} ref={rows} style={{ fontFamily: `'${familyOf('v4', page)}'`, ['fontPalette' as string]: palette(ink) }}>
+        <div className={`nh-rows word-glass ${paper.dim ? 'on-dark' : 'on-light'} is-${reader.cursor}${plain ? ' is-plain' : ''}`} ref={rows} style={plain ? undefined : { fontFamily: `'${familyOf('v4', page)}'`, ['fontPalette' as string]: palette(ink) }}>
           {/* Each line says its own way: in Arabic menus one that does not runs from the left, its words in reverse (tokens.css). */}
           {at > 0 && (
             <p className="nh-before" dir="rtl" ref={before}>
@@ -369,7 +374,7 @@ function Mosque({ city, recs, player }: { city: City; recs: Rec[]; player: Playe
   return (
     <div className="nh-mosque" data-city={city} dir="auto">
       <div className="nh-live sq">
-        <img src={`${import.meta.env.BASE_URL}place-${CITY_PLACE[city]}.webp`} alt="" draggable={false} />
+        <span className={`from-above ${CITY_PLACE[city]}`} aria-hidden="true" />
         {last ? (
           <button aria-label={`${CITY_NAME[city]}, ${prayerName(last.p)}, ${imamOf(last)}`} aria-pressed={sounding(last)} onClick={() => rp.play(last)}>
             <em>{t('Latest')}</em>
@@ -466,15 +471,81 @@ function Daily({ open, player }: { open?: City; player: Player }) {
       ) : (
         !feed && <p role="status">{t("Loading today's prayers…")}</p>
       )}
-      <p>
-        <a className="nh-link" href="#/2/salah">
+      <div className="nh-tiles">
+        <a className="sq press" href="#/2/salah">
+          <Icon d="M4.5 8.5h15M8 3.500v3M16 3.500v3M6.500 5h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
           {t('Every day')}
-        </a>{' '}
-        <a className="nh-link" href="#/2/haramain/imams">
+        </a>
+        <a className="sq press" href="#/2/haramain/imams">
+          <Icon d="M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.500 20.500c.6-4 3.500-6 7.500-6s6.900 2 7.500 6" />
           {t('Imams')}
         </a>
-      </p>
+      </div>
       <p>{t('Recordings: Presidency of Religious Affairs.')}</p>
+    </section>
+  )
+}
+
+const Icon = ({ d }: { d: string }) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+)
+
+/** The newest khutbah of each mosque. Their list is half a megabyte, so it is asked for only as this comes near. */
+function Sermons() {
+  const box = useRef<HTMLElement>(null)
+  const photos = usePhotos()
+  const lang = useLang()
+  const [all, setAll] = useState<Khutbahs | null>(null)
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    let live = true
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        io.disconnect()
+        const show = (x: Khutbahs) => void (live && setAll(x))
+        // Away from the internet the cards still lead to the list; only the newest titles are missing.
+        loadKhutbahs().then((d) => (show(d), loadNewest().then((n) => show(withNewest(d, n)))), () => {}).catch(() => {})
+      },
+      { rootMargin: '900px' },
+    )
+    io.observe(box.current!)
+    return () => ((live = false), io.disconnect())
+  }, [])
+  return (
+    <section className="nh-sermons" ref={box} aria-label={t('Khutbahs')}>
+      <h2>{t('Khutbahs')}</h2>
+      <div className="nh-pair">
+        {CITIES.map((c, place) => {
+          const k = all?.items.find((x) => x.place === place && !isDua(x))
+          const who = k && all?.sheikhs[k.who[0]]
+          return (
+            <a key={c} className="nh-sermon sq press" href={k ? `#/2/khutbah/${k.id}` : '#/2/khutbah'}>
+              <span className={`from-above ${CITY_PLACE[c]}`} aria-hidden="true" />
+              {photos && who && <img src={faceOf(who)} alt="" decoding="async" draggable={false} />}
+              <small>{CITY_NAME[c]}</small>
+              {k && (
+                <>
+                  <b>{titleOf(k, all!, lang === 'ar')}</b>
+                  <small>{[who && t(who.e), dateOf(k.date, lang === 'ar')].filter(Boolean).join(' · ')}</small>
+                </>
+              )}
+            </a>
+          )
+        })}
+      </div>
+      <div className="nh-tiles">
+        <a className="sq press nh-khutbah" href="#/2/khutbah">
+          <Icon d="M12 14.500a3.500 3.500 0 0 0 3.500-3.500V6.500a3.500 3.500 0 1 0-7 0V11a3.500 3.500 0 0 0 3.500 3.500ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500v3M8.500 20.500h7" />
+          {t('All khutbahs')}
+        </a>
+        <a className="sq press nh-duas" href="#/2/duas">
+          <Icon d="M20 14.500A8.300 8.300 0 0 1 9.500 4 8.300 8.300 0 1 0 20 14.500Z" />
+          {t('Witr duas')}
+        </a>
+      </div>
     </section>
   )
 }
@@ -605,9 +676,6 @@ export function Home({
         <div className="nh-places">
           {CITIES.map((c) => (
             <a key={c} className="sq" data-city={c} href={`#/2/library/${CITY_PLACE[c]}`} aria-label={t(`Taraweeh from ${CITY_NAME[c]}`)}>
-              <span lang="ar" dir="rtl">
-                {CITY_AR[c]}
-              </span>
               <b>{CITY_NAME[c]}</b>
             </a>
           ))}
@@ -615,14 +683,7 @@ export function Home({
       )}
       <RamadanNights city="mk" place="makkah" />
       {!hidden.has('latest') && <Daily open={open} player={player} />}
-      <a className="nh-row nh-khutbah" href="#/2/khutbah">
-        {t('Khutbahs')}
-        <span>{t('Makkah and Madinah')}</span>
-      </a>
-      <a className="nh-row nh-duas" href="#/2/duas">
-        {t('Witr duas')}
-        <span>{t('Makkah and Madinah')}</span>
-      </a>
+      <Sermons />
       {!hidden.has('kept') && <KeptSurahs byId={byId} player={player} except="" onResume={onResume} />}
       {!hidden.has('practice') && <Practice />}
     </div>

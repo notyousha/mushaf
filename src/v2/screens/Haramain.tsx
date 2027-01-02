@@ -6,7 +6,7 @@ import { quiet } from '../playTime'
 import { useSwipe } from '../swipe'
 import { yearRows } from '../../catalog/mosques'
 import { lsKey, lsPut } from '../../storage/ns'
-import { CITY_NAME, CHANNEL, IMAMS, MOSQUE_AR, MOSQUE_NAME, MUADHINS, imamPhoto, liveEmbed, muadhinPhoto, passageOf, recPrayers, recsBy, until, useHaramain, type City, type Feed, type Rec } from '../haramain'
+import { CITY_NAME, CHANNEL, IMAMS, MOSQUE_NAME, MUADHINS, imamPhoto, liveEmbed, muadhinPhoto, passageOf, recPrayers, recsBy, until, useHaramain, type City, type Feed, type Rec } from '../haramain'
 import type { Person } from '../people'
 import { prayerName, prayerReciter } from '../salah'
 import { Back, Chevron, isArabic, PauseIcon, PlayIcon, ramadans, type Player } from './common'
@@ -71,9 +71,6 @@ export function Toggle({ city, onChange }: { city: City; onChange: (c: City) => 
           </button>
         ))}
       </div>
-      <span className="hr-ar" dir="rtl" lang="ar">
-        {MOSQUE_AR[city]}
-      </span>
     </div>
   )
 }
@@ -188,9 +185,6 @@ export function HaramainPeople({ kind }: { kind: 'imams' | 'muadhins' }) {
                   <a href={`#/2/${kind === 'imams' ? 'imam' : 'muadhin'}/${id}`} className="press">
                     <Face kind={kind === 'imams' ? 'imam' : 'muadhin'} id={id} name={v.title} arch />
                     <b>{v.title}</b>
-                    <span dir="rtl" lang="ar" className="hr-tint">
-                      {v.nameAr.split(' ').length > 4 ? v.nameAr.split(' ').slice(0, 2).concat(v.nameAr.split(' ').slice(-1)).join(' ') : v.nameAr}
-                    </span>
                   </a>
                 </li>
               ))}
@@ -281,10 +275,8 @@ export function ImamPage({ id, player, people }: { id: string; player: Player; p
           <h1 className="hr-name">{v.title}</h1>
         </div>
       </section>
-      <p className="hr-full">{v.fullName}</p>
-      <p className="hr-full-ar" dir="rtl" lang="ar">
-        {v.nameAr}
-      </p>
+      {/* In Arabic it is the heading over again. */}
+      {!isArabic() && <p className="hr-full">{v.fullName}</p>}
       <p className="hr-sub">
         {v.current ? `Imam of ${MOSQUE_NAME[v.mosque]}` : `Led the prayers at ${MOSQUE_NAME[v.mosque]}`}
         {person?.seasons.length ? ` · ${ramadans(person.seasons.length)} in the app` : ''}
@@ -449,9 +441,6 @@ export function MuadhinPage({ id }: { id: string }) {
       </section>
       {/* In Arabic it is the heading over again. */}
       {!isArabic() && <p className="hr-full">{v.fullName}</p>}
-      <p className="hr-full-ar" dir="rtl" lang="ar">
-        {v.nameAr}
-      </p>
       <p className="hr-sub">Muadhin of {MOSQUE_NAME[v.mosque]}</p>
     </Frame>
   )
@@ -476,9 +465,6 @@ export function LivePage({ city }: { city: City }) {
               </a>
             ))}
           </div>
-          <span className="hr-ar" dir="rtl" lang="ar">
-            {MOSQUE_AR[city]}
-          </span>
         </div>
         <h1 className="hr-title">
           <i className="hr-dot" aria-hidden="true" /> Live From {MOSQUE_NAME[city]}
