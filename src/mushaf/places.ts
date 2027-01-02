@@ -1,7 +1,7 @@
 import { surahMeta } from '../catalog/load'
 
 /** What a few letters or a number could mean: a surah, one of its ayahs, a juz or a page. */
-export type Place = { kind: 'surah' | 'juz' | 'page'; n: number } | { kind: 'ayah'; n: number; ayah: number }
+export type Place = { kind: 'surah'; n: number } | { kind: 'juz'; n: number } | { kind: 'page'; n: number } | { kind: 'ayah'; n: number; ayah: number }
 
 const arabic = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '').replace(/\u0671/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064a')
 const plain = (s: string) => arabic(s.toLowerCase()).replace(/[^a-z\u0621-\u064a]/g, '')
