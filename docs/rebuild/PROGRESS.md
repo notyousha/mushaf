@@ -1,5 +1,16 @@
 # Progress
 
+## 2 January 2027, on `evening`, not released
+
+Live is 13cc7a3b (rollback 1876ea66), TestFlight build 21. Everything below waits for the owner's yes.
+
+- **The player's flower** carries the surah's Arabic name in every language (`.pl-art-ar`); left out under 600 px of height, where its heart is 16 px across.
+- **Every screen on five sizes of phone** (`gallery.yml`, `PHONE=320x568`): text, places to press, words cut short, anything past the side. Put right: long names go on to a second line, the switches and source links are taller to press, the live heading stands clear of its switch, and on the smallest phones Home's flower, the ayah's line and Listen's "Continue" fit. Measured small but not so: Home's card while it shrinks on a scroll. Left: licence links in Settings, the far years of the year wheel. Phones held sideways were not measured.
+- **Duas on completing the Quran:** 22 of 29. Held for the owner: 24750, 30181 (its sound drops out). Five in hand: 132317 138427 32393 134756 29752.
+- **سابقنا / سائقنا:** all three hearings tell them apart, so each dua has the one that was heard.
+- **Khutbahs** need no release: the robot translates older ones from 03 to 12 UTC. Held for the owner: 23794 24332 23810 (the site's own misprints) and 24304 (the imam's slip in 2:18, in both hearings).
+- **Word timing** of the remaining surahs: branch `words-closer`, second hearing running.
+
 ## 1 Jan 2027, late: Home "The day", the settings sheet in Apple's glass, a khutbah that shows its translation (**released 2 January 2027**: `master` = `rebuild` = 13cc7a3b, TestFlight run 53253568831; rollback point 1876ea66; the next release needs a new yes)
 
 - **Home:** the Surah/Juz bar and the two place cards gave way to the surah of the day (Friday Al-Kahf, evenings Al-Mulk, otherwise Ya-Seen) as a large flower with its Arabic name in its heart, four small ones, and the Taraweeh of both mosques with their years (`screens/Day.tsx`). The owner chose it ("Number 2 is amazing"). Juz stays in the index and the page picker.
