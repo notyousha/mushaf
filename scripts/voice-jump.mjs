@@ -134,8 +134,11 @@ async function voice() {
     const { page, shot, done } = await open(`voice-${scheme}`, 393, 852, '/recite/50', { 'v2-theme': scheme }, scheme)
     const pill = page.locator('.rd-bar .listen-pill')
     say((await pill.getAttribute('data-lit')) !== null, scheme, 'the light is drawn')
-    await pill.click()
-    const heard = await page.waitForFunction(() => Number(document.querySelector('.listen-pill canvas')?.style.getPropertyValue('--lvl')) > 0.3, null, { timeout: 200000 }).catch(() => null)
+    // The listener is fetched first; asked before it is there, the pill does nothing.
+    await page.waitForFunction(() => document.querySelector('.listen-pill:not([aria-busy])') && !/%|ready…/.test(document.querySelector('.rd-toast')?.textContent ?? ''), null, { timeout: 180000 })
+    if ((await pill.getAttribute('aria-pressed')) !== 'true') await pill.click()
+    const heard = await page.waitForFunction(() => Number(document.querySelector('.listen-pill canvas')?.style.getPropertyValue('--lvl')) > 0.3, null, { timeout: 90000 }).catch(() => null)
+    if (!heard) console.log('pill', await pill.evaluate((e) => e.outerHTML.slice(0, 400)), await page.locator('.rd-toast').allTextContents())
     say(heard, scheme, 'the voice reaches the pill')
     const seen = []
     for (let i = 0; i < 40; i++) {

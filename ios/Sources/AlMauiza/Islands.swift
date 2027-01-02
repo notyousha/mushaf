@@ -615,18 +615,19 @@ final class IslandLayer {
                         self?.hold(i.id, n, down)
                     }, for: event)
                 }
-                // The bar that says where the reader is: pressed and slid, it moves through the Quran.
-                if n < i.pieces.count, i.pieces[n].end != nil {
-                    let pull = Pull()
-                    pull.moved = { [weak self] dx, phase in self?.slide(i.id, Float(dx), phase) }
-                    b.addGestureRecognizer(pull)
-                }
                 g.contentView.addSubview(b)
             }
             for b in g.contentView.subviews.dropFirst(i.pieces.count) { b.removeFromSuperview() }
             for (n, b) in g.contentView.subviews.compactMap({ $0 as? UIButton }).enumerated() {
                 let p = i.pieces[n]
                 b.frame = CGRect(x: p.x, y: 0, width: p.w, height: i.h)
+                // The bar that says where the reader is: pressed and slid, it moves through the Quran. Its button is made before
+                // the page has a number, so this is asked each time.
+                if p.end != nil, b.gestureRecognizers?.contains(where: { $0 is Pull }) != true {
+                    let pull = Pull()
+                    pull.moved = { [weak self] dx, phase in self?.slide(i.id, Float(dx), phase) }
+                    b.addGestureRecognizer(pull)
+                }
                 let next = look(p, instead: b.configuration?.image), was = b.configuration
                 // The surah and the page of the reader's top bar: the new words come up through the old ones.
                 if p.end != nil, was?.attributedTitle != nil, was?.attributedTitle != next.attributedTitle || was?.attributedSubtitle != next.attributedSubtitle {
