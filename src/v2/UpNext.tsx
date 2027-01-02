@@ -6,6 +6,7 @@ import { Glass } from './glass'
 import { usePlayTime } from './playTime'
 import { askedFor, moved, shuffled, upNext } from './playOrder'
 import { Sheet } from './Sheet'
+import { useLang } from '../words'
 import { PauseIcon, plainAr, placeOf, PlayIcon, yearOf, type Player } from './screens/common'
 
 /** The height of a row, in the styles too. */
@@ -30,6 +31,7 @@ function Along() {
 /** What goes on playing: this surah, what comes after it in the order it will play, and the rest of the recording. */
 export function UpNext({ player, place, onClose }: { player: Player; place: boolean; onClose: () => void }) {
   const now = player.now!
+  const arabic = useLang() === 'ar'
   const { asked, setAsked } = player
   const [q, setQ] = useState('')
   const at = placeOf(now.reciter.id)
@@ -109,11 +111,13 @@ export function UpNext({ player, place, onClose }: { player: Player; place: bool
           <span className="un-id">
             <b>
               {x.nameEn}
-              <span dir="rtl" lang="ar">
-                {plainAr(x.name)}
-              </span>
+              {!arabic && (
+                <span dir="rtl" lang="ar">
+                  {plainAr(x.name)}
+                </span>
+              )}
             </b>
-            <small>{(place && x.voiceEn) || surahMeta[n - 1].translation}</small>
+            {((place && x.voiceEn) || !arabic) && <small>{(place && x.voiceEn) || surahMeta[n - 1].translation}</small>}
           </span>
           {on && <span className="un-pp">{player.playing ? <PauseIcon size={20} w={4.2} /> : <PlayIcon size={20} />}</span>}
         </button>

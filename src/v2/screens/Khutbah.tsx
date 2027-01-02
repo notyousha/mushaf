@@ -259,7 +259,7 @@ const Face = ({ k, all, big }: { k: Khutbah; all: Khutbahs; big?: boolean }) => 
 /** `where`: with its mosque, where both are in one list. `brief`: at the head of the player, where the bar says the minutes. */
 const Line = ({ k, all, arabic, brief, where }: { k: Khutbah; all: Khutbahs; arabic: boolean; brief?: boolean; where?: boolean }) => (
   <small>
-    {[...(isDua(k) && !brief ? [t(KINDS[k.kind])] : k.who.map((i) => t(all.sheikhs[i].e))), ...(where || brief ? [t(MOSQUES[k.place])] : []), dateOf(k.date, arabic), ...(brief ? [] : [t('{n} min', { n: Math.max(1, Math.round(k.secs / 60)) })])].filter(Boolean).join(' · ')}
+    {[...(isDua(k) && !brief ? [t(KINDS[k.kind])] : k.who.map((i) => t(all.sheikhs[i].e))), ...(where || brief ? [t(MOSQUES[k.place])] : []), dateOf(k.date, arabic), ...(brief || k.secs < 60 ? [] : [t('{n} min', { n: Math.round(k.secs / 60) })])].filter(Boolean).join(' · ')}
   </small>
 )
 /** The duas share two titles between them: what tells them apart is who and when. */
@@ -274,7 +274,7 @@ const Row = memo(function Row({ k, all, arabic, where }: { k: Khutbah; all: Khut
       <Face k={k} all={all} />
       <span>
         <Title k={k} all={all} />
-        {k.en && <strong>{k.en}</strong>}
+        {k.en && !arabic && <strong>{k.en}</strong>}
         <Line k={k} all={all} arabic={arabic} where={where} />
       </span>
     </a>
@@ -322,7 +322,7 @@ function List({ was, list, all, arabic, children }: { was: { top: number; shown:
           <Face k={k} all={all} big />
           <span>
             <Title k={k} all={all} />
-            {k.en && <strong>{k.en}</strong>}
+            {k.en && !arabic && <strong>{k.en}</strong>}
             <Line k={k} all={all} arabic={arabic} />
             <em>
               {k.video && <span>Video</span>} {k.en && <span>Word by word</span>} {tonguesOf(all, k).includes('ur') && <span>In Urdu</span>}
@@ -710,7 +710,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
         </label>
         <div className="pl-times" dir="ltr">
           <span>{fmt(sec)}</span>
-          <span>−{fmt(len - sec)}</span>
+          <span>{len > 0 && `−${fmt(len - sec)}`}</span>
         </div>
         <div className="pl-controls" dir="ltr">
           <Glass className="g-round pl-round">

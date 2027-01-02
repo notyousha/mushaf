@@ -90,7 +90,7 @@ await run('player', async () => {
   say((await names()).join() !== now.join() && (await page.locator('.un-b').first().getAttribute('aria-pressed')) === 'true', 'shuffle', (await names()).join())
   await page.locator('.un-b').first().click()
   await wait(300)
-  say((await names()).join() === was.join(), 'and back in order')
+  say((await names()).join() === was.join(), 'and back in order', (await names()).join())
   await page.locator('.un-find input').fill('mary')
   await wait(500)
   await shot('next-search')
@@ -128,7 +128,7 @@ await run('khutbahs', async () => {
   await shot('duas')
   const items = JSON.parse(readFileSync('dist/khutbah/list.json', 'utf8')).items
   const plain = items.find((x) => x[7] && !x[8] && !x[10])
-  for (const [n, id] of [['words', '136468'], ['no-words', plain?.[0]]]) {
+  for (const [n, id] of [['words', '136468'], ['no-words', '146605'], ['sound', plain?.[0]]]) {
     await go(`#/2/khutbah/${id}`, 5000)
     await shot(`khutbah-${n}`)
     await fits(`khutbah-${n}`, '.kh-foot')

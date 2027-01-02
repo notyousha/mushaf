@@ -18,6 +18,8 @@
   box-sizing: border-box;
   position: relative;
   overflow: hidden;
+  /* Nor pushed aside by a control coming into sight. */
+  overflow: clip;
   background: var(--kb);
   color: var(--kf);
   isolation: isolate;
@@ -52,7 +54,7 @@
 .kh-note { margin: 40px 24px; font-size: 17px; line-height: 1.5; color: color-mix(in srgb, var(--kf) 77%, transparent); }
 .kh-note button { display: block; height: 44px; margin-top: 8px; font-weight: 600; color: var(--kf); }
 .kh-chosen { align-self: flex-start; display: flex; align-items: center; gap: 10px; height: 44px; margin-inline: 24px; flex: none; }
-.kh .kh-chosen { padding-inline: 16px; border-radius: 22px; background: var(--kc); font-weight: 600; }
+.kh .kh-chosen { margin: 0 0 14px; white-space: nowrap; padding-inline: 16px; border-radius: 22px; background: var(--kc); font-weight: 600; }
 .kh-chosen i { font-style: normal; font-size: 22px; line-height: 1; }
 
 .kh-frame { flex: none; width: 92px; height: 120px; border-radius: 50% 50% 16px 16px / 38% 38% 16px 16px; overflow: hidden; background: var(--kc); box-shadow: 0 0 0 3px var(--kb), 0 0 0 4.5px var(--ring); }
@@ -162,7 +164,8 @@
 /* ——— The player, 1 January 2027: the surah player's own controls ——— */
 .kh-modes, .kh-tongues { flex: none; margin: 2px 20px 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); }
 .kh .hr-toggle > button { min-height: 40px; padding: 0 6px; font-size: 15px; font-weight: 600; line-height: 40px; color: var(--km); white-space: nowrap; }
-.kh .hr-toggle > .on { color: var(--on-ink); }
+.kh .hr-toggle > .on { color: var(--kb); }
+.kh .hr-ar { color: var(--lit); }
 .kh .kh-tongues > button { font-family: var(--say); }
 .kh-play { --film: clamp(150px, 27vh, 250px); }
 /* His film, and behind the words nothing but the page. Drawn a little closer: it carries a strip of writing across its foot, and
