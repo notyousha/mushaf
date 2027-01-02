@@ -180,7 +180,7 @@ def align(lp, ayahs, vocab, lead=()):
     lp = -lp.astype(np.float32) / 10
     if len(lead):
         # The basmalah is not in every recording: a Taraweeh imam may say it to himself.
-        _, heard = align_all(lp, [*lead, *ayahs[min(ayahs)]], {0, len(lead)}, vocab)
+        _, heard = align_all(lp[:int(180 / FRAME)], [*lead, *ayahs[min(ayahs)]], {0, len(lead)}, vocab)
         lead = lead if np.mean(heard[:len(lead)]) > 0.4 else ()
     words, breaks = [*lead], {0}
     for a in sorted(ayahs):
@@ -247,6 +247,9 @@ def times(heard, folder):
                 print(f'TIMES {rid} {s} FAILED {rows}', flush=True)
                 continue
             was = [t for _, ats in T[rid]['surahs'][str(s)] for t in ats]
+            if [len(ats) for _, ats in T[rid]['surahs'][str(s)]] != [len(ats) for _, ats in rows]:
+                print(f'TIMES {rid} {s} left out: its times are by the ayah alone', flush=True)
+                continue
             off = np.abs(np.array([t for _, ats in rows for t in ats]) - was)
             known = s not in T[rid].get('byAyah', [])
             print(f"TIMES {rid} {s} {'known' if known else 'new'}: {len(was)} words, within 0.3 s of ours {np.mean(off <= 300):.1%}, 0.5 s {np.mean(off <= 500):.1%}", flush=True)
