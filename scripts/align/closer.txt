@@ -1,2 +1,9 @@
 # One command of scripts/align a line, for .github/workflows/closer.yml: `<file> <its arguments>`.
-second.py emit burhaji-nabawi 0/1 78,93,112
+second.py emit 0/8 burhaji-nabawi:36,burhaji-nabawi:55,burhaji-nabawi:67,burhaji-nabawi:75,ajmy:36,ajmy:55,ajmy:78,ajmy:88,fares:36,fares:55,fares:67,fares:78,fares:80,fares:89,sudais:67,sudais:78,sudais:85,sudais:89 byAyah
+second.py emit 1/8 burhaji-nabawi:36,burhaji-nabawi:55,burhaji-nabawi:67,burhaji-nabawi:75,ajmy:36,ajmy:55,ajmy:78,ajmy:88,fares:36,fares:55,fares:67,fares:78,fares:80,fares:89,sudais:67,sudais:78,sudais:85,sudais:89 byAyah
+second.py emit 2/8 burhaji-nabawi:36,burhaji-nabawi:55,burhaji-nabawi:67,burhaji-nabawi:75,ajmy:36,ajmy:55,ajmy:78,ajmy:88,fares:36,fares:55,fares:67,fares:78,fares:80,fares:89,sudais:67,sudais:78,sudais:85,sudais:89 byAyah
+second.py emit 3/8 burhaji-nabawi:36,burhaji-nabawi:55,burhaji-nabawi:67,burhaji-nabawi:75,ajmy:36,ajmy:55,ajmy:78,ajmy:88,fares:36,fares:55,fares:67,fares:78,fares:80,fares:89,sudais:67,sudais:78,sudais:85,sudais:89 byAyah
+second.py emit 4/8 burhaji-nabawi:36,burhaji-nabawi:55,burhaji-nabawi:67,burhaji-nabawi:75,ajmy:36,ajmy:55,ajmy:78,ajmy:88,fares:36,fares:55,fares:67,fares:78,fares:80,fares:89,sudais:67,sudais:78,sudais:85,sudais:89 byAyah
+second.py emit 5/8 burhaji-nabawi:36,burhaji-nabawi:55,burhaji-nabawi:67,burhaji-nabawi:75,ajmy:36,ajmy:55,ajmy:78,ajmy:88,fares:36,fares:55,fares:67,fares:78,fares:80,fares:89,sudais:67,sudais:78,sudais:85,sudais:89 byAyah
+second.py emit 6/8 burhaji-nabawi:36,burhaji-nabawi:55,burhaji-nabawi:67,burhaji-nabawi:75,ajmy:36,ajmy:55,ajmy:78,ajmy:88,fares:36,fares:55,fares:67,fares:78,fares:80,fares:89,sudais:67,sudais:78,sudais:85,sudais:89 byAyah
+second.py emit 7/8 burhaji-nabawi:36,burhaji-nabawi:55,burhaji-nabawi:67,burhaji-nabawi:75,ajmy:36,ajmy:55,ajmy:78,ajmy:88,fares:36,fares:55,fares:67,fares:78,fares:80,fares:89,sudais:67,sudais:78,sudais:85,sudais:89 byAyah

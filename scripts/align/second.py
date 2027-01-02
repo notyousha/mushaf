@@ -2,7 +2,7 @@
 A second aligner, which shares nothing with the first: uabbas79/quran-phoneme-w2v-bert (MIT), a much larger model that was
 also trained on telephone and noisy recitation, and that writes sounds (short vowels, lengths) rather than letters.
 
-    python scripts/align/second.py emit <id> <shard>/<of> <surahs or byAyah>     writes second/<id>-<surah>.npz
+    python scripts/align/second.py emit <shard>/<of> <id>:<surah>,... [byAyah]     writes second/<id>-<surah>.npz
 
 `emit` keeps what the model made of every 40 ms, so that every way of aligning can be tried afterwards without hearing the
 recording again. The sounds of each word come from the model's own table (obadx/quran-transcript, MIT): they are only
@@ -55,7 +55,8 @@ def emissions(x, model):
     return out
 
 
-def emit(rid, part, surahs):
+def emit(part, *named):
+    import glob
     import tempfile
     import urllib.request
 
@@ -66,18 +67,21 @@ def emit(rid, part, surahs):
     from transformers import Wav2Vec2BertForCTC
 
     k, of = map(int, part.split('/'))
-    t = json.load(open(f'data/timings-{rid}.json', encoding='utf8'))
-    todo = t.get('byAyah', []) if surahs == 'byAyah' else [int(s) for s in surahs.split(',')]
-    size = {s: t['surahs'][str(s)][-1][1][-1] for s in todo}
+    T = {os.path.basename(f)[8:-5]: json.load(open(f, encoding='utf8')) for f in glob.glob('data/timings-*.json')}
+    todo = [(r, int(s)) for r, s in (x.split(':') for n in named if n != 'byAyah' for x in n.split(','))]
+    if 'byAyah' in named:
+        todo += [(r, s) for r in sorted(T) for s in T[r].get('byAyah', [])]
+    size = {(r, s): T[r]['surahs'][str(s)][-1][1][-1] for r, s in todo}
+    # The longest first, each to whichever part has least; then the shortest first, so that most is done if time runs out.
     parts = [[0, []] for _ in range(of)]
-    for s in sorted(todo, key=lambda s: -size[s]):
+    for x in sorted(size, key=lambda x: -size[x]):
         p = min(parts, key=lambda p: p[0])
-        p[0] += size[s]
-        p[1].append(s)
+        p[0] += size[x]
+        p[1].append(x)
     model = Wav2Vec2BertForCTC.from_pretrained(MODEL, revision=REVISION).eval()
     model = torch.ao.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
     os.makedirs('second', exist_ok=True)
-    for s in sorted(parts[k][1], key=lambda s: size[s]):
+    for rid, s in sorted(parts[k][1], key=lambda x: size[x]):
         began = time.time()
         try:
             with tempfile.NamedTemporaryFile(suffix='.mp3', delete=False) as f:
@@ -91,5 +95,102 @@ def emit(rid, part, surahs):
             print(f'EMIT {rid} {s} FAILED {type(e).__name__}: {e}', flush=True)
 
 
+def sounds():
+    """{surah: {ayah: [the four ways of saying each of our words: {(going on from the word before, stopping after): sounds}]}}."""
+    import gzip
+    import urllib.request
+    from words import letters, load_words
+
+    path = os.path.join(os.environ.get('ALIGN_CACHE', os.path.join('.cache', 'align')), 'quran_lattice.json.gz')
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        urllib.request.urlretrieve(f'https://huggingface.co/{MODEL}/resolve/{REVISION}/quran_lattice.json.gz', path)
+    table = json.load(gzip.open(path, 'rt', encoding='utf8'))['ayat']
+    out = {}
+    for s, ayahs in load_words().items():
+        out[s] = {}
+        for a, ours in ayahs.items():
+            theirs = []
+            for w in table[f'{s}:{a}']['lattice']['words']:
+                form = {}
+                for f in w['forms']:
+                    form.setdefault((f['L'] == 'wasl', f['R'] == 'waqf'), f['mu'])
+                # The first word of an ayah is listed only as a start, its last only as a stop: the nearest answers for the rest.
+                theirs.append({(l, r): next(form[k] for k in ((l, r), (not l, r), (l, not r), (not l, not r)) if k in form) for l in (False, True) for r in (False, True)})
+            # In four ayahs two of their words are one of ours, with a space in it.
+            merged, k = [], 0
+            for w in ours:
+                n = sum(letters(x) > 0 for x in w.split()) if len(theirs) != len(ours) else 1
+                merged.append({(l, r): ''.join(theirs[k + j][l or j > 0, r and j == n - 1] for j in range(n)) for l in (False, True) for r in (False, True)})
+                k += n
+            assert k == len(theirs), (s, a)
+            out[s][a] = merged
+    return out
+
+
+def onset(w):
+    """Which of a word's sounds it begins with. Where the word before runs into it (an assimilation: سِرَاجًا وَهَّاجًا) its first
+    sound is written as often as it is held, and the word is where that lets go, as the published times have it."""
+    return len(w) - len(w.lstrip(w[0])) - 1
+
+
+def follow(lp, said, vocab, breaks):
+    """(first frame of each word, last frame of each word) on the cheapest path through `said`, a string of sounds a word."""
+    from ctc import OTHER_PER_S, viterbi
+
+    other = lp.shape[1]
+    tokens, owner = [], []
+    for i, w in enumerate(said):
+        if i in breaks:
+            tokens.append(other)
+            owner.append(-1)
+        for ch in w:
+            tokens.append(vocab[ch])
+            owner.append(i)
+    starts = {}
+    for k, i in enumerate(owner):
+        starts.setdefault(i, k)
+    starts = {starts[i] + onset(w): i for i, w in enumerate(said)}
+    tokens.append(other)
+    owner.append(-1)
+    path = viterbi(np.column_stack([lp, lp.max(1) + OTHER_PER_S * FRAME]), tokens, 0)
+    first, last = np.full(len(said), -1), np.full(len(said), -1)
+    k, was = -1, 0
+    for t, tok in enumerate(path):
+        if tok and tok != was:
+            k += 1
+        if tok and owner[k] >= 0:
+            i = owner[k]
+            if k in starts and first[i] < 0:
+                first[i] = t
+            last[i] = t
+        was = tok
+    return first, last
+
+
+PAUSE = 0.5  # Seconds from a word's last sound to the next one's first: a breath, where the ends of words change.
+
+
+def align(lp, ayahs, vocab, lead=()):
+    """{ayah: [seconds at which each word begins]}."""
+    lp = -lp.astype(np.float32) / 10
+    words = [*lead, *(w for a in sorted(ayahs) for w in ayahs[a])]
+    breaks, n = {0, len(lead)}, len(lead)
+    for a in sorted(ayahs):
+        breaks.add(n)
+        n += len(ayahs[a])
+    stop = {b - 1 for b in breaks}
+    for _ in range(2):  # Once to find where he breathes, and once with the words as they are said there.
+        said = [w[i - 1 not in stop and i > 0, i in stop or i == n - 1] for i, w in enumerate(words)]
+        first, last = follow(lp, said, vocab, breaks)
+        stop = {i for i in range(n - 1) if (first[i + 1] - last[i]) * FRAME >= PAUSE}
+    out, k = {}, len(lead)
+    for a in sorted(ayahs):
+        m = len(ayahs[a])
+        out[a] = [round(float(f) * FRAME, 2) for f in first[k:k + m]]
+        k += m
+    return out
+
+
 if __name__ == '__main__':
-    emit(*sys.argv[2:5])
+    emit(*sys.argv[2:])
