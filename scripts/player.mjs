@@ -21,11 +21,12 @@ const say = (ok, ...x) => (ok || bad++, console.log(ok ? 'ok  ' : 'FAIL', ...x))
 const which = process.env.BROWSER === 'webkit' ? 'webkit' : 'chromium'
 const browser = await (which === 'webkit' ? webkit : chromium).launch()
 
-async function open(name, theme, [width, height], from, surah, more = {}) {
+async function open(name, theme, [width, height], from, surah, { lang = 'en', ...more } = {}) {
   const ctx = await browser.newContext({ storageState: settled, viewport: { width, height }, deviceScaleFactor: 2, colorScheme: theme === 'light' ? 'dark' : 'light', serviceWorkers: 'block', hasTouch: true, ...more })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => say(false, name, String(e).slice(0, 240)))
   await page.addInitScript((theme) => localStorage.setItem('mushaf-preview:v2-theme', theme), theme)
+  await page.addInitScript((l) => localStorage.setItem('mushaf-preview:v2-lang', l), lang)
   await page.addInitScript(() => { const P = HTMLMediaElement.prototype, was = P.play; P.play = function () { window.__au = this; return was.call(this) } })
   await page.goto('http://localhost:4173' + BASE + `#/2/reciter/${from}`)
   await page.locator('.sh-surah').nth(surah - 1).click()
@@ -42,6 +43,12 @@ async function open(name, theme, [width, height], from, surah, more = {}) {
   })
   say(theme === 'light' ? Math.min(...fits.ground) > 0.8 : Math.max(...fits.ground) < 0.25, name, 'keeps the theme', JSON.stringify(fits))
   say(Math.abs(fits.art[0] - fits.art[1]) < 2 && fits.bar >= 0 && fits.scrolls <= 0 && fits.wide <= 0 && !(fits.overlap > 0), name, 'all on one screen')
+  // The surah's Arabic name in the heart of its flower, whatever the language: whole, and inside the circle.
+  const heart = await page.evaluate(() => {
+    const [o, i] = ['.pl-art-ar', '.pl-art-ar .fit-ar'].map((q) => document.querySelector(q))
+    return o && { text: o.textContent.trim(), room: Math.round(o.getBoundingClientRect().width), wide: Math.round(i?.getBoundingClientRect().width ?? 999), size: i && getComputedStyle(i).fontSize }
+  })
+  if (heart) say(/^[\u0621-\u064a ]+$/.test(heart.text) && heart.wide <= heart.room + 1, name, 'the Arabic name is in the flower', JSON.stringify(heart))
   return { ctx, page, shot: (n) => page.screenshot({ path: `above/${which}-${name}-${n}.png` }) }
 }
 const still = async (...a) => {
@@ -194,6 +201,16 @@ const run = [
       ['makkah-light', 'light', PHONE, 'haram-1447', 67],
       ['makkah-dark', 'dark', PHONE, 'haram-1447', 67],
       ['short-dark', 'dark', [375, 620], 'dosari', 108],
+    ]) await still(name, theme, size, from, n, more)
+  },
+  // The name in the flower in every language, the longest ones too.
+  async () => {
+    for (const [name, theme, size, from, n, more] of [
+      ['baqarah-dark', 'dark', PHONE, 'dosari', 2],
+      ['baqarah-urdu', 'dark', PHONE, 'dosari', 2, { lang: 'ur' }],
+      ['baqarah-arabic', 'dark', PHONE, 'dosari', 2, { lang: 'ar' }],
+      ['munafiqun-dark', 'dark', PHONE, 'dosari', 63],
+      ['mumtahana-urdu', 'light', PHONE, 'dosari', 60, { lang: 'ur' }],
     ]) await still(name, theme, size, from, n, more)
   },
   async () => {
