@@ -404,6 +404,10 @@ html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.gt, .un-head, .pb-row)
   --g-tint: linear-gradient(rgba(255, 253, 248, 0.68), rgba(251, 245, 234, 0.76));
   --ink-sub: #4a4136;
 }
+/* What plays next lies over the player's large dark words: denser in light, where they showed through an unblurred pane. */
+html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.un-head):not(.g-C) {
+  --g-tint: linear-gradient(rgba(255, 253, 248, 0.93), rgba(251, 245, 234, 0.95));
+}
 /* Settings are short words over a page full of them: denser, so none shows through where the blur is weak. */
 html .v2 .sh-sheet.sh-sheet.g:has(.pb-row):not(.g-C) {
   --g-tint: linear-gradient(rgba(50, 50, 54, 0.88), rgba(40, 39, 44, 0.92));
