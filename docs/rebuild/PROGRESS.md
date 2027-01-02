@@ -1,5 +1,14 @@
 # Progress
 
+## 2 Jan 2027: store pictures of everything new (branch `store-new`, nothing merged into the app)
+
+The owner: show the new UI and features on every device, upload to Google Play, ask nothing.
+
+- **On Google Play's page since 2 January** (English and Arabic, read back by checksum): 8 phone, 8 tablet (as 7 and 10 inch) and the feature graphic each. Texts and releases were not touched.
+- **By hand, no place in Google's interface for them:** Chromebook and Foldable. **Apple's sets** (iPhone, iPad 13, iPhone Duo open and closed) are files only; nothing was sent to App Store Connect.
+- **How:** change `scripts/plan/shots.json` or `apple.json` (screens), then `draw.json` (pictures), and push to `store-new`; the GitHub workflows do the rest. Words and colours: `scripts/panels/words.js`.
+- **A fault of the app seen on the way, not mended:** the full player in Arabic on a wide screen (tablet and laptop size) has no flower, only the surah's name where it should be. English has it. The Arabic tablet and Chromebook sets show the archive instead.
+
 ## 1 Jan 2027, night: the recording pill's light, and a ruler to change place (branch `voice-and-jump`; rollback point 9285cab7)
 
 The owner: redesign both "as far as it can go", a sample first, then "make the both features and add to Al Mauiza", and yes to the live site and a TestFlight build once the checks pass.
