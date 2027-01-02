@@ -8,7 +8,7 @@ document.documentElement.dir = AR ? 'rtl' : 'ltr'
 document.documentElement.classList.toggle('play', PLAY)
 
 // Google Play takes eight, Apple ten.
-const ORDER = AR ? ['mark', 'khutbah', 'dua', 'fath', 'who', 'player', 'makkah', 'page', 'archive'] : PLAY ? ['mark', 'khutbah', 'dua', 'fath', 'who', 'translation', 'makkah', 'page'] : ['mark', 'khutbah', 'dua', 'fath', 'who', 'translation', 'makkah', 'page', 'player', 'archive']
+const ORDER = AR ? ['mark', 'khutbah', 'dua', 'fath', 'who', 'player', 'madinah', 'page', 'archive'] : PLAY ? ['mark', 'khutbah', 'dua', 'fath', 'who', 'translation', 'madinah', 'page'] : ['mark', 'khutbah', 'dua', 'fath', 'who', 'translation', 'madinah', 'page', 'player', 'archive']
 if (PLAY) ORDER.length = 8
 const WORDS = ORDER.map((k) => (PLAY ? ALL[k][LANG] : forApple(ALL[k][LANG])))
 const W = 1320, H = PLAY ? 2347 : 2868, N = ORDER.length, FULL = W * N
@@ -59,7 +59,7 @@ scene.add(wall)
 
 // ---- the ribbon
 const path = new THREE.CatmullRomCurve3([
-  [0.46, 0.56, -200], [0.12, 0.64, -160], [0.17, 0.83, 100], [0.60, 0.915, 220], [0.98, 0.79, 80], [1.13, 0.56, -380], [1.30, 0.435, -560], [1.56, 0.385, -640], [1.84, 0.43, -600],
+  [0.50, 0.50, -200], [0.17, 0.545, -120], [0.055, 0.70, 60], [0.14, 0.87, 160], [0.44, 0.945, 220], [0.78, 0.91, 200], [1.0, 0.77, 60], [1.13, 0.56, -380], [1.30, 0.435, -560], [1.56, 0.385, -640], [1.84, 0.43, -600],
   [2.06, 0.58, -520], [2.24, 0.82, -480], [2.62, 0.90, -560], [2.97, 0.78, -200], [3.08, 0.58, -480], [3.25, 0.44, -600], [3.52, 0.385, -660], [3.79, 0.44, -600], [3.93, 0.56, -420], [4.02, 0.72, -60],
   [4.14, 0.91, -260], [4.55, 0.80, -660], [4.86, 0.55, -720], [5.10, 0.42, -760], [5.42, 0.378, -760],
   // A long, easy wave from here on.
@@ -101,8 +101,8 @@ document.getElementById('tx').innerHTML = WORDS.map(([h, p], i) => `<div class="
 
 await document.fonts.load('700 100px Fig'); await document.fonts.load('600 100px Fig'); await document.fonts.load('700 100px Cai', 'مكة')
 // Whose screen stands in each, and the one behind it, between it and the picture before.
-const SCREEN = { mark: 'home', khutbah: AR ? 'khutbah-arabic' : 'khutbah-said', dua: AR ? 'dua-arabic' : 'dua', fath: PLAY ? 'fath-end' : 'fath', who: 'who', translation: 'translation', player: 'player', makkah: 'madinah', archive: 'archive', page: 'page' }
-const BEHIND = { dua: 'khutbahs', who: PLAY ? 'fath' : 'duas', translation: 'words', makkah: 'home', page: 'page-dark' }
+const SCREEN = { mark: 'home', khutbah: AR ? 'khutbah-arabic' : 'khutbah-said', dua: AR ? 'dua-arabic' : 'dua', fath: 'fath', who: 'who', translation: 'translation', player: 'player', madinah: 'madinah', archive: 'archive', page: 'page' }
+const BEHIND = { dua: 'khutbahs', who: 'duas', translation: 'words', madinah: 'home', page: 'page-dark' }
 const LIGHT = ['translation', 'page']
 await Promise.all([
   mark(0.5, PLAY ? 0.47 : 0.445, 760),

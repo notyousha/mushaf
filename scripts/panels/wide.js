@@ -1,5 +1,6 @@
 // The same gold ribbon past wider screens: connected pictures for foldables, tablets and laptops, and the film.
 import * as THREE from 'three'
+import { ALL, forApple } from './words.js'
 import { androidBar, black, dust, flat, load, ribbon, room, rounded, titan } from './parts.js'
 const q = new URLSearchParams(location.search)
 const LANG = q.get('lang') ?? 'en', SET = q.get('set') ?? 'tablet', AR = LANG === 'ar', FILM = SET === 'film'
@@ -46,7 +47,7 @@ const SKY = {
 if (!FILM) for (const [k, v] of Object.entries(ALL)) SKY[k] = v.sky
 const LIGHT = ['page', 'recite', 'mistakes', 'translation']
 // Which screen each shows. No English meanings in the Arabic pictures.
-const SCREEN = { spread: 'page', end: 'home', ...(FILM ? {} : { khutbah: AR ? 'khutbah-arabic' : 'khutbah-said', dua: AR ? 'dua-arabic' : 'dua', makkah: 'home', fath: SET === 'ipad' || SET.startsWith('duo') ? 'fath' : 'fath-end' }) }
+const SCREEN = { spread: 'page', end: 'home', ...(FILM ? {} : { khutbah: AR ? 'khutbah-arabic' : 'khutbah-said', dua: AR ? 'dua-arabic' : 'dua', makkah: 'home', fath: 'fath' }) }
 const know = AR ? 'player' : 'translation'
 const SETS = {
   tablet: ['makkah', 'khutbah', 'dua', know, 'spread', 'who', 'archive', 'fath'].map((k) => [k, 2560, 'tablet', 1800]),
