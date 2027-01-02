@@ -53,7 +53,7 @@ const run = async (n, f) => {
 await page.goto(`http://localhost:4173${BASE}#/2`)
 await wait(4000)
 await run('home', async () => {
-  for (const [n, s] of [['daily', '.nh-daily'], ['khutbahs', '.nh-sermons'], ['heard', '.nh-heard'], ['end', '.nh-practice']]) {
+  for (const [n, s] of [['day', '.nh-day'], ['nights', '.nh-night'], ['daily', '.nh-daily'], ['khutbahs', '.nh-sermons'], ['heard', '.nh-heard'], ['end', '.nh-practice']]) {
     await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'start' }), s)
     await wait(n === 'khutbahs' ? 4000 : 1800)
     await shot(`home-${n}`)

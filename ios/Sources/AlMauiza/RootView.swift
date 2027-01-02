@@ -13,6 +13,7 @@ struct RootView: View {
             if model.unreachable { Unreachable(again: model.open) }
         }
         .sheet(item: $model.note, onDismiss: { model.tell("sheet") }) { NoteSheet(note: $0) }
+        .sheet(item: $model.choices, onDismiss: { model.tell("choices") }) { ChoiceSheet(sheet: $0, press: model.choose) }
         .tint(Color.mauizaGold)
         .preferredColorScheme(model.look)
         .environment(\.layoutDirection, model.arabic ? .rightToLeft : .leftToRight)
@@ -46,6 +47,84 @@ private struct NoteSheet: View {
         .padding(24)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .presentationDetents([.height(height)])
+    }
+}
+
+/// How it is played, and when it stops: every choice a button of Liquid Glass, in Apple's own sheet.
+private struct ChoiceSheet: View {
+    let sheet: Choices
+    let press: (Int, Int) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var height: CGFloat = 420
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(sheet.rows.indices, id: \.self) { r in row(r, sheet.rows[r]) }
+                Button { dismiss() } label: { Text(sheet.done).font(.headline).frame(maxWidth: .infinity, minHeight: 36) }
+                    .buttonStyle(.glass)
+                    .padding(.top, 10)
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 30)
+            .padding(.bottom, 12)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents([.height(height)])
+        .presentationDragIndicator(.visible)
+    }
+
+    @ViewBuilder private func row(_ r: Int, _ row: Choices.Row) -> some View {
+        if !row.title.isEmpty {
+            Text(row.title).font(.title3.bold()).accessibilityAddTraits(.isHeader).padding(.top, r == 0 ? 0 : 8)
+        }
+        switch row.kind {
+        case "switch":
+            Toggle(isOn: Binding { row.options.first?.on ?? false } set: { _ in press(r, 0) }) {
+                Text(row.name)
+                if let sub = row.sub, !sub.isEmpty { Text(sub) }
+            }
+        case "list":
+            LabeledContent(row.name) { Picker(row.name, selection: Binding { row.options.firstIndex(where: \.on) ?? 0 } set: { press(r, $0) }) {
+                ForEach(row.options.indices, id: \.self) { Text(row.options[$0].text).tag($0) }
+            }
+            .pickerStyle(.menu) }
+        default:
+            grid(r, row)
+        }
+    }
+
+    private func grid(_ r: Int, _ row: Choices.Row) -> some View {
+        let across = max(1, row.across)
+        return GlassEffectContainer(spacing: 4) {
+            VStack(spacing: 8) {
+                ForEach(Array(stride(from: 0, to: row.options.count, by: across)), id: \.self) { from in
+                    HStack(spacing: 8) {
+                        ForEach(from..<min(from + across, row.options.count), id: \.self) { i in option(row.options[i]) { press(r, i) } }
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(row.name)
+    }
+
+    private func option(_ o: Choices.Option, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) {
+            Text(o.text)
+                .font(.callout.weight(.semibold).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(o.on ? Color(.systemBackground) : .primary)
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .padding(.horizontal, 4)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(o.on ? .regular.tint(.primary).interactive() : .regular.interactive(), in: .capsule)
+        .accessibilityLabel(o.label)
+        .accessibilityAddTraits(o.on ? .isSelected : [])
     }
 }
 

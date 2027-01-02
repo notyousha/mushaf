@@ -16,7 +16,7 @@ import { addNames, t, useLang } from '../words'
 import { loadLayout, pageForKey } from '../../mushaf/data'
 import { versesOf } from '../Verses'
 import { RATES } from '../Playback'
-import { Sheet } from '../Sheet'
+import { Choices } from '../Choices'
 import { grabRange } from '../swipe'
 import { fmt, go, PauseIcon, PlayIcon } from './common'
 import { lastCity, Toggle } from './Haramain'
@@ -530,6 +530,37 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
   }, [word, mode, on, quran])
   const box = useWordBox(root, reader.cursor === 'glass' && word >= 0 ? `[data-i="${word}"] > b` : null, [mode, to, quran, text])
 
+  /**
+   * While he speaks the controls melt away and his words have the screen, the meaning under them (owner, 1 January 2027:
+   * two lines were left of them). First they fade, then they give up their room; a tap brings them back.
+   */
+  const [alone, setAlone] = useState<'' | 'going' | 'gone'>('')
+  const [touched, setTouched] = useState(0)
+  const stay = () => {
+    setAlone('')
+    setTouched((n) => n + 1)
+  }
+  const melts = on && worded && !sheet && !wait && !bad
+  useEffect(() => {
+    setAlone('')
+    if (!melts) return
+    const a = setTimeout(() => setAlone('going'), 4000)
+    const b = setTimeout(() => setAlone('gone'), 4300)
+    return () => {
+      clearTimeout(a)
+      clearTimeout(b)
+    }
+  }, [melts, touched, mode])
+  // The room above the words goes too: they are held where they were, and then led on from there.
+  const top = useRef(0)
+  useLayoutEffect(() => {
+    const el = page.current
+    if (!el) return
+    const y = el.getBoundingClientRect().top
+    if (top.current) el.scrollTop += y - top.current
+    top.current = y
+  }, [alone])
+
   const moved = () => page.current && movedAt.set(page.current, performance.now())
   const now = word < 0 ? -1 : flat.first.filter((x) => x <= word).length - 1
   const src = tongue ? interpreted(k, tongue) : site(k.video || k.sound)
@@ -569,7 +600,20 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
     </div>
   )
   return (
-    <div className={`kh kh-play${film ? ' film' : ''}${worded ? '' : ' mute'}`} style={ring(k)} data-light={reader.cursor}>
+    <div
+      className={`kh kh-play${film ? ' film' : ''}${worded ? '' : ' mute'}${alone ? ` ${alone}` : ''}`}
+      style={ring(k)}
+      data-light={reader.cursor}
+      onPointerDown={() => !alone && stay()}
+      onKeyDown={stay}
+      onClickCapture={(e) => {
+        // The first tap only brings the controls back: it lands on no word.
+        if (!alone) return
+        e.stopPropagation()
+        e.preventDefault()
+        stay()
+      }}
+    >
       {film ? null : <i className="kh-lamp" aria-hidden="true" />}
       <header className="kh-top">
         <a className="kh-ico press" href={isDua(k) ? '#/2/duas' : '#/2/khutbah'} aria-label={t('Back')} onClick={goBack}>
@@ -578,7 +622,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
         {(film || worded) && by}
       </header>
       {sheet && (
-        <Sheet label={t('Playback')} onClose={() => setSheet(false)}>
+        <Choices label={t('Playback')} onClose={() => setSheet(false)}>
           <h2 className="h-h2">Speed</h2>
           <div className="pb-row even" style={{ '--n': RATES.length } as CSSProperties} role="group" aria-label={t('Speed')}>
             {RATES.map((r) => (
@@ -615,7 +659,19 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
               </div>
             </>
           )}
-        </Sheet>
+          {worded && tongues.length > 0 && (
+            <>
+              <h2 className="h-h2">{t('Listen in')}</h2>
+              <div className="pb-row even" style={{ '--n': tongues.length + 1 } as CSSProperties} role="group" aria-label={t('Listen in')}>
+                {(['', ...tongues] as const).map((l) => (
+                  <button key={l} data-tongue={l || 'ar'} className="press" aria-pressed={tongue === l} onClick={() => speak(l)}>
+                    {t({ '': 'In Arabic', ur: 'In Urdu', en: 'In English' }[l])}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </Choices>
       )}
       {!worded && <i className={`from-above kh-above ${k.place ? 'madinah' : 'makkah'}`} aria-hidden="true" />}
       <div className="kh-face">
@@ -686,7 +742,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
           )}
         </div>
       )}
-      {tongues.length > 0 && (
+      {!worded && tongues.length > 0 && (
         <nav className="hr-toggle kh-tongues" data-glass-host="" aria-label={t('Listen in')}>
           <Lens value={tongue} />
           {(['', ...tongues] as const).map((l) => (
@@ -697,6 +753,7 @@ function Player({ k, all }: { k: Khutbah; all: Khutbahs }) {
           ))}
         </nav>
       )}
+      {alone && <i className="kh-thin" style={{ '--p': Math.min(1, sec / Math.max(1, len)) } as CSSProperties} aria-hidden="true" />}
       <footer className="kh-foot">
         {(bad || tongue) && (
           <p className="kh-ai" role={bad ? 'alert' : undefined}>

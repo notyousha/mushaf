@@ -529,39 +529,127 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 }
 
 /* Makkah and Madinah: their names in light, as the surahs' (the owner's choice of four, 29 December) */
-.nh-places {
+/* What is read today, and the Taraweeh (Day.tsx) */
+.nh-day {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 12px;
-  height: 168px;
-  margin-top: 14px;
+  margin-top: 30px;
 }
-.nh-places a {
-  display: grid;
-  place-content: center;
+.nh-day h2 {
+  margin: 0 4px;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.nh-day a {
+  position: relative;
   overflow: hidden;
+  color: var(--nh-ink);
+  background: var(--nh-sheet);
+}
+.nh-day b {
+  font-weight: 600;
+}
+.nh-day small {
+  color: var(--nh-mut);
+  font-size: 14px;
+  line-height: 20px;
+}
+.nh-first {
+  display: flex;
+  flex-direction: column;
+  height: 236px;
+  box-sizing: border-box;
+  padding: 24px;
   border-radius: 40px;
-  text-align: center;
+}
+.nh-first b {
+  position: relative;
+  max-width: 62%;
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.nh-first i {
+  position: relative;
+  max-width: 44%;
+  margin-top: 4px;
+  font-style: normal;
+  font-size: 16px;
+  color: var(--accent);
+}
+.nh-first small {
+  display: grid;
+  margin-top: auto;
+  font-size: 15px;
+}
+.nh-day .nh-big {
+  position: absolute;
+  inset-inline-end: -84px;
+  top: -42px;
+  width: 320px;
+  height: 320px;
+}
+.nh-four {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.nh-four a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 96px;
+  box-sizing: border-box;
+  padding: 14px;
+  border-radius: 32px;
+}
+.nh-day .nh-four canvas {
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+.nh-four span {
+  display: grid;
+  min-width: 0;
+}
+.nh-four b {
+  font-size: 17px;
+  line-height: 22px;
+}
+.nh-day .nh-night {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 148px;
+  box-sizing: border-box;
+  padding: 16px 20px;
+  border-radius: 36px;
   color: #fff;
-  background: #1f5c47;
-  transition: scale 250ms;
 }
-.nh-places [data-city='mk'] {
-  background: #1d1b18;
+.nh-night .from-above {
+  position: absolute;
+  inset: 0;
 }
-.nh-places a:active,
+.nh-night::after {
+  content: '';
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(#0000, #08080ee0 75%);
+}
+.nh-night b,
+.nh-day .nh-night small {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+}
+.nh-night b {
+  font-size: 22px;
+  line-height: 28px;
+}
 .nh-live:has(> button:active) {
   scale: 0.97;
-}
-.nh-places b {
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  text-shadow: 0 0 6px #ffffffb3, 0 0 22px #ffffff8c, 0 0 56px #ffffff66;
-}
-.nh-places [data-city='mk'] b {
-  color: #ffe3a6;
-  text-shadow: 0 0 6px #ffd98acc, 0 0 22px #e9b44c99, 0 0 56px #e9b44c66;
 }
 
 /* Daily prayers */
@@ -819,8 +907,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   .sq {
     corner-shape: superellipse(1.44);
   }
-  .sq:is(.nh-card, .sb-box, .nh-live),
-  .nh-places .sq {
+  .sq:is(.nh-card, .sb-box, .nh-live) {
     border-radius: 52px;
   }
   .sb-rail.sq {

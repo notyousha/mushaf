@@ -35,6 +35,8 @@ final class WebModel: NSObject, ObservableObject {
     @Published var covered = false
     /// A note the web app asks to have shown in Apple's own sheet.
     @Published var note: Note?
+    /// Settings the web app asks to have shown in Apple's own sheet.
+    @Published var choices: Choices?
     /// Where the now-playing bar stands, in the window: the reader's play button grows out of it.
     var nowFrame: CGRect?
     /// The page moved: the tab bar may be drawing in, or out again.
@@ -78,7 +80,7 @@ final class WebModel: NSObject, ObservableObject {
         let controller = WKUserContentController()
         // Declare the native shell before the app boots, so the web dock stands
         // down from the first frame. insetBottom clears the floating chrome.
-        let boot = "window.MushafNative = { ready: true, glass: true, slides: true, sheets: true, lens: true, ear: true, hold: true, remind: true, insetBottom: 160 };"
+        let boot = "window.MushafNative = { ready: true, glass: true, slides: true, sheets: true, choices: true, lens: true, ear: true, hold: true, remind: true, insetBottom: 160 };"
         controller.addUserScript(WKUserScript(source: boot, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // A link to another site is handed over before the web view sets out for it. Once it had, even though it was turned
         // back, the view no longer counted as on its own site, and iOS kept every word of the shell from the page: the tabs
@@ -235,6 +237,12 @@ final class WebModel: NSObject, ObservableObject {
     /// The bar's own buttons: "tabs" opens it, "toggle" and "next" are the player's.
     func tell(_ what: String) { call("tell('\(what)')") }
 
+    /// A press in the settings sheet: the page does it, on its own control.
+    func choose(_ row: Int, _ option: Int) {
+        ticks.selectionChanged()
+        call("choices(\(row), \(option))")
+    }
+
     func search() { navigate("#/2/search") }
 
     /// The screen as it is, laid over itself while the page and the glass change their look, then faded away.
@@ -313,6 +321,12 @@ extension WebModel: WKScriptMessageHandler {
         case "sheet":
             guard let p = obj["payload"] as? [String: Any], let title = p["title"] as? String else { return }
             note = Note(title: title, lines: p["lines"] as? [String] ?? [], button: p["button"] as? String ?? "OK")
+        case "choices":
+            guard let p = obj["payload"] as? [String: Any], let raw = try? JSONSerialization.data(withJSONObject: p) else {
+                choices = nil
+                return
+            }
+            choices = try? JSONDecoder().decode(Choices.self, from: raw)
         case "ear":
             // The surah's words to listen for; nothing ends it.
             if let words = obj["payload"] as? [String] { ear.start(expecting: words) } else { ear.stop() }

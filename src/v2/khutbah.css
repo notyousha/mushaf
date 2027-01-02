@@ -192,3 +192,15 @@
 @media (max-height: 720px) {
   .kh .pl-bar { height: 50px; margin-top: 6px; }
 }
+
+/* While he speaks: the words alone, a hair of light for how far he has come. */
+.kh-modes, .kh-foot { transition: opacity 280ms; }
+.kh-play:is(.going, .gone) :is(.kh-modes, .kh-foot) { opacity: 0; }
+.kh-play.gone :is(.kh-modes, .kh-foot) { display: none; }
+.kh-play:is(.going, .gone) { cursor: pointer; }
+.kh-play:not(.going, .gone) :is(.kh-modes, .kh-foot) { animation: kh-back 280ms; }
+@keyframes kh-back { from { opacity: 0; } }
+.kh-thin { position: absolute; z-index: 2; inset: auto 24px calc(env(safe-area-inset-bottom) + 10px); height: 3px; border-radius: 2px; background: rgba(var(--fg-rgb), 0.16); overflow: hidden; }
+.kh-thin::before { content: ""; position: absolute; inset: 0; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--p)); }
+.kh-thin:dir(rtl)::before { transform-origin: 100% 50%; }
+.kh-play.gone .kh-text { margin-bottom: calc(env(safe-area-inset-bottom) + 22px); }

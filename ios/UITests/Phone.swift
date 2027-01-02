@@ -31,6 +31,27 @@ final class Phone: XCTestCase {
         keep("reminder-3-set")
     }
 
+    /// The settings of a khutbah in Apple's own sheet: a choice made there is made on the page.
+    func testSheet() {
+        let app = XCUIApplication()
+        app.launchEnvironment = ["START_URL": ProcessInfo.processInfo.environment["SITE"]! + "#/2/khutbah/136468", "BOUND": "1"]
+        app.launch()
+        let speed = app.buttons["Playback speed, 1×"].firstMatch
+        XCTAssert(speed.waitForExistence(timeout: 90), "the khutbah is open")
+        speed.tap()
+        let fast = app.buttons["1.5×"].firstMatch
+        XCTAssert(fast.waitForExistence(timeout: 15), "the sheet is up")
+        sleep(2)
+        keep("sheet-1")
+        fast.tap()
+        sleep(1)
+        keep("sheet-2-chosen")
+        XCTAssert(fast.isSelected, "what is pressed is marked")
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssert(app.buttons["Playback speed, 1.5×"].firstMatch.waitForExistence(timeout: 10), "and the page has it")
+        keep("sheet-3-after")
+    }
+
     func testWidget() {
         XCUIDevice.shared.press(.home)
         home.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62)).press(forDuration: 2)
