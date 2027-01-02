@@ -201,3 +201,9 @@
   text-overflow: ellipsis;
   color: var(--ab-soft);
 }
+@media (max-width: 359px) {
+  .ab-row small {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+}

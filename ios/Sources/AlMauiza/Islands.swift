@@ -1,4 +1,5 @@
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 
 /// One control on it, as the web side describes it (src/native/glass.ts, Piece).
 struct Piece: Decodable, Equatable {
@@ -60,8 +61,25 @@ final class Pull: UIPanGestureRecognizer {
         addTarget(self, action: #selector(pulled))
     }
 
+    #if DEBUG
+    /// What became of the last pulls, read by the finger test.
+    static var told: [String] = []
+    #endif
+
+    /// Where the finger came down. On a busy phone, as the app opens, a whole slide comes at once and its translation is nought.
+    private var from: CGFloat = 0
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        if numberOfTouches == 0, let touch = touches.first { from = touch.location(in: nil).x }
+        super.touchesBegan(touches, with: event)
+    }
+
     @objc private func pulled() {
-        let x = translation(in: view).x
+        let x = location(in: nil).x - from
+        #if DEBUG
+        Self.told.append("\(state.rawValue):\(Int(x))\(view?.window == nil ? " off screen" : "")")
+        view?.accessibilityValue = Self.told.suffix(40).joined(separator: " ")
+        #endif
         switch state {
         case .began: moved(x, "down")
         case .changed: moved(x, "move")
@@ -220,6 +238,9 @@ final class IslandLayer {
         for (id, d) in drawn where atFoot(d.island) || d.island.play == true || d.island.kind == "pill" {
             drawn[id] = nil
             dim[id] = nil
+            #if DEBUG
+            if d.island.pieces.contains(where: { $0.end != nil }) { Pull.told.append("bar left") }
+            #endif
             if atFoot(d.island) { melt(d.view) } else { leave(d.view, d.island) }
         }
     }
@@ -333,6 +354,9 @@ final class IslandLayer {
         for (id, d) in drawn where !ids.contains(id) {
             drawn[id] = nil
             dim[id] = nil
+            #if DEBUG
+            if d.island.pieces.contains(where: { $0.end != nil }) { Pull.told.append("bar left") }
+            #endif
             if returns, atFoot(d.island) {
                 left.append(d.island.frame)
                 melt(d.view)
@@ -359,6 +383,9 @@ final class IslandLayer {
                 fill(d.view, i)
             } else {
                 drawn[i.id]?.view.removeFromSuperview()
+                #if DEBUG
+                if i.pieces.contains(where: { $0.end != nil }) { Pull.told.append("bar made") }
+                #endif
                 let v = make(i)
                 place(v, i)
                 (i.fixed ? overlay : scroll)?.addSubview(v)
@@ -630,6 +657,9 @@ final class IslandLayer {
                     pull.moved = { [weak self] dx, phase in self?.slide(i.id, Float(dx), phase) }
                     b.addGestureRecognizer(pull)
                 }
+                #if DEBUG
+                if p.end != nil { b.accessibilityValue = Pull.told.suffix(40).joined(separator: " ") }
+                #endif
                 let next = look(p, instead: b.configuration?.image), was = b.configuration
                 // The surah and the page of the reader's top bar: the new words come up through the old ones.
                 if p.end != nil, was?.attributedTitle != nil, was?.attributedTitle != next.attributedTitle || was?.attributedSubtitle != next.attributedSubtitle {

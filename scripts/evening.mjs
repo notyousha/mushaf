@@ -97,9 +97,10 @@ await run('player', async () => {
   await wait(300)
   say((await names()).join() === was.join(), 'and back in order', (await names()).join())
   await page.locator('.un-find input').fill('mary')
-  await wait(500)
+  await wait(2000) // the rows fade in
   await shot('next-search')
-  say((await page.locator('.un-row').count()) >= 1, 'the list is searched')
+  const row = page.locator('.un-row').first()
+  say((await row.count()) === 1 && (await row.evaluate((e) => +getComputedStyle(e).opacity)) === 1, 'the list is searched, and the row found can be seen')
 })
 await run('khutbahs', async () => {
   await go('#/2/khutbah', 4500)

@@ -1,5 +1,19 @@
 # Progress
 
+## 2 January 2027, on `evening`, not released
+
+Live is 13cc7a3b (rollback 1876ea66), TestFlight build 21. Everything below waits for the owner's yes.
+
+- **The player's flower** carries the surah's Arabic name in every language (`.pl-art-ar`); left out under 600 px of height, where its heart is 16 px across.
+- **Every screen on five sizes of phone** (`gallery.yml`, `PHONE=320x568`): text, places to press, words cut short, anything past the side. Put right: long names go on to a second line, the switches and source links are taller to press, the live heading stands clear of its switch, and on the smallest phones Home's flower, the ayah's line and Listen's "Continue" fit. Measured small but not so: Home's card while it shrinks on a scroll. Left: licence links in Settings, the far years of the year wheel. Phones held sideways were not measured.
+- **Duas on completing the Quran:** 25 of 29. Held for the owner: 24750 32393 134756 (they name the Jews), 30181 (its sound drops out).
+- **سابقنا / سائقنا:** all three hearings tell them apart, so each dua has the one that was heard.
+- **Khutbahs** need no release: the robot translates older ones from 03 to 12 UTC. Held for the owner: 23794 24332 23810 (the site's own misprints) and 24304 (the imam's slip in 2:18, in both hearings).
+- **Word timing:** 205 of the 278 surahs that went by the ayah now go by the word (merged from `words-closer`; see below).
+- **Recordings that play another surah** (`src/catalog/otherFile.ts`): Makkah 1434 surahs 48 to 52 now open the file that holds them; 1434 53, 1421 70 and 78, and 1422 88 have no right file and are not offered. Their false times are gone, and a copy an older build saved is passed over, not deleted. Left to do: times for 1434 48 to 52, and better files for those cut short (1419 13 28 40 41 51, 1422 45, 1423 37 38, 1424 83; 1435 77 cannot be read).
+
+## 1 Jan 2027, late: Home "The day", the settings sheet in Apple's glass, a khutbah that shows its translation (**released 2 January 2027**: `master` = `rebuild` = 13cc7a3b, TestFlight run 53253568831; rollback point 1876ea66; the next release needs a new yes)
+
 ## 2 Jan 2027: 205 more surahs followed by the word (branch `words-closer`, from 97261371; not merged, not released)
 
 - New times from a second aligner (`scripts/align/second.py`), each let pass by the unchanged judge (`clips.py`): 205 of the 278 surahs in `byAyah` are out of it, 73 stay. How, what it was measured on and what failed: `scripts/align/README.md`.
@@ -11,9 +25,11 @@
 - **Settings sheets on the iPhone:** `Choices.tsx` hands the rows to the shell, which draws them in Apple's sheet with glass buttons (`ChoiceSheet`, RootView.swift); the page keeps the real controls and does the presses. Elsewhere the web sheet, frosted.
 - **Khutbah:** the controls melt away four seconds after the last touch while it plays; the first tap only brings them back.
 - **Mended:** a comment left open by the clean-up of bbfece25 had switched off the frosted surah list on the live site; `tests/css-comments.test.ts` watches for it.
-- Merged with the recording pill, ruler and reading card of `voice-and-jump` (1876ea66).
+- **Imams' pictures:** the large portraits are stored with the app (`*-big.webp` in the precache), not held in memory. Opening one offline has not been looked at.
+- **Ten more qunut duas** in English and Urdu: 226 of 237.
+- Merged with `voice-and-jump` up to 379408dc: the slide along the bar is measured from where the finger came down (film of run 53249888349 watched: 247 to 434), and the welcome keeps Continue after a word of Al-Ikhlas.
 
-## 1 Jan 2027, night: the recording pill's light, and a ruler to change place (branch `voice-and-jump`; rollback point 9285cab7)
+## 1 Jan 2027, night: the recording pill's light, and a ruler to change place (branch `voice-and-jump`; on the web since 1 January 2027, `master` 1876ea66; rollback point 9285cab7)
 
 The owner: redesign both "as far as it can go", a sample first, then "make the both features and add to Al Mauiza", and yes to the live site and a TestFlight build once the checks pass.
 
@@ -21,6 +37,9 @@ The owner: redesign both "as far as it can go", a sample first, then "make the b
 - **The picker** (`src/v2/reader/Ruler.tsx`, `Picker.tsx`): a ruler of the whole Quran that opens up under a resting finger, larger pages, the middle one sharp, the place kept between juz, surah and page. The title pressed, slid and let go opens the page at once. "Back to page" for 8 seconds after a jump.
 - **The search** (`src/mushaf/places.ts`) takes a name however it is spelt, 18:10, juz 5, page 312 and Arabic.
 - **Check:** `voice-jump.yml` drives it in Chromium (every size, real recitation) and with a finger in Apple's simulator. It found that the iPhone's bar had no slide, its button being made before the page has a number.
+- **Smaller again, in five colours:** the pill is 140 by 48, and its colour is chosen under More settings, Colours.
+- **The reading card:** each tab has only its own settings and its own sizes, glass or glow is chosen there, and nothing scrolls (owner). On short phones the tiles and rows are smaller and the ink's preview is left out. The translations' long list still scrolls.
+- **A slide that ends before the ruler is there** (a slow phone; seen on the simulator's film) was lost and left the picker open. The ruler now takes it up when it comes. This fix came after 1876ea66.
 - **Not checked:** a real iPhone or Android phone in the hand.
 
 

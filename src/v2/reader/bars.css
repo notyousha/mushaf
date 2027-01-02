@@ -698,8 +698,18 @@ html:has(.sh-main .rd-page.rd-print) body {
   background: var(--chip);
 }
 .rc-seg button {
+  position: relative;
   border-radius: 18px;
   font-size: 14px;
+}
+/* The whole height of the bar is the button, and a little more where the bar is lower. */
+.rc-seg button::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.rc-two button::before {
+  inset: -6px 0;
 }
 .rc-seg {
   position: relative;

@@ -272,8 +272,8 @@ function Playing({ player, page, place, ce, p, reciters }: { player: Player; pag
           </span>
         )}
         {!hp && (
-          <span className={`pl-art-ar${isArabic() ? '' : ' num'}`} aria-hidden={!isArabic()}>
-            {isArabic() ? <FitAr text={plainAr(now.view.name)} /> : now.view.surah}
+          <span className="pl-art-ar" lang="ar" translate="no" aria-hidden={!isArabic()}>
+            <FitAr text={plainAr(now.view.name)} />
           </span>
         )}
       </PlayerArt>

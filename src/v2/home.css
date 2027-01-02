@@ -303,6 +303,17 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
     display: none;
   }
 }
+/* The smallest phones: the ayah and its page one under the other. */
+@media (max-width: 359px) {
+  .nh-foot small {
+    line-height: 17px;
+    white-space: normal;
+  }
+  .nh-go a {
+    padding-inline: 13px;
+    font-size: 15px;
+  }
+}
 
 /* Two words to choose between */
 .nh-words {
@@ -604,6 +615,22 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font: 700 23px/1 'Cairo', var(--font-ui);
   white-space: nowrap;
 }
+/* The smallest phones: a smaller flower about the same middle, clear of the surah's name. */
+@media (max-width: 359px) {
+  .nh-day .nh-big {
+    inset-inline-end: -40px;
+    top: 18px;
+    width: 200px;
+    height: 200px;
+  }
+  .nh-core {
+    inset-inline-end: 35px;
+    top: 93px;
+    width: 50px;
+    height: 50px;
+    font-size: 15px;
+  }
+}
 .nh-four {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -866,11 +893,8 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font-weight: 600;
 }
 .nh-list small {
-  overflow: hidden;
   font-size: 15px;
   line-height: 20px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   color: var(--nh-mut);
 }
 .nh-list svg {

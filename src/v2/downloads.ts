@@ -3,6 +3,7 @@ import { saveTrouble } from './trouble'
 import { useEffect, useState } from 'react'
 import type { Reciter } from '../catalog/types'
 import { deleteAudio, listDownloaded, type SavedEntry } from '../db/audio'
+import { rightFile } from '../catalog/otherFile'
 import { dlKey, getManifest } from '../db/downloads'
 import { OutOfSpaceError } from '../download/chunked'
 import { DownloadQueue, type Job } from '../download/queue'
@@ -240,7 +241,7 @@ export function useDownload(reciterId: string, surah: number): Dl {
     let on = true
     setSaved(null)
     getManifest(key).then(
-      (m) => on && setSaved(m?.state === 'complete'),
+      (m) => on && setSaved(m?.state === 'complete' && rightFile(m)),
       () => on && setSaved(false),
     )
     return () => {

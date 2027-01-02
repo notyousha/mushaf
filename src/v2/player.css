@@ -54,10 +54,6 @@
   pointer-events: none;
   transition: transform 0.42s var(--spring-sheet), opacity 0.2s;
 }
-.pl-art-ar.num {
-  font: 600 44px/1.2 var(--font-ui);
-  font-variant-numeric: tabular-nums;
-}
 /* The controls: speed and the rest in small glass, the surah before, play and the surah after bare between them. */
 :is(.pl, .kh) .pl-controls {
   justify-content: space-between;
@@ -373,6 +369,12 @@
   .pl.timed .pl-art {
     height: min(200px, 27svh);
     margin-top: 2px;
+  }
+}
+/* The smallest phones: the heart of the flower is 16 across, too small for a name. */
+@media (max-width: 1099px) and (max-height: 600px) {
+  .pl-art-ar {
+    display: none;
   }
 }
 @media (min-width: 1100px) and (min-height: 560px) {

@@ -404,6 +404,10 @@ html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.gt, .un-head, .pb-row)
   --g-tint: linear-gradient(rgba(255, 253, 248, 0.68), rgba(251, 245, 234, 0.76));
   --ink-sub: #4a4136;
 }
+/* What plays next lies over the player's large dark words: denser in light, where they showed through an unblurred pane. */
+html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.un-head):not(.g-C) {
+  --g-tint: linear-gradient(rgba(255, 253, 248, 0.93), rgba(251, 245, 234, 0.95));
+}
 /* Settings are short words over a page full of them: denser, so none shows through where the blur is weak. */
 html .v2 .sh-sheet.sh-sheet.g:has(.pb-row):not(.g-C) {
   --g-tint: linear-gradient(rgba(50, 50, 54, 0.88), rgba(40, 39, 44, 0.92));
@@ -913,6 +917,10 @@ button.sh-link:disabled {
   font-size: var(--t-sm);
   color: var(--ink-2);
 }
+/* A taller place to press than the line of type; the lines do not move. */
+.sh-sub > a[target] {
+  padding-block: 13px;
+}
 .sh-list {
   list-style: none;
   margin: 0;
@@ -1224,11 +1232,12 @@ button.sh-link:disabled {
   flex: none;
 }
 /* A long gloss gives way: the row stays two lines. */
+/* Long names go on to a second line. */
 .sh-surah-text > .sh-sub {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .sh-take > svg {
   flex: none;
@@ -3792,8 +3801,13 @@ html.is-native .h-actions {
 }
 @media (max-width: 359px) {
   .fl-go .sh-mark.fl-big {
-    width: 92px;
-    height: 92px;
+    width: 88px;
+    height: 88px;
+  }
+  .fl-go i {
+    gap: 5px;
+    padding: 0 12px 0 10px;
+    font-size: 13px;
   }
 }
 .fl-go > span {
