@@ -67,10 +67,13 @@ if __name__ == '__main__':
     cat = {r['id']: {s['surah']: s['url'] for s in r['surahs']} for r in json.load(open('data/catalog.json', encoding='utf8'))['reciters']}
     from concurrent.futures import ThreadPoolExecutor
 
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from words import file_of
+
     def held(x):
         rid, s, last = x
         m = re.fullmatch(r'(haram|nabawi)-(\d{4})', rid)
-        url = f'https://mushaf-audio.mushaftarteel.workers.dev/{m[1]}/{m[2]}/{s}.mp3' if m else cat.get(rid, {}).get(s)
+        url = f'https://mushaf-audio.mushaftarteel.workers.dev/{m[1]}/{m[2]}/{file_of(rid, s)}.mp3' if m else cat.get(rid, {}).get(s)
         try:
             return rid, s, last, length(url)
         except Exception as e:

@@ -89,12 +89,14 @@ def passes(clips):
 
 
 def url_of(rid, surah):
+    from words import file_of
+
     cat = json.load(open('data/catalog.json', encoding='utf8'))['reciters']
     for r in cat:
         if r['id'] == rid:
             return next((s['url'] for s in r['surahs'] if s['surah'] == surah), None)
     place, year = rid.split('-')
-    return f'https://mushaf-audio.mushaftarteel.workers.dev/{place}/{year}/{surah}.mp3'
+    return f'https://mushaf-audio.mushaftarteel.workers.dev/{place}/{year}/{file_of(rid, surah)}.mp3'
 
 
 def listener(window=10):

@@ -49,13 +49,14 @@ if sys.argv[1:] == ['test']:
     assert [a for a, _ in snap(rows, quiet)] == [2], rows  # Not the crowded, the right, or the one mid-voice.
 elif __name__ == '__main__':
     from channels import mix
+    from words import file_of
 
     who, wanted = sys.argv[1], sys.argv[2:]
     path = f'data/timings-{who}.json'
     t = json.load(open(path, encoding='utf-8'))
     urls = {str(s['surah']): s['url'] for r in json.load(open('data/catalog.json', encoding='utf-8'))['reciters'] if r['id'] == who for s in r['surahs']}
     if not urls:  # a Taraweeh year
-        urls = {str(s): f"https://mushaf-audio.mushaftarteel.workers.dev/{who.replace('-', '/')}/{s}.mp3" for s in range(1, 115)}
+        urls = {str(s): f"https://mushaf-audio.mushaftarteel.workers.dev/{who.replace('-', '/')}/{file_of(who, s)}.mp3" for s in range(1, 115)}
     if '/' in wanted[0]:
         shard, of = map(int, wanted[0].split('/'))
         wanted = list(t['surahs'])[shard::of]

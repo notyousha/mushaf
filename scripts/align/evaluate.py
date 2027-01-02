@@ -21,7 +21,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from segment import align_ayahs, energy_db, speech_span, word_times  # noqa: E402
-from words import letters, load_words  # noqa: E402
+from words import file_of, letters, load_words  # noqa: E402
 
 WORKER = 'https://mushaf-audio.mushaftarteel.workers.dev'
 CACHE = os.environ.get('ALIGN_CACHE', os.path.join('.cache', 'align'))
@@ -54,7 +54,7 @@ def fetch(route, surah):
     # aligned with the same command as a reciter.
     path = os.path.join(CACHE, f"{route.replace('/', '-')}{surah}.mp3")
     if not os.path.exists(path):
-        download(f'{WORKER}/{route}/{surah}.mp3', path)
+        download(f"{WORKER}/{route}/{file_of(route.replace('/', '-'), surah)}.mp3", path)
     return path
 
 

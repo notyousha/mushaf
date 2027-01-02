@@ -12,6 +12,7 @@ basmala twice and pushed every boundary late.
 
 import io
 import json
+import re
 
 _LETTERS = set('ابتثجحخدذرزسشصضطظعغفقكلمنهويىءأإآؤئةٱ')
 
@@ -40,6 +41,12 @@ def load_words(path='data/mushaf-layout.json'):
                     words.append('')
                 words[i - 1] = w[0]
     return out
+
+
+def file_of(rid, surah):
+    """The number of the file that holds a surah, where the recording's own numbers are wrong (src/catalog/otherFile.ts)."""
+    row = re.search(rf"'{rid}': {{(.*?)}}", io.open('src/catalog/otherFile.ts', encoding='utf-8').read())
+    return dict((int(a), int(b)) for a, b in re.findall(r'(\d+): (\d+)', row[1] if row else '')).get(int(surah), int(surah))
 
 
 # The catalogue's `riwayahEn` -> data/readings/<key>.json (scripts/readings.py).

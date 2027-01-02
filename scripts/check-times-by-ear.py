@@ -24,6 +24,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT + '/scripts/align')
 from channels import mix  # noqa: E402
+from words import file_of  # noqa: E402
 FF = os.environ.get('FFMPEG', 'ffmpeg')
 V4 = 'https://api.mp3quran.net/v4/'
 cat = {r['id']: r for r in json.load(open(ROOT + '/data/catalog.json', encoding='utf8'))['reciters']}
@@ -102,7 +103,7 @@ def urls(r):
     if r in cat:
         return {s['surah']: s['url'] for s in cat[r]['surahs']}
     year = re.fullmatch(r'(haram|nabawi)-(\d{4})', r)  # a Taraweeh year is not in the catalogue: the Worker's own address
-    return {s: f'https://mushaf-audio.mushaftarteel.workers.dev/{year[1]}/{year[2]}/{s}.mp3' for s in range(1, 115)}
+    return {s: f'https://mushaf-audio.mushaftarteel.workers.dev/{year[1]}/{year[2]}/{file_of(r, s)}.mp3' for s in range(1, 115)}
 if mode == 'same':
     fold = lambda t: re.sub(r'[^\w]', '', re.sub('[أإآٱ]', 'ا', ''.join(c for c in unicodedata.normalize('NFD', t) if not unicodedata.combining(c)))).replace('ى', 'ي').replace('ة', 'ه')
     last = lambda t: {fold(w).removeprefix('ال') for w in t.split()} - {'عبد', 'بن', 'الشيخ', 'شيخ', 'محمد', 'احمد', 'علي', 'عبدالله', 'الله', 'رحمن', 'عزيز', 'عبدالرحمن', 'عبدالعزيز', 'خالد', 'ماهر', 'ياسر', 'صلاح', 'سعد', 'سعود', 'ابراهيم', 'محمود', 'خليل'}

@@ -1,9 +1,4 @@
-# One command of scripts/align a line, for .github/workflows/closer.yml: `<file> <its arguments>`. These are how the surahs were first heard.
-second.py emit 0/8 byAyah
-second.py emit 1/8 byAyah
-second.py emit 2/8 byAyah
-second.py emit 3/8 byAyah
-second.py emit 4/8 byAyah
-second.py emit 5/8 byAyah
-second.py emit 6/8 byAyah
-second.py emit 7/8 byAyah
+# One command of scripts/align a line, for .github/workflows/closer.yml: `<file> <its arguments>`.
+clips.py all 0/2 byAyah 0 scripts/align/tmp/five
+clips.py all 1/2 byAyah 0 scripts/align/tmp/five
+clips.py all 0/1 byAyah 0.5 scripts/align/tmp/five
