@@ -215,12 +215,7 @@ html[data-glass-hue] .pg.rd-glow {
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: scale 200ms, flex-basis 420ms var(--spring-move), height 420ms var(--spring-move);
-}
-/* Alone at the foot of the page it has the room to be seen from a stand. */
-.rd-bar .listen-pill:not(.off) {
-  flex-basis: 236px;
-  height: 56px;
+  transition: scale 200ms;
 }
 /* The shell moves its own glass: it is told where the pill ends up, not each step there. */
 .listen-pill[data-native] {

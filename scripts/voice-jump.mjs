@@ -151,8 +151,13 @@ async function voice() {
     }
     const span = (k) => [Math.min(...seen.map((s) => s[k])), Math.max(...seen.map((s) => s[k]))]
     say(span(0)[1] - span(0)[0] > 0.15 && span(1)[1] - span(1)[0] > 0.2, scheme, 'voice and breath both change', span(0), span(1))
+    for (const silk of ['emerald', 'gold', 'rose', 'night', 'mauiza']) {
+      await page.evaluate((s) => (document.documentElement.dataset.silk = s), silk)
+      await wait(500)
+      await shot(`colour-${silk}`)
+    }
     const size = await pill.evaluate((e) => [e.offsetWidth, e.offsetHeight, Math.round(e.getBoundingClientRect().left + e.offsetWidth / 2)])
-    say(size[0] === 236 && size[1] === 56 && Math.abs(size[2] - 196) <= 2, scheme, 'alone, large and in the middle', size)
+    say(size[0] === 140 && size[1] === 48 && Math.abs(size[2] - 196) <= 2, scheme, 'its own size, in the middle', size)
     await pill.click()
     await wait(1500)
     await shot('stopped')

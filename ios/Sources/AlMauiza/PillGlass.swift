@@ -29,6 +29,7 @@ final class PillGlass: UIVisualEffectView {
     private var a: CGFloat = 0.4
     private var b: CGFloat = 2.1
     private var ink: UIColor?
+    private var deep: UIColor?
     private var link: CADisplayLink?
     private var last: CFTimeInterval = 0
 
@@ -67,12 +68,14 @@ final class PillGlass: UIVisualEffectView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
-    func show(on: Bool, busy: Bool, label: String, ink: UIColor) {
+    func show(on: Bool, busy: Bool, label: String, ink: UIColor, deep: UIColor?) {
         self.on = on
         self.busy = busy
-        if self.ink != ink {
-            self.ink = ink
-            paint(ink)
+        // A web app from before the second shade sends one colour.
+        let deep = deep ?? ink
+        if self.ink != ink || self.deep != deep {
+            (self.ink, self.deep) = (ink, deep)
+            paint(ink, deep)
         }
         if !on { (level, air) = (0, 0) }
         accessibilityLabel = label
@@ -81,10 +84,7 @@ final class PillGlass: UIVisualEffectView {
     }
 
     /// Each light fades out as a soft round cloud does: thick in the middle, gone at the edge.
-    private func paint(_ ink: UIColor) {
-        var (r, g, bl, o): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
-        ink.getRed(&r, green: &g, blue: &bl, alpha: &o)
-        let deep = UIColor(red: r * 0.85, green: g * 0.71, blue: bl * 0.33, alpha: 1)
+    private func paint(_ ink: UIColor, _ deep: UIColor) {
         for (c, colour) in zip(clouds, [ink, deep, UIColor(red: 1, green: 0.995, blue: 0.97, alpha: 1)]) {
             c.colors = [1, 0.74, 0.3, 0.066, 0].map { colour.withAlphaComponent($0).cgColor }
         }

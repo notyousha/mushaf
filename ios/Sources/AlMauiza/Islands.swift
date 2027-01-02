@@ -41,6 +41,8 @@ struct Island: Decodable, Equatable {
     var swap: Bool?
     /// A slider's own colour, to 255.
     var tint: [CGFloat]?
+    /// The recording pill's deeper shade.
+    var deep: [CGFloat]?
 
     var frame: CGRect { CGRect(x: x, y: y, width: w, height: h) }
     /// The same but for where it stands and what is chosen: the view can be kept.
@@ -577,7 +579,7 @@ final class IslandLayer {
         view.overrideUserInterfaceStyle = i.dark ? .dark : .light
         view.isUserInteractionEnabled = i.under != true && i.kind != "lens"
         if let p = view as? PillGlass {
-            p.show(on: i.pieces.first?.on ?? false, busy: i.pieces.first?.busy ?? false, label: i.pieces.first?.label ?? "", ink: Self.colour(i.tint) ?? .label)
+            p.show(on: i.pieces.first?.on ?? false, busy: i.pieces.first?.busy ?? false, label: i.pieces.first?.label ?? "", ink: Self.colour(i.tint) ?? .label, deep: Self.colour(i.deep))
             return
         }
         let shade: CGFloat = i.under == true ? 0.4 : 1

@@ -65,15 +65,16 @@ final class Where: XCTestCase {
             for(let i=0;i<400&&!at;i++){await wait(500);if(i%8===7&&!at&&!pill().getAttribute('aria-busy')&&!/%/.test(document.querySelector('.rd-toast')?.textContent??''))pill().click()}
             const b=await at.context.decodeAudioData(await(await fetch('/mushaf-preview/voice.wav')).arrayBuffer());
             const s=at.context.createBufferSource();s.buffer=b;s.loop=true;s.connect(at);s.start();
+            await wait(9000);for(const k of ['emerald','gold','rose','night','mauiza']){document.documentElement.dataset.silk=k;await wait(2500)}
             document.title='HEARD'})()})()
             """)
             // The glass says what it is doing.
             let on = app.buttons["Stop listening"].firstMatch
             say(on.waitForExistence(timeout: 150), "\(theme): the pill listens")
             Thread.sleep(forTimeInterval: 4)
-            for n in 1...8 {
+            for n in 1...20 {
                 picture("6-pill-\(theme)-\(n)")
-                Thread.sleep(forTimeInterval: 0.4)
+                Thread.sleep(forTimeInterval: 0.7)
             }
             if on.exists { on.tap() }
             say(app.buttons["Start listening"].firstMatch.waitForExistence(timeout: 8), "\(theme): tapped, it stops")
