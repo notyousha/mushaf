@@ -911,6 +911,8 @@ html:has(.sh-main .rd-page.rd-print) body {
   height: 24px;
 }
 .rc-try {
+  /* The light reaches past the button, and made the card scroll. */
+  overflow: clip;
   display: grid;
   place-items: center;
   height: 76px;
@@ -1370,6 +1372,9 @@ a.rc-row {
   }
   .rd-card2 h3 {
     margin-block: 8px 4px;
+  }
+  .rc-head {
+    margin-bottom: 4px;
   }
   .rc-note {
     margin-top: 6px;
