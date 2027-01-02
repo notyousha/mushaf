@@ -1,0 +1,36 @@
+name: Hear older khutbahs
+
+# Two Whisper models write down public recordings, a few to a job. Nothing is committed: the artifacts are the result.
+on:
+  push:
+    branches: [hear-older]
+    paths: [.github/workflows/hear-older.yml, scripts/khutbah/hear-older.txt]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: { jobs: '${{ steps.p.outputs.jobs }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "jobs=$(jq -Rnc '[inputs | select(. != "")]' scripts/khutbah/hear-older.txt)" >> "$GITHUB_OUTPUT"
+  hear:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 8 # Leaves room for the tests and the word timings.
+      matrix: { films: '${{ fromJSON(needs.plan.outputs.jobs) }}' }
+    name: hear ${{ strategy.job-index }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q faster-whisper numpy
+      - env: { FILMS: '${{ matrix.films }}' }
+        run: |
+          # One at a time, so that a bad recording or the time limit loses only itself.
+          for f in $FILMS; do for m in small large-v3-turbo; do python3 scripts/khutbah/hear.py $m said "$f" || echo "FAILED $m ${f%%=*}"; done; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'said-${{ strategy.job-index }}', path: said/, if-no-files-found: ignore }

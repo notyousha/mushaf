@@ -1,7 +1,7 @@
 """
 What is said in khutbahs the Presidency gives no text for, with the second of each word, by one speech model.
 
-    python scripts/khutbah/hear.py large-v3 out 146868=/media/uploads/prh/yt/6DiHbevtuUM.mp4 [...]
+    python tools/hear.py large-v3 out 146868=/media/uploads/prh/yt/6DiHbevtuUM.mp4 [...]
 
 Writes out/<id>.<model>.json: [{s, e, t, w: [[word, start, how sure]]}]. Run it with two models: each drops lines the
 imam repeats, and never the same ones, so the text is only taken where both are looked at.
