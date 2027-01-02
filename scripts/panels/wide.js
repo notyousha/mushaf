@@ -122,13 +122,14 @@ scene.add(wall)
 
 // ---- the ribbon: beneath the words, up behind the screen, over it and down into the next picture
 const near = FILM ? 420 : 60
-const path = new THREE.CatmullRomCurve3(P.flatMap((p, i) => {
+// It comes in from outside the first picture, so that no cut end is seen.
+const path = new THREE.CatmullRomCurve3([...(FILM ? [] : [at(-520, BARE ? 0.40 : 0.60, -260)]), ...P.flatMap((p, i) => {
   const to = (l) => l.map(([u, v, z]) => at(p.x + u * p.w, v, z))
   if (p.dev === 'mark') return to([[0.30, 0.52, -200], [0.15, 0.60, -160], [0.16, 0.84, 60], [0.34, 0.95, 160], [0.56, 0.87, 60], [0.80, 0.82, 160]])
   if (BARE) return to([[0.0, 0.62, near], [0.07, 0.86, 40], [0.20, 0.965, -300], [0.42, 0.72, -760], [0.62, 0.30, -760], [0.80, 0.06, -500], [0.93, 0.22, -160]])
   if (p.kind === 'top') return to([[0.0, 0.76, -120], [0.10, 0.80, -240], [0.30, 0.70, -640], [0.5, 0.52, -760], [0.74, 0.50, -700], [0.92, 0.60, -420]])
   return to([[0.0, 0.76, near], [0.12, 0.89, 60], [0.28, 0.93, 40], [0.45, 0.76, -420], [0.55, 0.36, -640], [0.67, 0.105, -640], [0.82, 0.10, -640], [0.94, 0.36, -300]])
-}).concat([at(FULL + 60, 0.78, near), at(FULL + 500, 0.9, 0)]), false, 'centripetal')
+}), at(FULL + 60, 0.78, near), at(FULL + 500, 0.9, 0)], false, 'centripetal')
 const RIBBON = { soft: 130, wide: FILM ? 92 : 84, rolls: P.length * 1.15, n: 700 * P.length }
 let band = ribbon(path, RIBBON)
 const specks = dust(path, R.getPixelRatio(), 1000 * P.length, (x, y) => {
