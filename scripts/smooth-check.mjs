@@ -208,7 +208,7 @@ await check('Home does not jump when the prayer feed arrives', async () => {
     })
     await p.goto(`http://localhost:4175${BASE}#/2`)
     await wait(5000)
-    const at = () => p.evaluate(() => ['.nh-card', '.nh-first', '.nh-night', '.nh-daily', '.nh-live'].map((q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b ? [b.x, b.y, b.width].map(Math.round).join() : 'none' }).join(' | '))
+    const at = () => p.evaluate(() => ['.nh-card', '.nh-first', '.nh-daily', '.nh-live'].map((q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b ? [b.x, b.y, b.width].map(Math.round).join() : 'none' }).join(' | '))
     const named = () => p.evaluate(() => !!document.querySelector('.nh-list li'))
     const before = await at()
     await p.screenshot({ path: `look/home-${visit}-before.png` })

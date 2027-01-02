@@ -27,7 +27,7 @@ import { useTheme } from '../theme'
 import { t, useLang } from '../words'
 import { usePhotos } from './Find'
 import { useCity, usePlayRec } from './Haramain'
-import { Day, Nights } from './Day'
+import { Day } from './Day'
 import { KeptSurahs, RamadanNights } from './HomePanels'
 import { LAST_PRACTICE_KEY } from './PageScreen'
 import { LAST_AYAH_KEY, LAST_READ_KEY, PLACED } from '../stopped'
@@ -658,7 +658,6 @@ export function Home({
       <Continue player={player} readers={readers} />
       <Day reciter={readers[0]?.id ?? 'budair'} />
       <Marks />
-      {!hidden.has('taraweeh') && <Nights cities={CITIES} />}
       <RamadanNights city="mk" place="makkah" />
       {!hidden.has('latest') && <Daily open={open} player={player} />}
       <Sermons />

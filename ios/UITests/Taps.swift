@@ -209,13 +209,11 @@ final class Taps: XCTestCase {
         open("")
         open("")
         // A slow Mac had not shown the welcome yet when the first opening was shut.
-        let nights = app.descendants(matching: .any)["Taraweeh from Makkah"].firstMatch
-        if !nights.waitForExistence(timeout: 5) { open("") }
-        picture("home")
-        say(nights.waitForExistence(timeout: 5), "the Taraweeh of Makkah stands on Home")
         // The surah of the day is the one link that says how many ayahs it has; a press opens it in the mushaf.
         let first = app.links.matching(NSPredicate(format: "label CONTAINS 'ayahs'")).firstMatch
-        say(first.exists, "the surah of the day stands \(first.exists ? first.label : "")")
+        if !first.waitForExistence(timeout: 5) { open("") }
+        picture("home")
+        say(first.waitForExistence(timeout: 5), "the surah of the day stands \(first.exists ? first.label : "")")
         for _ in 0..<3 where first.exists && first.frame.midY > app.frame.height * 0.8 {
             drag(at(0.5, 0.7), at(0.5, 0.4))
             Thread.sleep(forTimeInterval: 1.5)
@@ -225,7 +223,7 @@ final class Taps: XCTestCase {
             at(0, 0).withOffset(CGVector(dx: first.frame.midX, dy: first.frame.midY)).tap()
             Thread.sleep(forTimeInterval: 4)
             picture("home-opened")
-            say(!nights.exists, "the surah of the day opens")
+            say(!first.exists, "the surah of the day opens")
             open("")
         }
         drag(at(0.5, 0.7), at(0.5, 0.25))

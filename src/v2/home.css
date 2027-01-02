@@ -659,43 +659,6 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font-size: 16px;
   line-height: 22px;
 }
-.nh-day .nh-night {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  height: 148px;
-  box-sizing: border-box;
-  padding: 16px 20px;
-  border-radius: 36px;
-  color: #fff;
-}
-.nh-night .from-above {
-  position: absolute;
-  inset: 0;
-}
-.nh-night::after {
-  content: '';
-  position: absolute;
-  inset: 30% 0 0;
-  background: linear-gradient(#0000, #08080ee0 75%);
-}
-.nh-night b,
-.nh-day .nh-night small {
-  position: relative;
-  z-index: 1;
-  color: #fff;
-}
-[data-v2-theme='light'] .nh-night::after {
-  background: linear-gradient(#fff0, #fffdf8f2 72%);
-}
-[data-v2-theme='light'] .nh-night b,
-[data-v2-theme='light'] .nh-day .nh-night small {
-  color: #1b1a1a;
-}
-.nh-night b {
-  font-size: 22px;
-  line-height: 28px;
-}
 .nh-live:has(> button:active) {
   scale: 0.97;
 }

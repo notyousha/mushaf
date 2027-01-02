@@ -1,5 +1,12 @@
 # Progress
 
+## 2 Jan 2027: a tap never lost, and no Taraweeh cards on Home
+
+Branch `voice-and-jump`, on top of `evening` cdec30c3. Not released.
+
+- The recording pill takes its tap as a button does (`PillGlass.swift`): on a busy simulator a tap on a recogniser was lost. The finger test presses it ten more times in each theme.
+- The owner had the two Taraweeh cards taken off Home: they repeated the pictures of Makkah and Madinah. The switch for them in Settings went too. The archive itself is whole, in Listen. The note of the first and last ten nights (Ramadan only, no picture) stays.
+
 ## 2 January 2027, on `evening`, not released
 
 Live is 13cc7a3b (rollback 1876ea66), TestFlight build 21. Everything below waits for the owner's yes.

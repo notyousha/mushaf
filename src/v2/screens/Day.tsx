@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
-import { yearRows } from '../../catalog/mosques'
 import { loadTimings } from '../../mushaf/data'
 import { surahPage } from '../../mushaf/divisions'
-import { CITY_NAME, CITY_PLACE, type City } from '../haramain'
 import { SurahMark } from '../SurahMark'
 import { t, useLang } from '../words'
 import { useHistory } from '../history'
@@ -72,25 +70,6 @@ export function Day({ reciter }: { reciter: string }) {
           </a>
         ))}
       </div>
-    </section>
-  )
-}
-
-/** The Taraweeh of both mosques: each place from above, and the years there are. */
-export function Nights({ cities }: { cities: City[] }) {
-  return (
-    <section className="nh-day">
-      <h2>{t('Taraweeh')}</h2>
-      {cities.map((c) => {
-        const years = yearRows(CITY_PLACE[c]).map((r) => r.year)
-        return (
-          <a key={c} className="nh-night press" data-city={c} href={`#/2/library/${CITY_PLACE[c]}`} aria-label={t(`Taraweeh from ${CITY_NAME[c]}`)}>
-            <i className={`from-above ${CITY_PLACE[c]}`} aria-hidden="true" />
-            <b>{t(CITY_NAME[c])}</b>
-            <small>{t('{a} to {b}', { a: Math.min(...years), b: Math.max(...years) })}</small>
-          </a>
-        )
-      })}
     </section>
   )
 }

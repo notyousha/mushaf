@@ -5,7 +5,6 @@ import { lsKey, lsPut } from '../storage/ns'
 export const PANELS = [
   { id: 'kept', label: 'Surahs you left half heard' },
   { id: 'latest', label: 'Latest and live' },
-  { id: 'taraweeh', label: 'Taraweeh archive' },
   { id: 'practice', label: 'Practice and khatm' },
 ] as const
 export type Panel = (typeof PANELS)[number]['id']
