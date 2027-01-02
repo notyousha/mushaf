@@ -51,19 +51,33 @@ final class Where: XCTestCase {
             say(want > 0 && page() == want, "the button opens page \(want): \(page())")
             picture("5-opened")
         }
-        // The pill as Settings shows it, its light made to rise and fall.
+        // The pill listening. A simulator has no microphone: a real recitation stands where the app connects it.
         for theme in ["light", "dark"] {
-            open("/mushaf/247", "localStorage.setItem('mushaf-preview:v2-theme','\(theme)');")
-            open("/mushaf/247", """
-            (async()=>{const w=(ms)=>new Promise(r=>setTimeout(r,ms));await w(5000);document.querySelector('.rd-tools [aria-label="Reading settings"]')?.click();await w(1500);
-            for(const b of document.querySelectorAll('.rc-seg button')){b.click();await w(900);if(document.querySelector('.rc-try'))break}
-            document.querySelector('.rc-try')?.scrollIntoView({block:'center'});
-            const c=document.querySelector('.rc-try canvas');let i=0;setInterval(()=>{i++;c?.style.setProperty('--lvl',String(.5+.45*Math.sin(i/9)));c?.style.setProperty('--air',String(.5+.5*Math.sin(i/23)))},33)})()
+            open("", "localStorage.setItem('mushaf-preview:v2-theme','\(theme)');")
+            open("/recite/604", """
+            (()=>{let at=null;const wait=(ms)=>new Promise(r=>setTimeout(r,ms));
+            const media=navigator.mediaDevices??{};if(!navigator.mediaDevices)Object.defineProperty(navigator,'mediaDevices',{value:media});
+            media.getUserMedia=async()=>new AudioContext().createMediaStreamDestination().stream;
+            AudioContext.prototype.createMediaStreamSource=function(){return(at=this.createGain())};
+            (async()=>{const pill=()=>document.querySelector('.listen-pill');
+            while(!pill())await wait(300);
+            if(pill().getAttribute('aria-pressed')!=='true'){pill().click();await wait(1500);if(!at)pill().click()}
+            for(let i=0;i<400&&!at;i++){await wait(500);if(i%8===7&&!at&&!pill().getAttribute('aria-busy')&&!/%/.test(document.querySelector('.rd-toast')?.textContent??''))pill().click()}
+            const b=await at.context.decodeAudioData(await(await fetch('/mushaf-preview/voice.wav')).arrayBuffer());
+            const s=at.context.createBufferSource();s.buffer=b;s.loop=true;s.connect(at);s.start();
+            document.title='HEARD'})()})()
             """)
-            for n in 1...5 {
+            // The glass says what it is doing.
+            let on = app.buttons["Stop listening"].firstMatch
+            say(on.waitForExistence(timeout: 150), "\(theme): the pill listens")
+            Thread.sleep(forTimeInterval: 4)
+            for n in 1...8 {
                 picture("6-pill-\(theme)-\(n)")
-                Thread.sleep(forTimeInterval: 0.7)
+                Thread.sleep(forTimeInterval: 0.4)
             }
+            if on.exists { on.tap() }
+            say(app.buttons["Start listening"].firstMatch.waitForExistence(timeout: 8), "\(theme): tapped, it stops")
+            picture("7-stopped-\(theme)")
         }
         print("TAP END")
     }
