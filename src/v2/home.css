@@ -854,7 +854,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 .nh-sermon::after { content: ''; position: absolute; z-index: -1; inset: 76px 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--nh-sheet) 88%, transparent) 58px, var(--nh-sheet) 92px); }
 .nh-sermon > img { position: absolute; top: 12px; inset-inline-end: 12px; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; box-shadow: 0 0 0 2px var(--nh-sheet); }
 .nh-sermon b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 600 18px/1.5 -apple-system, 'SF Arabic', 'Noto Naskh Arabic', system-ui, sans-serif; }
-html[data-v2-lang='en'] .nh-sermon b { font-size: 16px; line-height: 1.3; -webkit-line-clamp: 3; }
+html[data-v2-lang='en'] .nh-sermon b { font-size: 16px; line-height: 1.3; }
 .nh-sermon small { font-size: 13px; line-height: 18px; color: var(--nh-mut); }
 .nh-sermon > small:first-of-type { font-size: 15px; font-weight: 600; color: var(--nh-ink); }
 .nh-heard .nh-list canvas { flex: none; width: 56px; height: 56px; }
