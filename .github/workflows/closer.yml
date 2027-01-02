@@ -8,6 +8,7 @@ on:
     paths: [.github/workflows/closer.yml, scripts/align/closer.txt]
 permissions:
   contents: read
+  actions: read
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -42,6 +43,11 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: closer-${{ startsWith(matrix.job, 'second') && 'uabbas79-quran-phoneme-w2v-bert' || 'tarteel-ai-whisper-base-ar-quran' }}
+      # The second aligner's times, from the run of judge.yml that made them.
+      - if: endsWith(matrix.job, ' times')
+        run: gh run download 53275880346 -n times -D times
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: python scripts/align/${{ matrix.job }}
       - uses: actions/upload-artifact@v4
         if: always()

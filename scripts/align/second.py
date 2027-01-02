@@ -4,6 +4,7 @@ also trained on telephone and noisy recitation, and that writes sounds (short vo
 
     python scripts/align/second.py emit <shard>/<of> <id>:<surah>,... [byAyah]     writes second/<id>-<surah>.npz
     python scripts/align/second.py times <folder of those> <folder>               writes <folder>/timings-<id>.json
+    python scripts/align/second.py take <folder of timings> <folder of clips.py's outputs> ...     into data/, what passed
 
 `emit` keeps what the model made of every 40 ms, so that every way of aligning can be tried afterwards without hearing the
 recording again. The sounds of each word come from the model's own table (obadx/quran-transcript, MIT): they are only
@@ -262,5 +263,35 @@ def times(heard, folder):
         json.dump(t, open(f'{folder}/timings-{rid}.json', 'w', encoding='utf8'), ensure_ascii=False)
 
 
+def take(timed, *judged):
+    """Into data/: the new times of the surahs still in `byAyah` that the listener let pass by them, and nothing else."""
+    import glob
+
+    from clips import passes
+
+    ok = {}
+    for folder in judged:
+        for f in glob.glob(f'{folder}/**/*.json', recursive=True):
+            d = json.load(open(f, encoding='utf8'))
+            if 'clips' in d and not d['late'] and passes(d['clips']):
+                ok.setdefault(d['id'], set()).add(d['surah'])
+    moved = left = 0
+    for p in sorted(glob.glob('data/timings-*.json')):
+        rid, t = os.path.basename(p)[8:-5], json.load(open(p, encoding='utf8'))
+        new = sorted(set(t.get('byAyah', [])) & ok.get(rid, set()))
+        left += len(t.get('byAyah', [])) - len(new)
+        if not new:
+            continue
+        got = json.load(open(f'{timed}/timings-{rid}.json', encoding='utf8'))['surahs']
+        for s in map(str, new):
+            assert [(a, len(w)) for a, w in got[s]] == [(a, len(w)) for a, w in t['surahs'][s]], (rid, s)
+            t['surahs'][s] = got[s]
+        t['byAyah'] = [s for s in t['byAyah'] if s not in new]
+        open(p, 'w', encoding='utf8', newline='\n').write(json.dumps(t, ensure_ascii=False))
+        moved += len(new)
+        print(rid, 'now by the word', new, '| still by the ayah', t['byAyah'])
+    print(moved, 'moved,', left, 'left')
+
+
 if __name__ == '__main__':
-    (times if sys.argv[1] == 'times' else emit)(*sys.argv[2:])
+    {'emit': emit, 'times': times, 'take': take}[sys.argv[1]](*sys.argv[2:])

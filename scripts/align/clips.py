@@ -43,6 +43,16 @@ def cut(times, least=3):
     return out
 
 
+def clips_of(times):
+    """A surah cut as above. One too short for four clips is cut a second time, half a clip further on, so that it can be
+    judged by the same mark as the rest."""
+    first = cut(times)
+    if len(first) >= 4:
+        return first
+    m = max(1, first[0][1] // 2)
+    return first + [x for x in ([i + m, j + m] for i, j in cut(times[m:])) if x not in first]
+
+
 def like(a, b):
     return SequenceMatcher(None, a, b, autojunk=False).ratio() if a or b else 1.0
 
@@ -144,7 +154,7 @@ def main():
             os.unlink(f.name)
             os.unlink(f.name + '.wav')
             at = [a for a, _ in flat]
-            spans = cut(at)
+            spans = clips_of(at)
             ends = [at[j] if j < len(at) else min(at[j - 1] + 6000, len(x) / 16) for _, j in spans]
             pick = [x[int((at[i] + late * 1000) * 16):int((min(e, at[j - 1] + 8000) + late * 1000) * 16)].numpy() for (i, j), e in zip(spans, ends)]
             pick = [p if len(p) > 1600 else None for p in pick]
@@ -184,6 +194,7 @@ if __name__ == '__main__':
         w = ['ابت', 'حخد', 'رزس', 'صضط', 'عغف']
         assert judge('حخدرزس', w, 1, 3)[2] == (0, 0) and judge('رزسصضط', w, 1, 3)[2] == (1, 1)
         assert cut([0, 1000, 2000, 5200, 6000, 7000, 10300, 10400]) == [[0, 3], [3, 8]]
+        assert clips_of([0, 2000, 4000, 6000, 8000, 10000, 12000]) == [[0, 3], [3, 7], [1, 4], [4, 7]] and len(clips_of([2000 * i for i in range(20)])) == 6
         assert not passes([[0, 3, 0.9, 0.9, 0]] * 40 + [[0, 3, 0.5, 0.9, 0]] * 4) and passes([[0, 3, 0.9, 0.9, 0]] * 40 + [[0, 3, 0.5, 0.9, 0]])
         print('ok')
     else:
