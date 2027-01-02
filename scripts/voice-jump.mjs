@@ -144,9 +144,9 @@ async function voice() {
     if (!heard) console.log('pill', await pill.evaluate((e) => e.outerHTML.slice(0, 400)), await page.locator('.rd-toast').allTextContents())
     say(heard, scheme, 'the voice reaches the pill')
     const seen = []
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 120; i++) {
       seen.push(await page.evaluate(() => ['--lvl', '--air'].map((k) => Number(document.querySelector('.listen-pill canvas').style.getPropertyValue(k)))))
-      if (i % 8 === 0) await shot(`listening-${i / 8}`)
+      if (i % 24 === 0) await shot(`listening-${i / 24}`)
       await wait(120)
     }
     const span = (k) => [Math.min(...seen.map((s) => s[k])), Math.max(...seen.map((s) => s[k]))]
