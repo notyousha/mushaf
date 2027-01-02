@@ -1,5 +1,13 @@
 # Progress
 
+## 1 Jan 2027, late: Home "The day", the settings sheet in Apple's glass, a khutbah that shows its translation (branch `evening`; rollback point 1876ea66)
+
+- **Home:** the Surah/Juz bar and the two place cards gave way to the surah of the day (Friday Al-Kahf, evenings Al-Mulk, otherwise Ya-Seen) as a large flower with its Arabic name in its heart, four small ones, and the Taraweeh of both mosques with their years (`screens/Day.tsx`). The owner chose it ("Number 2 is amazing"). Juz stays in the index and the page picker.
+- **Settings sheets on the iPhone:** `Choices.tsx` hands the rows to the shell, which draws them in Apple's sheet with glass buttons (`ChoiceSheet`, RootView.swift); the page keeps the real controls and does the presses. Elsewhere the web sheet, frosted.
+- **Khutbah:** the controls melt away four seconds after the last touch while it plays; the first tap only brings them back.
+- **Mended:** a comment left open by the clean-up of bbfece25 had switched off the frosted surah list on the live site; `tests/css-comments.test.ts` watches for it.
+- Merged with the recording pill, ruler and reading card of `voice-and-jump` (1876ea66).
+
 ## 1 Jan 2027, night: the recording pill's light, and a ruler to change place (branch `voice-and-jump`; rollback point 9285cab7)
 
 The owner: redesign both "as far as it can go", a sample first, then "make the both features and add to Al Mauiza", and yes to the live site and a TestFlight build once the checks pass.

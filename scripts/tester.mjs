@@ -113,7 +113,7 @@ const PARTS = {
           }))
         }, i)
         await shot(`glide-${name}`)
-        await page.evaluate(() => document.querySelector('.thumb').getAnimations({ subtree: true }).forEach((a) => a.finish()))
+        await page.evaluate(() => document.querySelector('.rc-top .rc-seg .thumb').getAnimations({ subtree: true }).forEach((a) => a.finish()))
         await page.waitForTimeout(900)
       }
       await close()
