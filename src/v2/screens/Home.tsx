@@ -9,7 +9,7 @@ import { lightPage, runLight } from '../ayahLight'
 import { bookmarks, pointAt, toggleBookmark, useBookmarks } from '../bookmarks'
 import juzNames from '../../../data/juz-names.json'
 import { Above } from '../AboveScene'
-import { dateOf, isDua, loadKhutbahs, loadNewest, withNewest, type Khutbahs } from '../khutbah'
+import { dateOf, faceOf, isDua, loadKhutbahs, loadNewest, withNewest, type Khutbahs } from '../khutbah'
 import { byNewest, CITY_NAME, CITY_PLACE, imamPhoto, shortName, useHaramain, type City, type Rec } from '../haramain'
 import { useHiddenPanels } from '../homePanels'
 import { lastAtOrBefore, seekFor } from '../follow'
@@ -524,7 +524,7 @@ function Sermons() {
       <div className="nh-pair">
         {CITIES.map((c, place) => {
           const k = all?.items.find((x) => x.place === place && !isDua(x))
-          const who = k && all.sheikhs[k.who[0]]
+          const who = k && all?.sheikhs[k.who[0]]
           return (
             <a key={c} className="nh-sermon sq press" href={k ? `#/2/khutbah/${k.id}` : '#/2/khutbah'}>
               <span className={`splash ${CITY_PLACE[c]}`} aria-hidden="true" />

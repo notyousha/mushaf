@@ -42,7 +42,8 @@ jobs:
       - run: npm ci
       - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps chrome
       - run: |
-          npx vite --port 5177 > vite.log 2>&1 &
+          BASE_PATH=/mushaf/ npx vite build
+          npx vite preview --base /mushaf/ --port 5177 > vite.log 2>&1 &
           for i in $(seq 40); do curl -sf http://localhost:5177/mushaf/ > /dev/null && break; sleep 1; done
           node scripts/khutbah/see.mjs
       - uses: actions/upload-artifact@v4

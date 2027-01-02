@@ -10,6 +10,8 @@ struct Place: Codable, Equatable {
     var name: String
     var nameAr: String
     var arabic = false
+    /// The days of the last month with the Mushaf open, "2027-01-01". Missing from an older app's.
+    var days: [String]?
 
     /// The entry's address in the phone's Keychain, in the group the app and the widget both belong to (project.yml).
     private static var entry: [CFString: Any] { [

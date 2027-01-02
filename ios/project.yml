@@ -75,6 +75,14 @@ targets:
       # The app's one pinned text of the Quran, byte for byte.
       - path: ../data/quran-text.json
         buildPhase: resources
+      - path: ../public/splash-makkah-dark.webp
+        buildPhase: resources
+      - path: ../public/splash-makkah-light.webp
+        buildPhase: resources
+      - path: ../public/splash-madinah-dark.webp
+        buildPhase: resources
+      - path: ../public/splash-madinah-light.webp
+        buildPhase: resources
     entitlements:
       path: Widget/Widget.entitlements
       properties:

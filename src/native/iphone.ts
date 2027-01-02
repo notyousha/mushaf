@@ -2,6 +2,7 @@ import { loadLayout, pageForKey } from '../mushaf/data'
 import { surahMeta } from '../catalog/load'
 import { lsKey, lsPut } from '../storage/ns'
 import { LAST_AYAH_KEY, LAST_READ_KEY, PLACED } from '../v2/stopped'
+import { activeDays } from '../v2/practice'
 import { send } from './shell'
 
 /** What the iPhone app does outside the page: the daily reminder, and the widget's place in the Quran. */
@@ -21,7 +22,7 @@ export const remindIphone = (minute: number | null) =>
   })
 
 /** Where the reader is: the page, and the ayah to go on from, or the first to begin on that page. Null before they have read. */
-export async function placeNow(): Promise<{ page: number; surah: number; ayah: number; name: string; nameAr: string } | null> {
+export async function placeNow(): Promise<{ page: number; surah: number; ayah: number; name: string; nameAr: string; days: string[] } | null> {
   const page = Number(localStorage.getItem(LAST_READ_KEY))
   if (!(page >= 1 && page <= 604)) return null
   let ref = localStorage.getItem(LAST_AYAH_KEY)
@@ -31,7 +32,7 @@ export async function placeNow(): Promise<{ page: number; surah: number; ayah: n
   }
   const [surah, ayah] = ref.split(':').map(Number)
   const meta = surahMeta[surah - 1]
-  return { page, surah, ayah, name: meta.nameEn, nameAr: meta.name }
+  return { page, surah, ayah, name: meta.nameEn, nameAr: meta.name, days: activeDays().slice(-31) }
 }
 
 /** The widget is looked at once the app is left, so that is when it is told; and as the app opens, for one just added. */

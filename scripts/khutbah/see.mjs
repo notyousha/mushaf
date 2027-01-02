@@ -43,6 +43,8 @@ async function list() {
   const rest = await page.evaluate(() => document.querySelector('.kh-list').scrollTop)
   say(rest > 900, `a finger moves the list on (${rest} px)`)
   await shot(page, 'list-moved')
+  await page.locator('.kh-hit').nth(12).scrollIntoViewIfNeeded()
+  await wait(300)
   const top = await page.evaluate(() => document.querySelector('.kh-list').scrollTop)
   await page.locator('.kh-hit').nth(12).click()
   await page.waitForSelector('.kh-play')

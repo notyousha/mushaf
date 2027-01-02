@@ -137,9 +137,9 @@
 .kh .kh-kinds > :is([aria-pressed='true'], .on) { background: var(--kf); color: var(--kb); }
 .kh-kinds select { appearance: none; cursor: pointer; }
 .kh-kinds option { color: #111; background: #fff; }
-.kh-now { position: relative; isolation: isolate; display: flex; align-items: flex-end; gap: 16px; min-height: 250px; box-sizing: border-box; padding: 20px; border-radius: 32px; overflow: hidden; background: var(--kc); }
-.kh-now .splash { position: absolute; z-index: -1; inset: -12px 0 auto; height: 250px; }
-.kh-now::after { content: ''; position: absolute; z-index: -1; inset: 34% 0 0; background: linear-gradient(transparent, var(--kc) 62%); }
+.kh-now { position: relative; isolation: isolate; display: flex; align-items: flex-end; gap: 16px; box-sizing: border-box; padding: 176px 20px 20px; border-radius: 32px; overflow: hidden; background: var(--kc); }
+.kh-now .splash { position: absolute; z-index: -1; inset: 6px 0 auto; height: 178px; }
+.kh-now::after { content: ''; position: absolute; z-index: -1; inset: 120px 0 auto; height: 68px; background: linear-gradient(transparent, var(--kc)); }
 .kh-now .kh-frame { width: 76px; height: 98px; box-shadow: 0 0 0 2px var(--kc), 0 0 0 3.5px var(--ring); }
 .kh-now > span:last-child { flex: 1; min-width: 0; }
 .kh-now b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 700 24px/1.5 var(--say); }
@@ -148,18 +148,19 @@
 .kh-now em { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; font-style: normal; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--lit); }
 .kh :is(.kh-list, .kh-find) h2 { margin: 26px 0 8px; font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.02em; }
 .kh-find h2 { margin-bottom: 12px; }
-/* Out of sight it is not laid out: the scroll stays light however long the list. */
-.kh-hit { display: flex; align-items: center; gap: 14px; min-height: 88px; box-sizing: border-box; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--kf) 10%, transparent); content-visibility: auto; contain-intrinsic-size: auto 92px; }
+.kh-hit { display: flex; align-items: center; gap: 14px; min-height: 88px; box-sizing: border-box; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--kf) 10%, transparent); }
 .kh-hit:active { opacity: 0.6; }
 .kh-hit > span:last-child { flex: 1; min-width: 0; }
 .kh-hit .kh-frame { width: 50px; height: 64px; box-shadow: none; }
 .kh-hit b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 600 19px/1.5 var(--say); }
 .kh-hit strong { display: block; overflow: hidden; font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
 .kh-hit small { display: block; font-size: 14px; line-height: 19px; }
+.kh .kh-years { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; grid-auto-columns: max-content; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
+.kh-years::-webkit-scrollbar { display: none; }
 .kh-years button { font-variant-numeric: tabular-nums; }
 
 /* ——— The player, 1 January 2027: the surah player's own controls ——— */
-.kh-modes, .kh-tongues { flex: none; margin: 2px 20px 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.kh-modes, .kh-tongues { flex: none; margin: 2px 20px 0; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); }
 .kh .hr-toggle > button { min-height: 40px; padding: 0 6px; font-size: 15px; font-weight: 600; line-height: 40px; color: var(--km); white-space: nowrap; }
 .kh .hr-toggle > .on { color: var(--on-ink); }
 .kh .kh-tongues > button { font-family: var(--say); }

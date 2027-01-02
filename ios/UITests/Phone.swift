@@ -55,6 +55,10 @@ final class Phone: XCTestCase {
             say("\(size): " + home.staticTexts.allElementsBoundByIndex.prefix(20).map(\.label).joined(separator: " | "))
             if size != "large" { home.swipeLeft(); sleep(2) }
         }
+        // The other widgets follow in the same row: each is looked at, then back to the large one.
+        for n in 1 ... 7 { home.swipeLeft(); sleep(2); keep("widget-2-more-\(n)") }
+        for _ in 1 ... 7 { home.swipeRight(); sleep(1) }
+        sleep(1)
         let put = home.buttons.containing(NSPredicate(format: "label CONTAINS %@", "Add Widget")).firstMatch
         XCTAssert(put.waitForExistence(timeout: 5), "it can be added")
         put.tap()

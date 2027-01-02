@@ -260,6 +260,7 @@ final class WebModel: NSObject, ObservableObject {
 private struct Told: Decodable {
     let page, surah, ayah: Int
     let name, nameAr: String
+    var days: [String]?
 }
 
 extension WebModel: WKScriptMessageHandler {
@@ -336,7 +337,7 @@ extension WebModel: WKScriptMessageHandler {
         case "place":
             guard let raw = obj["payload"], JSONSerialization.isValidJSONObject(raw), let data = try? JSONSerialization.data(withJSONObject: raw),
                   let p = try? JSONDecoder().decode(Told.self, from: data), (1 ... 604).contains(p.page), (1 ... 114).contains(p.surah), p.ayah > 0 else { return }
-            let place = Place(page: p.page, surah: p.surah, ayah: p.ayah, name: p.name, nameAr: p.nameAr, arabic: arabic)
+            let place = Place(page: p.page, surah: p.surah, ayah: p.ayah, name: p.name, nameAr: p.nameAr, arabic: arabic, days: p.days.map { Array($0.suffix(31)) })
             if place != Place.read(), place.save() { WidgetCenter.shared.reloadAllTimelines() }
         case "keep":
             guard ownCopy, let all = obj["payload"] as? [String: Any], all["ls"] is [String: String], all["db"] is [String: Any] else { return }
