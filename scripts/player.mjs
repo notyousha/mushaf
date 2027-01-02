@@ -46,7 +46,7 @@ async function open(name, theme, [width, height], from, surah, { lang = 'en', ..
   // The surah's Arabic name in the heart of its flower, whatever the language: whole, and inside the circle.
   const heart = await page.evaluate(() => {
     const [o, i] = ['.pl-art-ar', '.pl-art-ar .fit-ar'].map((q) => document.querySelector(q))
-    return o && { text: o.textContent.trim(), room: Math.round(o.getBoundingClientRect().width), wide: Math.round(i?.getBoundingClientRect().width ?? 999), size: i && getComputedStyle(i).fontSize }
+    return o?.offsetWidth && { text: o.textContent.trim(), room: Math.round(o.getBoundingClientRect().width), wide: Math.round(i?.getBoundingClientRect().width ?? 999), size: i && getComputedStyle(i).fontSize }
   })
   if (heart) say(/^[\u0621-\u064a ]+$/.test(heart.text) && heart.wide <= heart.room + 1, name, 'the Arabic name is in the flower', JSON.stringify(heart))
   return { ctx, page, shot: (n) => page.screenshot({ path: `above/${which}-${name}-${n}.png` }) }

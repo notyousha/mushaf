@@ -371,6 +371,12 @@
     margin-top: 2px;
   }
 }
+/* The smallest phones: the heart of the flower is 16 across, too small for a name. */
+@media (max-width: 1099px) and (max-height: 600px) {
+  .pl-art-ar {
+    display: none;
+  }
+}
 @media (min-width: 1100px) and (min-height: 560px) {
   .pl:not(.pl-empty) > .pl-art {
     grid-area: 2 / 1 / -1 / 2;
