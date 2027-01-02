@@ -181,7 +181,7 @@ async function device(p) {
   }
   const [rx, ry, rz] = dev === 'desk' ? [0, 0, 0] : BARE ? [-0.02, p.i % 2 ? 0.09 : -0.09, p.i % 2 ? -0.012 : 0.012] : p.kind === 'top' ? [-0.03, p.i % 2 ? -0.13 : 0.13, p.i % 2 ? 0.02 : -0.02] : FILM ? [-0.04, -0.30, 0.045] : [-0.03, -0.17, 0.02]
   g.rotation.set(rx, AR ? -ry : ry, AR ? -rz : rz)
-  g.position.copy(p.kind === 'top' ? at(p.x + p.w / 2, { raw: 0.745, ipad: 0.708, duos: 0.66, duo: 0.70, duoc: 0.71 }[dev] ?? 0.68, 40) : at(p.x + p.w * (BARE ? 0.5 : FILM ? 0.70 : p.w < 2000 ? 0.735 : 0.685), dev === 'desk' ? 0.485 : 0.5, 40))
+  g.position.copy(p.kind === 'top' ? at(p.x + p.w / 2, { raw: 0.745, ipad: 0.735, duos: 0.66, duo: 0.73, duoc: 0.715 }[dev] ?? 0.68, 40) : at(p.x + p.w * (BARE ? 0.5 : FILM ? 0.70 : p.w < 2000 ? 0.735 : 0.685), dev === 'desk' ? 0.485 : 0.5, 40))
   scene.add(g)
   let reel = null
   if (film) {
