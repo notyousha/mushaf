@@ -89,7 +89,7 @@ async function hold() {
 const toSurah = async (typed, name) => {
   await tap(/Go to another surah/)
   await tap(/Search the list/)
-  await write(/Surah or page/, typed)
+  await write(/juz 5 or page/, typed)
   await tap(name)
   await wait(2500)
 }

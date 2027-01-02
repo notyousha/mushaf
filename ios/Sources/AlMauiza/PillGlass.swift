@@ -58,7 +58,11 @@ final class PillGlass: UIVisualEffectView {
         arc.lineCap = .round
         disc.contentView.layer.addSublayer(body)
         disc.contentView.layer.addSublayer(arc)
-        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
+        // A button, as the other glasses have: a tap recogniser lets a tap go when a busy phone hands it over late.
+        let touch = UIControl(frame: contentView.bounds)
+        touch.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        touch.addTarget(self, action: #selector(tapped), for: .touchUpInside)
+        contentView.addSubview(touch)
         isAccessibilityElement = true
         NotificationCenter.default.addObserver(self, selector: #selector(again), name: UIApplication.didBecomeActiveNotification, object: nil)
         // Its layers keep the colour they were drawn in.

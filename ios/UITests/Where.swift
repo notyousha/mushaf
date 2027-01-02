@@ -88,6 +88,17 @@ final class Where: XCTestCase {
             if on.exists { on.tap() }
             say(app.buttons["Start listening"].firstMatch.waitForExistence(timeout: 8), "\(theme): tapped, it stops")
             picture("7-stopped-\(theme)")
+            // Every tap counts, on a busy phone too: one was once lost (2 January 2027).
+            let off = app.buttons["Start listening"].firstMatch
+            var lost = 0
+            for _ in 1...5 {
+                if off.exists { off.tap() }
+                if !on.waitForExistence(timeout: 15) { lost += 1 }
+                Thread.sleep(forTimeInterval: 1.5)
+                if on.exists { on.tap() }
+                if !off.waitForExistence(timeout: 8) { lost += 1 }
+            }
+            say(lost == 0, "\(theme): ten more taps, lost \(lost)")
         }
         print("TAP END")
     }
