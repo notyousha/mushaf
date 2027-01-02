@@ -11,6 +11,7 @@
  * ayah in the other years, at that year's own pace: under half or over twice what is expected is not offered.
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { fileOf } from '../src/catalog/otherFile.ts'
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'))
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)]
@@ -23,7 +24,7 @@ const doc = read('mosque-years.json')
 const PLACE = { haram: 'makkah', nabawi: 'madinah' }
 const seconds = (id, surah) => {
   const [route, year] = id.split('-')
-  return doc.mosques[PLACE[route]].find((r) => r.year === Number(year))?.secs?.[surah - 1] ?? 0
+  return doc.mosques[PLACE[route]].find((r) => r.year === Number(year))?.secs?.[fileOf(id, surah) - 1] ?? 0
 }
 
 const timed = Object.fromEntries(years.map((id) => [id, read(`timings-${id}.json`).surahs]))
