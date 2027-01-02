@@ -8,7 +8,7 @@
 - **Mended:** a comment left open by the clean-up of bbfece25 had switched off the frosted surah list on the live site; `tests/css-comments.test.ts` watches for it.
 - Merged with the recording pill, ruler and reading card of `voice-and-jump` (1876ea66).
 
-## 1 Jan 2027, night: the recording pill's light, and a ruler to change place (branch `voice-and-jump`; rollback point 9285cab7)
+## 1 Jan 2027, night: the recording pill's light, and a ruler to change place (branch `voice-and-jump`; on the web since 1 January 2027, `master` 1876ea66; rollback point 9285cab7)
 
 The owner: redesign both "as far as it can go", a sample first, then "make the both features and add to Al Mauiza", and yes to the live site and a TestFlight build once the checks pass.
 
@@ -16,6 +16,9 @@ The owner: redesign both "as far as it can go", a sample first, then "make the b
 - **The picker** (`src/v2/reader/Ruler.tsx`, `Picker.tsx`): a ruler of the whole Quran that opens up under a resting finger, larger pages, the middle one sharp, the place kept between juz, surah and page. The title pressed, slid and let go opens the page at once. "Back to page" for 8 seconds after a jump.
 - **The search** (`src/mushaf/places.ts`) takes a name however it is spelt, 18:10, juz 5, page 312 and Arabic.
 - **Check:** `voice-jump.yml` drives it in Chromium (every size, real recitation) and with a finger in Apple's simulator. It found that the iPhone's bar had no slide, its button being made before the page has a number.
+- **Smaller again, in five colours:** the pill is 140 by 48, and its colour is chosen under More settings, Colours.
+- **The reading card:** each tab has only its own settings and its own sizes, glass or glow is chosen there, and nothing scrolls (owner). On short phones the tiles and rows are smaller and the ink's preview is left out. The translations' long list still scrolls.
+- **A slide that ends before the ruler is there** (a slow phone; seen on the simulator's film) was lost and left the picker open. The ruler now takes it up when it comes. This fix came after 1876ea66.
 - **Not checked:** a real iPhone or Android phone in the hand.
 
 

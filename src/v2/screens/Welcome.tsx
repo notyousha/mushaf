@@ -252,13 +252,14 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
     if (online) return net.toggle()
     void voice.toggle({ surah: SURAH, fromAyah: 1, toAyah: 4 })
   }
-  const listenRef = useRef(listen)
-  listenRef.current = listen
-  const ended = listening && words.length > 0 && heard.has(words[words.length - 1])
+  const stopRef = useRef<(() => void) | null>(null)
+  stopRef.current = listening ? listen : null
+  // Also when the reader stopped it themselves, or the last word was heard as a slip: only Skip was left then (owner, 2 January 2027).
+  const ended = words.length > 0 && (heard.has(words[words.length - 1]) || read === ayahs.length)
   useEffect(() => {
     if (!ended) return
     const timer = setTimeout(() => {
-      listenRef.current()
+      stopRef.current?.()
       haptic('success')
       // The app's own listener comes down behind the app, for Recite and Hifz.
       if (online) wantVoice()
@@ -322,15 +323,18 @@ function Recite({ byId, player, onNext }: { byId: Map<string, Reciter>; player: 
         ))}
       </div>
       <ListenPill on={listening} busy={voice.phase === 'loading'} onToggle={listen} flowRef={(el) => (voice.levelEl.current = net.levelEl.current = el)} />
+      {heard.size > 0 && <Go onClick={skip}>{t('Continue')}</Go>}
       <div className="hi-row">
         {reciter && !listening && (
           <button className="hi-skip press" onClick={() => (mine ? player.toggle() : void player.play(reciter, SURAH))}>
             {mine && player.playing ? t('Pause the recording') : t('Hear it recited by Mishary Alafasy')}
           </button>
         )}
-        <button className="hi-skip press" onClick={skip}>
-          {t('Skip for now')}
-        </button>
+        {!heard.size && (
+          <button className="hi-skip press" onClick={skip}>
+            {t('Skip for now')}
+          </button>
+        )}
       </div>
       {player.error && mine && <p>{player.error}</p>}
     </>

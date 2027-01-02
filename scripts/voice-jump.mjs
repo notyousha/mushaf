@@ -79,6 +79,13 @@ async function jump() {
   await page.locator('.rd-back button').click()
   await wait(2000)
   say((await at(page)) === 247, 'the way back', await at(page))
+  // Slid and let go before the ruler was there, as on a slow phone: the slide is not lost.
+  const before = await at(page)
+  await page.evaluate(() => {
+    for (const [phase, dx] of [['down', -12], ['move', -70], ['up', -70]]) document.querySelector('.rd-where').dispatchEvent(new CustomEvent('rd-slide', { detail: { dx, phase } }))
+  })
+  await wait(2200)
+  say((await at(page)) !== before && !(await page.locator('.rd-pick').count()), 'a slide quicker than the ruler still lands', before, await at(page))
   // Pressed, slid and let go.
   const [x, top] = await middle(page, '.rd-where')
   for (const [by, rest] of [[-60, 0], [-90, 150], [70, 500]]) {
@@ -207,7 +214,46 @@ async function voice() {
   }
 }
 
-await { jump, sizes, card, voice }[process.env.PART]()
+/** The welcome's first surah, Al-Ikhlas really recited into it: the way on is there once it was heard, stopped by hand or finished. */
+async function welcome() {
+  for (const [name, width, height, byHand] of [['small', 375, 667, true], ['phone', 393, 852, false]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, permissions: ['microphone'] })
+    const page = await ctx.newPage()
+    page.on('pageerror', (e) => say(false, name, String(e).slice(0, 300)))
+    await page.goto('http://localhost:4173' + BASE)
+    const tap = (what) => page.getByRole('button', { name: what, exact: true }).first().click({ timeout: 30000 })
+    for (const what of ['Get started', 'Continue', 'Continue', 'Read the Quran', 'Continue']) await tap(what), await wait(1200)
+    const pill = page.locator('.listen-pill')
+    await pill.waitFor({ timeout: 30000 })
+    const on = page.locator('.hi-go')
+    const skip = page.getByRole('button', { name: 'Skip for now' })
+    say((await skip.count()) === 1 && (await on.count()) === 0, name, 'nothing recited yet: only Skip')
+    for (let i = 0; i < 90 && (await pill.getAttribute('aria-pressed')) !== 'true'; i++) {
+      if ((await pill.getAttribute('aria-busy')) !== 'true') await pill.click()
+      await wait(1000)
+    }
+    await on.waitFor({ timeout: 90000 }).catch(() => {})
+    say((await on.count()) === 1 && (await skip.count()) === 0, name, 'words were heard: Continue stands in the place of Skip')
+    await page.screenshot({ path: `see/welcome-${name}-heard.png` })
+    if (byHand) {
+      await pill.click().catch(() => {})
+      await wait(2500)
+      say((await on.count()) === 1, name, 'stopped by hand, Continue is still there')
+    } else {
+      const whole = page.getByText('You have recited your first surah')
+      await whole.waitFor({ timeout: 120000 }).catch(() => {})
+      say((await whole.count()) === 1, name, 'the whole surah was heard')
+      await wait(600)
+    }
+    await page.screenshot({ path: `see/welcome-${name}-after.png` })
+    await on.click({ timeout: 10000 })
+    await page.getByText('Travel through decades').waitFor({ timeout: 15000 }).catch(() => {})
+    say(await page.getByText('Travel through decades').count(), name, 'it leads on')
+    await ctx.close()
+  }
+}
+
+await { jump, sizes, card, voice, welcome }[process.env.PART]()
 await browser.close()
 server.close()
 console.log(bad ? `${bad} FAILED` : 'ALL OK')

@@ -5,8 +5,8 @@ import { calm, clamp, frames, mix } from '../spring'
 import { t } from '../words'
 
 export type By = 'juz' | 'surah' | 'page'
-/** The finger that slides along the bar above the page: how far it has gone, for a ruler that may not be there yet. */
-export type Hand = { dx: number; live: boolean; tell: ((dx: number, phase: Phase) => void) | null }
+/** The finger that slides along the bar above the page: how far it has gone, for a ruler that may not be there yet: `late` when it was lifted before the ruler came. */
+export type Hand = { dx: number; live: boolean; late?: boolean; tell: ((dx: number, phase: Phase) => void) | null }
 export type Phase = 'down' | 'move' | 'up'
 
 const COUNT = { juz: 30, surah: 114, page: 604 }
@@ -174,11 +174,16 @@ export function Ruler({ by, pos, here, marks, value, hand, wake, onMove, onRest,
         if (!scrub) return
         move(base + dx)
         end()
-        now.current.onGo(to)
+        // Taken away from the finger it comes back as nothing slid: the picker stays, and no page is turned.
+        if (dx) now.current.onGo(to)
       } else if (scrub) move(base + dx)
       else begin(dx)
     }
-    if (hand.current.live) begin(hand.current.dx)
+    if (hand.current.live || hand.current.late) begin(hand.current.dx)
+    if (hand.current.late) {
+      hand.current.late = false
+      hand.current.tell(hand.current.dx, 'up')
+    }
 
     wake.current = loop.wake
     const seen = typeof ResizeObserver === 'function' ? new ResizeObserver(loop.wake) : null
