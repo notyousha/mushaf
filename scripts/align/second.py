@@ -11,6 +11,7 @@ ever matched against the recording, never shown, and the count of words stays th
 """
 import json
 import os
+import re
 import sys
 import time
 
@@ -115,7 +116,7 @@ def sounds():
             for w in table[f'{s}:{a}']['lattice']['words']:
                 form = {}
                 for f in w['forms']:
-                    form.setdefault((f['L'] == 'wasl', f['R'] == 'waqf'), f['mu'].replace(' ', ''))  # The letters that open a surah have spaces between them.
+                    form.setdefault((f['L'] == 'wasl', f['R'] == 'waqf'), re.sub('[ ' + chr(0x6E2) + ']', '', f['mu']))  # Spaces between the letters that open a surah, and a mark the model has no sound for.
                 # The first word of an ayah is listed only as a start, its last only as a stop: the nearest answers for the rest.
                 theirs.append({(l, r): next(form[k] for k in ((l, r), (not l, r), (l, not r), (not l, not r)) if k in form) for l in (False, True) for r in (False, True)})
             # In four ayahs two of their words are one of ours, with a space in it.

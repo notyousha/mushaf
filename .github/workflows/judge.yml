@@ -1,7 +1,7 @@
 name: Words judged
 
 # Times from the second aligner (second.py times) on what a run of closer.yml heard, then clips.py, with its pass mark as it
-# is, on every surah still followed by the ayah. Nothing is committed. judge.txt holds the number of that run.
+# is, on every surah still followed by the ayah, and on known ones. Nothing is committed. judge.txt holds the number of that run.
 on:
   push:
     branches: [words-closer]
