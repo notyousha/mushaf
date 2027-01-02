@@ -591,6 +591,19 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   width: 320px;
   height: 320px;
 }
+/* The name in the heart of the flower, which is 90 across at this size. */
+.nh-core {
+  position: absolute;
+  inset-inline-end: 36px;
+  top: 78px;
+  width: 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font: 700 23px/1 'Cairo', var(--font-ui);
+  white-space: nowrap;
+}
 .nh-four {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

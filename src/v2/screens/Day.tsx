@@ -46,6 +46,12 @@ export function Day({ reciter }: { reciter: string }) {
       <h2>{t(title)}</h2>
       <a className="nh-first press" href={`#/2/mushaf/${surahPage(first)}`}>
         <SurahMark reciter={reciter} surah={first} heard={heard(first)} size={320} className="nh-big" />
+        {/* The owner asked for it beside the English (1 January 2027); in Arabic the card says it already. */}
+        {lang !== 'ar' && (
+          <span className="nh-core" lang="ar" dir="rtl" translate="no">
+            {plainAr(meta(first).name)}
+          </span>
+        )}
         <b>{name(first)}</b>
         {lang === 'en' && <i>{meta(first).translation}</i>}
         <small>
