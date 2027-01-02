@@ -40,7 +40,7 @@ describe('timing granularity', () => {
   it('boxes the word in a Taraweeh year that was held against its sound, but for the surahs that parted from it', async () => {
     await loadTimings('haram-1421')
     expect(timingGranularity('haram-1421', 2)).toBe('word')
-    expect(timingGranularity('haram-1421', 57)).toBe('ayah')
+    expect(timingGranularity('haram-1421', 70)).toBe('ayah') // The file is Al-Jinn, not Al-Ma'arij.
   })
 
   it('boxes the word for Al-Budair, but where only his ayah starts are known', async () => {

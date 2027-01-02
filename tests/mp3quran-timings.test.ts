@@ -74,14 +74,14 @@ describe('a surah of word times', () => {
 })
 
 describe('our own words where the published ones part from the sound', () => {
-  it('follows Baleelah by the word without asking, and by the ayah where ours did not fit either', async () => {
+  it('follows Baleelah by the word without asking, also where only the second aligner's times fit', async () => {
     const fetch = vi.fn(async () => new Response('', { status: 503 }))
     vi.stubGlobal('fetch', fetch)
     const t = await loadSurahTimings('baleela', 67)
     expect(timingGranularity('baleela', 67)).toBe('word')
     expect(t?.surahs['67']).toHaveLength(30)
     await loadSurahTimings('baleela', 80)
-    expect(timingGranularity('baleela', 80)).toBe('ayah')
+    expect(timingGranularity('baleela', 80)).toBe('word')
     expect(fetch).not.toHaveBeenCalled()
   })
 })
