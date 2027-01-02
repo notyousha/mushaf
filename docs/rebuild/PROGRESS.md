@@ -1,5 +1,15 @@
 # Progress
 
+## 1 Jan 2027, night: the recording pill's light, and a ruler to change place (branch `voice-and-jump`; rollback point 61e58c4b)
+
+The owner: redesign both "as far as it can go", a sample first, then "make the both features and add to Al Mauiza", and yes to the live site and a TestFlight build once the checks pass.
+
+- **The pill** (`src/v2/voiceLight.ts`, `ios/.../PillGlass.swift`): clear glass, gold with the voice, white with breath and letters (`src/recite/brightness.ts`, and the same sum in `Ear.swift`). The key stays at the left and becomes a square. Where WebGL is missing the app's earlier glass stands.
+- **The picker** (`src/v2/reader/Ruler.tsx`, `Picker.tsx`): a ruler of the whole Quran that opens up under a resting finger, larger pages, the middle one sharp, the place kept between juz, surah and page. The title pressed, slid and let go opens the page at once. "Back to page" for 8 seconds after a jump.
+- **The search** (`src/mushaf/places.ts`) takes a name however it is spelt, 18:10, juz 5, page 312 and Arabic.
+- **Check:** `voice-jump.yml` drives it in Chromium (every size, real recitation) and with a finger in Apple's simulator. It found that the iPhone's bar had no slide, its button being made before the page has a number.
+- **Not checked:** a real iPhone or Android phone in the hand.
+
 ## 1 Jan 2027, evening: your turn, and a recording timed over a part (released 1 January 2027, `master` = `rebuild`; rollback point c173df42)
 
 The branch holds all that is released (c173df42).
