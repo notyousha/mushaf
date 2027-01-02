@@ -1,0 +1,2 @@
+# One command of scripts/align a line, for .github/workflows/closer.yml: `<file> <its arguments>`.
+second.py emit burhaji-nabawi 0/1 78,93,112

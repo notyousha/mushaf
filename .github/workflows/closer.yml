@@ -1,0 +1,53 @@
+name: Words closer
+
+# The heavy parts of following more surahs by the word: a second aligner (scripts/align/second.py) and the listener that
+# judges its times (clips.py). Nothing is committed: what they write is the run's artifacts. The commands are in closer.txt.
+on:
+  push:
+    branches: [words-closer]
+    paths: [.github/workflows/closer.yml, scripts/align/closer.txt]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python scripts/align/clips.py test
+          echo "jobs=$(grep -v '^#' scripts/align/closer.txt | jq -Rnc '[inputs | select(. != "")]')" >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 8 # Leaves room for the tests.
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    name: ${{ matrix.job }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/align/requirements.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: pip install -q -r scripts/align/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: closer-${{ startsWith(matrix.job, 'second') && 'uabbas79-quran-phoneme-w2v-bert' || 'tarteel-ai-whisper-base-ar-quran' }}
+      - run: python scripts/align/${{ matrix.job }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closer-${{ strategy.job-index }}
+          path: |
+            second/
+            clips/
+          if-no-files-found: ignore
