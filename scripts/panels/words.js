@@ -14,6 +14,7 @@ export const ALL = {
   madinah: { sky: ['#a07a32', '#0f0a03'], en: ['[Madinah,]|prayer by prayer', 'And Makkah. Hear the prayers after they are posted, or watch live'], ar: ['[المدينة]|صلاةً بصلاة', 'ومكة أيضًا. استمع إلى الصلوات بعد نشرها أو شاهد البث المباشر'] },
   archive: { sky: ['#2c57b4', '#060f2a'], en: ['Taraweeh,|year by [year]', 'Makkah since 1414 AH and Madinah since 1416'], ar: ['التراويح|[عامًا] بعد عام', 'مكة منذ ١٤١٤هـ والمدينة منذ ١٤١٦هـ'] },
   page: { sky: ['#6b4c1a', '#060402'], en: ['Every [page,]|as printed', 'All 604 pages of the King Fahd mushaf, online and offline'], ar: ['كل [صفحة]|كما طُبعت', 'صفحات مصحف الملك فهد كلها، بالإنترنت وبدونه'] },
+  recite: { sky: ['#6b4c1a', '#060402'], en: ['It [follows]|your voice', 'Recite aloud and the page keeps your place. Beta'], ar: ['[يتبع]|صوتك', 'اتلُ بصوتك فتحفظ الصفحة موضعك. تجريبي'] },
   spread: { sky: ['#6b4c1a', '#1c1106'], en: ['Two [pages,]|side by side', 'All 604 pages of the King Fahd mushaf, open as you hold it'], ar: ['صفحتان|[متقابلتان]', 'صفحات مصحف الملك فهد كلها، مفتوحة بين يديك'] },
   banner: { sky: ['#8a6224', '#0d0803'], en: ["[Al Mau'iza]", 'Read, listen to and understand the Quran'], ar: ['[الموعظة]', 'اقرأ القرآن واستمع إليه وتدبّره'] },
 }

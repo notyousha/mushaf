@@ -37,8 +37,8 @@ jobs:
           mkdir -p panels/raw/$L
           for k in $kinds; do
             case $k in iphone|ipad|duo) w=new-iphone.yml ;; *) w=new-shots.yml ;; esac
-            # Oldest first, so the newest of each screen stays.
-            for r in $(gh run list -w $w -b store-new -L 12 --json databaseId --jq 'reverse|.[].databaseId'); do
+            # Oldest first, so the newest of each screen stays. None from before the look of 2 January 2027.
+            for r in $(gh run list -w $w -b store-new -L 12 --json databaseId --jq 'reverse|.[].databaseId|select(. >= 53246000000)'); do
               rm -rf got; gh run download $r -n "new-$L-$k" -D got 2>/dev/null && cp got/$L/* panels/raw/$L/ && echo "$k from $r"
             done
           done

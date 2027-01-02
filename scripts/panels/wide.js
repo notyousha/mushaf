@@ -50,10 +50,10 @@ const LIGHT = ['page', 'recite', 'mistakes', 'translation']
 const SCREEN = { spread: 'page', end: 'home', ...(FILM ? {} : { khutbah: AR ? 'khutbah-arabic' : 'khutbah-said', dua: AR ? 'dua-arabic' : 'dua', makkah: 'home', fath: 'fath' }) }
 const know = AR ? 'player' : 'translation'
 const SETS = {
-  tablet: ['makkah', 'khutbah', 'dua', know, 'spread', 'who', 'archive', 'fath'].map((k) => [k, 2560, 'tablet', 1800]),
-  desk: ['makkah', 'khutbah', 'dua', know, 'spread', 'who', 'archive', 'fath'].map((k) => [k, 2560, 'desk', 1690]),
+  tablet: ['makkah', 'khutbah', 'dua', know, AR ? 'spread' : 'player', 'who', 'recite', 'fath'].map((k) => [k, 2560, 'tablet', 1800]),
+  desk: ['makkah', 'khutbah', 'dua', know, AR ? 'spread' : 'player', 'who', 'recite', 'fath'].map((k) => [k, 2560, 'desk', 1690]),
   // From the app itself (new-iphone.yml).
-  ipad: ['makkah', 'khutbah', 'dua', 'fath', 'who', know, 'page', 'archive'].map((k) => [k, 1080, 'ipad', 760]),
+  ipad: ['makkah', 'khutbah', 'dua', 'fath', 'who', know, 'page', 'archive'].map((k) => [k, 1080, 'ipad', 690]),
   // Open: two pages when held on its side, one when upright. Closed: as a phone, wider.
   duo: [['spread', 1013, 'duos', 905], ...['khutbah', 'dua', 'fath', 'who', know, 'makkah', 'archive'].map((k) => [k, 1013, 'duo', 690])],
   duoc: ['makkah', 'khutbah', 'dua', 'fath', 'who', know, 'page', 'archive'].map((k) => [k, 990, 'duoc', 690]),
@@ -77,7 +77,7 @@ const LUT = (() => {
     const x = across((n - 300) * 8)
     let i = 0
     while (i < stops.length - 2 && x > stops[i + 1][0]) i++
-    const [a, b] = [stops[i], stops[i + 1]], k = Math.min(1, Math.max(0, (x - a[0]) / (b[0] - a[0]))), s = k * k * (3 - 2 * k)
+    const [a, b] = [stops[i], stops[i + 1] ?? [stops[i][0] + 1, stops[i][1]]], k = Math.min(1, Math.max(0, (x - a[0]) / (b[0] - a[0]))), s = k * k * (3 - 2 * k)
     return [0, 1].map((e) => a[1][e].map((v, c) => v + (b[1][e][c] - v) * s))
   })
 })()
@@ -175,7 +175,7 @@ async function device(p) {
   }
   const [rx, ry, rz] = dev === 'desk' ? [0, 0, 0] : BARE ? [-0.02, p.i % 2 ? 0.09 : -0.09, p.i % 2 ? -0.012 : 0.012] : p.kind === 'top' ? [-0.03, p.i % 2 ? -0.13 : 0.13, p.i % 2 ? 0.02 : -0.02] : FILM ? [-0.04, -0.30, 0.045] : [-0.03, -0.17, 0.02]
   g.rotation.set(rx, AR ? -ry : ry, AR ? -rz : rz)
-  g.position.copy(p.kind === 'top' ? at(p.x + p.w / 2, { raw: 0.745, ipad: 0.665, duos: 0.66, duo: 0.68, duoc: 0.69 }[dev] ?? 0.68, 40) : at(p.x + p.w * (BARE ? 0.5 : FILM ? 0.70 : p.w < 2000 ? 0.735 : 0.685), dev === 'desk' ? 0.485 : 0.5, 40))
+  g.position.copy(p.kind === 'top' ? at(p.x + p.w / 2, { raw: 0.745, ipad: 0.708, duos: 0.66, duo: 0.70, duoc: 0.71 }[dev] ?? 0.68, 40) : at(p.x + p.w * (BARE ? 0.5 : FILM ? 0.70 : p.w < 2000 ? 0.735 : 0.685), dev === 'desk' ? 0.485 : 0.5, 40))
   scene.add(g)
   let reel = null
   if (film) {
