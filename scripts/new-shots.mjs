@@ -1,5 +1,5 @@
 // The bare screens of what is new (khutbahs, Witr duas, Fath, whose voice, translation, Home) for the connected store
-// pictures: node scripts/new-shots.mjs en|ar phone|fold|tablet|desk. Every screen is the app at work: the recordings play,
+// pictures: node scripts/new-shots.mjs en|ar|ur phone|fold|tablet|desk. Every screen is the app at work: the recordings play,
 // Fath hears a real reciter stop (fath.wav), and the voice is named by the app itself from who.mp3.
 import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
@@ -18,6 +18,8 @@ const args = (wav) => ['--use-angle=swiftshader', '--enable-unsafe-swiftshader',
 const launch = (wav) => chromium.launch({ channel: 'chrome', args: args(wav) }).catch((e) => (console.log('no chrome', String(e).slice(0, 120)), chromium.launch({ args: args(wav) })))
 const main = await launch('voice.wav')
 const stuck = await launch('fath.wav%noloop')
+// Urdu: the meanings in Urdu, the menus in English, as the app has them.
+const SAYS = lang === 'ur' ? { glossLang: 'ur', meaning: 'ur-jalandhry' } : { glossLang: 'en' }
 const key = (k) => `mushaf-preview:${k}`
 const now = Date.now(), DAY = 864e5
 const KEPT = {
@@ -41,7 +43,7 @@ const place = (n) => async (p) => {
   await wait(18000)
 }
 const reader = (view, page) => async (p) => {
-  await p.evaluate(([k, v]) => localStorage.setItem(k, v), [key('v2-reader'), JSON.stringify({ view, v: 2, glossLang: 'en' })])
+  await p.evaluate(([k, v]) => localStorage.setItem(k, v), [key('v2-reader'), JSON.stringify({ view, v: 2, ...SAYS })])
   await p.reload()
   await go(p, `#/2/mushaf/${page}`, 7000)
 }
@@ -135,7 +137,7 @@ async function take([name, [scheme, steps]], again = true) {
   try {
     if (kind === 'phone') await (await ctx.newCDPSession(p)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, topMax: 62, bottom: 34, bottomMax: 34 } })
     await p.goto(URL0)
-    await p.evaluate((all) => all.forEach(([k, v]) => localStorage.setItem(k, v)), [[key('v2-welcome'), '1'], [key('v2-lang'), lang], [key('v2-hifz-beta-seen'), '1'], [key('v2-player-meaning'), '1'], ...(name === 'mistakes' ? [[key('v2-mistakes'), JSON.stringify(KEPT)]] : [])])
+    await p.evaluate((all) => all.forEach(([k, v]) => localStorage.setItem(k, v)), [[key('v2-welcome'), '1'], [key('v2-lang'), lang === 'ur' ? 'en' : lang], [key('v2-reader'), JSON.stringify({ v: 2, ...SAYS })], [key('v2-hifz-beta-seen'), '1'], [key('v2-player-meaning'), '1'], ...(name === 'mistakes' ? [[key('v2-mistakes'), JSON.stringify(KEPT)]] : [])])
     await p.reload()
     await wait(2500)
     await steps(p)

@@ -3,12 +3,13 @@ import * as THREE from 'three'
 import { ALL, forApple } from './words.js'
 import { androidBar, black, dust, flat, island, load, ribbon, room, rounded, titan } from './parts.js'
 const q = new URLSearchParams(location.search)
-const LANG = q.get('lang') ?? 'en', PLAY = q.has('play'), AR = LANG === 'ar'
+const LANG = q.get('lang') ?? 'en', PLAY = q.has('play'), AR = LANG !== 'en', ONLY = LANG === 'ar' // right to left; Arabic alone, without meanings
+document.documentElement.lang = LANG
 document.documentElement.dir = AR ? 'rtl' : 'ltr'
 document.documentElement.classList.toggle('play', PLAY)
 
 // Google Play takes eight, Apple ten.
-const ORDER = AR ? ['mark', 'khutbah', 'dua', 'fath', 'who', 'player', 'madinah', ...(PLAY ? ['day'] : ['page', 'day', 'archive'])] : PLAY ? ['mark', 'khutbah', 'dua', 'fath', 'who', 'translation', 'madinah', 'day'] : ['mark', 'khutbah', 'dua', 'fath', 'who', 'translation', 'madinah', 'page', 'day', 'archive']
+const ORDER = ONLY ? ['mark', 'khutbah', 'dua', 'fath', 'who', 'player', 'madinah', ...(PLAY ? ['day'] : ['page', 'day', 'archive'])] : PLAY ? ['mark', 'khutbah', 'dua', 'fath', 'who', 'translation', 'madinah', 'day'] : ['mark', 'khutbah', 'dua', 'fath', 'who', 'translation', 'madinah', 'page', 'day', 'archive']
 if (PLAY) ORDER.length = 8
 const WORDS = ORDER.map((k) => (PLAY ? ALL[k][LANG] : forApple(ALL[k][LANG])))
 const W = 1320, H = PLAY ? 2347 : 2868, N = ORDER.length, FULL = W * N
@@ -101,7 +102,7 @@ document.getElementById('tx').innerHTML = WORDS.map(([h, p], i) => `<div class="
 
 await document.fonts.load('700 100px Fig'); await document.fonts.load('600 100px Fig'); await document.fonts.load('700 100px Cai', 'مكة')
 // Whose screen stands in each, and the one behind it, between it and the picture before.
-const SCREEN = { mark: 'home', khutbah: AR ? 'khutbah-arabic' : 'khutbah-said', dua: AR ? 'dua-arabic' : 'dua', fath: 'fath', who: 'who', translation: 'translation', player: 'player', madinah: 'madinah', archive: 'archive', page: 'page', recite: 'recite', day: 'day' }
+const SCREEN = { mark: 'home', khutbah: ONLY ? 'khutbah-arabic' : 'khutbah-said', dua: ONLY ? 'dua-arabic' : 'dua', fath: 'fath', who: 'who', translation: 'translation', player: 'player', madinah: 'madinah', archive: 'archive', page: 'page', recite: 'recite', day: 'day' }
 const BEHIND = { dua: 'khutbahs', who: 'duas', translation: 'words', madinah: 'home', page: 'page-dark', recite: 'ruler', day: PLAY ? 'page-dark' : null }
 const LIGHT = ['translation', 'page', 'recite']
 await Promise.all([

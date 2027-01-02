@@ -70,7 +70,7 @@ if __name__ == '__main__':
     for i in range(N):
         c = full.crop((i * W, 0, i * W + W, size[1]))
         assert c.size == size, c.size
-        n = N - 1 - i if lang == 'ar' else i
+        n = N - 1 - i if lang != 'en' else i
         c.save(f'{out}/{n + 1:02d}-{names[n]}.png', optimize=True)
     full.resize((N * 330, round(N * 330 * full.height / full.width)), Image.LANCZOS).save(f'panels/out/{lang}{kind and "-" + kind}-all.jpg', quality=90)
     print('done', out, len(seen), 'glasses')

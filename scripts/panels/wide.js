@@ -3,7 +3,8 @@ import * as THREE from 'three'
 import { ALL, forApple } from './words.js'
 import { androidBar, black, dust, flat, load, ribbon, room, rounded, titan } from './parts.js'
 const q = new URLSearchParams(location.search)
-const LANG = q.get('lang') ?? 'en', SET = q.get('set') ?? 'tablet', AR = LANG === 'ar', FILM = SET === 'film'
+const LANG = q.get('lang') ?? 'en', SET = q.get('set') ?? 'tablet', AR = LANG !== 'en', ONLY = LANG === 'ar', FILM = SET === 'film'
+document.documentElement.lang = LANG
 document.documentElement.dir = AR ? 'rtl' : 'ltr'
 const H = 1440
 
@@ -47,13 +48,13 @@ const SKY = {
 if (!FILM) for (const [k, v] of Object.entries(ALL)) SKY[k] = v.sky
 const LIGHT = ['page', 'recite', 'mistakes', 'translation']
 // Which screen each shows. No English meanings in the Arabic pictures.
-const SCREEN = { spread: 'page', end: 'home', ...(FILM ? {} : { khutbah: AR ? 'khutbah-arabic' : 'khutbah-said', dua: AR ? 'dua-arabic' : 'dua', makkah: 'home', fath: 'fath' }) }
-const know = AR ? 'player' : 'translation'
+const SCREEN = { spread: 'page', end: 'home', ...(FILM ? {} : { khutbah: ONLY ? 'khutbah-arabic' : 'khutbah-said', dua: ONLY ? 'dua-arabic' : 'dua', makkah: 'home', fath: 'fath' }) }
+const know = ONLY ? 'player' : 'translation'
 // The Arabic player on a wide screen has lost its flower (seen 2 January 2027): the archive stands there instead.
-const wideOf = (k) => (AR && k === 'player' ? 'archive' : k)
+const wideOf = (k) => (ONLY && k === 'player' ? 'archive' : k)
 const SETS = {
-  tablet: ['makkah', 'khutbah', 'dua', know, AR ? 'spread' : 'player', 'who', 'recite', 'fath'].map((k) => [wideOf(k), 2560, 'tablet', 1800]),
-  desk: ['makkah', 'khutbah', 'dua', know, AR ? 'spread' : 'player', 'who', 'recite', 'fath'].map((k) => [wideOf(k), 2560, 'desk', 1690]),
+  tablet: ['makkah', 'khutbah', 'dua', know, ONLY ? 'spread' : 'player', 'who', 'recite', 'fath'].map((k) => [wideOf(k), 2560, 'tablet', 1800]),
+  desk: ['makkah', 'khutbah', 'dua', know, ONLY ? 'spread' : 'player', 'who', 'recite', 'fath'].map((k) => [wideOf(k), 2560, 'desk', 1690]),
   // From the app itself (new-iphone.yml).
   ipad: ['makkah', 'khutbah', 'dua', 'fath', 'who', know, 'page', 'archive'].map((k) => [k, 1080, 'ipad', 690]),
   // Open: two pages when held on its side, one when upright. Closed: as a phone, wider.
