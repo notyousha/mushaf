@@ -25,7 +25,7 @@ jobs:
     needs: web
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    strategy: { fail-fast: false, matrix: { part: [jump, sizes, card, voice] } }
+    strategy: { fail-fast: false, matrix: { part: [jump, sizes, card, voice, welcome] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,6 +34,11 @@ jobs:
         with: { name: vj-web }
       - run: tar xf dist.tar && npm i --no-save --no-package-lock --prefix /tmp/pw playwright@1.66.1 && ln -s /tmp/pw/node_modules node_modules && npx playwright install --with-deps chromium
       # Al-Afasy, Aal-Imran 1-9 (page 50), for the microphone.
+      - if: matrix.part == 'welcome'
+        run: |
+          sudo apt-get install -y ffmpeg >/dev/null
+          for a in 1 2 3 4; do curl -sf "https://everyayah.com/data/Husary_128kbps/11200$a.mp3" -o "$a.mp3" && echo "file $a.mp3" >> l.txt; done
+          ffmpeg -loglevel error -f concat -i l.txt -ar 48000 -ac 1 voice.wav
       - if: matrix.part == 'voice'
         run: |
           sudo apt-get install -y ffmpeg >/dev/null
