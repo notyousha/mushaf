@@ -13,8 +13,10 @@ const browser = await chromium.launch()
 const missed = []
 let look = null
 async function hand(from, to) {
-  const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light', reducedMotion: 'reduce', serviceWorkers: 'block' })
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: 4.5, colorScheme: 'light', reducedMotion: 'reduce', serviceWorkers: 'block' })
   const page = await ctx.newPage()
+  // Without the small pictures the row draws the pages themselves.
+  await page.route('**/page-thumbs.bin', (r) => r.abort())
   await page.goto('https://notyousha.github.io/mushaf-preview/#/2')
   await page.evaluate(() => ['v2-welcome', 'v2-hifz-beta-seen'].forEach((k) => localStorage.setItem('mushaf-preview:' + k, '1')))
   await page.goto('https://notyousha.github.io/mushaf-preview/#/2/mushaf/50')
@@ -29,12 +31,12 @@ async function hand(from, to) {
     const all = Array.from({ length: 7 }, (_, i) => n + i).filter((x) => x <= to)
     // Drawn: its words in it, sized, and every letter of its font there.
     const there = await page
-      .waitForFunction((ns) => ns.every((x) => document.querySelectorAll('.rd-row-pages > button')[x - 1]?.querySelector('.qf[data-n]:not(.qf-loading):not(.qf-measure)')) && document.fonts.status === 'loaded', all, { timeout: 20000 })
+      .waitForFunction((ns) => ns.every((x) => [...document.querySelectorAll('.rd-row-pages > button')].find((b) => b.querySelector('b').textContent === String(x))?.querySelector('.qf[data-n]:not(.qf-loading):not(.qf-measure)')) && document.fonts.status === 'loaded', all, { timeout: 20000 })
       .then(() => true, () => false)
     await wait(350)
     console.log(new Date().toISOString().slice(11, 19), all[0], there)
     for (const x of all) {
-      const at = await page.locator('.rd-row-pages > button').nth(x - 1).evaluate((b) => {
+      const at = await page.locator('.rd-row-pages > button').filter({ has: page.locator(`b:text-is("${x}")`) }).evaluate((b) => {
         const leaf = b.querySelector('.rd-leaf')
         const r = leaf.getBoundingClientRect()
         const qf = leaf.querySelector('.qf')

@@ -446,6 +446,13 @@ html:has(.sh-main .rd-page.rd-print) body {
   scroll-snap-align: center;
   cursor: pointer;
 }
+/* The room of the pages that are not built (Picker.tsx). */
+.rd-row-pages > button:first-child {
+  margin-inline-start: calc((var(--slot) + 2px) * var(--before));
+}
+.rd-row-pages > button:last-child {
+  margin-inline-end: calc((var(--slot) + 2px) * var(--after));
+}
 .rd-row-pages b {
   overflow: hidden;
   max-width: calc(var(--slot) - 8px);

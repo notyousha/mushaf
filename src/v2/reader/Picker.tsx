@@ -1,6 +1,7 @@
 import { useDialogFocus } from '../dialogFocus'
 import { warmPage } from '../qf'
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MutableRefObject } from 'react'
+import { flushSync } from 'react-dom'
 import { haptic } from '../../native/shell'
 import { juz, juzOfPage, surahOfPage, surahPage } from '../../mushaf/divisions'
 import { Lens, LensOn } from '../Lens'
@@ -87,6 +88,9 @@ export function Picker({ page, ink, bg, dim, marked, closing, hand, onMark, onLi
   const box = useRef<HTMLDivElement | null>(null)
   useDialogFocus(box)
   const now = stops[Math.min(at, stops.length - 1)]
+  // Only those near the middle are built: all 604 pages at once held the switch to them up. The room of the rest is kept either side.
+  const lo = Math.max(0, (Math.floor(at / 16) - 2) * 16)
+  const shown = stops.slice(lo, lo + 80).map((x, k) => ({ x, i: lo + k }))
   const isMarked = marked.includes(now.page)
   const dots = useMemo(() => marked.map((p) => indexOf(by, p, surahOfPage(p))), [by, marked.join()])
   // The page the row rests on is fetched while it is looked at, so choosing it turns to it at once.
@@ -118,6 +122,7 @@ export function Picker({ page, ink, bg, dim, marked, closing, hand, onMark, onLi
         className="rd-row-pages"
         dir="rtl"
         ref={row}
+        style={{ '--before': lo, '--after': stops.length - lo - shown.length } as CSSProperties}
         onScroll={() => {
           cancelAnimationFrame(frame.current)
           frame.current = requestAnimationFrame(middle)
@@ -125,7 +130,7 @@ export function Picker({ page, ink, bg, dim, marked, closing, hand, onMark, onLi
           resting.current = window.setTimeout(() => setRest(seen.current), 160)
         }}
       >
-        {stops.map((x, i) => (
+        {shown.map(({ x, i }) => (
           <Leap key={`${by}-${i}`} x={x} on={i === at} here={i === here} sharp={i === at && i === rest} drawn={thumbs ? Math.abs(i - at) <= 14 : Math.abs(i - rest) <= 3} thumbs={thumbs} go={go} ink={ink} bg={bg} dim={dim} />
         ))}
       </div>
@@ -141,6 +146,8 @@ export function Picker({ page, ink, bg, dim, marked, closing, hand, onMark, onLi
           // Snapping would pull it back from between two pages.
           if (row.current) row.current.style.scrollSnapType = 'none'
           stand(i)
+          // Built before it may snap again: with nothing there it would snap back to where it was.
+          flushSync(middle)
         }}
         onRest={() => {
           if (row.current) row.current.style.scrollSnapType = ''

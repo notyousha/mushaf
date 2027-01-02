@@ -253,7 +253,95 @@ async function welcome() {
   }
 }
 
-await { jump, sizes, card, voice, welcome }[process.env.PART]()
+/** Pages turned on a slow phone, on a slow network: none may stand part of the way once the finger has gone (owner, 2 January 2027). */
+async function turn() {
+  for (const script of ['indopak16', 'indopak', 'kfgqpc']) {
+    const { page, shot, done } = await open(`turn-${script}`, 393, 852, '/mushaf/291', { 'v2-script': script })
+    const cdp = await page.context().newCDPSession(page)
+    const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: 430 }] })
+    await page.evaluate(() => {
+      window.seen = []
+      const f = (t) => {
+        const el = document.querySelector('.rd-page')
+        const q = el?.querySelector(':scope > .qf:not(.pg-side, .pg-held)')
+        window.seen.push([t, q ? Math.round(parseFloat(getComputedStyle(q).translate) || 0) : null, !!window.down, !!el?.hasAttribute('data-turning'), q?.dataset.n ?? 'none'])
+        requestAnimationFrame(f)
+      }
+      requestAnimationFrame(f)
+      addEventListener('touchstart', () => (window.down = true), true)
+      addEventListener('touchend', () => (window.down = false), true)
+    })
+    for (const [rate, slow, gap] of [[1, 0, 700], [6, 0, 900], [6, 0, 120], [6, 1500, 300]]) {
+      if (slow) await page.route(/quran\.com|qurancdn/, async (r) => (await wait(slow), r.continue().catch(() => {})))
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate })
+      await page.evaluate(() => (window.seen = []))
+      for (const way of [1, 1, 1, -1, 1, 1, -1, -1]) {
+        const x = 196 - way * 80
+        await touch('touchStart', x)
+        for (let k = 1; k <= 8; k++) await touch('touchMove', x + way * k * 20)
+        await touch('touchEnd')
+        await wait(gap)
+      }
+      await wait(1500)
+      await shot(`${rate}-${slow}-${gap}`)
+      const r = await page.evaluate(() => {
+        let [stuck, run, slowest] = [0, 0, 0]
+        for (let i = 1; i < window.seen.length; i++) {
+          const [a, b] = [window.seen[i - 1], window.seen[i]]
+          slowest = Math.max(slowest, b[0] - a[0])
+          run = b[1] && b[1] === a[1] && !b[2] ? run + b[0] - a[0] : 0
+          stuck = Math.max(stuck, run)
+        }
+        const e = window.seen.at(-1)
+        return { stuck: Math.round(stuck), slowest: Math.round(slowest), rests: e[1], turning: e[3], page: e[4] }
+      })
+      say(r.stuck < 900 && !r.rests && !r.turning, script, `slowed ${rate}x, network ${slow} ms, ${gap} ms apart`, JSON.stringify(r))
+    }
+    await done()
+  }
+}
+
+/** Juz, surah, page: the switch answers at once on a phone five times slower, and the row stands where it stood. */
+async function swap() {
+  const { page, shot, done } = await open('swap', 393, 852, '/mushaf/291')
+  await page.locator('.rd-where').click()
+  await wait(2500)
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 5 })
+  for (const [n, what] of [[2, 'page'], [1, 'surah'], [0, 'juz'], [2, 'page'], [1, 'surah']]) {
+    const ms = await page.evaluate((n) => new Promise((done) => {
+      const t = performance.now()
+      document.querySelectorAll('.rd-by [role=tab]')[n].click()
+      requestAnimationFrame(() => setTimeout(() => done(Math.round(performance.now() - t)), 0))
+    }), n)
+    await wait(1500)
+    const r = await page.evaluate(() => {
+      const [row, on] = ['.rd-row-pages', '.rd-row-pages .on'].map((q) => document.querySelector(q).getBoundingClientRect())
+      return { built: document.querySelectorAll('.rd-row-pages > button').length, off: Math.round(on.left + on.width / 2 - row.left - row.width / 2) }
+    })
+    say(ms < 250 && Math.abs(r.off) <= 2, 'to', what, ms, 'ms', JSON.stringify(r))
+    await shot(what)
+  }
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+  // The whole book in the ruler: wherever it is touched, the row stands there and stays.
+  await page.locator('.rd-by [role=tab]').nth(2).click()
+  await wait(1200)
+  const [, y, b] = await middle(page, '.rd-ruler')
+  for (const f of [0.1, 0.9, 0.45]) {
+    await page.mouse.click(b.x + b.width * f, y)
+    await wait(900)
+    const r = await page.evaluate(() => {
+      const [row, on] = ['.rd-row-pages', '.rd-row-pages .on'].map((q) => document.querySelector(q).getBoundingClientRect())
+      return [Number(document.querySelector('.rd-ruler').getAttribute('aria-valuenow')), Number(document.querySelector('.rd-row-pages .on b').textContent), Math.round(on.left + on.width / 2 - row.left - row.width / 2)]
+    })
+    const want = Math.round((1 - (b.width * f - 24) / (b.width - 48)) * 604)
+    say(Math.abs(r[1] - want) <= 3 && Math.abs(r[2]) <= 2, 'the ruler touched at', f, 'wanted', want, JSON.stringify(r))
+  }
+  await shot('ruler')
+  await done()
+}
+
+await { jump, sizes, card, voice, welcome, turn, swap }[process.env.PART]()
 await browser.close()
 server.close()
 console.log(bad ? `${bad} FAILED` : 'ALL OK')
