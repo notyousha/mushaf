@@ -6,7 +6,7 @@ import { Glass } from './glass'
 import { usePlayTime } from './playTime'
 import { askedFor, moved, shuffled, upNext } from './playOrder'
 import { Sheet } from './Sheet'
-import { useLang } from '../words'
+import { useLang } from './words'
 import { PauseIcon, plainAr, placeOf, PlayIcon, yearOf, type Player } from './screens/common'
 
 /** The height of a row, in the styles too. */
