@@ -63,7 +63,7 @@ const path = new THREE.CatmullRomCurve3([
   [2.06, 0.58, -520], [2.24, 0.82, -480], [2.62, 0.90, -560], [2.97, 0.78, -200], [3.08, 0.58, -480], [3.25, 0.44, -600], [3.52, 0.385, -660], [3.79, 0.44, -600], [3.93, 0.56, -420], [4.02, 0.72, -60],
   [4.14, 0.91, -260], [4.55, 0.80, -660], [4.86, 0.55, -720], [5.10, 0.42, -760], [5.42, 0.378, -760],
   // A long, easy wave from here on.
-  ...Array.from({ length: Math.ceil((N - 5.4) / 0.3) }, (_, i) => [5.75 + i * 0.3, 0.425 + 0.047 * Math.sin((i * Math.PI) / 2), -760]),
+  ...Array.from({ length: Math.ceil((N - 5.4) / 0.3) + 2 }, (_, i) => [5.75 + i * 0.3, 0.425 + 0.047 * Math.sin((i * Math.PI) / 2), -760]),
 ].map(([u, v, z]) => at(u, v, z)), false, 'centripetal')
 scene.add(ribbon(path), dust(path, R.getPixelRatio(), 5200, (x, y) => y > H * 0.68))
 

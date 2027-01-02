@@ -17,7 +17,7 @@
     v.playbackRate = 0
     setInterval(() => { if (Math.abs(v.currentTime - at) > 0.3) v.currentTime = at }, 400)
     const near = () => { const box = $('.kh-text'), e = $('.kh-words .at'); if (!box || !e) return; const r = e.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top + 30 || r.bottom > b.top + b.height * 0.6) box.scrollTop += r.top - b.top - b.height * 0.24 }
-    near(); addEventListener('resize', () => setTimeout(near, 900))
+    near(); setInterval(near, 500)
     await wait(1200)
   }
   const SCREENS = {
