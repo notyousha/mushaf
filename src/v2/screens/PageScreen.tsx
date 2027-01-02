@@ -1185,6 +1185,7 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
         onSlide={(dx, phase) => {
           hand.current.dx = dx
           hand.current.live = phase !== 'up'
+          hand.current.late = phase === 'up' && !hand.current.tell
           if (phase === 'down') {
             closePanel()
             setPicker('open')

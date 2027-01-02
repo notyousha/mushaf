@@ -79,8 +79,6 @@ body:has(.v2.shell) {
   font: 600 24px/1.2 var(--font-ui);
   letter-spacing: -0.01em;
 }
-/* The real places behind the glass: the Kaaba centred in Makkah, the Prophet's Mosque at night in Madinah.
-
 /* Mini player, above the dock */
 .sh-mini {
   position: fixed;
@@ -396,15 +394,28 @@ html .v2 .sh-sheet.g::before {
   backdrop-filter: none !important;
 }
 /* All but the list of surahs: the owner wants it in glass (25 December). Frosted until no word of the page can be read
-   through it {
+   through it, and its small print a step stronger than on a solid panel. Reduce Transparency (.g-C) keeps it solid. The
+   settings of a recitation too (1 January 2027). */
+html .v2 .sh-sheet.g:has(.gt, .un-head, .pb-row):not(.g-C) {
   --g-tint: linear-gradient(rgba(50, 50, 54, 0.7), rgba(40, 39, 44, 0.76));
   --ink-sub: #cfc8bd;
 }
-html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.gt, .un-head):not(.g-C) {
+html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.gt, .un-head, .pb-row):not(.g-C) {
   --g-tint: linear-gradient(rgba(255, 253, 248, 0.68), rgba(251, 245, 234, 0.76));
   --ink-sub: #4a4136;
 }
-.sh-sheet:has(.gt, .un-head) .g-pane > i {
+/* What plays next lies over the player's large dark words: denser in light, where they showed through an unblurred pane. */
+html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.un-head):not(.g-C) {
+  --g-tint: linear-gradient(rgba(255, 253, 248, 0.93), rgba(251, 245, 234, 0.95));
+}
+/* Settings are short words over a page full of them: denser, so none shows through where the blur is weak. */
+html .v2 .sh-sheet.sh-sheet.g:has(.pb-row):not(.g-C) {
+  --g-tint: linear-gradient(rgba(50, 50, 54, 0.88), rgba(40, 39, 44, 0.92));
+}
+html[data-v2-theme='light'] .v2 .sh-sheet.sh-sheet.g:has(.pb-row):not(.g-C) {
+  --g-tint: linear-gradient(rgba(255, 253, 248, 0.97), rgba(251, 245, 234, 0.98));
+}
+.sh-sheet:has(.gt, .un-head, .pb-row) .g-pane > i {
   -webkit-backdrop-filter: blur(36px) saturate(180%) !important;
   backdrop-filter: blur(36px) saturate(180%) !important;
 }

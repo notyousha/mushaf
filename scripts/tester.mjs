@@ -84,7 +84,7 @@ const PARTS = {
         const r = await page.evaluate(
           (i) =>
             new Promise((done) => {
-              const seg = document.querySelector('.rc-seg')
+              const seg = document.querySelector('.rc-top .rc-seg')
               const at = performance.now()
               let [last, worst, landed] = [at, 0, 0]
               seg.querySelectorAll('button')[i].click()
@@ -105,7 +105,7 @@ const PARTS = {
         await shot(`card-${name}`)
         // Half way, held still: the clear glass it is while it moves.
         await page.evaluate((i) => {
-          const seg = document.querySelector('.rc-seg')
+          const seg = document.querySelector('.rc-top .rc-seg')
           seg.querySelectorAll('button')[(i + 1) % 3].click()
           return new Promise((done) => requestAnimationFrame(() => {
             for (const a of seg.querySelector('.thumb').getAnimations({ subtree: true })) a.pause(), (a.currentTime = 130)
@@ -113,7 +113,7 @@ const PARTS = {
           }))
         }, i)
         await shot(`glide-${name}`)
-        await page.evaluate(() => document.querySelector('.thumb').getAnimations({ subtree: true }).forEach((a) => a.finish()))
+        await page.evaluate(() => document.querySelector('.rc-top .rc-seg .thumb').getAnimations({ subtree: true }).forEach((a) => a.finish()))
         await page.waitForTimeout(900)
       }
       await close()

@@ -12,6 +12,7 @@ export const ALL = {
   player: { sky: ['#1d5f6b', '#04141a'], en: ['Hear it,|[word] by word', '44 reciters and 73 recordings, to stream or to keep'], ar: ['استمع|[كلمةً] كلمة', '٤٤ قارئًا و٧٣ تسجيلًا، للاستماع أو الحفظ'] },
   makkah: { sky: ['#a07a32', '#0f0a03'], en: ['[Makkah,]|prayer by prayer', 'And Madinah. Hear the prayers after they are posted, or watch live'], ar: ['[مكة]|صلاةً بصلاة', 'والمدينة أيضًا. استمع إلى الصلوات بعد نشرها أو شاهد البث المباشر'] },
   madinah: { sky: ['#a07a32', '#0f0a03'], en: ['[Madinah,]|prayer by prayer', 'And Makkah. Hear the prayers after they are posted, or watch live'], ar: ['[المدينة]|صلاةً بصلاة', 'ومكة أيضًا. استمع إلى الصلوات بعد نشرها أو شاهد البث المباشر'] },
+  day: { sky: ['#7d3f6a', '#170a16'], en: ['The surah|of [today]', 'Al-Kahf on Friday, Al-Mulk at night. Each flower has a petal for every ayah'], ar: ['سورة|[اليوم]', 'الكهف يوم الجمعة، والملك ليلًا. وفي كل زهرة بتلة لكل آية'] },
   archive: { sky: ['#2c57b4', '#060f2a'], en: ['Taraweeh,|year by [year]', 'Makkah since 1414 AH and Madinah since 1416'], ar: ['التراويح|[عامًا] بعد عام', 'مكة منذ ١٤١٤هـ والمدينة منذ ١٤١٦هـ'] },
   page: { sky: ['#6b4c1a', '#060402'], en: ['Every [page,]|as printed', 'All 604 pages of the King Fahd mushaf, online and offline'], ar: ['كل [صفحة]|كما طُبعت', 'صفحات مصحف الملك فهد كلها، بالإنترنت وبدونه'] },
   recite: { sky: ['#6b4c1a', '#060402'], en: ['It [follows]|your voice', 'Recite aloud and the page keeps your place. Beta'], ar: ['[يتبع]|صوتك', 'اتلُ بصوتك فتحفظ الصفحة موضعك. تجريبي'] },

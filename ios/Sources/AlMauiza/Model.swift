@@ -47,6 +47,23 @@ struct Note: Identifiable {
     var button: String
 }
 
+/// Settings the web app asks to have shown in Apple's own sheet; what is pressed goes back to it, and it sends them anew.
+struct Choices: Decodable, Identifiable {
+    struct Option: Decodable { var text: String; var label: String; var on: Bool }
+    struct Row: Decodable {
+        var kind: String
+        var title: String
+        var name: String
+        var sub: String?
+        var across: Int
+        var options: [Option]
+    }
+    var title: String
+    var done: String
+    var rows: [Row]
+    var id: String { title }
+}
+
 extension Color {
     /// The app's gold accent, from its design tokens.
     static let mauizaGold = Color(uiColor: .mauizaGold)

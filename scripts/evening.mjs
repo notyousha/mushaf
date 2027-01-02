@@ -53,11 +53,16 @@ const run = async (n, f) => {
 await page.goto(`http://localhost:4173${BASE}#/2`)
 await wait(4000)
 await run('home', async () => {
-  for (const [n, s] of [['daily', '.nh-daily'], ['khutbahs', '.nh-sermons'], ['heard', '.nh-heard'], ['end', '.nh-practice']]) {
+  for (const [n, s] of [['day', '.nh-day'], ['nights', '.nh-night'], ['daily', '.nh-daily'], ['khutbahs', '.nh-sermons'], ['heard', '.nh-heard'], ['end', '.nh-practice']]) {
     await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'start' }), s)
     await wait(n === 'khutbahs' ? 4000 : 1800)
     await shot(`home-${n}`)
   }
+  const off = await page.evaluate(() => {
+    const [a, b] = ['.nh-core > span', '.nh-big'].map((q) => document.querySelector(q)?.getBoundingClientRect())
+    return a ? [a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2, a.width].map(Math.round) : null
+  })
+  say(!off || (Math.abs(off[0]) < 4 && Math.abs(off[1]) < 6 && off[2] < 82), `the Arabic name is in the heart of the flower: ${off}`)
   say((await page.locator('.nh-sermon b').count()) === 2, 'the newest khutbah of each mosque is on Home')
   await wide('home')
 })
@@ -92,9 +97,10 @@ await run('player', async () => {
   await wait(300)
   say((await names()).join() === was.join(), 'and back in order', (await names()).join())
   await page.locator('.un-find input').fill('mary')
-  await wait(500)
+  await wait(2000) // the rows fade in
   await shot('next-search')
-  say((await page.locator('.un-row').count()) >= 1, 'the list is searched')
+  const row = page.locator('.un-row').first()
+  say((await row.count()) === 1 && (await row.evaluate((e) => +getComputedStyle(e).opacity)) === 1, 'the list is searched, and the row found can be seen')
 })
 await run('khutbahs', async () => {
   await go('#/2/khutbah', 4500)

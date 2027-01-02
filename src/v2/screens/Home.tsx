@@ -21,12 +21,13 @@ import { loadTranslation } from '../../mushaf/translations'
 import { meaningOf } from '../offline'
 import { inkOn, paperNow, useReader } from '../readerPrefs'
 import { prayerName } from '../salah'
-import { SlideBox, type Slide } from '../SlideBox'
+import { type Slide } from '../SlideBox'
 import { calm, clamp } from '../spring'
 import { useTheme } from '../theme'
 import { t, useLang } from '../words'
 import { usePhotos } from './Find'
 import { useCity, usePlayRec } from './Haramain'
+import { Day, Nights } from './Day'
 import { KeptSurahs, RamadanNights } from './HomePanels'
 import { LAST_PRACTICE_KEY } from './PageScreen'
 import { LAST_AYAH_KEY, LAST_READ_KEY, PLACED } from '../stopped'
@@ -651,36 +652,13 @@ export function Home({
   const hidden = useHiddenPanels()
   // Who may read the last ayah out: the reciter last heard, then those timed word by word.
   const readers = useMemo(() => [resume?.reciterId, 'budair', 'qdc-husary', 'qdc-minshawi', 'qdc-afasy', 'qdc-sudais'].flatMap((id) => (id && byId.get(id)) || []), [byId, resume?.reciterId])
-  const [by, setBy] = useState<'surah' | 'juz'>('surah')
-  const items = useMemo(() => (by === 'surah' ? surahs() : juz()), [by])
-  const friday = new Date().getDay() === 5
   return (
     <div className="nh">
       <Above player={player} open={open} />
       <Continue player={player} readers={readers} />
-      <div className="nh-words" role="group" aria-label={t('Choose by')}>
-        <button aria-pressed={by === 'surah'} onClick={() => setBy('surah')}>
-          {t('Surah')}
-        </button>
-        <button aria-pressed={by === 'juz'} onClick={() => setBy('juz')}>
-          {t('Juz')}
-        </button>
-      </div>
-      {by === 'surah' ? (
-        <SlideBox key="surah" items={items} start={friday ? 1 : 0} tape={SlideBox.TAPE} label={t('Surah')} />
-      ) : (
-        <SlideBox key="juz" items={items} start={juzOfPage(clamp(Number(localStorage.getItem(LAST_READ_KEY)) || 1, 1, 604)) - 1} tape={SlideBox.TAPE} label={t('Juz')} />
-      )}
+      <Day reciter={readers[0]?.id ?? 'budair'} />
       <Marks />
-      {!hidden.has('taraweeh') && (
-        <div className="nh-places">
-          {CITIES.map((c) => (
-            <a key={c} className="sq" data-city={c} href={`#/2/library/${CITY_PLACE[c]}`} aria-label={t(`Taraweeh from ${CITY_NAME[c]}`)}>
-              <b>{CITY_NAME[c]}</b>
-            </a>
-          ))}
-        </div>
-      )}
+      {!hidden.has('taraweeh') && <Nights cities={CITIES} />}
       <RamadanNights city="mk" place="makkah" />
       {!hidden.has('latest') && <Daily open={open} player={player} />}
       <Sermons />

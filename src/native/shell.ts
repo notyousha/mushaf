@@ -43,6 +43,8 @@ type Bridge = {
   lens?: boolean
   /** The shell can show a note in Apple's own sheet. */
   sheets?: boolean
+  /** The shell can show settings in Apple's own sheet, each choice in glass; the page puts a function here to hear what is pressed (src/v2/Choices.tsx). */
+  choices?: ((row: number, i: number) => void) | boolean
   /** The shell can listen through Apple's online service; the page puts its own function here to be answered (src/v2/onlineEar.ts). */
   ear?: ((kind: string, value: unknown) => void) | boolean
   /** The shell can lay a picture of the screen over it while the theme changes beneath; it calls the function put here once it is up. */
@@ -111,6 +113,23 @@ export function nativeSheet(note: { title: string; lines: string[]; button: stri
   if (!bridge()?.sheets) return false
   send('sheet', note)
   return true
+}
+
+/** One group of a settings sheet. */
+export type ChoiceRow = { kind: 'row' | 'list' | 'switch'; title: string; name: string; sub?: string; across: number; options: { text: string; label: string; on: boolean }[] }
+
+/** Settings in Apple's own sheet; `native-choices` is told when it is put away. */
+export const nativeChoices = {
+  there: () => !!bridge()?.choices,
+  show: (sheet: { title: string; done: string; rows: ChoiceRow[] } | null) => send('choices', sheet),
+  /** Hears the presses, until the function it gives back is called. */
+  answer(press: (row: number, i: number) => void) {
+    const b = bridge()
+    if (b) b.choices = press
+    return () => {
+      if (b) b.choices = true
+    }
+  },
 }
 
 /** Whether the tab bar has drawn itself in: a scroll down, under a recitation. */

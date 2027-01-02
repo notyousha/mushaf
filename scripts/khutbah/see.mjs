@@ -90,6 +90,9 @@ async function list() {
   say((await wide(page)) <= 0, 'nothing runs off the side')
   await page.context().close()
 }
+/** The controls melt away while he speaks: one tap brings them back. */
+const wake = async (page) => (await page.evaluate(() => document.querySelector('.kh-play:is(.going, .gone)')?.click()), await wait(350))
+
 async function hear(name, id, from, size, more, taps) {
   const page = await open(name, `khutbah/${id}`, size, more)
   await page.waitForSelector('.kh-p button b')
@@ -101,6 +104,7 @@ async function hear(name, id, from, size, more, taps) {
   say(blank <= 1 + words / 200, `${name}: every word is there with its meaning (${blank} without)`)
   let n = 1
   for (const tap of [null, ...taps]) {
+    await wake(page)
     if (tap) (await page.click(tap), await wait(300))
     if (tap === '.kh-aa') {
       await wait(600)
@@ -158,7 +162,16 @@ async function silent() {
   await wait(3500)
   const playing = () => page.evaluate(() => { const v = document.querySelector('.kh video'); return { at: v.currentTime, on: !v.paused, src: v.currentSrc.split('/').pop() } })
   const ar = await playing()
-  await page.click('.kh-tongues button[data-tongue=ur]')
+  await page.waitForSelector('.kh-play.gone', { timeout: 9000 })
+  const room = await page.evaluate(() => { const b = document.querySelector('.kh-text').getBoundingClientRect(); return b.height / innerHeight })
+  await shot(page, 'alone')
+  say(room > 0.45, `alone, his words have the screen: ${Math.round(room * 100)}%`)
+  await wake(page)
+  say(await page.locator('.kh-foot').isVisible(), 'a tap brings the controls back')
+  await page.click('.kh-aa')
+  await page.click('.pb-row button[data-tongue=ur]')
+  await wait(400)
+  if (await page.locator('.sh-sheet-close').count()) await page.click('.sh-sheet-close')
   await wait(7000)
   const ur1 = await playing()
   say(ar.on && !/-ur/.test(ar.src) && ur1.on && /-ur\.mp3$/.test(ur1.src), `Arabic, then the Urdu interpreter: ${JSON.stringify([ar, ur1])}`)

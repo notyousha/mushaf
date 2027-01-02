@@ -11,12 +11,27 @@ The owner: show the new UI and features on every device, upload to Google Play, 
 
 ## 1 Jan 2027, night: the recording pill's light, and a ruler to change place (branch `voice-and-jump`; rollback point 9285cab7)
 
+## 1 Jan 2027, late: Home "The day", the settings sheet in Apple's glass, a khutbah that shows its translation (branch `evening`; rollback point 1876ea66)
+
+- **Home:** the Surah/Juz bar and the two place cards gave way to the surah of the day (Friday Al-Kahf, evenings Al-Mulk, otherwise Ya-Seen) as a large flower with its Arabic name in its heart, four small ones, and the Taraweeh of both mosques with their years (`screens/Day.tsx`). The owner chose it ("Number 2 is amazing"). Juz stays in the index and the page picker.
+- **Settings sheets on the iPhone:** `Choices.tsx` hands the rows to the shell, which draws them in Apple's sheet with glass buttons (`ChoiceSheet`, RootView.swift); the page keeps the real controls and does the presses. Elsewhere the web sheet, frosted.
+- **Khutbah:** the controls melt away four seconds after the last touch while it plays; the first tap only brings them back.
+- **Mended:** a comment left open by the clean-up of bbfece25 had switched off the frosted surah list on the live site; `tests/css-comments.test.ts` watches for it.
+- **Imams' pictures:** the large portraits are stored with the app (`*-big.webp` in the precache), not held in memory. Opening one offline has not been looked at.
+- **Ten more qunut duas** in English and Urdu: 226 of 237.
+- Merged with `voice-and-jump` up to 379408dc: the slide along the bar is measured from where the finger came down (film of run 53249888349 watched: 247 to 434), and the welcome keeps Continue after a word of Al-Ikhlas.
+
+## 1 Jan 2027, night: the recording pill's light, and a ruler to change place (branch `voice-and-jump`; on the web since 1 January 2027, `master` 1876ea66; rollback point 9285cab7)
+
 The owner: redesign both "as far as it can go", a sample first, then "make the both features and add to Al Mauiza", and yes to the live site and a TestFlight build once the checks pass.
 
 - **The pill** (`src/v2/voiceLight.ts`, `ios/.../PillGlass.swift`): clear glass, gold with the voice, white with breath and letters (`src/recite/brightness.ts`, and the same sum in `Ear.swift`). The key stays at the left and becomes a square. Where WebGL is missing the app's earlier glass stands.
 - **The picker** (`src/v2/reader/Ruler.tsx`, `Picker.tsx`): a ruler of the whole Quran that opens up under a resting finger, larger pages, the middle one sharp, the place kept between juz, surah and page. The title pressed, slid and let go opens the page at once. "Back to page" for 8 seconds after a jump.
 - **The search** (`src/mushaf/places.ts`) takes a name however it is spelt, 18:10, juz 5, page 312 and Arabic.
 - **Check:** `voice-jump.yml` drives it in Chromium (every size, real recitation) and with a finger in Apple's simulator. It found that the iPhone's bar had no slide, its button being made before the page has a number.
+- **Smaller again, in five colours:** the pill is 140 by 48, and its colour is chosen under More settings, Colours.
+- **The reading card:** each tab has only its own settings and its own sizes, glass or glow is chosen there, and nothing scrolls (owner). On short phones the tiles and rows are smaller and the ink's preview is left out. The translations' long list still scrolls.
+- **A slide that ends before the ruler is there** (a slow phone; seen on the simulator's film) was lost and left the picker open. The ruler now takes it up when it comes. This fix came after 1876ea66.
 - **Not checked:** a real iPhone or Android phone in the hand.
 
 

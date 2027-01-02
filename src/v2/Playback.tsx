@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { setTurn, useTurn, type Again } from './again'
-import { Sheet } from './Sheet'
+import { Choices } from './Choices'
 import { Switch } from './Switch'
 import type { Player, Sleep } from './screens/common'
 
@@ -34,7 +34,7 @@ export function Playback({ player, ayahs, ayah, again, setAgain, meaning, setMea
     if (ranged) go(a, b)
   }
   return (
-    <Sheet label="Playback" onClose={onClose}>
+    <Choices label="Playback" onClose={onClose}>
       <h2 className="h-h2">Speed</h2>
       <div className="pb-row even" style={{ '--n': RATES.length } as CSSProperties} role="group" aria-label="Speed">
         {RATES.map((r) => (
@@ -116,6 +116,6 @@ export function Playback({ player, ayahs, ayah, again, setAgain, meaning, setMea
           <Switch aria-labelledby="pb-meaning" on={meaning} set={setMeaning} />
         </div>
       )}
-    </Sheet>
+    </Choices>
   )
 }

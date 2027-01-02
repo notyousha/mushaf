@@ -64,6 +64,8 @@ const SHOTS = {
   home: ['dark', place(0)],
   'home-light': ['light', place(0)],
   madinah: ['dark', place(1)],
+  // What is read today, each surah its own flower (Home, 1 January 2027).
+  day: ['dark', async (p) => { await place(0)(p); await p.evaluate(() => { const h = document.querySelector('.nh-day h2'); for (let e = h.parentElement; e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) || e === document.scrollingElement) { e.scrollTop += h.getBoundingClientRect().top - innerHeight * 0.085; break } }); await wait(5000) }],
   khutbah: ['dark', speech('23166', 107, 'words')],
   'khutbah-said': ['dark', speech('23166', 107, 'sentences')],
   'khutbah-arabic': ['dark', speech('23166', 107, 'arabic')],

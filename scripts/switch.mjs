@@ -21,7 +21,7 @@ for (const [which, base] of [['live', 'https://notyousha.github.io/mushaf-previe
   await wait(2500)
   // As the iPhone's own bar presses it: no touch the page knows of.
   await page.evaluate(() => document.querySelector('button[aria-label="Reading settings"]').click())
-  await page.waitForSelector('.rc-seg')
+  await page.waitForSelector('.rc-top .rc-seg')
   await wait(1800)
   const ring = await page.evaluate(() => getComputedStyle(document.querySelector('.rd-card2')).outlineStyle)
   await page.screenshot({ path: `shots/switch-${which}.png` })
@@ -32,7 +32,7 @@ for (const [which, base] of [['live', 'https://notyousha.github.io/mushaf-previe
     if (which === 'live') continue
     await cdp.send('Profiler.enable')
     await cdp.send('Profiler.start')
-    await page.evaluate(() => [...document.querySelectorAll('.rc-seg button')][1].click())
+    await page.evaluate(() => [...document.querySelectorAll('.rc-top .rc-seg button')][1].click())
     await wait(330)
     const { profile } = await cdp.send('Profiler.stop')
     const own = new Map()
@@ -56,7 +56,7 @@ for (const [which, base] of [['live', 'https://notyousha.github.io/mushaf-previe
     const r = await page.evaluate(
       (name) =>
         new Promise((done) => {
-          const seg = document.querySelector('.rc-seg')
+          const seg = document.querySelector('.rc-top .rc-seg')
           const top = seg.getBoundingClientRect().top
           const gaps = []
           let moved = 0
@@ -79,7 +79,7 @@ for (const [which, base] of [['live', 'https://notyousha.github.io/mushaf-previe
     worst = Math.max(worst, r.gap)
     moved = Math.max(moved, r.moved)
     await wait(2500)
-    const at = await page.evaluate(() => document.querySelector('.rc-seg .on')?.textContent.trim())
+    const at = await page.evaluate(() => document.querySelector('.rc-top .rc-seg .on')?.textContent.trim())
     const drawn = await page.evaluate(() => (document.querySelector('.tv, .vs') ? 'scroll' : document.querySelector('.qf-w') ? 'print' : 'none'))
     if (at !== tab || (tab === 'Reading') !== (drawn === 'print')) console.log('WRONG', which, tab, 'shows', at, drawn, which === 'this' ? (bad++, '') : '')
   }
