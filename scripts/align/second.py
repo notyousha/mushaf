@@ -4,6 +4,7 @@ also trained on telephone and noisy recitation, and that writes sounds (short vo
 
     python scripts/align/second.py emit <shard>/<of> <id>:<surah>,... [byAyah]     writes second/<id>-<surah>.npz
     python scripts/align/second.py times <folder of those> <folder>               writes <folder>/timings-<id>.json
+    python scripts/align/second.py mix <out> <timings> <their clips> <other timings> <their clips> ...     the better of two, clip by clip
     python scripts/align/second.py take <folder of timings> <folder of clips.py's outputs> ...     into data/, what passed
 
 `emit` keeps what the model made of every 40 ms, so that every way of aligning can be tried afterwards without hearing the
@@ -263,6 +264,45 @@ def times(heard, folder):
         json.dump(t, open(f'{folder}/timings-{rid}.json', 'w', encoding='utf8'), ensure_ascii=False)
 
 
+def mix(out, timed, heard, were, *heard_were):
+    """Of the surahs that failed by the times in `timed` (clips.py's answers: `heard`): where a clip was wrong by those and
+    every clip over the same words right by the times in `were` (answers: `heard_were`), the times of `were`. To be heard
+    twice before it is believed, as it was put together by what the listener said: by clips.py, and by its `other` cut."""
+    import glob
+
+    from clips import passes, right
+
+    def answers(folders):
+        got = {}
+        for f in (f for x in folders for f in glob.glob(f'{x}/**/*.json', recursive=True)):
+            d = json.load(open(f, encoding='utf8'))
+            if 'clips' in d:
+                got[d['id'], d['surah']] = d['clips']
+        return got
+
+    first, other, T = answers([heard]), answers(heard_were), {}
+    for (rid, s), clips in sorted(first.items()):
+        if passes(clips) or (rid, s) not in other:
+            continue
+        new, old = (json.load(open(f'{x}/timings-{rid}.json', encoding='utf8')) for x in (timed, were))
+        rows, flat = new['surahs'][str(s)], [t for _, ats in old['surahs'][str(s)] for t in ats]
+        t, n = [x for _, ats in rows for x in ats], 0
+        for i, j, *_ in (c for c in clips if not right(c)):
+            over = [c for c in other[rid, s] if c[0] < j and c[1] > i]
+            # Only where the two join without a word going back in time.
+            if over and all(map(right, over)) and flat[i] >= (t[i - 1] if i else 0) and flat[j - 1] <= (t[j] if j < len(t) else flat[j - 1]):
+                t[i:j], n = flat[i:j], n + 1
+        if n:
+            at = iter(t)
+            T.setdefault(rid, {**new, 'surahs': {}, 'byAyah': []})
+            T[rid]['surahs'][str(s)] = [[a, [next(at) for _ in ats]] for a, ats in rows]
+            T[rid]['byAyah'].append(s)
+            print(f'MIX {rid} {s}: {n} of {sum(not right(c) for c in clips)} wrong clips have the other times', flush=True)
+    os.makedirs(out, exist_ok=True)
+    for rid, t in T.items():
+        json.dump(t, open(f'{out}/timings-{rid}.json', 'w', encoding='utf8'), ensure_ascii=False)
+
+
 def take(timed, *judged):
     """Into data/: the new times of the surahs still in `byAyah` that the listener let pass by them, and nothing else."""
     import glob
@@ -294,4 +334,4 @@ def take(timed, *judged):
 
 
 if __name__ == '__main__':
-    {'emit': emit, 'times': times, 'take': take}[sys.argv[1]](*sys.argv[2:])
+    {'emit': emit, 'times': times, 'mix': mix, 'take': take}[sys.argv[1]](*sys.argv[2:])

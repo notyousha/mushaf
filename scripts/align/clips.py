@@ -2,7 +2,7 @@
 Are the words said where the timings say they are? A second listener, which is not the aligner, hears each surah in clips.
 
     python scripts/align/clips.py <id> <shard>/<of> [surahs] [late seconds]     writes clips/<id>-<surah>.json
-    python scripts/align/clips.py all <shard>/<of> <surahs, as id:surah, or byAyah> <late> <folder of timings>     the same of many recordings, by other times than those in data
+    python scripts/align/clips.py all <shard>/<of> <surahs, as id:surah, or byAyah> <late> <folder of timings> [other]     the same of many recordings, by other times than those in data
     python -I scripts/align/clips.py accept <folder of the outputs>             takes what passed out of `byAyah`
 
 Every surah is cut at its own word times into clips of about five seconds, end to end, and each clip is written down by
@@ -43,13 +43,15 @@ def cut(times, least=3):
     return out
 
 
-def clips_of(times):
-    """A surah cut as above. One too short for four clips is cut a second time, half a clip further on, so that it can be
-    judged by the same mark as the rest."""
+def clips_of(times, other=False):
+    """A surah cut as above. One too short for four clips is cut a second time, half a clip further on. `other`: cut there
+    alone, for a hearing that shares no clip with the first."""
     first = cut(times)
+    m = max(1, first[0][1] // 2)
+    if other:
+        return [[i + m, j + m] for i, j in cut(times[m:])]
     if len(first) >= 4:
         return first
-    m = max(1, first[0][1] // 2)
     return first + [x for x in ([i + m, j + m] for i, j in cut(times[m:])) if x not in first]
 
 
@@ -78,8 +80,11 @@ def right(c):
 def passes(clips):
     """Three clips in four right, and never four wrong in a row. Measured on 1 Jan 2027: of Fares Abbad's and As-Sudais's
     surahs, known to fit, 88% and 86% of clips were right and 25 of 28 surahs pass; with every time half a second late
-    26 to 40%, and not one of 50 surahs."""
+    26 to 40%, and not one of 50 surahs. A surah so short that it was cut twice has to be right in every clip: by three in
+    four, 37 of 48 known ones pass but 4 of them half a second late do too; by all, 29 and none."""
     bad = ''.join('.' if right(c) else 'x' for c in clips)
+    if any(0 < b[0] < a[1] for a, b in zip(clips, clips[1:])):
+        return len(bad) >= 4 and 'x' not in bad
     return len(bad) >= 4 and bad.count('.') >= len(bad) * 0.75 and 'xxxx' not in bad
 
 
@@ -154,7 +159,7 @@ def main():
             os.unlink(f.name)
             os.unlink(f.name + '.wav')
             at = [a for a, _ in flat]
-            spans = clips_of(at)
+            spans = clips_of(at, 'other' in sys.argv[6:])
             ends = [at[j] if j < len(at) else min(at[j - 1] + 6000, len(x) / 16) for _, j in spans]
             pick = [x[int((at[i] + late * 1000) * 16):int((min(e, at[j - 1] + 8000) + late * 1000) * 16)].numpy() for (i, j), e in zip(spans, ends)]
             pick = [p if len(p) > 1600 else None for p in pick]
