@@ -18,6 +18,18 @@ jobs:
       matrix:
         part: [light, dark, ar]
         half: [0, 1]
+        phone: ['']
+        include: # the same screens on the smallest phones, the commonest small ones and the largest
+          - { phone: 320x568, part: light, half: 0 }
+          - { phone: 320x568, part: light, half: 1 }
+          - { phone: 320x568, part: ar, half: 0 }
+          - { phone: 320x568, part: ar, half: 1 }
+          - { phone: 360x640, part: dark, half: 0 }
+          - { phone: 360x640, part: dark, half: 1 }
+          - { phone: 375x667, part: light, half: 0 }
+          - { phone: 375x667, part: light, half: 1 }
+          - { phone: 440x956, part: light, half: 0 }
+          - { phone: 440x956, part: light, half: 1 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +41,7 @@ jobs:
           VITE_STORAGE_NS: mushaf-preview
       - run: npm i --no-save playwright@1.66.1 && npx playwright install --with-deps webkit chromium
       - run: node scripts/gallery.mjs
-        env: { PART: '${{ matrix.part }}', HALF: '${{ matrix.half }}' }
+        env: { PART: '${{ matrix.part }}', HALF: '${{ matrix.half }}', PHONE: '${{ matrix.phone }}' }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'gallery-${{ matrix.part }}-${{ matrix.half }}', path: gallery/, retention-days: 14 }
+        with: { name: 'gallery-${{ matrix.part }}-${{ matrix.half }}${{ matrix.phone }}', path: gallery/, retention-days: 14 }

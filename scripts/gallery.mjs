@@ -15,6 +15,8 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(4173, r))
 mkdirSync('gallery', { recursive: true })
 const part = process.env.PART ?? 'light'
+/** PHONE=320x568: the same screens on another size of phone. */
+const [width, height] = (process.env.PHONE || '393x852').split('x').map(Number)
 const WORDS = JSON.parse(readFileSync('src/v2/words.json', 'utf8'))
 const SCREENS = {
   home: '#/2', homemd: '#/2', listen: '#/2/library/studio', reciters: '#/2/library/studio', lmakkah: '#/2/library/makkah', lmadinah: '#/2/library/madinah',
@@ -28,7 +30,7 @@ const browser = await (process.env.PART?.startsWith('dark') ? chromium : webkit)
 const at = Date.now()
 const HEARD = JSON.stringify({ open: [{ r: 'qdc-afasy', s: 67, t: 200, d: 480, at }, { r: 'qdc-husary', s: 36, t: 300, d: 1200, at }], log: [{ r: 'qdc-afasy', s: 108, at }, { r: 'qdc-afasy', s: 55, at: at - 86400000 }] })
 async function one([name, hash]) {
-  const ctx = await browser.newContext({ storageState: settled, viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, colorScheme: part === 'dark' ? 'dark' : 'light', serviceWorkers: 'block', hasTouch: true, isMobile: true })
+  const ctx = await browser.newContext({ storageState: settled, viewport: { width, height }, deviceScaleFactor: 2, colorScheme: part === 'dark' ? 'dark' : 'light', serviceWorkers: 'block', hasTouch: true, isMobile: true })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('ERROR', name, String(e).slice(0, 200)))
   await page.addInitScript(([part, heard, kept]) => {
@@ -69,7 +71,7 @@ async function one([name, hash]) {
     const faults = await page.evaluate(() => {
       const out = []
       if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`page ${document.documentElement.scrollWidth} wide`)
-      for (const b of document.querySelectorAll('main button, main a, .sh-main button, .sh-main a, .rd button')) {
+      for (const b of document.querySelectorAll('.v2 button, .v2 a')) {
         const r = b.getBoundingClientRect()
         if (!r.width || getComputedStyle(b).visibility === 'hidden') continue
         const grown = getComputedStyle(b, '::after')
@@ -78,7 +80,7 @@ async function one([name, hash]) {
       }
       const lum = (c) => { const [r, g, b] = c.map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
       const num = (s) => (s.match(/[\d.]+/g) ?? []).map(Number)
-      for (const e of document.querySelectorAll('.sh-main *')) {
+      for (const e of document.querySelectorAll('.v2 *')) {
         if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue
         const s = getComputedStyle(e)
         if (parseFloat(s.fontSize) < 11 && e.getBoundingClientRect().width) out.push(`type ${s.fontSize} ${e.className} "${e.textContent.trim().slice(0, 20)}"`)
@@ -90,9 +92,20 @@ async function one([name, hash]) {
         const c = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
         if (c < (parseFloat(s.fontSize) >= 24 ? 3 : 4.5)) out.push(`contrast ${c.toFixed(1)} ${e.className || e.tagName} "${e.textContent.trim().slice(0, 20)}"`)
       }
-      return [...new Set(out)].slice(0, 14)
+      // Words cut short by their own box, and whatever runs out past the side of the screen without a row that slides.
+      for (const e of document.querySelectorAll('.v2 *')) {
+        const r = e.getBoundingClientRect()
+        if (!r.width || !r.height || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue
+        const s = getComputedStyle(e)
+        const words = `${e.className || e.tagName} "${e.textContent.trim().slice(0, 24)}"`
+        if (s.overflowX !== 'visible' && s.overflowX !== 'auto' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 1) out.push(`cut ${e.scrollWidth} in ${e.clientWidth} ${words}`)
+        let p = e.parentElement
+        while (p && !/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX)) p = p.parentElement
+        if ((!p || p === document.body || p === document.documentElement) && (r.right > innerWidth + 1 || r.left < -1)) out.push(`over ${Math.round(r.left)}..${Math.round(r.right)} ${words}`)
+      }
+      return [...new Set(out)].slice(0, 30)
     })
-    for (const f of faults) console.log('SEE', part, name, f)
+    for (const f of faults) console.log('SEE', width, part, name, f)
   } catch (e) {
     console.log('ERROR', name, String(e).slice(0, 160))
   }
