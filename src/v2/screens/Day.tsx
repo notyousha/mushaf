@@ -55,7 +55,7 @@ export function Day({ reciter }: { reciter: string }) {
           </span>
         )}
         <b>{name(first)}</b>
-        {lang === 'en' && <i>{meta(first).translation}</i>}
+        {lang === 'en' && meta(first).translation !== meta(first).nameEn && <i>{meta(first).translation}</i>}
         <small>
           <span>{meta(first).ayahs} ayahs</span>
           <span>{long(first)}</span>

@@ -282,9 +282,11 @@ html[data-v2-theme='light'] .hr[data-city='st'] {
   color: var(--ink-3);
   font-size: 0.8125rem;
 }
+/* A taller place to press than the line of small type; the lines do not move. */
 .hr-fine a,
 .hr-credit a,
 .hr-source a {
+  padding-block: 13px;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
   text-underline-offset: 3px;

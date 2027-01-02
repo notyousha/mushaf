@@ -1228,11 +1228,12 @@ button.sh-link:disabled {
   flex: none;
 }
 /* A long gloss gives way: the row stays two lines. */
+/* Long names go on to a second line. */
 .sh-surah-text > .sh-sub {
-  display: block;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .sh-take > svg {
   flex: none;
@@ -3796,8 +3797,13 @@ html.is-native .h-actions {
 }
 @media (max-width: 359px) {
   .fl-go .sh-mark.fl-big {
-    width: 92px;
-    height: 92px;
+    width: 88px;
+    height: 88px;
+  }
+  .fl-go i {
+    gap: 5px;
+    padding: 0 12px 0 10px;
+    font-size: 13px;
   }
 }
 .fl-go > span {

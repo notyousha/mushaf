@@ -74,8 +74,7 @@ async function one([name, hash]) {
       for (const b of document.querySelectorAll('.v2 button, .v2 a')) {
         const r = b.getBoundingClientRect()
         if (!r.width || getComputedStyle(b).visibility === 'hidden') continue
-        const grown = getComputedStyle(b, '::after')
-        const h = Math.max(r.height, grown.position === 'absolute' ? parseFloat(grown.height) || 0 : 0)
+        const h = Math.max(r.height, ...['::before', '::after'].map((q) => getComputedStyle(b, q)).map((g) => (g.position === 'absolute' ? parseFloat(g.height) || 0 : 0)))
         if (h < 40 && r.width < 400) out.push(`small ${Math.round(r.width)}x${Math.round(r.height)} ${b.className || b.tagName} "${(b.getAttribute('aria-label') ?? b.textContent).trim().slice(0, 24)}"`)
       }
       const lum = (c) => { const [r, g, b] = c.map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b }

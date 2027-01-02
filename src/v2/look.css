@@ -86,6 +86,9 @@
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
+.v2 .hr-toggle-row + .hr-title {
+  margin-top: 20px;
+}
 /* Beside the face: "Abdurrahman" whole on its line. */
 .v2 .fd-hero .sh-h1 {
   font-size: clamp(20px, 7.6vw, 34px);

@@ -73,7 +73,13 @@
   color: inherit;
   background: color-mix(in srgb, var(--paper-ink, var(--ink)) 8%, transparent);
 }
+.ex .rm-seg a::before {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+}
 .ex .rm-seg a {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 38px;
