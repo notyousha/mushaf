@@ -556,7 +556,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   font-size: 14px;
   line-height: 20px;
 }
-.nh-first {
+.nh-day .nh-first {
   display: flex;
   flex-direction: column;
   height: 236px;
@@ -599,23 +599,24 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 .nh-four a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 96px;
+  gap: 8px;
+  min-height: 88px;
   box-sizing: border-box;
-  padding: 14px;
+  padding: 12px;
   border-radius: 32px;
 }
 .nh-day .nh-four canvas {
   flex: none;
-  width: 64px;
-  height: 64px;
+  width: 52px;
+  height: 52px;
 }
 .nh-four span {
   display: grid;
   min-width: 0;
 }
 .nh-four b {
-  font-size: 17px;
+  white-space: nowrap;
+  font-size: 16px;
   line-height: 22px;
 }
 .nh-day .nh-night {
@@ -643,6 +644,13 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   position: relative;
   z-index: 1;
   color: #fff;
+}
+[data-v2-theme='light'] .nh-night::after {
+  background: linear-gradient(#fff0, #fffdf8f2 72%);
+}
+[data-v2-theme='light'] .nh-night b,
+[data-v2-theme='light'] .nh-day .nh-night small {
+  color: #1b1a1a;
 }
 .nh-night b {
   font-size: 22px;

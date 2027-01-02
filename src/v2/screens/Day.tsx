@@ -6,7 +6,7 @@ import { CITY_NAME, CITY_PLACE, type City } from '../haramain'
 import { SurahMark } from '../SurahMark'
 import { t, useLang } from '../words'
 import { useHistory } from '../history'
-import { meta } from './common'
+import { meta, plainAr } from './common'
 
 /** Al-Kahf on Friday, Al-Mulk at night, Ya-Sin otherwise; the others stand under it. */
 const OFTEN = [18, 67, 36, 56, 32]
@@ -39,7 +39,7 @@ export function Day({ reciter }: { reciter: string }) {
     const x = open.find((o) => o.r === reciter && o.s === s)
     return x?.d ? x.t / x.d : 0
   }
-  const name = (s: number) => (lang === 'ar' ? meta(s).name : meta(s).nameEn)
+  const name = (s: number) => (lang === 'ar' ? plainAr(meta(s).name) : meta(s).nameEn)
   const long = (s: number) => min[s] && t('{n} min', { n: min[s] })
   return (
     <section className="nh-day">
@@ -49,7 +49,7 @@ export function Day({ reciter }: { reciter: string }) {
         <b>{name(first)}</b>
         {lang === 'en' && <i>{meta(first).translation}</i>}
         <small>
-          <span>{t(`${meta(first).ayahs} ayahs`)}</span>
+          <span>{meta(first).ayahs} ayahs</span>
           <span>{long(first)}</span>
         </small>
       </a>

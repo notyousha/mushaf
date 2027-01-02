@@ -79,8 +79,6 @@ body:has(.v2.shell) {
   font: 600 24px/1.2 var(--font-ui);
   letter-spacing: -0.01em;
 }
-/* The real places behind the glass: the Kaaba centred in Makkah, the Prophet's Mosque at night in Madinah.
-
 /* Mini player, above the dock */
 .sh-mini {
   position: fixed;
@@ -396,7 +394,9 @@ html .v2 .sh-sheet.g::before {
   backdrop-filter: none !important;
 }
 /* All but the list of surahs: the owner wants it in glass (25 December). Frosted until no word of the page can be read
-   through it {
+   through it, and its small print a step stronger than on a solid panel. Reduce Transparency (.g-C) keeps it solid. The
+   settings of a recitation too (1 January 2027). */
+html .v2 .sh-sheet.g:has(.gt, .un-head, .pb-row):not(.g-C) {
   --g-tint: linear-gradient(rgba(50, 50, 54, 0.7), rgba(40, 39, 44, 0.76));
   --ink-sub: #cfc8bd;
 }

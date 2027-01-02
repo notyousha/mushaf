@@ -710,12 +710,6 @@ a.hs-go,
 }
 /* One line or two, the switch above stays where it is. */
 /* The mark reaches up beside the header: only its buttons take the touch there. */
-/* While the mark itself stands on the screen the header does not repeat it. As the page leaves it, its points fly to
-   this corner (scene.ts, which holds data-coming until they land), it turns solid {
-  position: relative;
-  transition: opacity 0.4s;
-}
-
 /* The light over the mosque now, by its own prayer times. */
 /* The ground rises behind the words, so they read whatever the scene is doing. */
 /* Behind the wordmark and the header's icons the scene thins out, so they read over the Kaaba. */
@@ -956,8 +950,6 @@ body:has(.v2 .hr) {
 .wl i.on {
   background: var(--tint, var(--accent));
 }
-
-/* Its ring is drawn in the city's colour, which already fades: a fade of its own started again every frame, so the gold stayed
 
 /* The scene starts once the screen stands still, and comes up out of the ground. */
 @keyframes hr-canvas-in {
