@@ -144,11 +144,13 @@ Al-Budair's 14 had only published ayah starts, 2.4 s behind this recording; it h
 four clips; its published starts are about 26 s off from ayah 103 on, and are still what the app follows.
 
 **What cannot be followed by the word, whatever the aligner.** Some files of Taraweeh are not the surah they are named
-for, or stop early; `byAyah` holds them, and the files need replacing:
+for, or stop early; `byAyah` holds those still offered, and the files need replacing:
 
-- Another surah: Makkah 1434, 48 to 53 (each is the surah before it: 48 is 47, and so on; 54 opens with 53, and is
-  followed from where it begins); Makkah
-  1421, 70 (is 72) and 78 (is 77); Makkah 1422, 88 (is 87).
+- Another surah: Makkah 1434, files 48 to 53 (each is the surah before it: 48 is 47, and so on); Makkah 1421, 70 (is 72)
+  and 78 (is 77); Makkah 1422, 88 (is 87). The app knows them (`src/catalog/otherFile.ts`), and so do these scripts
+  (`file_of` in `words.py`): 48 to 52 of 1434 play from files 49 to 53, each heard whole there, and were timed from those;
+  all five passed the judge. File 54 holds the whole of 53 (4.4 to 352 s), then 54 from 357 s, and is followed
+  there; 53 is not offered.
 - Cut short, by the share of the text that is there: Makkah 1419, 28 (almost none), 40 (35%), 13 (43%), 41 (35%), 51
   (70%); Makkah 1422, 45 (56%); Makkah 1423, 37 (66%) and 38 (80%); Makkah 1424, 83 (19%).
 

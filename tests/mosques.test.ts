@@ -43,9 +43,17 @@ describe('the mosque years', () => {
     expect([saved('haram-1434', 48, '048'), saved('haram-1434', 53, '053')]).toEqual([false, false])
     expect([saved('haram-1434', 48, '049'), saved('haram-1434', 47, '047'), saved('haram-1435', 48, '048')]).toEqual([true, true, true])
     // No times made from the wrong file are left.
-    for (const [y, ns] of [[1434, [48, 49, 50, 51, 52, 53]], [1421, [70, 78]], [1422, [88]]] as const) {
+    for (const [y, ns] of [[1434, [53]], [1421, [70, 78]], [1422, [88]]] as const) {
       const { surahs } = JSON.parse(readFileSync(`data/timings-haram-${y}.json`, 'utf8'))
       for (const n of ns) expect(surahs[n], `${y}:${n}`).toBeUndefined()
+    }
+    // Those of the moved ones end where the file that holds them does.
+    const { surahs } = JSON.parse(readFileSync('data/timings-haram-1434.json', 'utf8'))
+    const { secs } = JSON.parse(readFileSync('data/mosque-years.json', 'utf8')).mosques.makkah.find((y: { year: number }) => y.year === 1434)
+    for (const n of [48, 49, 50, 51, 52]) {
+      const left = secs[n] - surahs[n].at(-1)[1].at(-1) / 1000
+      expect(left, `1434:${n}`).toBeGreaterThan(0)
+      expect(left, `1434:${n}`).toBeLessThan(10)
     }
   })
 
