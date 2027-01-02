@@ -259,7 +259,7 @@ const Face = ({ k, all, big }: { k: Khutbah; all: Khutbahs; big?: boolean }) => 
 /** `where`: with its mosque, where both are in one list. `brief`: at the head of the player, where the bar says the minutes. */
 const Line = ({ k, all, arabic, brief, where }: { k: Khutbah; all: Khutbahs; arabic: boolean; brief?: boolean; where?: boolean }) => (
   <small>
-    {[...(isDua(k) && !brief ? [t(KINDS[k.kind])] : k.who.map((i) => t(all.sheikhs[i].e))), ...(where || brief ? [t(MOSQUES[k.place])] : []), dateOf(k.date, arabic), ...(brief || k.secs < 60 ? [] : [t('{n} min', { n: Math.round(k.secs / 60) })])].filter(Boolean).join(' · ')}
+    {[...(isDua(k) ? [t(KINDS[k.kind])] : k.who.map((i) => t(all.sheikhs[i].e))), ...(where || brief ? [t(MOSQUES[k.place])] : []), dateOf(k.date, arabic), ...(brief || k.secs < 60 ? [] : [t('{n} min', { n: Math.round(k.secs / 60) })])].filter(Boolean).join(' · ')}
   </small>
 )
 const Title = ({ k, all, arabic }: { k: Khutbah; all: Khutbahs; arabic: boolean }) => (
@@ -346,7 +346,7 @@ type Mode = 'words' | 'sentences' | 'arabic' | 'meaning'
 const MODE = lsKey('khutbah-mode')
 const RATE = lsKey('khutbah-rate')
 const MODES: [Mode, string][] = [
-  ['words', 'Word by word'],
+  ['words', 'Words'],
   ['sentences', 'Sentences'],
   ['arabic', 'Arabic'],
   ['meaning', 'English'],

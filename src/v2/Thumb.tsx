@@ -14,7 +14,7 @@ export function Thumb({ at, className }: { at: number; className: string }) {
     const i = el.current
     if (!i?.animate || still()) return
     const how = { duration: 380, easing: 'ease-in-out' }
-    i.animate({ scale: ['1', '1.1 1.22', '1'] }, how)
+    i.animate({ scale: ['1', '1.14 1.3', '1'] }, how)
     i.firstElementChild!.animate({ opacity: [1, 0.1, 0.1, 1] }, how)
     i.lastElementChild!.animate({ opacity: [0, 1, 1, 0] }, how)
   }, [at])

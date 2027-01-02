@@ -28,18 +28,11 @@ const GAPS = [
  */
 function Seg<T extends string>({ label, all, value, set, className = '' }: { label: string; all: readonly { id: T; label: string }[]; value: T; set: (id: T) => void; className?: string }) {
   const [over, setOver] = useState<T | null>(null)
-  // The thumb sets off on the tap itself; the card and the page behind hear of it once that is on the screen.
-  const [mine, setMine] = useState<T | null>(null)
-  useEffect(() => setMine(null), [value])
-  const choose = (id: T) => {
-    setMine(id)
-    requestAnimationFrame(() => setTimeout(() => set(id)))
-  }
   const from = useRef<number | null>(null)
-  const shown = over ?? mine ?? value
+  const shown = over ?? value
   const drop = (take: boolean) => {
     from.current = null
-    if (take && over && over !== value) choose(over)
+    if (take && over && over !== value) set(over)
     setOver(null)
   }
   return (
@@ -63,7 +56,7 @@ function Seg<T extends string>({ label, all, value, set, className = '' }: { lab
     >
       <Thumb className="rc-thumb" at={all.findIndex((x) => x.id === shown)} />
       {all.map((x) => (
-        <button key={x.id} role="tab" aria-selected={x.id === value} className={x.id === shown ? 'on' : ''} onClick={() => (x.id !== value && haptic('selection'), choose(x.id))}>
+        <button key={x.id} role="tab" aria-selected={x.id === value} className={x.id === shown ? 'on' : ''} onClick={() => (x.id !== value && haptic('selection'), set(x.id))}>
           {t(x.label)}
         </button>
       ))}

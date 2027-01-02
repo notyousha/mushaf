@@ -69,7 +69,7 @@ it('sizes, line spacing and the meanings chosen in the card are kept and reach t
   expect(kept().meaningSize).toBe(28)
   const press = (name: string) => act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent!.startsWith(name))!.click())
   await press('Show meaning')
-  await press('اردو')
+  await press('Urdu')
   expect(kept()).toMatchObject({ gloss: true, glossLang: 'ur' })
   await press('Off')
   expect(kept().gloss).toBe(false)

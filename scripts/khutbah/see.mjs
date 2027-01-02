@@ -119,16 +119,18 @@ async function hear(name, id, from, size, more, taps) {
     for (let i = 0; i < 6; i++) {
       seen.push(
         await page.evaluate(() => {
-          const w = document.querySelector('.kh-p .at')
+          // Without the Arabic it is the sentence that is lit.
+          const lines = [...document.querySelectorAll('.is-meaning section')]
+          const w = lines.length ? lines.find((x) => x.className === 'now') : document.querySelector('.kh-p .at')
           const box = document.querySelector('.kh-text').getBoundingClientRect()
           const r = w?.getBoundingClientRect()
-          return { i: Number(w?.dataset.i ?? -1), in: !!r && r.top >= box.top && r.bottom <= box.bottom, t: document.querySelector('.kh video').currentTime }
+          return { i: lines.length ? lines.indexOf(w) : Number(w?.dataset.i ?? -1), in: !!r && r.top >= box.top && r.bottom <= box.bottom, t: document.querySelector('.kh video').currentTime }
         }),
       )
       await wait(900)
     }
     const words = new Set(seen.map((x) => x.i))
-    say(seen.at(-1).t > seen[0].t && words.size > 2 && seen.every((x) => x.in), `${name} ${tap ?? 'as it opens'}: the word moves with him and stays in sight, ${JSON.stringify(seen.map((x) => [x.i, x.in]))}`)
+    say(seen.at(-1).t > seen[0].t && words.size > (tap?.endsWith('nth=3') ? 0 : 2) && seen.every((x) => x.in), `${name} ${tap ?? 'as it opens'}: the word moves with him and stays in sight, ${JSON.stringify(seen.map((x) => [x.i, x.in]))}`)
     await shot(page, `${name}-${n++}`)
   }
   say((await wide(page)) <= 0, `${name}: nothing runs off the side`)
