@@ -102,7 +102,7 @@ document.getElementById('tx').innerHTML = WORDS.map(([h, p], i) => `<div class="
 await document.fonts.load('700 100px Fig'); await document.fonts.load('600 100px Fig'); await document.fonts.load('700 100px Cai', 'مكة')
 // Whose screen stands in each, and the one behind it, between it and the picture before.
 const SCREEN = { mark: 'home', khutbah: AR ? 'khutbah-arabic' : 'khutbah-said', dua: AR ? 'dua-arabic' : 'dua', fath: 'fath', who: 'who', translation: 'translation', player: 'player', madinah: 'madinah', archive: 'archive', page: 'page', recite: 'recite', day: 'day' }
-const BEHIND = { dua: 'khutbahs', who: 'duas', translation: 'words', madinah: 'home', page: 'page-dark', recite: 'ruler', day: 'page-dark' }
+const BEHIND = { dua: 'khutbahs', who: 'duas', translation: 'words', madinah: 'home', page: 'page-dark', recite: 'ruler', day: PLAY ? 'page-dark' : null }
 const LIGHT = ['translation', 'page', 'recite']
 await Promise.all([
   mark(0.5, PLAY ? 0.47 : 0.445, 760),

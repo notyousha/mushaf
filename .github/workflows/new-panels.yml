@@ -42,6 +42,8 @@ jobs:
               rm -rf got; gh run download $r -n "new-$L-$k" -D got 2>/dev/null && cp got/$L/* panels/raw/$L/ && echo "$k from $r"
             done
           done
+          # Makkah and Madinah at sunset: the newer run took them at night. That part of Home is the same in both.
+          case $SET in play|banner) gh run download 53246240427 -n "new-$L-phone" -D dusk && cp dusk/$L/raw-home.png dusk/$L/raw-madinah.png panels/raw/$L/ ;; esac
           cd panels/raw/$L; rm -f bad-*
           [ -f ../../../scripts/panels/duo-names.sh ] && bash ../../../scripts/panels/duo-names.sh
           ls
