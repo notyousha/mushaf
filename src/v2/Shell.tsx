@@ -461,7 +461,7 @@ function ShellInner() {
   const people = useMemo(() => buildPeople(reciters), [reciters])
   useEffect(() => {
     if (!people.length || !photosOn()) return
-    const id = setTimeout(() => warmFaces([...Object.keys(IMAMS).map((x) => imamPhoto(x)), ...people.flatMap((p) => (p.studio.length && p.photo ? [import.meta.env.BASE_URL + p.photo] : []))]), 1500)
+    const id = setTimeout(() => warmFaces([...Object.keys(IMAMS).map((x) => imamPhoto(x)), ...people.flatMap((p) => (p.studio.length && p.photo ? [import.meta.env.BASE_URL + p.photo] : [])), ...Object.keys(IMAMS).map((x) => imamPhoto(x, true))]), 1500)
     return () => clearTimeout(id)
   }, [people])
   const lastSurah = now?.view.surah || (resume?.surah ?? 67)
