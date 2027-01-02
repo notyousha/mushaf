@@ -209,23 +209,25 @@ final class Taps: XCTestCase {
         open("")
         open("")
         // A slow Mac had not shown the welcome yet when the first opening was shut.
-        if !app.sliders.firstMatch.waitForExistence(timeout: 5) { open("") }
+        let nights = app.descendants(matching: .any)["Taraweeh from Makkah"].firstMatch
+        if !nights.waitForExistence(timeout: 5) { open("") }
         picture("home")
-        let bar = app.sliders.firstMatch
-        say(bar.waitForExistence(timeout: 5), "the surah bar stands \(bar.exists ? bar.frame : .zero)")
-        if bar.exists {
-            let f = bar.frame
-            let o = at(0, 0)
-            drag(o.withOffset(CGVector(dx: f.minX + f.width * 0.8, dy: f.midY)), o.withOffset(CGVector(dx: f.minX + f.width * 0.5, dy: f.midY)))
+        say(nights.waitForExistence(timeout: 5), "the Taraweeh of Makkah stands on Home")
+        // The surah of the day is the one link that says how many ayahs it has; a press opens it in the mushaf.
+        let first = app.links.matching(NSPredicate(format: "label CONTAINS 'ayahs'")).firstMatch
+        say(first.exists, "the surah of the day stands \(first.exists ? first.label : "")")
+        for _ in 0..<3 where first.exists && first.frame.midY > app.frame.height * 0.8 {
+            drag(at(0.5, 0.7), at(0.5, 0.4))
             Thread.sleep(forTimeInterval: 1.5)
-            picture("home-surah")
         }
-        // Pressed or not, it is a toggle to iOS and no plain button.
-        let juz = app.descendants(matching: .any)["Juz"].firstMatch
-        say(juz.exists, "Juz can be chosen")
-        if juz.exists { juz.tap() }
-        Thread.sleep(forTimeInterval: 1.5)
-        picture("home-juz")
+        picture("home-day")
+        if first.exists {
+            at(0, 0).withOffset(CGVector(dx: first.frame.midX, dy: first.frame.midY)).tap()
+            Thread.sleep(forTimeInterval: 4)
+            picture("home-opened")
+            say(!nights.exists, "the surah of the day opens")
+            open("")
+        }
         drag(at(0.5, 0.7), at(0.5, 0.25))
         Thread.sleep(forTimeInterval: 1.5)
         picture("home-down")
