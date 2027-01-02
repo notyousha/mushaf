@@ -6,6 +6,7 @@ import { glassNow, glassOfReader } from '../../native/glass'
 import { Icon, RdGlass, TopPill, type Where } from '../reader/Bars'
 import { Card } from '../reader/Card'
 import { Picker } from '../reader/Picker'
+import type { Hand } from '../reader/Ruler'
 import { SuraHead } from '../SuraHead'
 import { WordsPage } from '../WordsPage'
 import { OwnVoice } from '../OwnVoice'
@@ -156,6 +157,14 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
   const closePanel = () => setPanel((p) => (p === 'open' ? 'closing' : p))
   /** The surahs, juz and pages, over the page. */
   const [picker, setPicker] = useState<'closed' | 'open' | 'closing'>('closed')
+  const hand = useRef<Hand>({ dx: 0, live: false, tell: null })
+  /** The page a jump was made from, offered for a while as the way back. */
+  const [back, setBack] = useState<number | null>(null)
+  useEffect(() => {
+    if (back === null) return
+    const id = setTimeout(() => setBack(null), 8000)
+    return () => clearTimeout(id)
+  }, [back])
   const [shown, setShown] = useState<Set<string>>(() => new Set())
   const readerChoice = useReader()
   /** He recites another reading than Hafs, and we hold its words: the Mushaf shows those, word by word, not a Hafs page. */
@@ -1171,6 +1180,15 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
           closePanel()
           setPicker((p) => (p === 'open' ? 'closing' : 'open'))
         }}
+        onSlide={(dx, phase) => {
+          hand.current.dx = dx
+          hand.current.live = phase !== 'up'
+          if (phase === 'down') {
+            closePanel()
+            setPicker('open')
+          }
+          hand.current.tell?.(dx, phase)
+        }}
       />
       {glow > 0 && <i key={glow} className="pg-glow" aria-hidden="true" onAnimationEnd={() => setGlow(0)} />}
       {zoom && (
@@ -1507,23 +1525,30 @@ export function PageScreen({ mode, page: opened, player, model, byWord = [] }: {
 
       {tafsir && <TafsirSheet s={tafsir.s} a={tafsir.a} textOf={(a) => ayahsOfSurah(layout, tafsir.s).find((x) => x.ayah === a)?.text ?? ''} onClose={() => setTafsirOf(null)} />}
 
-      {goTo && <GoTo page={page} route={route} ink={ink} bg={bg} dim={dim} onClose={() => setGoTo(false)} onGo={() => mode === 'read' && followKey && player.playing && detach()} />}
+      {goTo && <GoTo page={page} route={route} ink={ink} bg={bg} dim={dim} onClose={() => setGoTo(false)} onGo={() => (setBack(page), mode === 'read' && followKey && player.playing && detach())} />}
 
+      {back !== null && back !== page && picker === 'closed' && !goTo && (
+        <RdGlass className="rd-back">
+          <button onClick={() => (setBack(null), goPage(back))}>{t('Back to page {n}', { n: back })}</button>
+        </RdGlass>
+      )}
       {picker !== 'closed' && (
         <Picker
           page={page}
           ink={ink}
           bg={bg}
           dim={dim}
-          marked={bookmarkOn}
+          marked={marked.filter((b) => !b.ayah).map((b) => b.page)}
+          hand={hand}
           closing={picker === 'closing'}
-          onMark={() => toggleBookmark(page)}
+          onMark={toggleBookmark}
           onList={() => {
             setPicker('closed')
             setGoTo(true)
           }}
           onGo={(p) => {
             setPicker('closing')
+            if (Math.abs(p - page) > 1) setBack(page)
             if (p !== page) goPage(p)
           }}
           onGone={() => setPicker('closed')}

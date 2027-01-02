@@ -49,6 +49,25 @@ struct Island: Decodable, Equatable {
     }
 }
 
+/// A sideways pull that says how far it has gone: "down", "move", then "up". Taken away from the finger, it ends where it began.
+final class Pull: UIPanGestureRecognizer {
+    var moved: (CGFloat, String) -> Void = { _, _ in }
+
+    init() {
+        super.init(target: nil, action: nil)
+        addTarget(self, action: #selector(pulled))
+    }
+
+    @objc private func pulled() {
+        let x = translation(in: view).x
+        switch state {
+        case .began: moved(x, "down")
+        case .changed: moved(x, "move")
+        default: moved(state == .ended ? x : 0, "up")
+        }
+    }
+}
+
 /// Lets every touch through that is not on one of its controls.
 final class PassThroughView: UIView {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
@@ -596,6 +615,12 @@ final class IslandLayer {
                         self?.hold(i.id, n, down)
                     }, for: event)
                 }
+                // The bar that says where the reader is: pressed and slid, it moves through the Quran.
+                if n < i.pieces.count, i.pieces[n].end != nil {
+                    let pull = Pull()
+                    pull.moved = { [weak self] dx, phase in self?.slide(i.id, Float(dx), phase) }
+                    b.addGestureRecognizer(pull)
+                }
                 g.contentView.addSubview(b)
             }
             for b in g.contentView.subviews.dropFirst(i.pieces.count) { b.removeFromSuperview() }
@@ -627,6 +652,11 @@ final class IslandLayer {
     /// How loud the voice is, for the recording pill.
     func hear(_ level: CGFloat) {
         for case let p as PillGlass in drawn.values.map(\.view) { p.level = level }
+    }
+
+    /// How much of it is breath and letters rather than voice.
+    func hear(air: CGFloat) {
+        for case let p as PillGlass in drawn.values.map(\.view) { p.air = air }
     }
 
     /// `was`: what the button showed, kept until a new drawing has come across.

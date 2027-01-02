@@ -1,3 +1,5 @@
+import { dragX } from '../spring'
+import type { Phase } from './Ruler'
 import { useEffect, useRef, useState, type ReactNode, type MutableRefObject } from 'react'
 import { Glass } from '../glass'
 import { t } from '../words'
@@ -153,7 +155,7 @@ function Rolling({ n }: { n: string }) {
 export type Where = { name: string; ar?: string; sub: ReactNode; n: ReactNode }
 
 /** The one bar above the page: where the reader is. `aim` names the page a turn is on its way to, before the screen itself is drawn anew. A tap opens the picker of surahs, juz and pages. */
-export function TopPill({ aim, open, still, warn, onClick, ...here }: Where & { aim?: MutableRefObject<((to: Where) => void) | null>; open: boolean; still: boolean; warn?: boolean; onClick: () => void }) {
+export function TopPill({ aim, open, still, warn, onClick, onSlide, ...here }: Where & { aim?: MutableRefObject<((to: Where) => void) | null>; open: boolean; still: boolean; warn?: boolean; onClick: () => void; onSlide: (dx: number, phase: Phase) => void }) {
   const [to, setTo] = useState<Where | null>(null)
   if (to && to.n === here.n) setTo(null)
   useEffect(() => {
@@ -165,11 +167,29 @@ export function TopPill({ aim, open, still, warn, onClick, ...here }: Where & { 
     const id = setTimeout(() => setTo(null), 1800)
     return () => clearTimeout(id)
   }, [to])
+  // Pressed and slid, it opens the picker and moves along its ruler at once; let go, the page is there.
+  const button = useRef<HTMLButtonElement>(null)
+  const slide = useRef(onSlide)
+  slide.current = onSlide
+  useEffect(() => {
+    const el = button.current!
+    const off = dragX(el, { start: (p) => slide.current(p.dx, 'down'), move: (p) => slide.current(p.dx, 'move'), end: (p) => slide.current(p.dx, 'up') })
+    // The same from the iPhone's own glass (src/native/glass.ts).
+    const told = (e: Event) => {
+      const { dx, phase } = (e as CustomEvent<{ dx: number; phase: Phase }>).detail
+      slide.current(dx, phase)
+    }
+    el.addEventListener('rd-slide', told)
+    return () => {
+      off()
+      el.removeEventListener('rd-slide', told)
+    }
+  }, [])
   const { name, ar, sub, n } = to ?? here
   return (
     <header className="rd-top">
       <RdGlass className="rd-pill">
-        <button className="rd-where" onClick={onClick} aria-expanded={open} aria-label={t('{name}, page {n}. Go to another surah, juz or page', { name, n: String(n) })}>
+        <button ref={button} className="rd-where" onClick={onClick} aria-expanded={open} aria-label={t('{name}, page {n}. Go to another surah, juz or page', { name, n: String(n) })}>
           <span>
             <b>
               <span key={ar ?? name} className="rd-new" {...(ar && { lang: 'ar', dir: 'rtl' })}>

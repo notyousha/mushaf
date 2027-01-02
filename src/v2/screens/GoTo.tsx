@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { surahMeta } from '../../catalog/load'
+import { pageForKey } from '../../mushaf/data'
 import { juz, juzOfSurah, surahOfPage, surahPage } from '../../mushaf/divisions'
+import { findPlaces, type Place } from '../../mushaf/places'
 import { Lens, LensOn } from '../Lens'
 import { Sheet } from '../Sheet'
 import { pointAt, setNote, toggleBookmark, useBookmarks } from '../bookmarks'
@@ -12,16 +14,6 @@ import { useLang } from '../words'
 import { isArabic, meta, plainAr } from './common'
 
 type Tab = 'surah' | 'juz' | 'bookmarks'
-
-const plain = (s: string) => s.toLowerCase().replace(/[^a-z\u0621-\u064a]/g, '')
-/** The surahs a few letters could mean, by name or meaning; a number is a surah's own. */
-export function findSurahs(typed: string): number[] {
-  const n = Number(typed)
-  if (n) return n <= 114 ? [n] : []
-  const q = plain(typed)
-  if (!q) return []
-  return surahMeta.filter((m) => [m.nameEn, m.translation, plainAr(m.name)].some((x) => plain(x).includes(q))).map((m) => m.surah)
-}
 
 const JUZ = Array.from({ length: 30 }, (_, i) => ({ n: i + 1, surahs: surahMeta.map((m) => m.surah).filter((s) => juzOfSurah(s) === i + 1) })).filter((j) => j.surahs.length)
 
@@ -66,6 +58,19 @@ export function GoTo({ page, route, ink, bg, dim, onClose, onGo }: { page: numbe
       </li>
     )
   }
+  const juzRow = (j: (typeof juz)[number]) => (
+    <li key={`j${j.n}`}>
+      <button className="gt-row press" onClick={() => go(j.page)}>
+        <span className="gt-name">
+          <b>Juz {j.n}</b>
+        </span>
+        <small>
+          <span>{meta(Number(j.start.split(':')[0])).nameEn}</span> {j.start}
+        </small>
+        <span className="gt-pg">{j.page}</span>
+      </button>
+    </li>
+  )
   const pageRow = (p: number, body?: ReactNode, ayah?: string) => (
     <li key={`p${p}-${ayah}`} className={body ? 'gt-mark' : undefined}>
       <button className="gt-row press" onClick={() => (pointAt(ayah), go(p))}>
@@ -95,8 +100,32 @@ export function GoTo({ page, route, ink, bg, dim, onClose, onGo }: { page: numbe
         </div>
       </Sheet>
     )
-  const n = Number(typed)
-  const found = findSurahs(typed.trim())
+  const found = findPlaces(typed)
+  const open = (p: Place) => {
+    if (p.kind === 'page') return go(p.n)
+    if (p.kind === 'juz') return go(juz[p.n - 1].page)
+    if (p.kind === 'surah') return go(surahPage(p.n))
+    void pageForKey(`${p.n}:${p.ayah}:1`).then((n) => (pointAt(`${p.n}:${p.ayah}`), go(n)))
+  }
+  const place = (p: Place) =>
+    p.kind === 'surah' ? (
+      row(p.n)
+    ) : p.kind === 'juz' ? (
+      juzRow(juz[p.n - 1])
+    ) : p.kind === 'page' ? (
+      pageRow(p.n)
+    ) : (
+      <li key={`${p.n}:${p.ayah}`}>
+        <button className="gt-row press" onClick={() => open(p)}>
+          <span className="gt-name">
+            <b>
+              <span>{meta(p.n).nameEn}</span> {p.n}:{p.ayah}
+            </b>
+          </span>
+          <small>Ayah</small>
+        </button>
+      </li>
+    )
   return (
     <Sheet label="Go to" onClose={onClose}>
       <div className="gt" key="list">
@@ -105,12 +134,11 @@ export function GoTo({ page, route, ink, bg, dim, onClose, onGo }: { page: numbe
             role="search"
             onSubmit={(e) => {
               e.preventDefault()
-              if (n >= 1 && n <= 604) go(n)
-              else if (found.length) go(surahPage(found[0]))
+              if (found.length) open(found[0])
             }}
           >
             {Icon.list}
-            <input type="search" enterKeyHint="go" autoComplete="off" placeholder="Surah or page number" value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Surah or page number" />
+            <input type="search" enterKeyHint="go" autoComplete="off" placeholder="Surah, 18:10, juz 5 or page" value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Surah, 18:10, juz 5 or page" />
           </form>
           <button className="gt-round press" onClick={() => setChoosing(true)} aria-label="Choose Mushaf">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -132,9 +160,8 @@ export function GoTo({ page, route, ink, bg, dim, onClose, onGo }: { page: numbe
         <div className="gt-list" data-scroll="" key={typed ? 'found' : tab}>
           {typed ? (
             <ul className="gt-group">
-              {n >= 1 && n <= 604 && pageRow(n)}
-              {found.map(row)}
-              {!found.length && !(n >= 1 && n <= 604) && <li className="tm-empty">Nothing found</li>}
+              {found.map(place)}
+              {!found.length && <li className="tm-empty">Nothing found</li>}
             </ul>
           ) : tab === 'surah' ? (
             <>
@@ -166,19 +193,7 @@ export function GoTo({ page, route, ink, bg, dim, onClose, onGo }: { page: numbe
             </>
           ) : tab === 'juz' ? (
             <ul className="gt-group">
-              {juz.map((j) => (
-                <li key={j.n}>
-                  <button className="gt-row press" onClick={() => go(j.page)}>
-                    <span className="gt-name">
-                      <b>Juz {j.n}</b>
-                    </span>
-                    <small>
-                      <span>{meta(Number(j.start.split(':')[0])).nameEn}</span> {j.start}
-                    </small>
-                    <span className="gt-pg">{j.page}</span>
-                  </button>
-                </li>
-              ))}
+              {juz.map(juzRow)}
             </ul>
           ) : marks.length ? (
             <ul className="gt-group">

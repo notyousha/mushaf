@@ -294,6 +294,9 @@ const answer = {
   /** The tab bar's and the now-playing bar's own buttons: 'tab', 'tabs', 'toggle', 'next'. */
   tell: (what: string) => dispatchEvent(new CustomEvent(`native-${what}`)),
   slide(id: number, value: number, phase: 'down' | 'move' | 'up') {
+    // The reader's bar, pressed and slid: how far the finger has gone.
+    const where = known.get(id)?.querySelector('.rd-where')
+    if (where) return void where.dispatchEvent(new CustomEvent('rd-slide', { detail: { dx: value, phase } }))
     const input = known.get(id)?.querySelector<HTMLInputElement>('input[type=range]')
     if (!input || (phase === 'move' && input.value === String(value))) return
     if (phase === 'down') input.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))

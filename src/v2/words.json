@@ -1,4 +1,9 @@
 {
+  "Gold and white": ["ذهبي وأبيض"],
+  "Open page {n}": ["افتح صفحة {n}"],
+  "Back to page {n}": ["العودة إلى صفحة {n}"],
+  "Slide through the Quran": ["مرّر عبر القرآن"],
+  "Surah, 18:10, juz 5 or page": ["سورة أو 18:10 أو جزء 5 أو صفحة"],
   "King Fahd": ["مجمع الملك فهد"],
   "Qunut dua": ["دعاء القنوت"],
  "Playback": [
@@ -64,7 +69,6 @@
  "The days you read are marked here.": ["تُعلَّم هنا الأيام التي تقرأ فيها"],
  "{n} days in a row": ["{n} يومًا متتاليًا"],
  "Name": ["الاسم"],
- "Black and white": ["أبيض وأسود"],
  "Every day since 2018": ["كل يوم منذ 2018"],
  "Loading today's prayers…": ["جارٍ تحميل صلوات اليوم…"],
  "The prayers published from Makkah and Madinah.": ["الصلوات المنشورة من مكة والمدينة."],
@@ -2633,9 +2637,6 @@
  ],
  "Recent pages": [
   "صفحات قرأتها مؤخرًا"
- ],
- "Surah or page number": [
-  "السورة أو رقم الصفحة"
  ],
  "Nothing found": [
   "لا نتائج"

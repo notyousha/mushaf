@@ -5,6 +5,7 @@
  * origin; nothing is sent anywhere. The engine's telemetry lives only in its
  * createTilawa wrapper, which this file never imports.
  */
+import { brightness } from './brightness'
 import * as ort from 'onnxruntime-web/wasm'
 import { MODEL_REGISTRY, REFERENCE, createEngine, fetchModel, loadReferenceIndex, ortBackend, withBase, type Engine, type ModelStorage } from '@tilawa/core'
 import phrases from '@tilawa/core/assets/phrases-v1.json'
@@ -145,7 +146,7 @@ async function start(cmd: Extract<ReciteCommand, { type: 'start' }>) {
       lastLevel = now
       let sum = 0
       for (let i = 0; i < pcm.length; i++) sum += pcm[i] * pcm[i]
-      post({ type: 'level', db: 10 * Math.log10(sum / pcm.length || 1e-10) })
+      post({ type: 'level', db: 10 * Math.log10(sum / pcm.length || 1e-10), air: brightness(pcm, rate) })
     }
     follower?.push(pcm, rate)
   }

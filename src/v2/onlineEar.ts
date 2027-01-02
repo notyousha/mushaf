@@ -72,6 +72,7 @@ export function useOnlineEar(words: string[]) {
     if (!s?.ear) return
     s.ear = (kind, value) => {
       if (kind === 'level') levelEl.current?.style.setProperty('--lvl', Math.min(1, Math.max(0, ((value as number) + 60) / 45)).toFixed(3))
+      else if (kind === 'air') levelEl.current?.style.setProperty('--air', Number(value).toFixed(3))
       else if (kind === 'words') {
         const text = String(value)
         const length = text.split(/\s+/).length
