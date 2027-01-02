@@ -115,7 +115,7 @@ def sounds():
             for w in table[f'{s}:{a}']['lattice']['words']:
                 form = {}
                 for f in w['forms']:
-                    form.setdefault((f['L'] == 'wasl', f['R'] == 'waqf'), f['mu'])
+                    form.setdefault((f['L'] == 'wasl', f['R'] == 'waqf'), f['mu'].replace(' ', ''))  # The letters that open a surah have spaces between them.
                 # The first word of an ayah is listed only as a start, its last only as a stop: the nearest answers for the rest.
                 theirs.append({(l, r): next(form[k] for k in ((l, r), (not l, r), (l, not r), (not l, not r)) if k in form) for l in (False, True) for r in (False, True)})
             # In four ayahs two of their words are one of ours, with a space in it.
@@ -175,31 +175,44 @@ PAUSE = 0.5  # Seconds from a word's last sound to the next one's first: a breat
 
 
 def align(lp, ayahs, vocab, lead=()):
-    """{ayah: [seconds at which each word begins]}."""
+    """({ayah: [seconds at which each word begins]}, {ayah: [how clearly each word was heard there, 0 to 1]})."""
     lp = -lp.astype(np.float32) / 10
-    words = [*lead, *(w for a in sorted(ayahs) for w in ayahs[a])]
-    breaks, n = {0, len(lead)}, len(lead)
+    if len(lead):
+        # The basmalah is not in every recording: a Taraweeh imam may say it to himself.
+        _, heard = align_all(lp, [*lead, *ayahs[min(ayahs)]], {0, len(lead)}, vocab)
+        lead = lead if np.mean(heard[:len(lead)]) > 0.4 else ()
+    words, breaks = [*lead], {0}
     for a in sorted(ayahs):
-        breaks.add(n)
-        n += len(ayahs[a])
-    stop = {b - 1 for b in breaks}
-    for _ in range(2):  # Once to find where he breathes, and once with the words as they are said there.
-        said = [w[i - 1 not in stop and i > 0, i in stop or i == n - 1] for i, w in enumerate(words)]
-        first, last = follow(lp, said, vocab, breaks)
-        stop = {i for i in range(n - 1) if (first[i + 1] - last[i]) * FRAME >= PAUSE}
-    out, k = {}, len(lead)
+        breaks.add(len(words))
+        words += ayahs[a]
+    first, heard = align_all(lp, words, breaks, vocab)
+    times, sure, k = {}, {}, len(lead)
     for a in sorted(ayahs):
         m = len(ayahs[a])
-        out[a] = [round(float(f) * FRAME, 2) for f in first[k:k + m]]
+        times[a], sure[a] = [float(f) * FRAME for f in first[k:k + m]], heard[k:k + m]
         k += m
-    return out
+    return times, sure
+
+
+def align_all(lp, words, breaks, vocab):
+    n = len(words)
+    stop = {b - 1 for b in breaks}
+    for _ in range(2):  # Once to find where he breathes, and once with the words as they are said there.
+        said = [w[i > 0 and i - 1 not in stop, i in stop or i == n - 1] for i, w in enumerate(words)]
+        first, last = follow(lp, said, vocab, breaks)
+        stop = {i for i in range(n - 1) if (first[i + 1] - last[i]) * FRAME >= PAUSE}
+    heard = []
+    for w, f, l in zip(said, first, last):
+        near = lp[max(0, f - 2):l + 3]
+        heard.append(round(float(np.mean([np.exp(near[:, vocab[c]].max()) for c in set(w)])), 2))
+    return first, heard
 
 
 def one(job):
     """One surah's (id, surah, rows as data/timings-*.json has them, or why not)."""
     f, rid, s, rows, said, lead, vocab = job
     try:
-        out = align(np.load(f)['lp'], said, vocab, lead)
+        out, sure = align(np.load(f)['lp'], said, vocab, lead)
         flat = [t for a in sorted(out) for t in out[a]]
         if min(flat) < 0 or any(b < a for a, b in zip(flat, flat[1:])):
             return rid, s, 'a word found no place'
@@ -215,7 +228,7 @@ def times(heard, folder):
 
     from huggingface_hub import hf_hub_download
 
-    vocab = json.load(open(hf_hub_download(MODEL, 'vocab.json', revision=REVISION), encoding='utf8'))
+    vocab = json.load(open(hf_hub_download(MODEL, 'vocab.json', revision=REVISION), encoding='utf8'))['phonemes']
     say, jobs, T = sounds(), [], {}
     other = {r['id'] for r in json.load(open('data/catalog.json', encoding='utf8'))['reciters'] if r.get('riwayah')}
     for f in sorted(glob.glob(f'{heard}/**/*.npz', recursive=True)):

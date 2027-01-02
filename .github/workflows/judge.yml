@@ -29,8 +29,20 @@ jobs:
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 10
-      matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
+      max-parallel: 8 # Leaves room for the tests.
+      matrix:
+        job:
+          - 0/8 byAyah 0
+          - 1/8 byAyah 0
+          - 2/8 byAyah 0
+          - 3/8 byAyah 0
+          - 4/8 byAyah 0
+          - 5/8 byAyah 0
+          - 6/8 byAyah 0
+          - 7/8 byAyah 0
+          # The control: known recordings by the second aligner's times, as they are and half a second late.
+          - 0/1 burhaji-nabawi:36,burhaji-nabawi:55,burhaji-nabawi:67,burhaji-nabawi:75,fares:36,fares:55,fares:67,fares:78,fares:80,fares:89,sudais:67,sudais:78,sudais:85,sudais:89 0
+          - 0/1 burhaji-nabawi:36,burhaji-nabawi:55,burhaji-nabawi:67,burhaji-nabawi:75,fares:36,fares:55,fares:67,fares:78,fares:80,fares:89,sudais:67,sudais:78,sudais:85,sudais:89 0.5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,7 +58,7 @@ jobs:
           key: closer-tarteel-ai-whisper-base-ar-quran
       - uses: actions/download-artifact@v4
         with: { name: times, path: times }
-      - run: python scripts/align/clips.py all ${{ matrix.part }}/10 byAyah 0 times
+      - run: python scripts/align/clips.py all ${{ matrix.job }} times
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'judged-${{ matrix.part }}', path: clips/, if-no-files-found: ignore }
+        with: { name: 'judged-${{ strategy.job-index }}', path: clips/, if-no-files-found: ignore }
