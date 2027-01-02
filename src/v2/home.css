@@ -631,10 +631,14 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(88% 92% at 0% 100%, color-mix(in srgb, var(--card) 88%, transparent) 20%, transparent 78%);
+  background:
+    radial-gradient(100% 84% at 0% 100%, color-mix(in srgb, var(--card) 94%, transparent) 46%, transparent 82%),
+    radial-gradient(50% 62% at 0% 0%, color-mix(in srgb, var(--card) 90%, transparent) 30%, transparent);
 }
 [dir='rtl'] .nh-live::after {
-  background: radial-gradient(88% 92% at 100% 100%, color-mix(in srgb, var(--card) 88%, transparent) 20%, transparent 78%);
+  background:
+    radial-gradient(100% 84% at 100% 100%, color-mix(in srgb, var(--card) 94%, transparent) 46%, transparent 82%),
+    radial-gradient(50% 62% at 100% 0%, color-mix(in srgb, var(--card) 90%, transparent) 30%, transparent);
 }
 .nh-live > button {
   position: absolute;
@@ -854,7 +858,7 @@ html[data-v2-theme='dark'] .v2.shell:has(.nh) {
 .nh-tiles svg { flex: none; color: var(--accent); }
 .nh .nh-sermon { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 236px; padding: 16px; box-sizing: border-box; border-radius: 32px; overflow: hidden; background: var(--nh-sheet); color: var(--nh-ink); }
 .nh-sermon .from-above { position: absolute; z-index: -1; inset: 0 0 auto; height: 178px; background-size: 300px; }
-.nh-sermon::after { content: ''; position: absolute; z-index: -1; inset: 90px 0 0; background: linear-gradient(transparent, var(--nh-sheet) 84px); }
+.nh-sermon::after { content: ''; position: absolute; z-index: -1; inset: 76px 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--nh-sheet) 88%, transparent) 58px, var(--nh-sheet) 92px); }
 .nh-sermon > img { position: absolute; top: 12px; inset-inline-end: 12px; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; box-shadow: 0 0 0 2px var(--nh-sheet); }
 .nh-sermon b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 600 18px/1.5 -apple-system, 'SF Arabic', 'Noto Naskh Arabic', system-ui, sans-serif; }
 .nh-sermon small { font-size: 13px; line-height: 18px; color: var(--nh-mut); }
