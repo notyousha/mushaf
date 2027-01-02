@@ -1346,6 +1346,24 @@ a.rc-row {
 }
 
 /* A short screen gives up the names under the pages: the title says the one in the middle. */
+/* The reading card whole on a short phone: nothing under 44 to the finger. */
+@media (max-height: 720px) {
+  .rc-looks {
+    margin-top: -4px;
+  }
+  .rc-mini {
+    width: 52px;
+    height: 52px;
+  }
+  .rc-papers {
+    margin-top: 4px;
+  }
+  .rc-papers button,
+  .rc-row {
+    height: 44px;
+    min-height: 44px;
+  }
+}
 @media (max-height: 720px) {
   .rd-pick {
     --leaf: clamp(72px, calc((100dvh - var(--rd-foot) - 394px) / 1.511), 184px);

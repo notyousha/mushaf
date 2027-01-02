@@ -288,11 +288,13 @@ export function Card({
   const worn = LOOKS.find((x) => wears(now, x.look))
   const own = mine.findIndex((x) => wears(now, x))
   // Each view has only what is its own, so they differ in height: the tabs stand at the card's foot, where they never move from under the finger.
+  // All of it is to be seen without scrolling (owner, 1 January 2027).
   const pane = (v: typeof view, body: ReactNode) => (
     <div className="rc-pane" data-on={view === v || undefined}>
       {body}
     </div>
   )
+  const more = <Go icon={Icon.sliders} label={t('More settings')} onClick={() => setSub('more')} />
   const head = (title: string, back: Sub | null = null) => (
     <div className="rc-head">
       <RdGlass round className="rc-x">
@@ -345,7 +347,6 @@ export function Card({
                 </div>
                 <div className="rc-list icons">
                   {textSize('page')}
-                  <Row id="rc-taj-1" icon={Icon.palette} label={t('Tajweed colours')} on={script === 'tajweed'} set={(on) => setScript(on ? 'tajweed' : 'kfgqpc')} />
                   <Go icon={Icon.ain} label={t('Arabic font')} now={t(SCRIPTS.find((x) => x.id === script)!.label)} onClick={() => setSub('script')} />
                   <div className="rc-row">
                     {Icon.eye}
@@ -362,6 +363,7 @@ export function Card({
                     />
                   </div>
                   <Row id="rc-hifz" icon={Icon.mind} label={t('Memorisation mode')} on={hifz} set={setHifz} />
+                  {more}
                 </div>
               </>,
             )}
@@ -372,6 +374,7 @@ export function Card({
                 {meaningSize('translation', t('Translation size'))}
                 <Go icon={Icon.gap} label={t('Line spacing')} now={t(GAPS.find((x) => x.id === reader.gap)!.label)} onClick={() => setSub('gap')} />
                 <Go icon={Icon.page} label={t('Translation')} now={offered(meaning).find((x) => x.id === meaning)?.name} onClick={() => setSub('source')} />
+                {more}
               </div>,
             )}
             {pane(
@@ -380,11 +383,9 @@ export function Card({
                 {textSize('words')}
                 {meaningSize('words', t('Meaning size'))}
                 <Go icon={Icon.page} label={t('Show meaning')} now={glossNow} onClick={() => setSub('gloss')} />
+                {more}
               </div>,
             )}
-          </div>
-          <div className="rc-list icons">
-            <Go icon={Icon.sliders} label={t('More settings')} onClick={() => setSub('more')} />
           </div>
           {onStartOver && (
             <button className="rc-over press" onClick={onStartOver}>

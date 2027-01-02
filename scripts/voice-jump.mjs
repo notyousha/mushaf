@@ -130,7 +130,7 @@ async function sizes() {
 }
 
 async function card() {
-  for (const [name, w, h, prefs, scheme] of [['phone', 393, 852], ['small', 320, 568], ['dark', 393, 852, { 'v2-theme': 'dark' }, 'dark'], ['arabic', 393, 852, { 'v2-lang': 'ar' }]]) {
+  for (const [name, w, h, prefs, scheme] of [['phone', 393, 852], ['small', 320, 568], ['se', 375, 667], ['dark', 393, 852, { 'v2-theme': 'dark' }, 'dark'], ['arabic', 393, 852, { 'v2-lang': 'ar' }]]) {
     const { page, shot, done } = await open(`card-${name}`, w, h, '/mushaf/247', prefs, scheme)
     await page.locator('.rd-tools button').last().click()
     const tops = []
@@ -140,19 +140,32 @@ async function card() {
       await shot(tab)
       tops.push(await page.evaluate(() => Math.round(document.querySelector('.rc-top [role=tab]').getBoundingClientRect().top)))
       const fit = await page.evaluate(() => { const c = document.querySelector('.rd-card2').getBoundingClientRect(); return [Math.round(c.top), document.documentElement.scrollWidth - innerWidth, document.querySelectorAll('.rc-pane[data-on] .rc-row').length] })
+      const room = await page.evaluate(() => { const c = document.querySelector('.rd-card2'); return c.scrollHeight - c.clientHeight })
+      say(room <= 0, name, tab, 'nothing to scroll', room)
       // Scrolled to its end, the last row clears the tabs, and the tabs stand as far from the card's edge as the rows do.
       const end = await page.evaluate(() => {
         const c = document.querySelector('.rd-card2')
         c.scrollTop = 1e4
         const r = (q) => [...document.querySelectorAll(q)].pop().getBoundingClientRect()
-        const gap = [Math.round(r('.rc-top').top + 8 - r('.rc-page > .rc-list').bottom), Math.round(c.getBoundingClientRect().bottom - r('.rc-top .rc-seg').bottom)]
+        const gap = [Math.round(r('.rc-top').top + 8 - r('.rc-pane[data-on] .rc-list').bottom), Math.round(c.getBoundingClientRect().bottom - r('.rc-top .rc-seg').bottom)]
         c.scrollTop = 0
         return gap
       })
       say(end[0] >= 8 && Math.abs(end[1] - 16) <= 2, name, tab, 'the tabs cover nothing', end)
-      say(fit[0] >= 0 && fit[1] <= 0 && fit[2] === [5, 4, 3][n], name, tab, 'its own rows, inside the screen', fit)
+      say(fit[0] >= 0 && fit[1] <= 0 && fit[2] === [5, 5, 4][n], name, tab, 'its own rows, inside the screen', fit)
     }
     say(new Set(tops).size === 1, name, 'the tabs stay under the finger', tops)
+    const rows = () => page.locator('.rc-pane[data-on] .rc-row, .rc-page.in .rc-row')
+    await rows().last().click()
+    for (const [n, what] of [[null, 'more'], [0, 'colours'], [1, 'screen']]) {
+      if (n !== null) await rows().nth(n).click()
+      await wait(700)
+      await shot(what)
+      const room = await page.evaluate(() => { const c = document.querySelector('.rd-card2'); return c.scrollHeight - c.clientHeight })
+      say(room <= 0, name, what, 'nothing to scroll', room)
+      if (n !== null) await page.locator('.rc-head button').first().click()
+      await wait(500)
+    }
     await done()
   }
 }
