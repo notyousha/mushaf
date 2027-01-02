@@ -1,4 +1,5 @@
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 
 /// One control on it, as the web side describes it (src/native/glass.ts, Piece).
 struct Piece: Decodable, Equatable {
@@ -65,8 +66,16 @@ final class Pull: UIPanGestureRecognizer {
     static var told: [String] = []
     #endif
 
+    /// Where the finger came down. On a busy phone, as the app opens, a whole slide comes at once and its translation is nought.
+    private var from: CGFloat = 0
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        if numberOfTouches == 0, let touch = touches.first { from = touch.location(in: nil).x }
+        super.touchesBegan(touches, with: event)
+    }
+
     @objc private func pulled() {
-        let x = translation(in: view).x
+        let x = location(in: nil).x - from
         #if DEBUG
         Self.told.append("\(state.rawValue):\(Int(x))\(view?.window == nil ? " off screen" : "")")
         view?.accessibilityValue = Self.told.suffix(40).joined(separator: " ")
