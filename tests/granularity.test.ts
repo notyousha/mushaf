@@ -38,15 +38,16 @@ describe('timing granularity', () => {
   })
 
   it('boxes the word in a Taraweeh year that was held against its sound, but for the surahs that parted from it', async () => {
-    await loadTimings('haram-1421')
+    await Promise.all([loadTimings('haram-1421'), loadTimings('haram-1422')])
     expect(timingGranularity('haram-1421', 2)).toBe('word')
-    expect(timingGranularity('haram-1421', 57)).toBe('ayah')
+    expect(timingGranularity('haram-1422', 45)).toBe('ayah') // The file is cut short.
+    expect(timingGranularity('haram-1421', 70)).toBeNull() // The file is another surah, and is not offered.
   })
 
   it('boxes the word for Al-Budair, but where only his ayah starts are known', async () => {
     await loadTimings('budair')
     expect(timingGranularity('budair', 2)).toBe('word')
-    expect(timingGranularity('budair', 14)).toBe('ayah')
+    expect(timingGranularity('budair', 21)).toBe('ayah')
   })
 
   /*

@@ -1,6 +1,7 @@
 import data from '../../data/mosque-years.json'
 import imamRoster from '../../data/imams.json'
 import voiceMap from '../../data/voices.json'
+import { fileOf } from './otherFile'
 import type { Reciter } from './types'
 
 /**
@@ -158,7 +159,7 @@ export function imamsOf(
  * gives an unbounded stretch of a shared surah an end.
  */
 export function surahSeconds(place: Place, year: number, surah: number): number | null {
-  const secs = rowsOf(place).find((r) => r.year === year)?.secs?.[surah - 1]
+  const secs = rowsOf(place).find((r) => r.year === year)?.secs?.[fileOf(mosqueId(place, year), surah) - 1]
   return typeof secs === 'number' && secs > 0 ? secs : null
 }
 
@@ -244,6 +245,7 @@ function voiceFields(place: Place, year: number, surah: number) {
 function toReciter(place: Place, row: YearRow): Reciter {
   const m = meta(place)
   const ar = arabicDigits(row.year)
+  const numbers = row.bytes.map((_, i) => i + 1).filter((n) => fileOf(mosqueId(place, row.year), n))
   return {
     id: mosqueId(place, row.year),
     name: `${m.ar} ${ar}`,
@@ -263,16 +265,16 @@ function toReciter(place: Place, row: YearRow): Reciter {
     group: place,
     year: row.year,
     ce: row.ce,
-    released: 114,
+    released: numbers.length,
     total: 114,
-    surahs: row.bytes.map((bytes, i) => ({
-      surah: i + 1,
+    surahs: numbers.map((surah) => ({
+      surah,
       url: NEEDS_PROXY.has(`${m.route}-${row.year}`)
-        ? `${WORKER}/${m.route}/${row.year}/${i + 1}.mp3`
-        : `${ARCHIVE}/${ITEMS[`${m.route}-${row.year}`] ?? m.item + row.year}/${String(i + 1).padStart(3, '0')}.mp3`,
+        ? `${WORKER}/${m.route}/${row.year}/${fileOf(mosqueId(place, row.year), surah)}.mp3`
+        : `${ARCHIVE}/${ITEMS[`${m.route}-${row.year}`] ?? m.item + row.year}/${String(fileOf(mosqueId(place, row.year), surah)).padStart(3, '0')}.mp3`,
       fallbackUrl: null,
-      bytes,
-      ...voiceFields(place, row.year, i + 1),
+      bytes: row.bytes[fileOf(mosqueId(place, row.year), surah) - 1],
+      ...voiceFields(place, row.year, surah),
       /**
        * Still unasserted, even where the reciter is now known.
        *

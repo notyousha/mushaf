@@ -6,12 +6,20 @@ Live is 13cc7a3b (rollback 1876ea66), TestFlight build 21. Everything below wait
 
 - **The player's flower** carries the surah's Arabic name in every language (`.pl-art-ar`); left out under 600 px of height, where its heart is 16 px across.
 - **Every screen on five sizes of phone** (`gallery.yml`, `PHONE=320x568`): text, places to press, words cut short, anything past the side. Put right: long names go on to a second line, the switches and source links are taller to press, the live heading stands clear of its switch, and on the smallest phones Home's flower, the ayah's line and Listen's "Continue" fit. Measured small but not so: Home's card while it shrinks on a scroll. Left: licence links in Settings, the far years of the year wheel. Phones held sideways were not measured.
-- **Duas on completing the Quran:** 22 of 29. Held for the owner: 24750, 30181 (its sound drops out). Five in hand: 132317 138427 32393 134756 29752.
+- **Duas on completing the Quran:** 25 of 29. Held for the owner: 24750 32393 134756 (they name the Jews), 30181 (its sound drops out).
 - **سابقنا / سائقنا:** all three hearings tell them apart, so each dua has the one that was heard.
 - **Khutbahs** need no release: the robot translates older ones from 03 to 12 UTC. Held for the owner: 23794 24332 23810 (the site's own misprints) and 24304 (the imam's slip in 2:18, in both hearings).
-- **Word timing** of the remaining surahs: branch `words-closer`, second hearing running.
+- **Word timing:** 205 of the 278 surahs that went by the ayah now go by the word (merged from `words-closer`; see below).
+- **Recordings that play another surah** (`src/catalog/otherFile.ts`): Makkah 1434 surahs 48 to 52 now open the file that holds them; 1434 53, 1421 70 and 78, and 1422 88 have no right file and are not offered. Their false times are gone, and a copy an older build saved is passed over, not deleted. Left to do: times for 1434 48 to 52, and better files for those cut short (1419 13 28 40 41 51, 1422 45, 1423 37 38, 1424 83; 1435 77 cannot be read).
 
 ## 1 Jan 2027, late: Home "The day", the settings sheet in Apple's glass, a khutbah that shows its translation (**released 2 January 2027**: `master` = `rebuild` = 13cc7a3b, TestFlight run 53253568831; rollback point 1876ea66; the next release needs a new yes)
+
+## 2 Jan 2027: 205 more surahs followed by the word (branch `words-closer`, from 97261371; not merged, not released)
+
+- New times from a second aligner (`scripts/align/second.py`), each let pass by the unchanged judge (`clips.py`): 205 of the 278 surahs in `byAyah` are out of it, 73 stay. How, what it was measured on and what failed: `scripts/align/README.md`.
+- **For the owner, files of Taraweeh to replace:** Makkah 1434's 48 to 53 each play the surah before them, and 54 opens with 53; Makkah 1421's 70 plays 72 and 78 plays 77; Makkah 1422's 88 plays 87. Nine more stop early (listed in the README).
+
+## 1 Jan 2027, late: Home "The day", the settings sheet in Apple's glass, a khutbah that shows its translation (branch `evening`; rollback point 1876ea66)
 
 - **Home:** the Surah/Juz bar and the two place cards gave way to the surah of the day (Friday Al-Kahf, evenings Al-Mulk, otherwise Ya-Seen) as a large flower with its Arabic name in its heart, four small ones, and the Taraweeh of both mosques with their years (`screens/Day.tsx`). The owner chose it ("Number 2 is amazing"). Juz stays in the index and the page picker.
 - **Settings sheets on the iPhone:** `Choices.tsx` hands the rows to the shell, which draws them in Apple's sheet with glass buttons (`ChoiceSheet`, RootView.swift); the page keeps the real controls and does the presses. Elsewhere the web sheet, frosted.

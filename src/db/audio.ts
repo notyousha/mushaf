@@ -1,3 +1,4 @@
+import { rightFile } from '../catalog/otherFile'
 import { getDB } from './index'
 import {
   assembleBlob,
@@ -50,7 +51,7 @@ export async function putAudio(
 export async function getAudio(reciterId: string, surah: number): Promise<Blob | null> {
   // A completed chunked download is the normal case now.
   const m = await getManifest(dlKey(reciterId, surah))
-  if (m?.state === 'complete') {
+  if (m?.state === 'complete' && rightFile(m)) {
     const blob = await assembleBlob(m)
     if (blob) return blob
   }
@@ -94,7 +95,7 @@ export async function listDownloaded(): Promise<SavedEntry[]> {
       surah: m.surah,
       bytes: m.bytesWritten,
       sourceId: 'catalog',
-      partial: m.state !== 'complete',
+      partial: m.state !== 'complete' || !rightFile(m),
       totalBytes: m.totalBytes,
     })
   }

@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
+import { rightFile } from '../src/catalog/otherFile'
 import doc from '../data/mosque-years.json'
 import imams from '../data/imams.json'
 import catalog from '../data/catalog.json'
@@ -32,11 +34,26 @@ describe('the mosque years', () => {
     }
   })
 
-  it('gives every year a complete mushaf with real sizes', () => {
+  it('plays a surah from the file that holds it, where the numbers of the files are wrong', () => {
+    const at = (n: number) => all.find((r) => r.id === 'haram-1434')!.surahs.find((s) => s.surah === n)
+    expect([47, 48, 52, 54].map((n) => at(n)!.url!.slice(-7))).toEqual(['047.mp3', '049.mp3', '053.mp3', '054.mp3'])
+    expect(at(53)).toBeUndefined()
+    // A copy an older build saved is another surah; one from the right file, or of any other year, is kept.
+    const saved = (reciterId: string, surah: number, file: string) => rightFile({ reciterId, surah, url: `https://x/${file}.mp3` })
+    expect([saved('haram-1434', 48, '048'), saved('haram-1434', 53, '053')]).toEqual([false, false])
+    expect([saved('haram-1434', 48, '049'), saved('haram-1434', 47, '047'), saved('haram-1435', 48, '048')]).toEqual([true, true, true])
+    // No times made from the wrong file are left.
+    for (const [y, ns] of [[1434, [48, 49, 50, 51, 52, 53]], [1421, [70, 78]], [1422, [88]]] as const) {
+      const { surahs } = JSON.parse(readFileSync(`data/timings-haram-${y}.json`, 'utf8'))
+      for (const n of ns) expect(surahs[n], `${y}:${n}`).toBeUndefined()
+    }
+  })
+
+  it('gives every year a mushaf with real sizes', () => {
     for (const r of all) {
-      expect(r.surahs, r.id).toHaveLength(114)
-      expect(r.released).toBe(114)
-      expect(r.surahs.map((s) => s.surah)).toEqual(Array.from({ length: 114 }, (_, i) => i + 1))
+      const without = { 'haram-1434': [53], 'haram-1421': [70, 78], 'haram-1422': [88] }[r.id] ?? []
+      expect(r.released).toBe(114 - without.length)
+      expect(r.surahs.map((s) => s.surah)).toEqual(Array.from({ length: 114 }, (_, i) => i + 1).filter((n) => !without.includes(n)))
       for (const s of r.surahs) expect(s.bytes, `${r.id}:${s.surah}`).toBeGreaterThan(0)
     }
   })

@@ -2,6 +2,7 @@
 Are the words said where the timings say they are? A second listener, which is not the aligner, hears each surah in clips.
 
     python scripts/align/clips.py <id> <shard>/<of> [surahs] [late seconds]     writes clips/<id>-<surah>.json
+    python scripts/align/clips.py all <shard>/<of> <surahs, as id:surah, or byAyah> <late> <folder of timings> [other]     the same of many recordings, by other times than those in data
     python -I scripts/align/clips.py accept <folder of the outputs>             takes what passed out of `byAyah`
 
 Every surah is cut at its own word times into clips of about five seconds, end to end, and each clip is written down by
@@ -42,6 +43,18 @@ def cut(times, least=3):
     return out
 
 
+def clips_of(times, other=False):
+    """A surah cut as above. One too short for four clips is cut a second time, half a clip further on. `other`: cut there
+    alone, for a hearing that shares no clip with the first."""
+    first = cut(times)
+    m = max(1, first[0][1] // 2)
+    if other:
+        return [[i + m, j + m] for i, j in cut(times[m:])]
+    if len(first) >= 4:
+        return first
+    return first + [x for x in ([i + m, j + m] for i, j in cut(times[m:])) if x not in first]
+
+
 def like(a, b):
     return SequenceMatcher(None, a, b, autojunk=False).ratio() if a or b else 1.0
 
@@ -67,8 +80,11 @@ def right(c):
 def passes(clips):
     """Three clips in four right, and never four wrong in a row. Measured on 1 Jan 2027: of Fares Abbad's and As-Sudais's
     surahs, known to fit, 88% and 86% of clips were right and 25 of 28 surahs pass; with every time half a second late
-    26 to 40%, and not one of 50 surahs."""
+    26 to 40%, and not one of 50 surahs. A surah so short that it was cut twice has to be right in every clip: by three in
+    four, 37 of 48 known ones pass but 4 of them half a second late do too; by all, 29 and none."""
     bad = ''.join('.' if right(c) else 'x' for c in clips)
+    if any(0 < b[0] < a[1] for a, b in zip(clips, clips[1:])):
+        return len(bad) >= 4 and 'x' not in bad
     return len(bad) >= 4 and bad.count('.') >= len(bad) * 0.75 and 'xxxx' not in bad
 
 
@@ -113,23 +129,29 @@ def main():
 
     rid, (k, of) = sys.argv[1], map(int, sys.argv[2].split('/'))
     late = float(sys.argv[4]) if len(sys.argv) > 4 else 0
-    t = json.load(open(f'data/timings-{rid}.json', encoding='utf8'))
-    todo = [int(s) for s in sys.argv[3].split(',')] if len(sys.argv) > 3 and sys.argv[3] != 'byAyah' else t.get('byAyah', [])
-    todo = [s for s in todo if str(s) in t['surahs']]
-    size = {s: t['surahs'][str(s)][-1][1][-1] for s in todo}
+    folder = sys.argv[5] if len(sys.argv) > 5 else 'data'
+    T = {os.path.basename(f)[8:-5]: json.load(open(f, encoding='utf8')) for f in glob.glob(f'{folder}/timings-{"*" if rid == "all" else rid}.json')}
+    asked = sys.argv[3] if len(sys.argv) > 3 else 'byAyah'
+    if asked == 'byAyah':
+        todo = [(r, s) for r in sorted(T) for s in T[r].get('byAyah', [])]
+    else:
+        todo = [(r or rid, int(s)) for r, _, s in (x.rpartition(':') for x in asked.split(','))]
+    size = {(r, s): T[r]['surahs'][str(s)][-1][1][-1] for r, s in todo if r in T and str(s) in T[r]['surahs']}
     # The longest first, each to whichever part has least.
     parts = [[0, []] for _ in range(of)]
-    for s in sorted(todo, key=lambda s: -size[s]):
+    for s in sorted(size, key=lambda s: -size[s]):
         p = min(parts, key=lambda p: p[0])
         p[0] += size[s]
         p[1].append(s)
-    words = words_of(rid)
+    texts = {}
     hear = listener()
     os.makedirs('clips', exist_ok=True)
-    for s in parts[k][1]:
+    for rid, s in parts[k][1]:
         began = time.time()
         try:
-            rows = t['surahs'][str(s)]
+            if rid not in texts:
+                texts[rid] = words_of(rid)
+            rows, words = T[rid]['surahs'][str(s)], texts[rid]
             flat = [(at, letters(w)) for a, ats in rows for at, w in zip(ats, words[s][a], strict=True)]
             with tempfile.NamedTemporaryFile(suffix='.mp3', delete=False) as f:
                 f.write(urllib.request.urlopen(urllib.request.Request(url_of(rid, s), headers={'User-Agent': 'curl/8'}), timeout=300).read())
@@ -137,7 +159,7 @@ def main():
             os.unlink(f.name)
             os.unlink(f.name + '.wav')
             at = [a for a, _ in flat]
-            spans = cut(at)
+            spans = clips_of(at, 'other' in sys.argv[6:])
             ends = [at[j] if j < len(at) else min(at[j - 1] + 6000, len(x) / 16) for _, j in spans]
             pick = [x[int((at[i] + late * 1000) * 16):int((min(e, at[j - 1] + 8000) + late * 1000) * 16)].numpy() for (i, j), e in zip(spans, ends)]
             pick = [p if len(p) > 1600 else None for p in pick]
@@ -177,6 +199,7 @@ if __name__ == '__main__':
         w = ['ابت', 'حخد', 'رزس', 'صضط', 'عغف']
         assert judge('حخدرزس', w, 1, 3)[2] == (0, 0) and judge('رزسصضط', w, 1, 3)[2] == (1, 1)
         assert cut([0, 1000, 2000, 5200, 6000, 7000, 10300, 10400]) == [[0, 3], [3, 8]]
+        assert clips_of([0, 2000, 4000, 6000, 8000, 10000, 12000]) == [[0, 3], [3, 7], [1, 4], [4, 7]] and len(clips_of([2000 * i for i in range(20)])) == 6
         assert not passes([[0, 3, 0.9, 0.9, 0]] * 40 + [[0, 3, 0.5, 0.9, 0]] * 4) and passes([[0, 3, 0.9, 0.9, 0]] * 40 + [[0, 3, 0.5, 0.9, 0]])
         print('ok')
     else:
